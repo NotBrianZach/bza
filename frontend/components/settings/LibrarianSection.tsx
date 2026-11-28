@@ -99,8 +99,8 @@ export default function LibrarianSection() {
         🧭 Librarian
       </h2>
       <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-        Scheduled librarian tasks can look through your library by meaning — "find something
-        related to this" — but only for books that have been read into an index first. This builds
+        Scheduled librarian tasks can look through your library by meaning — &ldquo;find something
+        related to this&rdquo; — but only for books that have been read into an index first. This builds
         that index. It runs once a day and skips anything unchanged.
       </p>
 
