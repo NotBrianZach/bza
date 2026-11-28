@@ -56,6 +56,7 @@ function build() {
     join('lib', 'offerings', 'composed.ts'),
     join('lib', 'offerings', 'shared.ts'),
     join('lib', 'offerings', 'knowledge.ts'),
+    join('lib', 'offerings', 'commons.ts'),
     // Not a correlate module, but the preset picker and the /play game search
     // are both correlate surfaces and it had no tests anywhere. Its contract is
     // what both of them rest on.
@@ -95,6 +96,7 @@ function build() {
     voices:    require(join(outDir, 'correlate', 'voices.js')),
     composed:  require(join(outDir, 'offerings', 'composed.js')),
     knowledge: require(join(outDir, 'offerings', 'knowledge.js')),
+    commons:   require(join(outDir, 'offerings', 'commons.js')),
   }
 }
 
@@ -111,6 +113,10 @@ const {
   availableMedia, playableMedia, resolveMedia, replyMediaFor,
 } = M.media
 const { KNOWLEDGE_MEDIA, isKnowledge, inScope, trimExtract, firstSentence } = M.knowledge
+const {
+  englishLabel, plainText, visibleHtml, looksLikeArtwork, formFromCategories, namesAHistoricalYear,
+  mentionsQuery, distinctiveTokens, answersQuery, splitNamed, namesOnlyModernYears,
+} = M.commons
 const { RELATIONS, RELATION_LIST, ALL_RELATION_IDS, relationPermitted, spentRelations, resolveRelations } = M.relations
 const {
   buildGraph, pathTo, childrenOf, parentOf, siblingsOf, leavesOf, hasBranches, subtreeSize,
@@ -4391,6 +4397,209 @@ t('the title still wins when the query is a title',
   findGames('tangled')[0] === 'Tangled up in blue')
 t('a search over the composed key never invents a match',
   findGames('zzzz').length === 0)
+
+// ---------------------------------------------------------------------------
+// Commons — the breadth half of the artwork medium
+// ---------------------------------------------------------------------------
+
+group('Commons extmetadata is HTML, and reading it naively gets the wrong answer')
+/*
+ * Every fixture below is a real response, trimmed. The point of testing these
+ * at all is that each one looks like a string and is not: a title carries every
+ * language Wikidata knows, a date carries a hidden machine-readable twin, and an
+ * artist carries the markup that distinguishes a painter from an uploader.
+ */
+const STARRY_TITLE =
+  '<div class="fn">\n<div style="font-size:0.9em;display:inline-block;">Dutch:  ' +
+  '<div style="display:inline-block" dir="ltr" lang="nl"><i>Sterrennacht</i></div></div><br>' +
+  '<div style="font-weight:bold;display:inline-block;"><div style="display:inline-block" dir="ltr" lang="en">' +
+  '<i>The Starry Night</i></div></div>' +
+  '<div style="display: none;">label QS:Les,"La noche estrellada"</div>' +
+  '<div style="display: none;">label QS:Lja,"星月夜"</div></div>'
+// The whole reason englishLabel exists: the visible text LEADS with Dutch.
+t('the English title is preferred over the one that happens to come first',
+  englishLabel(STARRY_TITLE) === 'The Starry Night', englishLabel(STARRY_TITLE))
+t('a plain-text title survives unchanged',
+  englishLabel('Hiroshige, Heavy rain on a pine tree') === 'Hiroshige, Heavy rain on a pine tree')
+t('the hidden Wikidata labels are never part of the title',
+  !englishLabel(STARRY_TITLE).includes('QS:') && !englishLabel(STARRY_TITLE).includes('estrellada'))
+t('visibleHtml cuts at the first hidden block',
+  !visibleHtml(STARRY_TITLE).includes('La noche estrellada'))
+// A date arrives with a display:none twin holding "date QS:P571,+1889-…", and
+// with a Wikidata pencil icon whose alt text must not become part of the date.
+t('a date keeps its prose and loses its machine twin',
+  englishLabel('1889<div style="display: none;">date QS:P571,+1889-00-00T00:00:00Z/9</div>') === '1889')
+t('an imprecise date is left as written',
+  englishLabel('Saint-Rémy, November 1889') === 'Saint-Rémy, November 1889')
+t('an artist is read out of its link markup',
+  plainText('<bdi><a href="https://en.wikipedia.org/wiki/en:Vincent_van_Gogh" class="extiw">' +
+    '<span title="Dutch painter (1853–1890)">Vincent van Gogh</span></a></bdi>') === 'Vincent van Gogh')
+t('the title attribute of that link is not mistaken for content',
+  !plainText('<span title="Dutch painter (1853–1890)">Vincent van Gogh</span>').includes('1853'))
+
+group('the artwork gate — curation: a photograph OF a painting is not the painting')
+const em = fields => Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, { value: v }]))
+const VAN_GOGH_ARTIST =
+  '<bdi><a href="https://en.wikipedia.org/wiki/en:Vincent_van_Gogh" class="extiw">Vincent van Gogh</a></bdi>'
+
+t('a museum scan with a PD-Art category is a work',
+  looksLikeArtwork(em({ Categories: 'PD-old-100-expired|PD-Art (PD-old-100-expired)', DateTimeOriginal: '1889' })))
+t('an artist with an encyclopedia article is enough on its own',
+  looksLikeArtwork(em({ Artist: VAN_GOGH_ARTIST, Categories: 'Some gallery' })))
+t('a Wikidata-labelled title is enough on its own',
+  looksLikeArtwork(em({ ObjectName: 'x<div style="display: none;">label QS:Len,"x"</div>', Categories: '' })))
+t('a historical date is enough when nothing else is tagged',
+  looksLikeArtwork(em({ DateTimeOriginal: 'circa 1834', Categories: '' })))
+/*
+ * The two that made the gate what it is, both measured against the live
+ * catalogue. A tourist's 2007 photograph of The Kiss sits in "Paintings by
+ * Gustav Klimt", so an earlier version that accepted form words offered the
+ * snapshot AS the painting; and a cemetery statue photographed in 2007 is a
+ * sculpture by every word in its categories.
+ */
+t('a 2007 snapshot filed under "Paintings by Gustav Klimt" is refused',
+  !looksLikeArtwork(em({ Categories: 'Paintings by Gustav Klimt|CC-BY-SA-3.0', DateTimeOriginal: '19 May 2007', Artist: 'Kuxu76' })))
+t('a bare ISO date is a camera date, not a work date',
+  !looksLikeArtwork(em({ Categories: 'Sculptures in Vienna', DateTimeOriginal: '2007-12-07' })))
+t('an EXIF timestamp is refused even with a strong marker',
+  !looksLikeArtwork(em({ Categories: 'PD-Art (PD-old-100-expired)', DateTimeOriginal: '2018-10-03 05:40:32' })))
+t('a modern upload with nothing tagged is refused',
+  !looksLikeArtwork(em({ Categories: 'Rain in Malta', DateTimeOriginal: '2019-11-25 11:11:43', Artist: 'Kritzolina' })))
+t('an empty record is refused rather than defaulted in', !looksLikeArtwork(undefined))
+t('namesAHistoricalYear refuses a camera date that contains an old year',
+  !namesAHistoricalYear('2019-11-25 11:11:43'))
+t('namesAHistoricalYear reads a year out of prose', namesAHistoricalYear('between 1656 and 1657'))
+t('a recent year is not historical', !namesAHistoricalYear('2021'))
+
+group('form, for the scope facets — inferred from categories or honestly absent')
+// scope.ts's artwork `form` facet reads every string in `meta`, so this is what
+// lets a Commons row survive a scoped game at all.
+t('a woodblock print is a print', formFromCategories('Ukiyo-e prints by Hiroshige') === 'print')
+t('oil on canvas is a painting', formFromCategories('Oil on canvas paintings') === 'painting')
+t('a drawing is a drawing', formFromCategories('Drawings by Rembrandt') === 'drawing')
+t('a form that is named nowhere is null, not guessed',
+  formFromCategories('The Great Wave off Kanagawa by Katsushika Hokusai') === null)
+// A print and a painting both say "print" in "Prints after paintings"; the
+// order of the table decides, and it is deliberate rather than incidental.
+t('the more specific form wins when both words appear',
+  formFromCategories('Prints after paintings by Turner') === 'print')
+
+group('a reply has to answer what was asked — Commons would rather return anything')
+/*
+ * Both of these are live failures, not hypotheticals, and together they are the
+ * reason the named-work lane cannot just hand back the first row.
+ *
+ *   "Zzzqx — A Painting That Is Not Real"  →  Jeton. Académie royale de
+ *                                             peinture et de sculpture
+ *   "A Sculpture Of Nothing At All"        →  Appreciation of sculpture; a
+ *                                             handbook by Russell Sturgis (1904)
+ *
+ * Both are real catalogue records with real ids. Cleveland never needed this
+ * check because a museum's search is narrow; the price of breadth is a
+ * full-text index that answers everything.
+ */
+const work = (title, attribution = null) => ({ title, attribution })
+t('a named work is recognised in the result title',
+  mentionsQuery(work('The Starry Night', 'Vincent van Gogh'), 'Vincent van Gogh — The Starry Night'))
+t('the artist alone is enough when the title was translated',
+  mentionsQuery(work('Sterrennacht', 'Vincent van Gogh'), 'Van Gogh — The Starry Night'))
+t('an accent in the record does not hide the match',
+  mentionsQuery(work('Las Meninas', 'Diego Velázquez'), 'Velazquez — Las Meninas'))
+t('an unrelated record is refused, however real it is',
+  !mentionsQuery(work('Jeton. Académie royale de peinture et de sculpture', null),
+    'Zzzqx — A Painting That Is Not Real'))
+// The check reads the title and artist only. The DESCRIPTION is the generous
+// field that produced the false match, so including it would re-open the hole.
+t('a match buried in a book title is still only a title match',
+  !mentionsQuery(work('Appreciation of carving; a handbook', 'Sturgis, Russell'),
+    'Rodin — The Burghers of Calais'))
+t('short and common words are not evidence',
+  distinctiveTokens('The Kiss').every(w => w.length >= 4) &&
+  !distinctiveTokens('a work with the thing').includes('with'))
+t('a query with nothing distinctive cannot refute anything',
+  mentionsQuery(work('Anything at all', null), 'a of in'))
+
+group('a NAMED work is two claims, and one shared word satisfies neither')
+/*
+ * Both of these resolved, live, before answersQuery existed — each to a real
+ * record, by the wrong artist, sharing one word with what was asked:
+ *
+ *   "Hokusai — The Great Wave off Kanagawa"  →  Wave, by Aristide Maillol
+ *   "Klimt — The Kiss"                       →  The Kiss of Peace and Justice,
+ *                                               by Laurent de La Hyre
+ *
+ * An answer like that is worse than a miss, because a miss gets retried and a
+ * plausible wrong answer gets played. When the interpreter writes
+ * "Artist — Title" it has made two claims, so both are checked.
+ */
+t('the convention is recognised', splitNamed('Klimt — The Kiss')?.artist === 'Klimt')
+t('a hyphen works as well as an em dash', splitNamed('Klimt - The Kiss')?.title === 'The Kiss')
+t('a phrase with no dash is not a named work', splitNamed('a painting about rain') === null)
+t('a hyphenated title is not mistaken for the convention',
+  splitNamed('Shin-Ohashi Bridge') === null)
+
+t('the right work by the right artist answers',
+  answersQuery(work('The Great Wave off Kanagawa', 'After Katsushika Hokusai'),
+    'Hokusai — The Great Wave off Kanagawa'))
+t('the wrong artist is refused however well the title overlaps',
+  !answersQuery(work('The Kiss of Peace and Justice', 'Laurent de La Hyre'), 'Klimt — The Kiss'))
+t('a one-word title match by the wrong hand is refused',
+  !answersQuery(work('Wave', 'Aristide Maillol'), 'Hokusai — The Great Wave off Kanagawa'))
+t('the right artist with an unrelated title is refused too',
+  !answersQuery(work('Sunflowers', 'Vincent van Gogh'), 'Van Gogh — The Starry Night'))
+// Commons file titles routinely carry the artist instead of the attribution,
+// so the record is searched as a whole rather than field by field.
+t('an artist named in the title counts',
+  answersQuery(work('Hiroshige, Heavy rain on a pine tree', null), 'Hiroshige — Heavy rain on a pine tree'))
+t('a partially remembered title still resolves',
+  answersQuery(work('Sudden Shower over Shin-Ōhashi Bridge and Atake, from One Hundred Famous Views of Edo', 'Utagawa Hiroshige'),
+    'Hiroshige — Sudden Shower over Shin-Ohashi Bridge'))
+t('nonsense on both halves is refused',
+  !answersQuery(work('The Large Tree', 'Paul Gauguin'), 'Zzzqx — A Painting That Is Not Real'))
+
+group('a modern date refuses what the ISO rule and the artist rule both miss')
+/*
+ * A Bangladeshi press photograph of a sculpture exhibition was offered as an
+ * artwork. Its date is "8 December 2016, 20:33:24" — not ISO, so CAMERA_DATE
+ * missed it — and its Artist is "Press Information Department", which carries
+ * a Wikipedia link, so the artist-has-an-article test ACCEPTED it. An
+ * institution with an article is not a painter.
+ */
+t('a human-written modern date is refused',
+  namesOnlyModernYears('8 December 2016, 20:33:24'))
+t('a historical date is not', !namesOnlyModernYears('circa 1834'))
+t('a mixed record keeps its historical year',
+  !namesOnlyModernYears('24 Feb 1902; Circa 1902; 13 Aug 2014'))
+// Absence is not evidence of recency — Hiroshige prints frequently have no date.
+t('no date at all is not a modern date', !namesOnlyModernYears(''))
+t('the press photo is refused end to end',
+  !looksLikeArtwork(em({
+    DateTimeOriginal: '8 December 2016, 20:33:24',
+    Artist: '<a href="https://en.wikipedia.org/wiki/Press_Information_Department">Press Information Department</a>',
+    Categories: 'Bangladesh photographs taken on 2016-12-08|PID-BD images from December 2016',
+  })))
+t('an undated print by a linked artist still passes',
+  looksLikeArtwork(em({ Artist: VAN_GOGH_ARTIST, Categories: 'Some gallery' })))
+
+
+group('a scanned book page is old, public domain, real — and not art')
+t('an Internet Archive book scan is refused despite its 1904 date',
+  !looksLikeArtwork(em({
+    Categories: 'Appreciation of sculpture; a handbook by Russell Sturgis (1904)|Files from Internet Archive Book Images Flickr stream',
+    DateTimeOriginal: '1904',
+  })))
+t('the refusal beats even an Artwork-template marker',
+  !looksLikeArtwork(em({
+    Categories: 'PD-Art (PD-old-100-expired)|Files from Internet Archive Book Images Flickr stream',
+    DateTimeOriginal: '1904',
+  })))
+t('a Biodiversity Heritage Library plate is refused the same way',
+  !looksLikeArtwork(em({ Categories: 'Media from the Biodiversity Heritage Library', DateTimeOriginal: '1887' })))
+// And the corpus check must not swallow the catalogue it is protecting.
+t('a museum scan with no book provenance is untouched by the refusal',
+  looksLikeArtwork(em({ Categories: 'PD-Art (PD-old-100-expired)|Paintings by Vincent van Gogh', DateTimeOriginal: '1889' })))
+
+
 rmSync(outDir, { recursive: true, force: true })
 
 console.log(`\n${pass} passed, ${failures.length} failed`)

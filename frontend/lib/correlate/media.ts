@@ -80,7 +80,7 @@ export const MEDIA: Record<MediumId, Medium> = {
     name: 'artwork',
     plural: 'Art',
     origin: 'catalogue',
-    provider: 'the Cleveland Museum of Art open-access collection',
+    provider: 'the Cleveland Museum of Art, plus Wikimedia Commons for what it does not hold',
     framingHint: 'The whole picture, or one region — the composition, a colour, a single figure.',
     searchPlaceholder: 'Search paintings, prints, sculpture…',
     physical: false,

@@ -23,6 +23,9 @@
 
 import type { Offering } from '@/lib/correlate/types'
 import { OfferingError, getJson, makeCache } from './shared'
+import {
+  answersQuery, lookupCommonsArtwork, resolveCommonsArtwork, searchCommonsArtwork,
+} from './commons'
 
 const API = 'https://openaccess-api.clevelandart.org/api/artworks'
 
@@ -81,6 +84,33 @@ function mapArtwork(r: any): Offering | null {
   }
 }
 
+async function searchCleveland(term: string, bounded: number): Promise<Offering[]> {
+  // has_image filters server-side, so unlike the previous provider there is no
+  // need to over-fetch and discard imageless rows.
+  const url = `${API}?q=${encodeURIComponent(term)}&limit=${bounded}&has_image=1&fields=${FIELDS}`
+  const data = await getJson(PROVIDER, url)
+
+  return (data?.data ?? [])
+    .map(mapArtwork)
+    .filter((o: Offering | null): o is Offering => !!o)
+}
+
+/**
+ * Both catalogues, Cleveland first.
+ *
+ * Cleveland leads because its metadata is a museum's: a technique, a culture and
+ * a date in their own fields, which the scope facets can filter on and an
+ * interpreter can read. Commons has to infer a form from its categories and
+ * frequently cannot (see `formFromCategories`). So the curated rows come first
+ * and the wide ones follow, and what Commons adds is the long tail — every work
+ * that is simply not in Ohio.
+ *
+ * Asked concurrently, and a failure on one side is not a failure of the search:
+ * either catalogue alone is a usable answer, and the error is only raised when
+ * there is nothing at all to show. That matters more here than it did with one
+ * provider, because two upstreams mean twice the chance that one of them is
+ * having a bad minute.
+ */
 export async function searchArtwork(q: string, limit = ARTWORK_SEARCH_LIMIT): Promise<Offering[]> {
   const term = q.trim()
   if (!term) return []
@@ -90,20 +120,53 @@ export async function searchArtwork(q: string, limit = ARTWORK_SEARCH_LIMIT): Pr
   const hit = cache.get(key)
   if (hit) return hit
 
-  // has_image filters server-side, so unlike the previous provider there is no
-  // need to over-fetch and discard imageless rows.
-  const url = `${API}?q=${encodeURIComponent(term)}&limit=${bounded}&has_image=1&fields=${FIELDS}`
-  const data = await getJson(PROVIDER, url)
+  const [cleveland, commons] = await Promise.allSettled([
+    searchCleveland(term, bounded),
+    searchCommonsArtwork(term, bounded),
+  ])
 
-  const offerings = (data?.data ?? [])
-    .map(mapArtwork)
-    .filter((o: Offering | null): o is Offering => !!o)
+  /*
+   * Interleaved, not concatenated, and this is the difference between the
+   * medium being wide and merely containing a wide provider.
+   *
+   * The first version appended Commons after Cleveland and sliced to the limit.
+   * Cleveland answers a request for ten with ten, so the slice cut every
+   * Commons row off the end: a live search for "rain" returned 10 Cleveland
+   * and 0 Commons, with the breadth provider wired in, tested, and invisible.
+   * A round-robin keeps Cleveland's curated row first — it still leads, which
+   * is the ordering the merge wants — while guaranteeing the wider catalogue is
+   * actually on the page.
+   */
+  const offerings: Offering[] = []
+  const seen = new Set<string>()
+  const lists = [cleveland, commons].map(r => (r.status === 'fulfilled' ? r.value : []))
+  const longest = Math.max(...lists.map(l => l.length), 0)
+  for (let i = 0; i < longest; i++) {
+    for (const list of lists) {
+      const o = list[i]
+      if (!o || seen.has(o.id)) continue
+      seen.add(o.id)
+      offerings.push(o)
+    }
+  }
 
-  cache.set(key, offerings)
-  return offerings
+  if (offerings.length === 0) {
+    // Nothing to show and something went wrong: report it rather than claiming
+    // the catalogues are empty. Cleveland's error wins because it is the
+    // provider a player has been told about.
+    const failed = [cleveland, commons].find(r => r.status === 'rejected')
+    if (failed && failed.status === 'rejected') throw failed.reason
+  }
+
+  const merged = offerings.slice(0, bounded)
+  cache.set(key, merged)
+  return merged
 }
 
 export async function lookupArtwork(id: string): Promise<Offering | null> {
+  // Which catalogue a row came from is carried in its id, so a lookup never has
+  // to guess: Cleveland's are bare integers and Commons' are `commons:<pageid>`.
+  if (id.startsWith('commons:')) return lookupCommonsArtwork(id)
   if (!/^\d+$/.test(id)) return null
   const data = await getJson(PROVIDER, `${API}/${encodeURIComponent(id)}?fields=${FIELDS}`)
   return data?.data ? mapArtwork(data.data) : null
@@ -131,13 +194,41 @@ export async function resolveArtwork(query: string, exclude: string[] = []): Pro
   for (const attempt of [...new Set(attempts)]) {
     let results: Offering[]
     try {
-      results = await searchArtwork(attempt, 10)
+      /*
+       * searchCleveland, NOT searchArtwork. Once searchArtwork became the
+       * merged two-catalogue search, this loop was quietly resolving named
+       * works through the BREADTH lane — a category-filtered thematic query —
+       * and the named lane below had become unreachable. Live symptom: "Hokusai
+       * — The Great Wave off Kanagawa" came back as a Hiroshige, because the
+       * breadth ranking for those words put one first. One catalogue per lane,
+       * in the order this function means.
+       */
+      results = await searchCleveland(attempt, 10)
     } catch (e) {
       if (e instanceof OfferingError && e.status === 429) throw e
       continue
     }
-    const found = results.find(o => !excluded.has(o.id))
+    /*
+     * Checked for relevance like the Commons lane, because a museum search is
+     * narrower but not narrow: "Zzzqx — A Painting That Is Not Real" resolved,
+     * live, to Gauguin's *The Large Tree*. That hole predates Commons and is
+     * not caused by it — it is simply visible now that the same question was
+     * asked of the other provider. A reply has to answer what was asked.
+     */
+    const found = results.find(o => !excluded.has(o.id) && answersQuery(o, raw))
     if (found) return found
   }
-  return null
+
+  /*
+   * Cleveland did not have it. That used to end the turn as a miss, and for a
+   * NAMED work the miss was usually wrong rather than honest: an interpreter
+   * that answers with The Starry Night has named something real and specific,
+   * and the only reason it failed was that one museum does not own it.
+   *
+   * Commons is asked second rather than in parallel because the first answer is
+   * the better one when it exists — a Cleveland record knows its own technique
+   * and culture — and because a named work that Cleveland holds needs no second
+   * request at all.
+   */
+  return resolveCommonsArtwork(raw, exclude)
 }

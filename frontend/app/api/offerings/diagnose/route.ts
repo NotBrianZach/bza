@@ -57,6 +57,31 @@ const PROBES: Probe[] = [
     provider: 'AIC-image',
     url: 'https://www.artic.edu/iiif/2/f8fd76e9-c396-5678-36ed-6a348c904d27/full/200,/0/default.jpg',
   },
+  {
+    // The breadth lane's query, filter and all, because the filter is the part
+    // that can break: `incategory:A|B` returns zero pages with no error, so a
+    // malformed category silently empties the medium rather than failing.
+    provider: 'Commons-api',
+    url: 'https://commons.wikimedia.org/w/api.php?action=query&generator=search'
+      + '&gsrsearch=' + encodeURIComponent('filetype:bitmap rain incategory:"PD-Art (PD-old-100-expired)"')
+      + '&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=1024'
+      + '&format=json&formatversion=2',
+  },
+  {
+    /*
+     * The image host, which is the probe this file exists for.
+     *
+     * Wikimedia answers 403 to a request with NO User-Agent — "Please set a
+     * user-agent and respect our robot policy" — and 200 to any UA at all. Read
+     * carelessly that looks like the Art Institute failure two entries up, and
+     * it is the opposite: AIC refused everything without a Cloudflare clearance
+     * cookie, browsers included, so hotlinked frames came up blank. A browser
+     * always sends a UA, so these load. The `no-ua` row below is EXPECTED to be
+     * 403 and that is not a fault.
+     */
+    provider: 'Commons-image',
+    url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/VanGogh-starry_night.jpg/1280px-VanGogh-starry_night.jpg',
+  },
 ]
 
 const UA_VARIANTS: { label: string; headers: Record<string, string> }[] = [
@@ -113,6 +138,8 @@ export async function GET(req: NextRequest) {
   // green raw probe and a broken provider module cannot be confused for each
   // other. Only the media that need no user: `passage` reads a private library.
   if (req.nextUrl.searchParams.get('live') === '1') {
+    // 'artwork' now fans out to both Cleveland and Commons, so a green raw
+    // probe on each says less than it used to — only this exercises the merge.
     for (const medium of ['music', 'artwork'] as const) {
       const started = Date.now()
       try {
