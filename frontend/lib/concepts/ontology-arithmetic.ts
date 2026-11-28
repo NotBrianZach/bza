@@ -507,12 +507,21 @@ const CONCEPTS: Concept[] = [
                 'Counting from the right and starting at zero: 3 is in position 0, 7 in position ' +
                 '1, 0 in position 2, 4 in position 3. The counting starts at zero because the ' +
                 'rightmost multiplier is 10⁰ = 1.',
+              socratic:
+                'Write another digit onto the left of 4073 and these four digits keep the values '
+                + 'they had; write one onto the right and not one of them does. Which end does '
+                + 'that make the end to count positions from, and why is the digit sitting there '
+                + 'numbered 0 rather than 1?',
             },
             {
               label: 'Turn each position into its multiplier',
               detail:
                 'Position n contributes 10ⁿ. So the digits are worth 4·10³, 0·10², 7·10¹ and ' +
                 '3·10⁰ respectively.',
+              socratic:
+                'The only multiplier you have so far is the 1 sitting at position 0. What does '
+                + 'moving one step left do to a multiplier, and what does that make position n '
+                + 'worth?',
             },
             {
               label: 'Why the zero still has to be written',
@@ -520,6 +529,10 @@ const CONCEPTS: Concept[] = [
                 '0·10² contributes nothing to the sum, so it looks droppable — but dropping the ' +
                 'symbol moves 4 into position 2 and changes it to 400. The zero is not a value, ' +
                 'it is a position-holder, and that is exactly what a positional system needs.',
+              socratic:
+                '0·10² adds nothing at all to the sum, so that term looks droppable. But leave '
+                + 'the symbol out of the numeral itself and you are writing a three-digit number '
+                + '— what is the 4 worth then, and what does that make the zero\'s job here?',
             },
           ],
           answer: '4·10³ + 0·10² + 7·10¹ + 3·10⁰',

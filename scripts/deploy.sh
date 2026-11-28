@@ -51,9 +51,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # lock can block a release. fds survive the `exec` at the end of this script,
 # so the verify step is inside the lock too.
 #
-# This guards this script. `templedb deploy project bza` run directly still
-# races, and so does deploy_bza_web.sh, which builds in the canonical checkout
-# instead — the service-side fix is item 4 of docs/BACKLOG.md.
+# This guards this script. The service guards itself as of templedb
+# 920D4FC185B2917C — `deploy()` holds its own flock on the working directory and
+# refuses a second deploy — so `templedb deploy project bza` run directly no
+# longer races, from the next NixOS rebuild onward. deploy_bza_web.sh still
+# does: it builds in the canonical checkout rather than the service's work_dir,
+# so it collides over the materialize, which neither lock covers.
 LOCK_FILE="/tmp/bza-deploy.lock"
 exec 9>>"$LOCK_FILE"
 if ! flock -n 9; then

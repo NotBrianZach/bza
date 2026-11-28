@@ -160,12 +160,22 @@ const {
  * a run that dropped one would be caught only by the `links` assertion. A
  * positional reference cannot name the subject an edge list is supposed to be
  * empty OF.
+ *
+ * `RELATIONS_AND_ORDERS` is here from the fifty-eighth, and it needs the empty
+ * claim for the same reason `CHANCE_AND_EVENTS` does — plus one this list has
+ * not had before. The eighteenth subject is the first whose id is a near miss
+ * for its own CONCEPT's id (`relations-and-orders` against `relations`), which is
+ * the hazard the tenth subject found, so its group asserts facts about this
+ * subject and about the absence of a subject called `relations`. Reaching either
+ * through a lookup keyed on a string would make the assertion circular: the
+ * thing being checked is which string names which object.
  */
 const {
   ONTOLOGIES, FUNCTIONS_AND_INVERSES: FUNCTIONS, RATIONAL_EXPRESSIONS,
   EXPONENTS_AND_LOGARITHMS: EXPONENTS, PLANE_GEOMETRY,
   STATEMENTS_AND_CONNECTIVES, PREDICATES_AND_QUANTIFIERS, METHODS_OF_PROOF,
   SETS_AND_MEMBERSHIP, COUNTING_AND_ARRANGEMENTS, CHANCE_AND_EVENTS,
+  RELATIONS_AND_ORDERS,
 } = ontology
 const offerings = req(join(outDir, 'concepts', 'offerings.js'))
 const { conceptsInOffering, relatedConcepts, conceptHref } = offerings
@@ -658,14 +668,31 @@ t('and the thirteenth came from the algebraic half of the area, not the number h
  * being reached at all and that is a different fact.
  *
  * THE "RESTS ENTIRELY ON THIS SUBJECT" SET IS ALSO EMPTY, and that is the more
- * useful of the two readings: this subject has no immediately-writable neighbour
- * left anywhere on the map. The nearest is `modular-arithmetic`, which inherited
- * the departing node's place in `number-theory` and names `euclidean-algorithm`
- * — authored — alongside `relations`, which is a node of `discrete-mathematics`
- * and is under a standing refusal (a relation is a set of pairs, so its defining
- * properties are judgements the engine cannot grade). So the arithmetic's own
- * frontier is blocked behind somebody else's refusal rather than behind its own
- * unwritten material, which is a thing no count of ready nodes shows.
+ * useful of the two readings: this subject has no neighbour left anywhere on the
+ * map that it could make writable BY ITSELF. The nearest is
+ * `modular-arithmetic`, which inherited the departing node's place in
+ * `number-theory` and names `euclidean-algorithm` — authored here — alongside
+ * `relations`, which belonged to a different area entirely.
+ *
+ * AND THE SECOND HALF OF THAT CLAIM USED TO BE A REFUSAL AND IS NOW A SUBJECT
+ * BOUNDARY, which is the one way this assertion has had to change and is worth
+ * the paragraph. It read: the arithmetic's own frontier is blocked behind
+ * somebody else's REFUSAL — `relations` being a set of pairs whose defining
+ * properties are judgements the engine cannot grade — rather than behind its own
+ * unwritten material. The fifty-eighth promotion overturned that refusal and
+ * authored `relations` into `relations-and-orders`, so `modular-arithmetic` is
+ * now READY and the sentence about a refusal is dead.
+ *
+ * What replaces it is the half that cannot die, and it is the half the group was
+ * always about: this node does not rest entirely on `arithmetic-foundations`,
+ * because one of its two prerequisites is a concept of ANOTHER SUBJECT. That was
+ * true while `relations` was a refused map node and it is true now that it is
+ * written material, and no promotion can make it false without re-declaring the
+ * node's `needs`. A claim that named the refusal was dated the moment somebody
+ * re-read the refusal; a claim that names the subject boundary is not. The
+ * general form, which the arithmetic header states and this is the second
+ * instance of: do not assert a neighbour's BLOCKER, assert the structural reason
+ * it is not yours to unblock.
  *
  * `percent`'s own dependent WAS the nearest thing to a successor and was never
  * one: `descriptive-statistics` named `percent` and `sigma-notation`, which is
@@ -727,16 +754,17 @@ t('and no map node rests ENTIRELY on this subject now, the nearest being blocked
       .filter(n => (n.needs ?? []).length > 0 && (n.needs ?? []).every(id => arith.has(id)))
     // Zero asserted directly, and then the reason, so this cannot read as a
     // quantifier over a drained list passing vacuously. `modular-arithmetic` is
-    // the nearest candidate and what stops it is `relations`, a node of another
-    // area — not anything this subject has left unwritten.
+    // the nearest candidate and the reason it is not this subject's to unblock
+    // is that its SECOND prerequisite belongs to another subject — which is
+    // structural, where the refusal this used to name was re-readable.
     const nearest = AREAS.flatMap(a => a.nodes).find(n => n.id === 'modular-arithmetic')
     return wholly.length === 0
       && (nearest.needs ?? []).filter(id => arith.has(id)).length === 1
       && (nearest.needs ?? []).includes('euclidean-algorithm')
       && isTeachable(MATHEMATICS, 'euclidean-algorithm')
       && (nearest.needs ?? []).includes('relations')
-      && !isTeachable(MATHEMATICS, 'relations')
-      && areaOf(MATHEMATICS, 'relations') === 'discrete-mathematics'
+      && !arith.has('relations')
+      && areaOf(MATHEMATICS, 'relations') !== 'arithmetic-foundations'
   })(),
   AREAS.flatMap(a => a.nodes)
     .filter(n => (n.needs ?? []).length > 0 && (n.needs ?? []).every(id =>
@@ -6356,12 +6384,58 @@ t('the gate tightened onto the dimension and three of the five lists still say s
  * never looks past it. Asserting that keeps the group measuring the thing it
  * was built to measure: which ancestor a dependent is actually held at, and
  * that authoring moves it NEARER rather than merely shorter.
+ *
+ * AND THE FIFTY-SIXTH MOVED IT ONE NEARER AGAIN, BY THE IDENTICAL MECHANISM,
+ * which is the fifth time this group has been rewritten and the point at which
+ * the rewrites stop being incidents and become the measure. `diagonalisation`
+ * is a concept of `matrices-and-determinants` now, it sits directly below all
+ * three of these nodes, so the walk stops there and `eigenvalues` drops out of
+ * all three lists at once — exactly as `basis-and-dimension` dropped out when
+ * `eigenvalues` was written and `linear-independence` before it.
+ *
+ * SO THE NAME IN THIS ASSERTION IS A MOVING PART AND IS WORTH READING AS ONE.
+ * Four times now a promotion has written the node these three were held at and
+ * this group has had to name its successor. The thing that does NOT move is the
+ * shape — three dependents, one shared gate, and authoring that gate moves all
+ * three one step nearer in a single edit — and that is what the assertion is
+ * for. Whoever writes `spectral-theorem` will be back here: the walk will then
+ * stop at it for the two that name it, and `numerical-linear-algebra` will be
+ * held at the SVD instead, so the three lists will stop agreeing for the first
+ * time and this group will have to split rather than be renamed.
+ *
+ * AND THE FIFTY-SEVENTH DID WRITE IT, SO THE SPLIT THE PARAGRAPH ABOVE
+ * PREDICTED HAS HAPPENED — right about the event and wrong about which way the
+ * lists would part, which is worth separating.
+ *
+ * `spectral-theorem` is a concept of `matrices-and-determinants` now. The walk
+ * stops at an authored concept, so the node is no longer walked THROUGH, and
+ * the three lists part in two directions at once rather than one:
+ *
+ *  - The promoted concept's OWN gate is `diagonalisation` and
+ *    `inner-product-spaces`, its two prerequisites, both written.
+ *  - `singular-value-decomposition` and `numerical-linear-algebra` are now held
+ *    at the promoted concept, so `diagonalisation` LEAVES both their lists and
+ *    `inner-product-spaces` leaves them too — the promoted concept hides both,
+ *    exactly as it was itself hiding `vector-spaces` and `dot-product-geometry`
+ *    at the twenty-third.
+ *
+ * So the prediction's "the three lists will stop agreeing" is right and its
+ * "`numerical-linear-algebra` will be held at the SVD instead" is not: the SVD
+ * is still a NODE, so the walk looks through it and both of those two are held
+ * at `spectral-theorem`. A walk stops at authored material, not at the nearest
+ * name. The two that are above the promoted concept therefore still agree with
+ * each other and only the promoted one differs, which is a two-way split rather
+ * than the three-way one predicted.
+ *
+ * WHAT IS ASSERTED IS THEREFORE PER-GROUP RATHER THAN OVER ALL THREE, and the
+ * permanent half — four names have left these lists by being written, and none
+ * has come back — is what the shared clause keeps.
  */
 const SAME_SIZE_TURNOVER = [
   'spectral-theorem', 'numerical-linear-algebra',
   'singular-value-decomposition',
 ]
-t('and in three more the dimension has gone entirely, the eigenvalue having been written under it',
+t('and in three more the dimension has gone entirely, four names deep now',
   SAME_SIZE_TURNOVER.length === 3
   && SAME_SIZE_TURNOVER.every(id =>
     // The turnover this group recorded is complete: neither the axioms, nor
@@ -6369,11 +6443,31 @@ t('and in three more the dimension has gone entirely, the eigenvalue having been
     !gatingPrerequisitesOf(MATHEMATICS, id).includes('basis-and-dimension')
     && !gatingPrerequisitesOf(MATHEMATICS, id).includes('linear-independence')
     && !gatingPrerequisitesOf(MATHEMATICS, id).includes('vector-spaces')
-    // And what replaced it is one concept nearer, which is the mechanism
-    // rather than a coincidence of three lists.
-    && gatingPrerequisitesOf(MATHEMATICS, id).includes('eigenvalues')
-    && isTeachable(MATHEMATICS, 'eigenvalues')
-    && gatingPrerequisitesOf(MATHEMATICS, id).includes('inner-product-spaces')),
+    // Nor the eigenvalue, which this group named until the fifty-sixth wrote
+    // the concept sitting between it and these three. Asserted as an ABSENCE
+    // rather than dropped, so the step is visible rather than inferred.
+    && !gatingPrerequisitesOf(MATHEMATICS, id).includes('eigenvalues')
+    // And every one of the four is still reachable and still written — each has
+    // moved out of the GATE, not out of the graph, which is the distinction a
+    // plain absence check would lose.
+    && ['vector-spaces', 'linear-independence', 'basis-and-dimension', 'eigenvalues']
+      .every(p => isTeachable(MATHEMATICS, p)))
+  // THE SPLIT, asserted per side rather than quantified over all three. The
+  // promoted concept is held at its own two prerequisites; the two nodes above
+  // it are held at IT, which hides both of those from them.
+  && gatingPrerequisitesOf(MATHEMATICS, 'spectral-theorem').slice().sort().join(' ')
+    === 'diagonalisation inner-product-spaces'
+  && ['singular-value-decomposition', 'numerical-linear-algebra'].every(id =>
+    gatingPrerequisitesOf(MATHEMATICS, id).includes('spectral-theorem')
+    && !gatingPrerequisitesOf(MATHEMATICS, id).includes('diagonalisation')
+    && !gatingPrerequisitesOf(MATHEMATICS, id).includes('inner-product-spaces'))
+  // And the reason the two above it still agree with each other: the SVD is a
+  // NODE, so the walk looks through it rather than stopping there — which is
+  // what the fifty-sixth's prediction got wrong.
+  && !isTeachable(MATHEMATICS, 'singular-value-decomposition')
+  && AREAS.some(a => a.nodes.some(n => n.id === 'singular-value-decomposition'))
+  && isTeachable(MATHEMATICS, 'spectral-theorem')
+  && prerequisitesOf(MATHEMATICS, 'spectral-theorem').includes('diagonalisation'),
   SAME_SIZE_TURNOVER
     .map(id => `${id}: ${gatingPrerequisitesOf(MATHEMATICS, id).length} entries, `
       + `${gatingPrerequisitesOf(MATHEMATICS, id).join('/')}`).join(' | '))
@@ -6522,11 +6616,47 @@ t('both stranded needs are ontology edges, so this area owes no links entry for 
     && areaOf(MATHEMATICS, from) === 'vectors-and-independence'),
   MATHEMATICS.edges.filter(e => e.to === 'inner-product-spaces')
     .map(e => `${e.from}@${areaOf(MATHEMATICS, e.from)}:${e.promotedBy}`).join(' '))
-t('and no links entry of any area names it, so nothing was handed back or dropped',
+/*
+ * THIS CLAIM HELD FOR THIRTY-FOUR PROMOTIONS AND THE FIFTY-SEVENTH ENDED IT,
+ * AND THE EVENT IS NOT THE ONE THE CLAIM WAS GUARDING AGAINST.
+ *
+ * It used to read "no `links` entry of any area names it, so nothing was handed
+ * back or dropped" — a check about THIS promotion, which stranded both of its
+ * `needs` into the receiving ontology and owed nothing. That half is permanent
+ * and is kept.
+ *
+ * What is no longer true is the blanket absence. The fifty-seventh promoted
+ * `spectral-theorem`, whose `needs` were `diagonalisation` and this concept, and
+ * the second of those could not go in the receiving ontology — so
+ * `linear-algebra` now carries `inner-product-spaces -> spectral-theorem`. That
+ * is a LATER promotion's stranded edge pointing OUT of this concept, not a
+ * hand-back of anything this one stranded, and the two are told apart by
+ * direction: a hand-back would have this concept as the `to`.
+ *
+ * So the assertion is split rather than relaxed. Nothing names this concept as a
+ * destination anywhere — which is the hand-back check and is what the original
+ * line was for — and the one entry naming it as a source is accounted for by
+ * name, with the promotion that created it identified. A plain "no entry
+ * mentions it" could only have been kept by deleting the information.
+ */
+t('no links entry points AT it, and the one pointing out of it is a later promotion\'s',
+  // The hand-back check, which is the durable half: nothing anywhere names this
+  // concept as a `links` destination, in any area.
   AREAS.flatMap(a => (a.links ?? []).map(l => `${a.id}:${l.from}->${l.to}`))
-    .filter(s => s.includes('inner-product-spaces')).length === 0,
+    .filter(s => s.endsWith('->inner-product-spaces')).length === 0
+  // The one entry naming it at all, by name and in the right area — the area
+  // that owned the DEPARTING node, which is not the area holding this end.
+  && AREAS.flatMap(a => (a.links ?? []).map(l => `${a.id}:${l.from}->${l.to}`))
+    .filter(s => s.includes('inner-product-spaces')).join(' ')
+    === 'linear-algebra:inner-product-spaces->spectral-theorem'
+  // And it is a stranded prerequisite of a concept authored LATER, not anything
+  // this promotion left behind: the far end is a concept now, in a third
+  // subject, and it names this one in its own gate.
+  && isTeachable(MATHEMATICS, 'spectral-theorem')
+  && conceptById(MATHEMATICS, 'spectral-theorem')?.subjectId === 'matrices-and-determinants'
+  && gatingPrerequisitesOf(MATHEMATICS, 'spectral-theorem').includes('inner-product-spaces'),
   AREAS.flatMap(a => (a.links ?? []).map(l => `${a.id}:${l.from}->${l.to}`))
-    .filter(s => s.includes('inner-product-spaces')).join(' ') || 'none, as it should be')
+    .filter(s => s.includes('inner-product-spaces')).join(' ') || 'none')
 /*
  * The three edges out, with the area each is declared in named. Two were here
  * and the third is in another map file, which is the claim a check scoped to
@@ -6572,15 +6702,53 @@ t('the three edges declared at the far ends survive, once each, one of them reho
  * it used to be walked through to, and grows when the node names some of them
  * in its own `needs` as well. Here it hides both, so five lists all got shorter.
  */
+/*
+ * AND TWO OF THE FIVE HAVE SINCE BEEN HIDDEN FROM IT, BY THE SAME MECHANISM
+ * RUNNING ONE LEVEL UP — which is this group's own claim being made again rather
+ * than undone, and is worth recording in those terms.
+ *
+ * The fifty-seventh authored `spectral-theorem`, which sat between this concept
+ * and two of the five. A walk stops at authored material, so
+ * `singular-value-decomposition` and `numerical-linear-algebra` are now held at
+ * the spectral theorem and this concept has LEFT both their lists — exactly as
+ * `vector-spaces` and `dot-product-geometry` left all five when this concept was
+ * written. The tightening does not reverse; it moves up the chain, and the list
+ * of places a given concept gates SHRINKS as the material above it gets written.
+ *
+ * So the five split three ways and the partition is asserted rather than the
+ * count: the promoted concept gates on it directly, two still gate on it
+ * through unwritten nodes, and two are now held at the promoted concept
+ * instead. The membership is what matters — a `length === 5` would have gone
+ * red here too, and a `length >= 3` would pass while saying nothing about which.
+ */
 const IPS_GATED = [
   'spectral-theorem', 'least-squares', 'singular-value-decomposition',
   'numerical-linear-algebra', 'functional-analysis-intro',
 ]
-t('the gate tightened onto the inner product in five places, two of them in other files',
-  IPS_GATED.every(id =>
+/* The two the fifty-seventh's concept now stands between. */
+const IPS_HIDDEN_AT_57 = ['singular-value-decomposition', 'numerical-linear-algebra']
+const IPS_STILL_GATED = IPS_GATED.filter(id => !IPS_HIDDEN_AT_57.includes(id))
+t('the gate tightened onto the inner product, and two of the five are now held above it',
+  // The three that still name it, one of them in another file. Membership, not
+  // count: `functional-analysis-intro` is the one a check scoped to this area
+  // would miss and `spectral-theorem` is the one that arrived by being written.
+  IPS_STILL_GATED.slice().sort().join(' ')
+    === 'functional-analysis-intro least-squares spectral-theorem'
+  && IPS_STILL_GATED.every(id =>
     gatingPrerequisitesOf(MATHEMATICS, id).includes('inner-product-spaces')
     && !gatingPrerequisitesOf(MATHEMATICS, id).includes('vector-spaces')
-    && !gatingPrerequisitesOf(MATHEMATICS, id).includes('dot-product-geometry')),
+    && !gatingPrerequisitesOf(MATHEMATICS, id).includes('dot-product-geometry'))
+  // The two that no longer do, with the concept that hides them named — and the
+  // two absences this group was originally about still absent from them, so the
+  // tightening it recorded was not undone, it was superseded.
+  && IPS_HIDDEN_AT_57.every(id =>
+    !gatingPrerequisitesOf(MATHEMATICS, id).includes('inner-product-spaces')
+    && gatingPrerequisitesOf(MATHEMATICS, id).includes('spectral-theorem')
+    && !gatingPrerequisitesOf(MATHEMATICS, id).includes('vector-spaces')
+    && !gatingPrerequisitesOf(MATHEMATICS, id).includes('dot-product-geometry'))
+  // And the concept doing the hiding names this one in its own gate, so the
+  // dependency did not disappear from the graph — it moved one step up it.
+  && gatingPrerequisitesOf(MATHEMATICS, 'spectral-theorem').includes('inner-product-spaces'),
   IPS_GATED.map(id => `${id}: ${gatingPrerequisitesOf(MATHEMATICS, id).length} entries, `
     + `${gatingPrerequisitesOf(MATHEMATICS, id).join('/')}`).join(' | '))
 t('and every gate it names is teachable, so each is somewhere to go',
@@ -6739,10 +6907,41 @@ t('and that links entry gates, both of its ends having material',
   && gatingPrerequisitesOf(MATHEMATICS, 'rank-nullity').slice().sort().join(' ')
     === 'basis-and-dimension gaussian-elimination',
   gatingPrerequisitesOf(MATHEMATICS, 'rank-nullity').join('/'))
-t('and no pre-existing links entry named it, so nothing was handed back', (() => {
-  const naming = AREAS.flatMap(a => (a.links ?? []).map(l => `${a.id}:${l.from}->${l.to}`))
-    .filter(s => s.includes('rank-nullity'))
-  return naming.length === 1 && naming[0] === 'linear-algebra:gaussian-elimination->rank-nullity'
+/*
+ * AND THE ABSENCE NEEDED A DIRECTION, which the fifty-sixth promotion found by
+ * tripping this assertion — and tripping it in the direction that means the
+ * claim SUCCEEDED rather than failed.
+ *
+ * It used to require that exactly ONE `links` entry anywhere mentions this
+ * concept at all, its own. The claim it was making is about being handed
+ * something back: a pre-existing entry with this concept as the `to` would have
+ * become a duplicate of an ordinary `needs` the day the far end was authored,
+ * and `composeAtlas` emits the same edge twice without noticing. That is a
+ * claim about the `to` side only.
+ *
+ * The fifty-sixth added `linear-algebra:rank-nullity->diagonalisation`, with
+ * this concept as the `from`. Appearing as a `from` is the opposite of a cost:
+ * it means a later promotion NEEDED this concept and had nowhere else to
+ * declare the edge. A substring filter over both ends cannot tell the two apart,
+ * so the repair is to say which side each claim is about — and to assert the
+ * `from` side as a POSITIVE, since a later arrival there is this concept's work
+ * being used.
+ */
+t('no links entry hands this concept an edge back, and the ones naming it as a source are later work', (() => {
+  const entries = AREAS.flatMap(a => (a.links ?? []).map(l => ({ area: a.id, ...l })))
+  const into = entries.filter(l => l.to === 'rank-nullity')
+  const outOf = entries.filter(l => l.from === 'rank-nullity')
+  return into.length === 1
+    && `${into[0].area}:${into[0].from}` === 'linear-algebra:gaussian-elimination'
+    // The source side: every entry is in the area this concept LEFT, which is
+    // where a stranded edge of a departed node has to be filed, and every one
+    // carries a `because` so none is a bare id pair.
+    && outOf.length >= 1
+    && outOf.every(l => l.area === 'linear-algebra' && typeof l.because === 'string'
+      && l.because.length > 40)
+    // And each far end is an authored concept rather than a node, which is what
+    // makes the entry a real gate rather than a reservation.
+    && outOf.every(l => isTeachable(MATHEMATICS, l.to))
 })(), AREAS.flatMap(a => (a.links ?? []).map(l => `${a.id}:${l.from}->${l.to}`))
   .filter(s => s.includes('rank-nullity')).join(' '))
 /*
@@ -6990,14 +7189,45 @@ t('the two edges declared at the far ends survive, once each, across two map fil
  * into the set, and the reason it did not is `singular-value-decomposition`
  * having `spectral-theorem` above it. Both of those are still true and neither
  * can be undone by a later promotion out of this area.
+ *
+ * THAT LAST SENTENCE IS WRONG AND THE FIFTY-SEVENTH PROVED IT, which is the
+ * most useful thing this group now records.
+ *
+ * "Neither can be undone by a later promotion out of this area" was written
+ * about the NEGATIVE — the SVD not being a root — and read as permanent because
+ * the reason for it was a node of this area sitting above it. The fifty-seventh
+ * authored that node. `spectral-theorem` is a concept of
+ * `matrices-and-determinants`, so `areaOntology` finds no in-area prerequisite
+ * for the SVD any more and the SVD IS a root. The claim was not stale; it was a
+ * claim about an absence whose cause was a map node, and a map node is exactly
+ * the kind of thing a promotion removes.
+ *
+ * The lesson generalises past this line and is why it is spelled out rather
+ * than patched: "X is not a root because node Y is above it" is never permanent,
+ * because authoring Y is a one-line change somebody makes on purpose. What IS
+ * permanent is the history — at the time of this promotion the SVD named a node
+ * of this area and did not become rooted — and that is now asserted as the
+ * disjunction over the two states the far node can be in, the same shape the
+ * fifty-fourth's group adopted for the same reason.
  */
-t('the departure substituted nothing, which is what made it a shrink',
-  !roots(areaOntology(LINALG)).includes('singular-value-decomposition')
+t('the departure substituted nothing at the time, and the reason has since been written',
+  // The durable half: this promotion's own departing node is recorded as gone.
+  LINALG.departed.includes('least-squares')
+  // The SVD still names `spectral-theorem` in its own `needs`, which is the
+  // dependency that carried the exclusion and is what did not change.
   && LINALG.nodes.some(n => n.id === 'singular-value-decomposition')
   && LINALG.nodes.find(n => n.id === 'singular-value-decomposition')
     .needs.includes('spectral-theorem')
-  && LINALG.nodes.some(n => n.id === 'spectral-theorem')
-  && LINALG.departed.includes('least-squares'),
+  // And the exclusion itself, as the disjunction: while `spectral-theorem` was a
+  // NODE of this area the SVD was held inside the area and was not a root;
+  // once it is an authored concept the hold is gone and the SVD is one. Exactly
+  // one of the two states obtains, and asserting the pair is what keeps the
+  // historical claim checkable after the event that ended it.
+  && ((LINALG.nodes.some(n => n.id === 'spectral-theorem')
+      && !roots(areaOntology(LINALG)).includes('singular-value-decomposition'))
+    || (isTeachable(MATHEMATICS, 'spectral-theorem')
+      && !LINALG.nodes.some(n => n.id === 'spectral-theorem')
+      && roots(areaOntology(LINALG)).includes('singular-value-decomposition'))),
   roots(areaOntology(LINALG)).join(' '))
 /*
  * THE GATE THAT DID NOT MOVE, which is the control this file has not had for a
@@ -7328,8 +7558,23 @@ t('nothing anywhere depends on it, which is the factor this promotion lost on',
  * string that happened to read as a count of one, and the next promotion out of
  * this yield made it wrong without making anything about the claim wrong. Naming
  * the pair says which two went and leaves the third identifiable.
+ *
+ * AND THE SET IS NOW FULLY DRAINED, at the fifty-sixth. All three of the nodes
+ * `eigenvalues` unlocked are authored and none is a node any more, so the
+ * "two spent, one still a node" pair of facts has run out. The drained state is
+ * asserted rather than the filter widened until something falls in again, which
+ * is the move this file has had to make twice before: a set that keeps being
+ * narrowed to whatever still passes ends as an `every` over nothing, which
+ * passes while claiming nothing.
+ *
+ * SO THE CLAIM THIS GROUP NOW MAKES IS COMPLETION, and it is a stronger claim
+ * than the one it replaces. Three promotions in a row — the fifty-fourth, the
+ * fifty-fifth and the fifty-sixth — each took one of the three nodes a single
+ * earlier promotion made ready. That is a yield being spent to the last member,
+ * which is a better thing to be able to say about the fifty-third than that two
+ * of its three had gone.
  */
-t('eigenvalues has since been written, and the three it unlocked are ready or spent',
+t('eigenvalues has since been written, and all three it unlocked are now spent',
   // Not a node any more, which is what fired this tripwire.
   !DUAL_LINALG.nodes.some(n => n.id === 'eigenvalues')
   && isTeachable(MATHEMATICS, 'eigenvalues')
@@ -7348,11 +7593,17 @@ t('eigenvalues has since been written, and the three it unlocked are ready or sp
     AREAS.flatMap(a => a.nodes).find(n => n.id === id)?.needs?.includes('eigenvalues')
     || MATHEMATICS.edges.some(e => e.kind === 'prerequisite'
       && e.from === 'eigenvalues' && e.to === id))
-  // Two of the three have been spent so far, named rather than counted, and the
-  // third is still a node of the area — which is the pair of facts that moves.
+  // All three have been spent, named rather than counted, and NONE is a node
+  // any more — the drained state, asserted as itself.
   && ['cayley-hamilton', 'diagonalisation', 'markov-chains']
-    .filter(id => isTeachable(MATHEMATICS, id)).join(' ') === 'cayley-hamilton markov-chains'
-  && DUAL_LINALG.nodes.some(n => n.id === 'diagonalisation'),
+    .filter(id => isTeachable(MATHEMATICS, id)).join(' ')
+      === 'cayley-hamilton diagonalisation markov-chains'
+  && ['cayley-hamilton', 'diagonalisation', 'markov-chains']
+    .every(id => !AREAS.flatMap(a => a.nodes).some(n => n.id === id))
+  // And each landed in a subject, so "spent" means authored somewhere real
+  // rather than merely absent from the node list.
+  && ['cayley-hamilton', 'diagonalisation', 'markov-chains']
+    .every(id => conceptById(MATHEMATICS, id) !== null),
   `${dependentsOf(MATHEMATICS, 'eigenvalues').join(' ')} depend on eigenvalues`)
 
 /*
@@ -9157,16 +9408,28 @@ t('the fourth departure left TWO nodes rooted where its predecessors each left o
   })(),
   ['relations', 'counting-principles']
     .map(id => `${id}<-${prerequisitesOf(MATHEMATICS, id).join('|')}`).join(' ; '))
+/*
+ * THE COST ASYMMETRY, READ OFF THE COMPOSED GRAPH RATHER THAN OFF THE NODE —
+ * and the rewrite is the fifty-eighth promotion collecting a bill this
+ * assertion did not know it had. It used to find `relations` in
+ * `DISCRETE_AREA.nodes` and read its `needs`, which answered correctly for
+ * fourteen promotions and then answered `[]` the moment the node became a
+ * concept. The claim it was making is about the EDGE, and an edge outlives the
+ * node that declared it: `composeAtlas` resolves a `links` entry into the same
+ * `prerequisite` edge the `needs` produced, so `prerequisitesOf` answers `sets`
+ * either side of the promotion.
+ *
+ * The general form, which is the third instance in this file: when a claim is
+ * about an edge, do not reach for it through `nodes.find`. A node is a
+ * temporary home for an edge and the composed graph is the permanent one.
+ */
 t('and the two it rooted did not cost the same to promote, which the fifth departure paid',
-  (() => {
-    const relations = DISCRETE_AREA.nodes.find(n => n.id === 'relations')
-    return (relations?.needs ?? []).join(',') === 'sets'
-      && prerequisitesOf(MATHEMATICS, 'counting-principles').slice().sort().join(',')
-        === 'binomial-theorem,sets'
-      && conceptById(MATHEMATICS, 'binomial-theorem')?.subjectId === 'rational-expressions'
-      && conceptById(MATHEMATICS, 'sets')?.subjectId === 'sets-and-membership'
-  })(),
-  `relations <- ${(DISCRETE_AREA.nodes.find(n => n.id === 'relations')?.needs ?? []).join('|')}; `
+  prerequisitesOf(MATHEMATICS, 'relations').join(',') === 'sets'
+  && prerequisitesOf(MATHEMATICS, 'counting-principles').slice().sort().join(',')
+    === 'binomial-theorem,sets'
+  && conceptById(MATHEMATICS, 'binomial-theorem')?.subjectId === 'rational-expressions'
+  && conceptById(MATHEMATICS, 'sets')?.subjectId === 'sets-and-membership',
+  `relations <- ${prerequisitesOf(MATHEMATICS, 'relations').join('|')}; `
   + `counting-principles <- `
   + `${prerequisitesOf(MATHEMATICS, 'counting-principles').join('|')}`)
 /*
@@ -9274,12 +9537,40 @@ t('the thirty-ninth promotion\'s links entry is untouched and is still the only 
  * ABSENT, which is the half that distinguishes a tightening from an addition. A
  * `length === 2` check would pass if some unrelated gate appeared and one of
  * these persisted.
+ *
+ * AND IT TIGHTENED A SECOND TIME, BY THE SAME MECHANISM AND FROM THE OTHER
+ * SIDE, WHICH IS WHY THIS GROUP'S FIGURE MOVED WITHOUT THIS AREA BEING TOUCHED.
+ * The set was `euclidean-algorithm sets`, and the `sets` in it was never this
+ * node's prerequisite: `modular-arithmetic` names `relations`, which was an
+ * EMPTY node, so the walk passed through it to the concept beneath. The
+ * fifty-eighth promotion authored `relations`, so the walk now stops there and
+ * the set is `euclidean-algorithm relations`.
+ *
+ * That is a THIRD instance of the thing this group exists to measure, and the
+ * useful part is that it needed no edit to `number-theory` at all — a promotion
+ * in `discrete-mathematics` tightened a gate in `number-theory` because the gate
+ * had been resting on a node two steps down. So "gating tightens, never loosens,
+ * as material is authored" is not a claim about the area being authored; it is a
+ * claim about every node standing above the one that got written. The size held
+ * at two while a member changed, which is the same shape as the root-set trap
+ * below and is the reason this is an exact set and not a length.
  */
 t('the gate above it stops at the written concept instead of walking past it',
   gatingPrerequisitesOf(MATHEMATICS, 'modular-arithmetic').slice().sort().join(' ')
-    === 'euclidean-algorithm sets'
+    === 'euclidean-algorithm relations'
   && gatingPrerequisitesOf(MATHEMATICS, 'modular-arithmetic')
-    .every(p => isTeachable(MATHEMATICS, p)),
+    .every(p => isTeachable(MATHEMATICS, p))
+  // The two names the walk used to answer with and no longer does. `sets` is the
+  // one the fifty-eighth removed and it is asserted absent for the reason the
+  // paragraph above gives: a gate resting on it was reading through an empty
+  // node, so its disappearance is the tightening rather than a lost edge.
+  && !gatingPrerequisitesOf(MATHEMATICS, 'modular-arithmetic').includes('sets')
+  // `allPrerequisitesOf` and not `prerequisitesOf`, which is one hop and would
+  // make this clause vacuously false: `sets` is two steps below this node, via
+  // `relations`. The claim is that the edge is still THERE and merely no longer
+  // GATES, which is the difference between a tightening and a lost edge, and
+  // only the transitive walk can say it.
+  && allPrerequisitesOf(MATHEMATICS, 'modular-arithmetic').includes('sets'),
   gatingPrerequisitesOf(MATHEMATICS, 'modular-arithmetic').join(', '))
 
 /*
@@ -9579,18 +9870,47 @@ t('the node is gone and the concept is real, which is the collision rule',
  * bound would have absorbed both changes in silence, and instead each one
  * printed its new count on the red line and was read off it. That is the
  * behaviour the comment above promised, now exercised.
+ *
+ * AND A THIRD TIME AT THE FIFTY-EIGHTH, DOWNWARD, WHICH IS THE FIRST TIME THIS
+ * FIGURE HAS FALLEN. `relations` left for `relations-and-orders`, so
+ * twenty-three became TWENTY-TWO and eighteen of headroom became seventeen —
+ * still the most of any area holding a ready node. Worth one line because the
+ * two bumps above were both additions from splitting a node, and a reader who
+ * had only ever seen this number grow might take the direction for a property of
+ * the figure. It moves both ways: a split adds and a promotion takes away.
+ *
+ * AND THEN THE FIGURE LEFT THIS GROUP ALTOGETHER, at the fifty-ninth, which is
+ * the repair the paragraph below prescribes applied to the claim above it rather
+ * than only to the `links` list. Two promotions in a row had to come back here
+ * and edit the forty-fourth's group to record something that is not about the
+ * forty-fourth, and that is the definition of a figure sitting in the wrong
+ * place. It now lives in the fifty-ninth's group, which is the promotion that
+ * last moved it. What this group asserts instead is the only part of it that is
+ * a claim about THIS promotion: that the node it took is gone from the area, and
+ * that the area is clear of the stub floor — the second being a global invariant
+ * rather than a count, so no later promotion has to touch it.
  */
-t('twenty-three nodes and eighteen of headroom, counted in this group and no other',
-  P44_COUNTING.nodes.length === 23
-  && P44_COUNTING.nodes.length - 5 === 18
-  && AREAS.filter(a => a.nodes.length < 5).length === 0,
-  `discrete ${P44_COUNTING.nodes.length}, headroom ${P44_COUNTING.nodes.length - 5}`)
+t('the node this promotion took is gone from the area, and no area is a stub',
+  !P44_COUNTING.nodes.some(n => n.id === 'counting-principles')
+  && isTeachable(MATHEMATICS, 'counting-principles')
+  && AREAS.filter(a => a.nodes.length + (a.departed?.length ?? 0) < 5).length === 0,
+  `counting-principles a node: `
+  + `${P44_COUNTING.nodes.some(n => n.id === 'counting-principles')}; `
+  + `stub areas: ${AREAS.filter(a => a.nodes.length + (a.departed?.length ?? 0) < 5).length}`)
 /*
- * BOTH STRANDED EDGES, AND THE LENGTH. Six entries where there were four, which
- * is the first time one promotion has added two to one area — and the reason is
- * structural rather than incidental: the departing node's `needs` pointed into
- * two different authored subjects, so there was no host that could have absorbed
- * either as an ordinary `prerequisite`.
+ * BOTH STRANDED EDGES, NAMED RATHER THAN COUNTED — and the rewrite is this
+ * group paying a bill it wrote for itself. It used to assert the area's whole
+ * `links` list by length AND by an ordered join of every entry, which made every
+ * later promotion out of this area edit the forty-fourth's group to record
+ * something that is not about the forty-fourth. The fifty-eighth added a seventh
+ * entry and that is what collected: six became seven and the join grew a term.
+ *
+ * So what is asserted now is THIS promotion's own two edges, by membership, plus
+ * the one property every entry must have. The length lives nowhere, because it is
+ * not a fact about any single promotion. That is the repair the thirty-seventh
+ * promotion prescribed and the same one the node count above took — a claim about
+ * a set a later change GROWS belongs in the group of the change that last grew
+ * it, and here that would be a different group every time.
  *
  * The negative clause is the one with teeth. Neither edge may sit in an
  * ontology's own `EDGES`, because an authored ontology may only name concepts it
@@ -9598,12 +9918,13 @@ t('twenty-three nodes and eighteen of headroom, counted in this group and no oth
  * would be caught by `ontologyProblems`, and a run that simply dropped one would
  * be caught only here.
  */
-t('both of its stranded edges are links entries, so the area now holds six',
-  P44_LINKS.length === 6
-  && P44_LINKS.map(l => `${l.from}->${l.to}`).join(' ')
-    === 'geometric-proof->propositional-logic propositional-logic->quantifiers '
-      + 'quantifiers->proof-techniques proof-techniques->sets '
-      + 'sets->counting-principles binomial-theorem->counting-principles'
+t('both of its stranded edges are links entries, named rather than counted here',
+  ['sets->counting-principles', 'binomial-theorem->counting-principles'].every(e =>
+    P44_LINKS.map(l => `${l.from}->${l.to}`).includes(e))
+  // Still two and not three: a later run restating either would be a duplicate
+  // `composeAtlas` does not notice, so the count of entries pointing AT this
+  // promotion's node is asserted even though the list's total length is not.
+  && P44_LINKS.filter(l => l.to === 'counting-principles').length === 2
   && P44_LINKS.every(l => !!l.because),
   P44_LINKS.map(l => `${l.from}->${l.to}`).join(' '))
 t('and no ontology could have held either, both far ends being other subjects',
@@ -9704,10 +10025,18 @@ t('and every edge that names it is a prerequisite, which is all that is left to 
  * Anchoring there would have emptied this slot again at the next promotion.
  * `generating-functions` stands behind two layers of unwritten nodes in two
  * areas, so it cannot be a ready candidate for several promotions.
+ *
+ * THE FULL LIST NO LONGER LIVES HERE, for the reason the node count above gave
+ * up the same claim: the fifty-ninth promotion emptied this region's GRAPHS slot
+ * and so became the run that last changed the three. Asserting the whole triple
+ * in this group made every later refill edit the forty-fourth's assertion to say
+ * something about a different promotion. What is asserted here is what the
+ * forty-fourth actually did — the node it took is out of the list, the refill it
+ * chose is in it, and every anchor resolves to a node of the area — and the
+ * triple is named in the fifty-ninth's group.
  */
-t('its vacated anchor was refilled, and the three live here because this run changed them',
-  (regionBy('burdervruke').anchors ?? []).slice().sort().join(',')
-    === 'formal-logic-and-incompleteness,generating-functions,graphs'
+t('its vacated anchor was refilled, and the refill it chose is still an anchor',
+  (regionBy('burdervruke').anchors ?? []).includes('generating-functions')
   && !(regionBy('burdervruke').anchors ?? []).includes('counting-principles')
   && (regionBy('burdervruke').anchors ?? []).every(id =>
     P44_COUNTING.nodes.some(n => n.id === id)),
@@ -9726,10 +10055,19 @@ t('and the obvious refill was refused because this promotion made it ready',
   && isTeachable(MATHEMATICS, 'mathematical-induction'),
   (P44_COUNTING.nodes.find(n => n.id === 'combinatorial-identities')?.needs ?? [])
     .map(id => `${id}:${isTeachable(MATHEMATICS, id) ? 'written' : 'not'}`).join(' '))
-t('the sixteenth subject is claimed by the same region, which now holds five',
-  (regionBy('burdervruke').authored ?? []).slice().sort().join(',')
-    === 'counting-and-arrangements,methods-of-proof,predicates-and-quantifiers,'
-      + 'sets-and-membership,statements-and-connectives'
+/*
+ * THE SIXTEENTH SUBJECT'S CLAIM, ASSERTED AS MEMBERSHIP RATHER THAN AS THE WHOLE
+ * LIST — the same repair the `links` assertion above took, collected by the same
+ * promotion. This used to pin burdervruke's `authored` array by a sorted join of
+ * all five entries, so the fifty-eighth adding `relations-and-orders` as a sixth
+ * redded a claim about the forty-fourth. What is permanent here is that THIS
+ * promotion's subject is claimed, that it is claimed exactly once, and that the
+ * region claiming it is the one holding the area the node left. The list's length
+ * belongs to whichever promotion last changed it, which is now the fifty-eighth's
+ * group.
+ */
+t('the sixteenth subject is claimed exactly once, by the region that lost the node',
+  (regionBy('burdervruke').authored ?? []).includes('counting-and-arrangements')
   && regionForArea('discrete-mathematics')?.id === 'burdervruke'
   && armatureRegions().filter(r =>
     (r.authored ?? []).includes('counting-and-arrangements')).length === 1,
@@ -9754,11 +10092,24 @@ t('the sixteenth subject is claimed by the same region, which now holds five',
  * never by length: a `length === 2` check would have passed through the
  * thirty-eighth's state and gone red here, reporting a size change when what
  * matters is which three.
+ *
+ * AND THE LIVE MEMBERSHIP HAS NOW MOVED OUT OF THIS GROUP, which is the rule
+ * above applied to itself. The fifty-eighth promotion took `relations` — a
+ * member of the very set this group pinned — so the sorted join went red for a
+ * reason that is not about the forty-fourth. The live set is asserted by named
+ * membership in the fifty-eighth's group, once, and what stays here is the pair
+ * of claims that are permanently true OF THIS PROMOTION: the two nodes it rooted
+ * are exactly the two that named its departing node, and its departing node is
+ * not itself a root. Both survive any later departure.
+ *
+ * The sequence of sizes is kept in the comment rather than in an assertion for
+ * the same reason: 1 → 1 → 1 → 1 → 2 → 3 → 4 across seven promotions is history,
+ * and history belongs in prose where it cannot go red.
  */
 const P44_ROOTS = roots(areaOntology(P44_COUNTING))
-t('the root set GREW, both in-area dependents of the departing node becoming rooted',
-  P44_ROOTS.slice().sort().join(',')
-    === 'combinatorial-identities,recurrence-relations,relations'
+t('the two nodes this promotion rooted are roots, and its own node is not',
+  ['combinatorial-identities', 'recurrence-relations'].every(id =>
+    P44_ROOTS.includes(id))
   && !P44_ROOTS.includes('counting-principles')
   && P44_ROOTS.every(id => P44_COUNTING.nodes.some(n => n.id === id)),
   P44_ROOTS.join(', '))
@@ -9767,7 +10118,11 @@ t('and the two that arrived are exactly the nodes that named the departing one',
     (P44_COUNTING.nodes.find(n => n.id === id)?.needs ?? [])
       .includes('counting-principles')
     && prerequisitesOf(MATHEMATICS, id).includes('counting-principles'))
-  && (P44_COUNTING.nodes.find(n => n.id === 'relations')?.needs ?? []).join(',') === 'sets',
+  // The third member of the set this promotion left behind was `relations`, and
+  // it is a CONCEPT now rather than a node, so what is asserted of it is the
+  // thing that outlives the promotion: it rooted on `sets` and nothing else, so
+  // it was never one of the two this promotion rooted.
+  && prerequisitesOf(MATHEMATICS, 'relations').join(',') === 'sets',
   ['combinatorial-identities', 'recurrence-relations']
     .map(id => `${id}<-${(P44_COUNTING.nodes.find(n => n.id === id)?.needs ?? []).join('|')}`)
     .join(' ; '))
@@ -13221,6 +13576,24 @@ const P52_REFUSED = [
   'graphs-of-functions', 'linear-inequalities', 'non-euclidean-geometry', 'relations',
   'sampling-and-bias', 'supremum-and-completeness', 'word-problems',
 ]
+/*
+ * `relations` LEFT THIS LIST AT THE FIFTY-EIGHTH, BY BEING OVERTURNED AND
+ * WRITTEN, and it is named here as a literal rather than removed from the array
+ * above for the reason the array exists: the list is the RECORD of what the
+ * fifty-second measured, and a name quietly deleted from it is exactly the
+ * failure the assertion below was built to catch. So the ten stay ten and the
+ * one that went is separated out.
+ *
+ * THE EXIT IS THE SAME SHAPE AS `eigenvalues`' AND THE SECOND OF ITS KIND. Both
+ * left a refusal list by being AUTHORED after a run re-read the refusal and
+ * argued it down — `eigenvalues` against its prospective host's `covers` at the
+ * fifty-third, `relations` against a rulability refusal the thirty-ninth
+ * recorded and four files restated, at the fifty-eighth. Neither was deleted and
+ * neither was re-refused, and the difference between those three exits is the
+ * whole reason this group asserts the manner of leaving and not just the
+ * membership.
+ */
+const P52_OVERTURNED = ['relations']
 // The fifty-third's yield: ready and under no recorded refusal, which is the
 // state no node on the map was in when this group was written.
 const P53_UNREFUSED = ['cayley-hamilton', 'diagonalisation', 'markov-chains']
@@ -13243,21 +13616,52 @@ const P53_UNREFUSED = ['cayley-hamilton', 'diagonalisation', 'markov-chains']
  * candidate would be FILED INTO, where no ready-field header mentions it, and
  * no harness can see either one. So the list below is kept as "the fifty-third
  * called these unrefused" rather than as a claim that they are.
+ *
+ * AND THE EQUALITY HAS HAD TO BE GIVEN UP AT THE FIFTY-SIXTH, which is worth
+ * separating from the two narrowings above because it is a different event.
+ *
+ * This group used to assert that the whole ready set equals the ten refusals
+ * plus whichever of the fifty-third's three are still nodes. That form survived
+ * the fifty-fourth and the fifty-fifth precisely because both were zero-yield:
+ * the field only ever shrank, so "the ten plus the remainder" stayed complete.
+ * The fifty-sixth spent the last of the three AND produced two new ready nodes
+ * of its own, so the right-hand side is now a strict SUBSET of the field and
+ * no amount of restating fixes that — a historical group cannot own the live
+ * ready set once a later promotion adds to it.
+ *
+ * SO THE EQUALITY MOVES TO THE FIFTY-SIXTH'S GROUP AND A CONTAINMENT STAYS
+ * HERE, which is the honest split. What this group can still say, and what it
+ * was built to say, is that none of the ten has been quietly dropped: each is
+ * still a ready node and still unwritten. That is a non-vacuous claim over a
+ * hard list of ten and is exactly the thing a deletion from the refusal list
+ * would break. What it can no longer say is how large the field is, and it
+ * should not: the live field belongs to whichever group last measured it.
  */
-t('the ten refusals still bind, and the fifty-third\'s yield is being spent not dropped',
-  // Every refusal still binds and is still ready — none written, none dropped.
+t('nine of the ten refusals still bind, the tenth having been overturned and written',
+  // The list is still ten names: the one that left is named below, not removed,
+  // so a deletion from the array still fails here.
   P52_REFUSED.length === 10
-  && P52_REFUSED.every(id => P52_READY.some(n => n.id === id))
-  && P52_REFUSED.every(id => !isTeachable(MATHEMATICS, id))
-  // The ready set is exactly the ten refusals plus whichever of the fifty-third's
-  // three are still nodes, so nothing has appeared unaccounted for.
-  && P52_READY.map(n => n.id).slice().sort().join(',')
-    === [...P52_REFUSED, ...P53_UNREFUSED.filter(id => !isTeachable(MATHEMATICS, id))]
-      .slice().sort().join(',')
-  // The count is read off the same expression rather than written down, since
-  // the fifty-fourth and fifty-fifth each spent one of the three and a literal
-  // would have to be edited by every promotion out of this group's yield.
-  && P52_READY.length === 10 + P53_UNREFUSED.filter(id => !isTeachable(MATHEMATICS, id)).length
+  // The nine that remain are each still a ready node and still unwritten.
+  && P52_REFUSED.filter(id => !P52_OVERTURNED.includes(id)).length === 9
+  && P52_REFUSED.filter(id => !P52_OVERTURNED.includes(id))
+    .every(id => P52_READY.some(n => n.id === id))
+  && P52_REFUSED.filter(id => !P52_OVERTURNED.includes(id))
+    .every(id => !isTeachable(MATHEMATICS, id))
+  // And the tenth left by being WRITTEN, which is the event — not by being
+  // deleted from the list and not by being re-refused. Both directions, because
+  // the teachable half alone would also pass if the node had been left on the
+  // map with a shadowing concept, which `atlasProblems` forbids but this group
+  // is the one that would notice the intent.
+  && P52_OVERTURNED.every(id => isTeachable(MATHEMATICS, id))
+  && P52_OVERTURNED.every(id => !P52_READY.some(n => n.id === id))
+  && P52_OVERTURNED.every(id => P52_REFUSED.includes(id))
+  // CONTAINMENT, not equality: the ten are all in the field, and everything
+  // else in it is accounted for as a later promotion's yield rather than as an
+  // eleventh refusal nobody recorded. The live equality is in the fifty-sixth's
+  // group, which is the one that measured it.
+  && P52_READY.length >= 10
+  && P52_READY.filter(n => !P52_REFUSED.includes(n.id))
+    .every(n => !P53_UNREFUSED.includes(n.id))
   // The eleventh refusal left the list by being WRITTEN, which is the event.
   && isTeachable(MATHEMATICS, 'eigenvalues')
   && !P52_READY.some(n => n.id === 'eigenvalues')
@@ -13268,10 +13672,13 @@ t('the ten refusals still bind, and the fifty-third\'s yield is being spent not 
     .find(n => n.id === id)?.needs?.includes('eigenvalues')
     || MATHEMATICS.edges.some(e => e.kind === 'prerequisite'
       && e.from === 'eigenvalues' && e.to === id))
-  // Two of the three have been spent, named rather than counted, and each left
-  // by being WRITTEN rather than by being re-refused or deleted.
+  // All three have been spent, named rather than counted, and each left by
+  // being WRITTEN rather than by being re-refused or deleted. The drained
+  // state is asserted as itself, since widening a filter until something falls
+  // back in is how a group like this ends up claiming nothing.
   && P53_UNREFUSED.filter(id => isTeachable(MATHEMATICS, id)).join(' ')
-    === 'cayley-hamilton markov-chains'
+    === 'cayley-hamilton diagonalisation markov-chains'
+  && P53_UNREFUSED.every(id => !P52_READY.some(n => n.id === id))
   && !P52_READY.some(n => n.id === 'discrete-distributions')
   // Zero dependents, so the fifty-second's yield was zero necessarily rather
   // than by a split — the upper-bound rule at its floor for the second time.
@@ -13694,14 +14101,41 @@ t('no interference was lost, and the credit edges in come off the map while thos
     .map(e => e.from).slice().sort().join(' ') === 'systems-of-odes'
   && AREAS.flatMap(a => a.nodes)
     .find(n => n.id === 'systems-of-odes')?.exercises?.includes('eigenvalues')
-  // In, authored: the fifty-fourth's credit edge pointing back down at this
-  // concept from the sixth concept of the subject, and the fifty-fifth's from
-  // the seventh — the latter being the same edge that used to carry an `atlas:`
-  // stamp, which is why the node no longer declares it.
+  // In, authored: one credit edge per promotion into this subject that uses the
+  // eigenvalue, which is now four in four — the fifty-fourth's from the sixth
+  // concept, the fifty-fifth's from the seventh (the same edge that used to
+  // carry an `atlas:` stamp, which is why that node no longer declares it), the
+  // fifty-sixth's from the eighth and the fifty-seventh's from the ninth.
+  //
+  // THIS LIST GROWS BY ONE PER PROMOTION AND THAT IS NOT DRIFT. Every concept
+  // filed above `eigenvalues` in this subject has used it and said so, so a
+  // fifth arriving owes a name here. Named rather than counted for the usual
+  // reason, and the membership is cross-checked against the subject's own
+  // authored set below so that a new member going UNNAMED fails rather than
+  // widening the list silently.
+  //
+  // THE FOURTH IS THE FIRST THAT IS NOT A DIRECT DEPENDENT, which is worth a
+  // line because it is the reason the growth is not merely mechanical.
+  // `spectral-theorem` hangs off `diagonalisation`, not off `eigenvalues`, so
+  // the edge is not the ordinary "credit your own prerequisite" case — it is
+  // there because the ninth concept's first point runs the whole
+  // trace-determinant-and-solve method again from scratch on a new matrix
+  // rather than quoting a result. Credit does not propagate along `encompasses`,
+  // so a concept two levels up that genuinely redoes the work has to say so
+  // itself or the work goes uncredited.
   && MATHEMATICS.edges.filter(e => e.kind === 'encompasses' && e.to === 'eigenvalues'
     && e.promotedBy === 'author:matrices-and-determinants')
-    .map(e => e.from).slice().sort().join(' ') === 'cayley-hamilton markov-chains'
-  && !AREAS.flatMap(a => a.nodes).some(n => n.id === 'markov-chains'),
+    .map(e => e.from).slice().sort().join(' ')
+      === 'cayley-hamilton diagonalisation markov-chains spectral-theorem'
+  && ['cayley-hamilton', 'diagonalisation', 'markov-chains', 'spectral-theorem']
+    .every(id => isTeachable(MATHEMATICS, id)
+      && !AREAS.flatMap(a => a.nodes).some(n => n.id === id))
+  // And the fourth really is two levels up rather than one, which is what makes
+  // it a different case from the other three.
+  && !MATHEMATICS.edges.some(e => e.kind === 'prerequisite'
+    && e.from === 'eigenvalues' && e.to === 'spectral-theorem')
+  && MATHEMATICS.edges.some(e => e.kind === 'prerequisite'
+    && e.from === 'diagonalisation' && e.to === 'spectral-theorem'),
   MATHEMATICS.edges.filter(e =>
     (e.from === 'eigenvalues' || e.to === 'eigenvalues') && e.kind !== 'prerequisite')
     .map(e => `${e.from}~${e.kind}~${e.to}:${e.promotedBy}`).join(' ') || 'none either way')
@@ -13777,6 +14211,28 @@ t('the sole root split into two, and they are the dependents that lost their onl
  * is about what this promotion UNLOCKED, and a node that has since been
  * authored was unlocked harder than one still waiting. What would falsify the
  * claim is a node in neither state, which only a deleted prerequisite produces.
+ *
+ * AND ALL THREE ARE SPENT AS OF THE FIFTY-SIXTH, which cost this group one
+ * assertion in a way the paragraph above did not anticipate.
+ *
+ * The last clause used to read `areaOf('markov-chains') !== areaOf('diagonalisation')`
+ * — the "spread across two areas" half, and the reason no single area's group
+ * could hold this figure. It stopped EVALUATING rather than going false: both
+ * ids are authored concepts now, in the SAME subject, and `areaOf` answers
+ * about the map. A measure over areas cannot see a concept, which is the same
+ * failure this file has recorded for measures over `area.nodes`.
+ *
+ * THE REPAIR IS PROVENANCE RATHER THAN POSITION, and it survives both states:
+ * `linear-algebra` names `diagonalisation` in its `departed`, and
+ * `probability`'s `links` names `markov-chains` as the far end of the edge its
+ * promotion stranded. Two different areas each carrying a record of having lost
+ * one of these, which is what "spread across two areas" was always about and is
+ * now the only form in which it is sayable.
+ *
+ * AND THE FACT IT RECORDS GOT MORE INTERESTING, not less: the yield spread
+ * across two areas and ended up in ONE syllabus. All three of the fifty-third's
+ * unlocks are concepts of `matrices-and-determinants`, including the one that
+ * was never a node of this half of the atlas.
  */
 t('three nodes became ready, which is the largest yield yet, and none of them is refused',
   (() => {
@@ -13806,7 +14262,17 @@ t('three nodes became ready, which is the largest yield yet, and none of them is
       && !isTeachable(MATHEMATICS, 'second-order-linear')
       // And they are spread across two areas, which is why no single area's
       // group could have held this figure.
-      && areaOf(MATHEMATICS, 'markov-chains') !== areaOf(MATHEMATICS, 'diagonalisation')
+      // And they came from two different areas, asserted by the record each of
+      // those areas kept rather than by `areaOf`, which answers about the map
+      // and so goes silent once both ids are concepts.
+      && AREAS.find(a => a.id === 'linear-algebra').departed.includes('diagonalisation')
+      && (AREAS.find(a => a.id === 'probability').links ?? [])
+        .some(l => l.to === 'markov-chains')
+      && !AREAS.find(a => a.id === 'probability').nodes.some(n => n.id === 'markov-chains')
+      // All three landed in ONE subject, which is the thing the two-area spread
+      // turned into and is a stronger fact than the spread was.
+      && yielded.every(id => conceptById(MATHEMATICS, id)?.subjectId
+        === 'matrices-and-determinants')
   })(),
   MATHEMATICS.edges.filter(e => e.kind === 'prerequisite' && e.from === 'eigenvalues')
     .map(e => {
@@ -13885,16 +14351,38 @@ t('the anchor slot emptied a sixth time and the rule returned two existing ancho
     const ruleAnswers = ['diagonalisation', 'cayley-hamilton']
     if (!ruleAnswers.every(id => (roots(areaOntology(P53_LINALG)).includes(id)
       && anchors.includes(id)) || isTeachable(MATHEMATICS, id))) return false
-    // The refill this turnover chose is still in the list, which is what makes
-    // the sixth turnover's own decision checkable after the seventh.
-    return anchors.includes('spectral-theorem')
+    // The refill this turnover chose has now been SPENT, at the fifty-seventh,
+    // so the decision is checkable only as a disjunction over the two states a
+    // name can be in — still an anchor, or an authored concept. The sixth
+    // turnover's choice was `spectral-theorem` and it is a concept of
+    // `matrices-and-determinants` now, which is the same thing that happened to
+    // the two answers its own rule returned.
+    return (anchors.includes('spectral-theorem')
+      || isTeachable(MATHEMATICS, 'spectral-theorem'))
       // And the criterion that forced it: at the time, `jordan-normal-form` was
       // excluded by having TWO unwritten prerequisites and `quadratic-forms` by
-      // its one not being ready. The second half still evaluates; the first is
-      // written down, since writing one of the two is what moved that node.
-      && P53_UNWRITTEN_NEEDS(P53_LINALG.nodes.find(n => n.id === 'quadratic-forms'))
+      // its one not being ready.
+      //
+      // BOTH HALVES HAVE NOW BEEN SPENT, at the fifty-fourth and the
+      // fifty-sixth respectively, so both are written down rather than
+      // computed. `jordan-normal-form` moved when `cayley-hamilton` was
+      // authored; `quadratic-forms` became a candidate when `spectral-theorem`
+      // itself came ready at the fifty-sixth, which is precisely what made the
+      // EIGHTH turnover's criterion return two names and forced that run onto
+      // the `because`.
+      //
+      // AND THE DEPENDENCY THAT CARRIED THE EXCLUSION HAS BEEN SPENT TOO, at
+      // the fifty-seventh. This line used to assert that `quadratic-forms` has
+      // exactly one unwritten prerequisite and that it is still
+      // `spectral-theorem`; that node is written, so the count is nought and
+      // the node is ready outright. The edge is the durable part and the depth
+      // measure over it is not, which is the same correction the fifty-fourth's
+      // group had to make to its own refill. So what is asserted is the `needs`
+      // itself plus the disjunction over the two states its one entry can be
+      // in — unwritten-and-ready, or written.
+      && (P53_LINALG.nodes.find(n => n.id === 'quadratic-forms').needs ?? [])
         .join(' ') === 'spectral-theorem'
-      && !P53_READY_NODE('spectral-theorem')
+      && (P53_READY_NODE('spectral-theorem') || isTeachable(MATHEMATICS, 'spectral-theorem'))
       // Still three, and still all nodes of the area, which `armatureProblems`
       // is what reports loudly — this is one of the few costs that does.
       && anchors.length === 3
@@ -13965,6 +14453,23 @@ t('the departure conserved the territory, which is what departed exists for',
  * went red once here at the fifty-fourth, and concepts-logic.mjs asserts it
  * against the subject handle. What this group keeps is its own structural claim,
  * which is where the arms attach.
+ *
+ * EIGHT AT THE FIFTY-SIXTH, AND THE EIGENVALUE ARM FORKS THREE WAYS.
+ * `diagonalisation` also names `eigenvalues` and nothing else of this subject,
+ * so it is the third sibling on that arm rather than a step above either of the
+ * other two — and that is the shape worth asserting rather than assuming,
+ * because it was the plausible edit to get wrong. A diagonalisation is usually
+ * told AFTER a Cayley–Hamilton reduction in a textbook, and hanging it there
+ * would have gated three of its knowledge points on a concept two of them never
+ * touch. The three use the eigenvalue and none uses another's output: the
+ * reduction rule, the transition matrix and the change of axes are independent
+ * consequences of one thing.
+ *
+ * THE PAIRWISE CHECK IS WIDENED RATHER THAN A THIRD CLAUSE ADDED. With two
+ * siblings there was one pair to rule out and with three there are three, so
+ * the assertion now quantifies over the set — which is what stops a fourth
+ * sibling arriving and being chained behind one of these without anything
+ * going red.
  */
 t('the subject\'s chain forks at the determinant, and again above the eigenvalue',
   (() => {
@@ -13984,13 +14489,15 @@ t('the subject\'s chain forks at the determinant, and again above the eigenvalue
         && e.from === 'matrix-inverse' && e.to === 'eigenvalues')
       && !MATHEMATICS.edges.some(e => e.kind === 'prerequisite'
         && e.from === 'eigenvalues' && e.to === 'matrix-inverse')
-      // The second fork: both of the eigenvalue arm's concepts hang off
-      // `eigenvalues` and neither off the other, so the arm branches rather than
+      // The second fork: all three of the eigenvalue arm's concepts hang off
+      // `eigenvalues` and none off another, so the arm branches rather than
       // lengthening — the shape a later edit could silently get wrong by
-      // chaining `markov-chains` behind `cayley-hamilton`.
-      && from('eigenvalues').join(' ') === 'cayley-hamilton markov-chains'
+      // chaining `diagonalisation` behind `cayley-hamilton`, which is how a
+      // textbook would order them.
+      && from('eigenvalues').join(' ') === 'cayley-hamilton diagonalisation markov-chains'
       && !MATHEMATICS.edges.some(e => e.kind === 'prerequisite'
-        && [e.from, e.to].every(x => ['cayley-hamilton', 'markov-chains'].includes(x)))
+        && [e.from, e.to].every(x =>
+          ['cayley-hamilton', 'diagonalisation', 'markov-chains'].includes(x)))
       // And every concept has material, so the subject is teachable through to
       // both of its new ends.
       && md.every(c => c.knowledgePoints.length > 0)
@@ -14081,12 +14588,48 @@ t('its single stranded edge is an authored prerequisite in the receiving ontolog
  * produces the same edge twice and no suite notices. Checked over every area's
  * links rather than this one's, since the entry could have been filed anywhere.
  */
-t('no links entry of any area names it, so nothing was dropped or handed back',
+/*
+ * AND THE COUNT PINNED HERE WENT RED AT THE FIFTY-SIXTH, which is this file's
+ * standing lesson arriving in the one place it had not yet been applied.
+ *
+ * The second clause used to read `(P54_LINALG.links ?? []).length === 9`, on
+ * the stated ground that a count catches "an entry added and another deleted
+ * cancelling out". It does — but only while nothing legitimately adds one, and
+ * the fifty-sixth added `rank-nullity -> diagonalisation`, which is the first
+ * non-zero `links` cost out of this area since the ninth departure. So the
+ * figure was right about the fifty-fourth and is now wrong about the file, and
+ * a count in a historical group cannot tell those apart.
+ *
+ * THE REPAIR IS THE NINE BY NAME. A deletion is still caught, because every one
+ * of the nine entries the fifty-fourth saw has to still be present; an addition
+ * is allowed, because a later promotion owing this area an entry is ordinary.
+ * That is the named-membership rule this file applies to root sets, applied to
+ * a links array for the first time.
+ */
+const P54_LINKS_THEN = [
+  'vectors-and-spans->matrices-and-maps',
+  'function-concept->matrices-and-maps',
+  'function-composition->matrix-multiplication',
+  'matrices-and-maps->gaussian-elimination',
+  'gaussian-elimination->determinant',
+  'linear-independence->matrix-inverse',
+  'gaussian-elimination->rank-nullity',
+  'basis-and-dimension->eigenvalues',
+  'polynomial-roots->eigenvalues',
+]
+t('no links entry of any area names it, and the nine this promotion left are all still here',
   AREAS.flatMap(a => (a.links ?? []).map(l => `${a.id}:${l.from}->${l.to}`))
     .filter(s => s.includes('cayley-hamilton')).length === 0
-  // And the area's links count did not move, which is the same claim stated so
-  // that an entry added and another deleted would not cancel out silently.
-  && (P54_LINALG.links ?? []).length === 9,
+  // The nine by name rather than by count, so a deletion reds and an addition
+  // by a later promotion does not.
+  && P54_LINKS_THEN.length === 9
+  && P54_LINKS_THEN.every(pair => (P54_LINALG.links ?? [])
+    .some(l => `${l.from}->${l.to}` === pair))
+  && (P54_LINALG.links ?? []).length >= 9
+  // And every entry, old or new, carries a `because` — the property that makes
+  // one readable at all, and the one an append is most likely to skip.
+  && (P54_LINALG.links ?? []).every(l => typeof l.because === 'string'
+    && l.because.length > 40),
   AREAS.flatMap(a => (a.links ?? []).map(l => `${a.id}:${l.from}->${l.to}`))
     .filter(s => s.includes('cayley-hamilton')).join(' ') || 'none, as it should be')
 
@@ -14104,18 +14647,38 @@ t('no links entry of any area names it, so nothing was dropped or handed back',
  * from two names to three, and the third is this concept. A promotion tightens a
  * gate exactly where a walk was passing through it, which is what distinguishes
  * this from the forty-first and forty-second, where nothing was.
+ *
+ * AND IT TIGHTENED AGAIN AT THE FIFTY-SIXTH, BY THE SAME MECHANISM, which makes
+ * this the clearest instance of it in the file. The gate was
+ * {`cayley-hamilton`, `eigenvalues`, `rank-nullity`}: the walk reached the last
+ * two by passing straight through the then-unwritten `diagonalisation`, which
+ * this node also names. That node is a concept now, so the walk stops there and
+ * both names drop out at once — the gate goes from three to two and gets
+ * NEARER, which is the thing a count would read as a loosening.
+ *
+ * SO BOTH DIRECTIONS ARE ASSERTED: the two that left, and the route they left
+ * by. `eigenvalues` and `rank-nullity` are still prerequisites of
+ * `diagonalisation` and still teachable, so what changed is which ancestor the
+ * learner is held at and nothing else. A bare equality over the new two-name
+ * list would pass equally well on a graph that had lost those edges outright.
  */
-t('the one edge in survived and tightened the gate it was being walked through',
+t('the one edge in survived, and the gate tightened twice over at the same node',
   P54_LINALG.nodes.find(n => n.id === 'jordan-normal-form')
     .needs.includes('cayley-hamilton')
   && MATHEMATICS.edges.some(e => e.kind === 'prerequisite'
     && e.from === 'cayley-hamilton' && e.to === 'jordan-normal-form'
     && e.promotedBy === 'atlas:linear-algebra')
   && dependentsOf(MATHEMATICS, 'cayley-hamilton').join(' ') === 'jordan-normal-form'
-  // The tightened gate, by membership: this concept is now one of the names, and
-  // the two it had before are still there.
+  // The tightened gate, by membership: this concept and the fifty-sixth's, and
+  // nothing else.
   && gatingPrerequisitesOf(MATHEMATICS, 'jordan-normal-form').slice().sort().join(' ')
-    === 'cayley-hamilton eigenvalues rank-nullity'
+    === 'cayley-hamilton diagonalisation'
+  // The two that dropped out, and the route they dropped out BY — so the
+  // shortening is visible as a step nearer rather than as two lost edges.
+  && ['eigenvalues', 'rank-nullity'].every(id =>
+    !gatingPrerequisitesOf(MATHEMATICS, 'jordan-normal-form').includes(id)
+    && prerequisitesOf(MATHEMATICS, 'diagonalisation').includes(id)
+    && isTeachable(MATHEMATICS, id))
   && gatingPrerequisitesOf(MATHEMATICS, 'jordan-normal-form')
     .every(p => isTeachable(MATHEMATICS, p)),
   gatingPrerequisitesOf(MATHEMATICS, 'jordan-normal-form').join('/'))
@@ -14175,15 +14738,44 @@ t('no interference anywhere, nothing inherited, and both credit edges out are au
  * prerequisite — so a later node acquiring the other shape goes red and names
  * itself.
  */
-t('the root set shrank to one, and the dependent that stayed below names a local node',
-  roots(areaOntology(P54_LINALG)).join(' ') === 'diagonalisation'
+/*
+ * AND BOTH HALVES OF THIS STOPPED EVALUATING AT THE FIFTY-SIXTH, which is the
+ * failure mode this file has now recorded often enough to expect: a measure
+ * over `area.nodes` cannot see a concept, so promoting a name the measure
+ * returns makes the computation silently shorter rather than false.
+ *
+ * The sole root was `diagonalisation`, and it is a concept now — so
+ * `roots(areaOntology(...))` no longer returns it and the equality fails
+ * although the claim was and is true. The second half fails for the same
+ * reason from the other side: `jordan-normal-form` stayed below a node of this
+ * area, and the node it stayed below was that one, so "it still names an
+ * in-area prerequisite" has become false by that prerequisite being WRITTEN.
+ *
+ * SO BOTH ARE REWRITTEN AS THE DISJUNCTION OF THE STATES A NAME CAN BE IN —
+ * still a root of this area, or authored — which is the shape that survives
+ * both. And the second half gains something by the rewrite: the blocker is
+ * named as a literal and asserted to be EITHER still blocking or now written,
+ * which says what the fifty-fourth's claim was about far more exactly than
+ * "some in-area prerequisite" did. The node moved because that specific
+ * prerequisite was authored, which is the fifty-sixth's yield and is now
+ * visible from the fifty-fourth's group.
+ */
+const P54_ROOT_THEN = ['diagonalisation']
+t('the root set shrank to one, and the dependent that stayed below has since been unblocked',
+  // Each historical root is either still a root of this area or authored.
+  P54_ROOT_THEN.every(id => roots(areaOntology(P54_LINALG)).includes(id)
+    || isTeachable(MATHEMATICS, id))
   && !roots(areaOntology(P54_LINALG)).includes('cayley-hamilton')
   && P54_LINALG.departed.includes('cayley-hamilton')
-  // The mechanism: the one dependent did not substitute in, because it names a
-  // node of this area as well.
-  && !roots(areaOntology(P54_LINALG)).includes('jordan-normal-form')
+  // The mechanism, with the blocker named rather than quantified over: the one
+  // dependent did not substitute in because it also named `diagonalisation`,
+  // and that name is now either still blocking it or has been written.
   && P54_LINALG.nodes.find(n => n.id === 'jordan-normal-form').needs
-    .some(p => P54_LINALG.nodes.some(m => m.id === p))
+    .includes('diagonalisation')
+  && ((!isTeachable(MATHEMATICS, 'diagonalisation')
+      && !roots(areaOntology(P54_LINALG)).includes('jordan-normal-form'))
+    || (isTeachable(MATHEMATICS, 'diagonalisation')
+      && roots(areaOntology(P54_LINALG)).includes('jordan-normal-form')))
   // And in the durable direction: everything in this area that named the
   // departing concept and names no remaining in-area prerequisite IS a root.
   && P54_LINALG.nodes
@@ -14206,21 +14798,35 @@ t('the root set shrank to one, and the dependent that stayed below names a local
  * all. The forty-eighth established the same thing from the other end; two
  * instances is what makes it a rule rather than an anecdote, and the next run
  * ranking candidates should not expect the two factors to agree.
+ *
+ * AND THE BLOCK WAS LIFTED AT THE FIFTY-SIXTH, which is this zero yield being
+ * realised TWO promotions late rather than never. `diagonalisation` was the
+ * other thing `jordan-normal-form` needed; it is a concept now, so that node is
+ * ready and the fifty-fourth's one dependent has arrived. The assertion is
+ * therefore rewritten to say what the fifty-fourth did — bound one, realisation
+ * nought AT THE TIME — and to say which later promotion collected it, which is
+ * a thing worth being able to read from here: a zero-yield promotion is not
+ * necessarily a promotion that bought nothing, it can be half of a purchase.
  */
-t('the yield is zero, with the dependent bound at one and blocked by a node of this area',
+t('the yield was zero at the time, and the one dependent was collected by a later promotion',
   dependentsOf(MATHEMATICS, 'cayley-hamilton').length === 1
+  && dependentsOf(MATHEMATICS, 'cayley-hamilton').join(' ') === 'jordan-normal-form'
+  // The other prerequisite that held it, named — and now either still holding
+  // it or written, which is the disjunction that survives both states.
   && (P54_LINALG.nodes.find(n => n.id === 'jordan-normal-form').needs ?? [])
-    .some(p => !isTeachable(MATHEMATICS, p))
-  && !isTeachable(MATHEMATICS, 'diagonalisation')
-  && P54_LINALG.nodes.some(n => n.id === 'diagonalisation')
-  // Nothing anywhere on the map became ready, which is the claim the dependent
-  // count only bounds — a node outside this area could have named it.
+    .includes('diagonalisation')
+  && ((!isTeachable(MATHEMATICS, 'diagonalisation')
+      && P54_LINALG.nodes.some(n => n.id === 'diagonalisation'))
+    || (isTeachable(MATHEMATICS, 'diagonalisation')
+      && !AREAS.flatMap(a => a.nodes).some(n => n.id === 'diagonalisation')))
+  // Whichever state that is in, the yield of THIS promotion alone was nought:
+  // nothing named `cayley-hamilton` and nothing else, anywhere on the map.
   && !AREAS.flatMap(a => a.nodes)
     .filter(n => (n.needs ?? []).includes('cayley-hamilton'))
-    .some(n => (n.needs ?? []).every(p => isTeachable(MATHEMATICS, p))),
-  `${dependentsOf(MATHEMATICS, 'cayley-hamilton').join(' ')}, blocked by `
+    .some(n => (n.needs ?? []).filter(p => p !== 'cayley-hamilton').length === 0),
+  `${dependentsOf(MATHEMATICS, 'cayley-hamilton').join(' ')}, held by `
   + `${(P54_LINALG.nodes.find(n => n.id === 'jordan-normal-form').needs ?? [])
-    .filter(p => !isTeachable(MATHEMATICS, p)).join(' ')}`)
+    .filter(p => !isTeachable(MATHEMATICS, p)).join(' ') || 'nothing any more'}`)
 
 /*
  * THE ANCHOR SLOT, A SEVENTH TIME, AND THE DEPARTING ANCHOR PROMOTED ITS OWN
@@ -14262,19 +14868,34 @@ t('the anchor slot emptied a seventh time and the departing node supplied the re
     if (armatureRegions().some(r => (r.anchors ?? []).includes('cayley-hamilton'))) return false
     // The refill, and the criterion that forced it: two nodes at depth one, one
     // of them an anchor already, so exactly one was available.
-    return anchors.slice().sort().join(' ')
-      === 'diagonalisation jordan-normal-form spectral-theorem'
-      && P54_DEPTH_ONE.slice().sort().join(' ') === 'jordan-normal-form spectral-theorem'
-      && P54_DEPTH_ONE.filter(id => !anchors.includes(id)).length === 0
-      // And the refill is at that depth BECAUSE of this promotion: its one
-      // remaining unwritten prerequisite is the area's root, and the other was
-      // this concept.
-      && P54_UNWRITTEN_NEEDS(P54_LINALG.nodes.find(n => n.id === 'jordan-normal-form'))
-        .join(' ') === 'diagonalisation'
+    //
+    // THE SEVENTH TURNOVER'S OWN CHOICE WAS PARTLY UNDONE BY THE EIGHTH, so the
+    // set it left is written as a literal and each member asserted to be in one
+    // of the two states a name can be in — still an anchor, or authored. The
+    // eighth took `diagonalisation`, which was the one this turnover inherited
+    // rather than chose; the choice it actually MADE, `jordan-normal-form`,
+    // survives and is asserted to.
+    const P54_ANCHORS_THEN = ['diagonalisation', 'jordan-normal-form', 'spectral-theorem']
+    return P54_ANCHORS_THEN.every(id => anchors.includes(id)
+      || isTeachable(MATHEMATICS, id))
+      && anchors.includes('jordan-normal-form')
+      // And the refill was at that depth BECAUSE of this promotion: its two
+      // `needs` were this concept and the area's root, so writing one of them
+      // moved it from two prerequisites away to one. The `needs` pair is the
+      // durable part; the depth measure over it is not, since BOTH names are
+      // written now and the node is ready outright.
       && P54_LINALG.nodes.find(n => n.id === 'jordan-normal-form').needs
         .slice().sort().join(' ') === 'cayley-hamilton diagonalisation'
-      // The discriminating half of the rule fails: it did not become a root.
-      && !roots(areaOntology(P54_LINALG)).includes('jordan-normal-form')
+      && P54_UNWRITTEN_NEEDS(P54_LINALG.nodes.find(n => n.id === 'jordan-normal-form'))
+        .every(id => id === 'diagonalisation')
+      // The discriminating half of the rule failed AT THE TIME: it did not
+      // become a root, because `diagonalisation` was still a node of this area.
+      // The fifty-sixth wrote that node, so it is a root now — which does not
+      // make the rule retroactively work, and the disjunction says so.
+      && ((!isTeachable(MATHEMATICS, 'diagonalisation')
+          && !roots(areaOntology(P54_LINALG)).includes('jordan-normal-form'))
+        || (isTeachable(MATHEMATICS, 'diagonalisation')
+          && roots(areaOntology(P54_LINALG)).includes('jordan-normal-form')))
       // Still three, and still all nodes of the area, which `armatureProblems`
       // reports loudly — one of the few costs of a promotion that does.
       && anchors.length === 3
@@ -14606,22 +15227,75 @@ t('the yield is zero, the one dependent being blocked by a node of this area',
  * refused", and the refusals live in prose that no harness can read. The check
  * goes red the moment the field moves in either direction and sends whoever sees
  * it to the ontology headers, which is what it is for.
+ *
+ * AND IT WENT RED EXACTLY AS DESIGNED, AT THE FIFTY-SIXTH, which is the one
+ * outcome this group was built to produce and had not yet produced.
+ *
+ * The eleventh name, `diagonalisation`, left the ready set by being WRITTEN
+ * AGAINST ITS REFUSAL — the first time any name has left this list that way
+ * rather than by the list being edited. The ten remaining refusals are
+ * untouched, and the field is no longer empty: the fifty-sixth's own two
+ * dependents, `spectral-theorem` and `jordan-normal-form`, are ready and under
+ * no recorded refusal.
+ *
+ * SO THE EQUALITY IS REPLACED BY TWO SEPARATE CLAIMS, which is the same split
+ * the fifty-second's group took one promotion earlier. What stays here is the
+ * TEN still binding, and the record of HOW the eleventh left: the host's
+ * `covers` sentence is asserted in its amended form, so a run that deleted the
+ * refusal instead of discharging it would fail here rather than pass. That
+ * distinction is the whole value of this group — "the name is gone" is
+ * compatible with somebody having quietly dropped it, and "the sentence now
+ * says the thing is written" is not. The live field equality moves to the
+ * fifty-sixth's group, which is the one that measured it.
  */
-const P55_REFUSED = [
+const P55_REFUSED_THEN = [
   'combinatorial-identities', 'complex-numbers', 'constructions', 'diagonalisation',
   'graphs-of-functions', 'linear-inequalities', 'non-euclidean-geometry', 'relations',
   'sampling-and-bias', 'supremum-and-completeness', 'word-problems',
 ]
-t('the field is empty of unrefused candidates, the ready set being exactly the refused list',
-  P55_READY.map(n => n.id).slice().sort().join(',') === P55_REFUSED.slice().sort().join(',')
-  && P55_REFUSED.every(id => !isTeachable(MATHEMATICS, id))
+t('the field was empty of unrefused candidates, and the eleventh left by being written not dropped',
+  // Every one of the eleven is in one of exactly two states: still a ready node
+  // under its refusal, or authored. Nothing may simply have vanished.
+  P55_REFUSED_THEN.length === 11
+  && P55_REFUSED_THEN.every(id => (P55_READY.some(n => n.id === id)
+      && !isTeachable(MATHEMATICS, id))
+    || isTeachable(MATHEMATICS, id))
+  // The NINE that are still refused, named — so a deletion from the refusal list
+  // reds here rather than passing as "it must have been written".
+  //
+  // `relations` was the tenth and left at the fifty-eighth, by the same route
+  // `diagonalisation` took below: a run re-read the refusal and argued it down,
+  // then authored the concept. That makes TWO of the eleven that have gone this
+  // way and none that has gone any other way, which is the pattern worth having
+  // in view — a recorded refusal in this build has so far only ever been
+  // discharged by being overturned, never by being deleted and never by the node
+  // being dropped from the map.
+  && P55_REFUSED_THEN.filter(id => !isTeachable(MATHEMATICS, id)).slice().sort().join(',')
+    === ['combinatorial-identities', 'complex-numbers', 'constructions',
+      'graphs-of-functions', 'linear-inequalities', 'non-euclidean-geometry',
+      'sampling-and-bias', 'supremum-and-completeness', 'word-problems'].join(',')
+  // And the one that left is written and gone from the field, both halves, for
+  // the reason the group above gives: the teachable half alone would also pass
+  // on a node left shadowing its own concept.
+  && isTeachable(MATHEMATICS, 'relations')
+  && !P55_READY.some(n => n.id === 'relations')
   // The one refused by its HOST rather than by a ready-field header, which is
-  // the hole that has now bitten three runs: a refusal in the file a candidate
-  // would be FILED INTO is invisible to every header.
-  && P55_REFUSED.includes('diagonalisation')
-  && /a diagonalisation, a Jordan form and an SVD/.test(
-    ONTOLOGIES.find(o => o.subject.id === 'matrices-and-determinants').subject.covers)
-  // And this promotion's own concept has left the ready set by being WRITTEN.
+  // the hole that bit three runs: a refusal in the file a candidate would be
+  // FILED INTO is invisible to every header. It is the one that left, and the
+  // `covers` records the overturn rather than having lost the sentence.
+  && P55_REFUSED_THEN.includes('diagonalisation')
+  && (() => {
+    const covers = ONTOLOGIES.find(o => o.subject.id === 'matrices-and-determinants')
+      .subject.covers
+    // Either the refusal stands as written, or it has been discharged and says
+    // so — and in the second case the two decompositions it still declines are
+    // named, so the overturn is partial on the record rather than wholesale.
+    return /a diagonalisation, a Jordan form and an SVD/.test(covers)
+      || (isTeachable(MATHEMATICS, 'diagonalisation')
+        && /THE DIAGONALISATION IS WRITTEN/.test(covers)
+        && /the Jordan form and the SVD/.test(covers))
+  })()
+  // And the fifty-fifth's own concept has left the ready set by being WRITTEN.
   && !P55_READY.some(n => n.id === 'markov-chains')
   && isTeachable(MATHEMATICS, 'markov-chains'),
   `${P55_READY.length} ready: ${P55_READY.map(n => n.id).slice().sort().join(' ')}`)
@@ -14701,8 +15375,21 @@ t('the anchor slot emptied a sixth time, refilled with the fallback named two ru
  * a node left and the region claiming the subject it joined being different —
  * is new here and is the structural shadow of the filing decision.
  */
+/*
+ * "NO NEW SUBJECT" SAID LOCALLY RATHER THAN AS A GLOBAL COUNT, which is the
+ * repair the fifty-eighth promotion forced on all three groups that phrased it
+ * this way. Each of them asserted `ONTOLOGIES.length === 17` to mean "this
+ * promotion founded no subject", and that is a one-sided reading of a figure
+ * that belongs to nobody: the fifty-eighth founded an eighteenth, so three
+ * groups went red to report something true about three OTHER promotions.
+ *
+ * What is permanent and local is that the receiving subject ALREADY HELD other
+ * concepts, so it cannot have been founded by the promotion that filed into it.
+ * That claim is immune to any later subject being added or removed, and it is
+ * the claim each of these groups was reaching for.
+ */
 t('no new subject, and the region claiming the receiving one is not the one that lost the node',
-  ONTOLOGIES.length === 17
+  MATHEMATICS.concepts.filter(c => c.subjectId === 'matrices-and-determinants').length > 1
   && (regionBy('krull').authored ?? []).includes('matrices-and-determinants')
   && !(regionBy('rubneb').authored ?? []).includes('matrices-and-determinants')
   && armatureRegions().filter(r =>
@@ -14747,6 +15434,1010 @@ t('its pattern decides its own three spellings, and its one overlap is inside th
   `${conceptById(MATHEMATICS, 'markov-chains').scope.match.source} | `
   + `"Transition matrix" -> ${MATHEMATICS.concepts
     .filter(c => c.scope.match?.test('Transition matrix')).map(c => c.id).join(',')}`)
+
+t('and the composed graph has no structural problems after this one either',
+  shippedAtlasProblems().length === 0,
+  shippedAtlasProblems().join('; '))
+
+// ---------------------------------------------------------------------------
+
+/*
+ * THE FIFTY-SIXTH PROMOTION: `diagonalisation`, THE FOURTEENTH DEPARTURE FROM
+ * `linear-algebra` AND THE FIRST TAKEN AGAINST A REFUSAL IN ITS HOST'S SHIPPED
+ * `covers`.
+ *
+ * The editorial half of this — whether the overturn is argued or merely
+ * asserted, and whether the material holds the line the overturn drew at P⁻¹ —
+ * is in concepts-logic.mjs, which is where the knowledge points live. What
+ * belongs here is the STRUCTURE, and this promotion is the most structurally
+ * expensive of the last four:
+ *
+ *  1. IT COSTS A `links` ENTRY, which no departure from this area has since the
+ *     ninth. The node's two `needs` split across two subjects and only one of
+ *     them is the receiving one.
+ *  2. ITS ROOT SET GREW, 1 → 3, by TWO different mechanisms in one departure —
+ *     which no area has produced before and which a count cannot distinguish
+ *     from one mechanism firing three times.
+ *  3. ITS YIELD IS TWO, after three consecutive zero-yield promotions, and both
+ *     arrivals are under no recorded refusal — so the ready field this run
+ *     leaves is not empty and the group above hands the live equality here.
+ *  4. IT EMPTIED AN ANCHOR SLOT AN EIGHTH TIME and is the first turnover in that
+ *     region the distance criterion did NOT decide.
+ */
+const P56_LINALG = AREAS.find(a => a.id === 'linear-algebra')
+const P56_ROOTS = roots(areaOntology(P56_LINALG))
+const P56_READY = AREAS.flatMap(a => a.nodes)
+  .filter(n => (n.needs ?? []).every(id => isTeachable(MATHEMATICS, id)))
+
+group('the fifty-sixth promotion: the change of basis leaves the map')
+
+t('the node is gone from the area and recorded as departed, never both and never neither',
+  !P56_LINALG.nodes.some(n => n.id === 'diagonalisation')
+  && P56_LINALG.departed.includes('diagonalisation')
+  && isTeachable(MATHEMATICS, 'diagonalisation')
+  && conceptById(MATHEMATICS, 'diagonalisation')?.subjectId === 'matrices-and-determinants'
+  // The collision `atlasProblems` exists to catch, checked rather than assumed.
+  && MATHEMATICS.concepts.filter(c => c.id === 'diagonalisation').length === 1
+  && shippedAtlasProblems().length === 0,
+  `${P56_LINALG.nodes.length} nodes, ${P56_LINALG.departed.length} departed`)
+
+/*
+ * THE ONE STRANDED EDGE IS A `links` ENTRY, AND THE OTHER IS NOT — which is the
+ * split that makes this the first non-zero `links` cost out of this area since
+ * the ninth departure.
+ *
+ * `eigenvalues` is a concept of the receiving subject, so that edge is an
+ * ordinary `prerequisite` in ontology-matrices.ts' own `EDGES`. `rank-nullity`
+ * is a concept of `vectors-and-independence`, so neither ontology may name it
+ * alongside the other — `ontologyProblems` rejects an unknown endpoint when a
+ * subject is viewed alone — and `links` on the area that OWNED the node is the
+ * only home. Both halves are asserted, by stamp, because the failure mode is
+ * silent in both directions: the ontology edge missing makes the subject a
+ * two-root chain, and the `links` entry missing drops a prerequisite with every
+ * suite green.
+ */
+t('one stranded edge went to the ontology and the other to this area\'s links, by stamp',
+  // In the ontology: same subject, so declared there.
+  MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
+    && e.from === 'eigenvalues' && e.to === 'diagonalisation').length === 1
+  && MATHEMATICS.edges.find(e =>
+    e.from === 'eigenvalues' && e.to === 'diagonalisation')
+    ?.promotedBy === 'author:matrices-and-determinants'
+  // In this area's links: different subject at the far end, so nowhere else.
+  && P56_LINALG.links.some(l => l.from === 'rank-nullity' && l.to === 'diagonalisation'
+    && typeof l.because === 'string' && l.because.length > 40)
+  && MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
+    && e.from === 'rank-nullity' && e.to === 'diagonalisation').length === 1
+  && MATHEMATICS.edges.find(e =>
+    e.from === 'rank-nullity' && e.to === 'diagonalisation')
+    ?.promotedBy === 'atlas:linear-algebra'
+  // The two far ends really are in two different subjects, which is the whole
+  // reason the costs split — asserted rather than taken from the comment.
+  && conceptById(MATHEMATICS, 'rank-nullity')?.subjectId === 'vectors-and-independence'
+  && conceptById(MATHEMATICS, 'eigenvalues')?.subjectId === 'matrices-and-determinants'
+  // And both gate, both ends having material, so neither entry is a reservation.
+  && gatingPrerequisitesOf(MATHEMATICS, 'diagonalisation').slice().sort().join(' ')
+    === 'eigenvalues rank-nullity',
+  gatingPrerequisitesOf(MATHEMATICS, 'diagonalisation').join('/'))
+
+/*
+ * THE THREE STRANDING ABSENCES, EACH BY DIRECTION AND KIND, and the hand-back
+ * check that no suite can make for you.
+ *
+ * `expandEdges` handles three edge-bearing node fields and two of them strand
+ * silently: `confusedWith` becomes an `interferes_with`, which constrains
+ * SELECTION rather than gating, and `exercises` becomes an `encompasses`, which
+ * gates nothing either. The node declared neither, so there was none to lose —
+ * and that is only knowable by having looked, which is what this asserts.
+ *
+ * THE HAND-BACK IS THE THIRD. A promotion hands an edge back when the promoted
+ * concept lands in the SAME ontology as the far end of an existing `links`
+ * entry, which makes that entry a duplicate of an ordinary `EDGES` entry.
+ * `composeAtlas` emits the same edge twice and says nothing. The receiving
+ * subject holds `eigenvalues`, `determinant` and `matrix-multiplication`, so an
+ * entry pointing at any of those from this node would have had to be deleted —
+ * and the way to know there was none is to assert that no edge of the composed
+ * graph is duplicated at all.
+ */
+t('no interference and no credit edge was stranded, and no duplicate edge was created',
+  !MATHEMATICS.edges.some(e => e.kind === 'interferes_with'
+    && (e.from === 'diagonalisation' || e.to === 'diagonalisation'))
+  // The credit edges that DO point out of it are the author's, declared in the
+  // receiving ontology rather than inherited from a node's `exercises`.
+  && MATHEMATICS.edges.filter(e => e.kind === 'encompasses' && e.from === 'diagonalisation')
+    .map(e => e.to).slice().sort().join(' ') === 'determinant eigenvalues'
+  && MATHEMATICS.edges.filter(e => e.kind === 'encompasses' && e.from === 'diagonalisation')
+    .every(e => e.promotedBy === 'author:matrices-and-determinants'
+      && typeof e.rationale === 'string' && e.rationale.length > 40)
+  // AT THE TIME nothing credited it from above, so nothing of that kind was
+  // stranded — and the fifty-seventh added one, which is a different event and
+  // does not undo this one. `spectral-theorem => diagonalisation` is declared
+  // by the AUTHOR of the receiving subject, not inherited from a node's
+  // `exercises`, so it could not have been stranded by this departure however
+  // much later it arrived. The claim this group makes is about node-declared
+  // credit edges in, and that set is still empty; the assertion says so by
+  // stamp rather than by blanket absence.
+  && !MATHEMATICS.edges.some(e => e.kind === 'encompasses'
+    && e.to === 'diagonalisation' && e.promotedBy?.startsWith('atlas:'))
+  && MATHEMATICS.edges.filter(e => e.kind === 'encompasses' && e.to === 'diagonalisation')
+    .map(e => e.from).slice().sort().join(' ') === 'spectral-theorem'
+  && !AREAS.flatMap(a => a.nodes).some(n => (n.exercises ?? []).includes('diagonalisation'))
+  // No duplicate anywhere in the composed graph, which is the only mechanical
+  // form the hand-back hazard has — and it covers every area at once rather
+  // than only the one this promotion touched.
+  && (() => {
+    const keys = MATHEMATICS.edges.map(e => `${e.kind}:${e.from}->${e.to}`)
+    return new Set(keys).size === keys.length
+  })(),
+  MATHEMATICS.edges.filter(e =>
+    (e.from === 'diagonalisation' || e.to === 'diagonalisation') && e.kind !== 'prerequisite')
+    .map(e => `${e.from}~${e.kind}~${e.to}:${e.promotedBy}`).join(' ') || 'none either way')
+
+/*
+ * THE THREE EDGES POINTING IN SURVIVED, declared at the far ends and therefore
+ * untouched — only a node's own `needs` is stranded by deleting it.
+ *
+ * All three far ends are nodes of THIS area, which is the narrowest spread any
+ * departure from here has had, and all three edges carry the area's stamp
+ * because a node declares them. Asserted by stamp rather than by existence:
+ * the stamp is what says "declared on a node that remains" and distinguishes
+ * these from an edge somebody restated by hand.
+ *
+ * AND ONE OF THE THREE FAR ENDS IS A CONCEPT AS OF THE FIFTY-SEVENTH, so the
+ * stamp on its edge moved while the edge did not — the same event the
+ * twenty-third's group recorded for `least-squares` and the reason the stamp is
+ * worth asserting at all. `spectral-theorem` was a node of this area declaring
+ * `diagonalisation` in its own `needs`, so the edge read `atlas:linear-algebra`;
+ * it is a concept of `matrices-and-determinants` now, the SAME subject, so the
+ * identical edge is declared in that ontology's own `EDGES` and reads
+ * `author:matrices-and-determinants`.
+ *
+ * So the assertion pairs each far end with the stamp its edge CURRENTLY carries,
+ * and the partition is the point: a dropped edge and a rehomed one are the same
+ * absence from the `atlas:` set and are told apart only here. All three edges
+ * still exist exactly once, which is the claim; which file declares each is a
+ * function of whether its far end has been written.
+ */
+t('the three edges in survived once each, one of them rehomed by a later promotion',
+  [['spectral-theorem', 'author:matrices-and-determinants'],
+    ['jordan-normal-form', 'atlas:linear-algebra'],
+    ['matrix-exponential', 'atlas:linear-algebra']].every(([id, stamp]) =>
+    MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
+      && e.from === 'diagonalisation' && e.to === id).length === 1
+    && MATHEMATICS.edges.find(e =>
+      e.from === 'diagonalisation' && e.to === id)?.promotedBy === stamp)
+  // The two still declared on nodes, which is what an `atlas:` stamp means.
+  && ['jordan-normal-form', 'matrix-exponential'].every(id =>
+    P56_LINALG.nodes.some(n => n.id === id)
+    && (P56_LINALG.nodes.find(n => n.id === id).needs ?? []).includes('diagonalisation'))
+  // The one that was rehomed: not a node any more, and its edge is declared in
+  // the receiving subject because that subject holds BOTH ends.
+  && !P56_LINALG.nodes.some(n => n.id === 'spectral-theorem')
+  && conceptById(MATHEMATICS, 'spectral-theorem')?.subjectId === 'matrices-and-determinants'
+  && conceptById(MATHEMATICS, 'diagonalisation')?.subjectId === 'matrices-and-determinants'
+  // And the dependent set is unchanged by all of it, which is the durable claim:
+  // a rehomed edge is still one edge with the same two ends.
+  && dependentsOf(MATHEMATICS, 'diagonalisation').slice().sort().join(' ')
+    === 'jordan-normal-form matrix-exponential spectral-theorem',
+  dependentsOf(MATHEMATICS, 'diagonalisation').join(' '))
+
+/*
+ * THE ROOT SET GREW, 1 → 3, AND BY TWO MECHANISMS IN ONE DEPARTURE — the fifth
+ * distinct shape this one area has produced and the first growth any area has
+ * had from a promotion.
+ *
+ * `spectral-theorem` and `jordan-normal-form` SUBSTITUTED in the ordinary way:
+ * each named the departing node and one other thing, and both of those other
+ * things are authored concepts, so `areaOntology` now finds no in-area
+ * prerequisite for either. `matrix-exponential` arrived DIFFERENTLY — the
+ * departing node was its last in-area prerequisite, its other `need` being
+ * `power-series` in another area — so it is a root WITHOUT being ready, which is
+ * the distinction the forty-ninth recorded and this area's first instance.
+ *
+ * ASSERTED BY MEMBERSHIP AND BY MECHANISM, never by the count. `length === 3`
+ * would survive a complete turnover of which three, and would also fail to say
+ * that two of them got here one way and the third another — which is the fact
+ * worth keeping, because a run reading "one became three" will assume one rule
+ * fired three times.
+ */
+/*
+ * AND THE LIVE MEMBERSHIP HAS MOVED ON, at the fifty-seventh, so this group
+ * keeps the MECHANISM and hands the membership over — which is the same handover
+ * the paragraph above describes for the fifty-fifth's field equality and the
+ * same standing rule: a figure a change moves belongs to the change that last
+ * moved it.
+ *
+ * `spectral-theorem` was one of the three and is a concept now, so the live set
+ * is the fifty-seventh's. What this group can still say, and was built to say,
+ * is how the three ARRIVED — two by substitution and one by losing its last
+ * in-area prerequisite — and that is a claim about this departure that no later
+ * promotion can take back. Each of the three is asserted in the state it must
+ * now be in: a root of the area, or an authored concept.
+ */
+t('the root set grew to three, two by substitution and one by losing its last local need',
+  ['jordan-normal-form', 'matrix-exponential', 'spectral-theorem'].every(id =>
+    P56_ROOTS.includes(id) || isTeachable(MATHEMATICS, id))
+  && !P56_ROOTS.includes('diagonalisation')
+  // The two substitutions: each named the departing node, and everything else
+  // each names is authored. Scoped to the ones still mapped, since a `needs`
+  // list is a property of a node — the one that has been written carries its
+  // prerequisites as ontology edges instead, asserted on the next line.
+  && ['spectral-theorem', 'jordan-normal-form'].every(id => (() => {
+    const n = P56_LINALG.nodes.find(m => m.id === id)
+    if (!n) return isTeachable(MATHEMATICS, id)
+      && prerequisitesOf(MATHEMATICS, id).includes('diagonalisation')
+    return (n.needs ?? []).includes('diagonalisation')
+      && (n.needs ?? []).filter(p => p !== 'diagonalisation')
+        .every(p => isTeachable(MATHEMATICS, p))
+  })())
+  // The third, by the other mechanism: a root that is NOT ready, held only from
+  // outside this area. Untouched by the fifty-seventh, which is why it is the
+  // one clause here that still reads exactly as written.
+  && (P56_LINALG.nodes.find(n => n.id === 'matrix-exponential').needs ?? [])
+    .includes('diagonalisation')
+  && !isTeachable(MATHEMATICS, 'power-series')
+  && !P56_LINALG.nodes.some(n => n.id === 'power-series')
+  && !(P56_LINALG.nodes.find(n => n.id === 'matrix-exponential').needs ?? [])
+    .every(p => isTeachable(MATHEMATICS, p))
+  // And in the durable direction: everything in this area naming the departing
+  // concept and no remaining in-area prerequisite IS a root.
+  && P56_LINALG.nodes
+    .filter(n => (n.needs ?? []).includes('diagonalisation'))
+    .filter(n => !(n.needs ?? []).some(x => P56_LINALG.nodes.some(m => m.id === x)))
+    .every(n => P56_ROOTS.includes(n.id)),
+  P56_ROOTS.join(' '))
+
+/*
+ * THE TERRITORY WAS CONSERVED A FIFTH TIME, and the node count reached one
+ * spare — the two figures live in the floor group at the end of this file and
+ * the invariant lives here, which is the division five groups' worth of red
+ * taught this file.
+ */
+t('the departure conserved the territory, and the lists stay disjoint',
+  P56_LINALG.nodes.length + P56_LINALG.departed.length === 20
+  && new Set(P56_LINALG.departed).size === P56_LINALG.departed.length
+  && !P56_LINALG.departed.some(id => P56_LINALG.nodes.some(n => n.id === id))
+  // Every departed id is an authored concept, which is what `departed` means —
+  // a node deleted without being written would inflate the territory.
+  && P56_LINALG.departed.every(id => isTeachable(MATHEMATICS, id)),
+  `${P56_LINALG.nodes.length} + ${P56_LINALG.departed.length}`)
+
+/*
+ * THE YIELD IS TWO, AFTER THREE CONSECUTIVE ZEROES, AND BOTH ARRIVALS ARE
+ * UNREFUSED — which is the fact the next run needs and the reason this group now
+ * owns the live field equality the fifty-fifth's used to hold.
+ *
+ * Three of the dependents is the bound and two is the realisation:
+ * `spectral-theorem` also needed `inner-product-spaces` (authored at the
+ * twenty-third) and `jordan-normal-form` also needed `cayley-hamilton` (authored
+ * at the fifty-fourth), so both came ready; `matrix-exponential` also needs
+ * `power-series`, which is not merely unwritten but not even ready itself.
+ *
+ * SO THE FIELD IS TWELVE AND IS NOT EMPTY, asserted as an equality against the
+ * ten standing refusals plus these two. A count could not say "and both of the
+ * new ones are unrefused", which is the half that decides whether the next run
+ * ranks candidates or argues with a recorded decision — and the refusals live in
+ * prose no harness can read, so the only available check is that neither new
+ * name is in the list.
+ *
+ * AND THE EQUALITY HAS BEEN HANDED ON AGAIN, at the fifty-seventh, for exactly
+ * the reason this group took it off the fifty-fifth: that promotion spent one of
+ * the two arrivals AND produced two new ready nodes, so the twelve is a strict
+ * subset of the live field and no restatement fixes it. The equality is in the
+ * fifty-seventh's group; a CONTAINMENT stays here, which is the half this group
+ * can own permanently — both of its arrivals really did become ready, and each
+ * has since either been written or is still waiting.
+ */
+t('the yield is two of three, both unrefused, and both arrivals are accounted for',
+  // The bound and the realisation, named.
+  dependentsOf(MATHEMATICS, 'diagonalisation').length === 3
+  // Each arrival is in one of the two states it can be in — still a ready node,
+  // or authored. `spectral-theorem` was written at the fifty-seventh.
+  && ['spectral-theorem', 'jordan-normal-form'].every(id =>
+    P56_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
+  && isTeachable(MATHEMATICS, 'spectral-theorem')
+  && P56_READY.some(n => n.id === 'jordan-normal-form')
+  && !P56_READY.some(n => n.id === 'matrix-exponential')
+  // Why the third missed, and it is two steps short rather than one.
+  && !isTeachable(MATHEMATICS, 'power-series')
+  && !AREAS.flatMap(a => a.nodes).filter(n => n.id === 'power-series')
+    .every(n => (n.needs ?? []).every(p => isTeachable(MATHEMATICS, p)))
+  // Why the two arrived: each one's OTHER prerequisite was already authored, by
+  // a promotion that can be named — so this is one run collecting a debt two
+  // earlier runs set up, not a coincidence.
+  && isTeachable(MATHEMATICS, 'inner-product-spaces')
+  && isTeachable(MATHEMATICS, 'cayley-hamilton')
+  // CONTAINMENT, not equality. The refusals are written out rather than reached
+  // through another group's handle, so this group reds on its own terms if one of
+  // them is quietly dropped — and everything else in the field is accounted for
+  // as this promotion's yield or a later one's rather than as a refusal nobody
+  // recorded.
+  //
+  // NINE WHERE THERE WERE TEN: `relations` was overturned and authored at the
+  // fifty-eighth, so it is asserted in the other state below rather than removed
+  // from the group. Writing the list out by hand in each group is what made this
+  // a one-line change per site instead of a hunt — the cost the comment above
+  // calls "reached through another group's handle" is exactly the cost of not
+  // knowing which groups to edit.
+  && ['combinatorial-identities', 'complex-numbers', 'constructions',
+    'graphs-of-functions', 'linear-inequalities', 'non-euclidean-geometry',
+    'sampling-and-bias', 'supremum-and-completeness', 'word-problems']
+    .every(id => P56_READY.some(n => n.id === id) && !isTeachable(MATHEMATICS, id))
+  && isTeachable(MATHEMATICS, 'relations')
+  && !P56_READY.some(n => n.id === 'relations')
+  && P56_READY.length >= 10
+  // And neither arrival is in the refusal list, which is what makes the field
+  // non-empty rather than merely larger.
+  && !P55_REFUSED_THEN.includes('spectral-theorem')
+  && !P55_REFUSED_THEN.includes('jordan-normal-form'),
+  `${P56_READY.length} ready: ${P56_READY.map(n => n.id).slice().sort().join(' ')}`)
+
+/*
+ * THE ANCHOR SLOT, AN EIGHTH TIME, AND THE FIRST TURNOVER IN THIS REGION THE
+ * DISTANCE CRITERION DID NOT DECIDE.
+ *
+ * Krull anchors on `linear-algebra` and has lost an anchor to every promotion
+ * out of this area — eight for eight. The seventh turnover's own comment
+ * predicted this one would be the first where the criterion returns more than
+ * one candidate, and it does: `quadratic-forms` and
+ * `singular-value-decomposition` are both exactly one unwritten-and-ready
+ * prerequisite behind, that prerequisite being `spectral-theorem` for both. So
+ * the `because` had to decide, and armature.ts records the argument.
+ *
+ * WHAT IS ASSERTABLE IS THE SHAPE OF THE CHOICE, NOT THE CHOICE. A `because` is
+ * prose and no harness reads it, so what this checks is that the criterion
+ * really was ambiguous — two candidates, neither already an anchor — and that
+ * the refill is one of the two rather than something off the list entirely.
+ * That is the difference between a judgement and an arbitrary pick, and it is
+ * the most a test can say about either.
+ */
+/*
+ * AND THIS TURNOVER'S OWN REFILL WAS SPENT AT THE NINTH, one promotion later,
+ * which is the shortest an anchor of this region has lasted. So the live anchor
+ * list belongs to the fifty-seventh's group and what stays here is the shape of
+ * the choice: the criterion was AMBIGUOUS for the first time, returning two
+ * candidates behind one node, and the `because` decided. Those are facts about
+ * the eighth turnover and no later promotion can take them back.
+ *
+ * The two candidates are written as a literal rather than recomputed, because
+ * recomputing them from the live graph gives the NINTH turnover's table: both
+ * were one behind `spectral-theorem`, that node has been written, and both are
+ * ready outright now. A historical depth measure stops evaluating when the node
+ * it measured from is authored — it does not merely go stale — so each member is
+ * asserted in the state it must now be in instead.
+ */
+t('the slot emptied an eighth time, the criterion returned two, and the refill is one of them',
+  (() => {
+    const anchors = regionBy('krull').anchors ?? []
+    if (armatureRegions().some(r => (r.anchors ?? []).includes('diagonalisation'))) return false
+    // The two candidates the criterion returned, as a literal. At the time each
+    // had exactly one unwritten prerequisite and that one was ready; the
+    // prerequisite was `spectral-theorem` for both, which is why the criterion
+    // could not separate them and is the mechanism rather than the instance.
+    const P56_DEPTH_ONE_THEN = ['quadratic-forms', 'singular-value-decomposition']
+    return P56_DEPTH_ONE_THEN.every(id =>
+      (P56_LINALG.nodes.find(n => n.id === id)?.needs ?? []).includes('spectral-theorem'))
+      // The shared blocker, in one of the two states it can be in — a ready node
+      // of this area, or an authored concept. The fifty-seventh wrote it.
+      && (P56_LINALG.nodes.some(n => n.id === 'spectral-theorem')
+        || isTeachable(MATHEMATICS, 'spectral-theorem'))
+      // Neither candidate was already an anchor AT THE TIME, which is what made
+      // the criterion ambiguous rather than forced — the sixth turnover's
+      // failure was the opposite, two candidates both already in the set. Both
+      // are anchors or authored now, so what is asserted is that the two names
+      // this turnover was choosing BETWEEN are the two the region has since
+      // filled from: the refill it picked is still here, and the one it argued
+      // against took the next slot.
+      && anchors.includes('singular-value-decomposition')
+      && P56_DEPTH_ONE_THEN.every(id => anchors.includes(id) || isTeachable(MATHEMATICS, id))
+      // Still three, still all nodes of the area, which `armatureProblems`
+      // reports loudly — one of the few costs of a promotion that does.
+      && anchors.length === 3
+      && anchors.every(id => P56_LINALG.nodes.some(n => n.id === id))
+      && armatureRegions().filter(r => r.area).every(r => (r.anchors ?? []).length === 3)
+      // `armatureProblems` itself needs the concept index and the subject list,
+      // so the Armature group runs it properly; what is checkable from here is
+      // the condition it would complain about.
+      && anchors.every(id => !isTeachable(MATHEMATICS, id))
+  })(),
+  `${(regionBy('krull').anchors ?? []).join(', ')}`)
+
+/*
+ * ITS PATTERN WAS CARRIED VERBATIM AND BOTH BRANCHES ARE EXERCISED, which is
+ * this file's standing requirement on a promoted pattern and the reason the
+ * recognition table below has a row per alternative.
+ *
+ * `/\bdiagonali[sz]able\b|\bdiagonali[sz]ation\b/i` is the map node's own,
+ * unchanged — not widened to `eigenbasis`, which the concept's `hint` names and
+ * its `match` does not. A pattern edit and a material edit in one commit leave
+ * no way to say which of them moved that table, so the widening belongs in its
+ * own change and the shortfall is recorded instead: "Eigenbasis" is claimed by
+ * NOBODY.
+ *
+ * TWO THINGS MEASURED RATHER THAN ASSUMED, both of which a first draft of this
+ * assertion got wrong:
+ *
+ *  - "Change of basis" is NOT a shortfall. `basis-and-dimension` claims it, in
+ *    `vectors-and-independence`, and that is the right home — a change of basis
+ *    is about coordinates in a space and this concept is about one particular
+ *    choice of them. So the absence is one title, not two.
+ *  - "Diagonalizable matrix" has TWO claimants, not one. `matrices-and-maps`
+ *    carries `\bmatri(x|ces)\b` and claims every title containing the word, so
+ *    that row resolves to two concepts — which is the same situation the
+ *    fifty-fifth recorded for "Transition matrix" and is the generous-match
+ *    design working as intended rather than an over-reach, because the other
+ *    claimant is a concept of the SAME subject. The row in the table asserts
+ *    only that this concept is among them, which is what `ids.includes` means.
+ */
+t('the pattern is the node\'s, both of its branches live, and the shortfall is recorded',
+  (() => {
+    const m = conceptById(MATHEMATICS, 'diagonalisation').scope.match
+    const claimants = (title) => MATHEMATICS.concepts
+      .filter(c => c.scope.match?.test(title)).map(c => c.id)
+    // Both alternatives, and both spellings of each — four forms for two
+    // branches, since a dead branch is otherwise indistinguishable from a live
+    // one.
+    return ['Diagonalizable matrix', 'Diagonalisable matrix',
+      'Diagonalization', 'Diagonalisation'].every(t2 => m.test(t2))
+      // The branch that is this concept's ALONE, which is what says the pattern
+      // earns its place rather than riding on a sibling's breadth.
+      && claimants('Diagonalisation').join(',') === 'diagonalisation'
+      // The shared title, with the sharer named and asserted to be in the same
+      // subject — the overlap this file tolerates and the one it does not.
+      && claimants('Diagonalizable matrix').slice().sort().join(',')
+        === 'diagonalisation,matrices-and-maps'
+      && conceptById(MATHEMATICS, 'matrices-and-maps').subjectId
+        === conceptById(MATHEMATICS, 'diagonalisation').subjectId
+      // The shortfall, asserted as an absence so that a later widening has to
+      // come here and say so — and the title that is NOT a shortfall, with its
+      // claimant named so nobody records it as one again.
+      && claimants('Eigenbasis').length === 0
+      && claimants('Change of basis').join(',') === 'basis-and-dimension'
+      && conceptById(MATHEMATICS, 'basis-and-dimension').subjectId
+        === 'vectors-and-independence'
+      // And it does not trespass on the nodes above it, which is the direction
+      // the fifty-first's over-reach ran in.
+      && !m.test('Jordan normal form')
+      && !m.test('Singular value decomposition')
+      && !m.test('Spectral theorem')
+      && conceptById(MATHEMATICS, 'diagonalisation').fidelity === 'checked'
+  })(),
+  `${conceptById(MATHEMATICS, 'diagonalisation').scope.match.source} | `
+  + `"Diagonalizable matrix" -> ${MATHEMATICS.concepts
+    .filter(c => c.scope.match?.test('Diagonalizable matrix')).map(c => c.id).join(',')}`)
+
+// "No new subject" as a LOCAL claim — the receiving subject already held other
+// concepts, so this promotion cannot have founded it. See the longer note on the
+// first of the three groups that phrased this as `ONTOLOGIES.length === 17`; the
+// fifty-eighth founded an eighteenth and redded all three at once.
+t('no new subject, and the region claiming the receiving one is the one that lost the node',
+  MATHEMATICS.concepts.filter(c => c.subjectId === 'matrices-and-determinants').length > 1
+  && (regionBy('krull').authored ?? []).includes('matrices-and-determinants')
+  && regionBy('krull').area === 'linear-algebra'
+  && armatureRegions().filter(r =>
+    (r.authored ?? []).includes('matrices-and-determinants')).length === 1,
+  `${ONTOLOGIES.length} subjects; krull claims `
+  + `{${(regionBy('krull').authored ?? []).join(', ')}}`)
+
+t('and the composed graph has no structural problems after this one either',
+  shippedAtlasProblems().length === 0,
+  shippedAtlasProblems().join('; '))
+
+// ---------------------------------------------------------------------------
+
+/*
+ * THE FIFTY-SEVENTH PROMOTION: `spectral-theorem` INTO `matrices-and-determinants`,
+ * THE FIFTEENTH DEPARTURE FROM `linear-algebra`, AND THE ONE THAT PUTS THAT
+ * AREA'S NODE COUNT ON THE STUB FLOOR'S LITERAL.
+ *
+ * Four consecutive promotions out of one area into one subject, which no run of
+ * departures anywhere reaches, and each made the next ready — so the receiving
+ * subject has been unlocking its own next concept four deep.
+ *
+ * WHAT MAKES THIS PROMOTION WORTH ITS OWN GROUP IS FOUR THINGS, each a way it
+ * could have been WRONG rather than merely expensive:
+ *
+ *  1. AN EDGE IT OWES AND CANNOT DECLARE. The material exercises
+ *     `inner-product-spaces` on every dot product it takes, so an `encompasses`
+ *     edge is owed — and `links` hard-codes `kind: 'prerequisite'`, so no file
+ *     can hold it. That is a cost rather than a correct omission and the
+ *     difference is only visible if somebody asserts it as such.
+ *  2. A `links` ENTRY WHOSE AREA OWNS NEITHER END. `inner-product-spaces` left
+ *     this same area at the twenty-third, so both ends of the new entry are
+ *     ex-nodes of `linear-algebra`. The rule is that the entry belongs to the
+ *     area that owned the DEPARTING node, and this is the first case where
+ *     following it files an edge in an area holding neither endpoint.
+ *  3. A YIELD WHOSE TWO MEMBERS ARE NOT IN THE SAME STATE. Two of three
+ *     dependents became ready, and one of them — the SVD — is declined BY NAME
+ *     in the receiving subject's own shipped `covers`. A yield has never before
+ *     contained a node that arrives already refused, and a ready-field count
+ *     cannot say so.
+ *  4. THE NODE COUNT REACHING THE FLOOR'S LITERAL. Raised rather than acted on;
+ *     the figures and the reasoning are in the floor group at the end of this
+ *     file.
+ */
+const P57_LINALG = AREAS.find(a => a.id === 'linear-algebra')
+const P57_ROOTS = roots(areaOntology(P57_LINALG))
+const P57_READY = AREAS.flatMap(a => a.nodes)
+  .filter(n => (n.needs ?? []).every(p => isTeachable(MATHEMATICS, p)))
+
+group('the fifty-seventh promotion: the right angle leaves the map')
+
+t('the node is gone from the area and recorded as departed, never both and never neither',
+  !P57_LINALG.nodes.some(n => n.id === 'spectral-theorem')
+  && P57_LINALG.departed.includes('spectral-theorem')
+  && isTeachable(MATHEMATICS, 'spectral-theorem')
+  && conceptById(MATHEMATICS, 'spectral-theorem')?.subjectId === 'matrices-and-determinants'
+  // The collision `atlasProblems` exists to catch, checked rather than assumed.
+  && MATHEMATICS.concepts.filter(c => c.id === 'spectral-theorem').length === 1
+  && shippedAtlasProblems().length === 0,
+  `${P57_LINALG.nodes.length} nodes, ${P57_LINALG.departed.length} departed`)
+
+/*
+ * THE ONE STRANDED EDGE IS A `links` ENTRY AND THE OTHER IS NOT, which is the
+ * same split the fifty-sixth made — and this time the `links` half is filed in
+ * an area that owns NEITHER end.
+ *
+ * `diagonalisation` is a concept of the receiving subject, so that edge is an
+ * ordinary `prerequisite` in ontology-matrices.ts' own `EDGES`.
+ * `inner-product-spaces` is a concept of `vectors-and-independence`, so neither
+ * ontology may name it alongside the other — `ontologyProblems` rejects an
+ * unknown endpoint when a subject is viewed alone — and `links` on the area that
+ * OWNED the departing node is the only home.
+ *
+ * AND THAT AREA OWNS NEITHER ENDPOINT NOW, which is what fifteen departures to
+ * two subjects produces and is new. `inner-product-spaces` departed
+ * `linear-algebra` at the twenty-third and `spectral-theorem` departs it here,
+ * so the entry sits in an area whose `nodes` contain neither name. The rule
+ * still picks it correctly — ownership of the departing node is what decides —
+ * and the reason that is the right rule is that this area is where the edge was
+ * declared before the promotion, so nothing moved except which field holds it.
+ * Both halves are asserted by stamp, because the failure mode is silent in both
+ * directions.
+ */
+t('one stranded edge went to the ontology and the other to this area\'s links, by stamp',
+  // In the ontology: same subject, so declared there.
+  MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
+    && e.from === 'diagonalisation' && e.to === 'spectral-theorem').length === 1
+  && MATHEMATICS.edges.find(e =>
+    e.from === 'diagonalisation' && e.to === 'spectral-theorem')
+    ?.promotedBy === 'author:matrices-and-determinants'
+  // In this area's links: different subject at the far end, so nowhere else.
+  && P57_LINALG.links.some(l => l.from === 'inner-product-spaces'
+    && l.to === 'spectral-theorem'
+    && typeof l.because === 'string' && l.because.length > 40)
+  && MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
+    && e.from === 'inner-product-spaces' && e.to === 'spectral-theorem').length === 1
+  && MATHEMATICS.edges.find(e =>
+    e.from === 'inner-product-spaces' && e.to === 'spectral-theorem')
+    ?.promotedBy === 'atlas:linear-algebra'
+  // The two far ends really are in two different subjects, which is the whole
+  // reason the costs split.
+  && conceptById(MATHEMATICS, 'inner-product-spaces')?.subjectId === 'vectors-and-independence'
+  && conceptById(MATHEMATICS, 'diagonalisation')?.subjectId === 'matrices-and-determinants'
+  // AND THIS AREA OWNS NEITHER END, which is the shape that is new. Both names
+  // are on its `departed` list, so the entry is filed by ownership of the
+  // departing node rather than by either endpoint being here.
+  && !P57_LINALG.nodes.some(n => n.id === 'inner-product-spaces')
+  && !P57_LINALG.nodes.some(n => n.id === 'spectral-theorem')
+  && P57_LINALG.departed.includes('inner-product-spaces')
+  && P57_LINALG.departed.includes('spectral-theorem')
+  // And both gate, both ends having material, so neither entry is a reservation.
+  && gatingPrerequisitesOf(MATHEMATICS, 'spectral-theorem').slice().sort().join(' ')
+    === 'diagonalisation inner-product-spaces',
+  gatingPrerequisitesOf(MATHEMATICS, 'spectral-theorem').join('/'))
+
+/*
+ * THE THREE STRANDING ABSENCES, EACH BY DIRECTION AND KIND, plus the hand-back
+ * check no suite can make for you.
+ *
+ * `expandEdges` handles three edge-bearing node fields and two of them strand
+ * silently: `confusedWith` becomes an `interferes_with`, which constrains
+ * SELECTION rather than gating, and `exercises` becomes an `encompasses`, which
+ * gates nothing either. The node declared neither, and that is only knowable by
+ * having looked before deleting it.
+ *
+ * THE HAND-BACK IS THE THIRD, and the receiving subject now holds EIGHT other
+ * concepts, so the surface for it is the largest any promotion has faced. An
+ * entry pointing at any of them from this node would have become a duplicate of
+ * an ordinary `EDGES` entry, and `composeAtlas` emits the same edge twice and
+ * says nothing. The way to know there was none is the global check: no edge of
+ * the composed graph is duplicated at all.
+ */
+t('no interference and no credit edge was stranded, and no duplicate edge was created',
+  !MATHEMATICS.edges.some(e => e.kind === 'interferes_with'
+    && (e.from === 'spectral-theorem' || e.to === 'spectral-theorem'))
+  // The credit edges that DO point out of it are the author's, declared in the
+  // receiving ontology rather than inherited from a node's `exercises`.
+  && MATHEMATICS.edges.filter(e => e.kind === 'encompasses' && e.from === 'spectral-theorem')
+    .map(e => e.to).slice().sort().join(' ') === 'diagonalisation eigenvalues'
+  && MATHEMATICS.edges.filter(e => e.kind === 'encompasses' && e.from === 'spectral-theorem')
+    .every(e => e.promotedBy === 'author:matrices-and-determinants'
+      && typeof e.rationale === 'string' && e.rationale.length > 40)
+  // Nothing credits it from above, so nothing of that kind was stranded either —
+  // and no node anywhere names it in `exercises`, which is the field that would
+  // have produced one.
+  && !MATHEMATICS.edges.some(e => e.kind === 'encompasses' && e.to === 'spectral-theorem')
+  && !AREAS.flatMap(a => a.nodes).some(n => (n.exercises ?? []).includes('spectral-theorem'))
+  // No duplicate anywhere in the composed graph, which is the only mechanical
+  // form the hand-back hazard has — and it covers every area at once rather
+  // than only the one this promotion touched.
+  && (() => {
+    const keys = MATHEMATICS.edges.map(e => `${e.kind}:${e.from}->${e.to}`)
+    return new Set(keys).size === keys.length
+  })(),
+  MATHEMATICS.edges.filter(e =>
+    (e.from === 'spectral-theorem' || e.to === 'spectral-theorem') && e.kind !== 'prerequisite')
+    .map(e => `${e.from}~${e.kind}~${e.to}:${e.promotedBy}`).join(' ') || 'none either way')
+
+/*
+ * THE EDGE THIS PROMOTION OWES AND NO FILE CAN HOLD, asserted as an absence
+ * WITH a direction, a kind and a reason — which is the only way an absence says
+ * anything.
+ *
+ * Every dot product in the new material is `inner-product-spaces`' content: the
+ * first point tests perpendicularity with one, the second builds a coordinate
+ * out of two, the third's normalisation step is that concept's own. So a learner
+ * who works through this concept has demonstrated the inner product, and
+ * `encompasses` exists precisely so that such a prerequisite does not come due
+ * as though untouched. The edge cannot be written anywhere:
+ *
+ *  - not in ontology-matrices.ts, because an authored ontology may only name
+ *    concepts it contains and that subject does not contain the far end;
+ *  - not in ontology-vectors.ts, for the mirror reason;
+ *  - not in `links`, because `composeAtlas` hard-codes `kind: 'prerequisite'`
+ *    for every entry (atlas.ts), so the field can carry the gate and not the
+ *    credit.
+ *
+ * So this is a REAL gap in the scheduler's credit model, caused by a filing that
+ * is right for every other reason, and it is asserted here rather than left in
+ * a comment so that a later change adding `kind` to a `links` entry has a test
+ * telling it what that unblocks. The assertion is in two halves: the edge is
+ * absent, and the material really does exercise the concept — because an
+ * absence with no second half is indistinguishable from a correct omission.
+ */
+t('the credit edge it owes the inner product is absent, and absent for a structural reason',
+  // Absent, in the direction that would carry the credit.
+  !MATHEMATICS.edges.some(e => e.kind === 'encompasses'
+    && e.from === 'spectral-theorem' && e.to === 'inner-product-spaces')
+  // And the reason: the two ends are in two subjects, neither of which may name
+  // the other's concept.
+  && conceptById(MATHEMATICS, 'spectral-theorem')?.subjectId
+    !== conceptById(MATHEMATICS, 'inner-product-spaces')?.subjectId
+  // `links` could not carry it either, because every entry composes as a
+  // prerequisite. Asserted over EVERY area's entries rather than this one's, so
+  // the claim is about the field and not about one list: each entry produces a
+  // `prerequisite` edge with its endpoints and produces nothing of any other
+  // kind, which is `composeAtlas` hard-coding the kind (atlas.ts).
+  && AREAS.flatMap(a => (a.links ?? []).map(l => ({ a: a.id, l }))).length > 0
+  && AREAS.flatMap(a => (a.links ?? []).map(l => ({ a: a.id, l })))
+    .every(({ a, l }) => MATHEMATICS.edges.some(e => e.from === l.from && e.to === l.to
+      && e.kind === 'prerequisite' && e.promotedBy === `atlas:${a}`)
+      && !MATHEMATICS.edges.some(e => e.from === l.from && e.to === l.to
+        && e.kind !== 'prerequisite' && e.promotedBy === `atlas:${a}`))
+  // The second half: the material exercises it, so this is a cost. Two of the
+  // three points take a dot product in their own prose, and the gate is declared,
+  // so the dependency is real and only the CREDIT is missing.
+  && gatingPrerequisitesOf(MATHEMATICS, 'spectral-theorem').includes('inner-product-spaces')
+  && conceptById(MATHEMATICS, 'spectral-theorem').knowledgePoints
+    .filter(p => /dot product/i.test(p.statement
+      + p.workedExample.subgoals.map(s => s.detail).join(' '))).length >= 2,
+  `encompasses out of spectral-theorem: ${MATHEMATICS.edges
+    .filter(e => e.kind === 'encompasses' && e.from === 'spectral-theorem')
+    .map(e => e.to).join(' ')}`)
+
+/*
+ * THE THREE EDGES POINTING IN SURVIVED, declared at the far ends and therefore
+ * untouched — only a node's own `needs` is stranded by deleting it.
+ *
+ * TWO FAR ENDS ARE NODES OF THIS AREA AND THE THIRD IS IN ANOTHER AREA of the
+ * same map file: `representation-theory` is a node of `abstract-algebra`. That
+ * is the widest spread a departure from here has had since the twenty-third, and
+ * it is the half a check scoped to `P57_LINALG` would miss entirely. Asserted by
+ * stamp, which is what says "declared on a node that remains" and distinguishes
+ * these from an edge somebody restated by hand.
+ */
+t('the three edges in survived once each, two on this area\'s nodes and one in another area',
+  [['singular-value-decomposition', 'atlas:linear-algebra'],
+    ['quadratic-forms', 'atlas:linear-algebra'],
+    ['representation-theory', 'atlas:abstract-algebra']].every(([id, stamp]) =>
+    MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
+      && e.from === 'spectral-theorem' && e.to === id).length === 1
+    && MATHEMATICS.edges.find(e =>
+      e.from === 'spectral-theorem' && e.to === id)?.promotedBy === stamp
+    && (AREAS.flatMap(a => a.nodes).find(n => n.id === id)?.needs ?? [])
+      .includes('spectral-theorem'))
+  // The two in this area and the one that is not, named rather than counted.
+  && ['singular-value-decomposition', 'quadratic-forms']
+    .every(id => P57_LINALG.nodes.some(n => n.id === id))
+  && !P57_LINALG.nodes.some(n => n.id === 'representation-theory')
+  && areaOf(MATHEMATICS, 'representation-theory') === 'abstract-algebra'
+  && dependentsOf(MATHEMATICS, 'spectral-theorem').slice().sort().join(' ')
+    === 'quadratic-forms representation-theory singular-value-decomposition',
+  dependentsOf(MATHEMATICS, 'spectral-theorem').join(' '))
+
+/*
+ * THE ROOT SET GREW AGAIN, 3 → 4, BY SUBSTITUTION ALONE — the SIXTH distinct
+ * shape this one area has produced and its second consecutive growth, which no
+ * other area has had once.
+ *
+ * `quadratic-forms` and `singular-value-decomposition` both named the departing
+ * node as their only in-area prerequisite, so `areaOntology` now finds none for
+ * either. That is the ordinary substitution mechanism twice, where the
+ * fifty-sixth's growth mixed substitution with a node losing its last local
+ * need — so the two growths are the same direction by different means, which is
+ * the fact worth keeping.
+ *
+ * ASSERTED BY MEMBERSHIP AND BY MECHANISM, never by the count. `length === 4`
+ * would survive a complete turnover of which four, and this area has turned its
+ * root set over completely while holding the size before.
+ */
+t('the root set grew to four, both arrivals by substitution',
+  P57_ROOTS.slice().sort().join(' ')
+    === 'jordan-normal-form matrix-exponential quadratic-forms singular-value-decomposition'
+  && !P57_ROOTS.includes('spectral-theorem')
+  // Both substitutions, by mechanism: each named the departing node, and
+  // everything else each names is authored or outside the area.
+  && ['quadratic-forms', 'singular-value-decomposition'].every(id =>
+    (P57_LINALG.nodes.find(n => n.id === id).needs ?? []).includes('spectral-theorem')
+    && !(P57_LINALG.nodes.find(n => n.id === id).needs ?? [])
+      .some(p => p !== 'spectral-theorem' && P57_LINALG.nodes.some(m => m.id === p)))
+  // The two that were already roots stayed roots and did not arrive by this
+  // promotion, which is what makes the growth +2−1 rather than a turnover.
+  && ['jordan-normal-form', 'matrix-exponential'].every(id =>
+    !(P57_LINALG.nodes.find(n => n.id === id).needs ?? []).includes('spectral-theorem'))
+  // And in the durable direction: everything in this area naming the departing
+  // concept and no remaining in-area prerequisite IS a root.
+  && P57_LINALG.nodes
+    .filter(n => (n.needs ?? []).includes('spectral-theorem'))
+    .filter(n => !(n.needs ?? []).some(x => P57_LINALG.nodes.some(m => m.id === x)))
+    .every(n => P57_ROOTS.includes(n.id)),
+  P57_ROOTS.join(' '))
+
+/*
+ * THE TERRITORY WAS CONSERVED A SIXTH TIME, and the node count reached the
+ * floor's literal — the two figures live in the floor group at the end of this
+ * file and the invariant lives here, which is the division five groups' worth of
+ * red taught this file.
+ */
+t('the departure conserved the territory, and the lists stay disjoint',
+  P57_LINALG.nodes.length + P57_LINALG.departed.length === 20
+  && new Set(P57_LINALG.departed).size === P57_LINALG.departed.length
+  && !P57_LINALG.departed.some(id => P57_LINALG.nodes.some(n => n.id === id))
+  // Every departed id is an authored concept, which is what `departed` means —
+  // a node deleted without being written would inflate the territory.
+  && P57_LINALG.departed.every(id => isTeachable(MATHEMATICS, id)),
+  `${P57_LINALG.nodes.length} + ${P57_LINALG.departed.length}`)
+
+/*
+ * THE YIELD IS TWO OF THREE AND ITS TWO MEMBERS ARE IN DIFFERENT STATES, which
+ * has not happened before and is the fact the next run needs.
+ *
+ * `quadratic-forms` and `singular-value-decomposition` both became ready — each
+ * named the departing node as its only unwritten prerequisite.
+ * `representation-theory` did not: it also needs `group-actions`, which is
+ * unwritten.
+ *
+ * AND ONE OF THE TWO ARRIVES ALREADY REFUSED, BY THE SUBJECT THAT WOULD HOST IT.
+ * `matrices-and-determinants`' shipped `covers` declines "the Jordan form and
+ * the SVD" by name, each as answering with a matrix — so
+ * `singular-value-decomposition` is ready and refused in the same breath, which
+ * is the state `eigenvalues` and `diagonalisation` were in before their
+ * overturns. `quadratic-forms` is named in no refusal anywhere: it classifies a
+ * form by the SIGNS of the eigenvalues the spectral theorem produces, and a sign
+ * and a count of signs are numbers.
+ *
+ * SO THE FIELD IS THIRTEEN, asserted as an equality against the ten standing
+ * refusals plus the three nodes of `linear-algebra` that are now ready — and the
+ * refusal status is asserted separately per arrival, because a count cannot say
+ * "one of these two is unrefused and the other is not" and that distinction is
+ * the whole of what the next run has to read. The refusals live in prose no
+ * harness can read, so the only available check is membership of the recorded
+ * list.
+ */
+t('the yield is two of three, one of them already refused, and the field is thirteen',
+  // The bound and the realisation, named.
+  dependentsOf(MATHEMATICS, 'spectral-theorem').length === 3
+  && ['quadratic-forms', 'singular-value-decomposition']
+    .every(id => P57_READY.some(n => n.id === id))
+  && !P57_READY.some(n => n.id === 'representation-theory')
+  // Why the third missed: a second unwritten prerequisite, in another area.
+  && !isTeachable(MATHEMATICS, 'group-actions')
+  && (AREAS.flatMap(a => a.nodes).find(n => n.id === 'representation-theory')?.needs ?? [])
+    .includes('group-actions')
+  // Why the two arrived: each named the departing node as its ONLY unwritten
+  // prerequisite, so this is one promotion's yield rather than a coincidence.
+  && ['quadratic-forms', 'singular-value-decomposition'].every(id =>
+    (AREAS.flatMap(a => a.nodes).find(n => n.id === id)?.needs ?? [])
+      .includes('spectral-theorem'))
+  && (AREAS.flatMap(a => a.nodes).find(n => n.id === 'singular-value-decomposition')
+    ?.needs ?? []).includes('least-squares')
+  && isTeachable(MATHEMATICS, 'least-squares')
+  // CONTAINMENT, NOT THE LIVE EQUALITY, WHICH HAS MOVED ON. This group held the
+  // field as an equality over thirteen names because it was the promotion that
+  // last measured it; the fifty-eighth spent `relations` and produced THREE
+  // ready nodes, so the equality is now its group's to own and a strict subset
+  // is what survives here. Same split the fifty-second's group took when the
+  // fifty-sixth added to the field, and for the same reason — a historical group
+  // cannot own a set a later promotion grows.
+  //
+  // What stays is non-vacuous and is what this group was built to say: the
+  // twelve that were ready here and are not this promotion's own yield are each
+  // still ready and still unwritten, or else authored, and the one that was
+  // authored is named.
+  && ['combinatorial-identities', 'complex-numbers', 'constructions',
+    'graphs-of-functions', 'jordan-normal-form', 'linear-inequalities',
+    'non-euclidean-geometry', 'quadratic-forms', 'sampling-and-bias',
+    'singular-value-decomposition', 'supremum-and-completeness', 'word-problems']
+    .every(id => P57_READY.some(n => n.id === id) && !isTeachable(MATHEMATICS, id))
+  && isTeachable(MATHEMATICS, 'relations')
+  && !P57_READY.some(n => n.id === 'relations')
+  && P57_READY.length >= 12
+  // THE TWO ARRIVALS ARE NOT IN THE SAME STATE, which is what a count hides.
+  // Neither is on the recorded refusal list — that list is about other areas —
+  // and the SVD is nonetheless declined by the subject that would host it,
+  // which is a refusal living in a host file where no ready-field header
+  // mentions it. The check available for the second kind is the `covers` text
+  // itself, which is shipped prose and therefore readable from here.
+  && !P55_REFUSED_THEN.includes('quadratic-forms')
+  && !P55_REFUSED_THEN.includes('singular-value-decomposition')
+  && /the Jordan form and the SVD/.test(
+    ONTOLOGIES.find(o => o.subject.id === 'matrices-and-determinants').subject.covers)
+  && !/quadratic form/i.test(
+    ONTOLOGIES.find(o => o.subject.id === 'matrices-and-determinants').subject.covers),
+  `${P57_READY.length} ready: ${P57_READY.map(n => n.id).slice().sort().join(' ')}`)
+
+/*
+ * THE ANCHOR SLOT, A NINTH TIME, AND THE CRITERION IS FORCED AGAIN — but by
+ * depth ZERO rather than depth one, which is the correction this turnover makes
+ * to the eighth's own prediction.
+ *
+ * Krull anchors on `linear-algebra` and has lost an anchor to every promotion
+ * out of this area — nine for nine. The eighth turnover predicted that if
+ * `spectral-theorem` went, "the shallowest unanchored depth becomes
+ * `quadratic-forms` ALONE — the SVD having been taken and
+ * `numerical-linear-algebra` still two away". The conclusion is right and the
+ * parenthesis is wrong, and the wrong half is the one that will recur.
+ *
+ * `numerical-linear-algebra` is NOT still two away. Its `needs` are the SVD and
+ * `gaussian-elimination`; the SVD was unready, so the node was two away;
+ * writing `spectral-theorem` made the SVD READY and therefore made the numerics
+ * ONE away, without touching either of them. The depth measure's second clause —
+ * "and that one ready" — moves when ANY node is written, not only when the node
+ * being measured changes, so a promotion silently changes the depth of nodes two
+ * steps behind it. A prediction that reads the depth table as it stands will be
+ * wrong about those.
+ *
+ * The conclusion survives for a different reason than the one given:
+ * `quadratic-forms` is at depth ZERO after this promotion, its only `needs`
+ * having been the departing node, and depth zero is shallower than the
+ * numerics' depth one. So the comparison was nought against one rather than one
+ * against two, and the answer happens to be the same.
+ *
+ * WHAT A TEST CAN HOLD ABOUT A JUDGEMENT IS THAT THE CHOICE WAS FORCED, so what
+ * is checked is that exactly one node sits at the shallowest UNANCHORED depth
+ * and that the refill is it.
+ */
+t('the slot emptied a ninth time, the criterion returned one, and the refill is it',
+  (() => {
+    const anchors = regionBy('krull').anchors ?? []
+    if (armatureRegions().some(r => (r.anchors ?? []).includes('spectral-theorem'))) return false
+    const unwritten = (n) => (n.needs ?? []).filter(p => !isTeachable(MATHEMATICS, p))
+    const readyNode = (id) => {
+      const n = AREAS.flatMap(a => a.nodes).find(m => m.id === id)
+      return !!n && (n.needs ?? []).every(p => isTeachable(MATHEMATICS, p))
+    }
+    const depthZero = P57_LINALG.nodes.filter(n => unwritten(n).length === 0).map(n => n.id)
+    const depthOne = P57_LINALG.nodes
+      .filter(n => unwritten(n).length === 1 && readyNode(unwritten(n)[0]))
+      .map(n => n.id)
+    // Three nodes are ready outright and two of the three were anchors already,
+    // so exactly ONE sits at the shallowest unanchored depth.
+    return depthZero.slice().sort().join(' ')
+      === 'jordan-normal-form quadratic-forms singular-value-decomposition'
+      && depthZero.filter(id => !['jordan-normal-form', 'singular-value-decomposition']
+        .includes(id)).join(' ') === 'quadratic-forms'
+      // The refill is that node.
+      && anchors.includes('quadratic-forms')
+      && anchors.slice().sort().join(' ')
+        === 'jordan-normal-form quadratic-forms singular-value-decomposition'
+      // THE EIGHTH TURNOVER'S PARENTHESIS, CORRECTED. The numerics are at depth
+      // ONE now, not two, and the cause is that writing this concept made the
+      // SVD ready — so the node moved without either of its own `needs`
+      // changing. Asserted, because the next prediction will make the same
+      // mistake unless the measure's second clause is visible.
+      && depthOne.join(' ') === 'numerical-linear-algebra'
+      && (P57_LINALG.nodes.find(n => n.id === 'numerical-linear-algebra').needs ?? [])
+        .slice().sort().join(' ') === 'gaussian-elimination singular-value-decomposition'
+      && readyNode('singular-value-decomposition')
+      && !isTeachable(MATHEMATICS, 'singular-value-decomposition')
+      // And `matrix-exponential` is still excluded, by the second clause rather
+      // than the first — one unwritten prerequisite, and that one NOT ready,
+      // which is the distinction the eighth turnover had to introduce.
+      && unwritten(P57_LINALG.nodes.find(n => n.id === 'matrix-exponential'))
+        .join(' ') === 'power-series'
+      && !readyNode('power-series')
+      // Still three, still all nodes of the area, which `armatureProblems`
+      // reports loudly — one of the few costs of a promotion that does.
+      && anchors.length === 3
+      && anchors.every(id => P57_LINALG.nodes.some(n => n.id === id))
+      && armatureRegions().filter(r => r.area).every(r => (r.anchors ?? []).length === 3)
+      && anchors.every(id => !isTeachable(MATHEMATICS, id))
+  })(),
+  `${(regionBy('krull').anchors ?? []).join(', ')}`)
+
+/*
+ * ITS PATTERN WAS CARRIED VERBATIM, and the shortfalls are recorded rather than
+ * repaired by widening it.
+ *
+ * `/\bspectral theorem\b/i` is the map node's own, unchanged — one alternative
+ * and no bracket, so the `\b`-after-a-bracket fault two earlier promotions found
+ * cannot be present. Not widened to `symmetric matrix`, which would be wrong
+ * rather than merely bold: `matrices-and-maps` carries `\bmatri(x|ces)\b` and
+ * already claims every title with the word in it, so the widening would buy
+ * nothing and would also take "Symmetric matrix" away from the concept that
+ * introduces the grid.
+ *
+ * TWO SHORTFALLS, AND ONLY ONE OF THEM IS THIS PROMOTION'S TO RECORD:
+ *
+ *  - "Spectral theory" is claimed by NOBODY, and that is right rather than a
+ *    gap to close. The spectral theory of an operator is `functional-analysis-
+ *    intro`'s territory and is unwritten; claiming the title here would point a
+ *    learner at a 2×2 when they asked about an infinite-dimensional one.
+ *  - "Orthonormal basis" is claimed by nobody either, and ontology-vectors.ts
+ *    recorded that at the twenty-third with the reason: orthonormality is
+ *    `inner-product-spaces`' content and that concept's pattern does not claim
+ *    the phrase. This promotion does not change it and deliberately does not
+ *    claim it — the basis is the inner product's object and the THEOREM is that
+ *    a symmetric matrix has one. Recorded here so that the next reader finds the
+ *    absence already accounted for twice rather than opening it a third time.
+ */
+t('the pattern is the node\'s, its one branch lives, and the two shortfalls are recorded',
+  (() => {
+    const m = conceptById(MATHEMATICS, 'spectral-theorem').scope.match
+    const claimants = (title) => MATHEMATICS.concepts
+      .filter(c => c.scope.match?.test(title)).map(c => c.id)
+    return ['Spectral theorem', 'spectral theorem'].every(t2 => m.test(t2))
+      // The branch is this concept's ALONE on the bare title, which is what says
+      // the pattern earns its place rather than riding on a sibling's breadth.
+      && claimants('Spectral theorem').join(',') === 'spectral-theorem'
+      // A longer title is shared with `matrices-and-maps`, which claims every
+      // title containing "matrix" or "matrices" — the generous-match design
+      // working rather than an over-reach, because the sharer is a concept of
+      // the SAME subject. Same situation the fifty-fifth and fifty-sixth
+      // recorded for "Transition matrix" and "Diagonalizable matrix".
+      && claimants('Spectral theorem of symmetric matrices').slice().sort().join(',')
+        === 'matrices-and-maps,spectral-theorem'
+      && conceptById(MATHEMATICS, 'matrices-and-maps').subjectId
+        === conceptById(MATHEMATICS, 'spectral-theorem').subjectId
+      // The two shortfalls, asserted as absences so a later widening has to come
+      // here and say so.
+      && claimants('Spectral theory').length === 0
+      && claimants('Orthonormal basis').length === 0
+      // And it does not trespass on the nodes above it, which is the direction
+      // the fifty-first's over-reach ran in.
+      && !m.test('Jordan normal form')
+      && !m.test('Singular value decomposition')
+      && !m.test('Quadratic form')
+      && conceptById(MATHEMATICS, 'spectral-theorem').fidelity === 'checked'
+  })(),
+  `${conceptById(MATHEMATICS, 'spectral-theorem').scope.match.source} | `
+  + `"Spectral theorem of symmetric matrices" -> ${MATHEMATICS.concepts
+    .filter(c => c.scope.match?.test('Spectral theorem of symmetric matrices'))
+    .map(c => c.id).join(',')}`)
+
+// "No new subject" as a LOCAL claim — the receiving subject already held other
+// concepts, so this promotion cannot have founded it. See the longer note on the
+// first of the three groups that phrased this as `ONTOLOGIES.length === 17`; the
+// fifty-eighth founded an eighteenth and redded all three at once.
+t('no new subject, and the region claiming the receiving one is the one that lost the node',
+  MATHEMATICS.concepts.filter(c => c.subjectId === 'matrices-and-determinants').length > 1
+  && (regionBy('krull').authored ?? []).includes('matrices-and-determinants')
+  && regionBy('krull').area === 'linear-algebra'
+  && armatureRegions().filter(r =>
+    (r.authored ?? []).includes('matrices-and-determinants')).length === 1,
+  `${ONTOLOGIES.length} subjects; krull claims `
+  + `{${(regionBy('krull').authored ?? []).join(', ')}}`)
 
 t('and the composed graph has no structural problems after this one either',
   shippedAtlasProblems().length === 0,
@@ -15284,7 +16975,27 @@ const TITLES = [
   ['Conic sections', 'conic-sections'],
   ['Radian measure', 'radians'],
   ['Separation of variables', 'separable-equations'],
+  /*
+   * THE FIFTY-SIXTH PROMOTION, CARRIED VERBATIM, AND THE SECOND ROW IS NEW.
+   *
+   * `/\bdiagonali[sz]able\b|\bdiagonali[sz]ation\b/i` has two alternatives and
+   * for as long as this was a map node only the first had a row — the trap the
+   * Gram–Schmidt and rank–nullity rows record, where a dead branch is
+   * indistinguishable from a live one. Both now have one. The s/z pair inside
+   * each alternative is not given four rows: the promotion's own group asserts
+   * all four spellings directly, which is the cheaper place for a claim about a
+   * character class.
+   *
+   * THE FIRST ROW IS SHARED AND THAT IS WORTH STATING RATHER THAN DISCOVERING.
+   * `matrices-and-maps` carries `\bmatri(x|ces)\b` and claims any title with
+   * the word in it, so "Diagonalizable matrix" resolves to two concepts and
+   * this row asserts only that this one is among them — which is what
+   * `ids.includes(expected)` means and is the same situation "Transition
+   * matrix" is in one concept earlier. Both claimants are in one subject, which
+   * is the condition that makes the overlap tolerable.
+   */
   ['Diagonalizable matrix', 'diagonalisation'],
+  ['Diagonalisation', 'diagonalisation'],
   ['Homology (mathematics)', 'homology'],
   // Bare words that four nodes could each claim. Anchoring the pattern to the
   // article title is what keeps "Sequence" off the arithmetic one and
@@ -16956,14 +18667,69 @@ t('algebra-foundations is clear of the floor on its departures alone',
  * would clear the floor on their own with eight to spare — so the redundancy
  * the paragraph above describes is widening rather than narrowing as the area
  * drains, which is the whole point of counting territory.
+ *
+ * AND A FIFTH TIME AT THE FIFTY-SIXTH, where the two mechanisms stop agreeing
+ * about how comfortable this area is. `diagonalisation` went from `nodes` to
+ * `departed`, seven-and-thirteen became six-and-fourteen, the sum stayed at
+ * twenty — and the NODE count is now ONE of headroom. The territory reading says
+ * fifteen of headroom and the node reading says one, and the ratio between the
+ * two has been widening on every departure precisely because that is what a
+ * departure does.
+ *
+ * SO THE "TWICE OVER" CLAIM IS NOW ASYMMETRIC AND IS WORTH SAYING SO. Clearing
+ * the floor by departures is comfortable and getting more so; clearing it by
+ * node count is one promotion from gone. The floor itself is on territory, so
+ * nothing binds — but the fifteenth departure from this area takes the node
+ * count to the literal and the sixteenth takes it below, and what
+ * `atlas-foundations.ts` says to do then is MERGE the remnant into a
+ * neighbouring area rather than lower the threshold. That is a decision about
+ * the learner-facing map. Asserted here as a FIGURE rather than left in a
+ * comment, so the run that reaches five has to look at it.
+ *
+ * AND THE FIFTEENTH ARRIVED AT THE FIFTY-SEVENTH, WHICH IS THE RUN THE
+ * PARAGRAPH ABOVE WAS ADDRESSED TO. `spectral-theorem` went from `nodes` to
+ * `departed`, six-and-fourteen became FIVE-and-fifteen, the sum stayed at
+ * twenty — and the node count is now EXACTLY the threshold. The exact figure is
+ * what made that run look, which is what the figure was for, so the mechanism
+ * worked and it is worth recording that it did rather than only updating the
+ * number.
+ *
+ * WHAT THAT RUN DECIDED, AND WHAT IT DELIBERATELY DID NOT. It answered the
+ * question the fourteenth's note in atlas-structures.ts asked — is the territory
+ * reading still the right one — with yes, on the ground `departed` was added
+ * for: twenty concepts' worth of this area's subject matter is mapped and
+ * reachable, fifteen of them have syllabi, and a check reading only
+ * `nodes.length` would call that a stub. It did NOT lower the threshold, delete
+ * this assertion, or merge any area. The sixteenth departure takes the node
+ * count below the literal, and merging areas changes which places exist on the
+ * map a learner is shown — so that is a person's call and the run raised it
+ * instead. See the fifteenth-departure section in atlas-structures.ts, which
+ * names the five that remain and the obvious neighbour.
+ *
+ * THE FIGURE STAYS EXACT FOR THE SAME REASON IT WAS MADE EXACT. `=== 0` reads
+ * differently from `>= 0` at precisely the point that matters now: a one-sided
+ * check would pass with the node count at four, which is the state
+ * `atlas-foundations.ts` says must not be reached without a human deciding
+ * something. So the next promotion out of this area goes red here whatever else
+ * it does, which is the only mechanism available for forcing a conversation.
  */
-t('linear-algebra is clear of it twice over, by departures and by the five additions',
-  FLOOR_LINALG.nodes.length === 7
-  && FLOOR_LINALG.departed.length === 13
+t('linear-algebra is clear of it on territory, and its node count is now the threshold',
+  FLOOR_LINALG.nodes.length === 5
+  && FLOOR_LINALG.departed.length === 15
   && STUB_FLOOR_TERRITORY(FLOOR_LINALG) === 20
-  // Either mechanism alone would have cleared it, which is the claim.
-  && FLOOR_LINALG.nodes.length - 5 >= 1
-  && 6 + FLOOR_LINALG.departed.length >= 5,
+  // The territory mechanism, comfortable and widening — fifteen of headroom
+  // where the node reading has none, the widest the two have ever been apart.
+  && STUB_FLOOR_TERRITORY(FLOOR_LINALG) - 5 === 15
+  // The node mechanism, spent exactly. Stated as `=== 0` rather than `>= 0`
+  // deliberately: a one-sided check would also pass at four nodes, and four is
+  // the state that must not be reached without somebody deciding to merge.
+  && FLOOR_LINALG.nodes.length - 5 === 0
+  // And the five that remain, by name rather than by count, since "five nodes"
+  // is satisfied by five of anything and the question a merge has to answer is
+  // which material would move.
+  && FLOOR_LINALG.nodes.map(n => n.id).slice().sort().join(' ')
+    === 'jordan-normal-form matrix-exponential numerical-linear-algebra '
+      + 'quadratic-forms singular-value-decomposition',
   `${FLOOR_LINALG.nodes.length} nodes + ${FLOOR_LINALG.departed.length} departed`)
 /*
  * AND THE TERRITORY IS UNCHANGED ACROSS THE DEPARTURE THAT MOVED BOTH HALVES OF
@@ -17062,15 +18828,65 @@ t('the five thin spots are each still mapped or else authored, with none simply 
  * still held by a node of this area — and the partition names which. A plain
  * "none ready" would have been satisfied before the dual was ever added and
  * would make no claim about the chain being climbed.
+ *
+ * AND IT WENT TO ONE AGAIN AT THE FIFTY-SIXTH, BY THE FIRST ROUTE, which is the
+ * oscillation the paragraph two above predicted in exactly the terms it
+ * predicted it: `diagonalisation` is the concept `jordan-normal-form` stands on,
+ * somebody wrote it, and that thin spot is ready. So this check has now gone
+ * 0 → 1 → 0 → 1 across four promotions, and each transition was one of the two
+ * routes named. Good: a measure that only ever moves one way is a ratchet and
+ * says less each time it fires.
+ *
+ * THE THIRD STATE HAD TO BE SPLIT, though, and that is a real correction rather
+ * than a figure moving. "A node still held by a node of THIS area" was true of
+ * all three remaining thin spots only because `diagonalisation` was one of them
+ * — `matrix-exponential` names it and `power-series`, and the latter is a node
+ * of `sequences-and-series`. With `diagonalisation` written, that node is held
+ * ONLY from outside this area, so the three-state partition does not cover it
+ * and never really did: it covered it by accident of which prerequisite
+ * happened to be unwritten. There are four states, and the partition below
+ * names them with the holding node identified per member, which is what makes
+ * the claim about the chain being climbed rather than about a count.
  */
 const ADDED_READY = THIN_SPOTS
   .filter(id => FLOOR_LINALG.nodes.some(n => n.id === id))
   .filter(id => (FLOOR_LINALG.nodes.find(n => n.id === id).needs ?? [])
     .every(p => isTeachable(MATHEMATICS, p)))
-t('none of the three left is ready, both that are written having needed a chain started first',
-  // Back to zero, and by the thin spot itself being written rather than by its
-  // prerequisite going away.
-  ADDED_READY.length === 0
+/*
+ * AND IT WENT TO TWO AT THE FIFTY-SEVENTH, BY THE FIRST ROUTE AGAIN, so the
+ * sequence is 0 → 1 → 0 → 1 → 2 across five promotions and every transition has
+ * been one of the two named routes. `spectral-theorem` is the concept
+ * `quadratic-forms` stands on, somebody wrote it, and that thin spot is ready.
+ *
+ * TWO IS A NEW STATE FOR THIS CHECK AND IT IS WORTH SAYING WHY IT IS NOT THE
+ * THING THE CHECK WAS GUARDING AGAINST. The claim has always been that ADDING
+ * five nodes to a map did not hand the next promotion cheap candidates. Two of
+ * the three survivors being ready at once looks like exactly that — and it is
+ * the opposite, because what made them ready was eleven promotions of work up
+ * the chain they were said to rest on. `quadratic-forms` has been waiting for
+ * `spectral-theorem` since the day it was added; the spectral theorem needed the
+ * diagonalisation, which needed the eigenvalue, which needed the determinant.
+ * Cheap candidates are nodes that were ready when they arrived. These were not,
+ * and the partition below is what distinguishes the two.
+ *
+ * THE THIRD STATE IS NOW A SINGLETON, which is the other half of the move. One
+ * of the two "still held" members has become ready, so `matrix-exponential` is
+ * alone in it — and it is the one held from OUTSIDE this area, which is the
+ * distinction the fifty-sixth had to split this partition to express. So the
+ * four states are: authored (2), ready (2), held from outside (1), held from
+ * inside (0). The last being empty is itself a fact, because this area's own
+ * chain is now entirely written.
+ */
+t('two of the three left are ready, each by the concept it stands on having been written',
+  // Two, both by the first of the two routes: the thin spot's prerequisite was
+  // authored rather than the thin spot itself.
+  ADDED_READY.slice().sort().join(' ') === 'jordan-normal-form quadratic-forms'
+  && isTeachable(MATHEMATICS, 'diagonalisation')
+  && isTeachable(MATHEMATICS, 'spectral-theorem')
+  && FLOOR_LINALG.nodes.find(n => n.id === 'jordan-normal-form').needs
+    .includes('diagonalisation')
+  && FLOOR_LINALG.nodes.find(n => n.id === 'quadratic-forms').needs
+    .includes('spectral-theorem')
   // The two that are gone are gone because somebody authored them, each after
   // the concept it stands on was authored — which is the chain being climbed.
   && THIN_SPOTS.filter(id => isTeachable(MATHEMATICS, id)).slice().sort().join(' ')
@@ -17081,13 +18897,20 @@ t('none of the three left is ready, both that are written having needed a chain 
     && e.from === 'eigenvalues' && e.to === 'cayley-hamilton')
   && !FLOOR_LINALG.nodes.some(n => n.id === 'cayley-hamilton')
   && !FLOOR_LINALG.nodes.some(n => n.id === 'dual-spaces')
-  // The three that remain are each still held by a node of THIS area, so none
-  // of them was handed anything by the additions either.
-  && THIN_SPOTS
-    .filter(id => FLOOR_LINALG.nodes.some(n => n.id === id))
-    .every(id => (FLOOR_LINALG.nodes.find(n => n.id === id).needs ?? [])
+  // The one still held, and by WHAT rather than quantified: from OUTSIDE this
+  // area, which is the state the fifty-sixth had to split this partition to
+  // express and which is now a singleton.
+  && (FLOOR_LINALG.nodes.find(n => n.id === 'matrix-exponential').needs ?? [])
+    .filter(p => !isTeachable(MATHEMATICS, p)).join(' ') === 'power-series'
+  && !FLOOR_LINALG.nodes.some(n => n.id === 'power-series')
+  && AREAS.some(a => a.id !== 'linear-algebra'
+    && a.nodes.some(n => n.id === 'power-series'))
+  // And the fourth state is EMPTY: nothing among the survivors is held by a node
+  // of this area any more, because this area's own spectral chain is written.
+  && THIN_SPOTS.filter(id => FLOOR_LINALG.nodes.some(n => n.id === id))
+    .filter(id => (FLOOR_LINALG.nodes.find(n => n.id === id).needs ?? [])
       .some(p => !isTeachable(MATHEMATICS, p)
-        && FLOOR_LINALG.nodes.some(m => m.id === p)))
+        && FLOOR_LINALG.nodes.some(m => m.id === p))).length === 0
   && THIN_SPOTS.filter(id => FLOOR_LINALG.nodes.some(n => n.id === id)).length === 3,
   ADDED_READY.join(' ') || 'none ready')
 
@@ -17104,6 +18927,645 @@ t('the cross-area prerequisite is on the node, not in links',
   && !(FLOOR_LINALG.links ?? []).some(l => l.to === 'matrix-exponential')
   && areaOf(MATHEMATICS, 'power-series') === 'sequences-and-series',
   `${areaOf(MATHEMATICS, 'power-series')}`)
+
+// ---------------------------------------------------------------------------
+
+/**
+ * The fifty-eighth promotion: `relations` out of `discrete-mathematics` and into
+ * `relations-and-orders`, an eighteenth subject — and THE FIRST PROMOTION IN THE
+ * BUILD TAKEN BY OVERTURNING A RULABILITY REFUSAL RATHER THAN BY TAKING AN
+ * UNREFUSED NODE.
+ *
+ * Six things here are not instances of anything a group above asserts:
+ *
+ *  - THE FIELD HELD NO UNREFUSED, FLOOR-CLEAR CANDIDATE AT ALL. Thirteen ready
+ *    nodes, twelve under recorded refusals, and the thirteenth — `quadratic-forms`
+ *    — in `linear-algebra`, whose node count is the floor literal and whose
+ *    assertion is deliberately `=== 0` so that the next departure forces a human
+ *    merge decision. So the alternatives were an overturn or a blocked run, and
+ *    this group records which refusal was chosen and on what ground. That ground
+ *    is checkable from here only in part; the rest is prose in
+ *    ontology-relations.ts.
+ *  - IT IS THE SECOND REFUSAL DISCHARGED BY AUTHORING AND THE FIRST ON
+ *    RULABILITY. `eigenvalues` was refused by its prospective HOST's `covers`
+ *    and overturned at the fifty-third. This one was refused on the ground that
+ *    the concept's content is three judgements no task kind can grade, which is
+ *    a claim about the ENGINE rather than about a host, and the answer is an
+ *    encoding rather than a change of filing.
+ *  - THE LIVE READY FIELD MOVES HERE, as an equality, because this is the
+ *    promotion that last measured it — and it GREW BY TWO NET, spending one and
+ *    producing THREE. That is the largest yield any promotion has produced; the
+ *    previous record was the fifty-third's two.
+ *  - ONE OF THE THREE ARRIVALS IS IN A DIFFERENT AREA FROM THE OTHER TWO, which
+ *    no previous yield has managed, and it arrived by a gate in `number-theory`
+ *    tightening without `number-theory` being touched.
+ *  - THE ROOT SET GREW TO FOUR, which no area has reached.
+ *  - THE SILENT LOSSES WERE CHECKED AND WERE ABSENT, which has to be looked for
+ *    to be known: the node declared no `confusedWith`, so `expandEdges` deleted
+ *    no `interferes_with` edge when it went.
+ */
+group('the fifty-eighth promotion: a refusal overturned, and an eighteenth subject')
+
+const P58_AREA = AREAS.find(a => a.id === 'discrete-mathematics')
+const P58_LINKS = P58_AREA.links ?? []
+const P58_READY = AREAS.flatMap(a => a.nodes)
+  .filter(n => (n.needs ?? []).length > 0
+    && (n.needs ?? []).every(id => isTeachable(MATHEMATICS, id)))
+
+t('the node is gone and the concept is real, which is the collision rule',
+  !P58_AREA.nodes.some(n => n.id === 'relations')
+  && areaOf(MATHEMATICS, 'relations') === 'relations-and-orders'
+  && isTeachable(MATHEMATICS, 'relations')
+  && isPractisable(MATHEMATICS, 'relations')
+  && MATHEMATICS.concepts.filter(c => c.id === 'relations').length === 1,
+  `${areaOf(MATHEMATICS, 'relations')}, `
+  + `node here: ${P58_AREA.nodes.some(n => n.id === 'relations')}`)
+
+/*
+ * THE SUBJECT ID COLLIDES WITH NEITHER THE AREA NOR ITS OWN CONCEPT, which the
+ * ninth and tenth subjects each found the hard way. `areaOf` answers with a
+ * subject id for an authored concept and an area id for a map node, so either
+ * collision puts two different things behind one string — and the concept-id
+ * collision is the worse one, because the concept would then report itself as
+ * its own area and nothing would look wrong. The obvious id here was
+ * `relations`, which is exactly that hazard, so it shipped as
+ * `relations-and-orders`. A generic check over every subject runs in the
+ * Armature group; this names the near miss.
+ */
+t('the eighteenth subject is named for its content, not for its area or its concept',
+  RELATIONS_AND_ORDERS.subject.id === 'relations-and-orders'
+  && !AREAS.some(a => a.id === 'relations-and-orders')
+  && !MATHEMATICS.concepts.some(c => c.id === 'relations-and-orders')
+  && !ONTOLOGIES.some(o => o.subject.id === 'relations')
+  // The subject HOLDS `relations`, which is this promotion's claim. The size of
+  // the subject is not: the fifty-ninth added a second concept, and a
+  // `=== 1` here reddened on a change that has nothing to do with the naming
+  // hazard this assertion is about. The live size is asserted in that
+  // promotion's group.
+  && MATHEMATICS.concepts.some(c => c.subjectId === 'relations-and-orders'
+    && c.id === 'relations'),
+  `${ONTOLOGIES.length} subjects; relations-and-orders holds `
+  + `${MATHEMATICS.concepts.filter(c => c.subjectId === 'relations-and-orders').length}`)
+
+/*
+ * THE REFUSAL IS DISCHARGED IN WRITING, which is this build's own rule for an
+ * overturn — ontology-algebra.ts: an overturning must be as explicit as the
+ * refusal. Three things are checked, and the third is the one a later tidy-up
+ * would break.
+ *
+ * The refusal text was restated in four files and is NOT deleted from any of
+ * them: what those paragraphs record is why the forty-fourth promotion chose the
+ * other node, and that account is still accurate about the forty-fourth. So
+ * atlas-structures.ts carries a correction ABOVE them rather than a rewrite, and
+ * the assertion here is that both the correction and the overturn's own file
+ * exist. Deleting the refusal history would make the forty-fourth's reasoning
+ * read as arbitrary, which is the thing a reader of a promoted node most needs
+ * not to happen.
+ */
+t('the overturn is argued in shipped prose, and the refusal history is not deleted',
+  // The area's `covers` names the new syllabus and no longer claims the layer
+  // itself, which is the half a reader of the MAP sees.
+  /relations-and-orders syllabus/.test(P58_AREA.covers)
+  && !/the relations a set carries/.test(P58_AREA.covers)
+  // The subject's own `covers` states the thing that made an eighteenth subject
+  // necessary rather than merely convenient: a relation is a set of ORDERED
+  // pairs, so which of two reverses is present is information — which is the
+  // founding sentence of `sets-and-membership` negated, and therefore the reason
+  // the cheap filing could not be taken.
+  && /set of ORDERED pairs/.test(RELATIONS_AND_ORDERS.subject.covers)
+  && /which of them is present is information/.test(RELATIONS_AND_ORDERS.subject.covers)
+  && /boundary rather than a backlog/.test(RELATIONS_AND_ORDERS.subject.covers)
+  // And it states the ENCODING the overturn rests on, in the learner-facing
+  // prose rather than only in a comment: each property asked as a count of what
+  // is missing, zero exactly when it holds. That is the sentence a future run
+  // re-reading this refusal needs to find, and `covers` is printed verbatim.
+  && /COUNT OF WHAT IS\s+MISSING/.test(RELATIONS_AND_ORDERS.subject.covers)
+  // The refusal that was overturned is still READABLE where it was recorded —
+  // `sets-and-membership` still declines to hold relations, which is a boundary
+  // and was never the rulability claim. Asserted so that "overturned" cannot be
+  // read as "every sentence about this node was rewritten".
+  && /relations.* directly above/.test(SETS_AND_MEMBERSHIP.subject.covers),
+  `syllabus named: ${/relations-and-orders syllabus/.test(P58_AREA.covers)}; `
+  + `encoding stated: ${/COUNT OF WHAT IS\s+MISSING/
+    .test(RELATIONS_AND_ORDERS.subject.covers)}`)
+
+/*
+ * THE STRANDED EDGE, AND THE REFUSED CHEAP FILING THAT PUT IT THERE.
+ *
+ * The node declared exactly ONE `needs`, pointing at `sets` — a concept of
+ * `sets-and-membership`. That is the cheapest shape atlas-foundations.ts
+ * describes: filed into THAT subject the edge would have been an ordinary
+ * internal `needs`, stranded nothing, and cost this area no entry. It was
+ * refused, and the refusal is in shipped prose rather than in a comment, which
+ * is what makes it assertable: `sets-and-membership` declines relations by name
+ * in its `covers`. The fifteenth departure called the cost rule and the honest
+ * home disagreeing a first; this is the second.
+ *
+ * The negative clause is the one with teeth. The edge may NOT sit in either
+ * ontology's `EDGES` — an authored ontology may only name concepts it contains,
+ * so a run that "tidied" it into `RELATIONS_AND_ORDERS.edges` would be caught by
+ * `ontologyProblems`, and a run that simply dropped it would be caught only
+ * here.
+ *
+ * THAT NEGATIVE CLAUSE USED TO BE WRITTEN AS `edges.length === 0`, AND THE
+ * FIFTY-NINTH PROMOTION IS WHY IT IS NOT. The list was empty when this group was
+ * written, so "the edge is not in there" and "there is nothing in there" were
+ * the same assertion — and only one of them is this promotion's claim. Adding
+ * `graphs` put a legitimate entry in the list and reddened a line about an edge
+ * it has nothing to do with. The claim is now written as the absence of THIS
+ * edge, by its endpoints, which is what the paragraph above says and which no
+ * later promotion can falsify by authoring something else into the subject.
+ */
+t('its one stranded edge is a links entry on the area that owned the node',
+  P58_LINKS.some(l => l.from === 'sets' && l.to === 'relations' && !!l.because)
+  && P58_LINKS.filter(l => l.to === 'relations').length === 1
+  && !RELATIONS_AND_ORDERS.edges.some(e => e.to === 'relations' || e.from === 'sets')
+  && !SETS_AND_MEMBERSHIP.edges.some(e => e.to === 'relations')
+  // Exactly one edge into it in the composed map, so the `links` entry was not
+  // declared twice — the duplicate `composeAtlas` does not notice.
+  && MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
+    && e.to === 'relations').length === 1,
+  P58_LINKS.map(l => `${l.from}->${l.to}`).join(' '))
+t('and the subject that could have taken it cheaply declines it by name, in shipped prose',
+  /relations.* directly above/.test(SETS_AND_MEMBERSHIP.subject.covers)
+  && conceptById(MATHEMATICS, 'sets')?.subjectId === 'sets-and-membership'
+  && (AREAS.flatMap(a => a.nodes).find(n => n.id === 'relations') ?? null) === null,
+  `declines: ${/relations.* directly above/.test(SETS_AND_MEMBERSHIP.subject.covers)}`)
+t('the links entry GATES, which most do not until their far end is written',
+  gatingPrerequisitesOf(MATHEMATICS, 'relations').join(',') === 'sets'
+  && isTeachable(MATHEMATICS, 'sets'),
+  gatingPrerequisitesOf(MATHEMATICS, 'relations').join(', '))
+
+/*
+ * THE LIVE READY FIELD, AS AN EQUALITY, AND IT IS THE LARGEST YIELD IN THE
+ * BUILD.
+ *
+ * Thirteen before, fifteen after: one spent and THREE produced. The previous
+ * record was the fifty-third's two, and the reason three was reachable is that
+ * this node had FIVE dependents where the fifty-third's had four — the most of
+ * anything on the map when it was taken.
+ *
+ * ASSERTED BY NAMED MEMBERSHIP AND SORTED, NEVER BY LENGTH. A `length === 15`
+ * check would pass through any state with fifteen members and say nothing about
+ * which, which is the trap five other groups in this file record. The three
+ * arrivals are then asserted SEPARATELY from the twelve that were already there,
+ * because "the field grew" and "somebody deleted a name from a refusal list"
+ * produce the same count.
+ */
+/*
+ * THE FIELD THIS PROMOTION LEFT BEHIND IS NO LONGER THE LIVE ONE, and the
+ * rewrite below is the fifty-ninth promotion paying a bill this group's own
+ * comment should have anticipated.
+ *
+ * The assertion read the live field and compared it to fifteen names. That is
+ * correct exactly until the next promotion, and then it is a line that goes red
+ * while the sentence it defends — "the fifty-eighth left a field of fifteen" —
+ * is still perfectly true. A historical claim that recomputes from the live
+ * graph does not go stale; it STOPS EVALUATING THE CLAIM. So what is asserted
+ * now is the fifteen names as a literal, each one either still ready or
+ * accounted for by having been AUTHORED since — which is a statement about this
+ * promotion's field that stays true however many of them are later taken, and
+ * which still fails if somebody quietly deletes a name from a refusal list.
+ *
+ * The live count moved to the fifty-ninth's group, which is where it belongs and
+ * where the next promotion will have to move it again.
+ */
+const P58_FIELD_THEN = ['combinatorial-identities', 'complex-numbers', 'constructions',
+  'functions-formally', 'graphs', 'graphs-of-functions', 'jordan-normal-form',
+  'linear-inequalities', 'modular-arithmetic', 'non-euclidean-geometry',
+  'quadratic-forms', 'sampling-and-bias', 'singular-value-decomposition',
+  'supremum-and-completeness', 'word-problems']
+t('the field this promotion left was fifteen, by name, every one still ready or since written',
+  P58_FIELD_THEN.length === 15
+  && P58_FIELD_THEN.every(id =>
+    P58_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
+  // And the only one of the fifteen that has been written is this promotion's
+  // own successor, so the sentence "fifteen, and then one was taken" is exact.
+  && P58_FIELD_THEN.filter(id => isTeachable(MATHEMATICS, id)).join(',') === 'graphs',
+  `${P58_READY.length} ready now; of the fifteen, written: `
+  + `${P58_FIELD_THEN.filter(id => isTeachable(MATHEMATICS, id)).join(' ')}`)
+t('the yield is THREE, the most any promotion has produced, and all three named it',
+  ['functions-formally', 'graphs', 'modular-arithmetic']
+    .every(id => P58_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
+  // Each arrived because it named the departing node, so this is one
+  // promotion's yield rather than three unrelated unlocks.
+  //
+  // READ OFF THE COMPOSED GRAPH AND NOT OFF `nodes`, which the fifty-ninth
+  // promotion had to change and which is the `?? []` hazard this file records
+  // elsewhere running in the direction that reddens rather than the one that
+  // passes vacuously. `graphs` is an authored concept now, so the map-node
+  // lookup returns undefined, `?? []` makes it an empty needs list, and the
+  // claim fails about a node whose edge is perfectly intact — it moved from a
+  // `needs` on a node to an `EDGES` entry in an ontology. `prerequisitesOf`
+  // answers for both kinds, which is what the claim was always about.
+  && ['functions-formally', 'graphs', 'modular-arithmetic'].every(id =>
+    prerequisitesOf(MATHEMATICS, id).includes('relations'))
+  // Five dependents, three of which became ready — so the bound and the
+  // realisation are both named rather than the realisation alone.
+  && dependentsOf(MATHEMATICS, 'relations').length === 5
+  // And the two that did not: each has a second prerequisite still unwritten,
+  // which is why the yield was three of five rather than five.
+  && ['subgroups-and-cosets', 'quotient-and-product-spaces'].every(id =>
+    !P58_READY.some(n => n.id === id)
+    && (AREAS.flatMap(a => a.nodes).find(n => n.id === id)?.needs ?? [])
+      .some(p => !isTeachable(MATHEMATICS, p))),
+  `${dependentsOf(MATHEMATICS, 'relations').length} dependents; `
+  + `ready: ${['functions-formally', 'graphs', 'modular-arithmetic']
+    .filter(id => P58_READY.some(n => n.id === id)).join(' ')}`)
+/*
+ * ONE ARRIVAL IS IN ANOTHER AREA AND CAME BY A GATE TIGHTENING, which no
+ * previous yield has included and is the part worth asserting rather than
+ * counting.
+ *
+ * `modular-arithmetic` is a node of `number-theory`, three areas away from the
+ * one that lost the node, and nothing in `number-theory` was edited. Its gate
+ * used to answer `euclidean-algorithm sets` — the walk passing THROUGH the empty
+ * `relations` node to the concept beneath it — and now answers
+ * `euclidean-algorithm relations`, stopping at the written concept. So a
+ * promotion made a node in a different area both READY and MORE strictly gated
+ * in one move, which are the two halves of "gating tightens as material is
+ * authored" arriving together.
+ */
+t('the cross-area arrival is ready AND more strictly gated, with its own area untouched',
+  P58_READY.some(n => n.id === 'modular-arithmetic')
+  && areaOf(MATHEMATICS, 'modular-arithmetic') === 'number-theory'
+  && gatingPrerequisitesOf(MATHEMATICS, 'modular-arithmetic').slice().sort().join(' ')
+    === 'euclidean-algorithm relations'
+  // The edge to `sets` is still there and merely no longer GATES, which is the
+  // difference between a tightening and a lost edge.
+  && allPrerequisitesOf(MATHEMATICS, 'modular-arithmetic').includes('sets')
+  && !gatingPrerequisitesOf(MATHEMATICS, 'modular-arithmetic').includes('sets'),
+  gatingPrerequisitesOf(MATHEMATICS, 'modular-arithmetic').join(', '))
+
+/*
+ * THE ROOT SET GREW TO FOUR, WHICH NO AREA HAS REACHED, and by the same
+ * mechanism as the fifth departure rather than a new one: the departing node had
+ * TWO in-area dependents and was the last in-area prerequisite of both, so two
+ * arrived as one left.
+ *
+ * Asserted by NAMED MEMBERSHIP — the forty-fourth's group, which used to hold
+ * the live set, asserts only the two nodes IT rooted, and the live set has since
+ * moved on from this group too, which the paragraph below the next one explains.
+ * A first draft of the atlas-structures.ts paragraph on this got the DIRECTION
+ * wrong, reading the five dependents off the composed graph and checking the
+ * wrong ones for area membership; `graphs` is one of them and was a node of this
+ * area. That is the error this assertion exists to prevent a reader from
+ * repeating, and the lesson is that the direction is not readable off the
+ * departing node at all.
+ */
+/*
+ * AND THE SET THIS PROMOTION PRODUCED IS NO LONGER THE LIVE ONE EITHER, for the
+ * same reason as the field above and with one extra wrinkle worth naming: the
+ * fifty-ninth took `graphs`, which was a MEMBER of the four, so the equality
+ * below could not survive in any form that still mentioned it as a root.
+ *
+ * What is asserted is the four names as a literal, each one either still a root
+ * of the area or since authored out of it, plus the mechanism this promotion
+ * established — two arrived because the departing node was the last in-area
+ * prerequisite of both. The live set is named in the fifty-ninth's group.
+ */
+const P58_ROOTS_THEN = ['combinatorial-identities', 'functions-formally', 'graphs',
+  'recurrence-relations']
+t('the root set this promotion grew to four, named not counted, and its mechanism',
+  P58_ROOTS_THEN.length === 4
+  && P58_ROOTS_THEN.every(id =>
+    roots(areaOntology(P58_AREA)).includes(id) || isTeachable(MATHEMATICS, id))
+  && !roots(areaOntology(P58_AREA)).includes('relations')
+  && roots(areaOntology(P58_AREA)).every(id => P58_AREA.nodes.some(n => n.id === id))
+  // The two that arrived are exactly the departing node's in-area dependents,
+  // and each really was gated on it — read through the composed graph so that
+  // this holds after either of them is authored, which `graphs` since has been.
+  && ['functions-formally', 'graphs'].every(id =>
+    prerequisitesOf(MATHEMATICS, id).includes('relations')),
+  roots(areaOntology(P58_AREA)).join(', '))
+
+/*
+ * THE AREA'S FIGURES, owned here because this is the promotion that moved them,
+ * and the node count is asserted as falling. Twenty-three to TWENTY-TWO, which
+ * is the first time this figure has gone down — the two earlier moves were both
+ * additions from splitting a node. Seventeen of headroom, still the most of any
+ * area holding a ready node, and still no `departed` array, which is correct:
+ * `MapArea.departed` exists for the stub floor and the floor reads absence as
+ * zero, so an area seventeen clear has no use for it.
+ *
+ * AND THE COUNT MOVED ON ONE PROMOTION LATER, so this group no longer asserts
+ * it. Twenty-two was the figure this promotion left and the fifty-ninth made it
+ * twenty-one; the live number is asserted in that promotion's group, and writing
+ * it HERE again — even as "21" — would be the same mistake with a different
+ * value in it, which is the trap worth naming because it is the obvious repair.
+ * This is the third place in this file to give a figure up, and the comment on
+ * the forty-fourth's node count has the general form: a claim about a number a
+ * later change moves belongs to whichever change moved it last, and a promotion
+ * group is by definition not that.
+ *
+ * What is left is the pair of claims that are about this promotion and cannot be
+ * moved by a later one — that the area still declares no `departed` array, whose
+ * reading at this much headroom is the fifty-first's and was re-affirmed here,
+ * and that no node of the area is written at all.
+ */
+t('it declared no departed array, and no node of the area is written',
+  STUB_FLOOR_TERRITORY(P58_AREA) === P58_AREA.nodes.length
+  && P58_AREA.departed === undefined
+  // And no node of this area is written, which is a permanent claim rather than
+  // a count: every written concept has LEFT.
+  && P58_AREA.nodes.every(n => !isTeachable(MATHEMATICS, n.id)),
+  `${P58_AREA.nodes.length} nodes, territory ${STUB_FLOOR_TERRITORY(P58_AREA)}, `
+  + `departed ${P58_AREA.departed === undefined ? 'absent' : P58_AREA.departed.length}`)
+
+/*
+ * THE ARMATURE, FROM THIS PROMOTION'S SIDE. `armatureProblems` — asserted
+ * generically in the Armature group — says every shipped subject is claimed
+ * exactly once; what belongs HERE is which region took it and that no anchor
+ * slot emptied. This is the SECOND departure from this area to be free that way,
+ * after the thirty-eighth: `relations` was not one of burdervruke's three
+ * anchors, so the region pays an `authored` entry and nothing else. An unemptied
+ * slot is invisible, which is why it is asserted rather than left out — a reader
+ * comparing the six-long `authored` list against the three anchors would
+ * otherwise go looking for a refill that never happened.
+ */
+t('the eighteenth subject is claimed by the region holding its area, with no anchor vacated',
+  armatureRegions().filter(r => (r.authored ?? []).includes('relations-and-orders'))
+    .map(r => r.id).join(',') === 'burdervruke'
+  && regionForArea('discrete-mathematics')?.id === 'burdervruke'
+  && (regionBy('burdervruke').authored ?? []).length === 6
+  && (regionBy('burdervruke').anchors ?? []).every(id =>
+    P58_AREA.nodes.some(n => n.id === id))
+  && !(regionBy('burdervruke').anchors ?? []).includes('relations'),
+  `${(regionBy('burdervruke').authored ?? []).length} authored; `
+  + `anchors ${(regionBy('burdervruke').anchors ?? []).join(' ')}`)
+
+/*
+ * THE TWO SILENT LOSSES, CHECKED RATHER THAN ASSUMED, because an absence has to
+ * be looked for to be known.
+ *
+ * `expandEdges` turns a node's `confusedWith` into an `interferes_with` edge, so
+ * deleting a node that declared one DELETES that edge and nothing goes red —
+ * interference constrains selection rather than gating, so every suite stays
+ * green while the scheduler is freed to introduce the two most confusable
+ * concepts in a subject together. This node declared none, and no `exercises`
+ * either, so nothing was destroyed. Asserted as the absence of any such edge
+ * naming it, in BOTH directions, since `interferes_with` is symmetric and stored
+ * once.
+ */
+t('no interference or credit edge was destroyed, the node having declared neither',
+  !MATHEMATICS.edges.some(e => e.kind === 'interferes_with'
+    && (e.from === 'relations' || e.to === 'relations'))
+  && !MATHEMATICS.edges.some(e => e.kind === 'encompasses'
+    && (e.from === 'relations' || e.to === 'relations'))
+  // And the one prerequisite edge it does have, so this cannot pass by the
+  // concept having no edges at all.
+  && MATHEMATICS.edges.filter(e => e.to === 'relations').length === 1,
+  MATHEMATICS.edges.filter(e => e.from === 'relations' || e.to === 'relations')
+    .map(e => `${e.from}-${e.kind}->${e.to}`).join(' '))
+
+t('and the composed graph has no structural problems after this one either',
+  shippedAtlasProblems().length === 0,
+  shippedAtlasProblems().join('; '))
+
+/*
+ * ── THE FIFTY-NINTH PROMOTION: `graphs` INTO THE SUBJECT THE FIFTY-EIGHTH
+ *    FOUNDED, AND THE FIRST DEPARTURE FROM ANY AREA TO STRAND NOTHING ──────
+ *
+ * Seven nodes have now left `discrete-mathematics` and the first six each
+ * founded a subject. This one did not, and the three facts that follow from that
+ * are what this group owns:
+ *
+ *  - ZERO STRANDED EDGES. The node's single `needs` was `relations`, a concept
+ *    of the destination subject by then, so the edge is an ordinary `EDGES`
+ *    entry in ontology-relations.ts and the area's `links` list did not grow.
+ *    No promotion in the build has managed that before, and it is the previous
+ *    promotion that made it available rather than luck.
+ *  - THE ARMATURE COST IS THE INVERSE OF THE FIFTY-EIGHTH'S. That one paid an
+ *    `authored` entry and no refill; this one pays a refill and no `authored`
+ *    entry, because the subject was already claimed and the node WAS an anchor.
+ *  - THE LIVE FIGURES MOVED HERE, three of them, from two earlier groups: the
+ *    area's node count, the region's anchor triple, and the ready field. Each
+ *    was asserted in the group of the promotion that last changed it, which is
+ *    the rule this file keeps and which means a promotion inherits the figures
+ *    it moves. Whoever runs the sixtieth will have to take them from here.
+ */
+group('the fifty-ninth promotion: a graph filed as a symmetric relation')
+
+const P59_AREA = AREAS.find(a => a.id === 'discrete-mathematics')
+const P59_READY = AREAS.flatMap(a => a.nodes)
+  .filter(n => (n.needs ?? []).length > 0
+    && (n.needs ?? []).every(id => isTeachable(MATHEMATICS, id)))
+
+t('the node is gone and the concept is real, which is the collision rule',
+  !P59_AREA.nodes.some(n => n.id === 'graphs')
+  && areaOf(MATHEMATICS, 'graphs') === 'relations-and-orders'
+  && isTeachable(MATHEMATICS, 'graphs')
+  && isPractisable(MATHEMATICS, 'graphs')
+  && MATHEMATICS.concepts.filter(c => c.id === 'graphs').length === 1,
+  `${areaOf(MATHEMATICS, 'graphs')}, node here: `
+  + `${P59_AREA.nodes.some(n => n.id === 'graphs')}`)
+
+/*
+ * THE SUBJECT GREW RATHER THAN BEING FOUNDED, which is the thing about this
+ * promotion a count of subjects would hide completely: eighteen before and
+ * eighteen after, while the material grew by a concept. So the claim is the
+ * subject's SIZE, named with its members, and the absence of a nineteenth.
+ */
+t('the eighteenth subject holds two concepts now, and no nineteenth was founded',
+  MATHEMATICS.concepts.filter(c => c.subjectId === 'relations-and-orders')
+    .map(c => c.id).slice().sort().join(',') === 'graphs,relations'
+  && RELATIONS_AND_ORDERS.concepts.length === 2
+  && ONTOLOGIES.length === 18,
+  `${ONTOLOGIES.length} subjects; relations-and-orders holds `
+  + `${MATHEMATICS.concepts.filter(c => c.subjectId === 'relations-and-orders').length}`)
+
+/*
+ * NOTHING WAS STRANDED, AND THE ASSERTION HAS TO SAY SO IN TWO DIRECTIONS.
+ *
+ * The positive half: the edge is in the ontology's own `EDGES`, with both ends
+ * concepts of that subject, which is what makes it legal there at all. The
+ * negative half: no `links` entry anywhere names `graphs`, and the area's list
+ * is the same length the fifty-eighth left it. Without the second half a run
+ * that declared the edge in BOTH places would pass — two identical edges in the
+ * composed graph is not a duplicate `composeAtlas` notices.
+ */
+t('its one edge is an ontology entry, and no links list anywhere grew',
+  RELATIONS_AND_ORDERS.edges.some(e => e.from === 'relations' && e.to === 'graphs'
+    && e.kind === 'prerequisite' && !!e.rationale)
+  && (P59_AREA.links ?? []).length === 7
+  && !AREAS.some(a => (a.links ?? []).some(l => l.from === 'graphs' || l.to === 'graphs'))
+  // Exactly one prerequisite edge into it in the composed map, so the edge was
+  // not declared twice.
+  && MATHEMATICS.edges.filter(e => e.kind === 'prerequisite' && e.to === 'graphs').length === 1,
+  `${(P59_AREA.links ?? []).length} links entries; `
+  + `composed edges in: ${MATHEMATICS.edges.filter(e => e.to === 'graphs').length}`)
+
+/*
+ * THE YIELD IS TWO AND BOTH ARE NODES OF THE AREA IT LEFT, which is the first
+ * yield since the fifty-third to be entirely in-area — the fifty-eighth's third
+ * arrival was three areas away. Both were already its dependents and each had
+ * one other prerequisite, authored elsewhere, so the departing node was the last
+ * unwritten thing in front of either.
+ */
+t('the yield is TWO, both in the area it left, and each was gated on it',
+  ['trees', 'graph-colouring-planarity'].every(id => P59_READY.some(n => n.id === id))
+  && ['trees', 'graph-colouring-planarity'].every(id =>
+    P59_AREA.nodes.some(n => n.id === id))
+  && dependentsOf(MATHEMATICS, 'graphs').slice().sort().join(',')
+    === 'graph-colouring-planarity,trees'
+  // The other prerequisite of each is an authored concept of another subject,
+  // which is why one departure was enough to free both.
+  && (P59_AREA.nodes.find(n => n.id === 'trees')?.needs ?? []).includes('mathematical-induction')
+  && isTeachable(MATHEMATICS, 'mathematical-induction')
+  && (P59_AREA.nodes.find(n => n.id === 'graph-colouring-planarity')?.needs ?? [])
+    .includes('proof-techniques')
+  && isTeachable(MATHEMATICS, 'proof-techniques'),
+  `dependents: ${dependentsOf(MATHEMATICS, 'graphs').join(' ')}`)
+t('and the gate of each now stops at the written concept rather than walking past it',
+  gatingPrerequisitesOf(MATHEMATICS, 'trees').slice().sort().join(' ')
+    === 'graphs mathematical-induction'
+  && gatingPrerequisitesOf(MATHEMATICS, 'graph-colouring-planarity').slice().sort().join(' ')
+    === 'graphs proof-techniques'
+  // `relations` is still reachable from both and no longer gates either, which
+  // is the difference between a tightening and a lost edge.
+  && ['trees', 'graph-colouring-planarity'].every(id =>
+    allPrerequisitesOf(MATHEMATICS, id).includes('relations')
+    && !gatingPrerequisitesOf(MATHEMATICS, id).includes('relations')),
+  gatingPrerequisitesOf(MATHEMATICS, 'trees').join(', '))
+
+/*
+ * THE LIVE READY FIELD IS SIXTEEN, BY NAME. Fifteen before, one spent and two
+ * produced. Asserted by named membership and sorted, never by length, for the
+ * reason five other groups in this file record — and the two arrivals are named
+ * separately from the fourteen that were already there, because "the field grew"
+ * and "somebody deleted a name from a refusal list" produce the same count.
+ */
+t('the live ready field is sixteen, by name, and this group is the only one that says so',
+  P59_READY.map(n => n.id).slice().sort().join(',')
+    === ['combinatorial-identities', 'complex-numbers', 'constructions',
+      'functions-formally', 'graph-colouring-planarity', 'graphs-of-functions',
+      'jordan-normal-form', 'linear-inequalities', 'modular-arithmetic',
+      'non-euclidean-geometry', 'quadratic-forms', 'sampling-and-bias',
+      'singular-value-decomposition', 'supremum-and-completeness', 'trees',
+      'word-problems'].slice().sort().join(','),
+  `${P59_READY.length} ready: ${P59_READY.map(n => n.id).slice().sort().join(' ')}`)
+t('the node it spent has left the field and nothing else did',
+  !P59_READY.some(n => n.id === 'graphs')
+  && ['trees', 'graph-colouring-planarity'].every(id => P59_READY.some(n => n.id === id))
+  && P59_READY.length === 16,
+  `${P59_READY.length} ready`)
+
+/*
+ * THE ROOT SET GREW TO FIVE, WHICH NO AREA HAS REACHED, by the mechanism the
+ * fifth, sixth and now seventh departures share: two in-area dependents, and the
+ * departing node the last in-area prerequisite of both. The sequence of sizes
+ * across eight promotions out of here is 1, 1, 1, 1, 2, 3, 4, 5.
+ *
+ * Named, not counted, and computed rather than read off the departing node —
+ * which is the error a draft of the fifty-eighth's prose made and which the
+ * assertion in that group exists to stop a reader repeating.
+ */
+t('the root set grew to five, the largest any area has had, named not counted',
+  roots(areaOntology(P59_AREA)).slice().sort().join(',')
+    === 'combinatorial-identities,functions-formally,graph-colouring-planarity,'
+      + 'recurrence-relations,trees'
+  && !roots(areaOntology(P59_AREA)).includes('graphs')
+  && roots(areaOntology(P59_AREA)).every(id => P59_AREA.nodes.some(n => n.id === id)),
+  roots(areaOntology(P59_AREA)).join(', '))
+
+/*
+ * THE AREA'S FIGURES, owned here because this is the promotion that moved them.
+ * Twenty-two to TWENTY-ONE, sixteen of headroom, and still no `departed` array:
+ * the floor reads absence as zero and an area sixteen clear has no use for the
+ * field, which is the fifty-first's reading re-applied rather than re-argued.
+ */
+t('twenty-one nodes, sixteen of headroom, and no departed array it does not need',
+  P59_AREA.nodes.length === 21
+  && STUB_FLOOR_TERRITORY(P59_AREA) === 21
+  && P59_AREA.departed === undefined
+  && P59_AREA.nodes.length - 5 === 16
+  && AREAS.filter(a => a.nodes.length + (a.departed?.length ?? 0) < 5).length === 0,
+  `${P59_AREA.nodes.length} nodes, headroom ${P59_AREA.nodes.length - 5}`)
+
+/*
+ * THE ARMATURE: A REFILL AND NO `authored` ENTRY, which is the first departure
+ * from this area to cost exactly one of the two. The emptied slot is the GRAPHS
+ * slot — `because` is three clauses and the three anchors are one each — and the
+ * refill is `graph-algorithms`.
+ *
+ * THE DURABILITY CRITERION IS ASSERTED, because it is the whole argument for
+ * that node over the two that fit the clause better. `graph-colouring-planarity`
+ * is the closest reading of "who may sit with whom" and `trees` is next, and
+ * this promotion made BOTH of them ready — so anchoring on either would empty
+ * the slot again at the next promotion out of here, which is what happened to
+ * the thirty-fifth's refill. `graph-algorithms` needs `trees`, which is
+ * unwritten, so it cannot be a candidate until another promotion lands.
+ */
+t('the vacated graphs slot is refilled, and the three live here because this run changed them',
+  (regionBy('burdervruke').anchors ?? []).slice().sort().join(',')
+    === 'formal-logic-and-incompleteness,generating-functions,graph-algorithms'
+  && !(regionBy('burdervruke').anchors ?? []).includes('graphs')
+  && (regionBy('burdervruke').anchors ?? []).every(id =>
+    P59_AREA.nodes.some(n => n.id === id)),
+  (regionBy('burdervruke').anchors ?? []).join(' '))
+t('and the refill cannot be promoted out from under the region at the next promotion',
+  !P59_READY.some(n => n.id === 'graph-algorithms')
+  && (P59_AREA.nodes.find(n => n.id === 'graph-algorithms')?.needs ?? []).includes('trees')
+  && !isTeachable(MATHEMATICS, 'trees')
+  // Where the two better fits are both ready, which is the trap this choice
+  // avoided and the reason the fit argument lost.
+  && ['graph-colouring-planarity', 'trees'].every(id => P59_READY.some(n => n.id === id)),
+  `graph-algorithms ready: ${P59_READY.some(n => n.id === 'graph-algorithms')}`)
+t('the authored list did NOT grow, the subject having been claimed one promotion earlier',
+  (regionBy('burdervruke').authored ?? []).length === 6
+  && (regionBy('burdervruke').authored ?? []).includes('relations-and-orders')
+  && armatureRegions().filter(r => (r.authored ?? []).includes('relations-and-orders'))
+    .map(r => r.id).join(',') === 'burdervruke',
+  `${(regionBy('burdervruke').authored ?? []).length} authored`)
+
+/*
+ * THE SILENT LOSSES, CHECKED RATHER THAN ASSUMED, for the second departure
+ * running. The node declared no `confusedWith` and no `exercises`, so
+ * `expandEdges` destroyed no `interferes_with` or `encompasses` edge when it
+ * went — and an absence has to be looked for to be known, because interference
+ * constrains selection rather than gating and every suite stays green when one
+ * disappears.
+ */
+t('no interference or credit edge was destroyed, the node having declared neither',
+  !MATHEMATICS.edges.some(e => e.kind === 'interferes_with'
+    && (e.from === 'graphs' || e.to === 'graphs'))
+  && !MATHEMATICS.edges.some(e => e.kind === 'encompasses'
+    && (e.from === 'graphs' || e.to === 'graphs'))
+  // And it does have its prerequisite edges, so this cannot pass by the concept
+  // having no edges at all: one in from `relations`, two out to its dependents.
+  && MATHEMATICS.edges.filter(e => e.to === 'graphs').length === 1
+  && MATHEMATICS.edges.filter(e => e.kind === 'prerequisite' && e.from === 'graphs').length === 2,
+  MATHEMATICS.edges.filter(e => e.from === 'graphs' || e.to === 'graphs')
+    .map(e => `${e.from}-${e.kind}->${e.to}`).join(' '))
+
+/*
+ * THE PATTERN WAS CARRIED VERBATIM, which is how the recognition figure stays
+ * comparable across a promotion. A widened pattern in the same change that adds
+ * material moves the recognition count and the written-concept count at once,
+ * and afterwards nobody can say which edit moved which.
+ */
+t('the concept\'s pattern is the node\'s, and it does not claim the function graph',
+  (() => {
+    const c = conceptById(MATHEMATICS, 'graphs')
+    const m = c?.scope?.match
+    return c?.fidelity === 'checked'
+      && !!m
+      && m.test('Graph theory')
+      && m.test('Graph (discrete mathematics)')
+      && m.test('Degree (graph theory)')
+      // The pair most likely to be confused by a reader skimming titles, and the
+      // boundary ontology-functions.ts argues at length: a widening to
+      // /\bgraph\b/i would claim this and must not.
+      && !m.test('Graph of a function')
+      // And the honest shortfall the ontology file names, asserted so that
+      // "widening is a separate change" is a fact rather than a promise.
+      && !m.test('Handshaking lemma')
+  })(),
+  `${conceptById(MATHEMATICS, 'graphs')?.scope?.match}`)
+
+t('and the composed graph has no structural problems after this one either',
+  shippedAtlasProblems().length === 0,
+  shippedAtlasProblems().join('; '))
 
 console.log('\nrecognition coverage')
 console.log(`  ${checkedNodes.length} of ${MATHEMATICS.concepts.length} concepts can be recognised from a title`)

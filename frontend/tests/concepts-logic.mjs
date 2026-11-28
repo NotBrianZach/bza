@@ -2616,9 +2616,18 @@ group('a second subject the schema was not designed around')
  * exponents-and-logarithms group, forty-four hundred lines from the registry it
  * counts, and the only reliable way to locate it is still to add a subject and
  * read the red. That is the behaviour this literal is kept for.
+ *
+ * THE EIGHTEENTH MAKES IT ELEVEN CONSECUTIVE, and it was the ONLY assertion in
+ * this suite that the fifty-eighth promotion's new subject moved — the other
+ * 1956 passed unchanged, including every shape, parse and ruling check over the
+ * fifteen new tasks. That is worth recording beside the streak, because the two
+ * facts together say what this line is actually for: a new subject is cheap in
+ * this suite everywhere except here, so this literal is not one cost among many,
+ * it is the whole bill, and a run that greps `ONTOLOGIES.length` before starting
+ * has found all of it.
  */
-t('it is registered, and the registry now holds seventeen subjects',
-  ONTOLOGIES.length === 17 && getOntology('exponents-and-logarithms') === X2,
+t('it is registered, and the registry now holds eighteen subjects',
+  ONTOLOGIES.length === 18 && getOntology('exponents-and-logarithms') === X2,
   `${ONTOLOGIES.length} subjects: ${ONTOLOGIES.map(o => o.subject.id).join(', ')}`)
 t('it reports no structural problems', ontologyProblems(X2).length === 0, JSON.stringify(ontologyProblems(X2)))
 t('its fidelity claims match what its options can do', fidelityMismatches(X2).length === 0)
@@ -18525,11 +18534,12 @@ group('the fifty-third promotion: the eigenvalue as a subject that owns determin
 t('it has no internal faults', ontologyProblems(MD).length === 0, ontologyProblems(MD).join('; '))
 t('its fidelity claim matches what its option can do', fidelityMismatches(MD).length === 0)
 /*
- * THESE TWO FIGURES MOVED AT THE FIFTY-FOURTH AND AGAIN AT THE FIFTY-FIFTH, and
- * are kept here rather than copied into either promotion's group, because they
+ * THESE TWO FIGURES HAVE MOVED AT EVERY PROMOTION SINCE THE FIFTY-THIRD, and
+ * are kept here rather than copied into each promotion's group, because they
  * are claims about the SUBJECT and this is the group that owns the subject
- * handle. Seven concepts, twenty-one points. Everything else in this group is
- * scoped to the fifth concept and is unmoved by a seventh arriving.
+ * handle. Eight concepts, twenty-four points as of the fifty-sixth. Everything
+ * else in this group is scoped to the fifth concept and is unmoved by an eighth
+ * arriving.
  *
  * THE RULE THIS DEPARTS FROM IS WORTH NAMING, since atlas-uncertainty.ts states
  * the opposite one — a figure belongs to whichever promotion last moved it. That
@@ -18539,8 +18549,8 @@ t('its fidelity claim matches what its option can do', fidelityMismatches(MD).le
  * one subject's arithmetic across three groups to satisfy a convention that
  * exists to stop exactly that.
  */
-t('seven concepts, twenty-one knowledge points',
-  MD.concepts.length === 7 && allKnowledgePoints(MD).length === 21,
+t('nine concepts, twenty-seven knowledge points',
+  MD.concepts.length === 9 && allKnowledgePoints(MD).length === 27,
   `${MD.concepts.length} concepts, ${allKnowledgePoints(MD).length} points`)
 t('the new concept is teachable AND practisable — a syllabus, not a map entry',
   isTeachable(MD, 'eigenvalues') && isPractisable(MD, 'eigenvalues'))
@@ -18924,16 +18934,49 @@ t('all twelve subgoals ship a written question, each ending in a question mark',
  * Asserted because an absence is exactly what later editing erodes: somebody
  * tightening the prose would drop the sentence and the concept would then
  * appear to settle a question it does not, with every suite green.
+ *
+ * AND THE SECOND HALF OF IT WAS A ONE-SIDED RATCHET, which the fifty-sixth
+ * promotion discovered by tripping it. It used to read
+ *
+ *   && !ONTOLOGIES.some(o => o.concepts.some(c => c.id === 'diagonalisation'))
+ *
+ * on the stated ground that "the thing it hands back is not authored anywhere,
+ * so the deferral is real rather than a courtesy to a concept that already
+ * exists". That is a claim that can only ever be falsified by somebody DOING
+ * the thing the deferral asks for, which is the opposite of the erosion the
+ * group guards against — the hand-off being taken up is the success case and
+ * the assertion called it a failure.
+ *
+ * So the repair is the disjunction over the two states a deferral can be in,
+ * and the second disjunct asserts that the hand-off was HONOURED rather than
+ * merely that the id exists: the concept has to be teachable and its material
+ * has to reach the count that this subgoal computes and declines to interpret.
+ * Both states are legitimate and no third one is, which is what makes this
+ * assertable at all. See
+ * [the one-sided ratchet note in tests/atlas.mjs' floor group] for the same
+ * shape found from the other direction.
  */
-t('the concept hands the diagonalisability criterion back by name, rather than implying it',
+t('the concept hands the diagonalisability criterion back by name, and the hand-off is live',
   (() => {
     const third = MD_CH_POINTS.find(p => p.id === 'the-shortest-law-rather-than-the-known-one')
     const last = third.workedExample.subgoals[third.workedExample.subgoals.length - 1]
-    return /`diagonalisation`/.test(last.detail)
-      && /not written here/.test(last.detail)
-      // And the thing it hands back is not authored anywhere, so the deferral
-      // is real rather than a courtesy to a concept that already exists.
-      && !ONTOLOGIES.some(o => o.concepts.some(c => c.id === 'diagonalisation'))
+    const namesIt = /`diagonalisation`/.test(last.detail) && /not written here/.test(last.detail)
+    // Either nobody has taken the deferral up yet, or somebody has and the
+    // material they wrote really does answer what was handed over. Nothing else.
+    const open = !ONTOLOGIES.some(o => o.concepts.some(c => c.id === 'diagonalisation'))
+    const honoured = (() => {
+      const host = ONTOLOGIES.find(o => o.concepts.some(c => c.id === 'diagonalisation'))
+      if (!host) return false
+      const d = conceptById(host, 'diagonalisation')
+      // The handed-over question is what the COUNT of directions means for
+      // choosing a basis, so the discharge is a point about that count — not
+      // merely a concept wearing the name.
+      return isTeachable(host, 'diagonalisation')
+        && isPractisable(host, 'diagonalisation')
+        && d.knowledgePoints.some(p => /count/i.test(p.statement)
+          && /\bbasis\b|\baxes\b/i.test(p.statement))
+    })()
+    return namesIt && (open || honoured)
   })(),
   MD_CH_POINTS.find(p => p.id === 'the-shortest-law-rather-than-the-known-one')
     .workedExample.subgoals.map(s => s.label).join(' | '))
@@ -19323,6 +19366,1366 @@ t('two credit edges out with rationales, and the one that forced the filing is a
   })(),
   MD.edges.filter(e => e.from === 'markov-chains')
     .map(e => `${e.kind}->${e.to}`).join(' ') || 'none')
+
+// ---------------------------------------------------------------------------
+
+/*
+ * THE FIFTY-SIXTH PROMOTION: THE EIGHTH CONCEPT OF `matrices-and-determinants`,
+ * AND THE FIRST TAKEN AGAINST A REFUSAL IN ITS OWN HOST'S SHIPPED `covers`.
+ *
+ * `diagonalisation` had been declined by name in that sentence for months, as
+ * one of three decompositions each "needing an answer that is itself a matrix".
+ * Three earlier sections of ontology-matrices.ts dissolved the same sentence
+ * with one move — the engine has no matrix type, so every task asks for one
+ * entry and the answer's shape is never what gets asked for — and the
+ * fifty-fifth's own header warned IN ADVANCE that the move would not suffice
+ * here, because the sixth concept already reaches an entry of Aⁿ with no P at
+ * all and the seventh reaches Pⁿ's limiting behaviour without diagonalising
+ * anything.
+ *
+ * SO THIS GROUP ASSERTS THE OVERTURN RATHER THAN THE MATERIAL'S CORRECTNESS
+ * ALONE, and the three things it checks are the three the argument rests on.
+ * Each is a way the promotion could have been WRONG rather than merely
+ * expensive, which is the standard the fifty-fifth's group set:
+ *
+ *  1. THE LINE IS HELD AT P⁻¹. The surviving half of the refusal is correct: a
+ *     product of three matrices IS an answer that is a matrix. The concept
+ *     works in coordinates throughout and forms no P⁻¹ anywhere, so the
+ *     overturn is partial by construction. If a later edit adds a PDP⁻¹
+ *     example, the sentence that was withdrawn should not have been.
+ *  2. THE HAND-OFF WAS TAKEN UP, not merely claimed. The sixth concept's last
+ *     subgoal computes the direction counts of two matrices and defers their
+ *     meaning to this concept BY NAME. The third point here has to use that
+ *     same pair and reach that same count, or the deferral was answered by a
+ *     different concept wearing the name.
+ *  3. THE ARITHMETIC IS RECOMPUTED, in integers, from A itself — including the
+ *     power, by five direct applications rather than by trusting the formula
+ *     the material derives. A wrong worked example is the worst output this
+ *     work can produce, and this concept's answer 2051 is the first in the
+ *     subject that no reader will check by eye.
+ */
+const MD_DG = conceptById(MD, 'diagonalisation')
+const MD_DG_POINTS = MD_DG.knowledgePoints
+const MD_DG_SUBGOALS = MD_DG_POINTS.flatMap(p => p.workedExample.subgoals)
+const MD_DG_TASKS = MD_DG_POINTS.flatMap(p => tasksForPoint(p.id))
+
+/* A = [[3,1],[2,2]] applied to a column, in integers. */
+const DG_A = [[3, 1], [2, 2]]
+const dgApply = (M, v) => [M[0][0] * v[0] + M[0][1] * v[1], M[1][0] * v[0] + M[1][1] * v[1]]
+
+group('the fifty-sixth promotion: two directions taken as axes, and whether there are two')
+
+t('it has no internal faults', ontologyProblems(MD).length === 0, ontologyProblems(MD).join('; '))
+t('the new concept is teachable AND practisable — a syllabus, not a map entry',
+  isTeachable(MD, 'diagonalisation') && isPractisable(MD, 'diagonalisation'))
+t('three points numbering from 1, which is per concept and not per subject',
+  MD_DG_POINTS.map(p => p.position).join(',') === '1,2,3')
+t('every one of its points has a task, so no chain is left unable to become evidence',
+  MD_DG_POINTS.every(p => tasksForPoint(p.id).length > 0),
+  MD_DG_POINTS.map(p => `${p.id}:${tasksForPoint(p.id).length}`).join(' '))
+
+/*
+ * THE TWO DIRECTIONS ARE REALLY A'S, RECOMPUTED RATHER THAN READ.
+ *
+ * The first point opens by COLLECTING two results from `eigenvalues` instead of
+ * computing anything, which is the cheapest opening any concept in this file has
+ * had and also the easiest place to carry a transcription error across: nothing
+ * in the first point's own arithmetic would catch (1, -2) mistyped as (1, -1).
+ * So both claims are checked against A by applying it.
+ */
+t('both inherited directions really are A\'s, and with the factors the material attaches',
+  dgApply(DG_A, [1, 1]).join(',') === '4,4'       // A(1,1) = 4·(1,1)
+  && dgApply(DG_A, [1, -2]).join(',') === '1,-2'  // A(1,-2) = 1·(1,-2)
+  // And the pair is the one `eigenvalues` actually shipped, so this concept is
+  // inheriting rather than re-deriving — which is the claim its header makes.
+  && /\(1, 1\)/.test(MD_DG_POINTS[0].workedExample.problem)
+  && /\(1, −2\)/.test(MD_DG_POINTS[0].workedExample.problem),
+  `A(1,1)=${dgApply(DG_A, [1, 1])}  A(1,-2)=${dgApply(DG_A, [1, -2])}`)
+
+/*
+ * THE SPAN TEST AND THE COORDINATES, both recomputed.
+ *
+ * The determinant of the matrix holding the two directions as COLUMNS is −3,
+ * and the sign is worth pinning rather than taking an absolute value: the task
+ * ships a negative reference and a learner writing the columns the other way
+ * round gets +3 with the same meaning. Asserting |det| would hide a reference
+ * that had drifted to the wrong sign.
+ */
+t('the span test is −3 and the coordinates are the unique pair rebuilding v',
+  (1 * -2 - 1 * 1) === -3
+  && MD_DG_TASKS.find(x => x.id === 'eigen-directions-span-the-plane-1').reference === '-3'
+  // 2·(1,1) + 3·(1,−2) = (5,−4), so the coordinates really do rebuild v.
+  && [2 * 1 + 3 * 1, 2 * 1 + 3 * -2].join(',') === '5,-4'
+  && MD_DG_TASKS.find(x => x.id === 'eigenbasis-coordinate-1').reference === '2',
+  MD_DG_TASKS.map(x => `${x.id}=${x.reference}`).join(' '))
+
+/*
+ * NEITHER COORDINATE IS ONE OF THE TWO FACTORS, which is an editorial choice
+ * asserted because every cheaper vector has the coincidence.
+ *
+ * (4, 1) has coordinates (3, 1) and (3, 0) has (2, 1) — both with a 1 that is
+ * also λ₂. A learner meeting "coordinate 1, factor 1" in the concept's first
+ * example has nothing to tell them the two numbers are different kinds of
+ * thing, and the second point then multiplies one by the other. (5, −4) gives
+ * (2, 3) and the clash is gone. A later edit simplifying the vector would
+ * reintroduce it silently, so the disjointness is the assertion.
+ */
+t('the coordinates and the factors share no number, so the two kinds cannot be confused',
+  (() => {
+    const coords = [2, 3]
+    const factors = [4, 1]
+    return coords.every(c => !factors.includes(c))
+      // And the material really carries those four numbers, so this is a claim
+      // about what ships rather than about two literals in this file.
+      && /2\(1, 1\) \+ 3\(1, −2\)/.test(MD_DG_POINTS[1].workedExample.problem)
+      && /factors 4 and 1/.test(MD_DG_POINTS[1].workedExample.problem)
+  })(),
+  MD_DG_POINTS[1].workedExample.problem)
+
+/*
+ * THE POWER, BY FIVE DIRECT APPLICATIONS OF A RATHER THAN BY THE FORMULA.
+ *
+ * The second point's whole claim is that the eigenbasis gives a FORMULA in n
+ * where `cayley-hamilton` gives a step, so checking 2051 against that formula
+ * would be checking the claim against itself. Applying A five times is the
+ * independent route and is the one a learner could take, which is the point:
+ * the two have to agree or the concept is teaching a shortcut to a wrong answer.
+ */
+t('A⁵v is 2051 by direct application, which is the formula\'s answer reached another way',
+  (() => {
+    let v = [5, -4]
+    for (let i = 0; i < 5; i += 1) v = dgApply(DG_A, v)
+    return v.join(',') === '2051,2042'
+      // The formula the material derives, evaluated: 2·4⁵ + 3.
+      && 2 * (4 ** 5) + 3 === 2051
+      && MD_DG_TASKS.find(x => x.id === 'eigenbasis-power-component-1').reference === '2051'
+      // And the material states the split rather than only the total, which is
+      // the thing the single integer hides and the concept exists to show.
+      && /2·4⁵ \+ 3/.test(MD_DG_POINTS[1].workedExample.answer)
+  })(),
+  (() => { let v = [5, -4]; for (let i = 0; i < 5; i += 1) v = dgApply(DG_A, v); return v.join(',') })())
+
+/*
+ * THE HAND-OFF FROM THE SIXTH CONCEPT WAS TAKEN UP, AND WITH ITS OWN PAIR.
+ *
+ * `cayley-hamilton`'s last subgoal computes the direction counts of
+ * [[4, 1], [0, 4]] and [[4, 0], [0, 4]] and then says what the count means for
+ * choosing a basis is `diagonalisation`, which is not written there. The
+ * cheapest way to appear to discharge that is to write a concept of the right
+ * name about something else, so what is asserted is that the third point uses
+ * the SAME two matrices and reaches the SAME two counts — one and two.
+ *
+ * The group for the sixth concept asserts the deferral from its end, as a
+ * disjunction over open-or-honoured. This is the other half: that the thing
+ * honouring it really answers the question handed over.
+ */
+t('the third point takes up the sixth concept\'s deferral, with the sixth concept\'s own pair',
+  (() => {
+    const third = MD_DG_POINTS.find(p => p.id === 'whether-there-is-an-eigenbasis-is-a-count-of-directions')
+    const text = third.workedExample.problem
+      + third.workedExample.subgoals.map(s => s.detail).join(' ')
+    const sixth = MD_CH_POINTS.find(p => p.id === 'the-shortest-law-rather-than-the-known-one')
+    const sixthText = sixth.workedExample.problem
+    // The same two matrices, named in both concepts.
+    const pair = [/\[\[4, 1\], \[0, 4\]\]/, /\[\[4, 0\], \[0, 4\]\]/]
+    return pair.every(re => re.test(text) && re.test(sixthText))
+      // Both counts, and the right way round: B one direction, C two.
+      && /ONE independent direction|leaves ONE direction/i.test(text)
+      && /TWO\s+independent directions/i.test(text)
+      // The count is named as a nullity, which is why the node needed
+      // `rank-nullity` and is the half a "two rows to stare at" treatment drops.
+      && /nullity/i.test(text)
+      && /`rank-nullity`/.test(third.statement)
+      // And it cites the sixth concept by name, so the pairing of the counts
+      // with the two degrees is a claim a reader can follow back.
+      && /`cayley-hamilton`/.test(text)
+  })(),
+  MD_DG_POINTS.find(p => p.id === 'whether-there-is-an-eigenbasis-is-a-count-of-directions')
+    .workedExample.subgoals.map(s => s.label).join(' | '))
+
+/*
+ * THE COUNT'S TASK REALLY DOES SEPARATE THE PAIR, which the sum of squares
+ * makes easy to get wrong.
+ *
+ * The task evaluates (a − d)² + b² + c², zero exactly when all three of a − d,
+ * b and c vanish. The squares are bookkeeping — three conditions compressed into
+ * one number the engine can settle — and the obvious cheaper form (a − d) + b + c
+ * does NOT work, since it vanishes at a − d = 1, b = −1, c = 0, a matrix with
+ * one direction. Both the intended separation and the failure of the cheap form
+ * are asserted, because a later simplification would look like a tidy-up.
+ */
+t('the direction count separates the two matrices, and the cheap linear form would not',
+  (() => {
+    const f = (a, b, c, d) => (a - d) ** 2 + b ** 2 + c ** 2
+    const g = (a, b, c, d) => (a - d) + b + c
+    return f(4, 1, 0, 4) === 1 && f(4, 0, 0, 4) === 0
+      && MD_DG_TASKS.find(x => x.id === 'count-the-invariant-directions-1').reference === '1'
+      // The cheap form agrees on this pair and fails on a third matrix, which is
+      // why it is not used: [[5,-1],[0,4]] is not a multiple of I.
+      && g(4, 1, 0, 4) === 1 && g(4, 0, 0, 4) === 0
+      && g(5, -1, 0, 4) === 0 && f(5, -1, 0, 4) === 2
+  })(),
+  'f(B)=1 f(C)=0, and the linear form is fooled by [[5,-1],[0,4]]')
+
+/*
+ * THE LINE THE OVERTURN DREW: NO P⁻¹ AND NO PDP⁻¹, ANYWHERE.
+ *
+ * This is the assertion the group exists for. The refusal's surviving half is
+ * that a decomposition answers with a matrix, and the overturn's honest shape is
+ * to agree with that and write the concept in COORDINATES instead — so the
+ * absence is load-bearing rather than a gap. A later edit adding "and A = PDP⁻¹"
+ * to a subgoal would make the withdrawn sentence true again, and would do it in
+ * a change that reads as completing the material.
+ */
+t('nothing in the concept forms an inverse or writes A as a product of three matrices',
+  (() => {
+    const prose = MD_DG_POINTS.map(p => p.statement
+      + p.workedExample.problem + p.workedExample.answer
+      + p.workedExample.subgoals.map(s => s.label + s.detail + s.socratic).join(' ')).join(' ')
+    const taskText = MD_DG_TASKS.map(x => x.prompt + x.given).join(' ')
+    const forbidden = /P⁻¹|P\^-1|PDP|inverse/i
+    return !forbidden.test(prose) && !forbidden.test(taskText)
+      // And no task's `given` names a matrix-valued intermediate at all: every
+      // one of the four binds entries, factors or coordinates.
+      && MD_DG_TASKS.every(x => Object.keys(x.at).every(k => /^(a|b|c|d|u1|u2|w1|w2|v1|v2|c1|c2|L1|L2)$/.test(k)))
+  })(),
+  MD_DG_TASKS.map(x => `${x.id}:[${Object.keys(x.at).join(',')}]`).join(' '))
+
+/*
+ * EVERY SUBGOAL CARRIES A WRITTEN QUESTION, for the reason the three groups
+ * above give: `questionCoverage` reads only whether the field ends in a question
+ * mark, so a period-ended question scores zero and reads fine to a person.
+ * Twelve subgoals, twelve questions — and this promotion is the fourth running
+ * to ship its material fully questioned.
+ */
+t('all twelve subgoals ship a written question, each ending in a question mark',
+  MD_DG_SUBGOALS.length === 12
+  && MD_DG_SUBGOALS.every(s => typeof s.socratic === 'string' && s.socratic.length > 120)
+  && MD_DG_SUBGOALS.every(s => s.socratic.trim().endsWith('?'))
+  && MD_DG_SUBGOALS.every(s => typeof s.label === 'string' && s.label.length > 0)
+  && MD_DG_SUBGOALS.every(s => typeof s.detail === 'string' && s.detail.length > 0),
+  `${MD_DG_SUBGOALS.filter(s => s.socratic?.trim().endsWith('?')).length} of `
+  + `${MD_DG_SUBGOALS.length} end in a question mark`)
+
+/*
+ * NO FIGURE AND NO TIMING TARGET, and the figure is the hardest call of the four
+ * concepts that have had to make it.
+ *
+ * Two eigen-directions drawn as axes with a vector decomposed along them is the
+ * picture this concept IS, and its absence costs more here than it did for the
+ * seventh's state diagram. There is no such figure in the build, so `visualRef`
+ * stays absent: naming one that does not exist would make the material look
+ * illustrated to every count that reads the field, and types.ts's rule is that
+ * absent is honest and a placeholder is not. Recorded as a real shortfall rather
+ * than as a clean call.
+ *
+ * The timing target is the easy refusal again: the work is deciding whether two
+ * directions are axes at all, and a speed reward would train past the deciding.
+ */
+t('no point of the new concept claims a figure and none is timed',
+  MD_DG_POINTS.every(p => p.visualRef === undefined)
+  && MD_DG_POINTS.every(p => p.automaticityTarget === undefined)
+  && allKnowledgePoints(MD).some(p => p.automaticityTarget !== undefined),
+  allKnowledgePoints(MD).filter(p => p.automaticityTarget !== undefined)
+    .map(p => `${p.id}:${p.automaticityTarget}`).join(' ') || 'none timed anywhere')
+
+t('both objectives name a kind this subject really serves',
+  MD_DG.objectives.length === 2
+  && MD_DG.objectives.every(o => o.taskKinds.length > 0
+    && o.taskKinds.some(k => k === 'evaluate')),
+  MD_DG.objectives.map(o => `${o.id}:${o.taskKinds.join('+')}`).join(' '))
+
+/*
+ * THE CREDIT EDGES, AND THE ONE THE SIXTH CONCEPT DECLINED IS DECLARED HERE.
+ *
+ * `diagonalisation => determinant` is the interesting one, because
+ * `cayley-hamilton` deliberately did NOT declare it and the two cases look
+ * alike. There, ad − bc arrived only as a coefficient of the characteristic
+ * polynomial — `eigenvalues`' own content, already credited by
+ * `eigenvalues => determinant` — so declaring it would have credited one piece
+ * of work twice. Here the determinant is taken of a DIFFERENT matrix, the one
+ * holding the two directions as columns, and for that concept's own reason. So
+ * the asymmetry between the two concepts is deliberate and is asserted from both
+ * ends, since a later tidy-up making them consistent would be wrong either way
+ * round.
+ */
+t('two credit edges out with rationales, and the one the sixth concept declined is among them',
+  (() => {
+    const out = MD.edges.filter(e => e.kind === 'encompasses' && e.from === 'diagonalisation')
+    return out.map(e => e.to).slice().sort().join(' ') === 'determinant eigenvalues'
+      && out.every(e => typeof e.rationale === 'string' && e.rationale.length > 40)
+      && out.every(e => e.promotedBy === 'author:matrices-and-determinants')
+      // The asymmetry, asserted from the other end too.
+      && !MD.edges.some(e => e.kind === 'encompasses'
+        && e.from === 'cayley-hamilton' && e.to === 'determinant')
+      // And the one prerequisite this subject could declare really is declared;
+      // the other (`rank-nullity`) is a `links` entry and is tests/atlas.mjs's.
+      && MD.edges.some(e => e.kind === 'prerequisite'
+        && e.from === 'eigenvalues' && e.to === 'diagonalisation')
+      && !MD.concepts.some(c => c.id === 'rank-nullity')
+  })(),
+  MD.edges.filter(e => e.from === 'diagonalisation')
+    .map(e => `${e.kind}->${e.to}`).join(' ') || 'none')
+
+// ---------------------------------------------------------------------------
+
+/*
+ * THE FIFTY-SEVENTH PROMOTION: THE NINTH CONCEPT OF `matrices-and-determinants`,
+ * AND THE ANSWER TO A QUESTION THE FIFTY-SIXTH LEFT OPEN IN WRITING.
+ *
+ * The surviving half of this subject's shipped `covers` refusal declines "the
+ * Jordan form and the SVD" by name, each as answering with a matrix. The
+ * fifty-sixth's header asked whether an ORTHONORMAL EIGENBASIS is a third
+ * member of that sentence or a consequence of `diagonalisation`, and said
+ * plainly that nobody had written the answer down. This promotion's answer is
+ * that it is NEITHER: the usual statement A = QΛQᵀ would be refused on the same
+ * ground as the other two, and what is authored is not that statement.
+ *
+ * SO THIS GROUP ASSERTS WHAT THE CONCEPT ADDS, which is the template the
+ * fifty-sixth left behind — a refusal phrased as "the answer is the wrong SHAPE"
+ * is attacked by naming what the concept adds, not by pointing at the engine
+ * again. Three things are added and each is checked as a way the promotion could
+ * have been WRONG rather than merely expensive:
+ *
+ *  1. A STRONGER TEST ON THE SAME PAIR. The eighth concept asked whether two
+ *     invariant directions reach the plane and answered with a determinant.
+ *     Symmetry makes them PERPENDICULAR, which is a dot product coming out 0 —
+ *     and the test has to be falsifiable, so the eighth concept's own running
+ *     matrix is run through it and fails. A test that returns 0 on everything a
+ *     learner is shown teaches nothing.
+ *  2. A CHEAPER COORDINATE. The eighth concept paid a 2×2 solve for a vector's
+ *     coordinates. Perpendicularity turns that into one division, and the two
+ *     tasks are deliberately the same shape with different machinery.
+ *  3. A GUARANTEE WHERE THERE WAS A CHECK. The eighth concept's third point had
+ *     to COUNT directions because a repeated factor may supply one. A symmetric
+ *     2×2 cannot do that, and the reason is one expression in the entries.
+ *
+ * AND THE LINE IS HELD WHERE THE EIGHTH CONCEPT HELD IT. No Q, no Qᵀ, no
+ * transpose, no inverse, anywhere in the prose or the tasks — asserted, because
+ * a later edit adding "and A = QΛQᵀ" would make the withdrawn claim true again
+ * in a change that reads as completing the material. The eighth concept's own
+ * absence of P⁻¹ is asserted in its group above; this is the same guard one
+ * concept further up, and the two have to be separate assertions because the
+ * forbidden strings differ.
+ */
+const MD_ST = conceptById(MD, 'spectral-theorem')
+const MD_ST_POINTS = MD_ST.knowledgePoints
+const MD_ST_SUBGOALS = MD_ST_POINTS.flatMap(p => p.workedExample.subgoals)
+const MD_ST_TASKS = MD_ST_POINTS.flatMap(p => tasksForPoint(p.id))
+
+/* A = [[4,2],[2,7]], symmetric, applied to a column in integers. */
+const ST_A = [[4, 2], [2, 7]]
+const stApply = (M, v) => [M[0][0] * v[0] + M[0][1] * v[1], M[1][0] * v[0] + M[1][1] * v[1]]
+const stDot = (u, w) => u[0] * w[0] + u[1] * w[1]
+
+group('the fifty-seventh promotion: a right angle the symmetry pays for')
+
+t('it has no internal faults', ontologyProblems(MD).length === 0, ontologyProblems(MD).join('; '))
+t('the new concept is teachable AND practisable — a syllabus, not a map entry',
+  isTeachable(MD, 'spectral-theorem') && isPractisable(MD, 'spectral-theorem'))
+t('three points numbering from 1, which is per concept and not per subject',
+  MD_ST_POINTS.map(p => p.position).join(',') === '1,2,3')
+t('every one of its points has a task, so no chain is left unable to become evidence',
+  MD_ST_POINTS.every(p => tasksForPoint(p.id).length > 0),
+  MD_ST_POINTS.map(p => `${p.id}:${tasksForPoint(p.id).length}`).join(' '))
+
+/*
+ * THE MATRIX IS NEW TO THE SUBJECT AND IS THEREFORE RECOMPUTED IN FULL.
+ *
+ * Three concepts running have inherited A = [[3, 1], [2, 2]], and this one
+ * cannot: that matrix is not symmetric, which is the entire hypothesis. So every
+ * claim about [[4, 2], [2, 7]] is checked by applying it, the way the
+ * fifty-sixth checked the inherited pair — a first point that computes its own
+ * directions can carry an arithmetic error that nothing downstream catches,
+ * because the second and third points take the directions as given.
+ */
+t('the two directions really are A\'s, with the factors the material attaches',
+  stApply(ST_A, [1, 2]).join(',') === '8,16'      // A(1,2) = 8·(1,2)
+  && stApply(ST_A, [2, -1]).join(',') === '6,-3'  // A(2,−1) = 3·(2,−1)
+  // And the factors are the roots of the polynomial the material reads off the
+  // grid, so the trace-and-determinant route and the apply-it route agree.
+  && ST_A[0][0] + ST_A[1][1] === 11
+  && ST_A[0][0] * ST_A[1][1] - ST_A[0][1] * ST_A[1][0] === 24
+  && 3 + 8 === 11 && 3 * 8 === 24,
+  `A(1,2)=${stApply(ST_A, [1, 2])}  A(2,-1)=${stApply(ST_A, [2, -1])}`)
+
+/*
+ * THE TEST IS FALSIFIABLE, WHICH IS THE HALF A SINGLE EXAMPLE CANNOT SHOW.
+ *
+ * u · w = 0 on the symmetric matrix and −1 on the eighth concept's own pair, and
+ * both numbers are asserted here rather than only the first. A concept whose
+ * every worked example and every task returns 0 from the same expression has
+ * taught a ritual: nothing in it distinguishes "this pair is perpendicular" from
+ * "this expression is always 0". The second task exists for that and the
+ * assertion is what stops a later tidy-up deleting it as redundant.
+ *
+ * The determinant is computed too, because the claim is that the previous
+ * concept's test still PASSES and is merely weaker — not that it fails. If it
+ * failed, the two concepts would be disagreeing rather than one refining the
+ * other.
+ */
+t('the dot product separates the symmetric pair from the eighth concept\'s, and the old test still passes',
+  stDot([1, 2], [2, -1]) === 0
+  && stDot([1, 1], [1, -2]) === -1
+  && MD_ST_TASKS.find(x => x.id === 'symmetric-directions-are-perpendicular-1').reference === '0'
+  && MD_ST_TASKS.find(x => x.id === 'unsymmetric-directions-are-not-perpendicular-1')
+    .reference === '-1'
+  // The eighth concept's test on this concept's pair: non-zero, so the pair
+  // reaches the plane. Both facts hold and this one is the weaker.
+  && (1 * -1 - 2 * 2) === -5
+  // And the two tasks really are the same expression at two bindings, which is
+  // what makes the pair a discrimination rather than two unrelated sums.
+  && MD_ST_TASKS.find(x => x.id === 'symmetric-directions-are-perpendicular-1').given
+    === MD_ST_TASKS.find(x => x.id === 'unsymmetric-directions-are-not-perpendicular-1').given,
+  `symmetric ${stDot([1, 2], [2, -1])}, eighth concept's pair ${stDot([1, 1], [1, -2])}`)
+
+/*
+ * THE COORDINATE, BY THE DOT-PRODUCT ROUTE AND BY REBUILDING THE VECTOR.
+ *
+ * (v · u)/(u · u) is the formula the material derives and checking 9 against it
+ * would be checking the claim against itself, so the independent route is the
+ * one the worked example's third subgoal takes: multiply each axis by its
+ * coordinate and add. The two have to agree or the concept is teaching a
+ * shortcut to a wrong answer.
+ *
+ * AND NEITHER COORDINATE IS AN ENTRY OF A OR ONE OF THE TWO FACTORS, which is an
+ * editorial choice asserted because the obvious vectors have the coincidence.
+ * The fifty-sixth found that every cheap vector gave it a coordinate equal to a
+ * factor; here the near miss is the DIAGONAL — coordinates (4, 7) would sit
+ * beside a grid whose diagonal is 4 and 7, and a learner has nothing to tell
+ * them the two are different kinds of thing. (21, 12) gives (9, 6) and the clash
+ * is gone, so a later edit simplifying the vector would reintroduce it silently.
+ */
+t('the coordinates are 9 and 6, they rebuild v, and neither is an entry or a factor',
+  (() => {
+    const u = [1, 2]
+    const w = [2, -1]
+    const v = [21, 12]
+    const c1 = stDot(v, u) / stDot(u, u)
+    const c2 = stDot(v, w) / stDot(w, w)
+    const rebuilt = [c1 * u[0] + c2 * w[0], c1 * u[1] + c2 * w[1]]
+    return c1 === 9 && c2 === 6
+      && rebuilt.join(',') === v.join(',')
+      && MD_ST_TASKS.find(x => x.id === 'coordinate-by-dot-product-1').reference === '9'
+      // Disjoint from the factors AND from the diagonal, which is the near miss
+      // this matrix has rather than the fifty-sixth's.
+      && [c1, c2].every(c => ![3, 8].includes(c))
+      && [c1, c2].every(c => ![ST_A[0][0], ST_A[1][1]].includes(c))
+      // And the material carries those numbers, so this is a claim about what
+      // ships rather than about four literals in this file.
+      && /9\(1, 2\) \+ 6\(2, −1\)/.test(MD_ST_POINTS[1].workedExample.answer)
+      && /v = \(21, 12\)/.test(MD_ST_POINTS[1].workedExample.problem)
+  })(),
+  MD_ST_POINTS[1].workedExample.answer)
+
+/*
+ * THE DIVISOR IS NOT 1 AND THE CONCEPT SAYS SO, which is the detail most likely
+ * to be "simplified" into something false.
+ *
+ * c = v · u is the formula for a UNIT axis and c = (v · u)/(u · u) is the
+ * formula for a perpendicular one. Both axes here have squared length 5, so
+ * dropping the divisor would change 9 into 45 and 6 into 30 — and the worked
+ * example's last subgoal exists to say what normalising does and does not
+ * change, since v · û is 9√5 rather than 9. The coordinate depends on the axis's
+ * length and the DIRECTION does not, which is the one thing a reader could take
+ * away backwards.
+ */
+t('the squared length is 5, so the divisor is load-bearing, and normalising changes the number',
+  stDot([1, 2], [1, 2]) === 5
+  && stDot([2, -1], [2, -1]) === 5
+  // Dropping the divisor would give these instead, which is why it is written.
+  && stDot([21, 12], [1, 2]) === 45
+  && stDot([21, 12], [2, -1]) === 30
+  // The unit axis's own dot product with itself is 1, which is what makes the
+  // divisor disappear — (1/√5)² + (2/√5)² = 1/5 + 4/5.
+  && Math.abs((1 / 5) + (4 / 5) - 1) < 1e-12
+  // And the material states the two numbers for the same vector on the two
+  // scalings of one axis, rather than only the convenient one.
+  && /9√5/.test(MD_ST_POINTS[1].workedExample.subgoals[3].detail)
+  && /ORTHONORMAL/.test(MD_ST_POINTS[1].workedExample.subgoals[3].detail),
+  `u·u=${stDot([1, 2], [1, 2])} w·w=${stDot([2, -1], [2, -1])}`)
+
+/*
+ * THE DISCRIMINANT, IN THE GENERAL FORM, AND THE REASON THE SYMMETRIC FORM
+ * WOULD BE WORSE.
+ *
+ * (a − d)² + 4bc is every 2×2's discriminant and symmetry enters by c = b
+ * turning the second term into a square. The task uses that form rather than
+ * (a − d)² + 4b², and the difference is not cosmetic: the symmetric form
+ * evaluates to 0 at B = [[4, 1], [0, 4]] as well, by reading B's b and ignoring
+ * its c, and would then be asserting the theorem's conclusion about a matrix
+ * outside its hypothesis. Writing bc keeps the hypothesis inside the expression.
+ *
+ * Both the theorem and its counterexample are checked, plus the identity the
+ * expansion rests on, at the symmetric matrix and at two unsymmetric ones.
+ */
+t('the general discriminant is 25 here and 0 at B, and the symmetric form would hide the difference',
+  (() => {
+    const disc = (a, b, c, d) => (a - d) ** 2 + 4 * b * c
+    const sym = (a, b, d) => (a - d) ** 2 + 4 * b ** 2
+    return disc(4, 2, 2, 7) === 25
+      && MD_ST_TASKS.find(x => x.id === 'symmetric-discriminant-is-a-square-1').reference === '25'
+      // It agrees with the polynomial read off the grid: λ² − 11λ + 24 has
+      // discriminant 121 − 96 = 25, and √25 = 5 gives (11 ± 5)/2 = 8 and 3.
+      && 11 ** 2 - 4 * 24 === 25
+      && (11 + 5) / 2 === 8 && (11 - 5) / 2 === 3
+      // B's: zero, a repeated factor, reached with b ≠ 0.
+      && disc(4, 1, 0, 4) === 0
+      // And THIS is why the general form is used: the symmetric form agrees with
+      // it on the symmetric matrix and disagrees on B, where it would claim a
+      // non-zero discriminant for a matrix with a repeated factor.
+      && sym(4, 2, 7) === disc(4, 2, 2, 7)
+      && sym(4, 1, 4) === 4 && disc(4, 1, 0, 4) === 0
+      // C = [[4,0],[0,4]] is the case a zero discriminant forces on a symmetric
+      // grid, and the eighth concept counted TWO directions there.
+      && disc(4, 0, 0, 4) === 0
+      && MD_ST_TASKS.find(x => x.id === 'symmetric-discriminant-is-a-square-1').given
+        === '(a - d)^2 + 4*b*c'
+  })(),
+  `disc(A)=${(4 - 7) ** 2 + 16}, disc(B)=${(4 - 4) ** 2 + 0}, `
+  + `sym-form at B=${(4 - 4) ** 2 + 4}`)
+
+/*
+ * THE THIRD POINT TAKES UP THE EIGHTH CONCEPT'S CASE WITH THE EIGHTH CONCEPT'S
+ * OWN PAIR, which is the same hand-off check the fifty-sixth made of the sixth.
+ *
+ * `diagonalisation`'s third point computed the direction counts of
+ * [[4, 1], [0, 4]] and [[4, 0], [0, 4]] and found one and two. The cheapest way
+ * to appear to go beyond it is to prove a general theorem about symmetric
+ * matrices and never mention the matrix that failed. So what is asserted is that
+ * the third point names BOTH of those matrices and resolves each: B as outside
+ * the hypothesis, C as the one case where the hypothesis holds with a repeated
+ * factor.
+ */
+t('the third point settles the eighth concept\'s two matrices rather than ignoring them',
+  (() => {
+    const third = MD_ST_POINTS.find(p => p.id === 'symmetry-is-a-guarantee-where-the-count-was-a-check')
+    const text = third.statement + third.workedExample.problem
+      + third.workedExample.subgoals.map(s => s.label + s.detail).join(' ')
+    const eighth = MD_DG_POINTS.find(p => p.id === 'whether-there-is-an-eigenbasis-is-a-count-of-directions')
+    const eighthText = eighth.workedExample.problem
+      + eighth.workedExample.subgoals.map(s => s.detail).join(' ')
+    const pair = [/\[\[4, 1\], \[0, 4\]\]/, /\[\[4, 0\], \[0, 4\]\]/]
+    return pair.every(re => re.test(text) && re.test(eighthText))
+      // B is resolved by being outside the hypothesis, not by being re-counted.
+      && /not symmetric|c ≠ b/.test(text)
+      // C is resolved as the repeated-factor case that is SAFE, with the count
+      // the eighth concept computed cited rather than recomputed.
+      && /nullity is 2|nullity 2/.test(text)
+      && /multiple of the identity/.test(text)
+      // And the eighth concept is where the count came from, so a reader can
+      // follow the claim back.
+      && /previous concept/.test(text)
+  })(),
+  MD_ST_POINTS.find(p => p.id === 'symmetry-is-a-guarantee-where-the-count-was-a-check')
+    .workedExample.subgoals.map(s => s.label).join(' | '))
+
+/*
+ * THE LINE THE OVERTURN DREW: NO Q, NO Qᵀ, NO TRANSPOSE, ANYWHERE.
+ *
+ * This is the assertion the group exists for, and it is the eighth concept's
+ * guard one concept further up with a different forbidden set. The refusal's
+ * surviving half is that a decomposition answers with a matrix; the honest shape
+ * of going past it is to agree and write the concept in dot products and
+ * coordinates instead, so the absence is load-bearing rather than a gap. A later
+ * edit adding "so A = QΛQᵀ" to a subgoal would make the sentence true again, in
+ * a change that reads as finishing the material.
+ *
+ * `inverse` is in the set too: the orthonormal basis's whole convenience is that
+ * Qᵀ would BE the inverse, which is the most tempting single sentence to add and
+ * the one that turns this concept into the refused decomposition.
+ */
+t('nothing in the concept forms Q, a transpose or an inverse',
+  (() => {
+    const prose = MD_ST_POINTS.map(p => p.statement
+      + p.workedExample.problem + p.workedExample.answer
+      + p.workedExample.subgoals.map(s => s.label + s.detail + s.socratic).join(' ')).join(' ')
+    const taskText = MD_ST_TASKS.map(x => x.prompt + x.given).join(' ')
+    const forbidden = /QΛQ|QDQ|Q\^T|Qᵀ|transpose|inverse|orthogonal matrix/i
+    return !forbidden.test(prose) && !forbidden.test(taskText)
+      // And every task binds entries, components or nothing else — no task's
+      // `at` names a matrix-valued intermediate.
+      && MD_ST_TASKS.every(x => Object.keys(x.at)
+        .every(k => /^(a|b|c|d|u1|u2|w1|w2|v1|v2)$/.test(k)))
+      // The objectives name the same discipline rather than promising the
+      // factorisation the material declines to write.
+      && !forbidden.test(MD_ST.objectives.map(o => o.statement).join(' '))
+  })(),
+  MD_ST_TASKS.map(x => `${x.id}:[${Object.keys(x.at).join(',')}]`).join(' '))
+
+/*
+ * EVERY SUBGOAL CARRIES A WRITTEN QUESTION, for the reason the four groups above
+ * give: `questionCoverage` reads only whether the field ends in a question mark,
+ * so a period-ended question scores zero and reads fine to a person. Twelve
+ * subgoals, twelve questions — the fifth promotion running to ship its material
+ * fully questioned.
+ */
+t('all twelve subgoals ship a written question, each ending in a question mark',
+  MD_ST_SUBGOALS.length === 12
+  && MD_ST_SUBGOALS.every(s => typeof s.socratic === 'string' && s.socratic.length > 120)
+  && MD_ST_SUBGOALS.every(s => s.socratic.trim().endsWith('?'))
+  && MD_ST_SUBGOALS.every(s => typeof s.label === 'string' && s.label.length > 0)
+  && MD_ST_SUBGOALS.every(s => typeof s.detail === 'string' && s.detail.length > 0),
+  `${MD_ST_SUBGOALS.filter(s => s.socratic?.trim().endsWith('?')).length} of `
+  + `${MD_ST_SUBGOALS.length} end in a question mark`)
+
+/*
+ * NO FIGURE AND NO TIMING TARGET, and the figure is the same hard call the
+ * fifty-sixth recorded, one step worse.
+ *
+ * Two perpendicular axes with a vector dropped onto each by a right angle is the
+ * picture this concept IS, and it is a more natural drawing than the eighth
+ * concept's skewed pair. There is no such figure in the build, so `visualRef`
+ * stays absent: naming one that does not exist would make the material look
+ * illustrated to every count that reads the field, and types.ts's rule is that
+ * absent is honest and a placeholder is not. Recorded as a real shortfall.
+ *
+ * The timing target is the easy refusal: the work is deciding what the symmetry
+ * buys, and a speed reward would train past the deciding.
+ */
+t('no point of the new concept claims a figure and none is timed',
+  MD_ST_POINTS.every(p => p.visualRef === undefined)
+  && MD_ST_POINTS.every(p => p.automaticityTarget === undefined)
+  && allKnowledgePoints(MD).some(p => p.automaticityTarget !== undefined),
+  allKnowledgePoints(MD).filter(p => p.automaticityTarget !== undefined)
+    .map(p => `${p.id}:${p.automaticityTarget}`).join(' ') || 'none timed anywhere')
+
+t('both objectives name a kind this subject really serves',
+  MD_ST.objectives.length === 2
+  && MD_ST.objectives.every(o => o.taskKinds.length > 0
+    && o.taskKinds.some(k => k === 'evaluate')),
+  MD_ST.objectives.map(o => `${o.id}:${o.taskKinds.join('+')}`).join(' '))
+
+/*
+ * THE CREDIT EDGES, AND THE ONE THIS CONCEPT DECLINES IS THE ONE THE EIGHTH
+ * CLAIMED.
+ *
+ * `diagonalisation` and `eigenvalues` are both exercised and both are concepts
+ * of this subject, so both are ordinary entries. `determinant` is DECLINED, and
+ * that puts this concept with `cayley-hamilton` rather than with
+ * `diagonalisation` — which is the opposite of what proximity would suggest,
+ * since the eighth concept is its direct prerequisite. The reason is the test
+ * the sixth concept wrote: the eighth claimed the determinant because it took
+ * ad − bc on a DIFFERENT matrix, the one holding the two directions as columns.
+ * This concept never builds that matrix — the whole content of its second point
+ * is that a dot product replaces it — so the only determinant here is a
+ * coefficient of the characteristic polynomial, which `eigenvalues => determinant`
+ * already credits. The asymmetry is asserted from both ends, because a later
+ * tidy-up making the two neighbours consistent would be wrong either way round.
+ *
+ * AND ONE CREDIT EDGE IS OWED AND EXPRESSIBLE NOWHERE, which is asserted as an
+ * absence with its direction and its reason. Every dot product in this material
+ * is `inner-product-spaces`' content, so a learner who works through it has
+ * demonstrated that concept and it will still come due as though untouched. The
+ * edge cannot be declared here — an ontology may only name concepts it contains
+ * — and `MapArea.links` hard-codes `kind: 'prerequisite'`, so no file can hold
+ * it. The absence is checked in the direction that matters: no `encompasses`
+ * edge of the composed graph joins the two, and the subject genuinely does not
+ * contain the far end.
+ */
+t('two credit edges out, the determinant declined, and the one it owes is expressible nowhere',
+  (() => {
+    const out = MD.edges.filter(e => e.kind === 'encompasses' && e.from === 'spectral-theorem')
+    return out.map(e => e.to).slice().sort().join(' ') === 'diagonalisation eigenvalues'
+      && out.every(e => typeof e.rationale === 'string' && e.rationale.length > 40)
+      && out.every(e => e.promotedBy === 'author:matrices-and-determinants')
+      // The determinant, declined — and the sixth concept declines it too while
+      // the eighth claims it, which is the asymmetry this file keeps deliberate.
+      && !MD.edges.some(e => e.kind === 'encompasses'
+        && e.from === 'spectral-theorem' && e.to === 'determinant')
+      && !MD.edges.some(e => e.kind === 'encompasses'
+        && e.from === 'cayley-hamilton' && e.to === 'determinant')
+      && MD.edges.some(e => e.kind === 'encompasses'
+        && e.from === 'diagonalisation' && e.to === 'determinant')
+      // The prerequisite this subject CAN declare, declared; the other
+      // (`inner-product-spaces`) is a `links` entry and is tests/atlas.mjs's.
+      && MD.edges.some(e => e.kind === 'prerequisite'
+        && e.from === 'diagonalisation' && e.to === 'spectral-theorem')
+      && !MD.concepts.some(c => c.id === 'inner-product-spaces')
+      // The credit edge that is owed and has no home, as an absence with a
+      // direction: nothing credits the inner product from here, and the reason
+      // is that this ontology does not contain it rather than that it is
+      // unexercised.
+      && !MD.edges.some(e => e.kind === 'encompasses'
+        && e.from === 'spectral-theorem' && e.to === 'inner-product-spaces')
+      // And the material really does exercise it, so the absence is a cost
+      // rather than a correct omission.
+      && MD_ST_POINTS.filter(p => /dot product/i.test(p.statement
+        + p.workedExample.subgoals.map(s => s.detail).join(' '))).length >= 2
+  })(),
+  MD.edges.filter(e => e.from === 'spectral-theorem')
+    .map(e => `${e.kind}->${e.to}`).join(' ') || 'none')
+
+// ---------------------------------------------------------------------------
+
+/**
+ * The fifty-eighth promotion: `relations` into `relations-and-orders`.
+ *
+ * THE RELATIONS ARE RECOMPUTED FROM THEIR DEFINING RULES RATHER THAN RESTATED,
+ * which is the whole reason this group is long. Every number in the material is
+ * a count of pairs in a relation on A = {1, 2, 3, 6}, and a count written by
+ * hand is exactly the kind of thing that is wrong in a way no downstream
+ * assertion notices: the second knowledge point takes the first point's nine
+ * pairs as given, the third takes the second's three zeros as given, and the
+ * fourth takes the order condition as given. So D, P and F are built here from
+ * `b % a === 0`, `a % 2 === b % 2` and `gcd(a, b) > 1`, and the three shortfalls
+ * are computed by the three definitions — one per property, including a Warshall
+ * closure for transitivity — and then compared with what the tasks claim.
+ *
+ * The fifty-seventh promotion's group did the same for a matrix and caught an
+ * error in a comment that way. This is the same discipline applied to a
+ * structure that has three times as many hand-written numbers.
+ */
+group('the fifty-eighth promotion: three properties read as one subtraction')
+
+const RO = getOntology('relations-and-orders')
+const RO_POINTS = RO.concepts.find(c => c.id === 'relations').knowledgePoints
+const RO_SUBGOALS = RO_POINTS.flatMap(p => p.workedExample.subgoals)
+const RO_TASKS = RO_POINTS.flatMap(p => tasksForPoint(p.id))
+
+// The ground set, which is the `sets` concept's own last answer.
+const RO_A = [1, 2, 3, 6]
+const roGcd = (a, b) => (b === 0 ? a : roGcd(b, a % b))
+const roBuild = (set, holds) => {
+  const out = []
+  for (const a of set) for (const b of set) if (holds(a, b)) out.push(`${a},${b}`)
+  return new Set(out)
+}
+const RO_D = roBuild(RO_A, (a, b) => b % a === 0)
+const RO_P = roBuild(RO_A, (a, b) => a % 2 === b % 2)
+const RO_F = roBuild(RO_A, (a, b) => roGcd(a, b) > 1)
+
+// Reflexive shortfall: the diagonal pairs the relation lacks.
+const roReflexive = R => RO_A.filter(a => !R.has(`${a},${a}`)).length
+// Symmetric shortfall: |R ∪ Rᵀ| − |R|, which is the encoding the tasks use.
+const roSymmetric = (R) => {
+  const union = new Set(R)
+  for (const p of R) { const [a, b] = p.split(','); union.add(`${b},${a}`) }
+  return union.size - R.size
+}
+// Transitive shortfall: |closure| − |R|, by Warshall over the ground set.
+const roTransitive = (R) => {
+  const c = new Set(R)
+  for (const k of RO_A) for (const a of RO_A) for (const b of RO_A) {
+    if (c.has(`${a},${k}`) && c.has(`${k},${b}`)) c.add(`${a},${b}`)
+  }
+  return c.size - R.size
+}
+
+t('it has no internal faults', ontologyProblems(RO).length === 0,
+  ontologyProblems(RO).join('; '))
+t('the new concept is teachable AND practisable — a syllabus, not a map entry',
+  isTeachable(RO, 'relations') && isPractisable(RO, 'relations'))
+t('four points numbering from 1, which is per concept and not per subject',
+  RO_POINTS.map(p => p.position).join(',') === '1,2,3,4')
+t('every one of its points has a task, so no chain is left unable to become evidence',
+  RO_POINTS.every(p => tasksForPoint(p.id).length > 0),
+  RO_POINTS.map(p => `${p.id}:${tasksForPoint(p.id).length}`).join(' '))
+
+/*
+ * THE SUPPLY AND THE THREE RELATIONS, COMPUTED. 4² = 16 pairs available; D has
+ * nine, P eight, F seven. The three sizes being different is not decoration —
+ * the first point's complement task subtracts D's nine from sixteen, and the
+ * second point's transitivity pair turns on F having seven where its closure has
+ * nine.
+ */
+t('the supply is sixteen and the three relations have nine, eight and seven pairs',
+  RO_A.length ** 2 === 16
+  && RO_D.size === 9 && RO_P.size === 8 && RO_F.size === 7
+  && 16 - RO_D.size === 7,
+  `|AxA|=${RO_A.length ** 2} |D|=${RO_D.size} |P|=${RO_P.size} |F|=${RO_F.size}`)
+/*
+ * F IS THE ONE WORTH CHECKING MEMBER BY MEMBER, because the material's account
+ * of it turns on a case most people get wrong: gcd(1, 1) = 1, so (1, 1) is NOT
+ * in F and the whole of 1's row and column are out. That single absence is the
+ * reflexive shortfall of 1 the second point asks for, so if the worked example
+ * had quietly included (1, 1) the task's answer would be 0 and the prose would
+ * still read plausibly.
+ */
+t('F excludes (1,1) because gcd(1,1) is 1, which is the reflexive shortfall it ships',
+  !RO_F.has('1,1')
+  && RO_A.filter(a => a !== 1).every(a => RO_F.has(`${a},${a}`))
+  && roGcd(1, 1) === 1
+  && [...RO_F].slice().sort().join(' ') === '2,2 2,6 3,3 3,6 6,2 6,3 6,6',
+  [...RO_F].slice().sort().join(' '))
+
+/*
+ * THE SIX SHORTFALLS, EACH AGAINST ITS OWN DEFINITION, and the pattern is the
+ * second point's claim: neither D nor F dominates, so the three demands are
+ * independent and a relation can meet any subset of them.
+ *
+ * D scores 0, 5, 0 — reflexive and transitive, which is the shape of an ORDER.
+ * F scores 1, 0, 2 — symmetric and nothing else. P scores 0, 0, 0, which is the
+ * entry condition to the third point.
+ */
+t('D scores 0, 5, 0 and F scores 1, 0, 2, so neither dominates the other',
+  [roReflexive(RO_D), roSymmetric(RO_D), roTransitive(RO_D)].join(',') === '0,5,0'
+  && [roReflexive(RO_F), roSymmetric(RO_F), roTransitive(RO_F)].join(',') === '1,0,2'
+  // Neither dominates, asserted as the comparison rather than left to a reader
+  // of the six numbers: D wins on reflexivity and loses on symmetry.
+  && roReflexive(RO_D) < roReflexive(RO_F)
+  && roSymmetric(RO_D) > roSymmetric(RO_F),
+  `D ${[roReflexive(RO_D), roSymmetric(RO_D), roTransitive(RO_D)]} `
+  + `F ${[roReflexive(RO_F), roSymmetric(RO_F), roTransitive(RO_F)]}`)
+t('P is an equivalence relation — all three shortfalls zero, computed not asserted',
+  [roReflexive(RO_P), roSymmetric(RO_P), roTransitive(RO_P)].join(',') === '0,0,0',
+  `P ${[roReflexive(RO_P), roSymmetric(RO_P), roTransitive(RO_P)]}`)
+/*
+ * THE SYMMETRIC ENCODING AGREES WITH THE OTHER READING, which is what justifies
+ * the (14, 9) binding the task ships rather than (5, 0). |D ∪ Dᵀ| = 14 by the
+ * union repair `sets` proves — 9 + 9 − 4, the 4 being the diagonal where a
+ * relation and its reverse agree — and 14 − 9 = 5 is also the number of D's
+ * unequal pairs whose reverse is absent. Both routes to 5, checked, because the
+ * task's prompt asserts the arithmetic of the first one.
+ */
+t('the two routes to D\'s symmetric shortfall agree, and the union repair gives 14',
+  roSymmetric(RO_D) === 5
+  && [...RO_D].filter(p => { const [a, b] = p.split(','); return a !== b }).length === 5
+  && [...RO_D].filter((p) => {
+    const [a, b] = p.split(',')
+    return a !== b && !RO_D.has(`${b},${a}`)
+  }).length === 5
+  // The intersection of a relation with its reverse is exactly the diagonal
+  // here, which is why 9 + 9 − 4 = 14 rather than some other correction.
+  && [...RO_D].filter((p) => {
+    const [a, b] = p.split(',')
+    return RO_D.has(`${b},${a}`)
+  }).length === 4
+  && RO_D.size + RO_D.size - 4 === 14,
+  `shortfall ${roSymmetric(RO_D)}, closure ${RO_D.size + roSymmetric(RO_D)}`)
+/*
+ * F'S TRANSITIVE CLOSURE ADDS EXACTLY (2,3) AND (3,2), which is the pair the
+ * material names and the reason it gives — 6 shares the factor 2 with 2 and the
+ * factor 3 with 3, so the shared factor changes in the middle and gcd(2, 3) = 1.
+ * Asserted as the identity of the added pairs and not only as the count, since a
+ * count of 2 would also be produced by a different pair of absences.
+ */
+t('F\'s closure adds exactly (2,3) and (3,2), and the reason is that gcd(2,3) is 1',
+  roTransitive(RO_F) === 2
+  && (() => {
+    const c = new Set(RO_F)
+    for (const k of RO_A) for (const a of RO_A) for (const b of RO_A) {
+      if (c.has(`${a},${k}`) && c.has(`${k},${b}`)) c.add(`${a},${b}`)
+    }
+    return [...c].filter(p => !RO_F.has(p)).slice().sort().join(' ') === '2,3 3,2'
+  })()
+  && roGcd(2, 6) === 2 && roGcd(6, 3) === 3 && roGcd(2, 3) === 1,
+  `adds ${roTransitive(RO_F)}`)
+
+/*
+ * EACH PROPERTY IS ASKED ONCE AT ZERO AND ONCE ABOVE IT, which is what stops the
+ * shortfall being a test whose answer is 0 on everything. Three expressions
+ * would have hidden the claim that one subtraction carries all three; three
+ * zeros would have hidden that it distinguishes anything.
+ *
+ * Also asserted: no two of the fifteen tasks share an expression AND a
+ * substitution. That is the duplication the sets subject's comments warn about —
+ * two tasks with the same given, the same `at` and the same answer read as one
+ * task entered twice, and `k - m` is used six times here, which is more reuse
+ * than any previous concept has attempted.
+ */
+t('all six shortfall tasks use ONE subtraction, at six distinct bindings, three of them zero',
+  (() => {
+    const sub = RO_TASKS.filter(x => x.given === 'k - m')
+    if (sub.length !== 6) return false
+    const bindings = sub.map(x => `${x.at.k}/${x.at.m}`)
+    return new Set(bindings).size === 6
+      && sub.filter(x => x.reference === '0').length === 3
+      && sub.filter(x => x.reference !== '0').length === 3
+      && sub.map(x => x.reference).slice().sort().join(',') === '0,0,0,2,4,5'
+  })(),
+  RO_TASKS.filter(x => x.given === 'k - m')
+    .map(x => `${x.at.k}-${x.at.m}=${x.reference}`).join(' '))
+t('no two of the fifteen share an expression AND a substitution',
+  RO_TASKS.length === 15
+  && new Set(RO_TASKS.map(x => `${x.given}@${JSON.stringify(x.at)}`)).size === 15
+  && RO_TASKS.every(x => x.kind === 'evaluate'),
+  `${RO_TASKS.length} tasks, `
+  + `${new Set(RO_TASKS.map(x => `${x.given}@${JSON.stringify(x.at)}`)).size} distinct`)
+/*
+ * THE SHORTFALL BINDINGS ARE THE COMPUTED ONES, which is the assertion that
+ * joins the two halves of this group: the six numbers the tasks substitute are
+ * the six the definitions produce, so a task cannot drift from the structure it
+ * claims to be about. The reflexive pair is checked against `n − d` for D and
+ * for strict divisibility; the symmetric and transitive pairs against the
+ * closure sizes.
+ */
+t('every shortfall task substitutes numbers the definitions actually produce',
+  (() => {
+    const by = id => RO_TASKS.find(x => x.id === id)
+    const strict = roBuild(RO_A, (a, b) => b % a === 0 && a !== b)
+    const want = [
+      // reflexive: demanded 4, present 4 for D and 0 for strict divisibility
+      ['the-reflexive-shortfall-is-zero-when-every-member-relates-to-itself-1',
+        RO_A.length, RO_A.length - roReflexive(RO_D), 0],
+      ['the-reflexive-shortfall-counts-the-pairs-that-are-missing-1',
+        RO_A.length, RO_A.length - roReflexive(strict), roReflexive(strict)],
+      // symmetric: closure size and relation size
+      ['the-symmetric-shortfall-is-the-closure-less-the-relation-1',
+        RO_D.size + roSymmetric(RO_D), RO_D.size, roSymmetric(RO_D)],
+      ['the-symmetric-shortfall-is-zero-when-the-reverses-pair-off-1',
+        RO_F.size + roSymmetric(RO_F), RO_F.size, roSymmetric(RO_F)],
+      // transitive: closure size and relation size
+      ['the-transitive-shortfall-is-zero-when-two-steps-are-already-one-1',
+        RO_D.size + roTransitive(RO_D), RO_D.size, roTransitive(RO_D)],
+      ['the-transitive-shortfall-counts-what-the-closure-adds-1',
+        RO_F.size + roTransitive(RO_F), RO_F.size, roTransitive(RO_F)],
+    ]
+    return want.every(([id, k, m, answer]) => {
+      const x = by(id)
+      return x && Number(x.at.k) === k && Number(x.at.m) === m
+        && Number(x.reference) === answer && k - m === answer
+    })
+      // Strict divisibility really has five pairs and no diagonal, which is the
+      // relation the second reflexive task is about.
+      && strict.size === 5 && roReflexive(strict) === 4
+  })(),
+  RO_TASKS.filter(x => x.given === 'k - m').map(x => x.id.slice(0, 28)).join(' '))
+
+/*
+ * THE EQUIVALENCE COUNT IS THE SUM OF THE SQUARES OF THE CLASS SIZES, checked
+ * against P's own pair count rather than only asserted — the classes of P are
+ * computed from the relation, squared and added, and the total must be |P|.
+ *
+ * And the pair the third point turns on: 48 against 50 over the same twelve
+ * members and the same three classes. That is the claim that the number of
+ * classes does not determine the relation, and it is the one place in this
+ * concept where two tasks are deliberately close enough to be confused.
+ */
+t('the sum of the squares of P\'s class sizes is P\'s pair count',
+  (() => {
+    const classes = []
+    const seen = new Set()
+    for (const a of RO_A) {
+      if (seen.has(a)) continue
+      const cls = RO_A.filter(b => RO_P.has(`${a},${b}`))
+      cls.forEach(b => seen.add(b))
+      classes.push(cls.length)
+    }
+    return classes.slice().sort().join(',') === '2,2'
+      && classes.reduce((s, k) => s + k * k, 0) === RO_P.size
+      && classes.reduce((s, k) => s + k * k, 0) === 8
+  })(),
+  `|P|=${RO_P.size}`)
+t('48 and 50 are the same twelve members in the same three classes, and differ',
+  (() => {
+    const even = taskById('an-even-cut-collapses-the-sum-of-squares-to-one-product-1')
+    const uneven = taskById('the-number-of-classes-does-not-determine-the-relation-1')
+    const a = Number(uneven.at.a); const b = Number(uneven.at.b); const c = Number(uneven.at.c)
+    return Number(even.at.n) === 12 && Number(even.at.m) === 3
+      && a + b + c === 12
+      && 3 * (12 / 3) ** 2 === 48 && Number(even.reference) === 48
+      && a * a + b * b + c * c === 50 && Number(uneven.reference) === 50
+      // Same total, same number of classes, different answer — which is the
+      // whole point and is asserted as the comparison rather than as two
+      // numbers a reader has to notice are close.
+      && 48 !== 50
+      // And the even cut is the SMALLER, because a square grows faster than it
+      // shrinks. Checked at the move the prose describes: 4,4 -> 5,3.
+      && 4 ** 2 + 4 ** 2 < 5 ** 2 + 3 ** 2
+  })(),
+  'even 48, uneven 50')
+
+/*
+ * THE ORDER'S TWO READINGS, AND THE ZERO THAT IS A DIFFERENT KIND OF ANSWER.
+ *
+ * `n*(n-1)/2 - k` is asked at (4, 5) and (4, 6): one incomparable pair on
+ * {1, 2, 3, 6} and none on {1, 2, 4, 8}. Both ground sets are recomputed here,
+ * because the comparable counts 5 and 6 are hand-written in the prompts and a
+ * wrong one would make the answer plausible and the lesson false.
+ *
+ * Also checked: D really is a partial order rather than an equivalence —
+ * antisymmetry, which is the condition the fourth point distinguishes from
+ * "not symmetric" and which no other point needs.
+ */
+t('D is antisymmetric, so it is an order and not an equivalence',
+  [...RO_D].every((p) => {
+    const [a, b] = p.split(',')
+    return a === b || !RO_D.has(`${b},${a}`)
+  })
+  && roReflexive(RO_D) === 0 && roTransitive(RO_D) === 0
+  // And P is not an order, which is the contrast: it has unequal pairs both
+  // ways round.
+  && [...RO_P].some((p) => {
+    const [a, b] = p.split(',')
+    return a !== b && RO_P.has(`${b},${a}`)
+  }),
+  'antisymmetric')
+t('one incomparable pair on the diamond and none on the chain, both recomputed',
+  (() => {
+    const comparable = (set) => {
+      let n = 0
+      for (let i = 0; i < set.length; i += 1) {
+        for (let j = i + 1; j < set.length; j += 1) {
+          const [a, b] = [set[i], set[j]]
+          if (b % a === 0 || a % b === 0) n += 1
+        }
+      }
+      return n
+    }
+    const diamond = taskById('a-partial-order-leaves-some-pairs-incomparable-1')
+    const chain = taskById('zero-incomparable-pairs-is-what-a-total-order-means-1')
+    const pairs = 4 * 3 / 2
+    return pairs === 6
+      && comparable([1, 2, 3, 6]) === 5 && Number(diamond.at.k) === 5
+      && Number(diamond.reference) === 1 && pairs - 5 === 1
+      && comparable([1, 2, 4, 8]) === 6 && Number(chain.at.k) === 6
+      && Number(chain.reference) === 0 && pairs - 6 === 0
+      // The incomparable pair on the diamond is {2, 3} specifically, which the
+      // prose names — a count of 1 would also come from a different absence.
+      && 3 % 2 !== 0 && 2 % 3 !== 0
+  })(),
+  'diamond 1, chain 0')
+t('and the maximal count is two on a set that is two chains side by side',
+  (() => {
+    const C = [2, 3, 4, 9]
+    const maximal = C.filter(a => !C.some(b => b !== a && b % a === 0))
+    const task = taskById('an-order-can-have-several-tops-and-a-line-has-one-1')
+    return maximal.slice().sort().join(',') === '4,9'
+      && Number(task.at.n) === C.length
+      && Number(task.at.b) === C.length - maximal.length
+      && Number(task.reference) === maximal.length
+      // And the line has exactly one, which is the contrast the prose draws.
+      && [1, 2, 4, 8].filter(a => ![1, 2, 4, 8].some(b => b !== a && b % a === 0))
+        .join(',') === '8'
+  })(),
+  'maximal 4,9')
+
+/*
+ * THE MATERIAL'S OWN STANDARDS, which are the same four every promotion is held
+ * to and are asserted per concept because the global checks cannot say which
+ * concept failed.
+ */
+t('all nineteen subgoals ship a written question, each ending in a question mark',
+  RO_SUBGOALS.length === 19
+  && RO_SUBGOALS.every(s => typeof s.socratic === 'string' && s.socratic.trim().endsWith('?'))
+  // And every subgoal has a label naming the MOVE, not just a detail.
+  && RO_SUBGOALS.every(s => !!s.label && !!s.detail),
+  `${RO_SUBGOALS.filter(s => s.socratic?.trim().endsWith('?')).length} of `
+  + `${RO_SUBGOALS.length} end in '?'`)
+t('no point of the new concept claims a figure and none is timed',
+  RO_POINTS.every(p => p.visualRef === undefined)
+  && RO_POINTS.every(p => p.automaticityTarget === undefined),
+  RO_POINTS.map(p => `${p.position}:${p.visualRef ?? '-'}/${p.automaticityTarget ?? '-'}`)
+    .join(' '))
+t('all three objectives name a kind this subject really serves',
+  (() => {
+    const objs = RO.concepts.find(c => c.id === 'relations').objectives
+    const kinds = new Set(RO_TASKS.map(x => x.kind))
+    return objs.length === 3
+      && objs.every(o => o.taskKinds.length > 0)
+      && objs.every(o => o.taskKinds.every(k => kinds.has(k)))
+  })(),
+  `kinds shipped: ${[...new Set(RO_TASKS.map(x => x.kind))].join(',')}`)
+/*
+ * THE EDGE THIS CONCEPT OWES IS NOT IN THIS LIST, AND THE REASON IS LOCAL. The
+ * node's single `needs` pointed at `sets`, a concept of another subject, so the
+ * edge is a `links` entry on the area that owned the node and may not sit here:
+ * an authored ontology may only name concepts it contains.
+ *
+ * THIS USED TO BE WRITTEN AS `edges.length === 0`, which was true when the
+ * subject held one concept and is the hazard the fifty-ninth promotion collected
+ * — it authored `graphs` into this subject, whose own edge legitimately DOES
+ * belong here, and a line about the first concept's missing edge went red. The
+ * claim is now the absence of THIS edge by its endpoint.
+ *
+ * WHAT THIS HARNESS CAN SAY AND WHAT IT CANNOT. It reads one ontology at a time
+ * and has no composed atlas, so "the edge is not here" is assertable and "the
+ * edge is nonetheless present" is not — that half is in the fifty-eighth's group
+ * in tests/atlas.mjs, which asserts the `links` entry, the single composed edge,
+ * and that it gates. Both halves are needed to tell an absence from a dropped
+ * edge, and they are deliberately in the two files that can each see one.
+ */
+t('the one edge it owes is absent from this list because its far end is not held here',
+  !RO.edges.some(e => e.from === 'sets' || e.to === 'sets')
+  && !RO.concepts.some(c => c.id === 'sets')
+  && conceptById(RO, 'sets') === null
+  // Every edge that IS here names only concepts this subject holds, which is
+  // the invariant the absence above is an instance of.
+  && RO.edges.every(e => conceptById(RO, e.from) !== null && conceptById(RO, e.to) !== null),
+  `${RO.edges.length} edges, ${RO.concepts.length} concept(s)`)
+
+/**
+ * The fifty-ninth promotion: `graphs` into the same subject.
+ *
+ * THE GRAPH IS BUILT FROM ITS DEFINING RULE AND EVERY NUMBER IN THE MATERIAL IS
+ * READ OFF THE BUILT OBJECT, for the reason the fifty-eighth's group states
+ * about relations and then one more. Eight edges, six degrees, two components
+ * and four distances are hand-written in three files — the ontology, the tasks
+ * and the area's prose — and a degree that is wrong by one is invisible to every
+ * other assertion in this suite, because nothing downstream recomputes it. The
+ * extra reason is that the handshake lemma makes the numbers DEPEND on each
+ * other: the degree sum, the edge count and the complement's degree sum are one
+ * fact asked three ways, so a single wrong degree makes two task answers wrong
+ * and the material self-consistent about nothing.
+ *
+ * So the adjacency is built from `gcd(a, b) > 1` over the divisors of 12, and
+ * the degrees, the components, the distances and both handshake directions are
+ * computed from it by their definitions and compared with what the tasks claim.
+ */
+group('the fifty-ninth promotion: a graph as the symmetric case of a relation')
+
+const GR = RO.concepts.find(c => c.id === 'graphs')
+const GR_POINTS = GR.knowledgePoints
+const GR_SUBGOALS = GR_POINTS.flatMap(p => p.workedExample.subgoals)
+const GR_TASKS = GR_POINTS.flatMap(p => tasksForPoint(p.id))
+
+// The ground set: all the divisors of 12, which is the concept above's
+// A = {1, 2, 3, 6} plus the two that 18 does not share.
+const GR_V = [1, 2, 3, 4, 6, 12]
+const grGcd = (a, b) => (b === 0 ? a : grGcd(b, a % b))
+const grAdjacent = (a, b) => a !== b && grGcd(a, b) > 1
+const GR_EDGES = []
+for (let i = 0; i < GR_V.length; i++) {
+  for (let j = i + 1; j < GR_V.length; j++) {
+    if (grAdjacent(GR_V[i], GR_V[j])) GR_EDGES.push([GR_V[i], GR_V[j]])
+  }
+}
+const grNeighbours = v => GR_EDGES.filter(e => e.includes(v)).map(e => (e[0] === v ? e[1] : e[0]))
+const grDegree = v => grNeighbours(v).length
+// Shortest-path distances by breadth-first search, so a distance is computed
+// rather than read off the worked example's chosen route.
+const grDistances = (s, vertices) => {
+  const d = new Map([[s, 0]])
+  const q = [s]
+  while (q.length > 0) {
+    const x = q.shift()
+    for (const y of grNeighbours(x)) {
+      if (vertices.includes(y) && !d.has(y)) { d.set(y, d.get(x) + 1); q.push(y) }
+    }
+  }
+  return d
+}
+
+t('it has no internal faults, and the subject now holds two concepts',
+  ontologyProblems(RO).length === 0 && RO.concepts.length === 2,
+  `${RO.concepts.length} concepts; ${ontologyProblems(RO).join('; ')}`)
+t('the new concept is teachable AND practisable — a syllabus, not a map entry',
+  isTeachable(RO, 'graphs') && isPractisable(RO, 'graphs'))
+t('four points numbering from 1, which restarts per concept and not per subject',
+  GR_POINTS.map(p => p.position).join(',') === '1,2,3,4'
+  // The concept above also numbers 1..4, which is the whole point of the field
+  // being per concept: two concepts in one subject each start at 1.
+  && RO_POINTS.map(p => p.position).join(',') === '1,2,3,4')
+t('every one of its points has a task, so no chain is left unable to become evidence',
+  GR_POINTS.every(p => tasksForPoint(p.id).length > 0),
+  GR_POINTS.map(p => `${p.id}:${tasksForPoint(p.id).length}`).join(' '))
+
+/*
+ * THE SUPPLY, THE EDGES AND THE NON-EDGES, COMPUTED. Six vertices supply
+ * 6 × 5 / 2 = 15 edges; the rule keeps 8 and leaves 7. The 15 is the ordered
+ * supply 36 with the diagonal removed and the two orders identified, which is
+ * the first point's whole claim, so both halves of the halving are checked.
+ */
+t('fifteen available edges, eight present and seven absent, all recomputed',
+  GR_V.length * (GR_V.length - 1) / 2 === 15
+  && GR_EDGES.length === 8
+  && 15 - GR_EDGES.length === 7
+  // The halving, stated as the relation it comes from: the ordered pairs of
+  // DISTINCT members under the same rule are exactly twice the edges.
+  && GR_V.flatMap(a => GR_V.map(b => [a, b])).filter(([a, b]) => grAdjacent(a, b)).length
+    === 2 * GR_EDGES.length,
+  `${GR_EDGES.length} edges: ${GR_EDGES.map(e => `{${e[0]},${e[1]}}`).join(' ')}`)
+t('the seven absent edges are the five at vertex 1 plus the two coprime pairs',
+  (() => {
+    const absent = []
+    for (let i = 0; i < GR_V.length; i++) {
+      for (let j = i + 1; j < GR_V.length; j++) {
+        if (!grAdjacent(GR_V[i], GR_V[j])) absent.push(`{${GR_V[i]},${GR_V[j]}}`)
+      }
+    }
+    return absent.join(' ') === '{1,2} {1,3} {1,4} {1,6} {1,12} {2,3} {3,4}'
+  })(),
+  'the worked example names all seven, so a wrong one is a wrong list')
+t('the graph count is two to the supply, and the exponent is what halved',
+  2 ** (GR_V.length * (GR_V.length - 1) / 2) === 32768
+  // 2^36 relations against 2^15 graphs on the same vertices: the prompt says the
+  // EXPONENT halves and not the count, which is the error it exists to prevent.
+  && 2 ** (GR_V.length ** 2) !== 2 * 32768,
+  `2^15 = ${2 ** 15}`)
+
+/*
+ * THE DEGREES AND BOTH DIRECTIONS OF THE HANDSHAKE LEMMA. The six degrees are
+ * computed from the built edge list, compared with the six the task substitutes,
+ * and then halved; and the parity corollary is computed rather than asserted.
+ */
+t('the six degrees are 0, 3, 2, 3, 4, 4 and they are read off the edges',
+  GR_V.map(grDegree).join(',') === '0,3,2,3,4,4'
+  // Vertex 1 has degree 0 because gcd(1, b) = 1 for every b including itself,
+  // which is the fourth point's reason for the graph being disconnected.
+  && grDegree(1) === 0,
+  GR_V.map(v => `${v}:${grDegree(v)}`).join(' '))
+t('the degree sum is sixteen, which is twice the eight edges, computed both ways',
+  GR_V.reduce((s, v) => s + grDegree(v), 0) === 16
+  && GR_V.reduce((s, v) => s + grDegree(v), 0) === 2 * GR_EDGES.length
+  && GR_V.reduce((s, v) => s + grDegree(v), 0) / 2 === GR_EDGES.length,
+  `sum ${GR_V.reduce((s, v) => s + grDegree(v), 0)}, edges ${GR_EDGES.length}`)
+t('exactly two vertices have odd degree, and an even number of them is forced',
+  GR_V.filter(v => grDegree(v) % 2 === 1).join(',') === '2,4'
+  && GR_V.filter(v => grDegree(v) % 2 === 1).length % 2 === 0,
+  `odd: ${GR_V.filter(v => grDegree(v) % 2 === 1).join(' ')}`)
+t('the complement degree sum is fourteen by the lemma and by its own edges',
+  GR_V.length * (GR_V.length - 1) - 16 === 14
+  // The same 14 from the other side: count the complement's edges and double.
+  && 2 * (15 - GR_EDGES.length) === 14
+  // And at every vertex the two degrees add to n − 1, which is why the sums do.
+  && GR_V.every(v => grDegree(v) + (GR_V.length - 1 - grDegree(v)) === GR_V.length - 1),
+  `30 - 16 = ${GR_V.length * (GR_V.length - 1) - 16}, 2 x 7 = ${2 * (15 - GR_EDGES.length)}`)
+
+/*
+ * THE PATHS AND THE DISTANCES, BY SEARCH RATHER THAN BY THE ROUTE THE WORKED
+ * EXAMPLE PICKED. The example offers 3 — 6 — 4 and says the distance is 2; a
+ * breadth-first search is what establishes that nothing shorter exists, which is
+ * the half of a distance claim an author is most likely to assert and not check.
+ */
+t('3 and 4 are not adjacent and the distance between them really is 2',
+  !grAdjacent(3, 4)
+  && grDistances(3, GR_V).get(4) === 2
+  // Both middle vertices the example names are genuinely adjacent to each end.
+  && [6, 12].every(m => grAdjacent(3, m) && grAdjacent(4, m)),
+  `d(3,4) = ${grDistances(3, GR_V).get(4)}`)
+t('a path on three vertices has length 2, which is the subtraction the task asks',
+  3 - 1 === 2 && GR_TASKS.some(x => x.given === 'v - 1' && x.reference === '2'),
+  'length counts edges, so the wrong answer is the vertex count')
+t('on the five non-isolated vertices two pairs are non-edges, each at distance 2',
+  (() => {
+    const five = [2, 3, 4, 6, 12]
+    const nonEdges = []
+    for (let i = 0; i < five.length; i++) {
+      for (let j = i + 1; j < five.length; j++) {
+        if (!grAdjacent(five[i], five[j])) nonEdges.push([five[i], five[j]])
+      }
+    }
+    return five.length * (five.length - 1) / 2 - GR_EDGES.length === 2
+      && nonEdges.length === 2
+      && nonEdges.map(p => `{${p[0]},${p[1]}}`).join(' ') === '{2,3} {3,4}'
+      // Every pair of those five is within two steps, which is the claim the
+      // task's prompt makes and declines to attribute to the subtraction.
+      && nonEdges.every(([a, b]) => grDistances(a, five).get(b) === 2)
+      && five.every(a => five.every(b => grDistances(a, five).get(b) <= 2))
+  })(),
+  'the subtraction counts non-edges; the distances are a fact about this graph')
+
+/*
+ * CONNECTEDNESS, AT BOTH BINDINGS, COMPUTED BY THE SAME SEARCH. The pairing is
+ * the subject's established habit — a measurement asked only at zero cannot
+ * distinguish a graph from an expression that is always zero — and here the two
+ * answers come from one rule on two ground sets rather than from two graphs.
+ */
+t('from 12 five of the six vertices are reachable, so one is not and it is vertex 1',
+  grDistances(12, GR_V).size === 5
+  && GR_V.length - grDistances(12, GR_V).size === 1
+  && !grDistances(12, GR_V).has(1),
+  `reached ${[...grDistances(12, GR_V).keys()].join(' ')}`)
+t('and on the same rule without vertex 1 the same subtraction gives zero',
+  (() => {
+    const five = [2, 3, 4, 6, 12]
+    // No edge is lost by dropping vertex 1: all eight were already inside.
+    const inside = GR_EDGES.filter(e => e.every(x => five.includes(x))).length
+    return inside === GR_EDGES.length
+      && grDistances(12, five).size === 5
+      && five.length - grDistances(12, five).size === 0
+  })(),
+  'one rule, two ground sets, and the two answers differ in kind')
+t('the components are the two reachable sets, and they partition the vertices',
+  (() => {
+    const fromOne = [...grDistances(1, GR_V).keys()].sort((a, b) => a - b)
+    const fromTwelve = [...grDistances(12, GR_V).keys()].sort((a, b) => a - b)
+    return fromOne.join(',') === '1'
+      && fromTwelve.join(',') === '2,3,4,6,12'
+      && fromOne.length + fromTwelve.length === GR_V.length
+      && fromOne.every(v => !fromTwelve.includes(v))
+  })(),
+  'two classes of "reachable from", which is why the count of components is 2')
+t('the edge count clears the n − 1 bound and the graph is disconnected anyway',
+  GR_EDGES.length > GR_V.length - 1
+  && GR_V.length - 1 === 5
+  && GR_V.length - grDistances(12, GR_V).size > 0
+  // Which is the point: the bound is necessary and not sufficient, and this
+  // graph is the counterexample to reading it the other way round.
+  && GR_TASKS.some(x => x.given === 'n - 1' && x.reference === '5'),
+  `${GR_EDGES.length} edges against a minimum of ${GR_V.length - 1}`)
+
+/*
+ * THE TASKS AGREE WITH THE COMPUTED GRAPH, which is the assertion that would
+ * have caught a wrong degree. Each task's `reference` is checked against the
+ * quantity the graph actually has, by name rather than by position, so a
+ * reordering of the list cannot make this pass for the wrong reason.
+ */
+t('every task answer matches what the built graph says it should be',
+  (() => {
+    const by = id => GR_TASKS.find(x => x.id === id)
+    const sum = GR_V.reduce((s, v) => s + grDegree(v), 0)
+    const want = {
+      'a-vertex-set-supplies-an-edge-for-each-unordered-pair-1': 15,
+      'a-graph-leaves-the-rest-of-the-edge-supply-out-1': 15 - GR_EDGES.length,
+      'each-available-edge-is-an-independent-in-or-out-choice-1': 2 ** 15,
+      'adding-the-degrees-counts-every-edge-twice-1': sum / 2,
+      'the-degree-sum-is-fixed-by-the-edge-count-alone-1': 2 * GR_EDGES.length,
+      'the-complements-degree-sum-comes-from-the-lemma-not-its-edges-1':
+        GR_V.length * (GR_V.length - 1) - sum,
+      'a-paths-length-is-one-less-than-the-vertices-it-visits-1': 2,
+      'subtracting-the-edges-counts-the-pairs-no-edge-joins-1': 10 - GR_EDGES.length,
+      'counting-the-vertices-a-search-cannot-reach-1':
+        GR_V.length - grDistances(12, GR_V).size,
+      'zero-unreachable-vertices-is-what-connected-means-1': 0,
+      'the-edge-count-bounds-connectedness-and-does-not-decide-it-1': GR_V.length - 1,
+    }
+    return Object.entries(want).every(([id, v]) => by(id) && by(id).reference === String(v))
+      && Object.keys(want).length === GR_TASKS.length
+  })(),
+  `${GR_TASKS.length} tasks checked against the computed graph`)
+t('the six degrees the handshake task substitutes are the six the graph has',
+  (() => {
+    const task = GR_TASKS.find(x => x.given === '(a+b+c+d+e+f)/2')
+    const subs = ['a', 'b', 'c', 'd', 'e', 'f'].map(k => Number(task.at[k]))
+    return subs.join(',') === GR_V.map(grDegree).join(',')
+  })(),
+  'the substitution is the degree list in vertex order, so a wrong one shows here')
+t('no two of the eleven share an expression AND a substitution',
+  (() => {
+    const keys = GR_TASKS.map(x => `${x.given}@${JSON.stringify(x.at ?? {})}`)
+    return new Set(keys).size === keys.length
+  })(),
+  'the two bindings of n*(n-1)/2 - e and of n - r are the pairs at risk')
+t('all eleven are evaluate, with no form, no unit and no domain condition',
+  GR_TASKS.length === 11
+  && GR_TASKS.every(x => x.kind === 'evaluate')
+  && GR_TASKS.every(x => x.form === undefined && x.unit === undefined)
+  && GR_TASKS.every(x => x.domainConditions === undefined)
+  && GR_TASKS.every(x => x.acceptsUnevaluated === undefined),
+  `kinds: ${[...new Set(GR_TASKS.map(x => x.kind))].join(',')}`)
+
+/*
+ * THE MATERIAL'S OWN STANDARDS, the same four the concept above is held to. The
+ * question count is asserted as an exact figure rather than a floor: this
+ * concept shipped every subgoal with a written question, and a `>=` would let a
+ * later edit add an unwritten one without anybody noticing.
+ */
+t('all seventeen subgoals ship a written question, each ending in a question mark',
+  GR_SUBGOALS.length === 17
+  && GR_SUBGOALS.every(s => typeof s.socratic === 'string' && s.socratic.trim().endsWith('?'))
+  && GR_SUBGOALS.every(s => !!s.label && !!s.detail),
+  `${GR_SUBGOALS.filter(s => s.socratic?.trim().endsWith('?')).length} of `
+  + `${GR_SUBGOALS.length} end in '?'`)
+t('no point of the new concept claims a figure and none is timed',
+  GR_POINTS.every(p => p.visualRef === undefined)
+  && GR_POINTS.every(p => p.automaticityTarget === undefined),
+  GR_POINTS.map(p => `${p.position}:${p.visualRef ?? '-'}/${p.automaticityTarget ?? '-'}`)
+    .join(' '))
+t('all three objectives name a kind this concept really serves',
+  GR.objectives.length === 3
+  && GR.objectives.every(o => o.taskKinds.length > 0)
+  && GR.objectives.every(o => o.taskKinds.every(k => new Set(GR_TASKS.map(x => x.kind)).has(k))),
+  `kinds shipped: ${[...new Set(GR_TASKS.map(x => x.kind))].join(',')}`)
+t('its edge is in this subject\'s own list, which the first concept\'s could not be',
+  RO.edges.some(e => e.from === 'relations' && e.to === 'graphs'
+    && e.kind === 'prerequisite' && !!e.rationale && !!e.promotedBy)
+  // Both ends are concepts of this subject, which is why it may live here at
+  // all — and is the whole reason this promotion stranded nothing.
+  && conceptById(RO, 'relations') !== null && conceptById(RO, 'graphs') !== null
+  && RO.edges.length === 1,
+  RO.edges.map(e => `${e.from}:${e.kind}:${e.to}`).join(' '))
 
 console.log(`\n${questionCoverageLine(EXPONENTS_AND_LOGARITHMS)}`)
 console.log(

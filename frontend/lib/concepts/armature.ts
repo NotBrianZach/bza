@@ -498,7 +498,128 @@ export const REGIONS: Region[] = [
     // more than one for the first time and this comment's run of forced choices
     // ends. The honest tie-break then is the `because` rather than another
     // distance measure.
-    anchors: ['jordan-normal-form', 'spectral-theorem', 'diagonalisation'],
+    //
+    // AND AN EIGHTH TIME, AT THE FIFTY-SIXTH PROMOTION, WHICH IS THE TURNOVER
+    // THE NOTE ABOVE PREDICTED — eight for eight, and the prediction was right
+    // about the shape and wrong in one entry, which is worth separating because
+    // the two halves age differently.
+    //
+    // RIGHT ABOUT THE SHAPE: the criterion returned MORE THAN ONE for the first
+    // time, so the run of forced choices is over and the `because` had to
+    // decide. `diagonalisation` is a concept of `matrices-and-determinants` as
+    // of the fifty-sixth, the THIRD node of this area to land in that subject in
+    // consecutive promotions.
+    //
+    // WRONG IN ONE ENTRY, and recorded rather than quietly corrected.
+    // `matrix-exponential` is NOT at the shallowest unanchored depth: its two
+    // `needs` were `diagonalisation` and `power-series`, and writing the first
+    // left it one behind the second — but `power-series` is itself unready, its
+    // own `needs` being `convergence-tests` and `polynomial-functions`, neither
+    // written. A node one prerequisite away from an UNREADY node is not one
+    // prerequisite away in the sense the criterion means. So the depth measure
+    // has to be "one unwritten prerequisite AND that one ready", which is how
+    // the fifth and sixth turnovers actually applied it; the note above
+    // paraphrased it as a plain count and the paraphrase picked up a node the
+    // real measure excludes. Measured properly the shallowest unanchored depth
+    // holds exactly TWO: `quadratic-forms` and `singular-value-decomposition`,
+    // both one behind `spectral-theorem`, which is ready and is an anchor
+    // already. `numerical-linear-algebra` is behind the SVD and so two away.
+    //
+    // SO THE `because` DECIDED IT, FOR THE FIRST TIME IN THIS REGION, AND IT
+    // PICKED THE SVD. The argument is about what the other two anchors already
+    // claim rather than about either candidate alone. `spectral-theorem` and
+    // `jordan-normal-form` are the two outcomes of ONE question — a square map
+    // of a space to itself either comes apart into independent directions or
+    // does not — and `quadratic-forms` is a third anchor on that same question,
+    // since the signature it classifies by is the signs of the very eigenvalues
+    // the spectral theorem produces. Anchoring there would narrow the region
+    // onto one question answered three ways. The SVD drops the squareness: EVERY
+    // array whatever comes apart into a rotation, a scaling and a rotation, and
+    // the scaling factors are how much gets through in each direction. A guild
+    // fabricating shields and ignition surfaces is making things that take
+    // aether in on one face and deliver it on another, which is not a map of a
+    // space to itself; and "how few elements carry most of the effect" is a
+    // question about manufacture in a way that a signature is not. So the three
+    // anchors become the clean case, the defective case, and the general case —
+    // which is a region rather than a chain.
+    //
+    // WHAT THIS TURNOVER DOES NOT SETTLE, said plainly because the `because`
+    // deciding is weaker than the criterion deciding. `quadratic-forms` is a
+    // perfectly good anchor for this guild and the argument above is a
+    // preference between two defensible readings, not a derivation. If a later
+    // run finds the region's offerings skewing toward decomposition and away
+    // from stability, swapping the SVD out for it is a small change and this
+    // paragraph is the permission.
+    //
+    // A NOTE FOR THE NINTH TURNOVER. The slot that would empty next is
+    // `spectral-theorem`, which is now READY and is one of the two nodes this
+    // promotion unlocked. If it goes, both remaining anchors
+    // (`jordan-normal-form`, `singular-value-decomposition`) stay nodes, the
+    // shallowest unanchored depth becomes `quadratic-forms` ALONE — the SVD
+    // having been taken and `numerical-linear-algebra` still two away — and the
+    // criterion is forced again. So the run of forced choices may resume, and
+    // the candidate this turnover argued against is the one it would return.
+    //
+    // AND A NINTH TIME, AT THE FIFTY-SEVENTH PROMOTION. Nine for nine:
+    // `spectral-theorem` is a concept of `matrices-and-determinants` now, the
+    // FOURTH node of this area to land in that subject in consecutive
+    // promotions. The note above got the conclusion right and one step of the
+    // reasoning wrong, and the two are separated here because the wrong step is
+    // the one that will recur.
+    //
+    // RIGHT ABOUT THE OUTCOME: `quadratic-forms` is alone at the shallowest
+    // unanchored depth and takes the slot, so the criterion decides it and the
+    // run of forced choices resumes after one turnover's break. The candidate
+    // the eighth argued against is the one the ninth is handed, which is what
+    // that turnover's closing permission paragraph pre-authorised.
+    //
+    // WRONG ABOUT `numerical-linear-algebra` BEING "STILL TWO AWAY", and the
+    // mistake is the eighth turnover's own mistake made a second time in the
+    // opposite direction. Depth is "one unwritten prerequisite, AND that one
+    // ready" — a measure whose second clause moves when ANY node is written,
+    // not only the node being counted. `numerical-linear-algebra` needs the SVD
+    // and `gaussian-elimination`; the SVD was unready, so the node was two
+    // away; writing `spectral-theorem` made the SVD ready and therefore made
+    // the numerics ONE away, without touching either of them. So a promotion
+    // changes the depth of nodes two steps behind it, and a prediction that
+    // reads the depth table as it stands will be wrong about them. The
+    // conclusion survives anyway, and it is worth saying why rather than
+    // claiming a near miss: `quadratic-forms` is at depth ZERO after this
+    // promotion — its only `needs` was the departing node, so it is ready
+    // outright — and depth zero is shallower than the numerics' depth one. The
+    // note reached the right answer by comparing one against two when the real
+    // comparison was nought against one.
+    //
+    // It also reads right against the `because`, which is the check no
+    // `armatureProblems` pass can make, and the eighth turnover's own argument
+    // is what makes this one easy. That turnover declined `quadratic-forms` on
+    // the ground that the region would then anchor three times on ONE question
+    // — a square map of a space to itself either comes apart into independent
+    // directions or does not — and it chose the SVD to buy the general case
+    // instead. That purchase is made and is not undone by this: the anchors
+    // become `jordan-normal-form` (the defective case), the SVD (the general
+    // case) and `quadratic-forms`, which is not the clean case restated but the
+    // SIGNS of what the clean case produces. A Runeforger guild cares whether a
+    // coupling array amplifies or damps what passes through it, and that is the
+    // signature rather than the decomposition. The region now reads: when does
+    // an array fail to come apart, how much gets through a general one, and is
+    // the thing stable.
+    //
+    // A NOTE FOR THE TENTH TURNOVER. Two of the three anchors are READY
+    // (`jordan-normal-form`, `singular-value-decomposition`) and the third is
+    // ready too (`quadratic-forms`), so for the first time every anchor of this
+    // region is one promotion from gone and the next turnover could be any of
+    // them. Whichever goes, the shallowest unanchored depth will hold
+    // `numerical-linear-algebra` — at depth one behind the SVD, or at depth
+    // zero if the SVD is what went — and `matrix-exponential` will still be
+    // held by `power-series`, which is unready and not one step from ready. So
+    // the criterion returns ONE again. The thing to watch instead is the AREA:
+    // five nodes against a floor literal of five, so the tenth turnover is also
+    // the promotion that raises the merge question in atlas-structures.ts, and
+    // an anchor on an area that is about to be merged is a claim with no
+    // referent. That is the point at which this region's `area` and `because`
+    // should be re-read together rather than its anchor list patched again.
+    anchors: ['jordan-normal-form', 'quadratic-forms', 'singular-value-decomposition'],
     because: 'The Runeforger guild fabricates objects that conduct aether — shields, ignition surfaces, industrial equipment — which is arrays of conducting elements and what they do to what passes through them. A city named The Stalwart Machine keeps its mathematics in matrices.',
   },
   {
@@ -966,11 +1087,66 @@ export const REGIONS: Region[] = [
     // file nothing. It lost on dependents, four to two, and the anchor cost was
     // not allowed to overturn that — recorded here so the next run does not read
     // the refill as evidence that the pick was wrong.
+    // A SIXTH ENTRY AT THE FIFTY-EIGHTH, AND IT COST THE ANCHORS NOTHING —
+    // the second departure from this area to be free that way, after the
+    // thirty-eighth. `relations` went to `relations-and-orders`, an eighteenth
+    // subject, and it was not one of the three anchors, so this region pays an
+    // `authored` entry and nothing else. Recorded because the forty-fourth's
+    // note above says an emptied slot is a visible cost; an UNemptied one is
+    // invisible, and a reader comparing the list length to the anchor list
+    // would otherwise go looking for a refill that never happened.
+    //
+    // THE CONSOLIDATION NOTE ABOVE STILL SHORTENS THIS TO THREE RATHER THAN
+    // FOUR. One REASONING subject in place of the first three is the change
+    // ontology-proof.ts leaves open; this entry is no more absorbable by it
+    // than the sets or counting ones, and for a reason adjacent to the sets
+    // argument rather than identical to it. ontology-sets.ts says its subject
+    // is about an OBJECT where the first three are about arguments; this
+    // subject is about what an object CARRIES — a partition and an arrangement
+    // are structures on a set, not sets — which is a fourth kind of claim. So
+    // the list is now six and a wide merge would leave it at three.
+    //
+    // THE SEVENTH DEPARTURE EMPTIED THE SLOT A SEVENTH TIME AND COST THE LIST
+    // NOTHING, which is the exact inverse of the sixth and the first time the
+    // two halves have come apart in that direction. The fifty-ninth promotion
+    // authored `graphs` into `relations-and-orders` — a subject this region
+    // ALREADY claims, so `authored` stays at six — and `graphs` was the middle
+    // anchor, so a refill is owed. Six departures from here have now cost a
+    // refill or an `authored` entry; this is the first to cost only the refill.
+    //
+    // THE EMPTIED SLOT IS THE GRAPHS SLOT SPECIFICALLY, for the arithmetic the
+    // forty-fourth wrote down: `because` is three clauses and the three anchors
+    // are one each, so "who may sit with whom" has to be refilled by a graph
+    // node and a counting or logic node would not do it. The graph nodes left
+    // are `trees`, `graph-colouring-planarity` and `graph-algorithms`.
+    //
+    // ON FIT, `graph-colouring-planarity` IS THE CLOSEST AND IT LOSES, and that
+    // is the thirty-seventh promotion's lesson applied rather than cited. A
+    // chromatic number IS who may sit with whom — the seating plan where no two
+    // in conflict share a table — and it is READY as of this same promotion,
+    // along with `trees`. Both are one step above the departure, which that note
+    // identifies as the likeliest next departure there is, so anchoring on
+    // either would empty this slot again at the next promotion out of here. The
+    // thirty-fifth preferred fit to proximity and bought one run; the
+    // thirty-seventh found out why that was not enough. Preferring the durable
+    // node is what those two notes add up to.
+    //
+    // `graph-algorithms` IS THE REFILL, AND THE FIT IS REAL RATHER THAN
+    // TOLERATED. It needs `trees`, which is unwritten, so it cannot become a
+    // candidate until another promotion lands in this area — the property the
+    // forty-fourth selected for and the only one of the three that has it. And
+    // the `because` has a second half the anchors have never been read against:
+    // "the Migration and Visa Office decides who may enter at all". Whether a
+    // place can be reached from another IS traversal, which is this node's first
+    // content, and a shortest path through a mountain of offices is the rest of
+    // it. So the clause is served by reachability where the departing node
+    // served it by adjacency, which is the same office asking the same question
+    // one step further on.
     authored: [
       'statements-and-connectives', 'predicates-and-quantifiers', 'methods-of-proof',
-      'sets-and-membership', 'counting-and-arrangements',
+      'sets-and-membership', 'counting-and-arrangements', 'relations-and-orders',
     ],
-    anchors: ['generating-functions', 'graphs', 'formal-logic-and-incompleteness'],
+    anchors: ['generating-functions', 'graph-algorithms', 'formal-logic-and-incompleteness'],
     because: 'Eligibility for the Great Chamber requires tier-three professional commendation and a certificate of physical condition; the Migration and Visa Office decides who may enter at all. A mountain that runs on rules about who counts, who may sit with whom, and what follows from what.',
   },
   {

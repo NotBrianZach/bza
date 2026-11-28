@@ -238,8 +238,63 @@ test('PromptInput sends on Enter, newlines on Shift+Enter, and survives an IME',
   // keyboard sends half a word, which makes the control unusable rather than
   // merely annoying.
   assert(/isComposing/.test(P), 'composition is checked before sending')
-  // The height reset before measuring is what lets the box SHRINK again.
-  assert(/height = 'auto'/.test(P), 'height is reset before measuring scrollHeight')
+  /*
+   * An EMPTY box is sized without measuring, and that is the invariant — not
+   * the `height = 'auto'` reset this used to assert.
+   *
+   * The reset was the documented defence against "the input never shrinks
+   * again", and it did not hold. Measured on the deployed chat-book reader:
+   * an empty, one-row box reporting `scrollHeight: 200` — its own
+   * `lineHeight × maxRows` clamp — with `height: 201.333px` latched inline.
+   * `scrollHeight` is `max(content, clientHeight)`, so a box that has once
+   * been made tall answers every later measurement with its own height, and
+   * `height = 'auto'` is a request whose effect the following read cannot
+   * confirm.
+   *
+   * So the assertion moved to the property that cannot fail that way: one
+   * line is `lineHeight + padding + border`, every term of which is already
+   * in hand, so the empty case is SET and never asked about.
+   */
+  assert(/if \(!el\.value\)/.test(P), 'an empty box is sized without measuring')
+  assert(/const oneLine = line \+ padding \+ border/.test(P), 'one line is computed, not measured')
+  // And a non-empty box is measured from that floor rather than from `auto`,
+  // because an explicit small height is a value the browser must lay out.
+  // Anchored to the ASSIGNMENT, not the words: the header above resize()
+  // explains the auto reset at length in order to say why it was dropped, and
+  // a bare /height = .auto./ here would be satisfied by that prose.
+  assert(!/el\.style\.height = 'auto'/.test(P), 'the unverifiable auto reset is gone')
+})
+
+test('the composer is small at rest on the surfaces where composing is not the page', () => {
+  /*
+   * Two props that silently cancel each other, pinned because the pairing
+   * LOOKS like the fix and does nothing.
+   *
+   * `compactWhenIdle` shrinks the box while it is empty AND unfocused.
+   * React's `autoFocus` calls .focus() on mount, which fires onFocus, which
+   * sets `focused` — so a box carrying both is never idle and sits at full
+   * composing height on arrival, which is the complaint the opt-in exists to
+   * answer. Reported twice: once on the reader, then again on the creator,
+   * where `autoFocus` was the reason the first fix could not simply be
+   * copied across.
+   *
+   * ChatPanel is deliberately absent. It is a drawer you open to ask a
+   * question, so the composer IS its page, and the one surface whose resting
+   * height nobody has objected to should not be changed to make a list
+   * uniform.
+   */
+  for (const rel of [
+    ['components', 'reader', 'ChatBookReader.tsx'],
+    ['components', 'upload', 'ChatBookCreator.tsx'],
+  ]) {
+    const src = readFileSync(join(FRONTEND, ...rel), 'utf8')
+    const name = rel[rel.length - 1]
+    // Anchored to a whole line, so prose about either prop in a comment —
+    // and both files now carry some — cannot satisfy or break this.
+    assert(/^\s*compactWhenIdle\s*$/m.test(src), `${name} passes compactWhenIdle`)
+    assert(!/^\s*autoFocus\s*$/m.test(src),
+      `${name} does not autofocus — an autofocused box is never idle`)
+  }
 })
 
 rmSync(outDir, { recursive: true, force: true })

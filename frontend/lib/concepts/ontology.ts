@@ -43,6 +43,7 @@ import { PREDICATES_AND_QUANTIFIERS } from './ontology-quantifiers'
 import { METHODS_OF_PROOF } from './ontology-proof'
 import { SETS_AND_MEMBERSHIP } from './ontology-sets'
 import { COUNTING_AND_ARRANGEMENTS } from './ontology-counting'
+import { RELATIONS_AND_ORDERS } from './ontology-relations'
 import { CHANCE_AND_EVENTS } from './ontology-chance'
 import type { ConceptEdge, ConceptOntology, Subject } from './types'
 import type { Concept } from './types'
@@ -116,6 +117,27 @@ export { COUNTING_AND_ARRANGEMENTS } from './ontology-counting'
  * and cannot be reached positionally.
  */
 export { CHANCE_AND_EVENTS } from './ontology-chance'
+/*
+ * `RELATIONS_AND_ORDERS` is re-exported by the fifty-eighth promotion, for the
+ * reasons above plus one no earlier subject has had. Its group needs the empty
+ * edge-list claim the forty-fifth's does — the one `needs` the promoted node
+ * declared points into `sets-and-membership`, so the edge is a `links` entry on
+ * the area and a run that "tidied" it into THIS ontology's `edges` would be
+ * caught by `ontologyProblems` while a run that dropped it would be caught only
+ * by the `links` assertion.
+ *
+ * The new reason is the id. This is the first subject whose id is a near miss
+ * for its own CONCEPT's id — `relations-and-orders` against `relations` — which
+ * is the hazard the tenth subject found, where `areaOf` answers with a subject
+ * id for an authored concept and an area id for a map node, so a collision has
+ * the concept reporting itself as its own area and nothing looks wrong. Its
+ * group therefore asserts both which string names this object AND that no
+ * subject is called `relations`, and reaching the object through
+ * `getOntology('relations-and-orders')` would make the first of those circular:
+ * a lookup keyed on the string cannot be evidence about which string names
+ * what.
+ */
+export { RELATIONS_AND_ORDERS } from './ontology-relations'
 
 const subject: Subject = {
   id: 'rational-expressions',
@@ -2685,6 +2707,27 @@ export const ONTOLOGIES: ConceptOntology[] = [
   RATIONAL_EXPRESSIONS, COUNTING_AND_ARRANGEMENTS, CHANCE_AND_EVENTS,
   EXPONENTS_AND_LOGARITHMS, FUNCTIONS_AND_INVERSES, DATA_SUMMARIES,
   VECTORS_AND_INDEPENDENCE, MATRICES_AND_DETERMINANTS,
+  /*
+   * APPENDED RATHER THAN INSERTED BEHIND `sets-and-membership`, WHICH IS WHERE
+   * IT BELONGS BY CONTENT, and the reason is a cost this array has acquired
+   * since the ninth subject was slotted in behind `plane-geometry`.
+   *
+   * Eight assertions in tests/concepts-logic.mjs now pin a subject to a
+   * POSITION — indices 9, 10, 11 and 14 by name, each inside the group of the
+   * promotion that added that subject, asserting where its own entry sits.
+   * Inserting at index 9 would shift every one of them and red eight claims
+   * that belong to four other runs, which is exactly the borrowing the floor
+   * group in tests/atlas.mjs says to stop: an assertion belongs in the group of
+   * the change that last moved it. Appending moves nothing, because nothing
+   * pins index 17.
+   *
+   * The order is editorial everywhere except index 0, which `/learn` and
+   * `/api/learn/session` both open on. So reading order is not what this array
+   * is for, and the dependency order is carried by the edges — the `links`
+   * entry on `DISCRETE_MATHEMATICS` puts `sets` before this subject whatever
+   * position either occupies here.
+   */
+  RELATIONS_AND_ORDERS,
 ]
 
 export function getOntology(subjectId: string): ConceptOntology | null {

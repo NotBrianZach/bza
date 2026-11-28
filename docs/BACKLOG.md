@@ -27,7 +27,58 @@ rediscovering the problem. The rules that make the queue trustworthy:
 
 ---
 
-## 1. Nothing schedules the overage billing reconcile — DECISION NEEDED
+## 1. A lint error is failing the release, and every deploy fails with it
+
+`frontend/components/settings/LibrarianSection.tsx` has two raw `"` characters
+in JSX text, which `react/no-unescaped-entities` reports as errors rather than
+warnings. `next build` runs ESLint after compiling and a lint error fails the
+build, so every deploy of this project fails at the build step until this is
+fixed. It is not a type error, and the gate item 4 is about would not catch it.
+
+Verified 2026-11-28 04:50 UTC. `deployment_history` row 463 started
+2026-11-28 02:18:43 UTC and recorded `Build failed (exit 1)`; its log at
+`/dev/shm/dep-btn.log` names the cause:
+
+    ✓ Compiled successfully
+       Linting and checking validity of types ...
+    Failed to compile.
+    ./components/settings/LibrarianSection.tsx
+    102:78  Error: `"` can be escaped with `&quot;`, …  react/no-unescaped-entities
+    103:24  Error: `"` can be escaped with `&quot;`, …  react/no-unescaped-entities
+
+Those are the only two `Error:` lines in the run — everything else ESLint
+printed is a `Warning:`, which does not fail a build — so the whole defect is
+those two characters. The text is still in the DB at those lines: the sentence
+reads `by meaning — "find something related to this" — but only for books`,
+opening quote at 102:78 and closing at 103:24.
+
+Nothing has fixed it since, and nothing has deployed since either: 463 is head
+of `deployment_history`. The file was *added* by 30873B7B1F872475 at
+2026-11-28 02:16:31, so the break arrived with it and the deploy two minutes
+later is what found it. `next.config.js` sets `typescript.ignoreBuildErrors:
+false` and sets no `eslint` key at all, so the lint stage fails builds by
+default and nothing in the config is suppressing or enabling this.
+
+Row 463 is an **isolated** failure, and that is what separates it from the
+concurrency pairs that produced rows 450, 455 and 459: each of those has a
+success within 40 seconds of it on the same commit, where 463 has nothing
+behind it and its nearest neighbour is 462, a success 38 minutes earlier. Read
+this as a real build defect, not as another overlapping deploy.
+
+Escaping both quotes is the fix. `&quot;` is the escape the rule names first,
+but that sentence already uses typographic punctuation (it carries an em dash),
+so `&ldquo;`/`&rdquo;` matches the file's voice better; either satisfies the
+rule. Before committing, confirm there are no other `Error:` lines — ESLint
+reports every error in a run, so one pass answers it, and this item's evidence
+is precisely that there were exactly two.
+
+This is also a correction to item 4, which gates the release on
+`npm run test:types`. That gate is still worth setting and would **not** have
+refused this build: the failure is lint, not types. Whether the gate should run
+`npm run lint` as well is a separate question from the one config value item 4
+is about, and it is not being decided here.
+
+## 2. Nothing schedules the overage billing reconcile — DECISION NEEDED
 
 `scripts/reconcile-overages.sh` is the one metering path to Stripe and nothing
 runs it: no pg_cron job, no systemd timer. Overage usage accrues in
@@ -120,7 +171,7 @@ returning nothing. There is no `included_cents` column anywhere; it is an
 `app_config` key, and both functions take it as a parameter defaulting to
 500.
 
-## 2. Who takes authored mathematics the rest of the way — DECISION NEEDED
+## 3. Who takes authored mathematics the rest of the way — DECISION NEEDED
 
 The concept tasks are policy=commit and forbidden to publish, which is right:
 a model must not ship unreviewed mathematics. Nothing schedules a deploy
@@ -194,7 +245,7 @@ The "production is serving the graph head" line above lasted about eight
 hours and should not be re-read as the current state. Measure it yourself;
 it moves within hours either way. On 2026-11-24 05:26 UTC production was
 eight commits behind, and for once that was NOT a cadence observation: the
-human deployed twice on 2026-11-23 and both builds failed, which is item 3
+human deployed twice on 2026-11-23 and both builds failed, which is item 4
 below. So when refreshing this item, check `deployment_history.status`
 before reading a gap as inattention — a run that measures the distance to
 head and writes down "nobody deployed" will be wrong in exactly the way
@@ -209,7 +260,7 @@ eight-commit gap two days earlier are the same arrangement sampled twice,
 which is precisely why the cadence is what needs writing down and the
 distance does not.
 
-## 3. The release path has no type-check gate — one config value
+## 4. The release path has no type-check gate — one config value
 
 A type error anywhere in `frontend/` fails `next build` and therefore the whole
 release, and until 2026-11-24 nothing anybody ran would notice. The three
@@ -325,7 +376,7 @@ half to read:
   contents, so every run that explains the key in prose becomes a hit — the
   fourth is `frontend/tests/typecheck.mjs`, added by the same 04:20 commit that
   re-asserted three, so that line was false the moment it landed, exactly as
-  item 1's "two non-script hits" was. The half that decides whether setting the
+  item 2's "two non-script hits" was. The half that decides whether setting the
   value is safe is *read by*, and that is still two files, `deploy_project.py`
   and `app_deploy_service.py`. Count readers by what consumes the value.
 - `deployment_history` for bza was 366 rows, then 367, then 373, 377, and is
@@ -341,12 +392,15 @@ half to read:
   seconds behind it — 450/451, 455/456, 459/460 — where the second run began
   while the first was still running and no commit landed between the two
   starts, so each failure and the success behind it built the same sources.
-  Item 4 carries the timings and the bracketing commits.
-  `app_deploy_service.py` takes no lock, `_sync_from_checkout`
-  rsyncs `-a --delete` into `work_dir`, and the build runs with `cwd=work_dir`,
-  so a second deploy starting mid-build deletes and rewrites the tree underneath
-  the first. Read a new `Build failed` row as that until you have a log, not as
-  the type error coming back.
+  `app_deploy_service.py` took no lock, `_sync_from_checkout` rsyncs
+  `-a --delete` into `work_dir`, and the build runs with `cwd=work_dir`, so a
+  second deploy starting mid-build deleted and rewrote the tree underneath the
+  first. That was item 4 of this file and the service now refuses the second
+  deploy instead (templedb 920D4FC185B2917C, 2026-11-28), which takes effect at
+  the next NixOS rebuild and not before — so until that rebuild, keep reading a
+  new `Build failed` row as a possible overlap rather than as the type error
+  coming back. Row 463 is what the other reading looks like: an isolated
+  failure with no success behind it, and it is item 1.
 
   A `pre_deploy_test` gate would have passed all three failures rather than
   refusing them, and that needs no separate `tsc` run to establish: `next.config.js`
@@ -358,19 +412,23 @@ half to read:
 
   The 35 seconds looked like a fixed delay and is not one — a third pair has
   since come in at 32, and the launches behind two of the pairs are over a
-  minute apart. It is one hand firing twice, not two hands or a retry; item 4
-  carries the evidence and the mechanism. What matters to *this* item is only
-  that the trigger is not visible in `deployment_history`, which records every
-  run as `manual` / `zach`.
+  minute apart. It is one hand firing twice, not two hands or a retry — a
+  caller relaunching a deploy it believed had died, which the now-deleted item
+  4 of this file carried the `agent_events` evidence for. What matters to
+  *this* item is only that the trigger is not visible in `deployment_history`,
+  which records every run as `manual` / `zach`.
 
   Two cautions if you measure this yourself. `started_at`/`completed_at` and
   `duration_ms` disagree — row 450 spans 49s between the columns and records
   87866ms, row 455 spans 48s and records 84792ms — so do not compute elapsed
-  from the pair; the overlap holds under either reading. And if concurrency is
-  what broke those two, the gate inherits it: `pre_deploy_test` runs in that
-  same `work_dir` immediately before the build, so it can go red for the same
-  reason, which is a second route to a false red on the one check being trusted
-  alongside the dependency-addition one above.
+  from the pair; the overlap holds under either reading. And the gate inherits
+  that mechanism while it lasts: `pre_deploy_test` runs in that same `work_dir`
+  immediately before the build, so a deploy starting mid-run can make it go red
+  for a reason that is nothing to do with the code — a second route to a false
+  red on the one check being trusted, alongside the dependency-addition one
+  above. The service refuses the overlapping deploy as of templedb
+  920D4FC185B2917C, which closes that route, but only from the next NixOS
+  rebuild; until then both routes are live.
 - `work_dir`'s `package-lock.json` mtime advances on every deploy — `ls` now
   prints 2026-11-26 20:35, which is local time (CST, UTC−6) and so 2026-11-27
   02:35 UTC, the `started_at` of row 458, the deploy that rewrote it — while
@@ -378,7 +436,7 @@ half to read:
   2026-11-25 21:42 and 2026-11-26 14:19 (rows 447 and 454), and one of those
   got written down as `14:59`, which is the UTC `started_at` of row 448 and not
   anything `ls` printed; the two clocks are six hours apart and this is the
-  second place in this file where that has bitten, the other being item 2. So
+  second place in this file where that has bitten, the other being item 3. So
   an `ls -l` there shows a lock that appears to have moved past its install,
   which is exactly the false-red state the warning above describes, and it will
   show that again after every deploy. The content has not moved: the rsync
@@ -400,94 +458,3 @@ is a recursive `.ts` glob. Any *other* directory under `frontend/` holding
 project source, and TypeScript's own `lib` `.d.ts` files coming in that way
 produce a circular-inference error in an unrelated file that reads exactly like
 a regression you just introduced.
-
-## 4. The deploy service takes no lock on its one work_dir
-
-`app_deploy_service.py` takes no lock. `_sync_from_checkout` rsyncs
-`-a --delete` into `work_dir` and `build_cmd` runs with `cwd=work_dir`, so a
-deploy that starts while another is building deletes and rewrites the tree
-under it. The first then records `Build failed (exit 1)` against sources that
-build. That has now happened three times.
-
-The caller side of this is fixed as of the same commit as this paragraph:
-`scripts/deploy.sh` now holds an `flock` for the length of the run and a second
-invocation refuses, naming the holder's pid, target and start time, rather than
-deploying over it. Checked both directions before committing — a live holder
-makes the second invocation exit 1, and a holder killed with `SIGKILL` leaves
-no stale lock, which is the property that matters because the thing that kills
-deploys here is the harness rather than a crash. **The service is still
-unguarded**, so `templedb deploy project bza` run directly still races, and so
-does `deploy_bza_web.sh`, which builds in the canonical checkout and collides
-over the materialize instead.
-
-Verified 2026-11-27 21:30 UTC from `deployment_history`, third pair included.
-Row 450 started 2026-11-26 19:56:04 UTC and failed; 451 started 19:56:39 and
-shipped, 14 seconds before 450 completed. Row 455 started 2026-11-27 01:36:47
-and failed; 456 started 01:37:22 and shipped, before 455 completed at 01:37:35.
-Row 459 started 13:51:23 and failed; 460 started 13:51:55 and shipped, 35
-seconds before 459 completed at 13:52:30. No commit landed between any pair's
-two starts (bracketing commits 19:55:56 and 20:02:50; 01:35:14 and 02:02:35;
-`A726A5D8086EE7F0` at 13:49:40 and `CA99167D35CBFD87` at 13:53:06), and
-`next.config.js` sets `typescript.ignoreBuildErrors: false`, so each succeeding
-build type-checked and compiled exactly what the failing one could not. For the
-third pair the surviving run's own log stamped `BUILD_SHA=A726A5D8086EE7F0`,
-which is the same head the failing one had.
-
-The pairing is the tell, and it is what separates this from a real build
-defect: a failure of this kind is followed within a minute by a success on the
-same sources, where rows 441 and 442 — the unannotated-constant type error of
-item 3 — are isolated failures twelve hours apart with no success between them.
-
-**What launches the second run (was Unverified; answered 2026-11-27).** One
-hand fires twice. In the two pairs where the caller is recorded, the
-interactive bza session launched both: `agent_events` for run 1765 shows
-`Publish and deploy the attribution fix` at 2026-11-26 19:54:40 and then
-`Launch the detached deploy` at 19:55:51, and run 1777 shows
-`Publish and deploy the copy change` at 01:35:21 and then
-`Deploy the copy change` at 01:36:36. The launches are ~70 seconds apart, not
-35: the first command publishes before it deploys and a row only appears after
-materialize and rsync, so the gap between *rows* is much shorter than the gap
-between launches. That also disposes of the fixed-delay reading — the third
-pair's rows are 32 seconds apart, and no two launches in this history are the
-same distance apart.
-
-So the second launch is a deliberate relaunch of a deploy the caller believed
-had died. A backgrounded deploy that this harness kills at a turn boundary is
-indistinguishable from one that is still building, so the honest move looked
-like relaunching, and the relaunch is what wrecked the live build. That is why
-the fix above refuses rather than locks-and-waits: refusing is what makes those
-two states tell themselves apart.
-
-Two things that make the next pair hard to read, and both are worth fixing
-alongside the service lock:
-
-- **Nothing records the caller.** Every bza row reads `triggered_by=manual`,
-  `deployed_by=zach`, including rows from a detached script nobody was
-  watching, so a pair cannot be attributed after the fact. The third pair has
-  no recorded launcher at all: no agent run in that window issued a deploy —
-  the only one alive, run 1791, is a content task denied every `deploy` verb
-  and its event list has none — so it came from a terminal. Recording the
-  invoking pid and command line at `start_deployment` is what would turn the
-  next occurrence into a one-query answer.
-- **The failing run's log is destroyed by the run that overwrites it.** Both
-  invocations redirect to the same `/dev/shm/dep*.log`, which truncates:
-  `/dev/shm/dep-units.log` holds deployment 460 and nothing of 459. Do not go
-  looking for the first run's output.
-
-Two measurement cautions. One `deploy()` call creates exactly one
-`deployment_history` row and the function has no retry anywhere in it — read
-from the DB copy of `app_deploy_service.py` on 2026-11-27 — so two rows always
-means two processes, never one process logging twice. And `started_at` /
-`completed_at` disagree with `duration_ms` (row 450 spans 49s and records
-87866ms, row 455 spans 48s and records 84792ms), so do not compute elapsed from
-the pair; the overlap holds under either reading.
-
-The remaining cost is item 3's: `pre_deploy_test` runs in this same `work_dir`
-immediately before the build, so once it is set this mechanism refuses deploys
-instead of merely failing them, on the one check whose verdict is being
-trusted. `deploy.sh`'s guard covers the path a human takes and not that one.
-
-The remaining code is in templedb (`src/services/app_deploy_service.py`), not
-in this repo, so that fix and this item's deletion cannot be one commit. Commit
-the fix first; a stale item over a done fix is recoverable and the reverse loses
-the item.

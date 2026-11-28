@@ -58,6 +58,34 @@ const LINEAR_ALGEBRA: MapArea = {
     'basis. The two sentences being withdrawn in consecutive promotions is worth reading as one ' +
     'event rather than two: what this area kept of the spectral chain is everything that needs a ' +
     'BASIS chosen, and what it has lost is everything answerable about a single grid. ' +
+    'AND THAT LAST SENTENCE SURVIVED ONE PROMOTION, which is the shortest any of these has ' +
+    'lasted: `diagonalisation` is authored in `matrices-and-determinants` as of the ' +
+    'fifty-sixth, so the choice of basis has gone too and the division it proposed was wrong. ' +
+    'What moved it is that the choice of basis turns out to be answerable about a single grid ' +
+    'after all — the two invariant directions become AXES, a vector\'s coordinates in them are ' +
+    'two numbers from one 2×2 solve, and whether those axes exist at all is a nullity. Every ' +
+    'one of those is a number read off a grid, which is the test that has now taken four ' +
+    'consecutive nodes out of this area. So this area has no beginning of its own left in the ' +
+    'spectral chain and starts one question FURTHER up, at the theorem that a symmetric matrix ' +
+    'has an ORTHONORMAL such basis — which needs an inner product and so cannot be reached from ' +
+    'the grids alone. That is the first of these withdrawals that moves the boundary rather ' +
+    'than merely shortening the list: three times the area kept a beginning and lost a node, ' +
+    'and this time the kind of question changed. ' +
+    'AND THE BOUNDARY THAT MOVED DID NOT HOLD EITHER, which is the fifth of these sentences to ' +
+    'go and the one that was argued most carefully before it went: `spectral-theorem` is ' +
+    'authored in `matrices-and-determinants` as of the fifty-seventh promotion. The sentence ' +
+    'above said the orthonormal basis "needs an inner product and so cannot be reached from the ' +
+    'grids alone", and the first half is right while the second does not follow. Needing a ' +
+    'prerequisite from another subject is what a `links` entry is for, and this area had been ' +
+    'treating it as a reason to KEEP material. What settled it is that every question the ' +
+    'theorem can be asked is still a number read off a grid: whether the two directions are ' +
+    'perpendicular is one dot product, a coordinate in them is one division rather than the 2×2 ' +
+    'solve the diagonalisation paid, and whether the axes exist at all is the sign of ' +
+    '(a − d)² + 4bc. So the test that took the four previous nodes took this one too, and the ' +
+    'boundary this area thought it had found was a prerequisite crossing a file rather than a ' +
+    'change in the kind of question. What is left here of the spectral chain is the two ' +
+    'decompositions that genuinely answer WITH a matrix — the Jordan form and the SVD — and the ' +
+    'two things standing behind them. ' +
     'NOR IS THE BEST ANSWER TO AN UNSOLVABLE SYSTEM, which is the half of the next sentence this ' +
     'area has now had to withdraw as well. It used to read "what is still here and rests on the ' +
     'last two of those is the ORTHOGONALITY THAT IS A THEOREM rather than a definition: a ' +
@@ -69,6 +97,16 @@ const LINEAR_ALGEBRA: MapArea = {
     'still here is the FIRST half of that sentence alone: a symmetric matrix having an ' +
     'orthonormal eigenbasis, which really does rest on the eigenvalue this area begins at and ' +
     'cannot be reached from the inner product by itself. ' +
+    'AND NOW NEITHER HALF IS HERE, so that sentence is withdrawn entire: the fifty-seventh ' +
+    'promotion authored the orthonormal eigenbasis into `matrices-and-determinants`. Both ' +
+    'halves of it were right about the MATHEMATICS and wrong about the filing, and wrong in ' +
+    'opposite directions — the projection went to the subject that owns the inner product, and ' +
+    'the eigenbasis went to the subject that owns the grid, having been described here as ' +
+    'resting on an eigenvalue this area no longer holds either. "Orthogonality that is a ' +
+    'THEOREM rather than a definition" was a good heading for a pair of topics and a bad one ' +
+    'for an area, because it groups them by what makes them interesting instead of by what a ' +
+    'question about them asks for, and the second is what decides where material can be ' +
+    'written. ' +
     'FIVE THINGS A SECOND COURSE COVERS WERE MISSING FROM THIS LIST AND HAVE BEEN ADDED: the ' +
     'canonical form a matrix takes when it has too few eigenvectors, the fact that a matrix ' +
     'satisfies its own characteristic polynomial and the least polynomial that it does, the ' +
@@ -76,8 +114,12 @@ const LINEAR_ALGEBRA: MapArea = {
     'space a row vector lives in, and the power series that turns a linear system of ' +
     'differential equations into a formula. They were absent by content and not merely under ' +
     'other names, which is the check worth stating: `similarity` is a concept of ' +
-    '`plane-geometry` about figures, so matrix similarity stays a search term of ' +
-    '`diagonalisation` rather than becoming a sixth node here. ' +
+    '`plane-geometry` about figures, so matrix similarity was kept as a search term of ' +
+    '`diagonalisation` rather than becoming a sixth node here — and when that node was ' +
+    'authored at the fifty-sixth the term was NOT carried across, because the concept ' +
+    'deliberately does not write similar matrices as an equivalence. So matrix similarity is ' +
+    'claimed by nothing on this map now, which is the honest state and is recorded rather than ' +
+    'repaired by widening a pattern around material that does not exist. ' +
     'AND THE FOURTH OF THOSE FIVE HAS ALREADY LEFT, which is the sentence this area has to ' +
     'withdraw one addition after making it: `dual-spaces` is authored in ' +
     '`vectors-and-independence` as of the forty-second promotion, because a functional is ' +
@@ -99,22 +141,112 @@ const LINEAR_ALGEBRA: MapArea = {
     'claim the addition made about itself coming true rather than being revised: finding a gap ' +
     'does not make it cheap to fill.',
   nodes: [
-    {
-      id: 'diagonalisation',
-      match: /\bdiagonali[sz]able\b|\bdiagonali[sz]ation\b/i,
-      name: 'Diagonalisation',
-      is: 'Choosing a basis of eigenvectors so the matrix becomes diagonal — and the obstruction when there are not enough.',
-      needs: ['eigenvalues', 'rank-nullity'],
-      terms: 'diagonalisation similar matrices multiplicity eigenbasis',
-    },
-    {
-      id: 'spectral-theorem',
-      match: /\bspectral theorem\b/i,
-      name: 'The spectral theorem',
-      is: 'A symmetric matrix has an orthonormal eigenbasis and real eigenvalues — the cleanest theorem in the subject.',
-      needs: ['diagonalisation', 'inner-product-spaces'],
-      terms: 'spectral theorem symmetric matrix orthogonal diagonalisation orthonormal eigenbasis',
-    },
+    /*
+     * `diagonalisation` WAS THE FIRST NODE HERE AND HAS BEEN DELETED BY THE
+     * FIFTY-SIXTH PROMOTION. It is a concept of `matrices-and-determinants`
+     * now, in ontology-matrices.ts, so a node of the same id would collide with
+     * it — `atlasProblems` reports that as an error rather than merging the
+     * two, and the shadowing node has no knowledge points, so a fully authored
+     * concept would read as unteachable. Promoting is a MOVE out of this array.
+     *
+     * ITS PATTERN AND ITS `terms` WENT TO TWO DIFFERENT PLACES, which is the
+     * distinction this deletion is worth recording for. The `match` was carried
+     * VERBATIM into the concept's `scope`, so the recognition rows in
+     * tests/atlas.mjs that depended on it still resolve. The `terms` did not:
+     * "multiplicity" and "similar matrices" name content the concept
+     * deliberately does not write, so they are recorded as absent in its own
+     * header rather than carried across as search words for material that is
+     * not there.
+     *
+     * WHAT IT STRANDED WAS ONE OF ITS TWO `needs`, and that entry is at the
+     * foot of `links` below. `eigenvalues` is a concept of the receiving
+     * subject, so that edge is an ordinary `EDGES` entry there; `rank-nullity`
+     * is a concept of `vectors-and-independence`, so neither ontology may
+     * declare it and this area is its only home. That ends six promotions out
+     * of this area whose `links` cost was zero.
+     *
+     * THE THREE EDGES POINTING IN SURVIVED UNTOUCHED. `spectral-theorem`,
+     * `jordan-normal-form` and `matrix-exponential` all name the departing
+     * concept in their OWN `needs`, so all three are declared on nodes that
+     * remain and resolve across the file boundary in `composeAtlas`. Only a
+     * node's own `needs` is stranded by deleting it.
+     *
+     * NOTHING WAS HANDED BACK. No `links` entry of this area — nor of any
+     * other — named `diagonalisation` at either end, checked before the node
+     * was deleted. That case is real and no test catches it: `composeAtlas`
+     * would have produced the same edge twice and said nothing.
+     *
+     * THE NODE DECLARED NO `confusedWith` AND NO `exercises`, also checked
+     * before deleting rather than after. A `confusedWith` becomes an
+     * `interferes_with` in `expandEdges`, and deleting a node that declares one
+     * destroys that edge with every suite green, since interference constrains
+     * SELECTION rather than gating. There was none to lose here.
+     */
+    /*
+     * `spectral-theorem` WAS THE FIRST NODE HERE AFTER THE FIFTY-SIXTH AND HAS
+     * BEEN DELETED BY THE FIFTY-SEVENTH. It is a concept of
+     * `matrices-and-determinants` now, in ontology-matrices.ts, so a node of
+     * the same id would collide with it — `atlasProblems` reports that as an
+     * error rather than merging the two, and the shadowing node has no
+     * knowledge points, so a fully authored concept would read as unteachable.
+     * Promoting is a MOVE out of this array.
+     *
+     * THIS IS THE FOURTH CONSECUTIVE DEPARTURE FROM HERE INTO THAT ONE SUBJECT
+     * and the fifteenth overall, which is the figure to read before planning a
+     * sixteenth. Five nodes are left and the stub floor's literal is five, so
+     * the NODE count is now AT it. Nothing binds — the floor counts
+     * `departed` as covered territory and the territory is still twenty — but
+     * the next departure from this area takes the node count BELOW the literal,
+     * and what `atlas-foundations.ts` says to do then is MERGE the remnant into
+     * a neighbouring area rather than lower the threshold. That is a decision
+     * about the learner-facing map and it is not an agent's to make. See the
+     * floor group at the end of tests/atlas.mjs, where the figure is asserted
+     * exactly rather than one-sidedly for this reason.
+     *
+     * ITS PATTERN WENT ACROSS VERBATIM AND ONE OF ITS `terms` DID NOT, which is
+     * the same split the fifty-sixth recorded. The `match` is carried unchanged,
+     * so the recognition rows in tests/atlas.mjs still resolve. "orthogonal
+     * diagonalisation" was NOT carried: it names the factorisation A = QΛQᵀ,
+     * which the concept deliberately does not write — for the same reason the
+     * eighth concept refused A = PDP⁻¹ — so carrying it would advertise material
+     * that is not there. "orthonormal eigenbasis" IS the concept's content and
+     * went across.
+     *
+     * WHAT IT STRANDED WAS ONE OF ITS TWO `needs`, and that entry is at the
+     * foot of `links` below. `diagonalisation` is a concept of the receiving
+     * subject, so that edge is an ordinary `EDGES` entry there;
+     * `inner-product-spaces` is a concept of `vectors-and-independence`, so
+     * neither ontology may declare it and this area is its only home. That is
+     * the second consecutive departure from here with a non-zero `links` cost,
+     * after six with none.
+     *
+     * THE THREE EDGES POINTING IN SURVIVED UNTOUCHED, and one of them leaves
+     * this map file. `singular-value-decomposition` and `quadratic-forms` are
+     * nodes of this area; `representation-theory` is a node of
+     * `abstract-algebra`, further down this file. All three name the departing
+     * concept in their OWN `needs`, so all three are declared on nodes that
+     * remain and resolve in `composeAtlas`. Only a node's own `needs` is
+     * stranded by deleting it.
+     *
+     * NOTHING WAS HANDED BACK. No `links` entry of this area — nor of any
+     * other — named `spectral-theorem` at either end, checked before the node
+     * was deleted. That case is real and no test catches it: `composeAtlas`
+     * would have produced the same edge twice and said nothing.
+     *
+     * THE NODE DECLARED NO `confusedWith` AND NO `exercises`, also checked
+     * before deleting rather than after. A `confusedWith` becomes an
+     * `interferes_with` in `expandEdges`, and deleting a node that declares one
+     * destroys that edge with every suite green, since interference constrains
+     * SELECTION rather than gating. There was none to lose here.
+     *
+     * AND ONE EDGE THE CONCEPT WANTS CANNOT BE DECLARED ANYWHERE, which is the
+     * cost this departure pays that none of the previous fourteen did. The
+     * material exercises `inner-product-spaces` on every dot product it takes,
+     * so an `encompasses` edge is owed — but the two ends are in two ontologies
+     * and `links` below hard-codes `kind: 'prerequisite'`, so there is no file
+     * that can hold it. Recorded here and asserted as an absence in
+     * tests/atlas.mjs rather than quietly skipped.
+     */
     {
       id: 'singular-value-decomposition',
       match: /\bsingular value decomposition\b/i,
@@ -291,11 +423,24 @@ const LINEAR_ALGEBRA: MapArea = {
     },
   ],
   /*
-   * THIRTEEN NODES HAVE BEEN AUTHORED OUT OF THIS AREA, which is more than any
+   * FIFTEEN NODES HAVE BEEN AUTHORED OUT OF THIS AREA, which is more than any
    * other area has given up, and this is the list the stub floor reads so that
-   * thirteen departures count as territory covered rather than territory
+   * fifteen departures count as territory covered rather than territory
    * missing. See `MapArea.departed` in atlas.ts for why the floor needed it and
    * why absence means zero.
+   *
+   * THE FIFTEENTH IS THE ONE THAT PUTS THE NODE COUNT ON THE FLOOR'S LITERAL,
+   * and that is the sentence to read before adding a sixteenth. Five nodes
+   * remain and the threshold is five, so `nodes.length < 5` is one departure
+   * away from true while `nodes.length + departed.length < 5` is fifteen away.
+   * The floor reads the second, so nothing binds and no suite is in danger —
+   * the point is that the two readings have been diverging on every departure,
+   * which is exactly what a departure does, and they now disagree about whether
+   * this area exists as a place on the map at all. `atlas-foundations.ts`
+   * answers that: MERGE the remnant into a neighbouring area rather than lower
+   * the threshold. Merging areas changes the map a learner is shown, so it
+   * belongs to a person and not to whoever happens to promote next. The
+   * fifty-seventh promotion raised it rather than acting on it.
    *
    * Four left together when ontology-matrices.ts was authored and are the four
    * the `links` block below restates the incoming edges for. The other seven
@@ -339,10 +484,27 @@ const LINEAR_ALGEBRA: MapArea = {
    * the fifty-fourth promotion. That is the first time this area has lost two
    * nodes to one subject in consecutive promotions, and it is not a coincidence
    * worth passing over: the twelfth made the thirteenth ready, so the receiving
-   * subject unlocked its own next concept. The thirteen now split SIX to
-   * `matrices-and-determinants`, SIX to `vectors-and-independence` and one to
-   * `expressions-and-equations` — the first time the two large receivers are
-   * level, after `vectors-and-independence` led for nine promotions.
+   * subject unlocked its own next concept.
+   *
+   * AND THE FOURTEENTH WENT TO THE SAME SUBJECT AGAIN, which makes it three
+   * consecutive promotions out of this one area into one syllabus.
+   * `diagonalisation` is a concept of `matrices-and-determinants` as of the
+   * fifty-sixth. The fourteen now split SEVEN to `matrices-and-determinants`,
+   * SIX to `vectors-and-independence` and one to `expressions-and-equations` —
+   * so the level the thirteenth produced lasted one promotion, and the grids
+   * have taken the lead that the vectors held for nine.
+   *
+   * AND THE FIFTEENTH MAKES IT FOUR CONSECUTIVE PROMOTIONS INTO ONE SUBJECT.
+   * `spectral-theorem` is a concept of `matrices-and-determinants` as of the
+   * fifty-seventh, so the fifteen split EIGHT to that subject, SIX to
+   * `vectors-and-independence` and one to `expressions-and-equations`. The
+   * mechanism is the one the twelfth and thirteenth notes describe and it has
+   * now run four deep: each departure made the next node ready, so the
+   * receiving subject has been unlocking its own next concept rather than
+   * waiting on anything. That is worth separating from the drain itself,
+   * because it says the remaining five are not stranded — each of
+   * `singular-value-decomposition` and `quadratic-forms` is ready now, and
+   * both for the same reason this one went.
    */
   departed: [
     'matrices-and-maps',
@@ -358,6 +520,8 @@ const LINEAR_ALGEBRA: MapArea = {
     'dual-spaces',
     'eigenvalues',
     'cayley-hamilton',
+    'diagonalisation',
+    'spectral-theorem',
   ],
   /**
    * THE FOUR EDGES THAT CAME IN TO THE AUTHORED NODES.
@@ -1063,6 +1227,155 @@ const LINEAR_ALGEBRA: MapArea = {
    * becomes a ROOT" — still fails, since `jordan-normal-form` did not become a
    * root; it is the distance criterion the fifth and sixth turnovers used that
    * picks it, and it picks it uniquely. See armature.ts.
+   *
+   * ── AND A FOURTEENTH, WHICH ENDS SIX PROMOTIONS OF OWING NOTHING ─────────
+   *
+   * `diagonalisation` LEFT THIS AREA WHEN IT WAS AUTHORED, AND HAD TO, for the
+   * collision reason every entry above gives: `atlasProblems` rejects a node
+   * whose id matches an authored concept rather than merging the two, and the
+   * authored copy would be shadowed by a node with no knowledge points.
+   *
+   * IT IS THE THIRD CONSECUTIVE DEPARTURE FROM THIS AREA TO THE SAME SUBJECT,
+   * which no run of departures above reaches, and the third consecutive one
+   * whose predecessor made it ready — `eigenvalues` at the twelfth unlocked
+   * `cayley-hamilton` at the thirteenth, and both of them were in this node's
+   * ancestry. One area feeding one subject three times running is a fact about
+   * where the questions are answerable, not momentum: everything this area kept
+   * of the spectral chain either needs an inner product or needs a basis
+   * already chosen.
+   *
+   * IT STRANDED ONE EDGE AND THAT IS THE FIRST NON-ZERO `links` COST SINCE THE
+   * NINTH DEPARTURE. The node declared TWO `needs`. `eigenvalues` is a concept
+   * of the subject this one joined, so that edge is an ordinary `prerequisite`
+   * in ontology-matrices.ts' own `EDGES`. `rank-nullity` is a concept of
+   * `vectors-and-independence`, so that edge is at the foot of `links` below.
+   * Five departures out of here have cost nothing and this one costs one,
+   * which is worth stating plainly because the three sections above it describe
+   * a cost of zero as though it were the area's normal state. It is not a
+   * property of the area — it is a property of nodes whose `needs` happen to
+   * sit in the receiving subject, and this is the first concept promoted out of
+   * here that needs a DIMENSION COUNT rather than an entry.
+   *
+   * NOTHING WAS HANDED BACK, checked rather than assumed. No `links` entry of
+   * any area named `diagonalisation` at either end before this promotion. The
+   * check matters here more than usual: the receiving subject now holds
+   * `eigenvalues`, `determinant` and `matrix-multiplication`, so an existing
+   * entry pointing at any of those from this node would have become a
+   * duplicate of an ordinary `EDGES` entry — and `composeAtlas` emits the same
+   * edge twice without noticing, with no suite checking for it.
+   *
+   * `confusedWith` and `exercises` on the departing node: NEITHER, checked
+   * before deleting it, for the reason the sixth departure's note gives. Worth
+   * a line because a `confusedWith` was plausible here too: a diagonalisation
+   * and the characteristic polynomial's repeated root are confusable, and the
+   * concept's third point handles that INSIDE itself rather than across an
+   * edge, which is the same resolution the thirteenth departure recorded.
+   *
+   * THE AREA VIEW LOST ITS SOLE ROOT AND GAINED THREE, which is the FIFTH
+   * distinct shape this one area has produced — substitute, split, both at
+   * once, shrink, and now a GROWTH. {`diagonalisation`} became
+   * {`spectral-theorem`, `jordan-normal-form`, `matrix-exponential`}, measured
+   * rather than predicted, and the three arrived by TWO different mechanisms
+   * which is why the count is 3 and not 2. `spectral-theorem` and
+   * `jordan-normal-form` substituted in the ordinary way: each named the
+   * departing node and one other thing, and both of those other things are
+   * authored, so `areaOntology` now finds no in-area prerequisite for either.
+   * `matrix-exponential` arrived differently — the departing node was its last
+   * in-area prerequisite, its other `need` being `power-series` in
+   * `sequences-and-series` — so it is a root WITHOUT being ready, which is the
+   * distinction the forty-ninth promotion recorded in atlas-uncertainty.ts and
+   * the first time this area has had an instance.
+   *
+   * THE FIRST TWO ARE READY AND THE THIRD IS NOT, so this departure leaves the
+   * area with two ready nodes where it had none — the second time a promotion
+   * out of here has left more ready than it found, and the largest yield from
+   * this area since the twelfth. The named members are asserted in the
+   * fifty-sixth's group in tests/atlas.mjs and by MEMBERSHIP, never by the
+   * count: a `length === 3` check would survive a complete turnover of which
+   * three.
+   *
+   * SIX NODES AFTER, against a stub floor of five, and this is the first time
+   * the NODE count has come within one of that literal. The floor is on
+   * territory rather than on nodes — six plus fourteen is the same twenty this
+   * area has had since the twelfth departure — so nothing is binding and the
+   * group named "the floor stopped binding" at the end of tests/atlas.mjs holds
+   * the figures. But the node count is now the number a careless reading would
+   * trip on, so: a fifteenth departure takes this area to FIVE nodes and a
+   * sixteenth would take it below, and at that point what
+   * `atlas-foundations.ts` says to do is MERGE the remnant into a neighbouring
+   * area rather than lower the threshold. Whoever promotes the fifteenth node
+   * out of here should say in their own comment whether the territory reading
+   * is still the right one, because by then the two readings disagree about
+   * whether this area exists.
+   *
+   * IT WAS AN `armature.ts` ANCHOR, AND KRULL'S SLOT HAS NOW TURNED OVER EIGHT
+   * TIMES. The refill is in armature.ts and is not predicted here, for the
+   * reason the twelfth's note gives against itself.
+   *
+   * ── AND A FIFTEENTH, WHICH PUTS THE NODE COUNT ON THE LITERAL ────────────
+   *
+   * `spectral-theorem` LEFT THIS AREA WHEN IT WAS AUTHORED, AND HAD TO, for
+   * the collision reason every entry above gives.
+   *
+   * THE QUESTION THE FOURTEENTH'S NOTE ASKED THIS PROMOTION TO ANSWER is
+   * whether the territory reading is still the right one, so: YES, and the
+   * reason is the one `MapArea.departed` was added for rather than a
+   * convenience. The floor exists to stop the map becoming a scatter of
+   * one-node areas, and what it is really asking is whether an area is a place
+   * worth drawing. Twenty concepts' worth of this area's subject matter is
+   * mapped and reachable; fifteen of them have syllabi and five do not. That is
+   * a well-covered region of mathematics, not a stub, and a check reading only
+   * `nodes.length` would call it one — which is precisely the reading
+   * `departed` was introduced to replace. So the territory reading is right and
+   * is not being stretched here.
+   *
+   * WHAT IS *NOT* ANSWERED HERE, AND IS NOT AN AGENT'S TO ANSWER. The node
+   * count is five and the literal is five, so a sixteenth departure takes it
+   * below, and `atlas-foundations.ts` says the answer then is to MERGE this
+   * remnant into a neighbouring area. That is a change to the map a learner is
+   * shown — which areas exist, what each is called, where a route runs — and it
+   * is a human's call. This promotion raises it and stops: the threshold is not
+   * lowered, the assertion is not deleted, and no areas are merged. The five
+   * that remain are `jordan-normal-form`, `quadratic-forms`,
+   * `singular-value-decomposition`, `matrix-exponential` and
+   * `numerical-linear-algebra`, and the obvious neighbour is
+   * `vectors-and-independence`'s territory, which took six of the fifteen.
+   *
+   * IT STRANDED ONE EDGE, so two consecutive promotions out of here have now
+   * cost a `links` entry after six that cost nothing. `diagonalisation` is a
+   * concept of the subject this one joined and is an ordinary `EDGES` entry
+   * there; `inner-product-spaces` is a concept of `vectors-and-independence`
+   * and is at the foot of `links` below. BOTH ENDS OF THAT ENTRY ARE EX-NODES
+   * OF THIS AREA, which is new and is what fifteen departures to two subjects
+   * produces: the entry is filed here because this area owned the DEPARTING
+   * node, and it would be filed here even though the area now owns neither end.
+   *
+   * AND ONE EDGE IS OWED THAT NOTHING CAN EXPRESS, which is the cost none of
+   * the fourteen above paid. The concept exercises `inner-product-spaces` and
+   * `links` cannot carry an `encompasses`. See the entry's own comment; the
+   * absence is asserted in tests/atlas.mjs so a later run that adds the kind to
+   * `links` can find what it unblocks.
+   *
+   * NOTHING WAS HANDED BACK and the node declared NO `confusedWith` and NO
+   * `exercises`, all three checked before deleting rather than inferred from a
+   * green suite. The hand-back check matters as much here as it did at the
+   * fourteenth: the receiving subject holds eight concepts now, so an entry
+   * pointing at any of them from this node would have become a duplicate of an
+   * ordinary `EDGES` entry, and `composeAtlas` emits the same edge twice
+   * without noticing.
+   *
+   * THE AREA VIEW'S ROOT SET GREW AGAIN, 3 → 4, and by ONE mechanism this time
+   * rather than the fourteenth's two. {`spectral-theorem`,
+   * `jordan-normal-form`, `matrix-exponential`} became {`jordan-normal-form`,
+   * `matrix-exponential`, `quadratic-forms`, `singular-value-decomposition`}:
+   * both arrivals substituted in the ordinary way, each having named the
+   * departing node as its only in-area prerequisite. So this is the SIXTH
+   * distinct shape — a growth by substitution alone — and the second
+   * consecutive growth, which no other area has had once. The members are
+   * asserted by MEMBERSHIP in the fifty-seventh's group in tests/atlas.mjs.
+   *
+   * IT WAS AN `armature.ts` ANCHOR, AND KRULL'S SLOT HAS TURNED OVER NINE
+   * TIMES — nine for nine. The refill is in armature.ts.
    */
   links: [
     /*
@@ -1264,6 +1577,88 @@ const LINEAR_ALGEBRA: MapArea = {
         'the factoring really does belong to another concept, which is a reason to name the ' +
         'prerequisite rather than a reason to leave the eigenvalue unwritten.',
     },
+    {
+      /*
+       * THE ONE EDGE THE THIRTEENTH DEPARTURE STRANDED, AND IT ENDS SIX
+       * PROMOTIONS OF THIS AREA OWING NOTHING.
+       *
+       * `diagonalisation`'s other `need` was `eigenvalues`, a concept of the
+       * subject it joined, so that edge is an ordinary `EDGES` entry in
+       * ontology-matrices.ts. This one cannot be: `rank-nullity` is a concept
+       * of `vectors-and-independence` and the node went to
+       * `matrices-and-determinants`, so both ends are authored concepts in
+       * subjects OTHER than each other's, neither ontology may name a concept
+       * it does not contain, and `links` on the area that owned the node is the
+       * only home. The three entries above say the same thing about the same
+       * hazard and all four are spelled out rather than cross-referring,
+       * because this is the half of a promotion that lives three files away
+       * from anything that mentions the concept.
+       *
+       * THE DIRECTION READS ODDLY AND IS THE THING TO KEEP. The dimension count
+       * GATES the change of basis, which looks backwards because a
+       * diagonalisation is usually told as a construction and a rank as an
+       * afterthought. The node's own `needs` named it and the claim is about
+       * the concept's third point: whether a basis of invariant directions
+       * exists at all is the NULLITY of A − λI, and a nullity is a dimension.
+       * Without that count first, "B has only one direction" is an observation
+       * about two rows rather than a measurement with a name.
+       */
+      from: 'rank-nullity',
+      to: 'diagonalisation',
+      because:
+        'Whether a matrix has a basis of invariant directions is a COUNT of them, and that ' +
+        'count is the nullity of A − λI — so the concept\'s third point is the rank–nullity ' +
+        'theorem applied to a specific matrix rather than a new piece of machinery. ' +
+        '[[4, 1], [0, 4]] and [[4, 0], [0, 4]] agree on every eigenvalue and differ by one in ' +
+        'that nullity, which is the whole difference between having a diagonalisation and not. ' +
+        'Without the dimension count first, a learner has two rows to stare at and no name for ' +
+        'what they are measuring.',
+    },
+    {
+      /*
+       * THE ONE EDGE THE FIFTEENTH DEPARTURE STRANDED, AND THE SECOND
+       * CONSECUTIVE PROMOTION OUT OF HERE TO OWE ONE.
+       *
+       * `spectral-theorem`'s other `need` was `diagonalisation`, a concept of
+       * the subject it joined, so that edge is an ordinary `EDGES` entry in
+       * ontology-matrices.ts. This one cannot be: `inner-product-spaces` is a
+       * concept of `vectors-and-independence` and the node went to
+       * `matrices-and-determinants`, so both ends are authored concepts in
+       * subjects other than each other's, neither ontology may name a concept
+       * it does not contain, and `links` on the area that owned the node is the
+       * only home. The entry above says the same thing about the same hazard
+       * and both are spelled out rather than cross-referring, because this is
+       * the half of a promotion that lives three files away from anything that
+       * mentions the concept.
+       *
+       * AND THIS AREA IS THE RIGHT HOME EVEN THOUGH IT NOW OWNS NEITHER END,
+       * which reads wrong and is the rule: the entry belongs to the area that
+       * owned the DEPARTING node, not to the area holding the other endpoint.
+       * `inner-product-spaces` departed this same area at the twenty-third
+       * promotion, so both ends of this edge are ex-nodes of here, which is
+       * what fifteen departures to two subjects produces.
+       *
+       * ONE EDGE IS STILL MISSING AND NO FILE CAN HOLD IT. The concept
+       * exercises `inner-product-spaces` — every dot product in it is that
+       * concept's content — so an `encompasses` edge is owed as well as this
+       * prerequisite. `MapArea.links` hard-codes `kind: 'prerequisite'`, so
+       * this entry can carry the gate and not the credit, and the receiving
+       * ontology may not name the far end at all. The consequence is concrete
+       * and worth stating in the place somebody would look: a learner who works
+       * through the spectral theorem has demonstrated the dot product and it
+       * will still come due as though untouched.
+       */
+      from: 'inner-product-spaces',
+      to: 'spectral-theorem',
+      because:
+        'The theorem\'s content is that the two invariant directions are PERPENDICULAR, and ' +
+        'the test for that is the one product of two vectors returning a number — so without ' +
+        'the inner product first there is no way to state what is being claimed, let alone ' +
+        'check it. It is load-bearing twice more after that: a coordinate in perpendicular axes ' +
+        'is (v · u)/(u · u), which is two dot products and a division where the diagonalisation ' +
+        'needed a 2×2 solve, and scaling an axis to length 1 — the step that makes the basis ' +
+        'ORTHONORMAL rather than merely orthogonal — is that concept\'s normalisation.',
+    },
   ],
 }
 
@@ -1284,18 +1679,81 @@ const DISCRETE_MATHEMATICS: MapArea = {
     'inclusion an identity about them is proved by are the sets-and-membership syllabus; and ' +
     'the two rules a count is built from, the ordered and unordered selection counts that ' +
     'differ by a division, and the repair three overlapping conditions need are the ' +
-    'counting-and-arrangements syllabus. This area points at all five rather than restating ' +
-    'any, and keeps the layers above them: the relations a set carries once it is a subset of a ' +
-    'product, the counting identities proved by counting one set two ways and inclusion–' +
-    'exclusion over n sets — the two-set correction having gone with the sets that force it and ' +
-    'the three-set one with the counting that derives it — the sequences defined by their own ' +
-    'predecessors, the graphs, the comparison of infinite sets by bijection, and the formal ' +
-    'systems, where derivation inside a stated calculus is a different subject from the ' +
-    'arguments a person writes for another person and is the one still mapped only.',
+    'counting-and-arrangements syllabus; and a set of ordered pairs, the three properties read ' +
+    'as counts of what is missing, the partition an equivalence relation cuts, the pairs a ' +
+    'partial order leaves incomparable, and — since a graph is a symmetric relation with its ' +
+    'loops thrown away — the vertices and edges, the degree sum that is twice the edges, and ' +
+    'the count of vertices a search cannot reach are the relations-and-orders syllabus. This ' +
+    'area points at all six rather than restating any, and keeps the layers above them: the ' +
+    'uniqueness condition that turns a relation into a function, the counting identities proved ' +
+    'by counting one set two ways and inclusion–exclusion over n sets — the two-set correction ' +
+    'having gone with the sets that force it and the three-set one with the counting that ' +
+    'derives it — the sequences defined by their own predecessors, what connectedness with no ' +
+    'cycle forces on the edge count and the colourings, planarity and traversals above that, ' +
+    'the comparison of infinite sets by bijection, and the formal systems, where derivation ' +
+    'inside a stated calculus is a different subject from the arguments a person writes for ' +
+    'another person and is the one still mapped only.',
   /**
-   * FIVE NODES HAVE LEFT THIS AREA. THE FIRST FOUR WENT ON FOUR CONSECUTIVE
+   * SEVEN NODES HAVE LEFT THIS AREA. THE FIRST FOUR WENT ON FOUR CONSECUTIVE
    * PROMOTIONS, UP ONE CHAIN, EACH THE ROOT AT THE TIME. THE FIFTH IS NONE OF
-   * THOSE THINGS.
+   * THOSE THINGS, THE SIXTH WAS REFUSED IN WRITING BY THE FIFTH, AND THE
+   * SEVENTH IS THE FIRST THAT DID NOT FOUND A SUBJECT.
+   *
+   * ── THE SEVENTH DEPARTURE, AND WHAT IT ENDS ──────────────────────────────
+   *
+   * `graphs` went to `relations-and-orders` at the fifty-ninth promotion, and
+   * every sentence below about what a departure from here COSTS has an exception
+   * now. The six before it each founded a new subject, so "promote the root,
+   * write a new file, claim it in armature.ts" had become the shape of leaving
+   * this area. This one joined a subject that already existed — the one the
+   * sixth departure founded, one promotion earlier.
+   *
+   * IT STRANDED NOTHING, WHICH NO DEPARTURE FROM HERE HAD DONE. The node's
+   * single `needs` was `relations`, by then a concept of the destination
+   * subject, so the edge is an ordinary `EDGES` entry in ontology-relations.ts
+   * and this area's `links` list stayed at SEVEN. Every previous departure sent
+   * at least one edge somewhere — the sixth sent `sets` to `links` and the fifth
+   * sent two — and the reason this one sent none is worth separating from luck:
+   * it is what the previous promotion bought. A node whose only prerequisite was
+   * authored one run earlier, into a subject that would take the node too, is
+   * the cheapest filing this build has had, and it existed for exactly one run
+   * before somebody took it.
+   *
+   * THE ROOT SET GREW A THIRD TIME, TO FIVE, by the mechanism the fifth and
+   * sixth departures established rather than a new one. `graphs` was a root, it
+   * had TWO dependents inside this area — `trees` and
+   * `graph-colouring-planarity` — and it was the last in-area prerequisite of
+   * both, each one's other `needs` being an authored concept elsewhere
+   * (`mathematical-induction` and `proof-techniques`). So two arrived as one
+   * left: {`combinatorial-identities`, `functions-formally`, `graphs`,
+   * `recurrence-relations`} becomes {`combinatorial-identities`,
+   * `functions-formally`, `graph-colouring-planarity`, `recurrence-relations`,
+   * `trees`}, and the sequence of sizes across eight promotions is
+   * 1, 1, 1, 1, 2, 3, 4, 5. Both arrivals are also READY, so the yield is two
+   * and the field went from fifteen to sixteen. The direction is still not
+   * readable off the departing node — see the sixth departure's note about the
+   * draft that got it backwards — and the live set is asserted by named
+   * membership in the fifty-ninth's group in tests/atlas.mjs.
+   *
+   * THE ARMATURE COST IS THE EXACT INVERSE OF THE SIXTH'S, which is the thing a
+   * reader comparing the two will want and would otherwise have to derive.
+   * `relations` was not an anchor and founded a subject, so the sixth paid an
+   * `authored` entry and no refill. `graphs` WAS one of Burdervruke's three and
+   * founded nothing, so the seventh pays a refill and no `authored` entry — the
+   * region's list stays at six. The refill is `graph-algorithms`, argued in
+   * armature.ts on the clause it has to serve and on the one property the
+   * thirty-seventh promotion's note says to check: it needs `trees`, which is
+   * unwritten, so it cannot be a candidate until another promotion lands here.
+   * The two nodes that fit the clause better are precisely the two this
+   * promotion made ready, which is the trap that note describes.
+   *
+   * TWENTY-ONE NODES, SIXTEEN OF HEADROOM, AND STILL NO `departed` ARRAY. The
+   * floor reads absence as zero and sixteen clear of it needs no field, which is
+   * the same reading the sixth departure recorded at twenty-two. And the node
+   * declared no `confusedWith`, no `exercises` and no `encompasses`, so nothing
+   * else was stranded and no `interferes_with` edge was destroyed by the
+   * deletion — the loss nothing goes red for, and so worth recording as an
+   * absence rather than left unmentioned, for the second departure running.
    *
    * `propositional-logic` went first, to ontology-logic.ts as the single member
    * of a twelfth subject; `quantifiers` followed it, to ontology-quantifiers.ts
@@ -1304,12 +1762,86 @@ const DISCRETE_MATHEMATICS: MapArea = {
    * that, to ontology-sets.ts as the single member of a fifteenth. Then
    * `counting-principles` went to ontology-counting.ts as the single member of a
    * SIXTEENTH, five promotions later rather than one — the forty-fourth, where
-   * the four before it were the thirty-fifth through thirty-eighth. All five are
-   * real concepts now. `atlasProblems` rejects a map node whose id collides with
-   * an authored concept — the composed list would hold two entries for the id,
-   * and the shadowing copy has no knowledge points, so a fully authored concept
-   * would read as unteachable. So promoting is a MOVE out of this array and not
-   * a fill-in, and each node had to go.
+   * the four before it were the thirty-fifth through thirty-eighth. Then
+   * `relations` went to ontology-relations.ts as the single member of an
+   * EIGHTEENTH, at the fifty-eighth. All six are real concepts now.
+   * `atlasProblems` rejects a map node whose id collides with an authored
+   * concept — the composed list would hold two entries for the id, and the
+   * shadowing copy has no knowledge points, so a fully authored concept would
+   * read as unteachable. So promoting is a MOVE out of this array and not a
+   * fill-in, and each node had to go.
+   *
+   * ── THE SIXTH DEPARTURE, AND WHY A READER MUST NOT TAKE THE PARAGRAPHS
+   *    BELOW ON `relations` AT FACE VALUE ─────────────────────────────────
+   *
+   * Three places further down this block say `relations` is refused on
+   * rulability and that the refusal "still binds". THAT IS NO LONGER TRUE, and
+   * the sentences have been left standing with this correction above them
+   * rather than quietly rewritten, because what they record is why the
+   * forty-fourth promotion chose the other node and that account is still
+   * accurate about the forty-fourth. A refusal that was acted on is part of the
+   * history of the choice it decided; deleting it would make the forty-fourth's
+   * reasoning look arbitrary.
+   *
+   * THE REFUSAL SAID: "a relation is a SET OF PAIRS whose three defining
+   * properties — reflexive, symmetric, transitive — are judgements no task kind
+   * in this build can grade." The fifty-eighth promotion overturned it, and the
+   * argument is in ontology-relations.ts at length. Two things of it belong
+   * here, because they are about the MAP rather than about the material:
+   *
+   *  - THE REFUSAL NAMED A SHAPE, AND THIS BUILD'S OWN TEST SAYS A SHAPE
+   *    EXPIRES. ontology-algebra.ts states it: "an answer's shape can almost
+   *    always be swapped for a deciding number, and a claim about the relation
+   *    symbol has no number behind it to swap to" — shape expires, MOVE binds.
+   *    A set of pairs is a shape and a verdict is a shape, and the swap is a
+   *    count of the pairs that are MISSING before each property holds, which is
+   *    zero exactly when it holds. Seven refusals in this build have now been
+   *    overturned and six of the seven named a shape.
+   *  - THE NODE'S OWN `is` HAD SAID SO AND THE REFUSAL READ HALF OF IT. It read
+   *    "A subset of a product, with equivalence relations PARTITIONING a set
+   *    and orders ARRANGING it" — the three predicates are not in that
+   *    sentence, and the two structures that are each come with a number. A
+   *    partition has a count of classes and an arrangement has a count of
+   *    incomparable pairs. The lesson for whoever reads the next refusal here
+   *    is narrow and checkable: a refusal that paraphrases a node is arguing
+   *    against the paraphrase, so re-read the `is` before accepting one.
+   *
+   * WHAT IT COST THE MAP. One `links` entry, the sixth, because the node's
+   * single `needs` pointed at `sets` and `sets-and-membership` declines to hold
+   * relations — see the entry itself for why that decline is right and not
+   * merely written. An eighteenth subject, which is this area's sixth and the
+   * reason armature.ts's burdervruke `authored` list is now six long. It cost
+   * NO anchor: `relations` was not one, so for the second time since the
+   * thirty-fifth a departure from here cost this region nothing but an
+   * `authored` entry. And the node declared no `confusedWith`, so no
+   * `interferes_with` edge was destroyed by the deletion — which is the loss
+   * nothing goes red for, and is therefore worth recording as an absence rather
+   * than leaving unmentioned.
+   *
+   * THE ROOT SET GREW A SECOND TIME, BY THE SAME MECHANISM AS THE FIFTH
+   * DEPARTURE AND TO A SIZE NO AREA HAS REACHED BEFORE. `relations` was a root
+   * — its one `needs` pointed outside the area — and it had TWO dependents
+   * inside the area, `functions-formally` and `graphs`, and was the last in-area
+   * prerequisite of both. `functions-formally` also needs `inverse-functions`
+   * and `graphs` needs nothing else here, so both became rooted while one left:
+   * two in, one out. {`relations`, `combinatorial-identities`,
+   * `recurrence-relations`} becomes {`combinatorial-identities`,
+   * `functions-formally`, `graphs`, `recurrence-relations`}, and the sequence of
+   * sizes across seven promotions is 1, 1, 1, 1, 2, 3, 4.
+   *
+   * A FIRST DRAFT OF THIS PARAGRAPH SAID THE SET SHRANK, and the error is worth
+   * leaving a line about because it is the exact mistake the forty-fourth's note
+   * below warns of. It counted `functions-formally` as the only in-area
+   * dependent, having read the five dependents off the composed graph and
+   * checked the wrong ones for area membership; `graphs` is one of them and is a
+   * node of this area. The direction a departure moves the root set is not
+   * readable off the departing node — it is how many of its dependents are HERE
+   * and whether it was the last in-area prerequisite of each — so the only
+   * reliable way to write this paragraph is to compute the set and read it, which
+   * is what the assertion in tests/atlas.mjs does. A `length` check would have
+   * passed through five of these seven states while saying nothing about which
+   * members, which is why that assertion is by named membership and in one place
+   * only.
    *
    * THE FIFTH DEPARTURE IS WHERE EVERY GENERALISATION IN THIS BLOCK STOPS, and
    * it stops them in three different places rather than one, so they are worth
@@ -1748,16 +2280,62 @@ const DISCRETE_MATHEMATICS: MapArea = {
         'symmetry C(9, 3) = C(9, 6) arrives as an identity to verify rather than as the row a ' +
         'learner has already seen read the same both ways.',
     },
+    /*
+     * The edge the SIXTH departing node declared itself, restated — and the
+     * SECOND time this array has taken an entry whose far end is `sets`.
+     *
+     * It gates immediately and for real, like the four logic-and-proof entries
+     * above and unlike most `links` entries, which are written while the far
+     * end is still an unwritten node and constrain nothing until somebody
+     * authors it. Both ends have material, so `gatingPrerequisitesOf`
+     * ('relations') returns exactly this one and a learner cannot be shown a
+     * set of ordered pairs until membership and the operations are strong.
+     *
+     * WHY THIS ENTRY EXISTS AT ALL IS THE PART WORTH READING, because the
+     * cheaper filing was available and was refused for the second time in the
+     * build. `relations` declared exactly ONE `needs` and it points at `sets`,
+     * authored in `sets-and-membership` — so filing the concept into THAT
+     * subject would have made this an ordinary internal `needs`, stranded
+     * nothing, and left this array at six entries. ontology-sets.ts declines it
+     * by name in its shipped `covers`, in its header, and in its one concept's
+     * `statement`: "A subset of a product, with equivalence classes and orders,
+     * is `relations` directly above." The decline is also right rather than
+     * merely written — that subject's founding sentence is that a set is fixed
+     * by what belongs to it and the order of a listing carries no information,
+     * and a relation is a set of ORDERED pairs, so the two in one subject would
+     * make that sentence false of half its own material. ontology-relations.ts
+     * argues it at length. The fifteenth departure called the cost rule and the
+     * honest home disagreeing "the first time in the build"; this is the
+     * second, and both times the honest home won.
+     *
+     * If `relations` ever MOVED into `sets-and-membership` — which would need
+     * that subject to withdraw a boundary it has now stated three times — this
+     * edge would become an ordinary `needs` there and the entry below would
+     * have to be DELETED. Two identical edges in the composed graph is not a
+     * duplicate `composeAtlas` notices and no test reports one, so
+     * tests/atlas.mjs asserts the far end's subject by name, as it does for the
+     * four entries above.
+     */
+    {
+      from: 'sets',
+      to: 'relations',
+      because:
+        'A relation on A is a SUBSET of A × A and nothing else, so every count this concept ' +
+        'asks for is a count of a subset against a fixed supply: 16 ordered pairs available on ' +
+        'four members, 9 of them used by divisibility, 7 left out. A learner who has not met a ' +
+        'set as fixed by which objects belong to it meets a relation as a rule that lives ' +
+        'somewhere and gets consulted, which is the one reading this concept exists to replace. ' +
+        'The subset count is the sharper half: `sets` establishes that each member is ' +
+        'independently in or out so a four-member set has 2⁴ subsets, and the very same argument ' +
+        'with pairs in place of members is what makes 2¹⁶ the number of relations on four ' +
+        'members. Taken the other way round that exponent is a formula, and the division by 2 ' +
+        'the order material uses to count unordered pairs has no selection behind it. It also ' +
+        'sets up the one difference that defines this subject: order carried no information ' +
+        'there and carries all of it here, so (2, 6) and (6, 2) being different pairs is a ' +
+        'contrast a learner can feel rather than a convention to accept.',
+    },
   ],
   nodes: [
-    {
-      id: 'relations',
-      match: /\b(binary relation|equivalence relation|partial order)\b/i,
-      name: 'Relations',
-      is: 'A subset of a product, with equivalence relations partitioning a set and orders arranging it.',
-      needs: ['sets'],
-      terms: 'relation reflexive symmetric transitive equivalence class partition partial order',
-    },
     {
       id: 'functions-formally',
       match: /^function \(mathematics\)|\b(injective|surjective|bijection)\b/i,
@@ -1798,14 +2376,19 @@ const DISCRETE_MATHEMATICS: MapArea = {
       needs: ['recurrence-relations', 'power-series'],
       terms: 'generating function formal power series coefficient extraction convolution',
     },
-    {
-      id: 'graphs',
-      match: /\bgraph theory\b|^graph \(discrete mathematics\)/i,
-      name: 'Graphs',
-      is: 'Vertices and edges, with degree, paths and connectedness as the first vocabulary — and the handshake lemma as the first theorem.',
-      needs: ['relations'],
-      terms: 'graph vertex edge degree path connected handshake lemma',
-    },
+    /*
+     * `graphs` WAS HERE AND IS NOW A CONCEPT of `relations-and-orders`, authored
+     * by the fifty-ninth promotion. Its `needs: ['relations']` is an ordinary
+     * `EDGES` entry in ontology-relations.ts, since by then `relations` was a
+     * concept of that same subject — so this area's `links` list did not grow,
+     * which no previous departure from here has managed. See the block at the
+     * top of this area for what the departure cost and did not cost.
+     *
+     * The two nodes below both name it in their own `needs`, they stayed, and
+     * `composeAtlas` resolves both untouched: an edge is owned by the node that
+     * DECLARES it. Both became READY the moment the material landed, which is
+     * this promotion's yield.
+     */
     {
       id: 'trees',
       match: /^tree \(graph theory\)|\bspanning tree\b/i,

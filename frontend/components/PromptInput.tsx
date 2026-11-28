@@ -88,34 +88,79 @@ export function PromptInput({
   const idle = compactWhenIdle && !focused && !value
 
   /**
-   * Resize to fit, bounded.
+   * Resize to fit, bounded — without ever asking the box how tall an empty box is.
    *
-   * Measured from `scrollHeight` with the height cleared first — without the
-   * reset the box can only ever grow, because `scrollHeight` of an element
-   * already tall enough is its own height. That is the classic bug in this
-   * pattern and it looks like "the input never shrinks again".
+   * ── WHAT WENT WRONG, MEASURED IN PRODUCTION ──────────────────────────────
+   *
+   * The previous version cleared the height to `auto` and then measured
+   * `scrollHeight`, on the stated theory that the reset is what lets the box
+   * shrink again. On the chat-book reader, on a desktop Chrome, it did not:
+   *
+   *   { height: 201.33, scrollHeight: 200, rows: 1, inlineHeight: "201.333px",
+   *     lineHeight: "20px", fontSize: "14px", minHeight: "auto" }
+   *
+   * An EMPTY one-row box, reporting a `scrollHeight` of exactly `20 × maxRows`
+   * — its own clamp. `scrollHeight` is `max(content, clientHeight)`, so once
+   * the element has been assigned a tall height it reports that height, the
+   * next measurement "confirms" it, and the box is latched at ten rows for the
+   * rest of the session. That is exactly the never-shrinks bug the old comment
+   * named, still happening with the reset in place, which is the part worth
+   * keeping: `height = 'auto'` is a request, and the measurement that follows
+   * it cannot tell you whether it was honoured.
+   *
+   * The earlier note here about a "390px probe reporting scrollHeight >
+   * clientHeight on a box with nothing in it" was the same latch seen from the
+   * other side and read as a border-rounding problem. The border arithmetic
+   * below is still right and still needed; it was never the whole story.
+   *
+   * ── THE FIX: COMPUTE THE FLOOR, MEASURE ONLY THE OVERFLOW ────────────────
+   *
+   * One line of text is `lineHeight + padding + border`. That is arithmetic we
+   * already have every term for, so an empty box is SET, never measured — no
+   * measurement means nothing to latch. For a non-empty box the height is
+   * still measured, but from the one-line floor rather than from `auto`: an
+   * explicit small pixel height is a value the browser must lay out, so the
+   * reading that follows is of the content and not of the previous height.
    */
   const resize = useCallback(() => {
     const el = ref.current
     if (!el) return
-    el.style.height = 'auto'
+
     const cs = getComputedStyle(el)
     const line = parseFloat(cs.lineHeight) || 20
     /*
      * The border, added back, and it is a real bug rather than a rounding
      * nicety. Tailwind's preflight sets `box-sizing: border-box`, so an
      * assigned `height` has to COVER the border — but `scrollHeight` excludes
-     * it. Assigning scrollHeight straight across therefore left the content
-     * box two pixels short of what it was measured to need, at every size,
-     * including empty: a 390px probe reported `scrollHeight > clientHeight`
-     * on a box with nothing in it. One line of text sat clipped in all three
-     * chat surfaces, which reads as a slightly wrong font rather than as a
-     * bug, which is why it survived.
+     * it. Assigning scrollHeight straight across left the content box short of
+     * what it was measured to need, at every size, and one line of text sat
+     * clipped in all three chat surfaces — which reads as a slightly wrong
+     * font rather than as a bug, which is why it survived.
+     *
+     * It is a fraction rather than 2 on a scaled display: this box measured
+     * 0.667px per side, so rounding to an integer would reintroduce the clip.
      */
     const border = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0)
-    const max = line * maxRows
-    el.style.height = `${Math.min(el.scrollHeight, max) + border}px`
-    el.style.overflowY = el.scrollHeight > max ? 'auto' : 'hidden'
+    const padding = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)
+    // Both totals are border-box, because that is what an assigned height means.
+    const oneLine = line + padding + border
+    const max = line * maxRows + border
+
+    // An empty box is one line. There is nothing to discover, so nothing is
+    // asked — this is the path that was returning ten rows.
+    if (!el.value) {
+      el.style.height = `${oneLine}px`
+      el.style.overflowY = 'hidden'
+      return
+    }
+
+    // Floor first, then measure from it. `scrollHeight` can only report a
+    // height at least as tall as the box it is read from, so the box has to be
+    // short before the question is worth asking.
+    el.style.height = `${oneLine}px`
+    const needed = el.scrollHeight + border
+    el.style.height = `${Math.min(Math.max(needed, oneLine), max)}px`
+    el.style.overflowY = needed > max ? 'auto' : 'hidden'
   }, [maxRows])
 
   // `idle` is a dependency because it changes the padding, and padding is in

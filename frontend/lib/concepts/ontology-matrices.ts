@@ -294,7 +294,323 @@
  * list of words. `stochastic-processes` is the node above, and it is where time
  * becomes continuous.
  *
- * ── THE READY FIELD THIS PROMOTION LEAVES, AND IT IS EMPTY AGAIN ───────────
+ * ── THE EIGHTH CONCEPT, AND THE OVERTURN THE SECTION BELOW ASKED FOR ──────
+ *
+ * `diagonalisation` is the fifty-sixth promotion, and it is the first in this
+ * file taken against a refusal written in this file's own shipped `covers`
+ * rather than in a comment. The section two below this one measured a ready
+ * field with no unrefused node in it and said the next run owed an overturning
+ * argument. This is that argument, and it is deliberately NOT the move this
+ * file has used three times, because that section warned in advance that the
+ * move would not be enough on its own.
+ *
+ * THE REFUSAL, STATED AS IT STOOD. `covers` declined "a diagonalisation, a
+ * Jordan form and an SVD" by name, as each needing an answer that is itself a
+ * matrix. The move that dissolved the same sentence for `gaussian-elimination`,
+ * for `eigenvalues` and for `cayley-hamilton` is that the engine has no matrix
+ * type, so every task asks for ONE ENTRY and the answer's shape is never what
+ * gets asked for. Run on this concept it says an entry of PDⁿP⁻¹ is a number.
+ *
+ * AND THAT IS TRUE AND INSUFFICIENT, which is the whole reason this heading is
+ * long. The sixth concept ALREADY reaches an entry of Aⁿ for a 2×2, with no P
+ * anywhere, by the reduction A² = 5A − 4I; the seventh reaches the limiting
+ * behaviour of Pⁿ through λ₂ with nothing diagonalised. So "an entry is a
+ * number" would buy a third route to answers two concepts already give, and a
+ * second route to the same entry is not a reason to author a concept. The
+ * question the refusal really poses is what the diagonalisation ADDS, and it
+ * has to be answered in things, not in restatements.
+ *
+ * THREE THINGS, AND NONE OF THEM IS REACHABLE FROM WHAT IS WRITTEN:
+ *
+ *   - THE COORDINATES. `eigenvalues` produces directions one at a time and
+ *     never has two in hand at once. Taking both and asking for a given
+ *     vector's two coordinates in them is a 2×2 solve nothing above asks for,
+ *     and the answer is the first thing in this subject that is a PAIR fixed
+ *     uniquely — against the eigenvector itself, which is a line of equally
+ *     correct answers. The uniqueness is bought by a determinant, taken on a
+ *     grid no other concept here builds.
+ *   - WHICH PART OF A PARTICULAR START SURVIVES. This is the one the two
+ *     difficulties above cannot touch. The reduction rule answers about the
+ *     MATRIX Aⁿ and says nothing about a given v; the seventh concept answers
+ *     about a RATE and not about what is decaying, and it gets away with no
+ *     basis because a two-state gap totals zero and is therefore forced into
+ *     one direction with nothing to choose. Here A⁵(5, −4) = 2·4⁵(1, 1) +
+ *     3(1, −2) and the first component 2051 is 2·4⁵ + 3 — one term growing and
+ *     one term that has not moved since the vector was written down. The
+ *     integer hides the split and the coordinates show it.
+ *   - WHETHER THERE ARE AXES AT ALL, which is a count and was RESERVED FOR
+ *     THIS CONCEPT BY NAME. The sixth concept's last subgoal computes the
+ *     direction counts of [[4, 1], [0, 4]] and [[4, 0], [0, 4]] — one and two —
+ *     and then says in its own `detail` that what the count means for choosing
+ *     a basis is `diagonalisation`, which is not written there. So this is a
+ *     hand-off being taken up rather than a boundary being argued over, and it
+ *     is also why the node needs `rank-nullity`: the count is the nullity of
+ *     A − λI, and that is a dimension rather than an entry.
+ *
+ * WHAT IS NOT CLAIMED, AND THE LINE IS DRAWN AT P⁻¹. No worked example and no
+ * task forms P⁻¹ or writes A as PDP⁻¹, and the omission is the honest half of
+ * the overturn rather than a gap. The product of three matrices IS an answer
+ * that is a matrix, which is the part of the old sentence that was right; what
+ * this concept does instead is work in the coordinates throughout, which is
+ * where the content was all along. The general n×n criterion, the algebraic
+ * multiplicity against the geometric one, similar matrices as an equivalence
+ * and the Jordan form the obstruction leads to are all absent — the node's
+ * `terms` named multiplicity and similar matrices, and neither is here, since
+ * with one repeated factor in a 2×2 the count is 1 or 2 and the vocabulary
+ * would be words over a two-case check. `jordan-normal-form` is the node above
+ * and it is where the obstruction becomes a form.
+ *
+ * THE RUNNING MATRIX IS INHERITED FOR THE SECOND CONCEPT RUNNING, and this time
+ * BOTH of its directions come across rather than its polynomial: A = [[3, 1],
+ * [2, 2]] has (1, 1) belonging to 4 and (1, −2) belonging to 1, and `eigenvalues`
+ * already found each of them, by two different routes, in two of its three
+ * points. So the first point of this concept computes nothing new at all before
+ * its second subgoal, which is the cheapest opening any concept in this file has
+ * had. The third point has to leave the matrix and the reason is mathematical:
+ * A's two factors are DISTINCT, so its directions are automatically
+ * independent and the question that point exists to ask is vacuous on it — the
+ * same shape the sixth concept hit at the same position, and it borrows that
+ * concept's two matrices rather than inventing a third pair.
+ *
+ * THE VECTOR WAS CHOSEN TO AVOID A COINCIDENCE, which is worth recording
+ * because the obvious choices all have it. v = (5, −4) has coordinates (2, 3),
+ * and 2 and 3 are neither of the two factors 4 and 1. Every smaller vector
+ * tried gave a coordinate equal to a factor — (4, 1) gives (3, 1) and (3, 0)
+ * gives (2, 1), both with a 1 that is also λ₂ — and a learner meeting
+ * "coordinate 1, factor 1" in the first example has no way to see that the two
+ * numbers are different kinds of thing.
+ *
+ * ── THE NINTH CONCEPT, AND THE QUESTION THE EIGHTH LEFT UNANSWERED ────────
+ *
+ * `spectral-theorem` is the ninth and it is the FIRST concept of this subject
+ * that hangs off another concept of the eigenvalue branch rather than off
+ * `eigenvalues` itself. Three siblings sit directly on the eigenvalue because
+ * none of them uses another's output; this one uses the eighth's, and the edge
+ * is the content rather than an ordering.
+ *
+ * THE EIGHTH PROMOTION LEFT A QUESTION IN WRITING AND THIS IS THE ANSWER. Its
+ * header said the surviving half of this subject's `covers` refusal "no longer
+ * names the spectral theorem, since that sentence listed three decompositions
+ * and this promotion took one of them, but whether an ORTHONORMAL eigenbasis is
+ * a fourth member of that sentence or a consequence of this concept is a
+ * question nobody has written down."
+ *
+ * IT IS NEITHER, AND THAT IS WHY THE CONCEPT COULD BE WRITTEN. The usual
+ * statement of the theorem is A = QΛQᵀ, which is a product of three matrices and
+ * would be refused on exactly the ground the Jordan form and the SVD are still
+ * refused on. What is authored is not that statement. Nothing here forms Q, and
+ * `nothing in the concept forms Q, a transpose or an inverse` is an assertion in
+ * tests/concepts-logic.mjs rather than a resolution, for the reason the eighth
+ * concept's own P⁻¹ guard gives: the one sentence most tempting to add later is
+ * "and so Qᵀ is the inverse", and adding it would make the withdrawn claim true
+ * again in a change that reads as completing the material.
+ *
+ * NOR IS IT A CONSEQUENCE OF THE EIGHTH CONCEPT, and this is the half that had
+ * to be argued rather than asserted, because the eighth's own header warned that
+ * the shape argument is spent in this file and that the question would be what a
+ * concept ADDS. Three things, and each one replaces a move the eighth concept
+ * actually made:
+ *
+ *   - IT REPLACES A TEST WITH A STRONGER TEST ON THE SAME PAIR. The eighth
+ *     concept's first point asks whether two invariant directions are axes at
+ *     all and answers with the determinant of the matrix holding them as
+ *     columns. Symmetry makes them PERPENDICULAR, which is one dot product
+ *     coming out 0 — a fact the determinant cannot see either way. The old test
+ *     still passes and is now the weaker of two.
+ *   - IT REPLACES A SOLVE WITH A DIVISION. The eighth concept pays two equations
+ *     and a subtraction for a vector's coordinates. Dot v with a perpendicular
+ *     axis and the other coordinate's term is c₂ · 0, so c = (v · u)/(u · u) —
+ *     one division, and normalising the axis removes the divisor too, which is
+ *     what the word ORTHONORMAL in the theorem's statement is for.
+ *   - IT REPLACES A CHECK WITH A GUARANTEE. The eighth concept's third point
+ *     has to COUNT invariant directions because a repeated factor may supply
+ *     one. A symmetric 2×2 cannot do that: the discriminant of a 2×2 is
+ *     (a − d)² + 4bc, symmetry means c = b so the second term is 4b², and a sum
+ *     of two squares is never negative and is zero only when a = d and b = 0 —
+ *     a multiple of the identity, which the eighth concept itself showed has
+ *     TWO directions. So the case that failed cannot occur.
+ *
+ * THE MATRIX THAT FAILED IS WHERE THE THIRD ARGUMENT GETS ITS TEETH, and it is
+ * the eighth concept's own: B = [[4, 1], [0, 4]]. Its discriminant is zero and
+ * it has one direction, which looks like a counterexample until you notice it
+ * reaches a repeated factor through the PRODUCT bc being zero while b is not —
+ * a route symmetry closes, since bc = b² vanishes only when b does. So the third
+ * point names the hypothesis B breaks rather than proving a general theorem and
+ * never mentioning it, and the task uses the general (a − d)² + 4bc rather than
+ * the symmetric (a − d)² + 4b² precisely so the hypothesis stays visible inside
+ * the expression.
+ *
+ * THE RUNNING MATRIX COULD NOT BE INHERITED FOR THE FIRST TIME IN FOUR
+ * CONCEPTS, and the reason is the hypothesis: A = [[3, 1], [2, 2]] is not
+ * symmetric. So the concept computes A = [[4, 2], [2, 7]] from scratch — factors
+ * 3 and 8, directions (1, 2) and (2, −1) — and the old matrix comes back ONCE,
+ * as the pair that FAILS the perpendicularity test at −1. That is not decoration:
+ * a test whose answer is 0 on every matrix a learner is shown teaches a ritual,
+ * so the second task runs the identical expression on the unsymmetric pair and
+ * the two references are 0 and −1.
+ *
+ * THE COORDINATE COINCIDENCE THIS MATRIX HAS IS THE DIAGONAL, NOT THE FACTORS,
+ * which is worth recording because it is a different near miss from the eighth
+ * concept's. v = (21, 12) has coordinates (9, 6). The obvious smaller vector
+ * (18, 1) gives (4, 7) — and 4 and 7 ARE the diagonal of A, so a learner meeting
+ * "coordinate 4, entry 4" has nothing to tell them the two are different kinds
+ * of thing. The eighth concept had to avoid a coordinate equal to a factor; the
+ * test to apply is against every number the concept carries, not against one
+ * list.
+ *
+ * WHAT THIS FILING COSTS, AND IT IS A COST RATHER THAN A CLEAN CALL. The
+ * material exercises `inner-product-spaces` on every dot product it takes, so an
+ * `encompasses` edge is owed — and there is nowhere to write it. This ontology
+ * may not name a concept it does not contain, `vectors-and-independence` may not
+ * name this one, and `MapArea.links` hard-codes `kind: 'prerequisite'` so it
+ * carries the gate and not the credit. The consequence is concrete: a learner who
+ * works through this concept has demonstrated the dot product and it will still
+ * come due as though untouched. The filing is right for every other reason —
+ * the theorem is about a symmetric GRID, its two dependents are matrix concepts,
+ * and the concept it extends is here — so the edge is the price. It is asserted
+ * as an absence in tests/atlas.mjs so that a later change adding `kind` to a
+ * `links` entry has a test telling it what that unblocks.
+ *
+ * ── THE READY FIELD THIS PROMOTION LEAVES, AND THE YIELD IS SPLIT ─────────
+ *
+ * 208 map nodes, 102 authored, 19 areas, 17 subjects. THIRTEEN ready where there
+ * were twelve, and the whole increase is this promotion's own yield: TWO of its
+ * three dependents became ready, which is the second consecutive non-zero yield
+ * after three zeroes.
+ *
+ *   - `quadratic-forms` needed only `spectral-theorem`. Ready.
+ *   - `singular-value-decomposition` needed `spectral-theorem` and
+ *     `least-squares`, the second authored at the forty-first. Ready.
+ *   - `representation-theory` needed `spectral-theorem` and `group-actions`, and
+ *     `group-actions` is an unwritten node of `abstract-algebra`. Not ready.
+ *
+ * AND THE TWO ARRIVALS ARE NOT IN THE SAME STATE, which has not happened before
+ * and is the fact the next run needs. `singular-value-decomposition` is declined
+ * BY NAME in this subject's shipped `covers` — "what is left of it is the Jordan
+ * form and the SVD: each of those answers with a matrix and nothing here can ask
+ * for one" — so it arrives ready and refused in one move, the state `eigenvalues`
+ * and `diagonalisation` were both in before their overturns. `quadratic-forms`
+ * is named in no refusal anywhere in this build.
+ *
+ * SO THE FIELD IS THE TEN UNCHANGED REFUSALS — `graphs-of-functions`,
+ * `relations`, `linear-inequalities`, `complex-numbers`,
+ * `supremum-and-completeness`, `constructions`, `non-euclidean-geometry`,
+ * `word-problems`, `combinatorial-identities`, `sampling-and-bias` — plus
+ * `jordan-normal-form`, `singular-value-decomposition` and `quadratic-forms`,
+ * of which the first two are refused in this file and the third is not. ONE
+ * unrefused candidate, so the next run does not owe an overturn, and the
+ * ordinary ranking has only one entry to rank.
+ *
+ * `quadratic-forms` IS THEREFORE WHERE THE NEXT RUN SHOULD START, and the
+ * ranking says so by having only one entry rather than by the candidate winning
+ * on every factor. Its only `needs` is this concept, so filed here it strands
+ * ZERO edges and is an ordinary `EDGES` entry — the cheapest shape there is, and
+ * unseen since the fifty-fourth. It declares no `confusedWith`, no `exercises`
+ * and no `encompasses`. It has ZERO dependents, which is the one factor pointing
+ * the other way: the fifty-fourth established that cheapness and yield are
+ * independent, and the fifty-fourth was itself the cheapest filing on the map and
+ * bought nothing. So expect a zero-yield promotion and do not read the cheap
+ * filing as a reason to expect otherwise. It is also a Krull anchor as of this
+ * promotion, so taking it empties that slot a TENTH time.
+ *
+ * TWO THINGS TO SETTLE BEFORE WRITING IT, neither of which this run settles.
+ * First, RULABILITY: a signature is a pair of COUNTS — how many of the
+ * eigenvalues are positive and how many negative — and a count is a number, so
+ * the shape looks right; but check whether the content is then merely "read the
+ * signs of two numbers the previous concept computed", which would make the
+ * concept that concept with a comparison in front of it. The candidate answer is
+ * that a form is not handed to you as a matrix: ax² + 2bxy + cy² is an
+ * expression, and recovering the symmetric grid from it is a move nothing above
+ * makes. Second, THE BOUNDARY against `completing-the-square`, which is authored
+ * in `rational-expressions` and does the one-variable case of exactly this —
+ * whether a form is positive for every input is a discriminant question there
+ * and an eigenvalue question here, and the two have to be told apart in the
+ * material rather than in a header.
+ *
+ * `linear-algebra` IS AT FIVE NODES WITH FIFTEEN DEPARTURES — territory 20,
+ * unchanged, and the NODE count is now EXACTLY the stub-floor literal. Nothing
+ * binds, because the floor reads territory; but the sixteenth departure takes
+ * the node count BELOW the literal, and `atlas-foundations.ts` says the answer
+ * then is to MERGE the remnant into a neighbouring area rather than lower the
+ * threshold. That is a decision about the learner-facing map and this promotion
+ * raised it rather than acting on it — see the fifteenth-departure section in
+ * atlas-structures.ts, which also answers the fourteenth's question about
+ * whether the territory reading is still right, and the floor group in
+ * tests/atlas.mjs, where the figure is `=== 0` rather than `>= 0` so the next
+ * promotion out of that area goes red whatever else it does. Whoever hits that
+ * red should raise the merge with a person and not patch the number.
+ *
+ * Its root set GREW from three to FOUR, by substitution twice — a sixth distinct
+ * shape for that area and its second consecutive growth, which no other area has
+ * had once. Krull's anchor slot emptied a NINTH time and the criterion was
+ * forced again, returning `quadratic-forms` alone; armature.ts records one
+ * correction the eighth turnover's prediction needed, and it generalises: writing
+ * a concept changes the DEPTH of nodes two steps behind it, because the depth
+ * measure's second clause is "and that one ready".
+ *
+ * ── THE READY FIELD THE FIFTY-SIXTH LEFT, SUPERSEDED BY THE SECTION ABOVE ──
+ *
+ * 209 map nodes, 101 authored, 19 areas, 17 subjects. TWELVE ready where there
+ * were eleven, and the whole increase is this promotion's own yield: TWO of its
+ * three dependents became ready at once, which ends three consecutive
+ * zero-yield promotions and is the largest yield since the fifty-third.
+ *
+ *   - `spectral-theorem` needed `diagonalisation` and `inner-product-spaces`,
+ *     the second already authored in `vectors-and-independence`. Ready.
+ *   - `jordan-normal-form` needed `diagonalisation` and `cayley-hamilton`, the
+ *     second authored by the fifty-fourth. Ready — so the fifty-fourth and the
+ *     fifty-sixth between them unlocked it, neither alone.
+ *   - `matrix-exponential` needed `diagonalisation` and `power-series`, and
+ *     `power-series` is a node of `sequences-and-series` whose own `needs`
+ *     (`convergence-tests`, `polynomial-functions`) are both unwritten. Not
+ *     ready, and not one step from ready either.
+ *
+ * AND BOTH NEW ARRIVALS ARE UNDER NO RECORDED REFUSAL, which is the fact the
+ * next run needs and which has not been true for four promotions. The ready set
+ * is the ten unchanged refusals — `graphs-of-functions`, `relations`,
+ * `linear-inequalities`, `complex-numbers`, `supremum-and-completeness`,
+ * `constructions`, `non-euclidean-geometry`, `word-problems`,
+ * `combinatorial-identities`, `sampling-and-bias` — plus those two. So the next
+ * run does NOT owe an overturn. It owes the ordinary ranking, and the ordinary
+ * ranking is between two nodes of ONE area for the first time since the
+ * fifty-third.
+ *
+ * BUT READ THE HOST FILE BEFORE PLANNING EITHER, because this file is exactly
+ * where the fifty-third went wrong about its own yield. `spectral-theorem` is a
+ * DECOMPOSITION and the surviving half of this subject's `covers` refusal
+ * declines "the Jordan form and the SVD" by name — it no longer names the
+ * spectral theorem, since that sentence listed three decompositions and this
+ * promotion took one of them, but whether an ORTHONORMAL eigenbasis is a
+ * fourth member of that sentence or a consequence of this concept is a question
+ * nobody has written down. `jordan-normal-form` IS named in it, plainly, so
+ * that one needs an overturn and the shape argument is spent (see the advice
+ * below). Neither of those is a recorded refusal and both are in the host file,
+ * which is the distinction that cost the fifty-third a correction.
+ *
+ * `linear-algebra` is at SIX nodes with fourteen departures — territory 20,
+ * unchanged, but the NODE count is now within one of the stub-floor literal for
+ * the first time. Its root set GREW from one to THREE
+ * ({`spectral-theorem`, `jordan-normal-form`, `matrix-exponential`}), a fifth
+ * distinct shape for that area and the first time a departure from it has
+ * produced more roots than it consumed: two arrived by substitution and
+ * `matrix-exponential` arrived because the departing node was its last in-area
+ * prerequisite. Krull's anchor slot emptied an EIGHTH time and the `because`
+ * decided the refill for the first time, the distance criterion having returned
+ * two candidates exactly as the seventh turnover predicted. See armature.ts,
+ * which also records the one entry that prediction got wrong.
+ *
+ * WHAT THIS PROMOTION LEAVES AS ADVICE RATHER THAN MEASUREMENT. The overturn
+ * above is a template and the template is: a refusal phrased as "the answer is
+ * the wrong SHAPE" is attacked by naming what the concept ADDS, not by pointing
+ * at the engine again. Three sections of this file have now dissolved the same
+ * sentence by the shape argument and the fourth could not, because by then two
+ * concepts already delivered what the shape argument would have bought. The
+ * remaining half of that sentence covers the Jordan form and the SVD, and
+ * whoever comes for either of those should expect the same: the shape argument
+ * is spent in this file, and the question will be what the decomposition adds
+ * that `diagonalisation` and `cayley-hamilton` do not already give.
+ *
+ * ── THE READY FIELD THE FIFTY-FIFTH LEFT, SUPERSEDED BY THE SECTION ABOVE ──
  *
  * 210 map nodes, 100 authored, 19 areas, 17 subjects. ELEVEN ready where there
  * were twelve: this promotion spent `markov-chains` and made NOTHING ready, its
@@ -448,9 +764,27 @@ const subject: Subject = {
     'the engine has no matrix type, so every question asks for one number. THE EIGENVALUE IS ' +
     'WRITTEN, which is the sentence this subject has had to withdraw: it used to decline both ' +
     'the eigenvalue and every decomposition together, as each needing "an answer that is itself ' +
-    'a matrix, or a polynomial solved". The decomposition half stands and is still what this ' +
-    'subject does not reach — a diagonalisation, a Jordan form and an SVD each answer with ' +
-    'matrices, and nothing here can ask for one. The eigenvalue half does not: an eigenvalue is ' +
+    'a matrix, or a polynomial solved". The decomposition half has now gone the same way for ' +
+    'ONE of its three, and what is left of it is the Jordan form and the SVD: each of those ' +
+    'answers with a matrix and nothing here can ask for one. AND THE ORTHONORMAL EIGENBASIS IS ' +
+    'NOT A FOURTH MEMBER OF THAT SENTENCE, which is the question the eighth promotion left ' +
+    'open and this one has to answer in order to write the ninth concept. The usual statement ' +
+    'of the spectral theorem is A = QΛQᵀ, which is a product of three matrices and would be ' +
+    'refused here on the same ground as the other two. What is written is not that statement: ' +
+    'it is that a SYMMETRIC grid has two invariant directions meeting at a right angle, which ' +
+    'is one dot product coming out 0; that a coordinate in perpendicular axes is therefore one ' +
+    'division — (v · u)/(u · u) — where the diagonalisation needed a 2×2 solve; and that the ' +
+    'axes can never fail to exist, because a 2×2\'s discriminant is (a − d)² + 4bc and ' +
+    'symmetry turns the second term into a square. Every one of those answers is a number, and ' +
+    'Q is never formed. THE DIAGONALISATION IS WRITTEN, ' +
+    'and not as an answer that is a matrix — the two invariant directions are taken as AXES, a ' +
+    'vector gets two coordinates in them by one 2×2 solve, and applying the map multiplies each ' +
+    'coordinate by its own factor and mixes nothing — so a component of the FIFTH image of a ' +
+    'vector is one factor raised to the fifth, written down in one go rather than ground out a ' +
+    'power at a time. Whether those axes exist at all is a ' +
+    'COUNT: the directions belonging to a repeated factor are what A − λI sends to the origin, ' +
+    'two of them give a basis and one gives none, and [[4, 1], [0, 4]] and [[4, 0], [0, 4]] ' +
+    'differ there while agreeing on every eigenvalue. The eigenvalue half does not: an eigenvalue is ' +
     'a NUMBER, the quadratic it solves has its two coefficients read straight off the grid, and ' +
     'the direction belonging to it is fixed by one equation in two unknowns. AND THE LAW THE ' +
     'MATRIX CANNOT ESCAPE is written too: a matrix satisfies its own characteristic polynomial, ' +
@@ -2051,6 +2385,687 @@ const CONCEPTS: Concept[] = [
       },
     ],
   },
+
+  {
+    id: 'diagonalisation',
+    name: 'Diagonalisation',
+    subjectId: subject.id,
+    scope: {
+      id: 'diagonalisation',
+      label: 'Diagonalisation',
+      hint: 'diagonalisation eigenbasis change of basis similar matrices diagonalisable',
+      /*
+       * THE MAP NODE'S PATTERN, CARRIED VERBATIM. Not widened to `eigenbasis`,
+       * which the `hint` names and the pattern does not, for the reason the
+       * recognition table in tests/atlas.mjs gives five times over: a pattern
+       * edit and a material edit in one commit leave no way to say which of
+       * them moved that table. Widening is one word and belongs in its own
+       * change. The shortfall is ONE title: "Eigenbasis" is claimed by nobody,
+       * recorded here rather than repaired here.
+       *
+       * TWO THINGS MEASURED RATHER THAN ASSUMED. "Change of basis" is NOT a
+       * shortfall — `basis-and-dimension` claims it, in
+       * `vectors-and-independence`, and that is the right home, since a change
+       * of basis is about coordinates in a space and this concept is about one
+       * particular choice of them. And "Diagonalizable matrix" has TWO
+       * claimants: `matrices-and-maps` carries `\bmatri(x|ces)\b` and takes
+       * every title with the word in it. That is the generous-match design
+       * working rather than an over-reach, because the other claimant is a
+       * concept of THIS subject — the same situation `markov-chains` recorded
+       * for "Transition matrix" one concept earlier.
+       */
+      match: /\bdiagonali[sz]able\b|\bdiagonali[sz]ation\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'write-a-vector-in-the-eigenbasis',
+        statement:
+          'Check that a 2×2\'s two eigen-directions really are coordinates for the plane, and ' +
+          'find the two coordinates of a given vector in them.',
+        taskKinds: ['evaluate', 'justify'],
+      },
+      {
+        id: 'use-the-eigenbasis-and-decide-when-there-is-one',
+        statement:
+          'Get a component of Aⁿv from the eigenbasis as a formula in n rather than by ' +
+          'stepping, and decide from a count of directions whether a matrix with a repeated ' +
+          'eigenvalue has an eigenbasis at all.',
+        taskKinds: ['evaluate', 'justify'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'two-eigen-directions-become-coordinates',
+        conceptId: 'diagonalisation',
+        statement:
+          'The previous concept found the directions a matrix leaves alone ONE AT A TIME. Take ' +
+          'both at once and a different question arises: do they reach every vector in the ' +
+          'plane? The test is the one this subject already owns — put the two directions in the ' +
+          'columns of a matrix and ask whether its determinant vanishes. When it does not, ' +
+          'every vector is a combination of the two in exactly ONE way, so the two directions ' +
+          'are a set of AXES and a vector acquires two coordinates in them. Those coordinates ' +
+          'are what the rest of this concept computes with, and they are the first thing here ' +
+          'that is not a question about a single grid.',
+        position: 1,
+        workedExample: {
+          problem:
+            'A = [[3, 1], [2, 2]] leaves the direction (1, 1) alone up to a factor of 4, and ' +
+            '(1, −2) alone up to a factor of 1. Write v = (5, −4) in terms of those two ' +
+            'directions.',
+          subgoals: [
+            {
+              label: 'Collect the two directions and keep each one\'s factor with it',
+              detail:
+                'u = (1, 1) with λ = 4, found by hand in `eigenvalues`\' first point, and ' +
+                'w = (1, −2) with λ = 1, found from the collapse in its third. Nothing is ' +
+                'computed in this step: the concept starts from two results that are already on ' +
+                'the page, and the only new discipline is keeping each vector paired with its ' +
+                'own factor rather than treating the pair as one scaling.',
+              socratic:
+                'The previous concept produced these two directions in separate examples by ' +
+                'two different routes — one applied A to a candidate and read the factor off ' +
+                'the output, the other substituted a known factor back and solved the single ' +
+                'row equation that was left. Set them side by side with their factors attached. ' +
+                'Which vector belongs to 4 and which to 1, and what would go wrong later if you ' +
+                'recorded the pair as "the directions A scales" without recording which number ' +
+                'goes with which?',
+            },
+            {
+              label: 'Test whether the two directions reach the whole plane',
+              detail:
+                'Put them in the columns: P = [[1, 1], [1, −2]], whose determinant is ' +
+                '1·(−2) − 1·1 = −3. Non-zero, so by the determinant concept\'s second point ' +
+                'nothing collapses — the two columns do not lie along one line and between them ' +
+                'they reach every vector in the plane. Two DISTINCT factors always come out this ' +
+                'way; the case where this test has to be made rather than assumed is the third ' +
+                'point of this concept.',
+              socratic:
+                'Two vectors are only coordinates for the plane if every vector can be reached ' +
+                'from them, and this subject already settled exactly which matrices fail to ' +
+                'reach everything: the determinant concept\'s second point reads a vanishing ' +
+                'determinant as a collapse. So build the matrix whose two COLUMNS are these two ' +
+                'directions and compute ad − bc on it. What number comes out, what does that ' +
+                'concept\'s reading of a non-zero answer tell you about the pair, and what would ' +
+                'these two directions have had to look like for the answer to have been 0?',
+            },
+            {
+              label: 'Turn the claim into two equations, one per component',
+              detail:
+                'v = c₁u + c₂w says (5, −4) = c₁(1, 1) + c₂(1, −2). Adding vectors never mixes ' +
+                'positions, so this is two separate statements: c₁ + c₂ = 5 on the first ' +
+                'component and c₁ − 2c₂ = −4 on the second. Two equations in two unknowns, and ' +
+                'the determinant just computed is precisely what guarantees they have exactly ' +
+                'one solution.',
+              socratic:
+                'You are claiming v is c₁ of one direction plus c₂ of the other, with c₁ and c₂ ' +
+                'unknown. Adding and scaling vectors works position by position and never moves ' +
+                'anything between the two slots, so that single vector claim splits. Write out ' +
+                'what it demands of the first components alone, then of the second components ' +
+                'alone. How many equations do you end up with, how many unknowns do they share, ' +
+                'and which number from the previous step is the reason you should expect exactly ' +
+                'one answer rather than none or a family of them?',
+            },
+            {
+              label: 'Solve, and notice the answer is unique where an eigenvector was not',
+              detail:
+                'Subtracting the second equation from the first gives 3c₂ = 9, so c₂ = 3 and ' +
+                'then c₁ = 2. Check: 2(1, 1) + 3(1, −2) = (2 + 3, 2 − 6) = (5, −4). ✓ And the ' +
+                'contrast with the previous concept is the thing worth keeping: "the eigenvector ' +
+                'belonging to 1" was a whole line of equally correct answers, while "v\'s ' +
+                'coordinates in these two directions" is the single pair (2, 3). The non-zero ' +
+                'determinant is what bought the uniqueness.',
+              socratic:
+                'Two linear equations in c₁ and c₂, and c₁ appears with coefficient 1 in both — ' +
+                'so one subtraction removes it. Carry that out, solve for the coordinate it ' +
+                'leaves, substitute back, and then check your pair by rebuilding v from the two ' +
+                'directions. Now compare the SHAPE of this answer with the shape of the answer ' +
+                '`eigenvalues` gave when it was asked for a direction: one of the two was a ' +
+                'representative standing for infinitely many correct answers and this one is ' +
+                'not. Which is which, and what is the reason for the difference?',
+            },
+          ],
+          answer: 'v = 2(1, 1) + 3(1, −2), so v\'s coordinates in those two directions are (2, 3)',
+        },
+      },
+      {
+        id: 'in-those-axes-the-map-is-two-separate-scalings',
+        conceptId: 'diagonalisation',
+        statement:
+          'Apply A to a vector written in those axes and almost nothing happens: ' +
+          'A(c₁u + c₂w) = c₁λ₁u + c₂λ₂w, because each of u and w is only scaled. Each ' +
+          'coordinate is multiplied by its OWN factor and neither leaks into the other — in ' +
+          'these axes the map is two independent scalings, and the matrix of it has nothing off ' +
+          'the diagonal. That is what the word diagonalise names. Repeating it n times ' +
+          'multiplies coordinate i by λᵢⁿ, which is a FORMULA in n rather than a rule for ' +
+          'getting from one power to the next.',
+        position: 2,
+        workedExample: {
+          problem:
+            'A = [[3, 1], [2, 2]], and the previous point found v = (5, −4) = 2(1, 1) + ' +
+            '3(1, −2) with factors 4 and 1. Find the first component of A⁵v.',
+          subgoals: [
+            {
+              label: 'Apply A once, and watch the two coordinates separately',
+              detail:
+                'A(2u + 3w) = 2Au + 3Aw, which is the first concept of this subject\'s claim ' +
+                'that a matrix respects addition and scaling. Then Au = 4u and Aw = 1·w, because ' +
+                'that is what u and w were chosen for. So Av = 8u + 3w: the coordinates went ' +
+                'from (2, 3) to (8, 3). The first was multiplied by 4, the second by 1, and ' +
+                'nothing passed between them.',
+              socratic:
+                'Push A through the sum. The first concept of this subject established that a ' +
+                'matrix distributes over addition and pulls scalars out, so A applied to ' +
+                '2u + 3w becomes a combination of Au and Aw with the same two numbers in front. ' +
+                'Now substitute what Au and Aw actually are — that is the whole property u and w ' +
+                'were selected for. What does the pair of coordinates (2, 3) become, which ' +
+                'operation happened to each of the two, and how much of the first coordinate ' +
+                'ended up sitting on the second direction?',
+            },
+            {
+              label: 'Say what "nothing passed between them" makes A, as a grid',
+              detail:
+                'Au is a multiple of u and Aw is a multiple of w, so no part of the u coordinate ' +
+                'can ever land on w. A matrix that sends each axis to a multiple of itself has ' +
+                'zeros everywhere off its diagonal — the first concept\'s columns rule says the ' +
+                'columns are where the axes GO, and here they go to 4 times the first axis and 1 ' +
+                'times the second. So written in u and w as the axes, A is [[4, 0], [0, 1]]: the ' +
+                'two factors on the diagonal and nothing else. The grid did not change; the ' +
+                'description of it did, because the axes did.',
+              socratic:
+                'The first concept of this subject read a matrix off a map by asking where each ' +
+                'basis vector goes and putting the answers in the columns. Run that reading with ' +
+                'u and w AS the two basis vectors instead of (1, 0) and (0, 1). Where does A ' +
+                'send u, expressed in these axes, and where does it send w? Fill the two columns ' +
+                'in. What shape has the grid come out as, which two numbers are in it, and is A ' +
+                'a different map now or the same map described differently?',
+            },
+            {
+              label: 'Iterate, and get a formula in n instead of a next step',
+              detail:
+                'Each application multiplies the first coordinate by 4 and leaves the second ' +
+                'alone, so n applications give (2·4ⁿ, 3·1ⁿ) = (2·4ⁿ, 3). Note what this is NOT: ' +
+                '`cayley-hamilton` reaches a power by reduction, A⁵ = pA + qI with the pair ' +
+                'reached from A² = 5A − 4I applied repeatedly, so that route produces the ' +
+                'matrix A⁵ and each power is got from the one before. This route never forms A⁵ ' +
+                'at all. It says what happens to v\'s two pieces, separately, with 4⁵ written ' +
+                'down in one go. The two agree, and only this one answers "which part of this ' +
+                'particular start survives".',
+              socratic:
+                'You have watched one application multiply one coordinate by 4 and fix the ' +
+                'other. Nothing about the second application is different, nor the third, so ' +
+                'write down what n applications do to the pair (2, 3) — as an expression in n, ' +
+                'not as a procedure. Then set it beside the other route to a power this subject ' +
+                'owns: `cayley-hamilton` turns A² into 5A − 4I and grinds upward. Which of the ' +
+                'two routes needs to know n in advance to get started, which one tells you about ' +
+                'THIS v rather than about the matrix, and what does each one hand you at the end ' +
+                '— a pair of coordinates or four entries?',
+            },
+            {
+              label: 'Convert back to ordinary components and read off the one asked for',
+              detail:
+                'A⁵v = 2·4⁵·(1, 1) + 3·(1, −2) = 2048·(1, 1) + (3, −6) = (2051, 2042), so the ' +
+                'first component is 2051. The SHAPE of that number is the point: 2051 is ' +
+                '2·4⁵ + 3, one term growing by a factor of 4 every step and one term that has ' +
+                'not moved since v was written down. The single integer 2051 hides that, and the ' +
+                'two coordinates show it — which is why the eigenbasis is worth the solve the ' +
+                'first point paid for.',
+              socratic:
+                'The coordinates are in the u, w axes and the question asks for an ordinary ' +
+                'first component, so rebuild the vector: each coordinate times its own ' +
+                'direction, added. Work out 2·4⁵ first, keep the second term exactly as it is, ' +
+                'and add position by position. What are the two components, and then look at the ' +
+                'first one as a SUM rather than as a total — which of its two pieces is the one ' +
+                'that will have grown a thousandfold again by n = 10, which is fixed for ever, ' +
+                'and what does that tell you about the direction Aⁿv is pointing for large n?',
+            },
+          ],
+          answer: 'A⁵v = (2051, 2042), and the first component 2051 is 2·4⁵ + 3',
+        },
+      },
+      {
+        id: 'whether-there-is-an-eigenbasis-is-a-count-of-directions',
+        conceptId: 'diagonalisation',
+        statement:
+          'Everything above needed TWO independent directions. Distinct factors always supply ' +
+          'them. A REPEATED factor may or may not, and then the count has to be computed rather ' +
+          'than assumed: the directions belonging to λ are the vectors A − λI sends to the ' +
+          'origin, and how many independent ones there are is the NULLITY that `rank-nullity` ' +
+          'names. Nullity 2 gives a basis of such directions and a diagonalisation; nullity 1 ' +
+          'gives one direction, and no choice of axes can make a map with ONE invariant ' +
+          'direction into two independent scalings, because the plane needs two axes.',
+        position: 3,
+        workedExample: {
+          problem:
+            'B = [[4, 1], [0, 4]] and C = [[4, 0], [0, 4]] have the same characteristic ' +
+            'polynomial, which `cayley-hamilton` used to separate them by their shortest law. ' +
+            'How many independent directions does each leave alone, and which of the two has an ' +
+            'eigenbasis?',
+          subgoals: [
+            {
+              label: 'Establish that the factors cannot decide it',
+              detail:
+                'Both have diagonal sum 8 and determinant 16, so both characteristic ' +
+                'polynomials are λ² − 8λ + 16 = (λ − 4)² and 4 is the only factor either matrix ' +
+                'has. So the shortcut from this concept\'s first point — distinct factors, ' +
+                'therefore independent directions — is unavailable for BOTH, and anything that ' +
+                'separates them has to be computed from the directions themselves.',
+              socratic:
+                'The first point of this concept leaned on the two factors being different: two ' +
+                'different factors cannot share a direction, so the determinant test was a ' +
+                'formality. Compute the diagonal sum and the determinant of each of these two ' +
+                'matrices separately — B has a 1 where C has a 0, so you might expect one of ' +
+                'the two quantities to notice it. What polynomial does each produce, how many ' +
+                'distinct factors does that leave each matrix with, and what does that do to the ' +
+                'first point\'s shortcut?',
+            },
+            {
+              label: 'Count B\'s directions from the matrix that collapses',
+              detail:
+                'B − 4I = [[0, 1], [0, 0]]. Row 1 demands 0·x + 1·y = 0, so y = 0; row 2 demands ' +
+                'nothing at all. One genuine condition on two unknowns leaves one free choice, ' +
+                'so the vectors B − 4I sends to the origin are exactly the multiples of (1, 0). ' +
+                'Rank 1 and nullity 1: ONE independent direction, and the two counts adding to ' +
+                '2 is `rank-nullity` doing the arithmetic.',
+              socratic:
+                'The directions a matrix leaves alone up to a factor of 4 are the vectors ' +
+                'B − 4I sends to the origin — which is how `eigenvalues` got every direction it ' +
+                'found. Subtract 4I from B and write out what each of the two rows demands of x ' +
+                'and y. One of the two rows says nothing whatever, which is the thing to notice. ' +
+                'So how many independent conditions do you really have, how many free choices ' +
+                'does that leave in two unknowns, and what is the complete set of vectors ' +
+                'satisfying them?',
+            },
+            {
+              label: 'Count C\'s, where the same matrix is the zero one',
+              detail:
+                'C − 4I = [[0, 0], [0, 0]]. Every vector whatever is sent to the origin, so ' +
+                'every non-zero vector is a direction C leaves alone. Rank 0 and nullity 2: TWO ' +
+                'independent directions, and more than that — ANY two independent vectors will ' +
+                'serve, so there is not one eigenbasis here but a choice of them.',
+              socratic:
+                'Run the identical step on C. Subtract 4I and look at what is left, then ask ' +
+                'what each row demands — the answer this time is different in kind rather than ' +
+                'in degree. Which vectors does this matrix send to the origin, how many ' +
+                'independent directions is that, and is the set of valid eigenbases for C a ' +
+                'single one, as the first point\'s example had, or something larger?',
+            },
+            {
+              label: 'Read off which one diagonalises, and pair the counts with the two degrees',
+              detail:
+                'C has two independent directions, so this concept\'s first point applies to it ' +
+                'and C has an eigenbasis — trivially, since C = 4I is already two scalings by 4 ' +
+                'in every set of axes. B has one. A basis of the plane needs two independent ' +
+                'vectors and B offers one, so there is no basis of invariant directions for B ' +
+                'at all and B has no diagonalisation. Now pair this with ' +
+                '`cayley-hamilton`: the shortest laws it found were degree 1 for C and degree 2 ' +
+                'for B, and the counts here are 2 for C and 1 for B. The matrix with the ' +
+                'SHORTER law is the one with MORE directions — which is the pairing that ' +
+                'concept computed and deliberately left uninterpreted.',
+              socratic:
+                'You have a count for each matrix and the first point of this concept says what ' +
+                'a count of 2 buys. Apply it to each in turn, and for the one that falls short ' +
+                'say what specifically is missing rather than that the method failed: a basis ' +
+                'for the plane is a fixed number of independent vectors, and one of these two ' +
+                'matrices cannot supply that many invariant directions. Which is which? Then set ' +
+                'your two counts beside the two degrees `cayley-hamilton` found for the same ' +
+                'pair of matrices. Does the shorter law go with the larger count or the smaller, ' +
+                'and does that make the shortest law a worse or a better detector of this ' +
+                'property than the characteristic polynomial was?',
+            },
+          ],
+          answer:
+            'C leaves two independent directions alone and has an eigenbasis; B leaves one and '
+            + 'has no diagonalisation',
+        },
+      },
+    ],
+  },
+  {
+    id: 'spectral-theorem',
+    name: 'The spectral theorem',
+    subjectId: subject.id,
+    scope: {
+      id: 'spectral-theorem',
+      label: 'The spectral theorem',
+      /*
+       * TWO OF THE NODE'S `terms` WERE NOT CARRIED, AND THEY ARE NOT THE SAME
+       * KIND OF OMISSION.
+       *
+       * The node's list was "spectral theorem symmetric matrix orthogonal
+       * diagonalisation orthonormal eigenbasis". "orthonormal eigenbasis" IS
+       * this concept's content and is kept. "orthogonal diagonalisation" names
+       * the factorisation A = QΛQᵀ, which this concept deliberately does not
+       * write — the same reason the eighth concept refused A = PDP⁻¹ — so
+       * carrying it would advertise material that is not here. "orthogonal" on
+       * its own is kept, as "orthogonal eigenvectors", because the
+       * perpendicularity of the two directions is the first point.
+       *
+       * Three terms were ADDED rather than inherited, which the node had no
+       * reason to carry: "real eigenvalues" is half of what the third point
+       * proves, and a learner searching for why a symmetric matrix cannot have
+       * a complex factor should land here.
+       */
+      hint: 'spectral theorem symmetric matrix real eigenvalues orthogonal eigenvectors orthonormal eigenbasis',
+      /*
+       * THE MAP NODE'S PATTERN, CARRIED VERBATIM — one alternative, no bracket,
+       * so the `\b`-after-a-bracket fault two earlier promotions found cannot be
+       * present. Not widened to `symmetric matrix`, which would be wrong rather
+       * than merely bold: `matrices-and-maps` carries `\bmatri(x|ces)\b` and
+       * already claims every title with the word in it, so the widening would
+       * buy nothing and would also claim "Symmetric matrix" away from the
+       * concept that introduces the grid.
+       */
+      match: /\bspectral theorem\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'test-a-symmetric-pair-for-a-right-angle',
+        statement:
+          'Find the two invariant directions of a symmetric 2×2 and show with one dot product '
+          + 'that they are perpendicular, which is a stronger fact than the determinant test the '
+          + 'previous concept had to make.',
+        taskKinds: ['evaluate', 'justify'],
+      },
+      {
+        id: 'coordinate-by-dot-product-and-the-guarantee-behind-it',
+        statement:
+          'Read a vector\'s coordinate in perpendicular eigen-axes off a ratio of two dot '
+          + 'products rather than by solving a system, and decide from one expression in the '
+          + 'entries whether a symmetric grid\'s axes can fail to exist at all.',
+        taskKinds: ['evaluate', 'justify'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'the-two-directions-of-a-symmetric-grid-are-perpendicular',
+        conceptId: 'spectral-theorem',
+        statement:
+          'The previous concept had to TEST whether two invariant directions are axes at all — '
+          + 'put them in the columns of a matrix and check the determinant does not vanish. When '
+          + 'the grid is SYMMETRIC, with the entry above the diagonal equal to the one below, '
+          + 'the two directions do better than reach the plane: they meet at a right angle. The '
+          + 'test for that is the dot product `inner-product-spaces` owns, and for a symmetric '
+          + 'grid it comes out 0 every time. Nothing about the determinant test was wrong; this '
+          + 'is a stronger fact bought by one condition on the entries.',
+        position: 1,
+        workedExample: {
+          problem:
+            'A = [[4, 2], [2, 7]] is symmetric. Find the two directions it leaves alone, and '
+            + 'test whether they are perpendicular.',
+          subgoals: [
+            {
+              label: 'Get the two factors from the diagonal sum and the determinant',
+              detail:
+                'The characteristic polynomial of a 2×2 is λ² − (a + d)λ + (ad − bc), with both '
+                + 'coefficients read straight off the grid as `eigenvalues` does it. The diagonal '
+                + 'sum is 4 + 7 = 11 and the determinant is 4·7 − 2·2 = 24, so the polynomial is '
+                + 'λ² − 11λ + 24 = (λ − 3)(λ − 8) and the two factors are 3 and 8. Symmetry has '
+                + 'not been used yet — this step is the previous concepts\' move, unchanged.',
+              socratic:
+                'This subject reads both coefficients of the characteristic polynomial off the '
+                + 'grid: the diagonal sum and the determinant. Compute each of them for this '
+                + 'matrix, write down the quadratic they give, and factor it. What are the two '
+                + 'numbers? And then a check on which coefficient carries what: if the 2 BELOW '
+                + 'the diagonal had been a 5 instead, which of your two coefficients would have '
+                + 'changed and which would not?',
+            },
+            {
+              label: 'Find each direction from the single row the subtraction leaves',
+              detail:
+                'For λ = 8, A − 8I = [[−4, 2], [2, −1]]. The first row demands −4x + 2y = 0, so '
+                + 'y = 2x and u = (1, 2) will do; the second row demands 2x − y = 0, which is the '
+                + 'same condition — one genuine equation in two unknowns, exactly as `eigenvalues` '
+                + 'found every direction it found. For λ = 3, A − 3I = [[1, 2], [2, 4]] and both '
+                + 'rows demand x + 2y = 0, so w = (2, −1). Check against A itself: '
+                + 'A(1, 2) = (4 + 4, 2 + 14) = (8, 16) = 8(1, 2), and '
+                + 'A(2, −1) = (8 − 2, 4 − 7) = (6, −3) = 3(2, −1).',
+              socratic:
+                'A direction belonging to the factor 8 is a vector that A − 8I sends to the '
+                + 'origin, which is how every direction in this subject has been found. Subtract '
+                + '8I, write out what each of the two rows demands of x and y, and notice that the '
+                + 'two rows are saying one thing. Take the simplest vector satisfying it, then run '
+                + 'the whole step again for the factor 3. Finally apply A to each of your two '
+                + 'answers — what exactly should come out if you have them right?',
+            },
+            {
+              label: 'Test the pair with the dot product instead of the determinant',
+              detail:
+                'u · w = 1·2 + 2·(−1) = 2 − 2 = 0, and a zero dot product is a right angle — '
+                + 'which is `inner-product-spaces`\' own content and the reason this concept needs '
+                + 'it. The previous concept\'s test still passes and is now the weaker of the two '
+                + 'facts: the determinant of [[1, 2], [2, −1]] is 1·(−1) − 2·2 = −5, non-zero, so '
+                + 'the pair reaches the whole plane. And the previous concept\'s own running '
+                + 'matrix FAILS this one: A = [[3, 1], [2, 2]] has directions (1, 1) and (1, −2) '
+                + 'with (1, 1) · (1, −2) = 1 − 2 = −1, which is not 0 — those two are axes and are '
+                + 'not perpendicular.',
+              socratic:
+                'You have two directions. The previous concept asked whether they reach the whole '
+                + 'plane and answered with a determinant. Ask the different question '
+                + '`inner-product-spaces` can answer: multiply the matching components and add '
+                + 'them. What number comes out, and what does that number say about the angle '
+                + 'between the two? Then run the identical arithmetic on the two directions of '
+                + '[[3, 1], [2, 2]] from the previous concept — does that pair pass or fail, and '
+                + 'which single entry is different between the two grids?',
+            },
+            {
+              label: 'Say what the two equal off-diagonal entries are doing',
+              detail:
+                'For a symmetric grid (Au) · w and u · (Aw) are the same number. Write both out '
+                + 'in the entries: each is a·u₁w₁ + b·u₂w₁ + b·u₁w₂ + d·u₂w₂, and the two middle '
+                + 'terms share the letter b precisely because the entry above the diagonal equals '
+                + 'the one below. Now substitute what u and w are: (Au) · w = 8(u · w) and '
+                + 'u · (Aw) = 3(u · w), so 8(u · w) = 3(u · w), so 5(u · w) = 0, so u · w = 0. '
+                + 'There is no arithmetic left to do. The two factors being DIFFERENT is the other '
+                + 'hypothesis the last step used — with one repeated factor it would read '
+                + '8(u · w) = 8(u · w) and say nothing, which is the third point of this concept.',
+              socratic:
+                'Reach the same number by two routes: apply A to u and dot the result with w, '
+                + 'then dot u with Aw. Expand both in terms of the entries and the components, '
+                + 'remembering that for a symmetric grid the entry above the diagonal and the one '
+                + 'below are the SAME letter. Are the two expansions equal? If they are, '
+                + 'substitute Au = 8u and Aw = 3w into them and set the results against each '
+                + 'other. What equation in u · w have you got, what is the only number it allows, '
+                + 'and which step of it would have collapsed into "0 = 0" if the two factors had '
+                + 'been equal?',
+            },
+          ],
+          answer:
+            'The two directions are (1, 2) belonging to 8 and (2, −1) belonging to 3, and their '
+            + 'dot product is 0 — a right angle, forced by the two off-diagonal entries being '
+            + 'equal and the two factors being different',
+        },
+      },
+      {
+        id: 'perpendicular-axes-make-a-coordinate-one-division',
+        conceptId: 'spectral-theorem',
+        statement:
+          'The previous concept got a vector\'s two coordinates in the eigen-axes by solving two '
+          + 'equations in two unknowns. Perpendicular axes make the system unnecessary: dot v '
+          + 'with one axis and the other coordinate\'s term vanishes, because the two axes have '
+          + 'dot product 0. What is left is c = (v · u)/(u · u) — one division where there was a '
+          + 'solve. Scale each axis to length 1 and the divisor becomes 1 as well, which is why '
+          + 'the theorem is stated with an ORTHONORMAL basis rather than merely a perpendicular '
+          + 'one.',
+        position: 2,
+        workedExample: {
+          problem:
+            'A = [[4, 2], [2, 7]] leaves u = (1, 2) alone up to a factor of 8 and w = (2, −1) '
+            + 'alone up to a factor of 3, and the previous point showed the two are '
+            + 'perpendicular. Find the coordinates of v = (21, 12) in those axes.',
+          subgoals: [
+            {
+              label: 'Dot v with one axis and watch the other coordinate leave',
+              detail:
+                'v = c₁u + c₂w is the claim, exactly as in the previous concept. Dot both sides '
+                + 'with u: the dot product distributes over a sum and scalars come out of it, so '
+                + 'v · u = c₁(u · u) + c₂(w · u) is the whole expansion. The last term is c₂ · 0 '
+                + 'by the previous point, whatever c₂ turns out to be. One unknown has gone '
+                + 'without being eliminated, and that is the entire purchase perpendicularity '
+                + 'makes.',
+              socratic:
+                'You are claiming v is c₁ of one axis plus c₂ of the other, with both unknown. '
+                + 'Instead of splitting that into one equation per component, dot both sides with '
+                + 'u — the dot product distributes over addition and pulls scalars out, so write '
+                + 'the right-hand side as two terms. Now look at the second term and recall what '
+                + 'the previous point computed for u · w. What is that term worth, how many '
+                + 'unknowns are left, and what did the previous CONCEPT have to do to get as far '
+                + 'as one unknown?',
+            },
+            {
+              label: 'Read the first coordinate off as a ratio of two dot products',
+              detail:
+                'v · u = 21·1 + 12·2 = 45 and u · u = 1·1 + 2·2 = 5, so 45 = 5c₁ and c₁ = 9. '
+                + 'Nothing was solved: the previous concept had two equations and a subtraction '
+                + 'between them, and this is one division. The divisor u · u is there only because '
+                + 'u is longer than 1 — it is the squared length of u, a number about u alone with '
+                + 'nothing of v in it.',
+              socratic:
+                'The equation is now v · u = c₁(u · u), with one unknown. Compute the two dot '
+                + 'products — matching components multiplied and added, both times — and divide. '
+                + 'What is c₁? Then look hard at where the divisor came from: u · u involves u and '
+                + 'nothing else, so what would have to be true of u for the division to be '
+                + 'unnecessary altogether?',
+            },
+            {
+              label: 'Repeat on the other axis, and rebuild v to check',
+              detail:
+                'The same move with w: v · w = 21·2 + 12·(−1) = 42 − 12 = 30 and '
+                + 'w · w = 4 + 1 = 5, so c₂ = 6. The check is the previous concept\'s: '
+                + '9(1, 2) + 6(2, −1) = (9 + 12, 18 − 6) = (21, 12). ✓ Both axes happen to have '
+                + 'squared length 5 here, which is a fact about this matrix and not about the '
+                + 'method — each divisor is computed from its own axis and nothing makes two of '
+                + 'them agree.',
+              socratic:
+                'Run the identical step with w in place of u: dot v with it, dot it with itself, '
+                + 'divide. Then prove the pair rather than trusting it — multiply each axis by its '
+                + 'coordinate and add position by position. Do you get v back? And compare the two '
+                + 'divisors you used: are they equal because the method forces it, or because of '
+                + 'these two particular vectors?',
+            },
+            {
+              label: 'Scale the axes to length 1, and say what changes and what does not',
+              detail:
+                'u has length √(1 + 4) = √5, so û = (1/√5, 2/√5), and û · û = 1/5 + 4/5 = 1. In '
+                + 'the axes û, ŵ the divisor is 1 and a coordinate is just v · û, with no division '
+                + 'at all. That is the ORTHONORMAL eigenbasis, and the spectral theorem is the '
+                + 'claim that every symmetric grid has one. The coordinates themselves CHANGE: '
+                + 'v · û = 45/√5 = 9√5, which is 9 times the length of u, so the same vector reads '
+                + 'as 9 along u and 9√5 along û. Both are right about their own axis — what is '
+                + 'fixed by the matrix is the direction, not the number sitting on it.',
+              socratic:
+                'Compute the length of u, divide u by it, and then dot the result with itself. '
+                + 'What comes out, and what does that do to the divisor from the last two steps? '
+                + 'Then compute v · û for the scaled axis and set it beside the 9 you found for '
+                + 'the unscaled one. The two numbers are different and neither is wrong — so what '
+                + 'is each of the two actually counting?',
+            },
+          ],
+          answer:
+            'v = 9(1, 2) + 6(2, −1), so its coordinates in those axes are (9, 6) — each one '
+            + 'division rather than half of a solved system',
+        },
+      },
+      {
+        id: 'symmetry-is-a-guarantee-where-the-count-was-a-check',
+        conceptId: 'spectral-theorem',
+        statement:
+          'The previous concept\'s third point had to COUNT invariant directions, because a '
+          + 'repeated factor may supply only one: [[4, 1], [0, 4]] has one and [[4, 0], [0, 4]] '
+          + 'has two. For a symmetric grid that count never has to be made, and one expression '
+          + 'says why. A 2×2\'s discriminant is (a − d)² + 4bc, and symmetry means c = b, so the '
+          + 'second term is 4b² — a square. The whole thing is then never negative, so the two '
+          + 'factors are always real; and it is zero only when a = d and b = 0, which is a '
+          + 'multiple of the identity, and that is the case the previous concept showed has TWO '
+          + 'directions. The matrix that failed got its repeated factor from bc = 0 with b ≠ 0, '
+          + 'which symmetry forbids.',
+        position: 3,
+        workedExample: {
+          problem:
+            'The previous concept found that B = [[4, 1], [0, 4]] leaves only ONE direction '
+            + 'alone, so it has no eigenbasis. Show that no symmetric 2×2 can fail that way, and '
+            + 'say which hypothesis B breaks.',
+          subgoals: [
+            {
+              label: 'Write the discriminant for a 2×2 in general, before assuming anything',
+              detail:
+                'The characteristic polynomial of [[a, b], [c, d]] is λ² − (a + d)λ + (ad − bc), '
+                + 'with the two coefficients read off the grid as `eigenvalues` does. For '
+                + 'λ² − pλ + q the discriminant is p² − 4q, so here it is '
+                + '(a + d)² − 4(ad − bc) = a² + 2ad + d² − 4ad + 4bc = (a − d)² + 4bc. No '
+                + 'symmetry has been used — this holds for every 2×2 there is, and the second '
+                + 'term is where the hypothesis will go in.',
+              socratic:
+                'Take a completely general 2×2 and read this subject\'s two coefficients off it: '
+                + 'the diagonal sum and the determinant. Put them into the discriminant p² − 4q '
+                + 'and expand everything. Three of the terms collect into a single square — what '
+                + 'is the fourth term, and which two entries of the grid does it involve?',
+            },
+            {
+              label: 'Put the symmetry in and watch the second term become a square',
+              detail:
+                'Symmetric means the entry above the diagonal equals the one below: c = b. Then '
+                + '4bc = 4b² and the discriminant is (a − d)² + 4b², a sum of two squares. A real '
+                + 'square is never negative and neither is a sum of two of them, so a symmetric '
+                + '2×2 always has real factors and the quadratic can never fail to have roots. On '
+                + 'the first point\'s matrix: (4 − 7)² + 4·2·2 = 9 + 16 = 25, whose square root is '
+                + '5, and (11 ± 5)/2 gives back the 8 and the 3.',
+              socratic:
+                'The hypothesis is a single equation between two entries. Write it down and put it '
+                + 'into the term you just isolated. What does 4bc become, and what kind of number '
+                + 'is that? Say what the smallest possible value of the whole discriminant is, and '
+                + 'what that rules out about the two factors. Then check the claim on the matrix '
+                + 'from the first point — does the discriminant you get have the square root the '
+                + 'factors 8 and 3 need it to have?',
+            },
+            {
+              label: 'Settle the only case where the two factors coincide',
+              detail:
+                '(a − d)² + 4b² = 0 needs both squares to vanish at once, so a = d and b = 0, '
+                + 'and the grid is [[a, 0], [0, a]] — a multiple of the identity. The previous '
+                + 'concept computed exactly that case: C = [[4, 0], [0, 4]] has '
+                + 'C − 4I = [[0, 0], [0, 0]], every vector is an invariant direction, the nullity '
+                + 'is 2, and any two perpendicular vectors serve as axes. So the one symmetric '
+                + 'grid with a repeated factor is the one with the MOST directions rather than the '
+                + 'fewest — and the perpendicular pair exists there too, by choice rather than by '
+                + 'force, which is the gap the first point\'s argument left open.',
+              socratic:
+                'Set the expression to zero. It is a sum of two things neither of which can be '
+                + 'negative, so what must each of them be worth on its own, and what does that '
+                + 'force a, b and d to be? Write the matrix down. Then look at what the previous '
+                + 'concept computed for that exact matrix: how many independent invariant '
+                + 'directions did it have, and does that make the repeated-factor case the '
+                + 'dangerous one here or the safe one?',
+            },
+            {
+              label: 'Name the hypothesis B breaks',
+              detail:
+                'B = [[4, 1], [0, 4]] has b = 1 and c = 0, so c ≠ b and nothing above applies to '
+                + 'it. Its discriminant is (4 − 4)² + 4·1·0 = 0, a repeated factor — reached by '
+                + 'the PRODUCT bc being zero while b is not. That route is closed to a symmetric '
+                + 'grid, where bc is b² and can only vanish by b vanishing, which forces the '
+                + 'multiple of the identity. So B is not a counterexample to anything here: it is '
+                + 'the demonstration that the hypothesis does work, and the obstruction the '
+                + 'previous concept found needs an unequal pair of off-diagonal entries to exist '
+                + 'at all.',
+              socratic:
+                'Compare B\'s two off-diagonal entries — does it satisfy the hypothesis every step '
+                + 'above used? Now compute its discriminant from the general formula. It comes out '
+                + 'zero, so B has a repeated factor; but the step before this showed what a zero '
+                + 'discriminant forces on a SYMMETRIC grid. Which of the two entries in the '
+                + 'product bc is zero for B, and why can a symmetric grid never make that product '
+                + 'zero the same way?',
+            },
+          ],
+          answer:
+            'A 2×2\'s discriminant is (a − d)² + 4bc, which symmetry turns into (a − d)² + 4b² — '
+            + 'never negative, and zero only for a multiple of the identity. B reaches a repeated '
+            + 'factor through bc = 0 with b ≠ 0, which is open only to an unsymmetric grid',
+        },
+      },
+    ],
+  },
 ]
 
 /**
@@ -2350,6 +3365,168 @@ const EDGES: ConceptEdge[] = [
       'column j, so a two-step probability is computed by performing one entry of P·P — the ' +
       'multiplication rule with both factors the same matrix, reached from the probability side ' +
       'rather than stated.',
+  },
+
+  /*
+   * THE EIGHTH CONCEPT'S EDGES, AND THE FIRST PROMOTION INTO THIS SUBJECT THAT
+   * OWES AN AREA `links` ENTRY.
+   *
+   * The map node declared TWO prerequisites. `eigenvalues` is a concept of this
+   * subject, so that edge is the ordinary entry below. `rank-nullity` is a
+   * concept of `vectors-and-independence`, so its edge CANNOT be here — an
+   * authored ontology may only name concepts it contains, and `ontologyProblems`
+   * rejects the unknown endpoint when the subject is viewed alone. It is a
+   * `links` entry on `linear-algebra` in atlas-structures.ts, the area the node
+   * left, filed there rather than with either subject because that area owns
+   * neither end. Six promotions into this subject have cost zero `links`
+   * entries and this one costs one, which is a fact about the node and not a
+   * change of practice: this is the first concept here that needs a DIMENSION
+   * COUNT rather than an entry.
+   *
+   * THE EIGENVALUE BRANCH NOW FORKS THREE WAYS. `cayley-hamilton`,
+   * `markov-chains` and this all hang off `eigenvalues` directly and none of
+   * them off each other — correctly, since the reduction rule, the transition
+   * matrix and the change of axes each use the eigenvalue and none uses
+   * another's output. The third point of this concept reads
+   * `cayley-hamilton`'s two matrices and its two degrees, which is a borrowing
+   * and not a dependency: the degrees are quoted as a cross-check on a count
+   * computed here from scratch, so a learner who has not done that concept
+   * loses the last paragraph of one subgoal and nothing else. An edge would
+   * have gated three points on a concept two of them never touch.
+   */
+  {
+    id: 'eigenvalues->diagonalisation',
+    from: 'eigenvalues',
+    to: 'diagonalisation',
+    kind: 'prerequisite',
+    promotedBy: 'author:matrices-and-determinants',
+  },
+
+  /*
+   * TWO CREDIT EDGES, AND THE SECOND ONE IS THE LESS OBVIOUS HALF OF THE WORK.
+   *
+   * `eigenvalues` is the expected one: this concept opens by collecting both
+   * directions that concept found and spends its whole second point on the
+   * factors belonging to them.
+   *
+   * `determinant` is declared here where `cayley-hamilton` deliberately did
+   * NOT declare it, and the difference is worth stating because the two look
+   * alike. There, ad − bc arrived only as a coefficient of the characteristic
+   * polynomial, which is `eigenvalues`' own content already credited by
+   * `eigenvalues => determinant`. Here the determinant is taken of a DIFFERENT
+   * matrix — the one holding the two directions as its columns — and it is
+   * taken for that concept's own reason, a vanishing determinant meaning a
+   * collapse. That is the second point of `determinant` performed on a grid
+   * nothing else in this subject builds, so the credit is this concept's to
+   * claim rather than a second claim on work already credited.
+   */
+  {
+    id: 'diagonalisation=>eigenvalues',
+    from: 'diagonalisation',
+    to: 'eigenvalues',
+    kind: 'encompasses',
+    promotedBy: 'author:matrices-and-determinants',
+    rationale:
+      'The first point begins by collecting both invariant directions and both factors that ' +
+      'concept produced, the second point rests entirely on Au = λu for each of them, and the ' +
+      'third gets its counts the way that concept got every direction it found — by solving ' +
+      '(A − λI)v = 0.',
+  },
+  {
+    id: 'diagonalisation=>determinant',
+    from: 'diagonalisation',
+    to: 'determinant',
+    kind: 'encompasses',
+    promotedBy: 'author:matrices-and-determinants',
+    rationale:
+      'Deciding whether the two directions are axes at all is ad − bc taken on the matrix ' +
+      'holding them as its columns, and the reading that makes the answer mean something is ' +
+      'that concept\'s own: a vanishing determinant is a collapse, so a non-zero one is the two ' +
+      'columns reaching the whole plane.',
+  },
+
+  /*
+   * THE NINTH CONCEPT HANGS OFF THE EIGHTH AND NOT OFF THE EIGENVALUE, which
+   * is the first time the eigenvalue branch has gained a second level rather
+   * than a fourth sibling.
+   *
+   * `cayley-hamilton`, `markov-chains` and `diagonalisation` all sit directly
+   * on `eigenvalues` because none of them uses another's output. This one does:
+   * its first point inherits "two directions taken together are axes" and its
+   * second point replaces the 2×2 solve that concept paid for. Strip
+   * `diagonalisation` out and there is nothing for the dot product to be an
+   * improvement ON, so the edge is the content rather than a tidy ordering.
+   *
+   * `inner-product-spaces` IS THE OTHER PREREQUISITE AND CANNOT BE DECLARED
+   * HERE. It is a concept of `vectors-and-independence`, and an authored
+   * ontology may only name concepts it contains — `ontologyProblems` reports an
+   * unknown endpoint otherwise. That edge is a `links` entry on
+   * `linear-algebra`, the area that owned the departing node, and it is in
+   * atlas-structures.ts.
+   */
+  {
+    id: 'diagonalisation->spectral-theorem',
+    from: 'diagonalisation',
+    to: 'spectral-theorem',
+    kind: 'prerequisite',
+    promotedBy: 'author:matrices-and-determinants',
+  },
+
+  /*
+   * TWO CREDIT EDGES, AND THE INTERESTING PART IS THE THIRD ONE THIS CONCEPT
+   * CANNOT DECLARE.
+   *
+   * `diagonalisation` and `eigenvalues` are both plainly exercised and both are
+   * concepts of this subject, so both are ordinary entries.
+   *
+   * `determinant` IS DECLINED, which puts this concept with `cayley-hamilton`
+   * rather than with `diagonalisation`, and the asymmetry is deliberate. The
+   * eighth concept claimed the determinant because it took ad − bc on a
+   * DIFFERENT matrix — the one holding the two directions as columns — for that
+   * concept's own reason. This one never builds that matrix: the whole point of
+   * the second knowledge point is that a dot product replaces it. The only
+   * determinant here is the coefficient of the characteristic polynomial, which
+   * is `eigenvalues`' own content and is already credited by
+   * `eigenvalues => determinant`. So declaring it would credit one piece of work
+   * twice, which is the test the sixth concept applied and the eighth passed the
+   * other way.
+   *
+   * `inner-product-spaces` IS EXERCISED AND THE EDGE IS EXPRESSIBLE NOWHERE,
+   * which is a real cost of this filing and is recorded rather than worked
+   * around. Every dot product in this concept is that concept's content, so a
+   * learner who does this material has demonstrated it and should not have it
+   * come due as though untouched — which is exactly what `encompasses` exists
+   * for. But the two ends sit in two ontologies, so this file may not name it,
+   * and `MapArea.links` hard-codes `kind: 'prerequisite'` and so cannot carry a
+   * credit edge either. The same shape cost `markov-chains` its
+   * `exercises: ['eigenvalues']` had it been filed in `chance-and-events`; here
+   * the filing is right for every other reason and the edge is the price. It is
+   * asserted as an ABSENCE in tests/atlas.mjs so that a later run adding the
+   * kind to `links` has somewhere to look for what it unblocks.
+   */
+  {
+    id: 'spectral-theorem=>diagonalisation',
+    from: 'spectral-theorem',
+    to: 'diagonalisation',
+    kind: 'encompasses',
+    promotedBy: 'author:matrices-and-determinants',
+    rationale:
+      'The second point computes a vector\'s coordinates in the two invariant directions, which ' +
+      'is that concept\'s first point reached by a cheaper route and checked by rebuilding the ' +
+      'vector exactly as it did; and the third point settles the repeated-factor case that ' +
+      'concept had to leave as a computation, on the same two matrices.',
+  },
+  {
+    id: 'spectral-theorem=>eigenvalues',
+    from: 'spectral-theorem',
+    to: 'eigenvalues',
+    kind: 'encompasses',
+    promotedBy: 'author:matrices-and-determinants',
+    rationale:
+      'The first point finds both factors from the diagonal sum and the determinant and then ' +
+      'both directions by solving (A − λI)v = 0 on each — that concept\'s whole method, run ' +
+      'twice from scratch rather than quoted — and the third point works with the discriminant ' +
+      'of the same characteristic polynomial in letters.',
   },
 ]
 

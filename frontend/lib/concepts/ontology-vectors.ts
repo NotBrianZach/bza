@@ -1424,10 +1424,24 @@ const CONCEPTS: Concept[] = [
             {
               label: 'Apply the weights to the second components',
               detail: '3·(−1) + 1·3 = −3 + 3 = 0.',
+              socratic:
+                'The weights here are handed to you rather than found — the claim is that a 3 on ' +
+                'u and a 1 on v land exactly on (7, 0), and checking a claim means building the ' +
+                'number yourself instead of reading it back off the claim. From forming ' +
+                'combinations you already know the lower slot of the result is assembled out of ' +
+                'lower slots only. Which four of the numbers in front of you does that put in ' +
+                'play, and what do they come to?',
             },
             {
               label: 'And the first, for completeness',
               detail: '3·2 + 1·1 = 7. So 3u + v = (7, 0), as claimed.',
+              socratic:
+                'Agreeing in the lower slot is not the same as being the same point, and the ' +
+                'previous point turned on exactly that gap — a factor the first components were ' +
+                'happy with was still free to fail the second. So the 0 you have leaves the upper ' +
+                'slots entirely unexamined, and they are where (7, 0) could still come apart. ' +
+                'What do those slots give, and what does having both of them settle that the 0 on ' +
+                'its own did not?',
             },
             {
               label: 'What had to be true for weights to exist',
@@ -1435,6 +1449,15 @@ const CONCEPTS: Concept[] = [
                 'u and v point in genuinely different directions. Had v been a multiple of u, ' +
                 'every combination would have stayed on one line and almost no target would be ' +
                 'reachable — which is the next concept.',
+              socratic:
+                'One target, one pair of weights — and the concept claims far more than that, ' +
+                'namely that weights exist for every target in the plane. Nothing in the ' +
+                'arithmetic you just did was about (7, 0) in particular, so whatever carries the ' +
+                'larger claim has to be a property of u and v by themselves. Turn the previous ' +
+                'point\'s test on them and the two components demand different multiples, 1/2 ' +
+                'against −3. What does that disagreement buy you, and where would every ' +
+                'combination of u and v have been confined if the two demands had matched ' +
+                'instead?',
             },
           ],
           answer: '0',
@@ -1478,10 +1501,24 @@ const CONCEPTS: Concept[] = [
             {
               label: 'Test the obvious candidate',
               detail: 'The first components suggest w might be 3u. 3u = (6, −3).',
+              socratic:
+                'This exact pair has been in front of you before, and the first components — the ' +
+                '2 and the 6 — left only one factor in the running. What is being asked now is ' +
+                'not whether w lies on u\'s line but whether the set {u, w} needs both of the ' +
+                'vectors in it, and that gets settled by assembling a combination rather than ' +
+                'by comparing two divisions. Which factor do those first components still ' +
+                'allow, and what pair of numbers does u become once it is scaled by it?',
             },
             {
               label: 'Subtract',
               detail: 'First component of w − 3u: 6 − 6 = 0. The second gives −3 + 3 = 0 too.',
+              socratic:
+                'The zero that closed the previous concept came from subtracting one demanded ' +
+                'factor from another — a single number set against a single number. Here you ' +
+                'are holding two pairs instead, w itself and the scaled copy of u, and a ' +
+                'subtraction between pairs runs slot against slot, so there are two differences ' +
+                'to take rather than one. What do both of them come to, and what would have ' +
+                'been left unsettled had you stopped at the slot that came out at 0 first?',
             },
             {
               label: 'What vanishing proves',
@@ -1489,6 +1526,14 @@ const CONCEPTS: Concept[] = [
                 'w − 3u = 0 is a combination of u and w, with weights 1 and −3, that comes out ' +
                 'at the origin — and the weights are not both zero. That is a DEPENDENCE. The ' +
                 'span of {u, w} is just the line through u, so w was redundant.',
+              socratic:
+                'You are now holding a combination of u and w — a 1 on one of them and a −3 on ' +
+                'the other — that lands on the origin. Every set of vectors whatsoever has a ' +
+                'combination like that going spare: put a weight of zero on everything and the ' +
+                'origin is where you end up, having learnt nothing beyond the fact that zero ' +
+                'times a vector is zero. So arriving at the origin cannot by itself be what ' +
+                'matters. What does your pair of weights have that the free version lacks, and ' +
+                'what does that settle about whether {u, w} needs both of its members?',
             },
           ],
           answer: '0 — w = 3u, so the set is dependent',
@@ -1510,12 +1555,27 @@ const CONCEPTS: Concept[] = [
             {
               label: 'Multiply crosswise and subtract',
               detail: '2·3 − (−1)·1 = 6 + 1 = 7.',
+              socratic:
+                'Crosswise means the first component of one vector pairs with the second of the ' +
+                'other, so neither product is built out of a single vector on its own. One of ' +
+                'these four numbers is negative, and the pairing lands it in the second product ' +
+                '— the one being subtracted rather than the one being subtracted from. Which two ' +
+                'products does that give, and what does taking the second away do to the total ' +
+                'that taking away a positive number would not have done?',
             },
             {
               label: 'Read it',
               detail:
                 'Not zero, so u and v are independent — neither is a multiple of the other, and ' +
                 'together they span the whole plane.',
+              socratic:
+                'The rule asks one thing of that number and one thing only — whether it is zero ' +
+                '— and it is not. Dependence, in the point before this one, meant that one ' +
+                'vector of the pair was already reachable from the other, and that the two of ' +
+                'them together got you no further than a single line. So ruling dependence out ' +
+                'here is saying something about each of those. What does a non-zero answer ' +
+                'settle about whether either of u and v is a multiple of the other, and about ' +
+                'how much of the plane the two of them reach between them?',
             },
             {
               label: 'Why it works',
@@ -1524,6 +1584,16 @@ const CONCEPTS: Concept[] = [
                 'The cross-check is exactly a test for "same ratio", written so that no division ' +
                 'is needed — which matters, since a zero component would make the ratio ' +
                 'undefined.',
+              socratic:
+                'Nothing so far says WHY a zero should mean dependent, so suppose the second ' +
+                'vector really is a multiple of the first — c times it, for some c you are not ' +
+                'told — and put its two components into a₁b₂ − a₂b₁ where b₁ and b₂ stood. Both ' +
+                'terms then come out carrying the same c and the same two components of the ' +
+                'first vector. There is an obvious rival test for the same question: compare the ' +
+                'ratio of the first components against the ratio of the second. What does the ' +
+                'substitution leave the expression equal to, and for how many values of c at ' +
+                'once — and what becomes of the rival test on a pair like (0, 5) and (0, 2), ' +
+                'which the subtraction form settles without complaint?',
             },
             {
               label: 'Where you will meet it again',
@@ -1531,6 +1601,15 @@ const CONCEPTS: Concept[] = [
                 'This is the 2×2 determinant. That it is zero precisely when the columns are ' +
                 'dependent, and that this means the map collapses the plane onto a line, is the ' +
                 'same fact arriving with more machinery.',
+              socratic:
+                'Nothing is computed at this step; what it offers is a claim worth keeping hold ' +
+                'of. Across the two steps before it you have pinned down exactly when this ' +
+                'expression comes out zero, and what a zero then says about the set of points ' +
+                'the pair can reach. The same four numbers and the same subtraction turn up ' +
+                'later inside a larger apparatus, where they are presented as an object in ' +
+                'their own right rather than as a test for anything. What are the two things ' +
+                'you have already settled about this expression that any later account of it ' +
+                'would have to come out agreeing with?',
             },
           ],
           answer: '7 — non-zero, so independent',

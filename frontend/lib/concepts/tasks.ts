@@ -1514,6 +1514,269 @@ const CASES_AND_REGIONS: VariableDeclaration[] = [
 ]
 
 /**
+ * How many members a set has, and how many of the pairs it supplies a relation
+ * uses.
+ *
+ * `n^2` is the supply, `n^2 - r` is what the relation leaves out, and
+ * `2^(n^2)` counts the relations the set carries. Three expressions over one
+ * pair of letters, which is the shape the first point of `relations` is: a
+ * relation is a SUBSET of a fixed supply, so everything about it is counted
+ * against n².
+ *
+ * Separate from `MEMBER_COUNT` and from `CASES_AND_REGIONS` even though all
+ * three declare `n`, for the reason `CASES_AND_REGIONS`' comment gives about
+ * `MEMBER_COUNT`: `n` counts members in one, SETS in another, and here it
+ * counts members again but `r` counts PAIRS rather than regions. Sharing a list
+ * across two readings of one letter claims they are one reading.
+ *
+ * `integer` and not `positive`. The empty set supplies 0² = 0 pairs and carries
+ * 2⁰ = 1 relation — the empty one — which is correct and meaningful rather than
+ * degenerate, and is the same case `MEMBER_COUNT`'s comment protects.
+ */
+const SET_SIZE_AND_PAIRS_USED: VariableDeclaration[] = [
+  { name: 'n', assumptions: { integer: true } },
+  { name: 'r', assumptions: { integer: true } },
+]
+
+/**
+ * A demand for pairs, and how many of them a relation already has.
+ *
+ * `k - m` is a SHORTFALL: how many pairs would have to be added before a
+ * property holds. ONE SUBTRACTION CARRIES ALL THREE PROPERTIES, which is the
+ * reason this is a single list and is the second point's whole claim in one
+ * expression. Reflexivity demands one pair per member; symmetry demands one
+ * reverse per unequal present pair; transitivity demands every pair of the
+ * transitive closure. In each case `k` is what is demanded and `m` is what is
+ * there, and in each case the difference is zero exactly when the property
+ * holds — so the three properties are not three kinds of question, they are one
+ * question asked about three demands.
+ *
+ * TWO LETTERS AND NOT A NAMED PROPERTY, which is the whole encoding decision in
+ * the second point of `relations` and is worth stating because the alternative
+ * is a proxy. "Answer 1 if the relation is symmetric and 0 if not" encodes a
+ * verdict as an integer, which is the multiple-choice-as-arithmetic failure this
+ * file warns about elsewhere; `k - m` asks for a count that happens to be zero
+ * when the verdict is yes, which is a different thing. The task is evaluable at
+ * every input and the verdict is read off the value rather than being the value.
+ *
+ * Declared apart from every other two-symbol subtraction here, `WRITTEN_ENTRIES`
+ * included: there `n - d` subtracted WRITING from objects, and here it subtracts
+ * what is present from what is demanded. Same arithmetic, different claim.
+ */
+const DEMANDED_AND_PRESENT: VariableDeclaration[] = [
+  { name: 'k', assumptions: { integer: true } },
+  { name: 'm', assumptions: { integer: true } },
+]
+
+/**
+ * The sizes of the classes an equivalence relation cuts a set into.
+ *
+ * `p^2 + q^2` and `a^2 + b^2 + c^2` count the relation's pairs: inside a class
+ * of size k all k × k ordered pairs are present and across classes none is, so
+ * the total is the sum of the squares. `m*(n/m)^2` is the same count when the
+ * classes are equal, which is the only case where the class sizes need not be
+ * listed.
+ *
+ * THREE LISTS RATHER THAN ONE N-ARY DECLARATION, because the arity IS the number
+ * of classes and that is one of the two things the third point is about. A
+ * partition into two pieces and a partition into three are different relations,
+ * and an encoding that took a list of sizes would have hidden the count behind
+ * the length of an argument the engine does not see.
+ *
+ * `integer` and not `positive` even though a class of size 0 is not a class. The
+ * assumption list is what the engine simplifies with, and nothing below depends
+ * on a sign; declaring `positive` would also be a claim about the mathematics
+ * that the material does not make — the empty partition of the empty set has no
+ * classes at all rather than one class of size 0.
+ */
+const TWO_CLASS_SIZES: VariableDeclaration[] = [
+  { name: 'p', assumptions: { integer: true } },
+  { name: 'q', assumptions: { integer: true } },
+]
+
+const THREE_CLASS_SIZES: VariableDeclaration[] = [
+  { name: 'a', assumptions: { integer: true } },
+  { name: 'b', assumptions: { integer: true } },
+  { name: 'c', assumptions: { integer: true } },
+]
+
+const MEMBERS_AND_CLASSES: VariableDeclaration[] = [
+  { name: 'n', assumptions: { integer: true } },
+  { name: 'm', assumptions: { integer: true } },
+]
+
+/**
+ * How many members an order is on, and how many of its pairs of distinct members
+ * are settled one way or the other.
+ *
+ * `n*(n-1)/2 - k` is the number of INCOMPARABLE pairs: of the n(n − 1)/2 ways to
+ * pick two different members, subtract the comparable ones. Zero means the order
+ * is total — a line the members can be listed along — and a nonzero count is a
+ * count of gaps in the picture, so the two answers differ in kind.
+ *
+ * `integer` rather than `positive`, and here the loose declaration is doing real
+ * work: n(n − 1)/2 at n = 1 is 0 and at n = 0 is 0, which is right in both cases
+ * — a one-member order and an empty one each leave nothing incomparable and are
+ * each trivially total.
+ */
+const ORDER_MEMBERS_AND_COMPARABLE_PAIRS: VariableDeclaration[] = [
+  { name: 'n', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
+
+/**
+ * How many members an order is on, and how many of them divide some other
+ * member.
+ *
+ * `n - b` is the number of MAXIMAL members: take away the ones with something
+ * above them and what is left are the tops. A partial order can have several and
+ * a total order has exactly one, which is the fourth point's second reading of
+ * the same arrangement.
+ *
+ * DECLARED APART FROM `ORDER_MEMBERS_AND_COMPARABLE_PAIRS` even though both
+ * carry `n` over the same four members, and the reason is mechanical rather than
+ * editorial: a declaration naming a symbol the given does not use cannot be
+ * bumped by the "the answer moves when any one of its inputs moves" check this
+ * file's groups write, because `task.at` has no entry to add one to. A list that
+ * covers two expressions between them is therefore a list that no group can
+ * assert sensitivity over, which is a worse trade than one extra declaration.
+ */
+const ORDER_MEMBERS_AND_NON_MAXIMAL: VariableDeclaration[] = [
+  { name: 'n', assumptions: { integer: true } },
+  { name: 'b', assumptions: { integer: true } },
+]
+
+/**
+ * How many vertices a graph is on, where that is the only input.
+ *
+ * Three expressions over one letter, and the reason they share a list is that
+ * they are three readings of the same supply. `n*(n-1)/2` is how many edges n
+ * vertices make available — the ordered supply n² with the diagonal removed and
+ * the two orders of each pair identified. `2^(n*(n-1)/2)` counts the graphs on
+ * those vertices, each available edge independently in or out. `n - 1` is the
+ * fewest edges a connected graph on them can have, which is a BOUND and not a
+ * test: the fourth point's graph has 8 and is disconnected.
+ *
+ * SEPARATE FROM `SET_SIZE_AND_PAIRS_USED` even though both declare `n` over a
+ * finite set, and the distinction is the one the concept is about. There `n`
+ * sized a set whose relation is a subset of n² ORDERED pairs; here it sizes a
+ * vertex set whose graph is a subset of n(n − 1)/2 UNORDERED ones. Sharing the
+ * list would have claimed the halving was a detail of notation when it is the
+ * definition of undirected.
+ *
+ * `integer` and not `positive`, matching every other count in this subject. The
+ * empty graph supplies 0 edges and carries 2⁰ = 1 graph — itself — and n − 1 at
+ * n = 0 is −1, which is meaningless as an edge count and is not asked for: the
+ * declaration describes the symbol, not the range the prompts use.
+ */
+const GRAPH_VERTEX_COUNT: VariableDeclaration[] = [
+  { name: 'n', assumptions: { integer: true } },
+]
+
+/**
+ * How many vertices a graph is on, and how many of the available edges it uses.
+ *
+ * `n*(n-1)/2 - e` is how many edges the graph leaves out, and it is asked at two
+ * bindings in two different knowledge points: (6, 8) counts the absent edges of
+ * the whole divisors-of-12 graph, and (5, 8) counts the pairs no edge joins once
+ * the isolated vertex is set aside. The second is the one the path point needs,
+ * because every pair it finds there turns out to be at distance 2.
+ *
+ * THE SAME ARITHMETIC AS `ORDER_MEMBERS_AND_COMPARABLE_PAIRS` AND A DIFFERENT
+ * CLAIM, which is why it is a second list rather than a reuse. There
+ * `n*(n-1)/2 - k` subtracted the COMPARABLE pairs of an order from the same
+ * supply; here it subtracts the EDGES of a graph. The two coincide for a reason
+ * the material states — comparability and adjacency are both relations on
+ * unordered pairs — and a single list would have asserted that an order's
+ * comparability graph and a graph are the same object rather than letting the
+ * concept argue it.
+ */
+const GRAPH_VERTICES_AND_EDGES: VariableDeclaration[] = [
+  { name: 'n', assumptions: { integer: true } },
+  { name: 'e', assumptions: { integer: true } },
+]
+
+/**
+ * The number of edges, as the input to the handshake lemma run forwards.
+ *
+ * `2*e` is the degree sum. One letter, because that is the content: the degree
+ * sum is determined by the number of edges and by nothing else about the shape —
+ * eight edges arranged any of the 6435 ways give 16.
+ */
+const GRAPH_EDGE_COUNT: VariableDeclaration[] = [
+  { name: 'e', assumptions: { integer: true } },
+]
+
+/**
+ * Six degrees, one letter each, to be added and halved.
+ *
+ * `(a+b+c+d+e+f)/2` is the handshake lemma run backwards — the degree sum counts
+ * ENDS, there are two per edge, so halving it gives the edges. SIX PLAIN LETTERS
+ * RATHER THAN A SUM VARIABLE, for the reason `OPTION_COUNTS` gives about the
+ * product rule: a learner who writes 0 + 3 + 2 + 3 + 4 + 4 and halves it has
+ * performed the lemma, where one handed the sum 16 has only divided by 2.
+ *
+ * `e` HERE IS A DEGREE AND NOT THE EDGE COUNT, which is worth the warning
+ * because `GRAPH_EDGE_COUNT` two lists up uses the same letter for the other
+ * quantity. The lists are separate exactly so that the two readings are not
+ * claimed to be one, and the prompt names the six degrees in order so a learner
+ * never has to guess which letter is which.
+ */
+const SIX_VERTEX_DEGREES: VariableDeclaration[] = [
+  { name: 'a', assumptions: { integer: true } },
+  { name: 'b', assumptions: { integer: true } },
+  { name: 'c', assumptions: { integer: true } },
+  { name: 'd', assumptions: { integer: true } },
+  { name: 'e', assumptions: { integer: true } },
+  { name: 'f', assumptions: { integer: true } },
+]
+
+/**
+ * How many vertices, and the degree sum one of two complementary graphs has.
+ *
+ * `n*(n-1) - s` is the OTHER one's degree sum. At each vertex the two degrees
+ * add to n − 1, so over all n vertices the two sums add to n(n − 1) — which is
+ * the ordered supply, arriving here as a degree total rather than as a count of
+ * pairs, and is the third thing n(n − 1) means in this subject.
+ */
+const GRAPH_VERTICES_AND_DEGREE_SUM: VariableDeclaration[] = [
+  { name: 'n', assumptions: { integer: true } },
+  { name: 's', assumptions: { integer: true } },
+]
+
+/**
+ * How many vertices a path visits.
+ *
+ * `v - 1` is its LENGTH, because a path's length counts edges and not vertices.
+ * One subtraction for the only off-by-one in the definition, and it is asked
+ * rather than told because the wrong answer here is the number a learner reads
+ * straight off the drawing.
+ */
+const PATH_VERTEX_COUNT: VariableDeclaration[] = [
+  { name: 'v', assumptions: { integer: true } },
+]
+
+/**
+ * How many vertices a graph has, and how many of them a search reaches.
+ *
+ * `n - r` is how many cannot be reached, and it is the subject's shortfall
+ * idiom applied to connectedness: zero exactly when the graph is connected, and
+ * a nonzero answer names that many particular vertices. Asked at (6, 5) where it
+ * is 1 and at (5, 5) where it is 0 — the same pairing every property in the
+ * concept above gets, so that the measurement is seen to distinguish graphs
+ * rather than to come out zero on everything.
+ *
+ * Separate from `GRAPH_VERTICES_AND_EDGES` though both carry `n` over the same
+ * vertices: `e` counts edges and `r` counts VERTICES, so a list covering both
+ * would have two readings of one supply, and separate from
+ * `SET_SIZE_AND_PAIRS_USED` for the reason that list's own comment gives.
+ */
+const GRAPH_VERTICES_AND_REACHED: VariableDeclaration[] = [
+  { name: 'n', assumptions: { integer: true } },
+  { name: 'r', assumptions: { integer: true } },
+]
+
+/**
  * The option counts of a sequence of choices, one letter per choice.
  *
  * `a*b*c` IS the product rule, which is why the list is three plain integers and
@@ -9860,6 +10123,259 @@ export const TASKS: PracticeTask[] = [
     reference: '1/48',
   },
 
+  // ── matrices-and-determinants: the eighth concept ───────────────────────
+  //
+  // FOUR TASKS, AND THE RUNNING MATRIX COMES BACK WITH BOTH OF ITS DIRECTIONS.
+  // A = [[3,1],[2,2]] has (1,1) belonging to 4 and (1,-2) belonging to 1, and
+  // the fifth concept found each of those in a separate worked example. So
+  // three of these four need no new matrix at all; the fourth has to leave it,
+  // because A's two factors are DISTINCT and the question "are there two
+  // independent directions" is vacuous on it. It borrows the sixth concept's
+  // pair instead of inventing one, which is the same discipline the sixth
+  // concept applied at the same position.
+  //
+  // THE FOUR ANSWERS ARE -3, 2, 2051 AND 1, AND THE SHAPES ARE DELIBERATELY
+  // DIFFERENT. A determinant that decides whether the method applies; a
+  // coordinate that is one half of a unique pair; a component of A^5 v; and a
+  // count of directions. None of the four is an entry of a product, which is
+  // what every task of the first four concepts was.
+  //
+  // WHAT NONE OF THEM ASKS FOR IS AN ENTRY OF P, D OR P^-1, and that is the
+  // line the promotion drew rather than an omission. Writing A as PDP^-1 is an
+  // answer that is a matrix, which is the surviving half of this subject's
+  // `covers` refusal; working in the coordinates throughout is where the
+  // content is. See the eighth-concept heading in ontology-matrices.ts.
+  {
+    id: 'eigen-directions-span-the-plane-1',
+    knowledgePointId: 'two-eigen-directions-become-coordinates',
+    kind: 'evaluate',
+    prompt:
+      'A = [[3, 1], [2, 2]] leaves u = (1, 1) alone up to a factor of 4 and w = (1, -2) alone '
+      + 'up to a factor of 1. The two are coordinates for the plane only if nothing collapses, '
+      + 'which is the determinant of the matrix holding them as its COLUMNS: u1*w2 - u2*w1. '
+      + 'Evaluate it. Anything non-zero means every vector in the plane is a combination of u '
+      + 'and w in exactly one way.',
+    given: 'u1*w2 - u2*w1',
+    variables: VEC_UW,
+    at: { u1: '1', u2: '1', w1: '1', w2: '-2' },
+    // 1*(-2) - 1*1 = -3. Negative and that is not a defect: the test is
+    // vanishing or not, and the sign only records which way round the two
+    // columns were written. Swap u and w and the answer is +3 with the same
+    // meaning, which is worth knowing before marking a learner's sign wrong.
+    reference: '-3',
+  },
+  {
+    id: 'eigenbasis-coordinate-1',
+    knowledgePointId: 'two-eigen-directions-become-coordinates',
+    kind: 'evaluate',
+    prompt:
+      'u = (1, 1) and w = (1, -2) are the directions A = [[3, 1], [2, 2]] leaves alone, and '
+      + 'v = (5, -4). Writing v = c1*u + c2*w gives one equation per component, and solving the '
+      + 'pair by the cross-check this subject already owns gives '
+      + 'c1 = (v1*w2 - v2*w1)/(u1*w2 - u2*w1). Find c1 — the coordinate of v on the direction A '
+      + 'scales by 4.',
+    given: '(v1*w2 - v2*w1)/(u1*w2 - u2*w1)',
+    variables: [...VEC_UW, ...VEC_V],
+    at: { u1: '1', u2: '1', w1: '1', w2: '-2', v1: '5', v2: '-4' },
+    // (5*(-2) - (-4)*1)/(-3) = (-10 + 4)/(-3) = 2. The other coordinate is 3
+    // and 2*(1,1) + 3*(1,-2) = (5,-4) rebuilds v, which is the check the worked
+    // example's last subgoal makes. Note the DENOMINATOR is the previous task's
+    // answer: this quotient is why that determinant had to be non-zero, so a
+    // learner who got -3 there has already computed half of this.
+    reference: '2',
+  },
+  {
+    id: 'eigenbasis-power-component-1',
+    knowledgePointId: 'in-those-axes-the-map-is-two-separate-scalings',
+    kind: 'evaluate',
+    prompt:
+      'A = [[3, 1], [2, 2]], and v = (5, -4) is 2*(1, 1) + 3*(1, -2) — coordinates 2 and 3 on '
+      + 'directions A scales by L1 = 4 and L2 = 1. One application multiplies each coordinate by '
+      + 'its own factor and mixes nothing, so after five applications the coordinates are c1*L1^5 '
+      + 'and c2*L2^5. The first component of A^5 v is c1*L1^5 + c2*L2^5, both directions having '
+      + 'first component 1. Evaluate it.',
+    given: 'c1*L1^5 + c2*L2^5',
+    variables: [
+      { name: 'c1', assumptions: { real: true } },
+      { name: 'c2', assumptions: { real: true } },
+      { name: 'L1', assumptions: { real: true } },
+      { name: 'L2', assumptions: { real: true } },
+    ],
+    at: { c1: '2', c2: '3', L1: '4', L2: '1' },
+    // 2*1024 + 3 = 2051, checked against five direct applications of A to
+    // (5,-4): (11,2), (35,26), (131,122), (515,506), (2051,2042).
+    //
+    // THIS IS THE TASK THE SIXTH CONCEPT'S ROUTE CANNOT PRODUCE, which is the
+    // same test that block applies to its own coefficients. Cayley-Hamilton
+    // gives A^5 = pA + qI and then four entries; it never yields the pair
+    // (2*4^5, 3), so the split of 2051 into a term growing by 4 each step and a
+    // term fixed since v was written is only visible from this route. A learner
+    // who answers 2051 by multiplying matrices out has the number and not the
+    // point, which is why the prompt names the two coordinates rather than v.
+    reference: '2051',
+  },
+  {
+    id: 'count-the-invariant-directions-1',
+    knowledgePointId: 'whether-there-is-an-eigenbasis-is-a-count-of-directions',
+    kind: 'evaluate',
+    prompt:
+      'B = [[4, 1], [0, 4]] has 4 as its only factor, repeated, so whether it has TWO '
+      + 'independent invariant directions has to be computed rather than inferred. B - 4I sends '
+      + 'every vector to the origin — two directions — exactly when a - d, b and c all vanish. '
+      + 'Evaluate (a - d)^2 + b^2 + c^2, which is zero exactly then. Anything non-zero means '
+      + 'B - 4I still pins one of the two unknowns, so B leaves ONE direction alone and has no '
+      + 'eigenbasis.',
+    given: '(a - d)^2 + b^2 + c^2',
+    variables: MATRIX_ABCD,
+    at: { a: '4', b: '1', c: '0', d: '4' },
+    // 0 + 1 + 0 = 1. For C = [[4,0],[0,4]] the same expression gives 0, which is
+    // the other half of the worked example, so one task covers both matrices by
+    // being evaluated at two bindings.
+    //
+    // THE SQUARES ARE BOOKKEEPING AND NOTHING MORE, which is worth saying so
+    // that nobody reads a quadratic form into them. The claim is that three
+    // quantities each vanish; a sum of squares of reals is zero exactly when
+    // every term is, so squaring is how three conditions become one number the
+    // engine can settle. (a - d) + b + c would NOT do — it vanishes at
+    // a - d = 1, b = -1, c = 0, a matrix with one direction.
+    reference: '1',
+  },
+
+  // ── matrices-and-determinants: the ninth concept ────────────────────────
+  //
+  // FOUR TASKS, AND NOT ONE OF THEM FORMS Q. The usual statement of the
+  // spectral theorem is A = QLQ^T, a product of three matrices, and that is the
+  // surviving half of this subject's `covers` refusal — each of the Jordan form
+  // and the SVD "answers with a matrix and nothing here can ask for one". The
+  // promotion's claim is that the orthonormal eigenbasis is NOT a third member
+  // of that sentence, and these four are what the claim rests on: a dot
+  // product, a dot product that fails, a coordinate, and a discriminant. Every
+  // answer is a number and no task mentions a transpose.
+  //
+  // THE FOUR ANSWERS ARE 0, -1, 9 AND 25, AND THE SECOND IS THERE TO MAKE THE
+  // FIRST MEAN SOMETHING. A test whose answer is 0 on every matrix anybody is
+  // shown is not a test, so the pair runs the same arithmetic on the symmetric
+  // A = [[4,2],[2,7]] and on the EIGHTH concept's own running matrix
+  // A = [[3,1],[2,2]], which is not symmetric and whose two directions have dot
+  // product -1. A learner who gets 0 and then -1 has seen the hypothesis do
+  // work; a learner who only ever gets 0 has seen a ritual.
+  //
+  // THE THIRD IS THE ONE THE PREVIOUS CONCEPT CANNOT PRODUCE. `eigenbasis-
+  // coordinate-1` reaches the same KIND of answer through
+  // (v1*w2 - v2*w1)/(u1*w2 - u2*w1) — a 2x2 cross-check, which is what the
+  // eighth concept paid. Here it is (v.u)/(u.u), two dot products and one
+  // division, and the whole content of the second knowledge point is that
+  // perpendicularity is what buys the difference. The two tasks are deliberately
+  // the same shape with different machinery.
+  //
+  // THE FOURTH USES THE GENERAL DISCRIMINANT RATHER THAN THE SYMMETRIC ONE, and
+  // that is the point of it. (a - d)^2 + 4*b*c is every 2x2's, and symmetry
+  // enters by c = b turning 4*b*c into a square. Evaluated at the symmetric
+  // matrix it gives 25; at B = [[4,1],[0,4]] it gives 0, a repeated factor
+  // reached through the PRODUCT vanishing while b does not — which is the route
+  // a symmetric grid has no access to. One task covers the theorem and its
+  // counterexample by being evaluated at two bindings, the same economy the
+  // eighth concept's count task used.
+  {
+    id: 'symmetric-directions-are-perpendicular-1',
+    knowledgePointId: 'the-two-directions-of-a-symmetric-grid-are-perpendicular',
+    kind: 'evaluate',
+    prompt:
+      'A = [[4, 2], [2, 7]] is symmetric, and it leaves u = (1, 2) alone up to a factor of 8 '
+      + 'and w = (2, -1) alone up to a factor of 3. Whether the two meet at a right angle is the '
+      + 'one product of two vectors that returns a number, which `inner-product-spaces` owns: '
+      + 'u1*w1 + u2*w2. Evaluate it. Zero means perpendicular, which the previous concept\'s '
+      + 'determinant test cannot see either way.',
+    given: 'u1*w1 + u2*w2',
+    variables: VEC_UW,
+    at: { u1: '1', u2: '2', w1: '2', w2: '-1' },
+    // 1*2 + 2*(-1) = 2 - 2 = 0. The determinant of the matrix holding the pair
+    // as columns is 1*(-1) - 2*2 = -5, non-zero, so the previous concept's test
+    // passes too — it says the pair reaches the plane and says nothing about the
+    // angle. Both facts hold and this is the stronger one.
+    reference: '0',
+  },
+  {
+    id: 'unsymmetric-directions-are-not-perpendicular-1',
+    knowledgePointId: 'the-two-directions-of-a-symmetric-grid-are-perpendicular',
+    kind: 'evaluate',
+    prompt:
+      'The previous concept\'s matrix A = [[3, 1], [2, 2]] is NOT symmetric — the entry above '
+      + 'the diagonal is 1 and the one below is 2 — and it leaves u = (1, 1) alone up to a '
+      + 'factor of 4 and w = (1, -2) alone up to a factor of 1. Run the same test on this pair: '
+      + 'evaluate u1*w1 + u2*w2. A non-zero answer means the two directions are axes without '
+      + 'being perpendicular, so the right angle is bought by the symmetry rather than by having '
+      + 'two eigen-directions.',
+    given: 'u1*w1 + u2*w2',
+    variables: VEC_UW,
+    at: { u1: '1', u2: '1', w1: '1', w2: '-2' },
+    // 1*1 + 1*(-2) = -1. The sign carries no meaning here and the magnitude
+    // carries none either: the only question is vanishing or not. What the task
+    // is for is that the previous task's 0 would otherwise be unfalsifiable —
+    // the same expression on the same subject's other running matrix gives
+    // something else, which is the hypothesis doing work.
+    reference: '-1',
+  },
+  {
+    id: 'coordinate-by-dot-product-1',
+    knowledgePointId: 'perpendicular-axes-make-a-coordinate-one-division',
+    kind: 'evaluate',
+    prompt:
+      'u = (1, 2) and w = (2, -1) are the perpendicular directions A = [[4, 2], [2, 7]] leaves '
+      + 'alone, and v = (21, 12). Writing v = c1*u + c2*w and dotting both sides with u kills '
+      + 'the c2 term, because u.w is 0 — so c1 = (v1*u1 + v2*u2)/(u1*u1 + u2*u2) with nothing '
+      + 'solved. Find c1, the coordinate of v on the direction A scales by 8.',
+    given: '(v1*u1 + v2*u2)/(u1*u1 + u2*u2)',
+    variables: [...VEC_UW, ...VEC_V],
+    at: { u1: '1', u2: '2', w1: '2', w2: '-1', v1: '21', v2: '12' },
+    // (21 + 24)/(1 + 4) = 45/5 = 9. The other coordinate is 30/5 = 6 and
+    // 9*(1,2) + 6*(2,-1) = (21,12) rebuilds v, which is the check the worked
+    // example's third subgoal makes.
+    //
+    // w IS BOUND AND UNUSED, DELIBERATELY. The expression does not mention it,
+    // and that is the content: the previous concept's coordinate task divides by
+    // u1*w2 - u2*w1 and so cannot be computed without the other direction at
+    // all. Declaring w here and not needing it is what the shortcut looks like
+    // from the task's side.
+    reference: '9',
+  },
+  {
+    id: 'symmetric-discriminant-is-a-square-1',
+    knowledgePointId: 'symmetry-is-a-guarantee-where-the-count-was-a-check',
+    kind: 'evaluate',
+    prompt:
+      'Every 2x2 [[a, b], [c, d]] has characteristic polynomial L^2 - (a + d)L + (a*d - b*c), '
+      + 'whose discriminant works out as (a - d)^2 + 4*b*c. Evaluate it for the symmetric '
+      + 'A = [[4, 2], [2, 7]]. A symmetric grid has c = b, so the second term is 4*b^2 and the '
+      + 'whole expression is a sum of two squares — never negative, so the two factors are '
+      + 'always real.',
+    given: '(a - d)^2 + 4*b*c',
+    variables: MATRIX_ABCD,
+    at: { a: '4', b: '2', c: '2', d: '7' },
+    // (4-7)^2 + 4*2*2 = 9 + 16 = 25, whose square root is 5, and (11 +/- 5)/2
+    // gives the 8 and the 3 the first point found. Checked against the factored
+    // polynomial rather than against the formula: (L-3)(L-8) = L^2 - 11L + 24,
+    // and 11^2 - 4*24 = 121 - 96 = 25 agrees.
+    //
+    // THE SAME EXPRESSION AT B = [[4,1],[0,4]] GIVES 0, which is the other half
+    // of the worked example, so one task covers the theorem and the matrix the
+    // previous concept found no eigenbasis for. The reading is the point: zero
+    // means a repeated factor, and B gets there through the PRODUCT b*c being
+    // zero while b is not. On a symmetric grid b*c is b^2 and vanishes only when
+    // b does, which forces a multiple of the identity — the case with TWO
+    // directions rather than one.
+    //
+    // THE GENERAL FORM IS USED RATHER THAN (a - d)^2 + 4*b^2 FOR THAT REASON
+    // ALONE, and the two really do disagree. At B the symmetric form reads b and
+    // ignores c and gives 4 — a non-zero discriminant, so distinct real factors
+    // — while B's actual discriminant is 0 and its factor is repeated. So the
+    // symmetric form is not merely narrower: applied outside its hypothesis it
+    // returns the wrong number, in the direction that hides the obstruction the
+    // previous concept found. Writing b*c keeps the hypothesis visible inside
+    // the expression and makes the task evaluable at B at all.
+    reference: '25',
+  },
+
   // ── vectors-and-independence ────────────────────────────────────────────
   //
   // Twelve tasks, all exactly rulable: three on the plane the components are
@@ -17458,6 +17974,774 @@ export const TASKS: PracticeTask[] = [
     // clean calculation of the wrong thing rather than a small error.
     reference: '125/1728',
     at: { b: '5', m: '12' },
+  },
+
+  // ── relations-and-orders, fifty-eighth promotion: relations
+  //
+  // Fifteen tasks, all `evaluate`, all settled by exact integer arithmetic with
+  // no worker. THE KIND LIST BEING ONE ENTRY IS THE POINT HERE AND NOT A
+  // SHORTFALL, because this concept was refused for four promotions on the
+  // ground that its content is three judgements no kind can grade. The encoding
+  // is what answers that:
+  //
+  //     a relation                  a count of ORDERED pairs
+  //     the supply it sits in       n^2, from the ground set's size
+  //     what it leaves out          n^2 - r
+  //     how many relations exist    2^(n^2), each pair independently in or out
+  //     a property HOLDING          k - m = 0, demanded minus present
+  //     a property FAILING          k - m > 0, and the value is how many pairs
+  //     an equivalence relation     the sum of the squares of its class sizes
+  //     an order's incomparability  n*(n-1)/2 - k
+  //     an order's tops             n - b
+  //
+  // ONE SUBTRACTION CARRIES ALL THREE PROPERTIES, which is the strongest single
+  // claim in this block. `k - m` is asked six times: twice for reflexivity, at
+  // (4, 4) and (4, 0); twice for symmetry, at (14, 9) and (7, 7); twice for
+  // transitivity, at (9, 9) and (9, 7). Six distinct bindings, and no two tasks
+  // in this file share an expression AND a substitution. The three properties
+  // are therefore not three kinds of question in this material — they are one
+  // question asked about three demands, which is what makes the refusal's "three
+  // defining properties are judgements" answerable at all rather than answerable
+  // three times.
+  //
+  // EACH PROPERTY IS ASKED ONCE AT ZERO AND ONCE ABOVE IT, AND THAT PAIRING IS
+  // LOAD-BEARING. A test whose answer is 0 on everything is a ritual — it cannot
+  // distinguish "this relation is symmetric" from "this expression is always 0" —
+  // and the fifty-seventh promotion's perpendicularity point made the same
+  // argument about a dot product. So the three relations on A = {1, 2, 3, 6} are
+  // chosen for disagreement rather than for illustration:
+  //
+  //     D   a divides b              9 pairs   reflexive 0, symmetric 5, transitive 0
+  //     F   gcd(a, b) > 1            7 pairs   reflexive 1, symmetric 0, transitive 2
+  //     P   same parity              8 pairs   reflexive 0, symmetric 0, transitive 0
+  //
+  // Neither D nor F dominates, which is what shows the three demands are
+  // independent, and P meeting all three is the entry condition to the third
+  // point.
+  //
+  // THE SYMMETRIC SHORTFALL IS ENCODED AS A CLOSURE SIZE, NOT AS A COUNT OF
+  // UNPAIRED PAIRS, and the choice is worth a line because the other encoding
+  // was drafted first. "How many present pairs lack their reverse" for D is 5,
+  // reached at (5, 0); "how large is the symmetric closure, less how large is
+  // the relation" is also 5, reached at (14, 9). The second was kept for two
+  // reasons. It avoids a collision — (4, 0) is already the reflexive shortfall
+  // of strict divisibility, and (5, 0) would have been a third binding with a
+  // zero in it. And the 14 is `sets`' own union repair applied here:
+  // |R ∪ Rᵀ| = |R| + |Rᵀ| − |R ∩ Rᵀ| = 9 + 9 − 4 = 14, where the intersection
+  // of a relation with its reverse is exactly the diagonal. So the prerequisite
+  // edge earns its keep inside a task rather than only in the `because`.
+  //
+  // THE EQUIVALENCE COUNT IS ASKED THREE WAYS SO THAT THE NUMBER OF CLASSES IS
+  // SEEN NOT TO DETERMINE IT. `p^2 + q^2` at (2, 2) is 8, which is P on A.
+  // `m*(n/m)^2` at (12, 3) is 48, which is congruence mod 3 on 1 to 12 and is
+  // the even-cut shortcut. `a^2 + b^2 + c^2` at (5, 4, 3) is 50 — the same
+  // twelve members and the same three classes, and a different relation. 48
+  // against 50 is the whole of why the sum of squares is the formula and "twelve
+  // members, three classes" is not.
+  //
+  // THE ORDER TASKS REUSE ONE EXPRESSION AT TWO GROUND SETS, and the verdicts
+  // differ in KIND rather than in size, which is the same shape the property
+  // pairs have. `n*(n-1)/2 - k` at (4, 5) is 1 — divisibility on {1, 2, 3, 6}
+  // leaves 2 and 3 incomparable, so the arrangement branches. At (4, 6) it is 0
+  // — divisibility on {1, 2, 4, 8} settles every pair, so the order is TOTAL and
+  // the members can be written in one increasing list. Zero is not a small
+  // amount of branching; it is a different fact, and it is the first claim in
+  // this concept that fails on infinite sets.
+  //
+  // WHAT CANNOT BE ASKED FOR IS A RELATION, OR A VERDICT. The engine grades an
+  // expression, so "write down the transitive closure of F" has no form and
+  // neither has "is D symmetric". The cost is specific and is the same one
+  // ontology-sets.ts names: a learner can be asked how many pairs are missing
+  // and not WHICH, so no task here catches somebody with the right count by the
+  // wrong route. The four worked examples write out every pair of every relation
+  // they use, which is the compensation.
+  //
+  // NO `transform_to_form`. The forms this file ships are claims about an
+  // algebraic shape, and nothing here demands a shape: `p^2 + q^2` is asked
+  // because it is how many pairs there are, not because the answer must be
+  // written as a sum of squares. NO `justify` and NO `counterexample` — the
+  // `justify` ask is "prove that sharing a factor is not transitive", and
+  // naming either kind in an objective would promise an observation nothing in
+  // this build can make. The shortfall is a partial replacement and the
+  // ontology file says it is partial.
+  //
+  // NO `domainConditions` ON ANY OF THE FIFTEEN. Every expression is a sum,
+  // difference or product of counts, a square, or 2 raised to one, and the one
+  // division — `n/m` inside the even-cut shortcut — is by the number of classes,
+  // which cannot be zero in a partition of a non-empty set and is substituted as
+  // 3. Nothing is undefined at any declared input.
+  {
+    id: 'a-set-supplies-every-ordered-pair-of-its-members-1',
+    knowledgePointId: 'a-relation-is-a-set-of-ordered-pairs-and-its-size-is-a-count',
+    kind: 'evaluate',
+    prompt:
+      'A = {1, 2, 3, 6}, the common divisors of 12 and 18. A relation on A is a set of ORDERED '
+      + 'pairs of members of A, so before asking which pairs a particular relation keeps, count '
+      + 'how many there are to choose from. A pair has a first member and a second and both are '
+      + 'free, so there are 4 choices for the first and 4 for the second. Evaluate n^2 at n = 4. '
+      + 'Your answer counts (2, 6) and (6, 2) as two different pairs, which is the one place '
+      + 'this subject parts company with the sets below it — there a listing\'s order carried no '
+      + 'information, and here it carries all of it.',
+    given: 'n^2',
+    variables: SET_SIZE_AND_PAIRS_USED,
+    // 4² = 16.
+    //
+    // THE GROUND SET IS THE PREREQUISITE'S LAST ANSWER, not a fresh four-member
+    // set. {1, 2, 3, 6} is where the `sets` concept's first worked example
+    // finishes — the common divisors of 12 and 18, proved equal to the divisors
+    // of 6 by double inclusion — and its size 4 is that concept's answer to two
+    // of its own tasks. Every relation in this concept's first, second and
+    // fourth points lives on it.
+    reference: '16',
+    at: { n: '4' },
+  },
+  {
+    id: 'a-relation-leaves-the-rest-of-the-supply-out-1',
+    knowledgePointId: 'a-relation-is-a-set-of-ordered-pairs-and-its-size-is-a-count',
+    kind: 'evaluate',
+    prompt:
+      'On A = {1, 2, 3, 6} the relation D of "a divides b" is the nine pairs (1,1), (1,2), '
+      + '(1,3), (1,6), (2,2), (2,6), (3,3), (3,6), (6,6) — and those nine pairs ARE the '
+      + 'relation, not a consequence of it. A supplies 16 ordered pairs in all. Evaluate '
+      + 'n^2 - r at n = 4, r = 9. Your answer is how many pairs D leaves out, and because the '
+      + 'supply is fixed you could name every one of them rather than estimate: they are the '
+      + 'pairs where the first member is larger than the second or shares no factor with it.',
+    given: 'n^2 - r',
+    variables: SET_SIZE_AND_PAIRS_USED,
+    // 16 − 9 = 7, namely (2,1), (2,3), (3,1), (3,2), (6,1), (6,2), (6,3).
+    //
+    // THE COMPLEMENT IS ITSELF A RELATION, which is the first sign that the
+    // operations of the concept below apply here unchanged — a relation is a set
+    // and 16 is its universe, so "a does not divide b" is the complement in the
+    // sense `sets` defines, with the universe stated as that concept insists.
+    reference: '7',
+    at: { n: '4', r: '9' },
+  },
+  {
+    id: 'each-available-pair-is-an-independent-in-or-out-choice-1',
+    knowledgePointId: 'a-relation-is-a-set-of-ordered-pairs-and-its-size-is-a-count',
+    kind: 'evaluate',
+    prompt:
+      'Count the relations on A = {1, 2, 3, 6} — not the pairs, the relations. A relation is '
+      + 'settled by going through the 16 available pairs and deciding in or out for each, and '
+      + 'the decisions do not constrain one another: nothing stops a relation holding (2, 6) and '
+      + 'not (6, 2), or holding neither, or both. So there are 16 independent two-way choices. '
+      + 'Evaluate 2^(n^2) at n = 4. This is the subset count from the concept below with PAIRS '
+      + 'playing the part the members played there.',
+    given: '2^(n^2)',
+    variables: SET_SIZE_AND_PAIRS_USED,
+    // 2^(4²) = 2¹⁶ = 65536.
+    //
+    // THE TWO SIXTEENS IN THIS CONCEPT ARE DIFFERENT SIXTEENS and the prompt
+    // does not rely on a learner noticing. `sets` counts the subsets of a
+    // four-member set as 2⁴ = 16; here 16 = 4² counts the PAIRS the same set
+    // supplies, and it is the second 16 that becomes this exponent. The worked
+    // example pulls the collision apart in as many words, because a learner who
+    // reads them as one number has the right answer by the wrong route and no
+    // task here could catch it.
+    reference: '65536',
+    at: { n: '4' },
+  },
+  {
+    id: 'the-reflexive-shortfall-is-zero-when-every-member-relates-to-itself-1',
+    knowledgePointId: 'each-property-is-a-count-of-missing-pairs-and-zero-is-what-holding-means',
+    kind: 'evaluate',
+    prompt:
+      'Reflexivity demands one pair per member: on A = {1, 2, 3, 6} it demands (1,1), (2,2), '
+      + '(3,3) and (6,6), so 4 pairs. D is "a divides b", and every number divides itself, so '
+      + 'all 4 of them are present. Evaluate k - m at k = 4, m = 4. Ask for the SHORTFALL rather '
+      + 'than for a yes or no, and your answer is what "D is reflexive" means — the demand and '
+      + 'the supply agree, reached by counting rather than asserted.',
+    given: 'k - m',
+    variables: DEMANDED_AND_PRESENT,
+    // 4 − 4 = 0.
+    reference: '0',
+    at: { k: '4', m: '4' },
+  },
+  {
+    id: 'the-reflexive-shortfall-counts-the-pairs-that-are-missing-1',
+    knowledgePointId: 'each-property-is-a-count-of-missing-pairs-and-zero-is-what-holding-means',
+    kind: 'evaluate',
+    prompt:
+      'Now take S on the same A = {1, 2, 3, 6}: "a divides b AND a is not b", which is the five '
+      + 'pairs (1,2), (1,3), (1,6), (2,6), (3,6). Reflexivity still demands 4 pairs and S '
+      + 'supplies none of them, because the "and not b" threw every one away. Evaluate k - m at '
+      + 'k = 4, m = 0. The same subtraction as the task above and a different kind of answer: '
+      + 'zero was a fact about the whole relation, and this is a LIST — your answer is how many '
+      + 'particular pairs are absent, and they are (1,1), (2,2), (3,3), (6,6).',
+    given: 'k - m',
+    variables: DEMANDED_AND_PRESENT,
+    // 4 − 0 = 4.
+    //
+    // THE PAIR OF TASKS IS THE POINT AND NEITHER WORKS ALONE. A shortfall that
+    // came out 0 on every relation anybody showed a learner would not be
+    // distinguishing relations, and a shortfall shown only above zero would not
+    // establish that zero is what holding means. Same expression, two
+    // substitutions, two verdicts differing in KIND — which is the habit
+    // `geometric-proof` established when its own refusal was overturned.
+    reference: '4',
+    at: { k: '4', m: '0' },
+  },
+  {
+    id: 'the-symmetric-shortfall-is-the-closure-less-the-relation-1',
+    knowledgePointId: 'each-property-is-a-count-of-missing-pairs-and-zero-is-what-holding-means',
+    kind: 'evaluate',
+    prompt:
+      'Symmetry demands that every pair (a, b) present bring (b, a) with it. The smallest '
+      + 'symmetric relation containing D is D together with every reverse, written D ∪ Dᵀ, and '
+      + 'its size comes from the union repair the concept below proves: |D| + |Dᵀ| − |D ∩ Dᵀ| = '
+      + '9 + 9 − 4 = 14, the 4 being the diagonal, which is where a relation and its reverse '
+      + 'agree. D itself has 9. Evaluate k - m at k = 14, m = 9. Your answer is how many '
+      + 'reverses are missing, and they can be named: (2,1), (3,1), (6,1), (6,2), (6,3).',
+    given: 'k - m',
+    variables: DEMANDED_AND_PRESENT,
+    // 14 − 9 = 5.
+    //
+    // ENCODED AS A CLOSURE SIZE RATHER THAN AS A COUNT OF UNPAIRED PAIRS, which
+    // reaches the same 5 from (14, 9) instead of (5, 0). Two reasons, and the
+    // second is the better one: (4, 0) is already the reflexive shortfall above,
+    // so (5, 0) would have been a second binding whose second input is zero and
+    // read as the same shape twice — and the 14 makes a learner use `sets`'
+    // inclusion–exclusion on a relation and its reverse, which is the
+    // prerequisite edge doing work inside a task rather than only in prose.
+    reference: '5',
+    at: { k: '14', m: '9' },
+  },
+  {
+    id: 'the-symmetric-shortfall-is-zero-when-the-reverses-pair-off-1',
+    knowledgePointId: 'each-property-is-a-count-of-missing-pairs-and-zero-is-what-holding-means',
+    kind: 'evaluate',
+    prompt:
+      'F on A = {1, 2, 3, 6} is "a and b share a factor bigger than 1": the seven pairs (2,2), '
+      + '(2,6), (3,3), (3,6), (6,2), (6,3), (6,6). The member 1 shares no factor bigger than 1 '
+      + 'with anything, itself included, so the whole of its row and column are out. "Sharing" '
+      + 'reads the same both ways round, so the smallest symmetric relation containing F is F '
+      + 'itself, with 7 pairs. Evaluate k - m at k = 7, m = 7. D beat F on reflexivity and loses '
+      + 'to it here, which is why the three properties have to be measured separately rather '
+      + 'than judged from how a rule is worded.',
+    given: 'k - m',
+    variables: DEMANDED_AND_PRESENT,
+    // 7 − 7 = 0.
+    reference: '0',
+    at: { k: '7', m: '7' },
+  },
+  {
+    id: 'the-transitive-shortfall-is-zero-when-two-steps-are-already-one-1',
+    knowledgePointId: 'each-property-is-a-count-of-missing-pairs-and-zero-is-what-holding-means',
+    kind: 'evaluate',
+    prompt:
+      'Transitivity demands that a two-step path be a one-step path: (a, b) and (b, c) present '
+      + 'force (a, c) present. For D that demand is already met, and by an argument rather than '
+      + 'by a check of nine pairs — if a divides b and b divides c then a divides c. So the '
+      + 'smallest transitive relation containing D is D, with 9 pairs, and D has 9. Evaluate '
+      + 'k - m at k = 9, m = 9.',
+    given: 'k - m',
+    variables: DEMANDED_AND_PRESENT,
+    // 9 − 9 = 0.
+    reference: '0',
+    at: { k: '9', m: '9' },
+  },
+  {
+    id: 'the-transitive-shortfall-counts-what-the-closure-adds-1',
+    knowledgePointId: 'each-property-is-a-count-of-missing-pairs-and-zero-is-what-holding-means',
+    kind: 'evaluate',
+    prompt:
+      'Run the same chase on F, the seven pairs of "share a factor bigger than 1". 2 and 6 share '
+      + 'the factor 2, and 6 and 3 share the factor 3 — but the shared factor CHANGED in the '
+      + 'middle, so nothing is left for 2 and 3 to share and (2, 3) is absent. The same happens '
+      + 'the other way round for (3, 2). Adding those two makes the relation transitive, as a '
+      + 'second chase confirms, so the smallest transitive relation containing F has 9 pairs '
+      + 'where F has 7. Evaluate k - m at k = 9, m = 7.',
+    given: 'k - m',
+    variables: DEMANDED_AND_PRESENT,
+    // 9 − 7 = 2, the two added pairs being (2, 3) and (3, 2).
+    //
+    // k IS 9 IN BOTH TRANSITIVITY TASKS AND THE TWO NINES ARE NOT THE SAME
+    // RELATION. D has nine pairs and is already transitive; F's transitive
+    // closure has nine pairs and F has seven. So the pair of tasks makes the
+    // point `sets` makes with {1, 2} against {3, 4} — equal sizes do not make
+    // equal relations — without either prompt having to assert it.
+    reference: '2',
+    at: { k: '9', m: '7' },
+  },
+  {
+    id: 'an-equivalences-pairs-are-its-class-sizes-squared-and-added-1',
+    knowledgePointId: 'an-equivalence-relation-partitions-and-its-pairs-are-the-class-sizes-squared',
+    kind: 'evaluate',
+    prompt:
+      'P on A = {1, 2, 3, 6} is "a and b have the same parity", and all three of its shortfalls '
+      + 'are 0, so it is an equivalence relation. That buys something specific: P is "being in '
+      + 'the same piece" for one way of cutting A up, and the pieces are {1, 3} and {2, 6}. '
+      + 'Inside a piece of size k every one of the k × k ordered pairs is present, and across '
+      + 'two different pieces none is. Evaluate p^2 + q^2 at p = 2, q = 2. The squares are there '
+      + 'because inside a class both ends of a pair are free to be either member.',
+    given: 'p^2 + q^2',
+    variables: TWO_CLASS_SIZES,
+    // 2² + 2² = 8, and listing gives (1,1), (1,3), (3,1), (3,3), (2,2), (2,6),
+    // (6,2), (6,6) — eight, which agrees.
+    reference: '8',
+    at: { p: '2', q: '2' },
+  },
+  {
+    id: 'an-even-cut-collapses-the-sum-of-squares-to-one-product-1',
+    knowledgePointId: 'an-equivalence-relation-partitions-and-its-pairs-are-the-class-sizes-squared',
+    kind: 'evaluate',
+    prompt:
+      'Congruence mod 3 on the numbers 1 to 12 puts a and b together when they leave the same '
+      + 'remainder on division by 3. There are 3 remainders and the twelve numbers spread '
+      + 'evenly, so each class has 12 ÷ 3 = 4 members: {3, 6, 9, 12}, {1, 4, 7, 10} and '
+      + '{2, 5, 8, 11}. The sum of squares is 4² + 4² + 4², and because the classes are equal '
+      + 'that is one square multiplied by the number of classes. Evaluate m*(n/m)^2 at n = 12, '
+      + 'm = 3.',
+    given: 'm*(n/m)^2',
+    variables: MEMBERS_AND_CLASSES,
+    // 3 × (12/3)² = 3 × 16 = 48.
+    //
+    // THE EVEN CUT IS THE SPECIAL CASE AND IS WRITTEN AS ONE, which is why the
+    // expression keeps `n/m` rather than substituting 4. The class size being
+    // the total divided by the count is only true when the classes are equal,
+    // and the task below is the same total and the same count with a different
+    // answer — so a learner who reads this as the formula has the next task
+    // waiting for them.
+    reference: '48',
+    at: { n: '12', m: '3' },
+  },
+  {
+    id: 'the-number-of-classes-does-not-determine-the-relation-1',
+    knowledgePointId: 'an-equivalence-relation-partitions-and-its-pairs-are-the-class-sizes-squared',
+    kind: 'evaluate',
+    prompt:
+      'Cut the same twelve members into classes of 5, 4 and 3 instead — still twelve members, '
+      + 'still three classes, and still an equivalence relation. Evaluate a^2 + b^2 + c^2 at '
+      + 'a = 5, b = 4, c = 3. Compare your answer with the 48 above: twelve members and three '
+      + 'classes do NOT determine the relation, and what does is the SHAPE of the cut. The '
+      + 'squaring is why the uneven cut is the bigger one — moving one member from a class of 4 '
+      + 'to the class of 4 beside it takes 16 + 16 = 32 up to 25 + 9 = 34, because a square '
+      + 'grows faster than it shrinks.',
+    given: 'a^2 + b^2 + c^2',
+    variables: THREE_CLASS_SIZES,
+    // 25 + 16 + 9 = 50, against the even cut's 48.
+    //
+    // THE EXTREME IN THE OTHER DIRECTION IS ONE CLASS OF 12, which is 144 —
+    // every pair present, the relation that relates everything to everything. So
+    // the even cut is the SMALLEST a cut into three can be rather than the
+    // normal one, and the worked example says so.
+    reference: '50',
+    at: { a: '5', b: '4', c: '3' },
+  },
+  {
+    id: 'a-partial-order-leaves-some-pairs-incomparable-1',
+    knowledgePointId: 'a-partial-order-arranges-and-zero-incomparable-pairs-is-a-line',
+    kind: 'evaluate',
+    prompt:
+      'D is divisibility on A = {1, 2, 3, 6}: reflexive, transitive, and (a, b) with (b, a) only '
+      + 'when a is b — a PARTIAL ORDER. The word partial is the content, so count what it leaves '
+      + 'unsettled. There are n(n − 1)/2 ways to pick two different members ignoring order, and '
+      + '5 of them are comparable: 1 divides 2, 1 divides 3, 1 divides 6, 2 divides 6, 3 divides '
+      + '6. Evaluate n*(n-1)/2 - k at n = 4, k = 5. Order is deliberately thrown away for this '
+      + 'count — comparability does not care which way round it goes, only that one way holds.',
+    given: 'n*(n-1)/2 - k',
+    variables: ORDER_MEMBERS_AND_COMPARABLE_PAIRS,
+    // 4 × 3 / 2 − 5 = 6 − 5 = 1, the incomparable pair being {2, 3}.
+    //
+    // THE COUNT IS A COUNT OF GAPS IN A PICTURE. Drawn with smaller members
+    // lower down, A is a diamond — 1 at the bottom, 2 and 3 side by side, 6
+    // above both — and the one incomparable pair IS the horizontal space between
+    // 2 and 3.
+    reference: '1',
+    at: { n: '4', k: '5' },
+  },
+  {
+    id: 'zero-incomparable-pairs-is-what-a-total-order-means-1',
+    knowledgePointId: 'a-partial-order-arranges-and-zero-incomparable-pairs-is-a-line',
+    kind: 'evaluate',
+    prompt:
+      'Run the same count on B = {1, 2, 4, 8} under divisibility. There are again 4 × 3 / 2 = 6 '
+      + 'pairs of different members and every one is comparable: 1 divides 2, 4 and 8; 2 divides '
+      + '4 and 8; 4 divides 8. Evaluate n*(n-1)/2 - k at n = 4, k = 6. Your answer is not a '
+      + 'smaller amount of branching than the 1 above — it is a different fact. An order with '
+      + 'nothing incomparable is called TOTAL, and it means the members lie along a single line, '
+      + 'so they can be written out in one increasing list: 1, 2, 4, 8.',
+    given: 'n*(n-1)/2 - k',
+    variables: ORDER_MEMBERS_AND_COMPARABLE_PAIRS,
+    // 6 − 6 = 0.
+    //
+    // THIS IS THE FIRST CLAIM IN THE CONCEPT THAT DOES NOT SURVIVE LEAVING
+    // FINITE SETS, and the knowledge point says so and names `cardinality` as
+    // where to take it up: the rationals are totally ordered and cannot be
+    // written out as an increasing list at all. Worth the comment because the
+    // task reads as the easy one of the pair and carries the harder boundary.
+    reference: '0',
+    at: { n: '4', k: '6' },
+  },
+  {
+    id: 'an-order-can-have-several-tops-and-a-line-has-one-1',
+    knowledgePointId: 'a-partial-order-arranges-and-zero-incomparable-pairs-is-a-line',
+    kind: 'evaluate',
+    prompt:
+      'A member of an ordered set is MAXIMAL when nothing else in the set is above it. Take '
+      + 'C = {2, 3, 4, 9} under divisibility: among unequal pairs it holds only (2, 4) and '
+      + '(3, 9), since 2 and 3 are coprime, 2 does not divide 9, 3 does not divide 4, and 4 and '
+      + '9 are coprime. So 2 of the 4 members divide some other member. Evaluate n - b at n = 4, '
+      + 'b = 2. Your answer is how many members are maximal, and they are 4 and 9 — two tops at '
+      + 'once, which is only possible because the order is partial. A total order has exactly '
+      + 'one, the last entry of the list it can be written as.',
+    given: 'n - b',
+    variables: ORDER_MEMBERS_AND_NON_MAXIMAL,
+    // 4 − 2 = 2, the maximal members being 4 and 9.
+    //
+    // C IS ALSO THE MOST INCOMPARABLE EXAMPLE IN THE CONCEPT, which the worked
+    // example uses and no task asks for: 6 pairs of distinct members and only 2
+    // comparable leaves 4 incomparable, against A's 1 and B's 0. The picture
+    // matches — two separate two-member chains standing side by side — so the
+    // three ground sets give a learner a branching order, a line, and a
+    // disconnected pair of lines.
+    reference: '2',
+    at: { n: '4', b: '2' },
+  },
+
+  // ── relations-and-orders, fifty-ninth promotion: graphs
+  //
+  // Eleven tasks, all `evaluate`, all settled by exact integer arithmetic with
+  // no worker — the same shape as the fifteen above and for the same reason, so
+  // what follows is only what is NEW about this concept's encoding.
+  //
+  //     the edge supply            n*(n-1)/2, the ordered supply halved twice over
+  //     what a graph leaves out    n*(n-1)/2 - e
+  //     how many graphs exist      2^(n*(n-1)/2)
+  //     the handshake, backwards   (a+b+c+d+e+f)/2, ends halved to edges
+  //     the handshake, forwards    2*e
+  //     the complement's degrees   n*(n-1) - s
+  //     a path's length            v - 1, edges and not vertices
+  //     unreachable vertices       n - r, zero exactly when connected
+  //     the connected lower bound  n - 1, a bound and not a test
+  //
+  // THE FACTOR OF TWO IS THE CONCEPT AND IT IS ASKED THREE DIFFERENT WAYS, which
+  // is the claim this block is arranged around. The supply halves (6² = 36
+  // ordered pairs against 6 × 5 / 2 = 15 edges), the degree sum halves
+  // (16 ends against 8 edges), and the count of graphs collapses from 2³⁶ to 2¹⁵
+  // — one halving in the exponent. A learner who has done all three has the
+  // definition of undirected as arithmetic rather than as a word, which is what
+  // the concept above could not give them: there (2, 6) and (6, 2) were
+  // different objects, and here they are one edge.
+  //
+  // THE HANDSHAKE LEMMA IS ASKED IN BOTH DIRECTIONS, AND THE PAIR IS THE POINT.
+  // `(a+b+c+d+e+f)/2` at the six degrees is 8, which recovers the edge count of
+  // a graph you can see; `2*e` at 8 is 16, which fixes the degree sum of a graph
+  // you cannot — any 8 of the 15 available edges, 6435 graphs' worth, have
+  // degree sum 16. One direction is a measurement and the other is a
+  // constraint, and a concept that only asked the first would leave the lemma
+  // looking like a way to count edges rather than a fact about every graph.
+  //
+  // THE COMPLEMENT TASK IS WHERE THE TWO DIRECTIONS MEET, and it is the only
+  // task here whose answer is checkable against another task's. `n*(n-1) - s` at
+  // (6, 16) is 14, and 14 halved is the 7 absent edges the first point's second
+  // task produces as 15 − 8. So two independent routes — subtract the degree
+  // sums, or subtract the edge counts — agree, which is the arrangement the
+  // fifty-seventh promotion's group used to catch an error in a comment.
+  //
+  // `n - r` IS ASKED AT ZERO AND ABOVE IT, as every measurement in this subject
+  // is: (6, 5) is 1 and (5, 5) is 0. The two bindings are the SAME RULE on two
+  // ground sets rather than two graphs — gcd(a, b) > 1 on the divisors of 12,
+  // and on those divisors with 1 removed — so the 1 and the 0 are a fact about
+  // which vertices are present and not about which edges were drawn. That is
+  // worth more than an illustration of a formula: the vertex that strands the
+  // graph is the one whose gcd with everything is 1, so a learner can predict
+  // the answer from the arithmetic before running any search.
+  //
+  // AND ONE TASK IS DELIBERATELY NOT A TEST. `n - 1` at n = 6 is 5, the fewest
+  // edges a connected graph on six vertices can have, and the graph in front of
+  // the learner has 8 and is disconnected. The prompt says so. A bound that gets
+  // cleared by a graph that fails the property is the honest shape of "necessary
+  // and not sufficient", and it is the one claim in this concept a learner is
+  // most likely to have half-remembered backwards.
+  //
+  // NO COLLISION WITH THE FIFTEEN ABOVE, checked on the pair that looks like
+  // one: `n*(n-1)/2 - k` at (4, 5) and (4, 6) are the order's incomparable-pair
+  // counts, and `n*(n-1)/2 - e` at (6, 8) and (5, 8) are this concept's
+  // non-edges. Same arithmetic over the same supply, different letters because
+  // they are different claims, and no two tasks in this file share an expression
+  // AND a substitution.
+  //
+  // NO `transform_to_form`, NO `justify`, NO `counterexample`, for the reasons
+  // the ontology file gives unchanged. The `justify` ask here is "prove the
+  // degree sum is always even", which is the one argument in the concept a
+  // learner should be able to produce and nothing in this build can observe.
+  //
+  // NO `domainConditions` ON ANY OF THE ELEVEN. Every expression is a sum,
+  // difference or product of counts, or 2 raised to one, and the two divisions
+  // are both by the literal 2. Nothing is undefined at any declared input.
+  {
+    id: 'a-vertex-set-supplies-an-edge-for-each-unordered-pair-1',
+    knowledgePointId: 'a-graph-is-a-symmetric-relation-written-with-unordered-pairs',
+    kind: 'evaluate',
+    prompt:
+      'V = {1, 2, 3, 4, 6, 12}, all the divisors of 12 — the concept above worked on the four '
+      + 'that 18 shares, and this adds 4 and 12. Before asking which pairs a graph joins, count '
+      + 'how many edges there are to choose from. An ordered pair would give 6 × 6 = 36, but an '
+      + 'edge joins two DIFFERENT vertices, which removes the 6 pairs of a vertex with itself, '
+      + 'and {2, 6} and {6, 2} are the same edge, which halves what is left. Evaluate '
+      + 'n*(n-1)/2 at n = 6. Your answer is the one place this concept parts company with the '
+      + 'one above: there the order of a pair carried all the information, and here there is '
+      + 'none in it to carry.',
+    given: 'n*(n-1)/2',
+    variables: GRAPH_VERTEX_COUNT,
+    // 6 × 5 / 2 = 15.
+    //
+    // THE GROUND SET EXTENDS THE PREREQUISITE'S RATHER THAN REPLACING IT.
+    // {1, 2, 3, 6} is where `sets` finished and where every relation in the
+    // concept above lives; the two added vertices are exactly the divisors of 12
+    // that 18 does not share. The set had to grow because the same rule on four
+    // vertices gives only two edges, which is too thin for a degree sum or a
+    // distance to say anything.
+    reference: '15',
+    at: { n: '6' },
+  },
+  {
+    id: 'a-graph-leaves-the-rest-of-the-edge-supply-out-1',
+    knowledgePointId: 'a-graph-is-a-symmetric-relation-written-with-unordered-pairs',
+    kind: 'evaluate',
+    prompt:
+      'On V = {1, 2, 3, 4, 6, 12}, join two different vertices when they share a factor bigger '
+      + 'than 1. That keeps eight of the fifteen available edges: {2,4}, {2,6}, {2,12}, {3,6}, '
+      + '{3,12}, {4,6}, {4,12}, {6,12} — and those eight edges ARE the graph, not a consequence '
+      + 'of the rule. Evaluate n*(n-1)/2 - e at n = 6, e = 8. Your answer is how many edges are '
+      + 'absent, and because the supply is fixed you could name every one of them rather than '
+      + 'estimate: five are the vertex 1 joined to nothing, and the other two are the coprime '
+      + 'pairs among 2, 3 and 4.',
+    given: 'n*(n-1)/2 - e',
+    variables: GRAPH_VERTICES_AND_EDGES,
+    // 15 − 8 = 7, namely {1,2}, {1,3}, {1,4}, {1,6}, {1,12}, {2,3} and {3,4}.
+    //
+    // THE SEVEN ABSENT EDGES ARE THEMSELVES A GRAPH — the COMPLEMENT — which is
+    // the same move the concept above made in noting that "a does not divide b"
+    // is a relation too. The handshake task in the second point gets that
+    // graph's degree sum as 14 by a different route, so this 7 is checkable
+    // against it.
+    reference: '7',
+    at: { n: '6', e: '8' },
+  },
+  {
+    id: 'each-available-edge-is-an-independent-in-or-out-choice-1',
+    knowledgePointId: 'a-graph-is-a-symmetric-relation-written-with-unordered-pairs',
+    kind: 'evaluate',
+    prompt:
+      'Count the graphs on V = {1, 2, 3, 4, 6, 12} — not the edges, the graphs. A graph is '
+      + 'settled by going along the 15 available edges and deciding in or out for each, and the '
+      + 'decisions do not constrain one another. Evaluate 2^(n*(n-1)/2) at n = 6. The concept '
+      + 'above counted the relations on a four-member set as 2¹⁶ by this same argument over its '
+      + '16 ordered pairs; on these six vertices there are 2³⁶ relations and your answer many '
+      + 'graphs, because insisting that (a, b) and (b, a) agree ties the 30 off-diagonal pairs '
+      + 'into 15 linked couples and forbids all 6 of the diagonal pairs outright.',
+    given: '2^(n*(n-1)/2)',
+    variables: GRAPH_VERTEX_COUNT,
+    // 2^(6 × 5 / 2) = 2¹⁵ = 32768.
+    //
+    // THE HALVING IS IN THE EXPONENT, which is the third and cheapest place this
+    // concept shows the factor of two. 2³⁶ against 2¹⁵ is not a factor of two —
+    // it is a factor of 2²¹ — and the prompt is careful to say what halved: the
+    // EXPONENT, because symmetry pairs the off-diagonal pairs up and
+    // irreflexivity deletes the diagonal.
+    reference: '32768',
+    at: { n: '6' },
+  },
+  {
+    id: 'adding-the-degrees-counts-every-edge-twice-1',
+    knowledgePointId: 'the-degree-sum-is-twice-the-edges-because-each-edge-has-two-ends',
+    kind: 'evaluate',
+    prompt:
+      'In the divisors-of-12 graph the degree of a vertex — how many edges meet it — is 0 at 1, '
+      + '3 at 2, 2 at 3, 3 at 4, 4 at 6 and 4 at 12. Add those six and halve the total: evaluate '
+      + '(a+b+c+d+e+f)/2 at a = 0, b = 3, c = 2, d = 3, e = 4, f = 4, where the six letters are '
+      + 'the degrees in that order. Halving is right because the sum counts ENDS — the edge '
+      + '{2, 6} is one of the 3 at vertex 2 and one of the 4 at vertex 6 — and every edge has '
+      + 'exactly two. Your answer is the number of edges, reached without looking at the list of '
+      + 'them. That is the HANDSHAKE LEMMA.',
+    given: '(a+b+c+d+e+f)/2',
+    variables: SIX_VERTEX_DEGREES,
+    // (0 + 3 + 2 + 3 + 4 + 4) / 2 = 16 / 2 = 8, which is the eight edges the
+    // first point lists.
+    //
+    // A DEGREE OF 0 IS A DEGREE, and vertex 1 is in the list for that reason:
+    // it is a vertex of the graph with nothing joined to it. A learner who
+    // silently drops it still reaches 8, which is exactly why it is first in the
+    // substitution rather than left out as the boring case — the fourth point
+    // turns on that vertex being present and unreachable.
+    reference: '8',
+    at: { a: '0', b: '3', c: '2', d: '3', e: '4', f: '4' },
+  },
+  {
+    id: 'the-degree-sum-is-fixed-by-the-edge-count-alone-1',
+    knowledgePointId: 'the-degree-sum-is-twice-the-edges-because-each-edge-has-two-ends',
+    kind: 'evaluate',
+    prompt:
+      'Now run the lemma the other way, where you are told the edges and not the degrees. A '
+      + 'graph has 8 edges and you know nothing else about it — not which vertices, not which '
+      + 'pairs. Evaluate 2*e at e = 8. Your answer is its degree sum, and it is fixed: every one '
+      + 'of the 6435 ways to choose 8 edges from the 15 available on six vertices has this same '
+      + 'total, because the argument counts ends and never asks where they are. Notice this '
+      + 'makes the sum EVEN whatever the graph, so a list of degrees adding to an odd number is '
+      + 'not a graph drawn badly — it is a list no graph has.',
+    given: '2*e',
+    variables: GRAPH_EDGE_COUNT,
+    // 2 × 8 = 16.
+    //
+    // THIS IS THE DIRECTION THAT MAKES THE LEMMA A THEOREM. The task above
+    // measures one graph; this one constrains every graph with eight edges, and
+    // the parity corollary falls out of it rather than out of the measurement.
+    // Asked second deliberately: a learner who has halved the ends once knows
+    // what the 2 is doing here.
+    reference: '16',
+    at: { e: '8' },
+  },
+  {
+    id: 'the-complements-degree-sum-comes-from-the-lemma-not-its-edges-1',
+    knowledgePointId: 'the-degree-sum-is-twice-the-edges-because-each-edge-has-two-ends',
+    kind: 'evaluate',
+    prompt:
+      'The COMPLEMENT of the divisors-of-12 graph joins two vertices exactly when this one does '
+      + 'not. At each vertex the two degrees add to the number of other vertices, n − 1 = 5 — '
+      + 'vertex 1 has degree 0 here and 5 there — so over all six vertices the two degree sums '
+      + 'add to n(n − 1). Evaluate n*(n-1) - s at n = 6, s = 16, where 16 is this graph\'s degree '
+      + 'sum. Your answer is the complement\'s, found without listing one of its edges. Halve it '
+      + 'and compare with the seven absent edges you counted in the first point.',
+    given: 'n*(n-1) - s',
+    variables: GRAPH_VERTICES_AND_DEGREE_SUM,
+    // 6 × 5 − 16 = 30 − 16 = 14, and 14 / 2 = 7 absent edges.
+    //
+    // TWO INDEPENDENT ROUTES TO THE SAME SEVEN, which is the only such pair in
+    // this concept: 15 − 8 subtracts edge counts and (30 − 16)/2 subtracts
+    // degree sums. n(n − 1) = 30 is also the third thing that product means
+    // here — the ordered supply with the diagonal gone in the first point, and a
+    // degree total now — and the prompt names it as a degree total so the two
+    // readings are not silently merged.
+    reference: '14',
+    at: { n: '6', s: '16' },
+  },
+  {
+    id: 'a-paths-length-is-one-less-than-the-vertices-it-visits-1',
+    knowledgePointId: 'a-paths-length-counts-edges-and-adjacency-does-not-chain',
+    kind: 'evaluate',
+    prompt:
+      'gcd(3, 4) = 1, so no edge joins 3 and 4 in the divisors-of-12 graph. What joins them is a '
+      + 'PATH: 3 — 6 — 4, which is legitimate because {3, 6} and {4, 6} are both edges. It '
+      + 'visits 3 vertices. Evaluate v - 1 at v = 3. Your answer is the path\'s LENGTH, because '
+      + 'a length counts edges and not vertices — three stops, two steps between them. The '
+      + 'middle vertex is doing what the concept above described: 6 shares the factor 3 with 3 '
+      + 'and the factor 2 with 4, and the shared factor changing in the middle is exactly why '
+      + 'nothing is left for 3 and 4 to share.',
+    given: 'v - 1',
+    variables: PATH_VERTEX_COUNT,
+    // 3 − 1 = 2, and 3 — 12 — 4 is another path of the same length.
+    //
+    // THE SUBTRACTION IS THE WHOLE TASK AND THE WRONG ANSWER IS 3, which is the
+    // number a learner reads straight off the drawing. It is asked rather than
+    // told for that reason. The distance from 3 to 4 is also 2 — this path
+    // exists and a path of length 1 would be the edge {3, 4}, which does not —
+    // but the distance is established in the worked example rather than here,
+    // because ruling out something shorter is an argument and not an expression.
+    reference: '2',
+    at: { v: '3' },
+  },
+  {
+    id: 'subtracting-the-edges-counts-the-pairs-no-edge-joins-1',
+    knowledgePointId: 'a-paths-length-counts-edges-and-adjacency-does-not-chain',
+    kind: 'evaluate',
+    prompt:
+      'Set the isolated vertex 1 aside and work on {2, 3, 4, 6, 12}. All eight edges of the '
+      + 'graph lie inside these five vertices, and five vertices supply 5 × 4 / 2 = 10 pairs. '
+      + 'Evaluate n*(n-1)/2 - e at n = 5, e = 8. Your answer is how many pairs of these vertices '
+      + 'no edge joins — they are {2, 3} and {3, 4}, the coprime ones — and each of them turns '
+      + 'out to be at distance 2, through 6. So on these five vertices every two are within two '
+      + 'steps. That last part is a fact about this graph and not about the subtraction, which '
+      + 'counts non-edges and says nothing about whether they can be reached at all.',
+    given: 'n*(n-1)/2 - e',
+    variables: GRAPH_VERTICES_AND_EDGES,
+    // 5 × 4 / 2 − 8 = 10 − 8 = 2, namely {2, 3} and {3, 4}.
+    //
+    // THE SAME EXPRESSION AS THE FIRST POINT'S SECOND TASK AT A DIFFERENT
+    // BINDING, and the pair is doing work rather than repeating: (6, 8) counts
+    // absent edges where (5, 8) counts non-adjacent pairs of a set where every
+    // pair IS reachable. The prompt refuses the available over-claim — that the
+    // subtraction has found the distance-2 pairs — because on the full six
+    // vertices the same count includes five pairs at no distance at all.
+    reference: '2',
+    at: { n: '5', e: '8' },
+  },
+  {
+    id: 'counting-the-vertices-a-search-cannot-reach-1',
+    knowledgePointId: 'connectedness-is-how-many-vertices-you-cannot-reach',
+    kind: 'evaluate',
+    prompt:
+      'Start at 12 in the divisors-of-12 graph and grow the set you can reach. 12 joins to 2, 3, '
+      + '4 and 6, and the neighbours of those four are all already in the set, so the growing '
+      + 'stops at {12, 2, 3, 4, 6} — 5 of the 6 vertices. Evaluate n - r at n = 6, r = 5. Your '
+      + 'answer is how many vertices cannot be reached, and it names them rather than just '
+      + 'reporting a failure: the one is the vertex 1, whose degree is 0 because gcd(1, b) = 1 '
+      + 'for every b, so no path could ever arrive. A maximal reachable set is a COMPONENT, and '
+      + 'this graph has two.',
+    given: 'n - r',
+    variables: GRAPH_VERTICES_AND_REACHED,
+    // 6 − 5 = 1, the unreachable vertex being 1.
+    //
+    // THE SHORTFALL IDIOM OF THE CONCEPT ABOVE, APPLIED TO A WALK. "Not
+    // connected" says at least one vertex is cut off; 1 says exactly one is and
+    // a learner can go and find it. And the reason is arithmetic rather than
+    // accidental, which is what makes the example worth carrying this far: the
+    // stranded vertex is the one whose gcd with everything, itself included, is
+    // 1.
+    reference: '1',
+    at: { n: '6', r: '5' },
+  },
+  {
+    id: 'zero-unreachable-vertices-is-what-connected-means-1',
+    knowledgePointId: 'connectedness-is-how-many-vertices-you-cannot-reach',
+    kind: 'evaluate',
+    prompt:
+      'Run the same count on {2, 3, 4, 6, 12} with the same rule. No edge is lost — all eight '
+      + 'were already inside these five — and from 12 the reachable set grows to all five. '
+      + 'Evaluate n - r at n = 5, r = 5. Your answer is not a smaller amount of disconnection '
+      + 'than the 1 above; it is a different fact. Zero unreachable vertices is what CONNECTED '
+      + 'means, and the two answers differ because of which vertices are present rather than '
+      + 'because of which edges were drawn.',
+    given: 'n - r',
+    variables: GRAPH_VERTICES_AND_REACHED,
+    // 5 − 5 = 0.
+    //
+    // ONE RULE, TWO GROUND SETS, and that is deliberate where the obvious
+    // encoding would have been two graphs. gcd(a, b) > 1 on the divisors of 12
+    // is disconnected and on those divisors without 1 is connected, so the
+    // property is being read off the vertex set rather than off a shape somebody
+    // chose — the same discipline the concept above used in running one
+    // subtraction over three relations on one ground set.
+    reference: '0',
+    at: { n: '5', r: '5' },
+  },
+  {
+    id: 'the-edge-count-bounds-connectedness-and-does-not-decide-it-1',
+    knowledgePointId: 'connectedness-is-how-many-vertices-you-cannot-reach',
+    kind: 'evaluate',
+    prompt:
+      'A connected graph on n vertices needs at least n − 1 edges: reaching all of them takes at '
+      + 'least one step per vertex after the first. Evaluate n - 1 at n = 6. Your answer is that '
+      + 'minimum for the divisors-of-12 graph — which has 8 edges, comfortably more, and is NOT '
+      + 'connected. There is no contradiction: the bound says a connected graph must have at '
+      + 'least this many, not that having them makes a graph connected. All 8 went among five '
+      + 'vertices, where 10 were available, while the sixth got none. So the edge count bounds '
+      + 'and the reachable set decides.',
+    given: 'n - 1',
+    variables: GRAPH_VERTEX_COUNT,
+    // 6 − 1 = 5, against the graph's 8 edges.
+    //
+    // THE ONE TASK HERE WHOSE ANSWER IS NOT A PROPERTY OF THE GRAPH IN FRONT OF
+    // THE LEARNER, and the prompt is built so that noticing the gap is the
+    // lesson. 8 > 5 and the graph is disconnected, which is the honest shape of
+    // "necessary and not sufficient" and the claim in this concept most often
+    // half-remembered backwards. A graph that is connected with EXACTLY n − 1
+    // edges has no edge to spare, and that is `trees` — the node directly above
+    // this concept, which this promotion made ready.
+    reference: '5',
+    at: { n: '6' },
   },
 ]
 

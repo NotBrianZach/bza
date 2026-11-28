@@ -212,7 +212,22 @@ export function ChatBookCreator({ useLocalStorage, onSuccess }: { useLocalStorag
         </p>
       )}
 
-      {/* Input */}
+      {/* Input — small until you reach for it.
+
+          `compactWhenIdle` is the same opt-in the chat-book READER takes, and
+          this tab is the surface the behaviour was asked for second: the
+          resting box was 38px of a panel whose own content is 360px, which on
+          a desktop `max-w-2xl` card reads as a text area rather than as a
+          line you type one question into. Idle is empty AND unfocused, so it
+          grows the moment you click it and never shrinks under your caret.
+
+          AND THAT IS WHY `autoFocus` IS GONE, rather than an unrelated tidy-up.
+          React's autoFocus calls .focus() on mount, which fires onFocus, which
+          sets `focused` — so a compact-when-idle box that autofocuses is never
+          idle, and the box would have been full height on arrival exactly as
+          before. The two props contradict each other; keeping both would have
+          looked like the fix and changed nothing. The cost is one click before
+          typing, on a tab you reached by clicking. */}
       <div className="mb-3">
         <PromptInput
           value={input}
@@ -220,7 +235,7 @@ export function ChatBookCreator({ useLocalStorage, onSuccess }: { useLocalStorag
           onSend={() => handleSend()}
           sending={isSending}
           disabled={isSending}
-          autoFocus
+          compactWhenIdle
         />
       </div>
 
