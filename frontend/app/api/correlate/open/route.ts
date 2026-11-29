@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { getUserFromToken, checkQuota, logUsage } from '@/lib/apiQuota'
+import { serverData } from '@/lib/supabaseSchema'
 import { getGame } from '@/lib/correlate/games'
 import { getMedium, isComposed, playableMedia, availableMedia } from '@/lib/correlate/media'
 import { djBrief, djForSession, getDj, type Dj, normalizeDj } from '@/lib/correlate/djs'
@@ -66,11 +67,18 @@ function err(message: string, status = 400) {
   return NextResponse.json({ error: message }, { status })
 }
 
+/*
+ * `serverData`, not a hand-rolled config. The first version of this passed
+ * `{ auth: { persistSession: false } }` and lost two things with it: the
+ * bza_public schema, so every query ran against `public` and the route answered
+ * "Session not found" for a session that plainly existed; and the no-store
+ * fetch, which is the one that would not have shown up in testing at all.
+ */
 function serviceClient() {
   return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '',
-    process.env.SUPABASE_SERVICE_ROLE_KEY || '',
-    { auth: { persistSession: false } },
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { ...serverData },
   )
 }
 
