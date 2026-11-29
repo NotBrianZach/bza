@@ -2,6 +2,81 @@
  * Relations and orders — the eighteenth subject, and the first one authored by
  * OVERTURNING a refusal rather than by taking an unrefused node.
  *
+ * ── THE THIRD CONCEPT, TAKEN BECAUSE THIS FILE RESERVED IT BY NAME ────────
+ *
+ * The sixtieth promotion added `trees`, and the argument for it was already in
+ * this file rather than assembled against it. The fourth point of the second
+ * concept says, in its `statement` and again in its last subgoal's `detail`:
+ * "What EXACTLY n − 1 edges plus connectedness forces is `trees`" and "a graph
+ * that is connected with exactly n − 1 edges has no edge to spare, and that is
+ * `trees`". Those sentences are SHIPPED to learners. They are not a boundary
+ * declining the material — they are a predecessor's judgement that the work
+ * belongs to a named concept, together with a specification of what it owes, and
+ * the header below called the n − 1 bound "the one place this is a real
+ * restraint rather than a boundary nobody wanted to cross".
+ *
+ * THAT DISTINCTION IS THE WHOLE OF THE SELECTION AND IS WORTH STATING, because
+ * `trees` appears in the `covers` "what is NOT here" list in the same breath as
+ * `functions-formally`, which the fifty-ninth promotion refused to take on the
+ * rule that a subject may not be handed a concept its own prose has written out
+ * of itself. The two look alike and are not. `functions-formally` is declined
+ * with a reason of KIND — a uniqueness condition is a restriction ON a relation,
+ * so it belongs one layer up and arrives with something to restrict — and that
+ * reason survives any amount of authoring here. `trees` was deferred with a
+ * reason of RESTRAINT: the second concept stopped at a degree, a path and a
+ * count of components because going further would have half-argued someone
+ * else's material. A decline of kind forecloses; a deferral of restraint asks to
+ * be completed. Taking the one and leaving the other is not inconsistency.
+ *
+ * WHAT THE SPECIFICATION DEMANDED, AND IT SHAPED THE MATERIAL RATHER THAN BEING
+ * SATISFIED BY A CONCEPT OF THE RIGHT NAME. The deferral names a particular
+ * number on a particular graph — eight edges clearing a bound of five on the
+ * divisors of 12 and the graph disconnected anyway — so the fourth point here
+ * had to return to THAT graph and answer THAT question, which it does: the eight
+ * are four more than the n − c = 4 a spanning forest holds, and all four of the
+ * surplus sit inside the one component with edges in it. The cheapest way to
+ * appear to discharge a deferral is to write a concept of the right name about
+ * something else, and tests/atlas.mjs asserts the discharge from both ends for
+ * that reason.
+ *
+ * THE GROUND SET IS CARRIED A FOURTH STEP AND DID NOT HAVE TO GROW. `sets`
+ * finished on {1, 2, 3, 6}; the fifty-eighth used it for all three relations;
+ * the fifty-ninth needed the divisors 18 does not share and went to
+ * {1, 2, 3, 4, 6, 12}; and this concept works the five-vertex connected graph
+ * that one ended on, {2, 3, 4, 6, 12}, then puts the vertex 1 back for the
+ * forest. Every subgraph it names is built from the eight edges already listed,
+ * so a reader can check any claim here against the second concept's own table
+ * without recomputing a gcd.
+ *
+ * THE ONE COST: a `links` ENTRY, WHICH THE FIFTY-NINTH DID NOT PAY. `trees`
+ * declared two `needs` — `graphs`, a concept here, and `mathematical-induction`,
+ * a concept of `functions-and-inverses` — so the first is an ordinary `EDGES`
+ * entry and the second is a `links` entry on `DISCRETE_MATHEMATICS`, taking that
+ * area's list from seven to eight. The induction is not decoration on the edge:
+ * the n − 1 count is proved by leaf deletion with the one-vertex tree as the
+ * base case, and the first point's third subgoal runs it.
+ *
+ * AND IT ERODED SOMETHING THE PREVIOUS PROMOTION BOUGHT ON PURPOSE, which this
+ * file records rather than leaves for armature.ts alone. The fifty-ninth chose
+ * `graph-algorithms` to refill Burdervruke's vacated anchor slot specifically
+ * because it needs `trees`, then unwritten, so it could not be promoted out from
+ * under the region at the next promotion. This IS the next promotion and it
+ * authored `trees`, so that node is now ready and the durability argument has
+ * one run left in it at most. The anchor was not re-chosen here: an anchor being
+ * READY is not an anchor being gone, and re-picking it on this run's initiative
+ * would discard a judgement made one promotion ago on grounds that have not
+ * changed. The honest record is that the criterion is now spent, and the next
+ * run out of this area inherits the choice.
+ *
+ * THE SUBJECT NAME NOW NAMES TWO STRUCTURES AND CARRIES FOUR, which deepens the
+ * fifty-ninth's open question rather than answering it. That question — does
+ * graph theory belong under "Relations and orders"? — is recorded unanswered and
+ * is a decision about what a learner is shown. This promotion made the repair
+ * it names bigger: if the answer is no, a nineteenth subject plus one `links`
+ * entry now moves TWO concepts instead of one. It is still not a change to
+ * either concept, and the mathematics of both is independent of where they are
+ * filed.
+ *
  * ── THE SECOND CONCEPT, AND THE FIRST TIME THIS BUILD HAS GROWN A SUBJECT
  *    RATHER THAN FOUNDED ONE OUT OF `discrete-mathematics` ───────────────
  *
@@ -193,18 +268,28 @@
  * elements and the difference between an order and a line, which is what the
  * node's "orders arranging it" promises and no further.
  *
- * NOTHING OF GRAPH THEORY PAST A DEGREE, A PATH AND A COUNT OF COMPONENTS, and
- * the boundary is the `graphs` node's own `is` rather than this file's
- * convenience: "degree, paths and connectedness as the first vocabulary — and
- * the handshake lemma as the first theorem". So CYCLES are named only where the
- * fourth point needs the contrast, and `trees` — connected with no cycle, and
- * the n − 1 edges that forces — is the node directly above, still mapped and now
- * ready. Colouring and planarity, and the traversal and shortest-path
- * algorithms, are the nodes above that. The one place this is a real restraint
- * rather than a boundary nobody wanted to cross is the fourth point's edge
- * bound: n − 1 edges is stated as a bound a connected graph must clear, and what
- * exactly n − 1 forces is handed to `trees` by name instead of being half-argued
- * here.
+ * NOTHING OF GRAPH THEORY PAST A DEGREE, A PATH, A COUNT OF COMPONENTS AND THE
+ * TIGHT CASE OF THE EDGE BOUND. The first three are the `graphs` node's own `is`
+ * rather than this file's convenience — "degree, paths and connectedness as the
+ * first vocabulary, and the handshake lemma as the first theorem" — and the
+ * fourth is the THIRD concept, which the sixtieth promotion authored out of the
+ * restraint this paragraph used to record. What it said was that the one real
+ * restraint here, as against a boundary nobody wanted to cross, was the second
+ * concept's edge bound: n − 1 stated as a floor a connected graph must clear,
+ * with what exactly n − 1 forces handed to `trees` by name instead of being
+ * half-argued. That deferral is now DISCHARGED rather than still open, and the
+ * header at the top of this file argues why a deferral of restraint could be
+ * taken up where the decline of `functions-formally` could not.
+ *
+ * So CYCLES are still named in the second concept only where its fourth point
+ * needs the contrast, and the third concept is where they are counted. Colouring
+ * and planarity, and the traversal and shortest-path algorithms, remain nodes of
+ * `discrete-mathematics` above this subject, and `graph-algorithms` became READY
+ * when this material landed. A ROOTED tree is absent and is the omission most
+ * likely to surprise, since it is the tree a learner coming from computing met
+ * first: nothing below distinguishes a vertex, so there are no parents, no
+ * children and no depth, and the two trees the material compares are told apart
+ * by a leaf count and a total path length instead.
  *
  * NO `transform_to_form`, FOR ONTOLOGY-SETS.TS'S REASON UNCHANGED. The forms
  * this build ships are claims about an algebraic shape, and there is no demand
@@ -270,17 +355,43 @@ const subject: Subject = {
     + 'graph has two, and "reachable from" is itself an equivalence relation whose classes they '
     + 'are. Eight edges is more than the five a connected graph on six vertices needs, and it '
     + 'is disconnected anyway, so an edge count bounds and only the reachable set decides. '
+    + 'Fifth, A CONNECTED GRAPH WITH NO CYCLE IS A TREE, which is that bound MET rather than '
+    + 'cleared: a tree on n vertices has exactly n − 1 edges, so 4 on five vertices, and the '
+    + 'eight-edge graph is four edges away from being one. The count is forced by a deletion '
+    + 'and not given as a formula — every tree with two or more vertices has a vertex of '
+    + 'degree 1, deleting it costs one vertex and one edge together, and running that down to a '
+    + 'single vertex takes n − 1 steps, which is an INDUCTION with the one-vertex tree as its '
+    + 'base. The handshake lemma then gives the degree sum 2 × (n − 1) = 8 for every tree on '
+    + 'five vertices while leaving the shape free: {2,6}, {3,6}, {4,6}, {6,12} is a tree with '
+    + 'four leaves, and 3 — 12 — 4 — 2 — 6 is a tree on the same five vertices with the two '
+    + 'that is the fewest any tree can have. The second reading of the same two conditions is '
+    + 'that between every two vertices there is EXACTLY ONE path — connected gives at least '
+    + 'one, no cycle gives at most one — so a tree carries one path per pair, 5 × 4 / 2 = 10 of '
+    + 'them, the same ten for both of those trees; what differs is the total of their lengths, '
+    + '4 × 1 + 6 × 2 = 16 for the first against 4 + 6 + 6 + 4 = 20 for the second. The SURPLUS '
+    + 'is then one subtraction, e − n + c, counting the edges beyond what c trees on n vertices '
+    + 'could hold: 0 for a tree, 8 − 5 + 1 = 4 for the connected eight-edge graph, so four '
+    + 'edges must come out of it before no cycle is left, and 4 − 5 + 2 = 1 for a triangle plus '
+    + 'a separate edge — which has exactly a tree\'s four edges and is neither connected nor '
+    + 'acyclic, so the count alone forces neither condition while any TWO of the three force '
+    + 'the third. Put the vertex 1 back and there is no spanning tree at all, a tree being '
+    + 'connected by definition; what exists is a spanning FOREST of n − c = 6 − 2 = 4 edges, '
+    + 'one tree per component, and e − n + c = 8 − 6 + 2 = 4 says the eight edges are four more '
+    + 'than that — which is how eight edges clear a bound of five and leave the graph '
+    + 'disconnected anyway: the total was over and the distribution was wrong. '
     + 'What is NOT here is a boundary rather than a backlog. A relation with a uniqueness '
     + 'condition is a FUNCTION, which is `functions-formally` directly above; comparing '
     + 'infinite sets by bijection is `cardinality` two nodes up, and the finite argument below '
     + 'that a total order can be written out as a list is one of the ones that fails there. '
-    + 'Lattices, suprema in an order and well-ordering are absent. So is everything the graph '
-    + 'concept stops short of: connected with no cycle and the n − 1 edges that forces is '
-    + '`trees` directly above it, and colouring, planarity and the traversal and '
-    + 'shortest-path algorithms are the nodes above that — nothing here goes past a degree, a '
-    + 'path and a count of components. And no task below asks for a relation, a graph or a '
-    + 'verdict: the engine grades an expression, so every question asks for a count, and the '
-    + 'worked examples are where every pair and every edge is written out.',
+    + 'Lattices, suprema in an order and well-ordering are absent. So is everything the TREE '
+    + 'concept stops short of: colouring, planarity and the traversal and shortest-path '
+    + 'algorithms are the nodes above it, and a ROOTED tree — the one with a distinguished '
+    + 'vertex, and parents, children and depth measured from it — is absent too, which is the '
+    + 'one a learner meeting the word in computing will have met first. Nothing here goes past '
+    + 'a degree, a path, a count of components and the n − 1 that connectedness without a '
+    + 'cycle forces. And no task below asks for a relation, a graph, a tree or a verdict: the '
+    + 'engine grades an expression, so every question asks for a count, and the worked '
+    + 'examples are where every pair, every edge and every path is written out.',
   medium: 'theorem',
   facetName: 'Concept',
   facetDoes: 'Which concept the statement has to be about.',
@@ -1211,8 +1322,10 @@ const CONCEPTS: Concept[] = [
           + 'eight are spent among five vertices while the sixth has none. So the edge count '
           + 'gives a lower bound a connected graph must clear and no assurance that clearing it '
           + 'is enough; only the reachable set answers the question. What EXACTLY n − 1 edges '
-          + 'plus connectedness forces is `trees`, the concept directly above this one on the '
-          + 'map.',
+          + 'plus connectedness forces is `trees`, the concept directly above this one, and it '
+          + 'answers this paragraph as well: the eight edges are four more than any acyclic '
+          + 'subgraph covering these vertices can hold, and all four of the surplus sit inside '
+          + 'the component that has edges at all.',
         position: 4,
         workedExample: {
           problem:
@@ -1312,11 +1425,558 @@ const CONCEPTS: Concept[] = [
       },
     ],
   },
+  {
+    id: 'trees',
+    name: 'Trees',
+    subjectId: subject.id,
+    scope: {
+      id: 'trees',
+      label: 'Trees',
+      hint: 'tree spanning tree acyclic leaf root forest',
+      /*
+       * Carried verbatim from the map node, as both concepts above did and as
+       * every promotion since the fourth has, for the reason they state: a
+       * widened pattern in the same change that adds material moves the
+       * recognition figure and the written-concept count at once, and then
+       * neither number can be attributed to either edit.
+       *
+       * BOTH BRANCHES FIRE ON A REAL TITLE, which is what makes `checked`
+       * honest here without an argument: "Tree (graph theory)" takes the first
+       * and "Spanning tree" the second, and tests/atlas.mjs has a TITLES row
+       * for each rather than leaving it assumed.
+       *
+       * The parenthesis in the first branch is load-bearing and the anchor more
+       * so. "Tree" alone is the plant, "Tree (data structure)" is the computer
+       * science object a learner will meet under the same word, and "Tree (set
+       * theory)" is a third thing again — the anchored, bracketed form takes
+       * none of them, and MUST_NOT rows in tests/atlas.mjs hold the two
+       * mathematical ones off. Widening to /\btree\b/i is not the repair: it
+       * claims all three plus the botany, which is the failure the concept
+       * above describes for /\bgraph\b/i.
+       *
+       * THE SHORTFALL, named here so the next author does not rediscover it.
+       * "Tree traversal", "Binary tree" and "Tree decomposition" are real
+       * articles and this pattern takes none of them. The first two are
+       * `graph-algorithms` and computer science respectively and are not this
+       * concept's business; "Tree decomposition" arguably is and is a genuine
+       * miss, recorded rather than fixed, because fixing it means widening a
+       * pattern in an authoring pass. "Minimum spanning tree" DOES land here
+       * via the second branch, and that is a title `graph-algorithms` would own
+       * if it were written — a reservation this concept is holding rather than
+       * claiming on the merits.
+       */
+      match: /^tree \(graph theory\)|\bspanning tree\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'produce-a-trees-edge-count-and-degree-sum-from-its-vertex-count',
+        statement:
+          'Produce the number of edges a tree on a given number of vertices has, and the degree '
+          + 'sum that follows from it by the handshake lemma the concept above proves. The point '
+          + 'of producing it rather than being given it is that n − 1 is FORCED: deleting a leaf '
+          + 'takes one vertex and one edge together, so the count is the number of deletions it '
+          + 'takes to reach a single vertex, and a learner who has run that down has an argument '
+          + 'where a learner told the formula has a formula.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-the-number-of-paths-a-tree-carries-and-their-total-length',
+        statement:
+          'Produce the number of paths a tree carries — exactly one for each pair of vertices, '
+          + 'so the count of paths IS the count of pairs — and produce the total of their '
+          + 'lengths for a named shape. Two trees on the same vertices carry the same number of '
+          + 'paths and spread them differently, so the second number is what distinguishes a '
+          + 'shape once the first has been shown not to.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-the-surplus-of-a-graph-over-a-tree-with-components-counted',
+        statement:
+          'Produce how many edges a connected graph has in excess of a tree on the same '
+          + 'vertices, and produce the same subtraction with a count of components in it so that '
+          + 'it keeps working when the graph is disconnected. One number then answers two '
+          + 'questions that look different — how many edges must come out to leave no cycle, and '
+          + 'how many independent cycles there are — and reading them as one subtraction is what '
+          + 'this concept adds to the edge bound the concept above could only state.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'a-tree-is-connected-with-no-cycle-and-deleting-a-leaf-forces-n-minus-1',
+        conceptId: 'trees',
+        statement:
+          'A TREE is a graph that is CONNECTED and has NO CYCLE, and the whole of this concept '
+          + 'is what those two words together force. The concept above ended on a connected '
+          + 'graph — the divisors of 12 with the vertex 1 removed, five vertices and eight edges '
+          + '— and on the observation that a connected graph on n vertices needs at least n − 1 '
+          + 'edges while having more than that settles nothing. A tree is the case where the '
+          + 'bound is MET: exactly n − 1 edges, which on five vertices is 4, so eight is four '
+          + 'more than a tree can hold. That the count is exactly n − 1 and not merely at least '
+          + 'n − 1 is an argument rather than a definition, and the argument is a deletion. Every '
+          + 'tree with at least two vertices has a LEAF — a vertex of degree 1 — and the reason '
+          + 'is the two conditions pulling against each other: take a path of the greatest '
+          + 'length the tree has, and look at its last vertex. A neighbour not on the path would '
+          + 'extend it, so there is none; a second neighbour ON the path would close a cycle back '
+          + 'to it, and there are no cycles; so the only neighbour it has is the one it came '
+          + 'from, and its degree is 1. Delete that vertex and its single edge. What is left is '
+          + 'still connected, because no path between two other vertices could have run through a '
+          + 'vertex with one edge, and still has no cycle, because deleting never makes one — so '
+          + 'it is a tree on n − 1 vertices, and the same argument applies to it. Run the '
+          + 'deletion down to a single vertex, which has 0 edges, and you have removed one edge '
+          + 'at each of n − 1 steps: that is the INDUCTION, with the one-vertex tree as the base '
+          + 'case and the leaf as what makes the step available. The handshake lemma then gives '
+          + 'the degree sum for free: 2 × (n − 1), so 8 on five vertices, for every tree on five '
+          + 'vertices whatever it looks like. And they do look different. The four edges {2,6}, '
+          + '{3,6}, {4,6} and {6,12} make a tree in which 6 is joined to everything and the '
+          + 'other four vertices are all leaves; the four edges {3,12}, {4,12}, {2,4} and {2,6} '
+          + 'make a tree that is one long path, 3 — 12 — 4 — 2 — 6, with just the two leaves a '
+          + 'tree cannot have fewer of. Same vertices, same 4 edges, same degree sum of 8, four '
+          + 'leaves against two: n − 1 is forced and the shape is not.',
+        position: 1,
+        /*
+         * No `automaticityTarget`, by the concept above's argument rather than a
+         * new one. `n-1` is the fastest expression in the subject and would time
+         * beautifully, and that is exactly why it must not: the content here is
+         * that the subtraction is a count of leaf deletions, and a speed reward
+         * trains the formula past the reason for it. The same goes for 2*(n-1),
+         * which is one multiplication on top of a fact already proved elsewhere.
+         */
+        workedExample: {
+          problem:
+            'Work on V\' = {2, 3, 4, 6, 12} — the connected graph the concept above finished '
+            + 'on, the divisors of 12 with the vertex 1 dropped, joined when they share a factor '
+            + 'bigger than 1, with eight edges. Say how many edges a tree on these five vertices '
+            + 'must have. Check that the four edges {2,6}, {3,6}, {4,6}, {6,12} form one, run '
+            + 'the leaf deletion down to a single vertex and count the steps, then give the '
+            + 'degree sum and the number of leaves for that tree and for the path '
+            + '3 — 12 — 4 — 2 — 6.',
+          subgoals: [
+            {
+              label: 'Check both conditions on the four edges, because either one alone is cheap to satisfy',
+              detail:
+                'First that the four are real edges of the graph: gcd(2, 6) = 2, gcd(3, 6) = 3, '
+                + 'gcd(4, 6) = 2 and gcd(6, 12) = 6, all bigger than 1, so all four are among '
+                + 'the eight the concept above listed. Now CONNECTED: every one of 2, 3, 4 and '
+                + '12 is joined to 6, so any two of them are joined through it and every vertex '
+                + 'is reachable from every other. And NO CYCLE: a cycle would have to leave a '
+                + 'vertex and come back, and every edge here has 6 as one end, so a route of two '
+                + 'edges arrives at 6 and must use 6 again to go on — which a cycle may not do. '
+                + 'Both conditions hold, so it is a tree. Checking both is the move: four edges '
+                + 'on five vertices that happened to be a triangle plus one separate edge would '
+                + 'satisfy the count and neither condition.',
+              socratic:
+                'You have four edges and five vertices. Being a tree asks two things of them — '
+                + 'what are they, and which of the two does "every edge has 6 at one end" settle '
+                + 'immediately?',
+            },
+            {
+              label: 'Find a leaf and delete it, which is the step the whole count rests on',
+              detail:
+                'The degrees are 4 at the vertex 6 and 1 at each of 2, 3, 4 and 12, so there are '
+                + 'four leaves to choose from; take 2. Deleting it removes the vertex and the one '
+                + 'edge {2,6} together — one of each, which is the whole arithmetic of the '
+                + 'argument — and what is left is 6 joined to 3, 4 and 12: connected still, '
+                + 'because nothing that joined two other vertices went through 2, and acyclic '
+                + 'still, because removing an edge cannot create a cycle. So it is a tree on '
+                + 'four vertices, and the question it poses is the same question one size '
+                + 'smaller.',
+              socratic:
+                'Delete the vertex 2 and the edge {2,6}. How many vertices and how many edges '
+                + 'did that cost you, and is what remains the same kind of object you started '
+                + 'with?',
+            },
+            {
+              label: 'Run the deletion to the end and count the steps rather than the edges',
+              detail:
+                'Keep going: delete 3, leaving 6 joined to 4 and 12; delete 4, leaving the single '
+                + 'edge {6,12}; delete 12, leaving the one vertex 6 and no edges at all. That is '
+                + 'four deletions from five vertices down to one, each costing exactly one edge, '
+                + 'so the tree had 4 edges — and 4 is 5 − 1 because the deletions stop at one '
+                + 'vertex and not at none. The single vertex with 0 edges is the BASE CASE, and '
+                + 'what the leaf argument supplies is that the step is always available: every '
+                + 'tree of two or more vertices has a leaf to delete, so the run can never '
+                + 'stall partway with a tree that has no leaf. The path tree gives the same '
+                + 'count by the same route — delete 3, then 12, then 4, then 2, four steps to '
+                + 'the single vertex 6 — and it has to, which is the point of arguing it this '
+                + 'way rather than counting the edges of each.',
+              socratic:
+                'Carry the deletions on until one vertex is left. How many steps was that, why '
+                + 'is it one fewer than the five vertices rather than equal to it, and what '
+                + 'would go wrong with the argument if some tree had no leaf at all?',
+            },
+            {
+              label: 'Get the degree sum from the handshake lemma, and see that it does not fix the shape',
+              detail:
+                'The concept above proved that the degrees add to twice the edges, so every tree '
+                + 'on five vertices has degree sum 2 × 4 = 8 however it is arranged. Check both: '
+                + 'the star gives 4 + 1 + 1 + 1 + 1 = 8, and the path 3 — 12 — 4 — 2 — 6 gives '
+                + '1 + 2 + 2 + 2 + 1 = 8. So the edge count, and therefore the degree sum, is '
+                + 'the same for both — and the LEAVES are not: four in the star, two in the '
+                + 'path. Two is the fewest any tree on two or more vertices can have, since the '
+                + 'longest-path argument finds a leaf at each of its two ends. So n − 1 is what '
+                + 'being a tree forces, and the distribution of the degrees across the vertices '
+                + 'is what it leaves open.',
+              socratic:
+                'Both trees have 4 edges, so what must each degree sum be, and when you count '
+                + 'the degree-1 vertices in each do you get the same answer twice?',
+            },
+          ],
+          answer:
+            'A tree on five vertices has 5 − 1 = 4 edges. The four edges {2,6}, {3,6}, {4,6}, '
+            + '{6,12} are all real edges and form a tree: connected because everything meets 6, '
+            + 'acyclic because every edge has 6 as an end. Deleting leaves 2, 3, 4, 12 in turn '
+            + 'takes it down to the single vertex 6 in four steps, one edge per step, which is '
+            + 'where the 4 comes from. Its degree sum is 2 × 4 = 8, as 4 + 1 + 1 + 1 + 1, and it '
+            + 'has 4 leaves. The path 3 — 12 — 4 — 2 — 6 is also a tree on the same five '
+            + 'vertices with the same 4 edges and the same degree sum 8, as 1 + 2 + 2 + 2 + 1, '
+            + 'and it has 2 leaves — the fewest possible.',
+        },
+      },
+      {
+        id: 'exactly-one-path-between-every-pair-is-the-two-conditions-said-once',
+        conceptId: 'trees',
+        statement:
+          'The second reading of a tree is that between every two vertices there is EXACTLY ONE '
+          + 'path, and it is not a further fact: it is the two conditions restated one each. '
+          + 'CONNECTED says there is at LEAST one path between any two vertices — that is what '
+          + 'the concept above defined it to mean. NO CYCLE says there is at MOST one, and this '
+          + 'is the half worth arguing. Suppose two different paths joined u to v. Follow both '
+          + 'from u while they agree, and let x be the last vertex they share before they part; '
+          + 'then follow them on from x to the first vertex y they meet at again, which exists '
+          + 'because they both end at v. The two stretches from x to y share only their two ends, '
+          + 'so together they close a CYCLE — and a tree has none, so the two paths were never '
+          + 'different. At least one and at most one is exactly one, so a tree carries one path '
+          + 'per pair of vertices and the number of paths it has is the number of PAIRS it has: '
+          + 'n(n − 1)/2, the supply the concept above counted, which on five vertices is 10. That '
+          + 'number is the same for every tree on five vertices, so it cannot tell two of them '
+          + 'apart; the TOTAL of the ten lengths can. In the star where 6 is joined to all four '
+          + 'others, the four pairs that include 6 are joined by one edge and the six pairs of '
+          + 'leaves go through 6 in two, so the total is 4 × 1 + 6 × 2 = 16. On the path '
+          + '3 — 12 — 4 — 2 — 6 the ten pairs are spread over four distances: 4 pairs of '
+          + 'neighbours at 1, 3 pairs at 2, 2 pairs at 3 and the two ends at 4, giving '
+          + '4 + 6 + 6 + 4 = 20. Same ten paths, a longer total, and the longest single path is 4 '
+          + 'against the star\'s 2. One more thing, because the plausible version of it is false: '
+          + 'putting an edge back into a tree creates exactly one CYCLE, not exactly one extra '
+          + 'path. Add {2,4} to the star and the cycle 2 — 6 — 4 — 2 is the only one there is, '
+          + 'while the pairs that gain a second route are many — {2,4} gains 2 — 6 — 4 beside the '
+          + 'new edge, and {3,4} gains 3 — 6 — 2 — 4 beside 3 — 6 — 4, and so on for every pair '
+          + 'whose one path ran along the stretch the new edge short-cuts. So uniqueness of paths '
+          + 'is the fragile reading and the cycle count is the one that stays countable, which is '
+          + 'what the next point is about.',
+        position: 2,
+        workedExample: {
+          problem:
+            'Take the two trees on V\' = {2, 3, 4, 6, 12} from the point above: the star whose '
+            + 'edges are {2,6}, {3,6}, {4,6}, {6,12}, and the path 3 — 12 — 4 — 2 — 6. Say how '
+            + 'many paths each carries. Write out the ten in the star with their lengths and add '
+            + 'them, do the same by distance for the path tree, then add the edge {2,4} to the '
+            + 'star and say exactly what becomes non-unique.',
+          subgoals: [
+            {
+              label: 'Count the pairs, because in a tree that is already the count of paths',
+              detail:
+                'Five vertices give 5 × 4 / 2 = 10 pairs — the same supply count the concept '
+                + 'above used for the available edges, and here it is counting something else '
+                + 'with the same arithmetic. Each pair has at least one path because the tree is '
+                + 'connected and at most one because it has no cycle, so each pair has exactly '
+                + 'one and there are 10 paths. Nothing about the shape went into that, which is '
+                + 'why it is the same 10 for both trees.',
+              socratic:
+                'How many pairs of distinct vertices do five vertices give — and what is it '
+                + 'about being a tree that turns a count of pairs into a count of paths without '
+                + 'looking at any particular pair?',
+            },
+            {
+              label: 'Write out the star\'s ten and sort them by length',
+              detail:
+                'Four pairs include the centre: 2 — 6, 3 — 6, 4 — 6 and 12 — 6, each a single '
+                + 'edge, so length 1. The other six are pairs of leaves, and each has to go '
+                + 'through 6: 2 — 6 — 3, 2 — 6 — 4, 2 — 6 — 12, 3 — 6 — 4, 3 — 6 — 12 and '
+                + '4 — 6 — 12, each of length 2. That is 4 + 6 = 10 paths, as promised, and the '
+                + 'total length is 4 × 1 + 6 × 2 = 16. The six is the pairs of leaves, which is '
+                + '4 × 3 / 2 — the same halving again, now applied to the four leaves.',
+              socratic:
+                'Split the ten pairs into the ones containing 6 and the ones not. How long is a '
+                + 'path in each group, and what do the two groups add to?',
+            },
+            {
+              label: 'Do the path tree by distance instead of by listing, and compare the totals',
+              detail:
+                'On 3 — 12 — 4 — 2 — 6 the distance between two vertices is how far apart they '
+                + 'stand in the line. Four pairs are neighbours — 3 — 12, 12 — 4, 4 — 2, 2 — 6 — '
+                + 'at distance 1; three pairs are two apart at distance 2; two pairs are three '
+                + 'apart at distance 3; and the two ends 3 and 6 are at distance 4. That is '
+                + '4 + 3 + 2 + 1 = 10 pairs, which is the check, and the total is '
+                + '4 × 1 + 3 × 2 + 2 × 3 + 1 × 4 = 4 + 6 + 6 + 4 = 20. Against the star\'s 16 on '
+                + 'the same ten pairs: the same number of paths, four units longer in total, and '
+                + 'a longest path of 4 where the star\'s was 2.',
+              socratic:
+                'In a line of five vertices, how many pairs stand 1 apart, 2 apart, 3 apart and '
+                + '4 apart? Add those four counts as a check, then weight each by its distance '
+                + '— is the total bigger or smaller than the star\'s 16?',
+            },
+            {
+              label: 'Add one edge back and count cycles rather than paths',
+              detail:
+                'Put {2,4} into the star, giving five edges on five vertices — one more than a '
+                + 'tree holds. Exactly one cycle appears, 2 — 6 — 4 — 2, and that is the number '
+                + 'worth taking: one extra edge, one cycle. The number of pairs that lose '
+                + 'uniqueness is NOT one. {2,4} now has the new edge and 2 — 6 — 4; {3,4} has '
+                + '3 — 6 — 4 and 3 — 6 — 2 — 4; {4,12} has 4 — 6 — 12 and 4 — 2 — 6 — 12; and so '
+                + 'on for every pair whose single path used part of the stretch the new edge '
+                + 'bypasses. So "exactly one path" breaks all at once rather than in one place, '
+                + 'and the thing that went up by exactly one is the cycle count.',
+              socratic:
+                'Adding {2,4} gives five edges on five vertices. How many cycles does that '
+                + 'create — and when you check {3,4} and {4,12} as well as {2,4}, how many '
+                + 'pairs turn out to have lost their single path?',
+            },
+          ],
+          answer:
+            'Each tree carries 5 × 4 / 2 = 10 paths, one per pair, the same number for both '
+            + 'because connectedness gives at least one and acyclicity at most one. In the star '
+            + 'the four pairs containing 6 have length 1 and the six pairs of leaves have '
+            + 'length 2, total 4 × 1 + 6 × 2 = 16. On the path 3 — 12 — 4 — 2 — 6 the pairs sit '
+            + 'at distances 1, 2, 3, 4 in counts 4, 3, 2, 1, total '
+            + '4 + 6 + 6 + 4 = 20 — the same ten paths spread four units further. Adding {2,4} '
+            + 'to the star creates exactly one cycle, 2 — 6 — 4 — 2, but costs uniqueness for '
+            + 'several pairs at once, {2,4} and {3,4} and {4,12} among them, so the count that '
+            + 'rose by one is the cycle count and not the path count.',
+        },
+      },
+      {
+        id: 'any-two-of-connected-acyclic-and-n-minus-1-edges-force-the-third',
+        conceptId: 'trees',
+        statement:
+          'Being a tree is three conditions of which any TWO force the third, and the useful form '
+          + 'of that is a subtraction. The three are: connected, no cycle, and exactly n − 1 '
+          + 'edges. Connected with n − 1 edges must be acyclic, because a cycle could lose an '
+          + 'edge and stay connected, leaving a connected graph on n vertices with n − 2 edges, '
+          + 'which is below the bound the concept above proved. Acyclic with n − 1 edges must be '
+          + 'connected, because an acyclic graph is a tree on each of its pieces and c pieces '
+          + 'hold n − c edges altogether, so n − 1 edges forces c = 1. What n − 1 edges ALONE '
+          + 'does not force is either one: the four edges {2,4}, {4,6}, {2,6} and {3,12} on the '
+          + 'five vertices {2, 3, 4, 6, 12} are a triangle and a separate edge, so they have a '
+          + 'cycle AND two components while having exactly the 4 edges a tree would. Both '
+          + 'failures at once, and that is not a coincidence — it is one subtraction doing the '
+          + 'bookkeeping. For any graph, e − n + c counts the INDEPENDENT CYCLES: the edges in '
+          + 'excess of what c trees on n vertices can hold. A tree gives (n − 1) − n + 1 = 0. '
+          + 'The triangle-plus-edge gives 4 − 5 + 2 = 1, the one triangle. The connected graph '
+          + 'the concept above finished on gives 8 − 5 + 1 = 4, so four edges must come out of '
+          + 'it before no cycle is left — and the same 4 is what you get by subtracting a tree\'s '
+          + 'count from the graph\'s, 8 − 4, because with c = 1 the two subtractions are the same '
+          + 'one written differently. That is what the concept above could not say. It proved '
+          + 'that n − 1 edges is a floor a connected graph must clear and that clearing it '
+          + 'settles nothing; the surplus over the floor is the number this concept adds, and it '
+          + 'says how far from having no spare edge the graph is.',
+        position: 3,
+        workedExample: {
+          problem:
+            'On the connected graph on V\' = {2, 3, 4, 6, 12} with its eight edges: say how many '
+            + 'edges must be removed to leave a tree, and read the same number as a count of '
+            + 'cycles. Then take the four edges {2,4}, {4,6}, {2,6} and {3,12} on the same five '
+            + 'vertices and show that having n − 1 = 4 edges leaves it neither connected nor '
+            + 'acyclic. Finally check all three graphs against one subtraction.',
+          subgoals: [
+            {
+              label: 'Subtract the tree\'s count from the graph\'s to get the surplus',
+              detail:
+                'A tree on these five vertices has 4 edges, by the first point. The graph has 8. '
+                + 'So 8 − 4 = 4 edges are surplus and must come out before the graph can be '
+                + 'acyclic — and they can come out without disconnecting it, since removing an '
+                + 'edge that lies on a cycle leaves every pair still joined. Four removals, and '
+                + 'what is left is a tree on all five vertices.',
+              socratic:
+                'Eight edges, and a tree on these five vertices holds four. How many are '
+                + 'surplus, and why can you take those out without cutting the graph into '
+                + 'pieces?',
+            },
+            {
+              label: 'Read the same 4 as the independent cycles, with the component count in it',
+              detail:
+                'The subtraction that works for any graph is e − n + c. Here e = 8, n = 5 and '
+                + 'the graph is connected so c = 1, giving 8 − 5 + 1 = 4 — the same answer as '
+                + '8 − 4, and it has to be, because with c = 1 the tree\'s count n − c is n − 1 '
+                + 'and the two subtractions are one. The gain is that this form does not assume '
+                + 'the graph is connected, which the next point needs.',
+              socratic:
+                'You have 8 edges, 5 vertices and 1 component. Work out e − n + c and compare it '
+                + 'with the 8 − 4 you just did — why are these the same arithmetic rather than '
+                + 'two answers that happen to agree?',
+            },
+            {
+              label: 'Build a four-edge graph that fails both conditions, to see the count decides nothing',
+              detail:
+                'Take {2,4}, {4,6} and {2,6} — all real edges, gcd 2 in each case — which make '
+                + 'the triangle 2 — 4 — 6 — 2, and add {3,12}, gcd 3. Four edges on the five '
+                + 'vertices, exactly what a tree would have. It has a CYCLE, the triangle. And '
+                + 'it has TWO components, {2, 4, 6} and {3, 12}, so it is not connected either. '
+                + 'So the edge count on its own is worth nothing: both of the other conditions '
+                + 'fail, and the pair of failures is what lets the count come out right — the '
+                + 'cycle is one edge too many and the second component is one edge too few.',
+              socratic:
+                'This graph has exactly the 4 edges a tree on five vertices has. Which cycle '
+                + 'does it contain, how many components does it have, and how can it fail on '
+                + 'both of those and still total 4 edges?',
+            },
+            {
+              label: 'Run one subtraction across all three and watch the trade come out',
+              detail:
+                'e − n + c on each. The tree: 4 − 5 + 1 = 0, no cycles, which is what acyclic '
+                + 'means. The triangle-plus-edge: 4 − 5 + 2 = 1, exactly the one triangle — and '
+                + 'the extra component is what paid for it, which is the "one too many and one '
+                + 'too few" made arithmetic. The eight-edge graph: 8 − 5 + 1 = 4. Three graphs, '
+                + 'one formula, three right answers, and the thing it measures is the same in '
+                + 'each: how many edges there are beyond what c trees on n vertices could hold.',
+              socratic:
+                'Compute e − n + c for the tree, for the triangle-plus-edge and for the '
+                + 'eight-edge graph. One of them has the same e and n as another — what is the '
+                + 'difference in the answers, and which letter carries it?',
+            },
+          ],
+          answer:
+            'A tree on the five vertices has 4 edges and the graph has 8, so 4 are surplus and '
+            + 'must be removed; the same 4 comes out of e − n + c as 8 − 5 + 1, and the two '
+            + 'agree because c = 1 makes n − c equal n − 1. The four edges {2,4}, {4,6}, {2,6}, '
+            + '{3,12} have exactly a tree\'s count and are neither connected nor acyclic: the '
+            + 'triangle 2 — 4 — 6 — 2 is a cycle and {3, 12} is a second component, and '
+            + 'e − n + c = 4 − 5 + 2 = 1 reports exactly that one cycle. The tree itself gives '
+            + '4 − 5 + 1 = 0.',
+        },
+      },
+      {
+        id: 'a-disconnected-graph-has-no-spanning-tree-but-a-forest-of-n-minus-c-edges',
+        conceptId: 'trees',
+        statement:
+          'Put the vertex 1 back and the question changes shape, which is the last thing this '
+          + 'concept owes the one above. On all six divisors V = {1, 2, 3, 4, 6, 12} the same '
+          + 'rule gives the same eight edges, and the graph has TWO components, because gcd(1, b) '
+          + '= 1 for every b leaves the vertex 1 with degree 0. So there is NO spanning tree at '
+          + 'all — not a hard one to find, but none, because a tree is connected by definition '
+          + 'and no subgraph covering all six vertices can be. What exists instead is a SPANNING '
+          + 'FOREST: a tree on each component, acyclic and covering every vertex, and as large as '
+          + 'an acyclic subgraph on these vertices can be. Its edge count is one per component '
+          + 'less than the vertex count, n − c = 6 − 2 = 4 — the five-vertex component carrying '
+          + '4 and the lone vertex 1 carrying 0 — which is the first point\'s n − 1 with the '
+          + 'deletion run down to c vertices instead of to one. And the surplus subtraction '
+          + 'reports it from the other side: e − n + c = 8 − 6 + 2 = 4, so eight edges are four '
+          + 'more than any acyclic subgraph here can hold, and all four of the surplus edges lie '
+          + 'inside the big component because the other one has no edges to spare or to waste. '
+          + 'That closes the account the concept above left open. It said an edge count gives a '
+          + 'lower bound a connected graph must clear and no assurance that clearing it is '
+          + 'enough, and pointed at the eight edges clearing 5 while the graph stayed '
+          + 'disconnected. The reason, stated as a number, is that the eight were four more than '
+          + 'a spanning structure needs and were spent in the wrong place: a graph can be over '
+          + 'the bound and under-connected at once, and n − c is the count that tells you where '
+          + 'the bound should have been.',
+        position: 4,
+        workedExample: {
+          problem:
+            'On the full V = {1, 2, 3, 4, 6, 12} with the same eight edges: say why no spanning '
+            + 'tree exists, give the number of edges a spanning forest has by taking one tree '
+            + 'per component, check it against e − n + c, and then say what that number explains '
+            + 'about the concept above\'s eight-edges-and-still-disconnected.',
+          subgoals: [
+            {
+              label: 'Ask for a spanning tree and find the definition refuses it',
+              detail:
+                'A tree is connected. A spanning subgraph uses all six vertices. The vertex 1 '
+                + 'has degree 0 in the whole graph — gcd(1, b) = 1 for every other divisor — so '
+                + 'no subgraph has an edge at it either, and nothing covering all six vertices '
+                + 'can join 1 to anything. So there is no spanning tree, and this is a refusal '
+                + 'by definition rather than a search that failed: no amount of choosing edges '
+                + 'better would help.',
+              socratic:
+                'What is the degree of the vertex 1 in this graph, and what does a subgraph that '
+                + 'has to include that vertex inherit from it?',
+            },
+            {
+              label: 'Take one tree per component and add the two counts',
+              detail:
+                'The components are {2, 3, 4, 6, 12} and {1}, as the concept above established '
+                + 'by growing the reachable set from 12. A tree on the first has 5 − 1 = 4 edges '
+                + '— the star at 6 will do — and a tree on the second has 1 − 1 = 0, a single '
+                + 'vertex and nothing to join it to. Together that is 4 + 0 = 4 edges, acyclic, '
+                + 'covering all six vertices: a spanning FOREST. And 4 is 6 − 2, the vertex count '
+                + 'less the component count, because the leaf deletion of the first point runs '
+                + 'down to one vertex in each component rather than to one vertex overall.',
+              socratic:
+                'The components are {2, 3, 4, 6, 12} and {1}. How many edges does a tree on each '
+                + 'hold, what do they add to, and how does that total relate to 6 and 2?',
+            },
+            {
+              label: 'Check the same 4 from the surplus side, where the component count earns its place',
+              detail:
+                'e − n + c with e = 8, n = 6, c = 2 gives 8 − 6 + 2 = 4. The two 4s are '
+                + 'different claims that agree: n − c = 4 says how many edges an acyclic spanning '
+                + 'subgraph HAS, and e − n + c = 4 says how many of the eight are surplus to it. '
+                + 'They add to 8, which is the check. This is where the c in the formula pays — '
+                + 'the connected version e − n + 1 would have given 3 here and been wrong, '
+                + 'because it would be measuring against a spanning tree that does not exist.',
+              socratic:
+                'Work out e − n + c for e = 8, n = 6, c = 2. You now have two 4s, one counting '
+                + 'the forest\'s edges and one counting the surplus — what should they add to, '
+                + 'and do they?',
+            },
+            {
+              label: 'Return to the bound the concept above left unexplained and say what the surplus adds',
+              detail:
+                'That concept noted a connected graph on 6 vertices needs at least 6 − 1 = 5 '
+                + 'edges, that this graph has 8, and that it is disconnected anyway — so the '
+                + 'bound is cleared and decides nothing. The surplus says why in one number: the '
+                + 'eight edges are 4 more than the 4 that any acyclic spanning subgraph can hold, '
+                + 'and every one of those surplus edges is inside the five-vertex component, '
+                + 'where 8 edges sit among a supply of 10. The component with the vertex 1 in it '
+                + 'got none. So "over the bound and still disconnected" is not a paradox but a '
+                + 'distribution: the edge count is a total and connectedness is about where the '
+                + 'total went, which is the reachable set\'s answer arrived at by counting '
+                + 'instead.',
+              socratic:
+                'The bound said 5 edges and the graph has 8, yet it is disconnected. Using the '
+                + 'surplus of 4 and where those edges actually sit, how would you explain to '
+                + 'somebody that this is not a contradiction?',
+            },
+          ],
+          answer:
+            'There is no spanning tree: a tree is connected, a spanning subgraph must include '
+            + 'the vertex 1, and that vertex has degree 0 because gcd(1, b) = 1 for every b. A '
+            + 'spanning FOREST exists instead, one tree per component: 5 − 1 = 4 edges on '
+            + '{2, 3, 4, 6, 12} and 1 − 1 = 0 on {1}, so 4 altogether, which is n − c = 6 − 2. '
+            + 'The surplus agrees from the other side, e − n + c = 8 − 6 + 2 = 4, and the two '
+            + 'add to the 8 edges there are. That is what the eight-edges-and-still-disconnected '
+            + 'amounts to: the graph is 4 edges over what a spanning structure needs and spent '
+            + 'all of them inside one component, so the total cleared the bound while the '
+            + 'distribution failed it.',
+        },
+      },
+    ],
+  },
 ]
 
 /*
- * ONE ENTRY, AND IT IS THE EDGE THE FIFTY-NINTH PROMOTION BROUGHT DOWN OFF THE
- * MAP WITH `graphs` — THE WHOLE OF WHAT THAT PROMOTION OWED.
+ * TWO ENTRIES, ONE PER PROMOTION INTO THIS SUBJECT, AND THE SECOND IS WHY THE
+ * FIRST'S "ONE ENTRY" HEADING HAD TO GO RATHER THAN BE CORRECTED.
+ *
+ * THE SIXTIETH ADDED `graphs->trees` AND COST A `links` ENTRY THE FIFTY-NINTH
+ * DID NOT. `trees` declared TWO `needs`: `graphs`, by then a concept of this
+ * subject, which is the entry below; and `mathematical-induction`, a concept of
+ * `functions-and-inverses`, which an authored ontology may not name because it
+ * does not contain it — so that one is a `links` entry on
+ * `DISCRETE_MATHEMATICS`, filed with the area the node left. So the cheapest
+ * filing in the build's history lasted exactly one promotion, and the general
+ * rule it was an exception to is back: one `links` entry per `need` that points
+ * outside the host subject.
+ *
+ * THE SECOND EDGE IS WHY `length === 1` WAS NOT THE WAY TO ASSERT THE FIRST.
+ * tests/atlas.mjs asserted the fifty-ninth's edge by its endpoints rather than
+ * by the size of this list, which is the only reason this addition did not
+ * redden a line about an edge it does not touch. That shape is recorded in
+ * tests/atlas.mjs for the two assertions that got it wrong elsewhere; here it
+ * was got right first time and the payoff arrived one promotion later.
+ *
+ * ── THE FIFTY-NINTH'S ENTRY, AND WHAT IT COST ─────────────────────────────
  *
  * This list was empty while the subject held one concept, for a reason worth
  * keeping because it is the general case: the first concept's single `needs`
@@ -1336,22 +1996,35 @@ const CONCEPTS: Concept[] = [
  * that would notice. It is asserted by name in tests/atlas.mjs rather than by a
  * count of this list.
  *
- * The node declared no `confusedWith`, no `exercises` and no `encompasses` —
- * true of both nodes this subject has taken — so nothing else was stranded and
- * no interference edge was destroyed by either deletion. Worth stating rather
- * than leaving to be inferred, because `expandEdges` turns a node's
- * `confusedWith` into an `interferes_with` edge and deleting a node that had one
- * removes the edge with nothing going red.
+ * None of the three nodes this subject has taken declared a `confusedWith`, an
+ * `exercises` or an `encompasses` — checked at each promotion rather than
+ * assumed — so nothing else was stranded and no interference edge was destroyed
+ * by any of the three deletions. Worth stating rather than leaving to be
+ * inferred, because `expandEdges` turns a node's `confusedWith` into an
+ * `interferes_with` edge and deleting a node that had one removes the edge with
+ * nothing going red.
  *
- * THE EDGES THIS SUBJECT ARGUABLY OWES AND DOES NOT DECLARE ARE BOTH
+ * THE EDGES THIS SUBJECT ARGUABLY OWES AND DOES NOT DECLARE ARE ALL
  * `encompasses`, AND THEY ARE REFUSED FOR ONE REASON. Counting a relation's
  * pairs exercises the subset count `sets` teaches; counting a graph's edges
- * exercises the unordered selection the first concept's fourth point uses. In
- * each case the claim is too strong in one direction — exercising a shortfall
- * does not exercise the double inclusion an identity about sets is proved by,
- * and halving a supply does not exercise the three properties. A credit edge
- * that over-claims suppresses review of material a learner has not touched, and
- * the prerequisite edges already carry the ordering.
+ * exercises the unordered selection the first concept's fourth point uses;
+ * counting a tree's ten paths exercises that same unordered selection a third
+ * time, since n(n − 1)/2 is where the path count comes from. In each case the
+ * claim is too strong in one direction — exercising a shortfall does not
+ * exercise the double inclusion an identity about sets is proved by, halving a
+ * supply does not exercise the three properties, and re-using one supply count
+ * does not exercise the handshake lemma or a degree. A credit edge that
+ * over-claims suppresses review of material a learner has not touched, and the
+ * prerequisite edges already carry the ordering.
+ *
+ * THE THIRD CONCEPT'S CASE AGAINST AN `exercises` EDGE IS THE SHARPEST OF THE
+ * THREE AND IS WORTH THE LINE, because the temptation is real: the fourth point
+ * recomputes the second concept's components and its eight edges, so a credit
+ * edge to `graphs` looks earned. It is not. What the point re-uses is the
+ * component count as an INPUT to n − c; it establishes nothing about a degree, a
+ * handshake sum or a reachable set, which is most of what that concept is. A
+ * prerequisite edge already says a learner must have those before this, and
+ * that is the true claim.
  */
 const EDGES: ConceptEdge[] = [
   {
@@ -1369,6 +2042,25 @@ const EDGES: ConceptEdge[] = [
       + 'Without the ordered pair first there is nothing for "undirected" to be a restriction '
       + 'ON, and the factor of two that separates an edge from a pair reads as notation rather '
       + 'than as the definition it is.',
+  },
+  {
+    id: 'graphs->trees',
+    from: 'graphs',
+    to: 'trees',
+    kind: 'prerequisite',
+    promotedBy: 'author:relations-and-orders',
+    rationale:
+      'A tree is the case where the edge bound the graph concept proves is MET rather than '
+      + 'cleared, so without that bound first there is nothing for n − 1 to be the tight case '
+      + 'of. Every number the tree concept produces is one of that concept\'s read at equality: '
+      + 'the degree sum 2 × (n − 1) is the handshake lemma, the ten paths are the supply '
+      + 'n(n − 1)/2 counting routes instead of available edges, the surplus 8 − 5 + 1 = 4 is '
+      + 'measured against the very eight edges it listed, and the spanning forest answers the '
+      + 'question that concept ended on and declined to settle — why eight edges clear a bound '
+      + 'of five and leave the graph disconnected anyway. Taken the other way round a learner '
+      + 'meets "connected and acyclic" with no connectedness to restrict and no cycle to have '
+      + 'ruled out, and n − 1 arrives as a formula about a shape rather than as the floor of a '
+      + 'count they have already been made to clear.',
   },
 ]
 

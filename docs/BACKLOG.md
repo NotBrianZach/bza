@@ -27,58 +27,7 @@ rediscovering the problem. The rules that make the queue trustworthy:
 
 ---
 
-## 1. A lint error is failing the release, and every deploy fails with it
-
-`frontend/components/settings/LibrarianSection.tsx` has two raw `"` characters
-in JSX text, which `react/no-unescaped-entities` reports as errors rather than
-warnings. `next build` runs ESLint after compiling and a lint error fails the
-build, so every deploy of this project fails at the build step until this is
-fixed. It is not a type error, and the gate item 4 is about would not catch it.
-
-Verified 2026-11-28 04:50 UTC. `deployment_history` row 463 started
-2026-11-28 02:18:43 UTC and recorded `Build failed (exit 1)`; its log at
-`/dev/shm/dep-btn.log` names the cause:
-
-    ✓ Compiled successfully
-       Linting and checking validity of types ...
-    Failed to compile.
-    ./components/settings/LibrarianSection.tsx
-    102:78  Error: `"` can be escaped with `&quot;`, …  react/no-unescaped-entities
-    103:24  Error: `"` can be escaped with `&quot;`, …  react/no-unescaped-entities
-
-Those are the only two `Error:` lines in the run — everything else ESLint
-printed is a `Warning:`, which does not fail a build — so the whole defect is
-those two characters. The text is still in the DB at those lines: the sentence
-reads `by meaning — "find something related to this" — but only for books`,
-opening quote at 102:78 and closing at 103:24.
-
-Nothing has fixed it since, and nothing has deployed since either: 463 is head
-of `deployment_history`. The file was *added* by 30873B7B1F872475 at
-2026-11-28 02:16:31, so the break arrived with it and the deploy two minutes
-later is what found it. `next.config.js` sets `typescript.ignoreBuildErrors:
-false` and sets no `eslint` key at all, so the lint stage fails builds by
-default and nothing in the config is suppressing or enabling this.
-
-Row 463 is an **isolated** failure, and that is what separates it from the
-concurrency pairs that produced rows 450, 455 and 459: each of those has a
-success within 40 seconds of it on the same commit, where 463 has nothing
-behind it and its nearest neighbour is 462, a success 38 minutes earlier. Read
-this as a real build defect, not as another overlapping deploy.
-
-Escaping both quotes is the fix. `&quot;` is the escape the rule names first,
-but that sentence already uses typographic punctuation (it carries an em dash),
-so `&ldquo;`/`&rdquo;` matches the file's voice better; either satisfies the
-rule. Before committing, confirm there are no other `Error:` lines — ESLint
-reports every error in a run, so one pass answers it, and this item's evidence
-is precisely that there were exactly two.
-
-This is also a correction to item 4, which gates the release on
-`npm run test:types`. That gate is still worth setting and would **not** have
-refused this build: the failure is lint, not types. Whether the gate should run
-`npm run lint` as well is a separate question from the one config value item 4
-is about, and it is not being decided here.
-
-## 2. Nothing schedules the overage billing reconcile — DECISION NEEDED
+## 1. Nothing schedules the overage billing reconcile — DECISION NEEDED
 
 `scripts/reconcile-overages.sh` is the one metering path to Stripe and nothing
 runs it: no pg_cron job, no systemd timer. Overage usage accrues in
@@ -171,7 +120,7 @@ returning nothing. There is no `included_cents` column anywhere; it is an
 `app_config` key, and both functions take it as a parameter defaulting to
 500.
 
-## 3. Who takes authored mathematics the rest of the way — DECISION NEEDED
+## 2. Who takes authored mathematics the rest of the way — DECISION NEEDED
 
 The concept tasks are policy=commit and forbidden to publish, which is right:
 a model must not ship unreviewed mathematics. Nothing schedules a deploy
@@ -236,7 +185,7 @@ narrower but unchanged in kind: review still depends entirely on one
 person's attention, and the new timer tells that person they are behind
 without recording what being caught up would mean. A defect in that
 timer's signal — it could not say whether production was unreachable or
-merely behind, both exiting 1 — was an earlier item 3 of this file and is
+merely behind, both exiting 1 — was an earlier item of this file and is
 fixed in templedb as of 2026-11-23, taking effect at the next NixOS
 rebuild. It was always independent of this decision, and closing it did
 not move this one.
@@ -245,7 +194,7 @@ The "production is serving the graph head" line above lasted about eight
 hours and should not be re-read as the current state. Measure it yourself;
 it moves within hours either way. On 2026-11-24 05:26 UTC production was
 eight commits behind, and for once that was NOT a cadence observation: the
-human deployed twice on 2026-11-23 and both builds failed, which is item 4
+human deployed twice on 2026-11-23 and both builds failed, which is item 3
 below. So when refreshing this item, check `deployment_history.status`
 before reading a gap as inattention — a run that measures the distance to
 head and writes down "nobody deployed" will be wrong in exactly the way
@@ -260,7 +209,7 @@ eight-commit gap two days earlier are the same arrangement sampled twice,
 which is precisely why the cadence is what needs writing down and the
 distance does not.
 
-## 4. The release path has no type-check gate — one config value
+## 3. The release path has no type-check gate — one config value
 
 A type error anywhere in `frontend/` fails `next build` and therefore the whole
 release, and until 2026-11-24 nothing anybody ran would notice. The three
@@ -376,7 +325,7 @@ half to read:
   contents, so every run that explains the key in prose becomes a hit — the
   fourth is `frontend/tests/typecheck.mjs`, added by the same 04:20 commit that
   re-asserted three, so that line was false the moment it landed, exactly as
-  item 2's "two non-script hits" was. The half that decides whether setting the
+  item 1's "two non-script hits" was. The half that decides whether setting the
   value is safe is *read by*, and that is still two files, `deploy_project.py`
   and `app_deploy_service.py`. Count readers by what consumes the value.
 - `deployment_history` for bza was 366 rows, then 367, then 373, 377, and is
@@ -385,8 +334,9 @@ half to read:
   `groups_deployed`, so the group orchestrator has still never deployed this
   project and the path this item gates is the path that runs.
 - **Which rows carry `Build failed (exit 1)` moves too, and none of the recent
-  ones is this item's defect.** It was rows 441 and 442; then 450; then 455; it
-  is now 441, 442, 450, 455 and 459. The three recent ones are the same event
+  ones is this item's defect.** It was rows 441 and 442; then 450; then 455;
+  then 441, 442, 450, 455 and 459; it is now those five plus 463 and 464. The
+  three middle ones are the same event
   three times, which is what turned the concurrency reading from a mechanism at
   hand into the one to start from. Each is a failure with a success 32–35
   seconds behind it — 450/451, 455/456, 459/460 — where the second run began
@@ -395,26 +345,48 @@ half to read:
   `app_deploy_service.py` took no lock, `_sync_from_checkout` rsyncs
   `-a --delete` into `work_dir`, and the build runs with `cwd=work_dir`, so a
   second deploy starting mid-build deleted and rewrote the tree underneath the
-  first. That was item 4 of this file and the service now refuses the second
-  deploy instead (templedb 920D4FC185B2917C, 2026-11-28), which takes effect at
-  the next NixOS rebuild and not before — so until that rebuild, keep reading a
-  new `Build failed` row as a possible overlap rather than as the type error
-  coming back. Row 463 is what the other reading looks like: an isolated
-  failure with no success behind it, and it is item 1.
+  first. That was an earlier item of this file and the service now refuses the
+  second deploy instead (templedb 920D4FC185B2917C, 2026-11-28), which takes
+  effect at the next NixOS rebuild and not before — so until that rebuild, keep
+  reading a new `Build failed` row as a possible overlap rather than as the type
+  error coming back.
 
-  A `pre_deploy_test` gate would have passed all three failures rather than
-  refusing them, and that needs no separate `tsc` run to establish: `next.config.js`
+  Rows 463 and 464 are what the other reading looks like, and they were a real
+  defect rather than an overlap: two raw `"` characters in JSX text in
+  `components/settings/LibrarianSection.tsx`, which
+  `react/no-unescaped-entities` reports as an error, so `next build` failed at
+  the lint stage after compiling cleanly. They were an item of this file and
+  are fixed — E7E28EE6B6924680, 2026-11-28 16:57:35, escaping them as
+  `&ldquo;`/`&rdquo;` — with rows 465 through 468 all `success` behind it.
+  Note what distinguishes 464/465 from the concurrency pairs, because the two
+  shapes are a failure followed by a success either way: the pairs are 32–35
+  seconds apart with **no commit between the two starts**, where 465 began
+  eight minutes after 464 and the fix landed in between. Commit, not interval,
+  is what tells a repaired build from a trampled one.
+
+  A `pre_deploy_test` gate would have passed all three of those overlap
+  failures rather than refusing them, and that needs no separate `tsc` run to
+  establish: `next.config.js`
   sets `typescript.ignoreBuildErrors: false`, so the succeeding build of each
   pair type-checked the very sources its predecessor had just failed on. The
   load-bearing half of this evidence is about wording rather than count and is
   unchanged: the string is `app_deploy_service.py`'s own, lines 443 and 449,
   which is what proves the gated path is the path that runs.
 
+  It would have passed 463 and 464 too, and that is the one reason to read them
+  here rather than as closed history: `npm run test:types` runs `tsc --noEmit`,
+  and that failure was lint. So setting `pre_deploy_test` turns one class of
+  broken release into a refused one and leaves this class untouched. Whether the
+  gate should run `npm run lint` as well is a wider question than the single
+  config value this item is about and is not decided here — but a green gate is
+  not a promise that the build will succeed, and reading it as one is how a
+  release breaks on something the gate never looked at.
+
   The 35 seconds looked like a fixed delay and is not one — a third pair has
   since come in at 32, and the launches behind two of the pairs are over a
   minute apart. It is one hand firing twice, not two hands or a retry — a
-  caller relaunching a deploy it believed had died, which the now-deleted item
-  4 of this file carried the `agent_events` evidence for. What matters to
+  caller relaunching a deploy it believed had died, which that now-deleted item
+  carried the `agent_events` evidence for. What matters to
   *this* item is only that the trigger is not visible in `deployment_history`,
   which records every run as `manual` / `zach`.
 
@@ -436,7 +408,7 @@ half to read:
   2026-11-25 21:42 and 2026-11-26 14:19 (rows 447 and 454), and one of those
   got written down as `14:59`, which is the UTC `started_at` of row 448 and not
   anything `ls` printed; the two clocks are six hours apart and this is the
-  second place in this file where that has bitten, the other being item 3. So
+  second place in this file where that has bitten, the other being item 2. So
   an `ls -l` there shows a lock that appears to have moved past its install,
   which is exactly the false-red state the warning above describes, and it will
   show that again after every deploy. The content has not moved: the rsync

@@ -44,6 +44,7 @@ import { METHODS_OF_PROOF } from './ontology-proof'
 import { SETS_AND_MEMBERSHIP } from './ontology-sets'
 import { COUNTING_AND_ARRANGEMENTS } from './ontology-counting'
 import { RELATIONS_AND_ORDERS } from './ontology-relations'
+import { CONGRUENCES_AND_RESIDUES } from './ontology-congruences'
 import { CHANCE_AND_EVENTS } from './ontology-chance'
 import type { ConceptEdge, ConceptOntology, Subject } from './types'
 import type { Concept } from './types'
@@ -138,6 +139,33 @@ export { CHANCE_AND_EVENTS } from './ontology-chance'
  * what.
  */
 export { RELATIONS_AND_ORDERS } from './ontology-relations'
+/*
+ * `CONGRUENCES_AND_RESIDUES` is re-exported by the sixty-first promotion, for
+ * the empty-edge-list reason the forty-fifth's and fifty-eighth's groups give,
+ * and for one that is this subject's alone.
+ *
+ * The edge-list claim is sharper here than anywhere, because BOTH of the
+ * promoted node's `needs` point outside: `euclidean-algorithm` into
+ * `arithmetic-foundations` and `relations` into `relations-and-orders`. So this
+ * ontology's `edges` must be empty, and the two ways to get it wrong are
+ * opposite — a run that "tidied" either edge into this array would be caught by
+ * `ontologyProblems`, and a run that dropped either would be caught only by the
+ * `links` assertions on `NUMBER_THEORY`. Reaching the object positionally could
+ * assert neither half of that against the right subject.
+ *
+ * The new reason is that this subject's id has to be checked against TWO other
+ * ids rather than one. `relations-and-orders` was the first near miss for its
+ * own concept's id; this one is a near miss for its own AREA's as well — the
+ * concept is `modular-arithmetic` and the area is `number-theory`, and
+ * `congruences-and-residues` has to be shown distinct from both, since `areaOf`
+ * answers with a subject id for an authored concept and an area id for a map
+ * node and a collision either way has something reporting itself as its own
+ * area. Its group therefore asserts which string names this object and that no
+ * subject is called `modular-arithmetic` or `number-theory`, and reaching the
+ * object through `getOntology('congruences-and-residues')` would make the first
+ * of those circular.
+ */
+export { CONGRUENCES_AND_RESIDUES } from './ontology-congruences'
 
 const subject: Subject = {
   id: 'rational-expressions',
@@ -2728,6 +2756,36 @@ export const ONTOLOGIES: ConceptOntology[] = [
    * position either occupies here.
    */
   RELATIONS_AND_ORDERS,
+  /*
+   * APPENDED, FOR THE REASON THE ENTRY ABOVE GIVES AND WITH ONE LESS CHOICE TO
+   * MAKE THAN ANY INSERTION ABOVE IT.
+   *
+   * Every paragraph above weighs a slot its prerequisites allow against which
+   * index a test reads by name. This subject's two prerequisites are
+   * `euclidean-algorithm`, a concept of `arithmetic-foundations` at index 0, and
+   * `relations`, a concept of `relations-and-orders` at index 17. The later of
+   * those is the binding one, so the earliest slot that comes after both is 18 —
+   * which is also the first free index, so the floor and the append coincide and
+   * there was nothing to weigh. That is the first time the two have agreed.
+   *
+   * What the position claims is only that a learner meets arithmetic on the
+   * remainders after the division that produces them and after the classes it
+   * works on. Both are load-bearing rather than merely defensible: the first
+   * knowledge point closes its backwards direction with `division-algorithm`'s
+   * window and the third tests cancellation with a gcd, while the first point's
+   * worked example carries forward the three classes `relations` ends on. A
+   * learner arriving here before either would meet the arithmetic before the
+   * objects it is on.
+   *
+   * `data-summaries` is NOT moved by this insertion, for the first time in
+   * seven promotions — it sat at 14 and sits at 14. The run of six that moved it
+   * were insertions in the middle; appending moves nothing, because nothing pins
+   * index 18. The instruction the paragraphs above repeat still stands: assert
+   * the RELATIONAL fact — that a subject comes after the subject holding its
+   * prerequisite — and leave a literal index behind only where a position is
+   * genuinely load-bearing, which it is for index 0 and nowhere else.
+   */
+  CONGRUENCES_AND_RESIDUES,
 ]
 
 export function getOntology(subjectId: string): ConceptOntology | null {

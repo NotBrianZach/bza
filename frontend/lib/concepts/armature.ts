@@ -215,7 +215,61 @@ export const REGIONS: Region[] = [
     // `fermat-euler` and `cryptographic-number-theory` were the other deep
     // candidates and are the wrong flavour — both are the mathematics being USED,
     // which is the built half of that sentence rather than the found half.
-    anchors: ['quadratic-reciprocity', 'modular-arithmetic', 'prime-distribution'],
+    //
+    // ── THE SIXTY-FIRST PROMOTION: THIS REGION'S SECOND REFILL, AND THE FIRST
+    //    TIME IT GAINED COVERAGE IN EXCHANGE ─────────────────────────────────
+    //
+    // `modular-arithmetic` was the middle anchor until the sixty-first promotion
+    // authored it into `congruences-and-residues`, the nineteenth subject. So
+    // the slot emptied again, for the reason above and by the same mechanism.
+    //
+    // THE INVERSE OF WHAT HAPPENED LAST TIME, AND IT ANSWERS A COMPLAINT THIS
+    // BLOCK RECORDED. The paragraph above says this region "lost an anchor
+    // without gaining any coverage", because the departing node's material went
+    // to `arithmetic-foundations`, which Ringed Mountains claims. This departure
+    // founded a subject instead of joining one, and a founded subject is
+    // unclaimed, so it is claimed HERE — the `authored` entry below is this
+    // region's first. Hasspab stops reporting nothing written, and the thing
+    // that fixed it is not a different attribution rule but a departure that
+    // produced a subject of its own.
+    //
+    // KRULL'S REFILL RULE NAMES `linear-congruences` AND IS DECLINED, which is
+    // the second time that rule has been turned down and the first time its own
+    // stated PRECONDITION is what turns it down. The rule is "the node that was
+    // next" — the dependent that inherits the departing node's place — and the
+    // precondition the fortieth promotion attached to it is "UNLESS the
+    // promotion that freed the slot also made that node ready".
+    // `linear-congruences` needs `modular-arithmetic` and nothing else, so this
+    // promotion made it ready by definition. Handing it the slot would hand it
+    // to the one node guaranteed to empty it again, which is exactly the trap
+    // the precondition was written for. So the rule applied cleanly, its
+    // precondition fired, and the slot goes one step further up the same chain.
+    //
+    // `chinese-remainder` REPLACES IT, and it is the first refill anywhere
+    // chosen by BOTH established rules at once. It is Krull's "node that was
+    // next" taken one step beyond the node the precondition excludes — the
+    // dependent of the dependent, still on the chain the departure walked — and
+    // it is durable in the way the fifty-ninth promotion asked for and the
+    // sixtieth found wanting: it needs `linear-congruences`, which is unwritten,
+    // so it cannot be promoted out from under this region until some other
+    // promotion lands first. It is also the Paravgrad fallback's answer. That
+    // rule is to pick off the region's own `because`, which says number theory
+    // is "the mathematics that feels found rather than built, inscribed rather
+    // than invented" — and the Chinese remainder theorem is named for the text
+    // that recorded it rather than for anyone who designed it, which is as
+    // literal a reading of "inscribed" as this area has to offer.
+    //
+    // The durability is worth one promotion at best and this block says so
+    // rather than claiming more, because the sixtieth promotion's own finding
+    // was that a node chosen for not being promotable tends to be made
+    // promotable by the next run — the gate of a durable node is often the
+    // area's best next candidate. Here that gate is `linear-congruences`, which
+    // this promotion made ready and which is now the cheapest filing on the
+    // map. If it is taken, this slot turns over a third time, and the right move
+    // then is the one this file's tenth-turnover note prescribes: re-read `area`
+    // and `because` together rather than patch the list again.
+    authored: ['congruences-and-residues'],
+    anchors: ['quadratic-reciprocity', 'chinese-remainder', 'prime-distribution'],
     because: 'Mage-priests read divine law off a sepulcher of basalt and desert glass cut down into bedrock. Number theory is the mathematics that feels found rather than built, inscribed rather than invented — which is how Hasspab treats its law.',
   },
   {
@@ -1132,16 +1186,40 @@ export const REGIONS: Region[] = [
     // node is what those two notes add up to.
     //
     // `graph-algorithms` IS THE REFILL, AND THE FIT IS REAL RATHER THAN
-    // TOLERATED. It needs `trees`, which is unwritten, so it cannot become a
-    // candidate until another promotion lands in this area — the property the
-    // forty-fourth selected for and the only one of the three that has it. And
-    // the `because` has a second half the anchors have never been read against:
-    // "the Migration and Visa Office decides who may enter at all". Whether a
-    // place can be reached from another IS traversal, which is this node's first
-    // content, and a shortest path through a mountain of offices is the rest of
-    // it. So the clause is served by reachability where the departing node
-    // served it by adjacency, which is the same office asking the same question
-    // one step further on.
+    // TOLERATED. It needed `trees`, unwritten at the time, so it could not
+    // become a candidate until another promotion landed in this area — the
+    // property the forty-fourth selected for and the only one of the three that
+    // had it. And the `because` has a second half the anchors have never been
+    // read against: "the Migration and Visa Office decides who may enter at
+    // all". Whether a place can be reached from another IS traversal, which is
+    // this node's first content, and a shortest path through a mountain of
+    // offices is the rest of it. So the clause is served by reachability where
+    // the departing node served it by adjacency, which is the same office
+    // asking the same question one step further on.
+    //
+    // THE EIGHTH DEPARTURE SPENT THAT DURABILITY ONE PROMOTION LATER AND THE
+    // ANCHOR WAS LEFT ALONE ANYWAY. The sixtieth promotion authored `trees`
+    // into the same subject, so `graph-algorithms` is now READY and the single
+    // property it was chosen for is gone. Two tenses above are in the past for
+    // that reason and the fit argument is not: reachability still serves the
+    // visa clause, and nothing about the choice has been shown wrong.
+    //
+    // THIS IS THE TENTH TURNOVER, AND THE NOTE BELOW SAYS WHAT TO DO AT IT —
+    // re-read the region's `area` and `because` together rather than patch the
+    // anchor list again. That is a judgement about what this region IS, so the
+    // sixtieth recorded the cost and changed nothing: `authored` stays at six,
+    // the anchor stays `graph-algorithms`, and the durability criterion is
+    // marked spent rather than quietly re-applied to a different node.
+    //
+    // WHOEVER PROMOTES OUT OF `discrete-mathematics` NEXT INHERITS THE CHOICE
+    // AND CANNOT DEFER IT AGAIN, because the three graph nodes are now
+    // `graph-algorithms` and `graph-colouring-planarity`, both ready, plus
+    // whatever sits above them — so no durable graph node exists to prefer. The
+    // honest options are to accept a slot that turns over every promotion, to
+    // let the graphs clause be served by a node of another area, or to re-read
+    // the `because`. The first is what the thirty-fifth and thirty-seventh both
+    // did and both regretted; the third is what this note has now asked for
+    // twice.
     authored: [
       'statements-and-connectives', 'predicates-and-quantifiers', 'methods-of-proof',
       'sets-and-membership', 'counting-and-arrangements', 'relations-and-orders',

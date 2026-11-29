@@ -906,6 +906,44 @@ export default function CorrelationBoard({
   }, [changeTuning, tuning])
 
   /**
+   * Turn "keep going" on or off, from wherever it was pressed.
+   *
+   * Extracted because there are now two places to press it and they mean
+   * different things to the player: in the transport bar it is a mode, and in
+   * the move panel it is an INTERRUPT — the button you reach for when you want
+   * the turn back. Same action either way, and a second copy of this body would
+   * be a second place for the counters to be reset differently.
+   *
+   * `from` rides along in the event because "stopped it from the move panel" and
+   * "switched the mode off" are different enough to want to tell apart later.
+   */
+  const setRadioOn = useCallback((next: boolean, from: 'transport' | 'move' = 'transport') => {
+    // Fetched inside the gesture that starts the run, so the first track is not
+    // also waiting on a script download.
+    if (next) yt.prime()
+    /* Switching it off by hand stops the automatic start for the rest of the
+       session. Otherwise the next music offering turns it straight back on,
+       which reads as the control not working. Turning it back on clears that —
+       somebody who wants it running has not declined it. */
+    radioDismissed.current = !next
+    changeTuning({ ...tuning, radio: next })
+    // From the end of what is already here, not the top. Switching radio on is
+    // an ask for what comes next; replaying an hour of chain first would bury
+    // the new material behind the old.
+    if (next && playingIndex < 0 && audible.length > 0) {
+      player.playQueue(audible, audible.length - 1)
+    }
+    if (!next) setNotice('')
+    // Both counters and the last stop reason reset on a deliberate toggle:
+    // switching it back on is a fresh run, and carrying a stale failure into it
+    // would end the new run early on the strength of the old one's bad luck.
+    radioSilent.current = 0
+    radioFailures.current = 0
+    setRadioStopped('')
+    track('correlate_radio_toggled', { game: branch.mode, on: next, from })
+  }, [yt, changeTuning, tuning, playingIndex, audible, player, branch.mode])
+
+  /**
    * One pass: take a turn if the buffer is short and there is something to answer.
    *
    * Every reason to do nothing is a quiet return rather than an error. Radio idles
@@ -2401,34 +2439,7 @@ export default function CorrelationBoard({
                       into one that is still being written. Stored in the tuning, so
                       it survives a reload and the server sees it on every turn. */}
                   <button
-                    onClick={() => {
-                      const next = !radio
-                      // Fetched inside the gesture that starts the run, so the
-                      // first track is not also waiting on a script download.
-                      if (next) yt.prime()
-                      /* Switching it off by hand stops the automatic start for
-                         the rest of the session. Otherwise the next music
-                         offering turns it straight back on, which reads as the
-                         control not working. Turning it back on clears that —
-                         somebody who wants it running has not declined it. */
-                      radioDismissed.current = !next
-                      changeTuning({ ...tuning, radio: next })
-                      // From the end of what is already here, not the top. Switching
-                      // radio on is an ask for what comes next; replaying an hour of
-                      // chain first would bury the new material behind the old.
-                      if (next && playingIndex < 0 && audible.length > 0) {
-                        player.playQueue(audible, audible.length - 1)
-                      }
-                      if (!next) setNotice('')
-                      // Both counters and the last stop reason reset on a
-                      // deliberate toggle: switching it back on is a fresh run,
-                      // and carrying a stale failure into it would end the new run
-                      // early on the strength of the old one's bad luck.
-                      radioSilent.current = 0
-                      radioFailures.current = 0
-                      setRadioStopped('')
-                      track('correlate_radio_toggled', { game: branch.mode, on: next })
-                    }}
+                    onClick={() => setRadioOn(!radio)}
                     disabled={!!radioBlocked}
                     title={radioBlocked ?? RADIO_HINT}
                     className={`${playingIndex >= 0 ? '' : 'ml-auto '}flex-shrink-0 flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
@@ -2886,27 +2897,70 @@ export default function CorrelationBoard({
                         </button>
                       )}
                       {canAnswerAgain && <VoiceHint phrase={voicePhrase('again')} />}
-                      <button
-                        // Wrapped: the callback now takes an optional medium,
-                        // and a click event handed straight in would arrive as
-                        // one — which typechecks nowhere useful and would post
-                        // a React event as `replyIn`.
-                        onClick={() => { void continueOnce() }}
-                        disabled={pending}
-                        className="flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1.5 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 transition-colors disabled:opacity-50"
-                      >
-                        {pending ? <Loader2 size={11} className="animate-spin" /> : <Repeat size={11} />}
-                        Let it answer itself
-                      </button>
-                      <VoiceHint phrase={voicePhrase('selfReply')} />
-                      <p className="text-[11px] text-gray-400 dark:text-gray-500 min-w-0">
-                        Take no turn — it answers its own offering.
-                        {/* Radio makes `runsLeft` infinite, and "Infinity more in a
-                            row" is not a sentence. The count is the thing the cap
-                            exists to communicate, so with no cap there is nothing
-                            to count and the button is simply still there. */}
-                        {Number.isFinite(runsLeft) ? ` ${runsLeft} more in a row.` : ''}
-                      </p>
+                      {/* WHILE "KEEP GOING" IS RUNNING, THIS IS AN INTERRUPT.
+                          ───────────────────────────────────────────────────
+                          "Let it answer itself" asks for the thing that is
+                          already happening. The run IS a sequence of self-
+                          replies, so the button is at best a no-op and at worst
+                          a lie — pressed mid-run it is usually dropped by
+                          `selfReplyBusy`, which reads as a dead control.
+
+                          And the state was only legible in the transport bar,
+                          which is somewhere else on the page and says "Keep
+                          going" rather than "it is going". A player reading
+                          this panel saw an offer to do what the partner was
+                          already doing, and no way to stop it from here.
+
+                          So while it is on, the same square of the interface
+                          answers the question actually in the player's head —
+                          how do I get the turn back — and says why. It stops
+                          the run and hands the next turn back; it does not
+                          stop the audio, which is the same thing pressing
+                          "Keep going" in the transport bar has always done. */}
+                      {radio ? (
+                        <>
+                          <button
+                            // Deliberately NOT disabled while `pending`: a turn
+                            // in flight is the most likely moment to want out,
+                            // and refusing then is how a stop button earns a
+                            // reputation for not working.
+                            onClick={() => setRadioOn(false, 'move')}
+                            title={`Stop ${RADIO_LABEL} and take the next turn yourself`}
+                            className={`flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1.5 rounded-full transition-colors ${accent.bg} ${accent.text}`}
+                          >
+                            <Pause size={11} className={selfReplyBusy.current ? 'animate-pulse' : ''} />
+                            Interrupt
+                          </button>
+                          <p className="text-[11px] text-gray-400 dark:text-gray-500 min-w-0">
+                            {RADIO_LABEL} is on — it answers itself and plays each one.
+                            Interrupt, or just play something: your move lands in the chain either way.
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            // Wrapped: the callback now takes an optional medium,
+                            // and a click event handed straight in would arrive as
+                            // one — which typechecks nowhere useful and would post
+                            // a React event as `replyIn`.
+                            onClick={() => { void continueOnce() }}
+                            disabled={pending}
+                            className="flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1.5 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 transition-colors disabled:opacity-50"
+                          >
+                            {pending ? <Loader2 size={11} className="animate-spin" /> : <Repeat size={11} />}
+                            Let it answer itself
+                          </button>
+                          <VoiceHint phrase={voicePhrase('selfReply')} />
+                          <p className="text-[11px] text-gray-400 dark:text-gray-500 min-w-0">
+                            Take no turn — it answers its own offering.
+                            {/* `runsLeft` is only infinite under radio, which is the
+                                other branch, so the count is always a number here.
+                                The guard stays because "Infinity more in a row" is
+                                not a sentence and this is cheaper than finding out. */}
+                            {Number.isFinite(runsLeft) ? ` ${runsLeft} more in a row.` : ''}
+                          </p>
+                        </>
+                      )}
                     </div>
                   )}
 

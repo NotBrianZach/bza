@@ -552,6 +552,11 @@ const CONCEPTS: Concept[] = [
             {
               label: 'Split both numbers into their places',
               detail: '78 is 7·10 + 8, and 45 is 4·10 + 5.',
+              socratic:
+                'The column method is off the table here, so all you have is what place value '
+                + 'already gave you — every digit arrives with a multiplier. Written out that way, '
+                + 'what do the 7 of 78 and the 4 of 45 turn out to be counts of, and what does '
+                + 'that let you do with them that a bare 7 and a bare 4 did not?',
             },
             {
               label: 'Add the places separately',
@@ -559,6 +564,10 @@ const CONCEPTS: Concept[] = [
                 'Tens with tens and units with units: (7 + 4)·10 + (8 + 5) = 11·10 + 13. This is ' +
                 'already the right number — it is just not written in a legal numeral yet, ' +
                 'because a place may only hold one digit.',
+              socratic:
+                'Collecting tens with tens and units with units gives 11·10 + 13, and no numeral '
+                + 'is ever written like that. What does 11·10 + 13 actually come to, and what does '
+                + 'that settle about whether anything has gone wrong yet?',
             },
             {
               label: 'Exchange until every place holds a single digit',
@@ -566,12 +575,23 @@ const CONCEPTS: Concept[] = [
                 '13 units is 1·10 + 3, so the units place keeps 3 and hands 1 up: ' +
                 '(11 + 1)·10 + 3 = 12·10 + 3. Now the tens place holds 12, so it keeps 2 and ' +
                 'hands 1 up to the hundreds: 1·10² + 2·10 + 3.',
+              socratic:
+                'Ten units and one ten are the very same quantity, so trading one for the other '
+                + 'costs nothing — and the units place is holding 13 when it may hold a single '
+                + 'digit. After that trade, what is the units place left holding, and what has the '
+                + 'trade done to the tens place that stops you calling the job finished?',
             },
             {
               label: 'What the written algorithm was doing',
               detail:
                 'The digit you write above the column is the 1 being handed up. The algorithm is ' +
                 'this exchange done right-to-left so that each place is final before you leave it.',
+              socratic:
+                'Done this way you handed a 1 up to the next place twice, and the column method '
+                + 'you were taught writes a small 1 above the next column twice. What is that '
+                + 'small 1 a quantity of, in the language of this example — and why does working '
+                + 'the columns right-to-left mean you never have to return to one you have '
+                + 'already settled?',
             },
           ],
           answer: '1·10² + 2·10 + 3 = 123',

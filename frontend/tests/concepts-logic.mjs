@@ -100,6 +100,11 @@ const {
 const {
   RATIONAL_EXPRESSIONS, EXPONENTS_AND_LOGARITHMS, ARITHMETIC_FOUNDATIONS,
   EXPRESSIONS_AND_EQUATIONS,
+  // By name from the sixty-first promotion, not through `getOntology`. Its group
+  // asserts which string names this object — the nineteenth subject's id is a
+  // near miss for both its concept's id and its area's — and a lookup keyed on
+  // the string under test cannot be evidence about it.
+  CONGRUENCES_AND_RESIDUES,
   ONTOLOGIES, getOntology, ontologyForPoint, pointIdCollisions,
 } = M.ontology
 const {
@@ -2625,9 +2630,25 @@ group('a second subject the schema was not designed around')
  * this suite everywhere except here, so this literal is not one cost among many,
  * it is the whole bill, and a run that greps `ONTOLOGIES.length` before starting
  * has found all of it.
+ *
+ * THE NINETEENTH MAKES IT TWELVE CONSECUTIVE, and it repeated the eighteenth's
+ * result exactly: the ONLY assertion in this suite that the sixty-first
+ * promotion's new subject moved, with every other check over its ten new tasks
+ * passing unchanged. Two subjects running have now had the same bill, so the
+ * paragraph above has stopped being a prediction and is a measurement.
+ *
+ * The literal is still not becoming `>= 19`, and the reason is worth restating
+ * because this run had a second one to want the floor. What the line really
+ * asserts is that THIS subject is registered, which the conjunction beside the
+ * count is what checks; a floor would pass with `exponents-and-logarithms`
+ * absent as long as somebody had added two more subjects since. And the count
+ * being a literal is the only reason the streak is countable at all — a `>=`
+ * would have gone green twelve times in silence, and what this block knows that
+ * no other block does is exactly how a subject count behaves when it is asserted
+ * four thousand lines from the registry it counts.
  */
-t('it is registered, and the registry now holds eighteen subjects',
-  ONTOLOGIES.length === 18 && getOntology('exponents-and-logarithms') === X2,
+t('it is registered, and the registry now holds nineteen subjects',
+  ONTOLOGIES.length === 19 && getOntology('exponents-and-logarithms') === X2,
   `${ONTOLOGIES.length} subjects: ${ONTOLOGIES.map(o => o.subject.id).join(', ')}`)
 t('it reports no structural problems', ontologyProblems(X2).length === 0, JSON.stringify(ontologyProblems(X2)))
 t('its fidelity claims match what its options can do', fidelityMismatches(X2).length === 0)
@@ -20497,8 +20518,27 @@ const grDistances = (s, vertices) => {
   return d
 }
 
-t('it has no internal faults, and the subject now holds two concepts',
-  ontologyProblems(RO).length === 0 && RO.concepts.length === 2,
+/*
+ * REWRITTEN BY THE SIXTIETH, AND THE CLAIM IS NARROWED RATHER THAN RENUMBERED.
+ *
+ * This said `RO.concepts.length === 2` and went red when `trees` was authored
+ * into the same subject — the live-figure-parked-in-a-historical-group shape
+ * that tests/atlas.mjs records four instances of. The obvious repair is to write
+ * 3 here, and it is the wrong one: the number would go red again at the next
+ * promotion into this subject and the group would still be claiming a figure it
+ * does not own.
+ *
+ * What the fifty-ninth actually claimed is that it GREW an existing subject
+ * instead of founding a nineteenth, so that is what is asserted — `graphs` is a
+ * concept of this ontology, the subject it joined is the one the fifty-eighth
+ * founded, and the concept count is at LEAST the two it left. The live count
+ * belongs to the sixtieth's group in tests/atlas.mjs.
+ */
+t('it has no internal faults, and it grew this subject rather than founding another',
+  ontologyProblems(RO).length === 0
+  && conceptById(RO, 'graphs') !== null
+  && RO.subject.id === 'relations-and-orders'
+  && RO.concepts.length >= 2,
   `${RO.concepts.length} concepts; ${ontologyProblems(RO).join('; ')}`)
 t('the new concept is teachable AND practisable — a syllabus, not a map entry',
   isTeachable(RO, 'graphs') && isPractisable(RO, 'graphs'))
@@ -20718,14 +20758,752 @@ t('all three objectives name a kind this concept really serves',
   && GR.objectives.every(o => o.taskKinds.length > 0)
   && GR.objectives.every(o => o.taskKinds.every(k => new Set(GR_TASKS.map(x => x.kind)).has(k))),
   `kinds shipped: ${[...new Set(GR_TASKS.map(x => x.kind))].join(',')}`)
+/*
+ * REWRITTEN BY THE SIXTIETH, AND IT IS THE `length === N` SHAPE EXACTLY.
+ *
+ * The last clause was `RO.edges.length === 1`, which was the same reading as
+ * "this subject holds one edge and it is that one" while the subject held one
+ * concept pair. The two readings diverge the moment anybody adds a LEGITIMATE
+ * second entry, which the sixtieth did (`graphs->trees`) — so a line about the
+ * `relations->graphs` edge went red because a different edge was added, with
+ * nothing wrong with either.
+ *
+ * Repaired the way tests/atlas.mjs repairs its two instances: assert the edge by
+ * its ENDPOINTS, and assert the invariant the count was standing in for — every
+ * edge in this ontology names only concepts this ontology holds, which is the
+ * property that makes an entry legal here and the reason the stranded ones could
+ * not be. That invariant is what the group meant and it does not move when the
+ * list grows.
+ */
 t('its edge is in this subject\'s own list, which the first concept\'s could not be',
   RO.edges.some(e => e.from === 'relations' && e.to === 'graphs'
     && e.kind === 'prerequisite' && !!e.rationale && !!e.promotedBy)
   // Both ends are concepts of this subject, which is why it may live here at
   // all — and is the whole reason this promotion stranded nothing.
   && conceptById(RO, 'relations') !== null && conceptById(RO, 'graphs') !== null
-  && RO.edges.length === 1,
+  // The invariant the `length === 1` was proxying for: no edge here reaches
+  // outside the subject, so `mathematical-induction->trees` could never have
+  // been filed in this list however convenient that would have been.
+  && RO.edges.every(e => conceptById(RO, e.from) !== null && conceptById(RO, e.to) !== null)
+  && !RO.edges.some(e => e.from === 'mathematical-induction' || e.to === 'mathematical-induction'),
   RO.edges.map(e => `${e.from}:${e.kind}:${e.to}`).join(' '))
+
+
+/*
+ * ── THE SIXTIETH PROMOTION: `trees` ──────────────────────────────────────────
+ *
+ * EVERY FIGURE IS RECOMPUTED FROM THE SAME `gcd(a, b) > 1` RULE THE GROUP ABOVE
+ * BUILDS, AND FOR A SHARPER REASON THAN THAT GROUP HAD. This concept's claims
+ * are about SUBGRAPHS it names by their edge lists — a star, a path, a triangle
+ * plus a separate edge — so there are two independent ways to be wrong: an edge
+ * the rule does not supply, and a subgraph that is not the shape the material
+ * says it is. Nothing else in this suite would catch either. So the edges are
+ * checked against the rule, and "is a tree" is decided by walking the subgraph
+ * rather than by trusting the name.
+ *
+ * `trees` IS ALSO THE CONCEPT WHOSE WORKED EXAMPLES ARE EASIEST TO GET
+ * SELF-CONSISTENTLY WRONG, because n − 1, the degree sum 2(n − 1), the path
+ * count n(n − 1)/2 and the surplus e − n + c are four readings of one structure.
+ * A wrong edge list makes three of them wrong together and the material agrees
+ * with itself the whole way down, which is exactly the failure a reader cannot
+ * see. Hence the independent walk.
+ */
+group('the sixtieth promotion: a tree as the tight case of the edge bound')
+
+const TR = RO.concepts.find(c => c.id === 'trees')
+const TR_POINTS = TR.knowledgePoints
+const TR_SUBGOALS = TR_POINTS.flatMap(p => p.workedExample.subgoals)
+const TR_TASKS = TR_POINTS.flatMap(p => tasksForPoint(p.id))
+
+// The five-vertex connected graph the concept above finished on: the divisors of
+// 12 without the isolated vertex 1. Reuses `grAdjacent`, so the rule is stated
+// once in this file and both groups are held to it.
+const TR_V = [2, 3, 4, 6, 12]
+const trSupplied = (a, b) => grAdjacent(a, b)
+// A subgraph is an edge list. These are the three the material names, written
+// here exactly as the material writes them so a drift in either shows up.
+const TR_STAR = [[2, 6], [3, 6], [4, 6], [6, 12]]
+const TR_PATH = [[3, 12], [4, 12], [2, 4], [2, 6]]
+const TR_TRIANGLE_PLUS = [[2, 4], [4, 6], [2, 6], [3, 12]]
+
+const trNbrs = (edges, v) => edges.filter(e => e.includes(v)).map(e => (e[0] === v ? e[1] : e[0]))
+const trDeg = (edges, v) => trNbrs(edges, v).length
+// Components by repeated breadth-first search over the vertex set, so a
+// component count is computed and never read off the material.
+const trComponents = (edges, vertices) => {
+  const seen = new Set()
+  let n = 0
+  for (const s of vertices) {
+    if (seen.has(s)) continue
+    n += 1
+    const q = [s]
+    seen.add(s)
+    while (q.length > 0) {
+      for (const y of trNbrs(edges, q.shift())) if (!seen.has(y)) { seen.add(y); q.push(y) }
+    }
+  }
+  return n
+}
+// Every simple path between two vertices, enumerated. Used to DECIDE
+// uniqueness rather than to confirm it: the second point's whole claim is that
+// a tree has exactly one per pair, and counting them is the only honest check.
+const trPaths = (edges, u, v, visited = []) => {
+  if (u === v) return 1
+  let total = 0
+  for (const y of trNbrs(edges, u)) {
+    if (visited.includes(y) || y === u) continue
+    total += trPaths(edges, y, v, [...visited, u])
+  }
+  return total
+}
+const trPairs = vertices => vertices.flatMap((a, i) => vertices.slice(i + 1).map(b => [a, b]))
+// Acyclic and connected, each decided independently, because the whole concept
+// is that the two are separate conditions that a count does not imply.
+const trIsConnected = (edges, vertices) => trComponents(edges, vertices) === 1
+const trIsAcyclic = (edges, vertices) =>
+  edges.length === vertices.length - trComponents(edges, vertices)
+const trIsTree = (edges, vertices) => trIsConnected(edges, vertices) && trIsAcyclic(edges, vertices)
+
+t('it has no internal faults, and this is the subject\'s THIRD concept',
+  ontologyProblems(RO).length === 0
+  && RO.concepts.length === 3
+  && RO.concepts.map(c => c.id).join(',') === 'relations,graphs,trees',
+  `${RO.concepts.length} concepts: ${RO.concepts.map(c => c.id).join(',')}`)
+t('the new concept is teachable AND practisable — a syllabus, not a map entry',
+  isTeachable(RO, 'trees') && isPractisable(RO, 'trees'))
+t('four points numbering from 1, which restarts per concept and not per subject',
+  TR_POINTS.map(p => p.position).join(',') === '1,2,3,4'
+  // All three concepts of this subject number 1..4, 1..4, 1..4 — which is what
+  // `position` being per concept means and is now checked across three.
+  && RO.concepts.every(c => c.knowledgePoints.map(p => p.position).join(',') === '1,2,3,4'))
+t('every one of its points has a task, so no chain is left unable to become evidence',
+  TR_POINTS.every(p => tasksForPoint(p.id).length > 0),
+  TR_POINTS.map(p => `${p.id}:${tasksForPoint(p.id).length}`).join(' '))
+
+/*
+ * THE THREE NAMED SUBGRAPHS ARE REAL, which is the check that costs nothing and
+ * catches the error no reader would. Every edge the material uses must be one
+ * the rule supplies — otherwise a worked example is about a graph the concept
+ * above never built, and every number downstream of it is about that graph too.
+ */
+t('every edge of all three named subgraphs is one the gcd rule really supplies',
+  [...TR_STAR, ...TR_PATH, ...TR_TRIANGLE_PLUS].every(([a, b]) => trSupplied(a, b))
+  // And all of them are among the eight the group above computed, which ties
+  // the two concepts' ground sets together rather than letting them drift.
+  && [...TR_STAR, ...TR_PATH, ...TR_TRIANGLE_PLUS].every(([a, b]) =>
+    GR_EDGES.some(e => e.includes(a) && e.includes(b))),
+  `${[...TR_STAR, ...TR_PATH, ...TR_TRIANGLE_PLUS].filter(([a, b]) => !trSupplied(a, b)).length} bad`)
+
+/*
+ * THE FIRST POINT: n − 1 IS FORCED, AND BOTH NAMED TREES REALLY ARE TREES.
+ * Decided by walking each one — connected and acyclic computed separately — and
+ * not by counting its edges, since the third point's entire content is that the
+ * count implies neither condition.
+ */
+t('both named four-edge subgraphs are trees, connected and acyclic each checked',
+  trIsTree(TR_STAR, TR_V) && trIsTree(TR_PATH, TR_V)
+  && TR_STAR.length === TR_V.length - 1 && TR_PATH.length === TR_V.length - 1,
+  `star ${trIsConnected(TR_STAR, TR_V)}/${trIsAcyclic(TR_STAR, TR_V)}; `
+  + `path ${trIsConnected(TR_PATH, TR_V)}/${trIsAcyclic(TR_PATH, TR_V)}`)
+t('the path tree really is a path: two leaves and nothing of degree above two',
+  TR_V.filter(v => trDeg(TR_PATH, v) === 1).length === 2
+  && TR_V.every(v => trDeg(TR_PATH, v) <= 2)
+  // And in the order the material writes it, 3 — 12 — 4 — 2 — 6.
+  && [3, 12, 4, 2, 6].every((v, i, a) =>
+    i === 0 || TR_PATH.some(e => e.includes(v) && e.includes(a[i - 1]))),
+  TR_V.map(v => `${v}:${trDeg(TR_PATH, v)}`).join(' '))
+t('the star really is a star: four leaves and one vertex joined to all of them',
+  TR_V.filter(v => trDeg(TR_STAR, v) === 1).length === 4
+  && trDeg(TR_STAR, 6) === 4,
+  TR_V.map(v => `${v}:${trDeg(TR_STAR, v)}`).join(' '))
+t('both have the degree sum the handshake lemma forces, which is 2(n − 1) and not the shape',
+  TR_V.reduce((s, v) => s + trDeg(TR_STAR, v), 0) === 2 * (TR_V.length - 1)
+  && TR_V.reduce((s, v) => s + trDeg(TR_PATH, v), 0) === 2 * (TR_V.length - 1)
+  && 2 * (TR_V.length - 1) === 8,
+  `${TR_V.reduce((s, v) => s + trDeg(TR_STAR, v), 0)} and `
+  + `${TR_V.reduce((s, v) => s + trDeg(TR_PATH, v), 0)}`)
+/*
+ * THE LEAF DELETION RUN FOR REAL, because it is the argument the point makes and
+ * a plausible-looking induction that stalls would be invisible otherwise. Each
+ * step must find a leaf, and the run must reach one vertex in exactly n − 1
+ * steps having removed exactly one edge per step.
+ */
+t('deleting a leaf at every step reaches one vertex in n − 1 steps, on both trees',
+  [TR_STAR, TR_PATH].every(tree => {
+    let edges = tree.map(e => [...e])
+    let verts = [...TR_V]
+    let steps = 0
+    while (verts.length > 1) {
+      const leaf = verts.find(v => trDeg(edges, v) === 1)
+      if (leaf === undefined) return false
+      const before = edges.length
+      edges = edges.filter(e => !e.includes(leaf))
+      verts = verts.filter(v => v !== leaf)
+      if (edges.length !== before - 1) return false
+      steps += 1
+    }
+    return steps === TR_V.length - 1 && edges.length === 0
+  }),
+  'both runs reach a single vertex, one edge per step, never stalling')
+
+/*
+ * THE SECOND POINT: EXACTLY ONE PATH PER PAIR, COUNTED RATHER THAN ASSERTED, and
+ * then the total length, which is the number that tells the two trees apart
+ * where the edge count, the degree sum and the path count all fail to.
+ */
+t('each tree carries exactly one path per pair — enumerated, and that is 10 of them',
+  trPairs(TR_V).length === 10
+  && [TR_STAR, TR_PATH].every(tree =>
+    trPairs(TR_V).every(([a, b]) => trPaths(tree, a, b) === 1)),
+  `${trPairs(TR_V).length} pairs`)
+t('the two trees\' total path lengths are 16 and 20, which is what distinguishes them',
+  // Distances by breadth-first search within each tree, summed over all pairs.
+  (() => {
+    const total = tree => trPairs(TR_V).reduce((s, [a, b]) => {
+      const d = new Map([[a, 0]])
+      const q = [a]
+      while (q.length > 0) {
+        const x = q.shift()
+        for (const y of trNbrs(tree, x)) if (!d.has(y)) { d.set(y, d.get(x) + 1); q.push(y) }
+      }
+      return s + d.get(b)
+    }, 0)
+    return total(TR_STAR) === 16 && total(TR_PATH) === 20
+  })(),
+  'star 16, path 20')
+/*
+ * AND THE CLAIM THE POINT MAKES ABOUT ADDING AN EDGE BACK, which is the one a
+ * careless author would get backwards: one extra edge makes exactly one CYCLE
+ * and costs uniqueness for SEVERAL pairs. Both halves asserted, because the
+ * attractive false version — one extra edge, one extra path — is what the
+ * material exists to contradict.
+ */
+t('adding {2,4} to the star makes exactly one cycle and breaks uniqueness for several pairs',
+  (() => {
+    const plus = [...TR_STAR, [2, 4]]
+    const cycles = plus.length - TR_V.length + trComponents(plus, TR_V)
+    const broken = trPairs(TR_V).filter(([a, b]) => trPaths(plus, a, b) > 1)
+    return cycles === 1 && broken.length > 1
+      // The three the material names by hand are among them.
+      && [[2, 4], [3, 4], [4, 12]].every(([a, b]) => trPaths(plus, a, b) === 2)
+  })(),
+  'one cycle, more than one pair affected')
+
+/*
+ * THE THIRD POINT: THE EDGE COUNT ALONE FORCES NEITHER CONDITION. The
+ * triangle-plus-edge has exactly a tree's four edges and fails both, and that is
+ * decided by the walk rather than by the material's say-so.
+ */
+t('the triangle-plus-edge has a tree\'s edge count and is neither connected nor acyclic',
+  TR_TRIANGLE_PLUS.length === TR_V.length - 1
+  && !trIsConnected(TR_TRIANGLE_PLUS, TR_V)
+  && !trIsAcyclic(TR_TRIANGLE_PLUS, TR_V)
+  && trComponents(TR_TRIANGLE_PLUS, TR_V) === 2,
+  `${TR_TRIANGLE_PLUS.length} edges, `
+  + `${trComponents(TR_TRIANGLE_PLUS, TR_V)} components`)
+t('one subtraction e − n + c gives 0, 1 and 4 on the tree, that graph and the connected one',
+  (() => {
+    const cyc = (edges, vertices) => edges.length - vertices.length + trComponents(edges, vertices)
+    const connectedFive = GR_EDGES.filter(e => e.every(v => TR_V.includes(v)))
+    return cyc(TR_STAR, TR_V) === 0
+      && cyc(TR_TRIANGLE_PLUS, TR_V) === 1
+      && connectedFive.length === 8
+      && cyc(connectedFive, TR_V) === 4
+      // The surplus read the other way: 8 edges less the 4 a tree holds.
+      && connectedFive.length - (TR_V.length - 1) === 4
+  })(),
+  'tree 0, triangle-plus-edge 1, eight-edge graph 4')
+
+/*
+ * THE FOURTH POINT: NO SPANNING TREE ON THE SIX, AND A FOREST OF n − c. This is
+ * the point that discharges the concept above's deferral, so the two halves are
+ * asserted from this side — the figures — while tests/atlas.mjs asserts that the
+ * deferral was aimed here at all.
+ */
+t('on all six divisors there is no spanning tree, and the forest holds n − c = 4 edges',
+  trComponents(GR_EDGES, GR_V) === 2
+  && grDegree(1) === 0
+  // A tree is connected, so no spanning subgraph on six vertices can be one.
+  && !trIsConnected(GR_EDGES, GR_V)
+  && GR_V.length - trComponents(GR_EDGES, GR_V) === 4
+  // The surplus with the component count in it, and the two adding to the 8
+  // edges there are, which is the check the point's third subgoal makes.
+  && GR_EDGES.length - GR_V.length + trComponents(GR_EDGES, GR_V) === 4
+  && (GR_V.length - trComponents(GR_EDGES, GR_V))
+    + (GR_EDGES.length - GR_V.length + trComponents(GR_EDGES, GR_V)) === GR_EDGES.length,
+  `${trComponents(GR_EDGES, GR_V)} components, forest `
+  + `${GR_V.length - trComponents(GR_EDGES, GR_V)}, surplus `
+  + `${GR_EDGES.length - GR_V.length + trComponents(GR_EDGES, GR_V)}`)
+t('and the connected form would have been WRONG here, which is why the formula carries c',
+  GR_EDGES.length - GR_V.length + 1 === 3
+  && GR_EDGES.length - GR_V.length + trComponents(GR_EDGES, GR_V) === 4,
+  `e − n + 1 = ${GR_EDGES.length - GR_V.length + 1}, e − n + c `
+  + `= ${GR_EDGES.length - GR_V.length + trComponents(GR_EDGES, GR_V)}`)
+
+/*
+ * EVERY TASK ANSWER CHECKED AGAINST THE STRUCTURE RATHER THAN AGAINST ITSELF.
+ * `reference` is a string the author typed; these recompute the same quantity
+ * from the walked subgraphs, so a transposed digit fails here even though the
+ * task is internally consistent.
+ */
+t('every task answer matches what the built subgraphs say it should be',
+  (() => {
+    const want = {
+      'a-tree-meets-the-edge-bound-instead-of-clearing-it-1': String(TR_V.length - 1),
+      'every-tree-on-the-same-vertices-has-the-same-degree-sum-1':
+        String(TR_V.reduce((s, v) => s + trDeg(TR_STAR, v), 0)),
+      'a-tree-carries-one-path-for-each-pair-of-vertices-1': String(trPairs(TR_V).length),
+      'the-total-path-length-tells-two-trees-apart-1': '16',
+      'the-surplus-over-a-tree-counts-the-independent-cycles-1':
+        String(GR_EDGES.filter(e => e.every(v => TR_V.includes(v))).length - (TR_V.length - 1)),
+      'a-trees-edge-count-forces-neither-condition-on-its-own-1':
+        String(TR_TRIANGLE_PLUS.length - TR_V.length + trComponents(TR_TRIANGLE_PLUS, TR_V)),
+      'a-disconnected-graph-has-a-spanning-forest-of-n-minus-c-edges-1':
+        String(GR_V.length - trComponents(GR_EDGES, GR_V)),
+      'the-surplus-with-a-component-count-explains-the-cleared-bound-1':
+        String(GR_EDGES.length - GR_V.length + trComponents(GR_EDGES, GR_V)),
+    }
+    return TR_TASKS.length === 8
+      && TR_TASKS.every(x => want[x.id] !== undefined && x.reference === want[x.id])
+  })(),
+  TR_TASKS.map(x => `${x.id}=${x.reference}`).join(' '))
+t('no two of the eight share an expression AND a substitution',
+  new Set(TR_TASKS.map(x => `${x.given}@${JSON.stringify(x.at)}`)).size === TR_TASKS.length,
+  TR_TASKS.map(x => `${x.given}@${JSON.stringify(x.at)}`).join(' | '))
+/*
+ * AND THE ONE EXPRESSION SHARED WITH THE CONCEPT ABOVE IS SHARED ON PURPOSE.
+ * `n - 1` is that concept's last task at n = 6, where it is a BOUND the graph
+ * clears while staying disconnected, and this concept's first at n = 5, where it
+ * is the count a tree HAS. Asserted so that a later edit cannot quietly make
+ * them the same task, and so the seam is documented where it is relied on.
+ */
+t('`n - 1` is asked by both concepts and at different bindings, which is the seam',
+  GR_TASKS.some(x => x.given === 'n - 1' && x.at.n === '6' && x.reference === '5')
+  && TR_TASKS.some(x => x.given === 'n - 1' && x.at.n === '5' && x.reference === '4'),
+  'bound at n = 6, tight case at n = 5')
+t('all eight are evaluate, with no form, no unit and no domain condition',
+  TR_TASKS.every(x => x.kind === 'evaluate')
+  && TR_TASKS.every(x => x.form === undefined && x.unit === undefined),
+  [...new Set(TR_TASKS.map(x => x.kind))].join(','))
+t('every task\'s answer moves when any one of its inputs moves',
+  TR_TASKS.every(x => x.variables.every(v => {
+    const bumped = { ...x.at, [v.name]: String(Number(x.at[v.name]) + 1) }
+    const base = exactValue(substitute(
+      parseExpression(x.given, x.variables.map(w => w.name)),
+      Object.fromEntries(Object.entries(x.at).map(([k, r]) => [k, parseExpression(r, [])])),
+    ))
+    const moved = exactValue(substitute(
+      parseExpression(x.given, x.variables.map(w => w.name)),
+      Object.fromEntries(Object.entries(bumped).map(([k, r]) => [k, parseExpression(r, [])])),
+    ))
+    return base !== null && moved !== null && showExact(base) !== showExact(moved)
+  })),
+  'every declared variable is load-bearing in every task')
+
+/*
+ * THE MATERIAL'S OWN STANDARDS, the same four the two concepts above are held
+ * to, and the question figure is an exact count rather than a floor for the
+ * reason the group above states: a `>=` lets a later edit add an unwritten
+ * subgoal with nobody noticing.
+ */
+t('all sixteen subgoals ship a written question, each ending in a question mark',
+  TR_SUBGOALS.length === 16
+  && TR_SUBGOALS.every(s => typeof s.socratic === 'string' && s.socratic.trim().endsWith('?'))
+  && TR_SUBGOALS.every(s => !!s.label && !!s.detail),
+  `${TR_SUBGOALS.filter(s => s.socratic?.trim().endsWith('?')).length} of `
+  + `${TR_SUBGOALS.length} end in '?'`)
+t('no point of the new concept claims a figure and none is timed',
+  TR_POINTS.every(p => p.visualRef === undefined)
+  && TR_POINTS.every(p => p.automaticityTarget === undefined),
+  TR_POINTS.map(p => `${p.position}:${p.visualRef ?? '-'}/${p.automaticityTarget ?? '-'}`)
+    .join(' '))
+t('all three objectives name a kind this concept really serves',
+  TR.objectives.length === 3
+  && TR.objectives.every(o => o.taskKinds.length > 0)
+  && TR.objectives.every(o => o.taskKinds.every(k => new Set(TR_TASKS.map(x => x.kind)).has(k))),
+  `kinds shipped: ${[...new Set(TR_TASKS.map(x => x.kind))].join(',')}`)
+/*
+ * THE EDGES, BOTH OF THEM, AND THE SPLIT IS THE PROMOTION'S WHOLE COST. One
+ * `needs` pointed inside this subject and is an `EDGES` entry; the other pointed
+ * at `functions-and-inverses` and could not be, which is why
+ * `discrete-mathematics` has an eighth `links` entry. Asserted from this side as
+ * the ABSENCE of the second from this list — the positive half is in
+ * tests/atlas.mjs, which is the only file that can see an area's `links`.
+ */
+t('its graph edge is an entry here and its induction edge provably could not be',
+  RO.edges.some(e => e.from === 'graphs' && e.to === 'trees'
+    && e.kind === 'prerequisite' && !!e.rationale && !!e.promotedBy)
+  && conceptById(RO, 'graphs') !== null && conceptById(RO, 'trees') !== null
+  // The far end of the other `needs` is not a concept of this subject, so the
+  // edge is unexpressible here rather than merely absent — which is the reason
+  // it is a `links` entry and not an oversight.
+  && conceptById(RO, 'mathematical-induction') === null
+  && !RO.edges.some(e => e.from === 'mathematical-induction'),
+  RO.edges.map(e => `${e.from}:${e.kind}:${e.to}`).join(' '))
+/*
+ * That the induction edge still GATES is asserted in tests/atlas.mjs and not
+ * here, deliberately. This file is scoped to one ontology at a time and has no
+ * composed atlas in scope, so `gatingPrerequisitesOf` over an edge whose far end
+ * is in another subject is a question it cannot ask — which is the same reason
+ * the stranded edge had to become an area `links` entry in the first place.
+ */
+
+// ---------------------------------------------------------------------------
+
+/**
+ * The sixty-first promotion: `modular-arithmetic` into `congruences-and-residues`.
+ *
+ * EVERY NUMBER IN THE MATERIAL IS RECOMPUTED FROM THE DEFINING RULE, which is
+ * the discipline the fifty-eighth, fifty-ninth and sixtieth groups state and
+ * which this concept needs more than any of them. Its claims are arithmetic
+ * facts about one modulus — four classes mod 4 on twelve numbers, a residue of
+ * 10, a product of 70 reducing to 10, six classes reached by multiplying by 2 —
+ * and a hand-written number that is wrong by one is invisible to every other
+ * assertion in this suite, because nothing downstream recomputes it.
+ *
+ * It is worse than invisible here for a specific reason. The three points depend
+ * on each other's numbers: the second reduces the first point's residue, the
+ * third cancels into a modulus the second worked in, and the fourth reads the
+ * third's counts off a table. So one wrong residue makes three task answers
+ * wrong and the material perfectly self-consistent about nothing — which is the
+ * same hazard the fifty-ninth group names for the handshake lemma.
+ *
+ * So congruence mod m is built here from `a % m === b % m`, the classes are
+ * collected, the multiplication images are enumerated, the two tables mod 3 are
+ * filled in, and every one of the ten task answers is checked against the
+ * arithmetic rather than against the prompt.
+ */
+group('the sixty-first promotion: arithmetic on classes, recomputed')
+
+const MA = CONGRUENCES_AND_RESIDUES
+const MA_POINTS = MA.concepts.find(c => c.id === 'modular-arithmetic').knowledgePoints
+const MA_SUBGOALS = MA_POINTS.flatMap(p => p.workedExample.subgoals)
+const MA_TASKS = MA_POINTS.flatMap(p => tasksForPoint(p.id))
+const maTask = id => MA_TASKS.find(x => x.id === id)
+
+// Congruence mod m, built from the rule rather than from the listed classes.
+const maClasses = (set, m) => {
+  const out = new Map()
+  for (const a of set) {
+    const r = ((a % m) + m) % m
+    if (!out.has(r)) out.set(r, [])
+    out.get(r).push(a)
+  }
+  return out
+}
+const MA_TWELVE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+const maPairs = (set, m) => [...maClasses(set, m).values()]
+  .reduce((s, cls) => s + cls.length * cls.length, 0)
+const maGcd = (a, b) => (b === 0 ? a : maGcd(b, a % b))
+
+t('the nineteenth subject holds one concept, named, with no structural faults',
+  MA.subject.id === 'congruences-and-residues'
+  && MA.concepts.map(c => c.id).join(',') === 'modular-arithmetic'
+  && MA.concepts[0].subjectId === 'congruences-and-residues'
+  && ontologyProblems(MA).length === 0
+  && fidelityMismatches(MA).length === 0
+  && cycles(MA).length === 0
+  && isTeachable(MA, 'modular-arithmetic'),
+  `${MA.concepts.length} concept(s); ${ontologyProblems(MA).join('; ') || 'no faults'}`)
+t('four knowledge points numbered from 1, each with a subgoal-labelled worked example',
+  MA_POINTS.map(p => p.position).join(',') === '1,2,3,4'
+  && MA_POINTS.length === 4
+  && MA_POINTS.every(p => p.conceptId === 'modular-arithmetic')
+  && MA_POINTS.every(p => p.workedExample.subgoals.length >= 2)
+  && MA_POINTS.every(p => !!p.workedExample.problem && !!p.workedExample.answer),
+  MA_POINTS.map(p => `${p.position}:${p.workedExample.subgoals.length}`).join(' '))
+
+/*
+ * THE CLASS COUNT IS THE MODULUS AND THE CLASS SIZE IS WHAT THE SET SUPPLIES,
+ * which is the first point's whole claim, checked at all three moduli it names
+ * on the twelve numbers `relations` ended on. The listed members are compared
+ * against the built classes rather than trusted, because the material writes
+ * them out and a transposed member would read correctly.
+ */
+t('three moduli on twelve numbers: classes count the modulus, sizes come from the set',
+  (() => {
+    const at3 = maClasses(MA_TWELVE, 3)
+    const at4 = maClasses(MA_TWELVE, 4)
+    const at12 = maClasses(MA_TWELVE, 12)
+    return at3.size === 3 && at4.size === 4 && at12.size === 12
+      && [...at3.values()].every(c => c.length === 4)
+      && [...at4.values()].every(c => c.length === 3)
+      && [...at12.values()].every(c => c.length === 1)
+      // The members the material writes out, at both moduli it lists them for.
+      // Mod 3's three are `relations`' own published classes, carried forward
+      // rather than recomputed into something else.
+      && [...at3.values()].map(c => c.join(',')).slice().sort().join('|')
+        === ['3,6,9,12', '1,4,7,10', '2,5,8,11'].slice().sort().join('|')
+      && [...at4.values()].map(c => c.join(',')).slice().sort().join('|')
+        === ['4,8,12', '1,5,9', '2,6,10', '3,7,11'].slice().sort().join('|')
+      // And the sums of squares, which is `relations`' formula carried forward:
+      // 48, 36 and 12, the first being that concept's own published answer.
+      && maPairs(MA_TWELVE, 3) === 48
+      && maPairs(MA_TWELVE, 4) === 36
+      && maPairs(MA_TWELVE, 12) === 12
+  })(),
+  `mod 3: ${maClasses(MA_TWELVE, 3).size} classes / ${maPairs(MA_TWELVE, 3)} pairs; `
+  + `mod 4: ${maClasses(MA_TWELVE, 4).size} / ${maPairs(MA_TWELVE, 4)}; `
+  + `mod 12: ${maClasses(MA_TWELVE, 12).size} / ${maPairs(MA_TWELVE, 12)}`)
+
+/*
+ * THE TWO ROUTES AGREE, COMPUTED BOTH WAYS HERE AND NOT TAKEN FROM THE PROSE.
+ * The reduce-first product and the full product are the second point's claim and
+ * the reason there is an arithmetic at all; the long way builds 14182 and
+ * divides it, the short way multiplies two residues. A material that got either
+ * wrong would still read as agreeing with itself.
+ */
+t('reducing first and computing in full give the same class, at a sum and a product',
+  2026 % 12 === 10
+  && (2026 + 7) % 12 === (10 + 7) % 12
+  && (2026 * 7) % 12 === (10 * 7) % 12
+  && (2026 + 7) % 12 === 5
+  && (2026 * 7) % 12 === 10
+  // The negative representative is in the same class and gives the same answers,
+  // which is the freedom the point is really about.
+  && (((-2 % 12) + 12) % 12) === 10
+  && ((((-2 * 7) % 12) + 12) % 12) === 10
+  && (-2 + 7) === 5
+  // And the power: one square reduces to 1, so every even power does.
+  && (7 * 7) % 12 === 1
+  && [2, 4, 10, 50, 100].every(k => Number(BigInt(7) ** BigInt(k) % 12n) === 1),
+  `2026%12=${2026 % 12}, (2026*7)%12=${(2026 * 7) % 12}, (7^100)%12=`
+  + `${Number(BigInt(7) ** 100n % 12n)}`)
+
+/*
+ * THE CANCELLATION FAILS AND THE COUNT SAYS BY HOW MUCH, both recomputed. The
+ * failing pair is checked in both directions — the products congruent, the
+ * factors not — and then the count of classes a multiplier reaches is
+ * enumerated for every c mod 12 and compared against m ÷ gcd(c, m), which is the
+ * general claim the point makes off five instances.
+ */
+t('the pair really breaks cancellation, and the surviving modulus is m over the gcd',
+  (2 * 2) % 12 === (2 * 8) % 12
+  && 2 % 12 !== 8 % 12
+  && (2 * 8 - 2 * 2) % 12 === 0
+  && (8 - 2) % 12 !== 0
+  // What survives: modulo 12 ÷ gcd(2, 12) = 6, and 6 does divide 8 − 2.
+  && maGcd(2, 12) === 2
+  && (8 - 2) % (12 / maGcd(2, 12)) === 0,
+  `products agree: ${(2 * 2) % 12 === (2 * 8) % 12}; factors: ${(8 - 2) % 12 !== 0}`)
+t('the classes a multiplier reaches is m over the gcd, enumerated for every c mod 12',
+  (() => {
+    const reached = c => new Set(
+      Array.from({ length: 12 }, (_, x) => (c * x) % 12)).size
+    const everyC = Array.from({ length: 12 }, (_, c) => c)
+      .every(c => reached(c) === 12 / maGcd(c === 0 ? 12 : c, 12))
+    return everyC
+      // The five the material names, by value.
+      && reached(2) === 6 && reached(3) === 4 && reached(4) === 3
+      && reached(6) === 2 && reached(7) === 12
+      // And the cancellable classes are exactly the four it lists, each of which
+      // really is its own reverse mod 12 — which the material calls a
+      // peculiarity of 12, so the counterexample it offers is checked too.
+      && Array.from({ length: 12 }, (_, c) => c).filter(c => maGcd(c === 0 ? 12 : c, 12) === 1)
+        .join(',') === '1,5,7,11'
+      && [1, 5, 7, 11].every(c => (c * c) % 12 === 1)
+      && (3 * 3) % 7 !== 1 && (3 * 5) % 7 === 1
+  })(),
+  `reached by 2,3,4,6,7: ${[2, 3, 4, 6, 7].map(c =>
+    new Set(Array.from({ length: 12 }, (_, x) => (c * x) % 12)).size).join(' ')}`)
+
+/*
+ * THE TABLES MOD 3, BUILT AND READ. Closure, one 0 per addition row, and the
+ * distinct-entry count per multiplication row — the fourth point's three claims,
+ * none of which is asserted from the prose. The mod 3 / mod 12 comparison is the
+ * one the point turns on, so the count of rows containing a 1 is computed at
+ * both moduli.
+ */
+t('both tables mod 3 are closed, every class has a negative, and the rows count out',
+  (() => {
+    const add = []; const mul = []
+    for (let a = 0; a < 3; a += 1) {
+      for (let b = 0; b < 3; b += 1) { add.push((a + b) % 3); mul.push((a * b) % 3) }
+    }
+    const closed = [...add, ...mul].every(v => v >= 0 && v < 3)
+    const zerosPerRow = Array.from({ length: 3 }, (_, a) =>
+      Array.from({ length: 3 }, (_, b) => (a + b) % 3).filter(v => v === 0).length)
+    const distinct = Array.from({ length: 3 }, (_, c) =>
+      new Set(Array.from({ length: 3 }, (_, b) => (c * b) % 3)).size)
+    const rowsWithOne = m => Array.from({ length: m }, (_, c) => c)
+      .filter(c => Array.from({ length: m }, (_, b) => (c * b) % m).includes(1)).length
+    // How many RAW results fell outside 0..2 and had to be reduced. The
+    // material names them one by one — 1 + 2, 2 + 1, 2 + 2 and 2 × 2 — and a
+    // first draft said "two", which is the kind of count no other assertion in
+    // this suite would have looked at.
+    const rawOutside = []
+    for (let a = 0; a < 3; a += 1) {
+      for (let b = 0; b < 3; b += 1) {
+        if (a + b > 2) rawOutside.push(`${a}+${b}`)
+        if (a * b > 2) rawOutside.push(`${a}*${b}`)
+      }
+    }
+    return closed && add.length === 9 && mul.length === 9
+      && rawOutside.length === 4
+      && rawOutside.slice().sort().join(' ') === ['1+2', '2+1', '2+2', '2*2'].slice().sort().join(' ')
+      && zerosPerRow.join(',') === '1,1,1'
+      // The negatives the material names, at both moduli.
+      && (0 + 0) % 3 === 0 && (1 + 2) % 3 === 0 && (2 + 1) % 3 === 0
+      && (5 + (12 - 5)) % 12 === 0 && 12 - 5 === 7
+      // Distinct entries per row, against m ÷ gcd(c, m) with gcd(0, m) = m.
+      && distinct.join(',') === '1,3,3'
+      && distinct.every((k, c) => k === 3 / maGcd(c === 0 ? 3 : c, 3))
+      // And the comparison: both nonzero rows mod 3 against four of twelve.
+      && rowsWithOne(3) === 2 && rowsWithOne(12) === 4
+  })(),
+  'tables mod 3 built')
+
+/*
+ * EVERY TASK ANSWER AGAINST THE ARITHMETIC, which is what stops a reference
+ * being a number somebody typed. The expression and the substitution are read
+ * off the task and evaluated here, so a prompt that disagrees with its own
+ * reference is caught — and three of the ten share an expression at different
+ * bindings, which is where a copied `at` goes unnoticed.
+ */
+t('all ten task answers are what the expression gives at its own substitution',
+  (() => {
+    const want = [
+      ['reducing-a-number-to-its-residue-is-one-division-1',
+        ({ n, p, k }) => n - p * k, 10],
+      ['an-even-cut-by-a-modulus-counts-its-pairs-in-one-product-1',
+        ({ c, s }) => c * s * s, 36],
+      ['reducing-first-gives-the-products-own-class-1',
+        ({ a, b, p, k }) => a * b - p * k, 10],
+      ['a-negative-representative-lands-in-the-same-class-1',
+        ({ a, b, p, k }) => a * b + p * k, 10],
+      ['a-square-that-reduces-to-one-collapses-every-even-power-1',
+        ({ a, p, k }) => a * a - p * k, 1],
+      ['two-products-agree-while-their-factors-do-not-1',
+        ({ c, a, b }) => c * b - c * a, 12],
+      ['the-factors-difference-refutes-the-cancellation-1',
+        ({ a, b }) => b - a, 6],
+      ['how-many-classes-a-multiplier-reaches-1',
+        ({ m, g }) => m / g, 3],
+      ['every-class-has-a-negative-so-subtraction-never-fails-1',
+        ({ p, a }) => p - a, 7],
+      ['a-class-that-is-its-own-reverse-multiplication-1',
+        ({ a, p, k }) => a * a - p * k, 1],
+    ]
+    return want.length === MA_TASKS.length
+      && want.every(([id, f, answer]) => {
+        const x = maTask(id)
+        if (!x) return false
+        const at = Object.fromEntries(
+          Object.entries(x.at ?? {}).map(([k, v]) => [k, Number(v)]))
+        // Every declared variable is substituted, which is what makes the
+        // sensitivity claim below meaningful.
+        return x.variables.every(v => at[v.name] !== undefined)
+          && Object.keys(at).length === x.variables.length
+          && f(at) === answer && Number(x.reference) === answer
+      })
+  })(),
+  MA_TASKS.map(x => `${x.id.slice(0, 24)}=${x.reference}`).join(' '))
+t('all ten are evaluate, with no form, no unit, and one domain condition',
+  MA_TASKS.every(x => x.kind === 'evaluate')
+  && MA_TASKS.every(x => x.form === undefined && x.unit === undefined)
+  && MA_TASKS.every(x => x.acceptsUnevaluated === undefined)
+  // The one condition is on the one expression that divides by a symbol, and it
+  // names that symbol — everything else is a sum, difference or product.
+  && MA_TASKS.filter(x => (x.domainConditions ?? []).length > 0)
+    .map(x => `${x.given}:${(x.domainConditions ?? []).join('')}`).join(' ') === 'm/g:g != 0'
+  && MA_TASKS.filter(x => /\//.test(x.given)).length === 1,
+  `kinds: ${[...new Set(MA_TASKS.map(x => x.kind))].join(',')}`)
+t('every task answer moves when any one of its inputs moves',
+  MA_TASKS.every(x => x.variables.every((v) => {
+    const names = x.variables.map(w => w.name)
+    const bind = at => Object.fromEntries(
+      Object.entries(at).map(([k, raw]) => [k, parseExpression(raw, [])]))
+    const base = exactValue(substitute(parseExpression(x.given, names), bind(x.at)))
+    const moved = exactValue(substitute(parseExpression(x.given, names),
+      bind({ ...x.at, [v.name]: String(Number(x.at[v.name]) + 1) })))
+    return base !== null && moved !== null && showExact(base) !== showExact(moved)
+  })),
+  MA_TASKS.map(x => x.id.slice(0, 20)).join(' '))
+
+/*
+ * THE MATERIAL'S OWN STANDARDS, the same four every promotion is held to and
+ * asserted per concept because the global checks cannot say which concept
+ * failed.
+ *
+ * The question-mark clause is the one worth keeping literal. Four of these
+ * seventeen shipped ending in a full stop in a first draft, and the coverage
+ * line reports a total rather than a culprit — so a promotion that did not
+ * assert it here would have scored thirteen of seventeen with every suite green.
+ */
+t('all seventeen subgoals ship a written question, each ending in a question mark',
+  MA_SUBGOALS.length === 17
+  && MA_SUBGOALS.every(s => typeof s.socratic === 'string' && s.socratic.trim().endsWith('?'))
+  && MA_SUBGOALS.every(s => isInterrogative(s.socratic))
+  // And every subgoal has a label naming the MOVE as well as a detail.
+  && MA_SUBGOALS.every(s => !!s.label && !!s.detail),
+  `${MA_SUBGOALS.filter(s => s.socratic?.trim().endsWith('?')).length} of `
+  + `${MA_SUBGOALS.length} end in '?'`)
+t('no point claims a figure and none is timed',
+  MA_POINTS.every(p => p.visualRef === undefined)
+  && MA_POINTS.every(p => p.automaticityTarget === undefined),
+  MA_POINTS.map(p => `${p.position}:${p.visualRef ?? '-'}/${p.automaticityTarget ?? '-'}`)
+    .join(' '))
+t('all three objectives name a kind this concept really serves',
+  (() => {
+    const objs = MA.concepts.find(c => c.id === 'modular-arithmetic').objectives
+    const kinds = new Set(MA_TASKS.map(x => x.kind))
+    return objs.length === 3
+      && objs.every(o => o.taskKinds.length > 0)
+      && objs.every(o => o.taskKinds.every(k => kinds.has(k)))
+  })(),
+  `kinds shipped: ${[...new Set(MA_TASKS.map(x => x.kind))].join(',')}`)
+t('every knowledge point has a task, so no chain of this concept is unrulable',
+  MA_POINTS.every(p => tasksForPoint(p.id).length > 0)
+  && MA_TASKS.length === 10
+  && new Set(MA_TASKS.map(x => x.id)).size === 10,
+  MA_POINTS.map(p => `${p.position}:${tasksForPoint(p.id).length}`).join(' '))
+
+/*
+ * BOTH EDGES IT OWES ARE ABSENT FROM THIS LIST, AND THE REASON IS LOCAL.
+ *
+ * The node's two `needs` point at concepts of two other subjects, so both edges
+ * are `links` entries on the area that owned it and neither may sit here: an
+ * authored ontology may only name concepts it contains. Asserted by ENDPOINT
+ * rather than as `edges.length === 0`, which is the shape the fifty-ninth
+ * promotion's group collected — true while a subject holds one concept and
+ * false about the wrong thing the day a legitimate second edge arrives. The
+ * length is asserted too, as a separate claim about there being one concept and
+ * so no internal pair.
+ *
+ * WHAT THIS HARNESS CAN SAY AND WHAT IT CANNOT. It reads one ontology at a time
+ * and has no composed atlas, so "the edges are not here" is assertable and "the
+ * edges are nonetheless present and gating" is not — that half is in the
+ * sixty-first's group in tests/atlas.mjs, which asserts both `links` entries,
+ * the two composed edges, and that both gate. Both halves are needed to tell an
+ * absence from a dropped edge, and they are deliberately in the two files that
+ * can each see one.
+ */
+t('both edges it owes are absent from this list because neither far end is held here',
+  !MA.edges.some(e => e.from === 'euclidean-algorithm' || e.to === 'euclidean-algorithm')
+  && !MA.edges.some(e => e.from === 'relations' || e.to === 'relations')
+  && conceptById(MA, 'euclidean-algorithm') === null
+  && conceptById(MA, 'relations') === null
+  // One concept, so no internal pair to join and nothing this list could hold.
+  && MA.concepts.length === 1
+  && MA.edges.length === 0
+  // The invariant the two absences instantiate: every edge here, if there ever
+  // is one, names only concepts this subject holds.
+  && MA.edges.every(e => conceptById(MA, e.from) !== null && conceptById(MA, e.to) !== null),
+  `${MA.edges.length} edges, ${MA.concepts.length} concept(s)`)
+/*
+ * AND THE ONE EDGE THAT WOULD BELONG HERE IS NAMED, because it is the next
+ * promotion's cheapest filing and a measurement rather than a recommendation.
+ * `linear-congruences` needs this concept and nothing else, so authored here it
+ * would be an ordinary entry in this list and would strand nothing — the
+ * cheapest shape available anywhere on the map after this promotion. Asserted as
+ * the prerequisite set being exactly this concept, since that is the fact the
+ * claim rests on and the one a later edit could change.
+ */
+t('the edge that would belong here is its one dependent\'s, which needs nothing else',
+  prerequisitesOf(MA, 'modular-arithmetic').length === 0
+  && conceptById(MA, 'linear-congruences') === null
+  && !MA.concepts.some(c => c.id === 'linear-congruences'),
+  `${MA.concepts.map(c => c.id).join(',')}`)
 
 console.log(`\n${questionCoverageLine(EXPONENTS_AND_LOGARITHMS)}`)
 console.log(

@@ -1682,22 +1682,104 @@ const DISCRETE_MATHEMATICS: MapArea = {
     'counting-and-arrangements syllabus; and a set of ordered pairs, the three properties read ' +
     'as counts of what is missing, the partition an equivalence relation cuts, the pairs a ' +
     'partial order leaves incomparable, and — since a graph is a symmetric relation with its ' +
-    'loops thrown away — the vertices and edges, the degree sum that is twice the edges, and ' +
-    'the count of vertices a search cannot reach are the relations-and-orders syllabus. This ' +
-    'area points at all six rather than restating any, and keeps the layers above them: the ' +
-    'uniqueness condition that turns a relation into a function, the counting identities proved ' +
-    'by counting one set two ways and inclusion–exclusion over n sets — the two-set correction ' +
-    'having gone with the sets that force it and the three-set one with the counting that ' +
-    'derives it — the sequences defined by their own predecessors, what connectedness with no ' +
-    'cycle forces on the edge count and the colourings, planarity and traversals above that, ' +
-    'the comparison of infinite sets by bijection, and the formal systems, where derivation ' +
-    'inside a stated calculus is a different subject from the arguments a person writes for ' +
-    'another person and is the one still mapped only.',
+    'loops thrown away — the vertices and edges, the degree sum that is twice the edges, the ' +
+    'count of vertices a search cannot reach, and now the tight case of that edge bound as ' +
+    'well: what connectedness with no cycle forces on the count, the single path it leaves ' +
+    'between any two vertices, and the one subtraction that reports a graph\'s surplus over a ' +
+    'tree whether it is connected or not — all of which are the relations-and-orders ' +
+    'syllabus. This area points at all six rather than restating any, and keeps the layers ' +
+    'above them: the uniqueness condition that turns a relation into a function, the counting ' +
+    'identities proved by counting one set two ways and inclusion–exclusion over n sets — the ' +
+    'two-set correction having gone with the sets that force it and the three-set one with the ' +
+    'counting that derives it — the sequences defined by their own predecessors, the ' +
+    'colourings, planarity and traversals above the trees, the comparison of infinite sets by ' +
+    'bijection, and the formal systems, where derivation inside a stated calculus is a ' +
+    'different subject from the arguments a person writes for another person and is the one ' +
+    'still mapped only.',
   /**
-   * SEVEN NODES HAVE LEFT THIS AREA. THE FIRST FOUR WENT ON FOUR CONSECUTIVE
+   * EIGHT NODES HAVE LEFT THIS AREA. THE FIRST FOUR WENT ON FOUR CONSECUTIVE
    * PROMOTIONS, UP ONE CHAIN, EACH THE ROOT AT THE TIME. THE FIFTH IS NONE OF
-   * THOSE THINGS, THE SIXTH WAS REFUSED IN WRITING BY THE FIFTH, AND THE
-   * SEVENTH IS THE FIRST THAT DID NOT FOUND A SUBJECT.
+   * THOSE THINGS, THE SIXTH WAS REFUSED IN WRITING BY THE FIFTH, THE SEVENTH IS
+   * THE FIRST THAT DID NOT FOUND A SUBJECT, AND THE EIGHTH WENT TO THE SAME
+   * SUBJECT AS THE SEVENTH.
+   *
+   * ── THE EIGHTH DEPARTURE, AND WHAT IT PUTS BACK ──────────────────────────
+   *
+   * `trees` went to `relations-and-orders` at the sixtieth promotion, one run
+   * after `graphs` went to the same place. TWO CONSECUTIVE DEPARTURES INTO ONE
+   * EXISTING SUBJECT is new — not only here but anywhere on the map — and it is
+   * what the seventh's own note predicted would be cheap and then was not
+   * quite.
+   *
+   * IT RESTORED THE RULE THE SEVENTH SUSPENDED, so read the two together or the
+   * seventh's paragraphs below read as the general case. `trees` declared
+   * `needs: ['graphs', 'mathematical-induction']`. The first went with it —
+   * `graphs` was by then a concept of the destination subject, so the edge is an
+   * ordinary `EDGES` entry in ontology-relations.ts — and the second could not,
+   * `mathematical-induction` being a concept of `functions-and-inverses` and an
+   * authored ontology being permitted to name only concepts it contains. So this
+   * area's `links` list went from SEVEN to EIGHT, and the durable statement is
+   * the one the fifth departure arrived at: a promotion costs one `links` entry
+   * per `need` that points outside the host subject, and the seventh cost none
+   * because its single `need` pointed inside. Nothing about the seventh was
+   * wrong; it was a node with one prerequisite and the eighth had two.
+   *
+   * THE ROOT SET HELD AT FIVE WHILE ONE MEMBER WAS REPLACED, which is the first
+   * time this area's set has changed membership without changing size, and it is
+   * the mechanism the fifth departure's note says to COMPUTE rather than read
+   * off the departing node. `trees` was a root with exactly ONE in-area
+   * dependent, `graph-algorithms`, and was the last unwritten prerequisite of
+   * it — so one arrived as one left and the size is unchanged:
+   * {`combinatorial-identities`, `functions-formally`,
+   * `graph-colouring-planarity`, `recurrence-relations`, `trees`} becomes
+   * {`combinatorial-identities`, `functions-formally`, `graph-algorithms`,
+   * `graph-colouring-planarity`, `recurrence-relations`}. The SEQUENCE of sizes
+   * across nine promotions out of here is 1, 1, 1, 1, 2, 3, 4, 5, 5.
+   *
+   * THAT IS EXACTLY WHY A `length` CHECK IS THE WRONG ASSERTION, and this
+   * departure is the first one here to demonstrate it rather than warn about it.
+   * The set is the same size as the fifty-ninth left it and one of its five
+   * names is different, so a check of the count passes while the claim it
+   * appears to make is stale. tests/atlas.mjs asserts the live set by named
+   * membership in the sixtieth's group, which is the only place it is named.
+   *
+   * TWENTY NODES, FIFTEEN OF HEADROOM, AND STILL NO `departed` ARRAY, for the
+   * same reading the sixth and seventh recorded: the floor counts
+   * `nodes.length + (departed?.length ?? 0)`, absence reads as zero, and an area
+   * fifteen clear of the literal has no use for the field. The array earns its
+   * place when an area approaches five, which this one is further from than any
+   * other on the map.
+   *
+   * THE ARMATURE COST IS A COST THE SEVENTH PAID FOR IN ADVANCE AND THIS ONE
+   * SPENT. `trees` was not an anchor, so there is no slot to refill and no
+   * `authored` entry to add — the subject was claimed two promotions ago. What
+   * changed is the ANCHOR ALREADY THERE: the seventh chose `graph-algorithms` to
+   * refill Burdervruke's vacated graphs slot specifically because it needs
+   * `trees`, then unwritten, and so could not be promoted out from under the
+   * region at the next promotion. This was the next promotion. `graph-algorithms`
+   * is now READY, and the durability that justified it is spent.
+   *
+   * IT WAS NOT RE-CHOSEN HERE, DELIBERATELY. An anchor being ready is not an
+   * anchor being gone, and the grounds the seventh chose on have not been shown
+   * wrong — only overtaken. Re-picking on the same run that spent the durability
+   * would discard a one-promotion-old judgement in favour of this run's, on a
+   * slot that has now turned over twice in two promotions, and armature.ts's
+   * own tenth-turnover note says that is the point to stop patching the anchor
+   * list and re-read the region. So the cost is recorded and the choice is left
+   * to whoever promotes out of here next, who will have to make it: at that
+   * point `graph-colouring-planarity`, `trees`-dependent `graph-algorithms` and
+   * nothing else serve the graphs clause, and two of the three are ready.
+   *
+   * NO `confusedWith`, NO `exercises` AND NO `encompasses` ON THE DEPARTING
+   * NODE, checked and not assumed, for the third departure running. That is the
+   * loss nothing goes red for: `expandEdges` in atlas.ts turns a node's
+   * `confusedWith` into an `interferes_with` edge, so deleting a node DELETES
+   * the edge, and because interference constrains SELECTION rather than gating
+   * every suite stays green while the scheduler is freed to introduce the two
+   * most confusable concepts in a subject together. There was nothing to carry,
+   * and ontology-relations.ts records why no `encompasses` was declared in its
+   * place even though the fourth point recomputes the second concept's
+   * components.
    *
    * ── THE SEVENTH DEPARTURE, AND WHAT IT ENDS ──────────────────────────────
    *
@@ -2334,6 +2416,60 @@ const DISCRETE_MATHEMATICS: MapArea = {
         'there and carries all of it here, so (2, 6) and (6, 2) being different pairs is a ' +
         'contrast a learner can feel rather than a convention to accept.',
     },
+    /*
+     * The edge the SEVENTH departing node declared and could not take with it,
+     * and the entry the fifty-ninth promotion's comment did not have to write.
+     *
+     * `trees` declared TWO `needs`. `graphs` went with it, because by then that
+     * was a concept of the same destination subject and the edge has an owner in
+     * ontology-relations.ts. `mathematical-induction` could not: it is a concept
+     * of `functions-and-inverses`, and an authored ontology's edges may only
+     * name concepts it contains. So this is the eighth entry, and the departure
+     * before it is the only one from this area that added none — which makes
+     * "one `links` entry per `need` that points outside the host subject" the
+     * rule and the fifty-ninth the exception, rather than the other way round.
+     *
+     * It GATES immediately and for real, like the six logic-and-proof and set
+     * entries above and unlike most `links` entries, which are written while the
+     * far end is still an unwritten node and constrain nothing until somebody
+     * authors it. Both ends have material, so `gatingPrerequisitesOf('trees')`
+     * returns this one alongside `graphs`, and a learner cannot be shown the
+     * n − 1 count until induction is strong.
+     *
+     * WHICH IS THE RIGHT ORDER, and the sharpest case of it this array holds.
+     * The n − 1 edge count is not merely provable by induction, it is the only
+     * way the material establishes it: the first point's third subgoal deletes a
+     * leaf, observes that what remains is a smaller tree, and runs that down to
+     * the one-vertex base case. A learner without induction meets n − 1 as a
+     * formula to remember and the concept loses the thing it exists to show —
+     * that the count is FORCED. Taken the other way round there is nothing to
+     * object to and nothing gained either, which is why this is a gate and not
+     * a preference.
+     *
+     * If a REASONING subject were ever founded out of the logic ontologies
+     * together with `mathematical-induction` and `geometric-proof` — the shape
+     * ontology-functions.ts and ontology-logic.ts leave open, and which the
+     * entries above already flag — this edge would move with it and stay a
+     * `links` entry, since the far end would still be outside
+     * `relations-and-orders`. That is the one case in this array where the
+     * reasoning-subject question changes nothing.
+     */
+    {
+      from: 'mathematical-induction',
+      to: 'trees',
+      because:
+        'The concept\'s whole claim is that a tree on n vertices has exactly n − 1 edges and ' +
+        'that this is FORCED rather than defined, and the only argument it gives is an ' +
+        'induction: every tree of two or more vertices has a vertex of degree 1, deleting it ' +
+        'costs one vertex and one edge together, what remains is a tree one size smaller, and ' +
+        'the single vertex with no edges is the base case. A learner who has not met a base ' +
+        'case and a step has no way to read that as a proof — the deletion looks like a ' +
+        'procedure that happened to work on two examples, and n − 1 arrives as a formula to ' +
+        'remember. The leaf is also exactly what induction on graphs usually lacks and what ' +
+        'makes this instance a good first one: the step is available at every size because the ' +
+        'longest path in a tree ends at a degree-1 vertex, so there is no gap between "smaller ' +
+        'tree" and "a smaller tree I can actually reach".',
+    },
   ],
   nodes: [
     {
@@ -2384,19 +2520,37 @@ const DISCRETE_MATHEMATICS: MapArea = {
      * which no previous departure from here has managed. See the block at the
      * top of this area for what the departure cost and did not cost.
      *
-     * The two nodes below both name it in their own `needs`, they stayed, and
-     * `composeAtlas` resolves both untouched: an edge is owned by the node that
-     * DECLARES it. Both became READY the moment the material landed, which is
-     * this promotion's yield.
+     * `graph-colouring-planarity` below still names it in its own `needs`, it
+     * stayed, and `composeAtlas` resolves that edge untouched: an edge is owned
+     * by the node that DECLARES it. It became READY the moment the material
+     * landed, and so did `trees`, which was the other half of that promotion's
+     * yield and is the next paragraph.
+     *
+     * `trees` WAS HERE TOO AND IS NOW THE THIRD CONCEPT of
+     * `relations-and-orders`, authored by the SIXTIETH promotion — so two
+     * consecutive departures from this area went into the same existing subject,
+     * which no pair of departures from anywhere has done before. It read
+     * "Connected and acyclic, with the n−1 edge count and the uniqueness of
+     * paths as two readings of one fact", and that `is` was the specification
+     * the material was held to: both readings are written, as the first and
+     * second knowledge points.
+     *
+     * IT COST THIS AREA'S `links` LIST ITS EIGHTH ENTRY, which the departure
+     * before it did not. `needs: ['graphs', 'mathematical-induction']` splits:
+     * `graphs` was by then a concept of the destination subject, so that edge is
+     * an ordinary `EDGES` entry in ontology-relations.ts, and
+     * `mathematical-induction` is a concept of `functions-and-inverses`, which
+     * that ontology may not name — so it is the entry in `links` above. The
+     * fifty-ninth's "stranded nothing" was the exception and this is the rule
+     * resuming: one `links` entry per `need` pointing outside the host subject.
+     *
+     * AND IT MADE `graph-algorithms` READY, which is a cost rather than only a
+     * yield. The fifty-ninth made that node Burdervruke's anchor precisely
+     * because it needed `trees` and so could not be promoted out from under the
+     * region; this promotion authored `trees`. armature.ts carries the
+     * consequence. The anchor was deliberately NOT re-chosen on the same run
+     * that spent its durability — see the block at the top of this area.
      */
-    {
-      id: 'trees',
-      match: /^tree \(graph theory\)|\bspanning tree\b/i,
-      name: 'Trees',
-      is: 'Connected and acyclic, with the n−1 edge count and the uniqueness of paths as two readings of one fact.',
-      needs: ['graphs', 'mathematical-induction'],
-      terms: 'tree spanning tree acyclic leaf root forest',
-    },
     {
       id: 'graph-algorithms',
       match: /\b(dijkstra|breadth-first|depth-first|shortest path)\b/i,
@@ -2706,9 +2860,13 @@ const NUMBER_THEORY: MapArea = {
     'alongside the divisibility it generalises. Nor is the step above it — computing a gcd by ' +
     'repeated remainder, and the identity that writes that gcd as a whole-number combination of ' +
     'the pair — which is `euclidean-algorithm`, authored in the same subject because both of ' +
-    'its prerequisites are. What remains mapped begins where the subject matter stops being ' +
-    'about numbers: arithmetic on the remainders themselves, which is a claim about classes of ' +
-    'integers rather than about integers, and everything that rests on it.',
+    'its prerequisites are. Nor is the step this area used to BEGIN at, which was the step where ' +
+    'the subject matter stops being about numbers: arithmetic on the remainders themselves, ' +
+    'which is a claim about classes of integers rather than about integers. That is ' +
+    '`modular-arithmetic`, and it is now the whole of `congruences-and-residues`, a subject of ' +
+    'its own founded on exactly that reading of where a boundary falls. What remains mapped is ' +
+    'everything resting on that arithmetic: solving a congruence rather than evaluating one, ' +
+    'several moduli at once, which classes are squares, and how the primes are spread.',
   links: [
     /*
      * The one edge the departing node declared that had nowhere else to go.
@@ -2742,14 +2900,65 @@ const NUMBER_THEORY: MapArea = {
         + 'member. The concept below supplies one instance of the conclusion and this supplies '
         + 'the method the general statement needs.',
     },
+    /*
+     * THE SIXTY-FIRST PROMOTION'S TWO, AND THEY ARE TWO BECAUSE THE DEPARTING
+     * NODE'S `needs` SPLIT NOWHERE.
+     *
+     * `modular-arithmetic` declared `needs: ['euclidean-algorithm', 'relations']`
+     * and was authored into a NEW subject holding neither, so both edges are
+     * here. The usual pattern is one entry per departure, because the departing
+     * node usually has one `needs` pointing into the subject below it; this node
+     * had two pointing into two different subjects, and the subject that took it
+     * is a third. ontology-counting.ts met the same shape and its comment is the
+     * one to read: "one edge per step" was always a fact about chains rather
+     * than about promotions.
+     *
+     * BOTH GATE IMMEDIATELY AND FOR REAL, which is unusual enough to be worth
+     * stating. A `links` entry is normally written while the far end is still an
+     * unwritten node and constrains nothing until somebody authors it. Here both
+     * far ends have material and so does the near end, so
+     * `gatingPrerequisitesOf('modular-arithmetic')` on the composed atlas
+     * returns both of these names and a learner is not shown the arithmetic on
+     * remainders until the algorithm that produces a gcd and the classes it
+     * works on are both strong. The entry above gates for real as well, which
+     * makes this area the only one whose whole `links` list does.
+     *
+     * The DIRECTION of both is the same way round and is worth checking against
+     * the material rather than taken on trust, since `relations` leans the other
+     * way in its own prose: its third knowledge point partitions the numbers 1
+     * to 12 by congruence mod 3, which is an INSTANCE of the thing this edge's
+     * `to` is about. Same pairing as the entry above — the gate runs upward and
+     * the citation runs downward, and both are right.
+     */
+    {
+      from: 'euclidean-algorithm',
+      to: 'modular-arithmetic',
+      because:
+        'The gcd is what decides whether a factor may be cancelled from a congruence — the '
+        + 'conclusion survives modulo m ÷ gcd(c, m), so it survives at m exactly when that gcd '
+        + 'is 1 — and the concept below is where a gcd comes from by three divisions rather '
+        + 'than by a factorisation. Its Bézout identity is also the method the node directly '
+        + 'above this one needs, so the dependence deepens rather than being spent here.',
+    },
+    {
+      from: 'relations',
+      to: 'modular-arithmetic',
+      because:
+        'Arithmetic on remainders is arithmetic on the CLASSES of an equivalence relation, and '
+        + 'the concept below is where a learner meets a class, a partition and the three '
+        + 'shortfalls that have to be zero before either exists. Its own third knowledge point '
+        + 'already partitions the numbers 1 to 12 by congruence mod 3 and names the three '
+        + 'classes; what it never does is add or multiply two of them, which is exactly what '
+        + 'rests on it here.',
+    },
   ],
   /*
-   * TWO NODES HAVE BEEN AUTHORED OUT OF THIS AREA. See `MapArea.departed` in
+   * THREE NODES HAVE BEEN AUTHORED OUT OF THIS AREA. See `MapArea.departed` in
    * atlas.ts for the mechanism, which landed between the thirty-ninth
    * promotion's first edit and its last and is the reason this list exists at
    * all.
    *
-   * DECLARED ALTHOUGH THIS AREA IS NOWHERE NEAR THE FLOOR — ten nodes against
+   * DECLARED ALTHOUGH THIS AREA IS NOWHERE NEAR THE FLOOR — nine nodes against
    * five, so `STUB_FLOOR_TERRITORY` would pass on the nodes alone and this
    * changes no check's outcome today. It follows the precedent of the area that
    * declared nine with two of headroom, and for the same reason: the field's job
@@ -2758,25 +2967,72 @@ const NUMBER_THEORY: MapArea = {
    * to matter. A list written at the floor has to be reconstructed from prose by
    * somebody under pressure.
    *
-   * The why is in the block at the top of this area; this carries only the fact.
+   * The why of the first two is in the block at the top of this area and the why
+   * of the third is in the block at the top of `nodes` below; this carries only
+   * the fact.
    */
-  departed: ['division-algorithm', 'euclidean-algorithm'],
+  departed: ['division-algorithm', 'euclidean-algorithm', 'modular-arithmetic'],
   nodes: [
     /*
      * `euclidean-algorithm` was here and is now authored in
-     * `arithmetic-foundations`, by the fortieth promotion. It is the node
-     * `modular-arithmetic` below still names, so the gate the area declares is
-     * unchanged — what changed is that the gate now stops at written material
-     * one step down instead of walking through an empty node to two.
+     * `arithmetic-foundations`, by the fortieth promotion. It was the node
+     * `modular-arithmetic` named, and that node has since left as well — see
+     * the block below — so what this comment now records is the first half of a
+     * two-step drain: the gate the area declares stopped at written material one
+     * step down instead of walking through an empty node to two, and then the
+     * empty node was filled too.
+     *
+     * ── `modular-arithmetic` WAS HERE AND IS NOW A SUBJECT OF ITS OWN ───────
+     *
+     * THE THIRD NODE AUTHORED OUT OF THIS AREA, by the SIXTY-FIRST promotion,
+     * and the first that could not go into either subject already holding one of
+     * its prerequisites. It read "Arithmetic on remainders, well defined because
+     * congruence respects addition and multiplication — but not division", and
+     * that `is` was the specification the material was held to: the three
+     * clauses are the first three knowledge points, and the fourth is the first
+     * clause taken literally as two finite tables.
+     *
+     * IT FOUNDED `congruences-and-residues`, THE NINETEENTH SUBJECT, AND THE
+     * ARGUMENT FOR THAT IS IN THIS AREA'S OWN `covers`. That sentence already
+     * said where the boundary falls — "What remains mapped begins where the
+     * subject matter stops being about numbers: arithmetic on the remainders
+     * themselves, which is a claim about classes of integers rather than about
+     * integers" — and `arithmetic-foundations`' shipped `covers` says the same
+     * thing from the other side, declining this node by name because "this
+     * subject stops at the numbers". Two learner-facing sentences agreeing that
+     * a boundary is a subject boundary is a stronger warrant than a cheap
+     * filing, and the cheap filings were both foreclosed: that decline, and the
+     * cost `relations-and-orders` has already recorded twice of carrying
+     * structures its name does not name. ontology-congruences.ts argues both.
+     *
+     * IT COST THIS AREA'S `links` LIST ITS SECOND AND THIRD ENTRIES, which is
+     * the most any single promotion has added anywhere. `needs:
+     * ['euclidean-algorithm', 'relations']` splits NOWHERE: both are authored
+     * concepts of other subjects, and an authored ontology may only name
+     * concepts it contains, so neither edge could sit in the new ontology's
+     * `edges` and both are entries in `links` above. That is not a new rule and
+     * not an overrun — it is ontology-counting.ts's shape, where a node with two
+     * `needs` into two subjects neither of which would take it strands both.
+     * What IS new is that both far ends have material, so both entries gate a
+     * real learner immediately rather than waiting for somebody to author the
+     * far end, which is what most `links` entries do.
+     *
+     * AND IT MADE `linear-congruences` READY, which is a cost as well as a
+     * yield. `modular-arithmetic` was one of Hasspab's three anchors, so this
+     * promotion emptied that slot, and the obvious refill is the node directly
+     * below — which this promotion is precisely what made ready, so handing it
+     * the slot would hand it to the node most likely to empty the slot again.
+     * armature.ts carries the refill and the argument.
+     *
+     * NOTHING ELSE IN THIS AREA NEEDED EDITING. No node that stayed names
+     * `modular-arithmetic` except `linear-congruences`, which declares that edge
+     * itself and so has it resolved by `composeAtlas` untouched: an edge is
+     * owned by the node that DECLARES it, and promoting the far end strands only
+     * the departing node's own `needs`. The node declared no `confusedWith`, no
+     * `exercises` and no `encompasses`, so no interference or credit edge was
+     * destroyed — checked before the deletion rather than after, because that is
+     * the stranding no test catches.
      */
-    {
-      id: 'modular-arithmetic',
-      match: /\bmodular arithmetic\b/i,
-      name: 'Modular arithmetic',
-      is: 'Arithmetic on remainders, well defined because congruence respects addition and multiplication — but not division.',
-      needs: ['euclidean-algorithm', 'relations'],
-      terms: 'congruence modulo residue class modular arithmetic',
-    },
     {
       id: 'linear-congruences',
       match: /\b(linear congruence|modular multiplicative inverse)\b/i,

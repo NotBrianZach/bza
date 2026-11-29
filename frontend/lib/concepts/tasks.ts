@@ -1777,6 +1777,206 @@ const GRAPH_VERTICES_AND_REACHED: VariableDeclaration[] = [
 ]
 
 /**
+ * A graph's vertices, edges and COMPONENTS — the sixtieth promotion's list, and
+ * the third letter is the whole reason it is a separate one.
+ *
+ * `e - n + c` counts a graph's independent cycles: the edges beyond what c trees
+ * on n vertices could hold. It is asked at two bindings in two knowledge points
+ * and the pair is the content rather than a reuse. (5, 4, 2) is a triangle plus
+ * a separate edge, which has exactly the n − 1 = 4 edges a tree on five vertices
+ * would and is neither connected nor acyclic — so the answer 1 reports the one
+ * triangle and shows the edge count forces neither condition. (6, 8, 2) is the
+ * whole divisors-of-12 graph, where the answer 4 is what the concept below could
+ * not say about its own cleared bound.
+ *
+ * NOT MERGED WITH `GRAPH_VERTICES_AND_EDGES`, which would have been the shorter
+ * change. A declared variable with nothing bound to it in `at` is a task whose
+ * answer does not move when that input moves, and the `e - n + 1` task in the
+ * third point genuinely has no component count in it: it is the connected form,
+ * and the point of asking it before this one is that a learner sees what the
+ * `+ c` buys. Two lists keep "this graph is connected" an assumption the task
+ * makes rather than a value it happens to pass.
+ *
+ * `integer` and not `positive` for all three, matching every other graph list
+ * here. A component count of 0 describes the empty graph, which is a degenerate
+ * case the material does not visit but is not nonsense, and a declaration that
+ * could not express it would be asserting more than the arithmetic needs.
+ */
+const GRAPH_VERTICES_EDGES_AND_COMPONENTS: VariableDeclaration[] = [
+  { name: 'n', assumptions: { integer: true } },
+  { name: 'e', assumptions: { integer: true } },
+  { name: 'c', assumptions: { integer: true } },
+]
+
+/**
+ * Vertices and components, for the spanning FOREST count `n - c`.
+ *
+ * One tree per component, each holding one fewer edge than it has vertices, so
+ * the total is n − c — the first point's n − 1 with the leaf deletion run down
+ * to one vertex in each component instead of to one vertex overall. Asked once,
+ * at (6, 2), which is the divisors-of-12 graph with its isolated vertex 1.
+ *
+ * NO `e`, AND THAT IS THE CLAIM. How many edges an acyclic spanning subgraph HAS
+ * does not depend on how many the graph has — a forest on these six vertices in
+ * two components holds 4 whether the graph supplies 8 of them or 40. The
+ * companion task `e - n + c` at the same (6, 2) counts the SURPLUS and does need
+ * `e`, and the two answers adding to 8 is the check the fourth point's third
+ * subgoal makes. Declaring `e` here would have let a reader think the forest
+ * count was reading the edge list.
+ */
+const GRAPH_VERTICES_AND_COMPONENTS: VariableDeclaration[] = [
+  { name: 'n', assumptions: { integer: true } },
+  { name: 'c', assumptions: { integer: true } },
+]
+
+/**
+ * A number, its modulus and the quotient — the inputs of ONE reduction.
+ *
+ * `n - p*k` is r = a − mq, so the expression is `division-algorithm`'s own
+ * rearrangement and this list is shaped exactly like `DIVIDEND_DIVISOR_QUOTIENT`
+ * above. DECLARED SEPARATELY ANYWAY, and the reason is what the answer MEANS
+ * rather than how it is computed: there the answer is the leftover of one
+ * division and the lesson is the window that makes it unique, here it is a
+ * RESIDUE naming an infinite class of integers that the single number stands in
+ * for. Sharing the list would have said those are the same question asked twice,
+ * and the sixty-first promotion's whole filing argument is that the step from
+ * one to the other is a subject boundary.
+ *
+ * There is also a mechanical reason to keep them apart. The
+ * `DIVIDEND_DIVISOR_QUOTIENT` comment reserves its substitutions, six of which
+ * are already spent, and a seventh list sharing it would have to be read
+ * against that reservation on every future edit.
+ */
+const A_NUMBER_ITS_MODULUS_AND_A_QUOTIENT: VariableDeclaration[] = [
+  { name: 'n', assumptions: { integer: true } },
+  { name: 'p', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
+
+/**
+ * How many classes a modulus cuts a set into, and how big each one is.
+ *
+ * `c*s*s` is the sum of the squares of the class sizes for an EVEN cut, which is
+ * `relations`' third point's formula collapsed to one product because every
+ * class is the same size. That concept asks the uneven form, `a*a + b*b + c*c`,
+ * at classes of 5, 4 and 3; this asks the even form at four classes of three on
+ * the same twelve numbers. The two expressions are deliberately different shapes
+ * because the lesson there was that the SHAPE of a cut decides the count, and
+ * here the lesson is that a modulus always gives the even one.
+ *
+ * `integer` and not `positive`, matching every other count in the subject below:
+ * a modulus of 1 gives one class of the whole set and the formula still reads
+ * correctly, and the declaration describes the symbol rather than the range the
+ * prompts use.
+ */
+const CLASSES_AND_A_CLASS_SIZE: VariableDeclaration[] = [
+  { name: 'c', assumptions: { integer: true } },
+  { name: 's', assumptions: { integer: true } },
+]
+
+/**
+ * Two residues, the modulus, and the multiple of it that brings the answer back
+ * into the window.
+ *
+ * `a*b - p*k` and `a*b + p*k` are one expression with a sign, and both are
+ * asked: the subtraction reduces 10 × 7 = 70 down to 10, and the addition
+ * brings −2 × 7 = −14 up to the same 10. Two signs rather than one list and one
+ * sign because the lesson IS the sign — a negative representative is the
+ * cheapest member of its class to multiply with, and the thing a learner has to
+ * do differently afterwards is add rather than subtract.
+ *
+ * `integer` and emphatically not `positive`: the whole point of the second of
+ * the two tasks is that a = −2 is as legitimate a representative as a = 10, and
+ * a `positive` declaration would have made the expression that teaches it
+ * unstateable.
+ */
+const TWO_RESIDUES_AND_A_REDUCTION: VariableDeclaration[] = [
+  { name: 'a', assumptions: { integer: true } },
+  { name: 'b', assumptions: { integer: true } },
+  { name: 'p', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
+
+/**
+ * A class, the modulus, and the multiple of it taken off its square.
+ *
+ * `a*a - p*k` at two bindings, and the two do different work on purpose. At
+ * (7, 12, 4) the answer 1 is what collapses 7¹⁰⁰ to 1 — a square that reduces
+ * to 1 makes every even power 1, by the product rule applied fifty times. At
+ * (11, 12, 10) the same answer 1 says 11 is its own reverse multiplication, so
+ * the 11 class can be cancelled. Same expression, same answer, two different
+ * facts read off it, which is why the prompts have to say which.
+ */
+const A_CLASS_SQUARED_AND_ITS_REDUCTION: VariableDeclaration[] = [
+  { name: 'a', assumptions: { integer: true } },
+  { name: 'p', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
+
+/**
+ * A multiplier and the two factors it is being distributed over.
+ *
+ * `c*b - c*a` is the difference of the two products in a cancellation question,
+ * and it being a multiple of the modulus is what "the products are congruent"
+ * means. Kept apart from the list below even though the two expressions are
+ * about the same three numbers, for the mechanical reason the
+ * `ORDER_MEMBERS_AND_NON_MAXIMAL` comment states: a declaration naming a symbol
+ * the given does not use cannot be bumped by the "the answer moves when any one
+ * of its inputs moves" check, because `task.at` has no entry to perturb.
+ */
+const A_MULTIPLIER_AND_TWO_FACTORS: VariableDeclaration[] = [
+  { name: 'c', assumptions: { integer: true } },
+  { name: 'a', assumptions: { integer: true } },
+  { name: 'b', assumptions: { integer: true } },
+]
+
+/**
+ * The two factors on their own, without the multiplier.
+ *
+ * `b - a` is the difference the cancellation would have claimed is a multiple of
+ * the modulus, and the task exists to produce a number that is NOT one. That is
+ * the trick `division-algorithm`'s block names: the refutation is itself a
+ * value, so an `evaluate` can carry it and no `counterexample` kind is needed.
+ */
+const TWO_FACTORS_TO_COMPARE: VariableDeclaration[] = [
+  { name: 'a', assumptions: { integer: true } },
+  { name: 'b', assumptions: { integer: true } },
+]
+
+/**
+ * A modulus and the factor a multiplier shares with it.
+ *
+ * `m/g` is m ÷ gcd(c, m) — how many of the m classes multiplying by c lands on,
+ * and the number that answers "can c be cancelled?" with a value instead of a
+ * verdict, since it is m exactly when the gcd is 1.
+ *
+ * THE ONE TASK IN THE CONCEPT WITH A `domainConditions` ENTRY, and the reason is
+ * that this is the one expression that divides by a SYMBOL. `g != 0` is
+ * vacuously satisfied by every substitution the prompts use — a gcd with a
+ * nonzero modulus is at least 1 — and it is declared anyway, because a ruling
+ * that discarded the condition would be claiming the quotient is defined
+ * everywhere. Every other expression in the concept is a sum, a difference or a
+ * product of integers and needs none.
+ */
+const A_MODULUS_AND_A_SHARED_FACTOR: VariableDeclaration[] = [
+  { name: 'm', assumptions: { integer: true } },
+  { name: 'g', assumptions: { integer: true } },
+]
+
+/**
+ * A modulus and one of its classes.
+ *
+ * `p - a` is the NEGATIVE of the class a, because a + (m − a) = m ≡ 0. One
+ * subtraction, and it is the whole reason subtraction never fails for any
+ * modulus while division has a condition on it: the recipe m − a is available
+ * for every a, where a reverse MULTIPLICATION is not.
+ */
+const A_MODULUS_AND_A_CLASS: VariableDeclaration[] = [
+  { name: 'p', assumptions: { integer: true } },
+  { name: 'a', assumptions: { integer: true } },
+]
+
+/**
  * The option counts of a sequence of choices, one letter per choice.
  *
  * `a*b*c` IS the product rule, which is why the list is three plain integers and
@@ -18742,6 +18942,489 @@ export const TASKS: PracticeTask[] = [
     // this concept, which this promotion made ready.
     reference: '5',
     at: { n: '6' },
+  },
+  /*
+   * ── `trees`, THE SIXTIETH PROMOTION ──────────────────────────────────────
+   *
+   * EIGHT TASKS, TWO PER KNOWLEDGE POINT, ALL `evaluate`, AND THE SUBJECT'S
+   * REASON FOR THAT IS UNCHANGED: the engine grades an expression, so no task
+   * asks for a tree. Every answer is a count, and the worked examples are where
+   * the edges and paths are written out.
+   *
+   * THE FIRST TASK IS `n - 1` AT n = 5, AND THE SAME EXPRESSION AT n = 6 IS THE
+   * LAST TASK OF THE CONCEPT ABOVE. That is the point of it rather than a
+   * collision to avoid. There the subtraction is a BOUND a connected graph must
+   * clear and the prompt's whole lesson is that 8 edges clearing 5 settles
+   * nothing; here it is the count a tree HAS. One expression, two readings, and
+   * the two substitutions differ, which is what keeps them distinguishable as
+   * tasks.
+   *
+   * `e - n + c` IS ASKED TWICE AT DIFFERENT BINDINGS AND THAT IS THE CONTENT.
+   * (5, 4, 2) is a triangle plus a separate edge — exactly a tree's edge count,
+   * neither connected nor acyclic — and (6, 8, 2) is the whole divisors-of-12
+   * graph. One formula answering both is the third point's claim, so asking it
+   * twice is how a learner meets the claim rather than being told it.
+   */
+  {
+    id: 'a-tree-meets-the-edge-bound-instead-of-clearing-it-1',
+    knowledgePointId: 'a-tree-is-connected-with-no-cycle-and-deleting-a-leaf-forces-n-minus-1',
+    kind: 'evaluate',
+    prompt:
+      'The concept above left a connected graph on the five vertices {2, 3, 4, 6, 12} with '
+      + 'eight edges, and the observation that a connected graph needs at least n − 1 edges '
+      + 'while having more than that settles nothing. A TREE is the case where the bound is '
+      + 'met: connected, no cycle, and exactly n − 1 edges. Evaluate n - 1 at n = 5. Your '
+      + 'answer is how many edges a tree on those five vertices has — and it is forced rather '
+      + 'than chosen, because every tree of two or more vertices has a vertex of degree 1, '
+      + 'deleting it costs one vertex and one edge together, and running that down to a single '
+      + 'vertex takes exactly that many steps.',
+    given: 'n - 1',
+    variables: GRAPH_VERTEX_COUNT,
+    // 5 − 1 = 4, against the graph's 8 edges.
+    //
+    // THE SAME EXPRESSION AS `the-edge-count-bounds-connectedness-and-does-not-
+    // decide-it-1` AND A DIFFERENT BINDING, which is the seam between the two
+    // concepts written as arithmetic. That task asks n − 1 at n = 6 and answers
+    // 5, a floor the graph clears and is disconnected anyway; this asks it at
+    // n = 5 and answers 4, a count a tree on the connected five-vertex graph
+    // HAS. A learner who has done both has met necessary-and-not-sufficient and
+    // then the tight case, in that order.
+    reference: '4',
+    at: { n: '5' },
+  },
+  {
+    id: 'every-tree-on-the-same-vertices-has-the-same-degree-sum-1',
+    knowledgePointId: 'a-tree-is-connected-with-no-cycle-and-deleting-a-leaf-forces-n-minus-1',
+    kind: 'evaluate',
+    prompt:
+      'The concept above proved the handshake lemma: the degrees of a graph add to twice its '
+      + 'number of edges, because each edge is counted once at each of its two ends. A tree on '
+      + 'n vertices has n − 1 edges. Evaluate 2*(n-1) at n = 5. Your answer is the degree sum '
+      + 'of EVERY tree on five vertices, whatever it looks like — check it against both trees '
+      + 'in the worked example: the one where 6 is joined to all four others gives '
+      + '4 + 1 + 1 + 1 + 1, and the path 3 — 12 — 4 — 2 — 6 gives 1 + 2 + 2 + 2 + 1. Same '
+      + 'total, four leaves against two, so this number fixes the edges and not the shape.',
+    given: '2*(n-1)',
+    variables: GRAPH_VERTEX_COUNT,
+    // 2 × (5 − 1) = 8.
+    //
+    // THE ANSWER COINCIDES WITH THE GRAPH'S EDGE COUNT AND THAT IS A GENUINE
+    // HAZARD RATHER THAN A NEAT ECHO: the eight-edge graph these trees live
+    // inside also has 8, and a learner matching numbers could read the task as
+    // recovering it. The prompt therefore names what the 8 IS — a sum of five
+    // degrees, written out twice — so the check is against 4 + 1 + 1 + 1 + 1
+    // rather than against the edge list. Keeping the binding at n = 5 is what
+    // makes the collision visible instead of latent.
+    reference: '8',
+    at: { n: '5' },
+  },
+  {
+    id: 'a-tree-carries-one-path-for-each-pair-of-vertices-1',
+    knowledgePointId: 'exactly-one-path-between-every-pair-is-the-two-conditions-said-once',
+    kind: 'evaluate',
+    prompt:
+      'In a tree there is exactly one path between any two vertices: CONNECTED gives at least '
+      + 'one, and NO CYCLE gives at most one, because two different paths between the same pair '
+      + 'would close a cycle between the point where they part and the point where they meet '
+      + 'again. So the number of paths a tree carries is the number of PAIRS of vertices it '
+      + 'has. Evaluate n*(n-1)/2 at n = 5. Your answer counts the paths in both trees of the '
+      + 'worked example — the same number for each, which is why it cannot tell two trees on '
+      + 'the same vertices apart.',
+    given: 'n*(n-1)/2',
+    variables: GRAPH_VERTEX_COUNT,
+    // 5 × 4 / 2 = 10.
+    //
+    // THE SUPPLY COUNT COUNTING SOMETHING ELSE, which is the reason this is the
+    // point's first task. The concept above asked `n*(n-1)/2` at n = 6 for the
+    // available EDGES; the identical arithmetic at n = 5 counts PATHS here, and
+    // the only thing that turns a count of pairs into a count of paths is the
+    // tree property. So the task is doing the halving a third time in the
+    // subject and the prompt says what is being halved on each occasion.
+    reference: '10',
+    at: { n: '5' },
+  },
+  {
+    id: 'the-total-path-length-tells-two-trees-apart-1',
+    knowledgePointId: 'exactly-one-path-between-every-pair-is-the-two-conditions-said-once',
+    kind: 'evaluate',
+    prompt:
+      'Take the tree on {2, 3, 4, 6, 12} where 6 is joined to all four others. Its ten paths '
+      + 'are not all the same length: the n − 1 pairs containing 6 are single edges, and every '
+      + 'pair of the other four goes through 6 in two edges, which is (n-1)*(n-2)/2 pairs at '
+      + 'length 2. Evaluate (n-1) + 2*(n-1)*(n-2)/2 at n = 5. Your answer is the total of all '
+      + 'ten lengths. The path 3 — 12 — 4 — 2 — 6 carries the same ten paths and totals '
+      + '4 + 6 + 6 + 4 = 20 instead, so this is the number that distinguishes two trees where '
+      + 'the edge count, the degree sum and the path count all failed to.',
+    given: '(n-1) + 2*(n-1)*(n-2)/2',
+    variables: GRAPH_VERTEX_COUNT,
+    // 4 + 2 × (4 × 3 / 2) = 4 + 12 = 16, against the path tree's 20.
+    //
+    // WRITTEN AS A FORMULA IN n RATHER THAN AS 4*1 + 6*2, deliberately, because
+    // the two halves are the two groups of pairs and each is a count a learner
+    // has already made: n − 1 is the leaves, and (n-1)*(n-2)/2 is the same
+    // unordered selection applied to them. Hard-coding 4 and 6 would make the
+    // answer a sum of two numbers somebody else found.
+    reference: '16',
+    at: { n: '5' },
+  },
+  {
+    id: 'the-surplus-over-a-tree-counts-the-independent-cycles-1',
+    knowledgePointId: 'any-two-of-connected-acyclic-and-n-minus-1-edges-force-the-third',
+    kind: 'evaluate',
+    prompt:
+      'The connected graph on {2, 3, 4, 6, 12} has eight edges where a tree on those five '
+      + 'vertices holds four, so some must come out. The subtraction that answers it for any '
+      + 'connected graph is e − n + 1: the edges beyond what one tree on n vertices can hold. '
+      + 'Evaluate e - n + 1 at n = 5, e = 8. Your answer is how many edges must be removed '
+      + 'before no cycle is left AND how many independent cycles the graph has — one number '
+      + 'answering both, since every surplus edge is one cycle. It agrees with 8 − 4 because '
+      + 'the graph is connected, and the next task is the version that does not need it to be.',
+    given: 'e - n + 1',
+    variables: GRAPH_VERTICES_AND_EDGES,
+    // 8 − 5 + 1 = 4, the same as 8 − 4.
+    //
+    // THE TWO SUBTRACTIONS ARE ONE AND THE PROMPT SAYS SO, because a learner who
+    // reads them as two facts that happen to agree has missed the point. With
+    // c = 1 the tree's count n − c is n − 1, so e − (n − 1) and e − n + 1 are
+    // the same expression rearranged. The gain of the second form is that it has
+    // somewhere to put a component count, which is the next task.
+    reference: '4',
+    at: { n: '5', e: '8' },
+  },
+  {
+    id: 'a-trees-edge-count-forces-neither-condition-on-its-own-1',
+    knowledgePointId: 'any-two-of-connected-acyclic-and-n-minus-1-edges-force-the-third',
+    kind: 'evaluate',
+    prompt:
+      'Take four of the eight edges — {2,4}, {4,6}, {2,6}, which make the triangle '
+      + '2 — 4 — 6 — 2, and {3,12} — on the same five vertices. That is exactly the n − 1 = 4 '
+      + 'edges a tree would have, and it is neither connected (two components, {2, 4, 6} and '
+      + '{3, 12}) nor acyclic (the triangle). The subtraction that handles a disconnected graph '
+      + 'carries the component count: evaluate e - n + c at n = 5, e = 4, c = 2. Your answer is '
+      + 'the number of independent cycles, which should be the one triangle — so the edge count '
+      + 'alone forces neither condition, while any TWO of the three force the third.',
+    given: 'e - n + c',
+    variables: GRAPH_VERTICES_EDGES_AND_COMPONENTS,
+    // 4 − 5 + 2 = 1, the triangle.
+    //
+    // THE ANSWER IS 1 AND THE INTERESTING PART IS WHERE IT COMES FROM: the cycle
+    // is one edge too many and the second component is one edge too few, so the
+    // total lands on a tree's count while both conditions fail. That trade is
+    // what the `+ c` term is for, and a learner who has computed this binding
+    // has seen the formula earn the letter rather than carry it.
+    reference: '1',
+    at: { n: '5', e: '4', c: '2' },
+  },
+  {
+    id: 'a-disconnected-graph-has-a-spanning-forest-of-n-minus-c-edges-1',
+    knowledgePointId: 'a-disconnected-graph-has-no-spanning-tree-but-a-forest-of-n-minus-c-edges',
+    kind: 'evaluate',
+    prompt:
+      'Put the vertex 1 back, giving all six divisors of 12 and the same eight edges. There is '
+      + 'no spanning TREE: a tree is connected, and gcd(1, b) = 1 for every b leaves the vertex '
+      + '1 with degree 0, so nothing covering all six vertices can join it to anything. What '
+      + 'exists is a spanning FOREST — one tree per component — and its edge count is the '
+      + 'vertex count less one per component. Evaluate n - c at n = 6, c = 2. Your answer is '
+      + '4 + 0: four edges on the component {2, 3, 4, 6, 12} and none on {1}, which is the leaf '
+      + 'deletion of the first point run down to one vertex in each component rather than to '
+      + 'one vertex overall.',
+    given: 'n - c',
+    variables: GRAPH_VERTICES_AND_COMPONENTS,
+    // 6 − 2 = 4.
+    //
+    // THE SAME 4 AS THE SURPLUS TASK AND A DIFFERENT CLAIM, which is the pair
+    // this point exists to separate. n − c = 4 is how many edges an acyclic
+    // spanning subgraph HAS; e − n + c = 4 is how many of the eight are surplus
+    // to it. They add to 8, and that sum is the check the last subgoal makes.
+    reference: '4',
+    at: { n: '6', c: '2' },
+  },
+  {
+    id: 'the-surplus-with-a-component-count-explains-the-cleared-bound-1',
+    knowledgePointId: 'a-disconnected-graph-has-no-spanning-tree-but-a-forest-of-n-minus-c-edges',
+    kind: 'evaluate',
+    prompt:
+      'Same graph: all six divisors of 12, eight edges, two components. Evaluate e - n + c at '
+      + 'n = 6, e = 8, c = 2. Your answer is how many of the eight edges are surplus to a '
+      + 'spanning forest, and it is what the concept above could not say. That concept noted a '
+      + 'connected graph on six vertices needs at least five edges, that this one has eight, '
+      + 'and that it is disconnected anyway — bound cleared, nothing decided. Your answer says '
+      + 'why in one number: the eight are that many more than the four a spanning forest holds, '
+      + 'and all of the surplus sits inside the five-vertex component, where eight edges fill a '
+      + 'supply of ten while the component holding the vertex 1 got none.',
+    given: 'e - n + c',
+    variables: GRAPH_VERTICES_EDGES_AND_COMPONENTS,
+    // 8 − 6 + 2 = 4, and 4 + 4 = 8 against the forest's n − c = 4.
+    //
+    // WHY THE CONNECTED FORM WOULD BE WRONG HERE, which is the one place in the
+    // concept where the choice of formula is not cosmetic: e − n + 1 gives
+    // 8 − 6 + 1 = 3 on this graph, because it measures against a spanning tree
+    // that does not exist. The `+ c` is not generality for its own sake — it is
+    // what makes the answer 4 rather than 3, and 4 is the one that adds to the
+    // forest's edges to give the 8 there are.
+    reference: '4',
+    at: { n: '6', e: '8', c: '2' },
+  },
+
+  // ── congruences-and-residues, sixty-first promotion: modular-arithmetic
+  //
+  // Ten tasks across four knowledge points — two, three, three and two — and
+  // all ten are `evaluate` settled by exact integer arithmetic with no worker.
+  // That is the single-kind list every subject in this family has shipped, and
+  // for once with neither of the two apologies that went with them. `sets` had
+  // to record that a set cannot be asked for and that its numbers were sizes
+  // standing in for members; `relations` had to record that a learner can be
+  // asked how many pairs are missing and not which. Here the concept's own
+  // content IS a number in three of the four points: a residue is a number, a
+  // reduced product is a number, and how many classes a multiplier reaches is a
+  // number.
+  //
+  // THE ONE PLACE THE APOLOGY STILL APPLIES is the fourth point, and it is
+  // narrower than its predecessors'. The tables are the material and a table
+  // cannot be asked for, so the two tasks there ask for the two numbers the
+  // tables are read FOR — the negative of a class, and a square that comes out
+  // 1. A learner who answers both has used closure and invertibility without
+  // ever being asked to produce the grid.
+  //
+  // WHAT THE VERDICT-TO-COUNT SWAP COSTS AND BUYS, since this is the third
+  // subject in the family to make it. "Can you cancel the 2?" is a judgement
+  // nothing here can grade, so the third point asks for m ÷ gcd(c, m) instead,
+  // which is m exactly when the answer is yes. The buy is that 6 is a stronger
+  // answer than "no": it says multiplying by 2 lands on the six even classes
+  // and a learner can name them. The cost is the same one `relations` records —
+  // the count can be right by the wrong route, since nothing asks WHICH six.
+  //
+  // TWO TASKS EXIST TO PRODUCE A NUMBER THAT REFUTES SOMETHING, which is
+  // `division-algorithm`'s trick and the reason this concept does not need
+  // `counterexample` either. `c*b - c*a` at (2, 8, 2) gives 12, a multiple of
+  // the modulus, so the two products ARE congruent; `b - a` at (8, 2) gives 6,
+  // which is not, so the two factors are NOT. The pair is the whole refutation
+  // of cancellation, and both halves are plain values. Both prompts say so,
+  // because a learner who is not told will read the second green tick as "so
+  // the 2 cancelled after all".
+  //
+  // ONE `domainConditions` ENTRY IN TEN, on the only expression that divides by
+  // a symbol — see `A_MODULUS_AND_A_SHARED_FACTOR`. The other nine are sums,
+  // differences and products of integers, and the modulus appears in them only
+  // as a multiplicand.
+  {
+    id: 'reducing-a-number-to-its-residue-is-one-division-1',
+    knowledgePointId: 'congruence-is-one-divisibility-and-its-classes-are-the-remainders',
+    kind: 'evaluate',
+    prompt:
+      '168 whole 12s fit inside 2026 and a 169th does not: 12·168 = 2016 and 12·169 = 2028, '
+      + 'which is already past 2026. The residue is what the 168 twelves left behind, which is '
+      + 'a − mq. Evaluate n - p*k at n = 2026, p = 12, k = 168. Your answer is admissible as a '
+      + 'residue because it is at least 0 and less than 12, and what it NAMES is not a leftover '
+      + 'but a class: every integer differing from 2026 by a multiple of 12 has the same answer, '
+      + 'so this one number stands in for all of them.',
+    given: 'n - p*k',
+    variables: A_NUMBER_ITS_MODULUS_AND_A_QUOTIENT,
+    // 2026 − 2016 = 10, and 0 ≤ 10 < 12.
+    //
+    // 2026 AND 12 ARE BOTH CARRIED RATHER THAN CHOSEN. 2026 is the dividend of
+    // `euclidean-algorithm`'s second worked example, where gcd(2026, 7) = 1 by
+    // three divisions, and 7 is the other half of that pair and is the multiplier
+    // in three tasks below. 12 is the gcd its FIRST example ends on,
+    // gcd(360, 84) = 12. So both numbers arrive from the prerequisite a learner
+    // has just finished, and the modulus is the one that makes the third point's
+    // cancellation failure interesting rather than a special case of a prime.
+    reference: '10',
+    at: { n: '2026', p: '12', k: '168' },
+  },
+  {
+    id: 'an-even-cut-by-a-modulus-counts-its-pairs-in-one-product-1',
+    knowledgePointId: 'congruence-is-one-divisibility-and-its-classes-are-the-remainders',
+    kind: 'evaluate',
+    prompt:
+      'Congruence mod 4 cuts the numbers 1 to 12 into {4, 8, 12}, {1, 5, 9}, {2, 6, 10} and '
+      + '{3, 7, 11} — four classes, because there are four remainders, of three members each, '
+      + 'because twelve numbers spread evenly over four. `relations` counts the pairs of a '
+      + 'partition as the sum of the squares of the class sizes, and an even cut collapses that '
+      + 'sum to one product. Evaluate c*s*s at c = 4, s = 3. Compare it with the same twelve '
+      + 'numbers at mod 3, which that concept worked: three classes of four and 3 × 4² = 48. '
+      + 'The twelve numbers did not change; only how coarsely they are being looked at did.',
+    given: 'c*s*s',
+    variables: CLASSES_AND_A_CLASS_SIZE,
+    // 4 × 3² = 4 × 9 = 36, against 48 at mod 3 and 12 at mod 12.
+    //
+    // THE MODULUS IS NEW AND THE GROUND SET IS NOT, which is the discipline this
+    // family states: one set of numbers carried through a concept rather than a
+    // fresh example per question. `relations` asks the UNEVEN form of this
+    // formula at classes of 5, 4 and 3 over the same twelve members; asking the
+    // even form here at a different modulus is the same formula answering the
+    // question that concept raised — the shape of the cut decides the count, and
+    // a modulus always gives the even shape.
+    reference: '36',
+    at: { c: '4', s: '3' },
+  },
+  {
+    id: 'reducing-first-gives-the-products-own-class-1',
+    knowledgePointId: 'congruence-respects-addition-and-multiplication-so-a-class-is-enough',
+    kind: 'evaluate',
+    prompt:
+      '2026 ≡ 10 (mod 12) from the first point, and 7 is already its own residue. So 2026 × 7 '
+      + 'is 10 × 7 = 70 as far as the modulus can tell, and 70 is 12·5 + 10. Evaluate '
+      + 'a*b - p*k at a = 10, b = 7, p = 12, k = 5. Your answer is the class of 2026 × 7, and '
+      + 'you can check it the long way: 2026 × 7 = 14182 and 12·1181 = 14172, so dividing the '
+      + 'five-digit number by 12 leaves the same thing. The two routes cannot disagree, and the '
+      + 'reason is the point this task belongs to rather than luck about these numbers.',
+    given: 'a*b - p*k',
+    variables: TWO_RESIDUES_AND_A_REDUCTION,
+    // 10 × 7 − 12 × 5 = 70 − 60 = 10. The long way: 14182 − 14172 = 10.
+    reference: '10',
+    at: { a: '10', b: '7', p: '12', k: '5' },
+  },
+  {
+    id: 'a-negative-representative-lands-in-the-same-class-1',
+    knowledgePointId: 'congruence-respects-addition-and-multiplication-so-a-class-is-enough',
+    kind: 'evaluate',
+    prompt:
+      '10 − 12 = −2, so the class of 2026 mod 12 contains −2 just as much as it contains 10. '
+      + 'Multiply with that instead: −2 × 7 = −14, which is below the window and so needs a '
+      + 'multiple of 12 ADDED rather than taken off. Evaluate a*b + p*k at a = -2, b = 7, '
+      + 'p = 12, k = 2. Your answer is the same class as the previous task\'s, reached by '
+      + 'multiplying 2 by 7 instead of 10 by 7. What licenses the swap is not that −2 is '
+      + 'smaller but that the answer provably does not depend on which member of the class you '
+      + 'start from.',
+    given: 'a*b + p*k',
+    variables: TWO_RESIDUES_AND_A_REDUCTION,
+    // −2 × 7 + 12 × 2 = −14 + 24 = 10, the same class as the task above.
+    //
+    // THE SAME LIST AND THE SAME ANSWER AT THE OPPOSITE SIGN, which is the pair
+    // doing work rather than repeating. The previous task reduces a product that
+    // overshot the window and this one lifts one that undershot it, and a learner
+    // who has done both has chosen a representative on the grounds of which
+    // arithmetic is easier — which is the only practical content the respecting
+    // property has.
+    reference: '10',
+    at: { a: '-2', b: '7', p: '12', k: '2' },
+  },
+  {
+    id: 'a-square-that-reduces-to-one-collapses-every-even-power-1',
+    knowledgePointId: 'congruence-respects-addition-and-multiplication-so-a-class-is-enough',
+    kind: 'evaluate',
+    prompt:
+      '7² = 49, and 12·4 = 48. Evaluate a*a - p*k at a = 7, p = 12, k = 4. Your answer being 1 '
+      + 'is what makes a hundredth power free: 7¹⁰⁰ = (7²)⁵⁰, and the product rule applied '
+      + 'fifty times says a product of fifty things each congruent to 1 is congruent to 1. So '
+      + '7¹⁰⁰ ≡ 1 (mod 12) from this one squaring. What has NOT been shown is anything general '
+      + 'about which exponent sends a power to 1 for a given modulus — that is `fermat-euler`, '
+      + 'four nodes further up, and this was one square that came out 1 with an even exponent '
+      + 'to split.',
+    given: 'a*a - p*k',
+    variables: A_CLASS_SQUARED_AND_ITS_REDUCTION,
+    // 49 − 48 = 1, so 7² ≡ 1 (mod 12) and 7^100 = (7^2)^50 ≡ 1.
+    reference: '1',
+    at: { a: '7', p: '12', k: '4' },
+  },
+  {
+    id: 'two-products-agree-while-their-factors-do-not-1',
+    knowledgePointId: 'cancelling-a-factor-needs-it-coprime-to-the-modulus',
+    kind: 'evaluate',
+    prompt:
+      'Mod 12, take the two products 2 × 2 = 4 and 2 × 8 = 16. Evaluate c*b - c*a at c = 2, '
+      + 'b = 8, a = 2. Your answer is their difference, and it being a multiple of 12 is exactly '
+      + 'what "2 × 2 ≡ 2 × 8 (mod 12)" says — the two products are in one class, which you can '
+      + 'see directly since 16 − 12 = 4. So the hypothesis of a cancellation holds here. The '
+      + 'next task is its conclusion.',
+    given: 'c*b - c*a',
+    variables: A_MULTIPLIER_AND_TWO_FACTORS,
+    // 2·8 − 2·2 = 16 − 4 = 12, a multiple of 12, so the products are congruent.
+    reference: '12',
+    at: { c: '2', b: '8', a: '2' },
+  },
+  {
+    id: 'the-factors-difference-refutes-the-cancellation-1',
+    knowledgePointId: 'cancelling-a-factor-needs-it-coprime-to-the-modulus',
+    kind: 'evaluate',
+    prompt:
+      'Now the conclusion a cancellation would draw: that 2 and 8 are themselves in one class '
+      + 'mod 12. Evaluate b - a at b = 8, a = 2. Your answer is CORRECT as an answer to this '
+      + 'task and is a REFUTATION of the cancellation: it is not a multiple of 12, so 2 and 8 '
+      + 'are in different classes while 2 × 2 and 2 × 8 are in the same one, and cancelling the '
+      + '2 would have been false. Nothing vanished, though — your answer IS a multiple of '
+      + '12 ÷ gcd(2, 12) = 6, which is the modulus the conclusion really holds at.',
+    given: 'b - a',
+    variables: TWO_FACTORS_TO_COMPARE,
+    // 8 − 2 = 6, which is not a multiple of 12 and is a multiple of 6.
+    //
+    // THE ANSWER IS A MULTIPLE OF THE SURVIVING MODULUS AND THAT IS A
+    // COINCIDENCE OF SIZE, NOT THE LESSON. 6 is both the difference here and
+    // 12 ÷ gcd(2, 12), and the prompt says the first is a multiple of the second
+    // rather than equal to it, because a learner who read them as the same number
+    // would have learnt something false about any other pair.
+    reference: '6',
+    at: { b: '8', a: '2' },
+  },
+  {
+    id: 'how-many-classes-a-multiplier-reaches-1',
+    knowledgePointId: 'cancelling-a-factor-needs-it-coprime-to-the-modulus',
+    kind: 'evaluate',
+    prompt:
+      'Multiply all twelve classes mod 12 by 4 and reduce: 0, 4, 8, then 0, 4, 8 again, and '
+      + 'again, and again. Three classes out of twelve are reached. The number is always the '
+      + 'modulus divided by the factor the multiplier shares with it, and gcd(4, 12) = 4. '
+      + 'Evaluate m/g at m = 12, g = 4. Your answer is the count, and it is the verdict "4 '
+      + 'cannot be cancelled" said as a number: multiplying by 4 would have to reach all twelve '
+      + 'classes for cancelling it to be sound, and it reaches three. For comparison, '
+      + 'gcd(7, 12) = 1 gives 12 ÷ 1 = 12 — all of them — and 7 can be cancelled.',
+    given: 'm/g',
+    variables: A_MODULUS_AND_A_SHARED_FACTOR,
+    domainConditions: ['g != 0'],
+    // 12 ÷ 4 = 3, namely the classes 0, 4 and 8.
+    //
+    // 4 RATHER THAN 2, WHICH THE TWO TASKS ABOVE USE. Multiplying by 2 reaches
+    // six of twelve, exactly half, and a learner meeting the count there first
+    // could read it as "a cancellation loses half" rather than as a quotient by a
+    // gcd. 4 gives three, which is neither half nor a quarter of twelve in any
+    // way that invites a wrong rule, and 3 × 4 = 12 makes the gcd visible in the
+    // answer.
+    reference: '3',
+    at: { m: '12', g: '4' },
+  },
+  {
+    id: 'every-class-has-a-negative-so-subtraction-never-fails-1',
+    knowledgePointId: 'the-classes-are-a-closed-arithmetic-and-the-tables-show-which-cancel',
+    kind: 'evaluate',
+    prompt:
+      'Each row of the addition table mod m contains 0 exactly once, because a + (m − a) = m, '
+      + 'which reduces to 0. Evaluate p - a at p = 12, a = 5. Your answer is the negative of the '
+      + 'class 5 mod 12: 5 + 7 = 12 ≡ 0, so subtracting 5 is adding your answer. The recipe '
+      + 'm − a is available for every class and every modulus with nothing to check, which is '
+      + 'why three of the four operations are total here and division is the only one with a '
+      + 'condition on it — a reverse MULTIPLICATION has no recipe like this.',
+    given: 'p - a',
+    variables: A_MODULUS_AND_A_CLASS,
+    // 12 − 5 = 7, and 5 + 7 = 12 ≡ 0 (mod 12).
+    reference: '7',
+    at: { p: '12', a: '5' },
+  },
+  {
+    id: 'a-class-that-is-its-own-reverse-multiplication-1',
+    knowledgePointId: 'the-classes-are-a-closed-arithmetic-and-the-tables-show-which-cancel',
+    kind: 'evaluate',
+    prompt:
+      'A row of the multiplication table containing a 1 is a class with a reverse '
+      + 'multiplication, and so a class that can be cancelled. Test 11 mod 12: 11² = 121 and '
+      + '12·10 = 120. Evaluate a*a - p*k at a = 11, p = 12, k = 10. Your answer being 1 says 11 '
+      + 'is its own reverse — row 11 has its 1 in column 11. The other three cancellable classes '
+      + 'mod 12 are 1, 5 and 7, and each of those is its own reverse too, which is a peculiarity '
+      + 'of 12 rather than a rule: mod 7, 3 × 5 = 15 ≡ 1, so the reverse of 3 is 5 and not 3.',
+    given: 'a*a - p*k',
+    variables: A_CLASS_SQUARED_AND_ITS_REDUCTION,
+    // 121 − 120 = 1, so 11 × 11 ≡ 1 (mod 12).
+    //
+    // THE SAME EXPRESSION AND THE SAME ANSWER AS THE SECOND POINT'S THIRD TASK,
+    // AT A DIFFERENT BINDING AND FOR A DIFFERENT REASON — which is the pairing
+    // worth having rather than a repeat. There 7² ≡ 1 collapses a hundredth
+    // power; here 11² ≡ 1 says a class is invertible. One arithmetic fact, two
+    // uses, and the prompts name which so that a learner does not take either
+    // for the other. It is also the one task in the concept that reaches a
+    // three-digit square, 121, which is small enough to check by hand and big
+    // enough that the reduction is doing something.
+    reference: '1',
+    at: { a: '11', p: '12', k: '10' },
   },
 ]
 
