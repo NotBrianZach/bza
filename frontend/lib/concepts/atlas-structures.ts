@@ -2863,10 +2863,14 @@ const NUMBER_THEORY: MapArea = {
     'its prerequisites are. Nor is the step this area used to BEGIN at, which was the step where ' +
     'the subject matter stops being about numbers: arithmetic on the remainders themselves, ' +
     'which is a claim about classes of integers rather than about integers. That is ' +
-    '`modular-arithmetic`, and it is now the whole of `congruences-and-residues`, a subject of ' +
-    'its own founded on exactly that reading of where a boundary falls. What remains mapped is ' +
-    'everything resting on that arithmetic: solving a congruence rather than evaluating one, ' +
-    'several moduli at once, which classes are squares, and how the primes are spread.',
+    '`modular-arithmetic`, and it is now the first concept of `congruences-and-residues`, a ' +
+    'subject of its own founded on exactly that reading of where a boundary falls. Nor is the ' +
+    'step above it — solving a congruence rather than evaluating one, which is one divisibility ' +
+    'test and then one multiplication by a reverse multiplier Bézout produces — which is ' +
+    '`linear-congruences`, authored into that same subject because the arithmetic it rests on ' +
+    'is the only thing it rests on. What remains mapped is everything resting on a SOLVED ' +
+    'congruence: several moduli at once, which exponent sends a power to 1, which classes are ' +
+    'squares, and how the primes are spread.',
   links: [
     /*
      * The one edge the departing node declared that had nowhere else to go.
@@ -2953,12 +2957,12 @@ const NUMBER_THEORY: MapArea = {
     },
   ],
   /*
-   * THREE NODES HAVE BEEN AUTHORED OUT OF THIS AREA. See `MapArea.departed` in
+   * FOUR NODES HAVE BEEN AUTHORED OUT OF THIS AREA. See `MapArea.departed` in
    * atlas.ts for the mechanism, which landed between the thirty-ninth
    * promotion's first edit and its last and is the reason this list exists at
    * all.
    *
-   * DECLARED ALTHOUGH THIS AREA IS NOWHERE NEAR THE FLOOR — nine nodes against
+   * DECLARED ALTHOUGH THIS AREA IS NOWHERE NEAR THE FLOOR — eight nodes against
    * five, so `STUB_FLOOR_TERRITORY` would pass on the nodes alone and this
    * changes no check's outcome today. It follows the precedent of the area that
    * declared nine with two of headroom, and for the same reason: the field's job
@@ -2967,11 +2971,25 @@ const NUMBER_THEORY: MapArea = {
    * to matter. A list written at the floor has to be reconstructed from prose by
    * somebody under pressure.
    *
-   * The why of the first two is in the block at the top of this area and the why
-   * of the third is in the block at the top of `nodes` below; this carries only
-   * the fact.
+   * AND THE EARLY DECLARATION HAS NOW PAID TWICE RATHER THAN ONCE, which is the
+   * argument above being tested rather than restated. The sixty-first added the
+   * third entry and the sixty-second added the fourth, so this area has drained
+   * on two consecutive promotions — and because territory counts nodes plus
+   * departures, those two promotions moved the node count from ten to eight while
+   * moving territory not at all. It has been twelve since the fortieth. A reader
+   * who measured headroom off `nodes.length` would have seen it fall by two and
+   * concluded the area was two closer to a merge question, which is precisely the
+   * misreading the floor comment in atlas-foundations.ts forbids: territory is
+   * what the check reads, and a departure is coverage that moved rather than
+   * coverage lost.
+   *
+   * The why of the first two is in the block at the top of this area, and the why
+   * of the third and fourth is in the block at the top of `nodes` below; this
+   * carries only the fact.
    */
-  departed: ['division-algorithm', 'euclidean-algorithm', 'modular-arithmetic'],
+  departed: [
+    'division-algorithm', 'euclidean-algorithm', 'modular-arithmetic', 'linear-congruences',
+  ],
   nodes: [
     /*
      * `euclidean-algorithm` was here and is now authored in
@@ -3032,15 +3050,60 @@ const NUMBER_THEORY: MapArea = {
      * `exercises` and no `encompasses`, so no interference or credit edge was
      * destroyed — checked before the deletion rather than after, because that is
      * the stranding no test catches.
+     *
+     * ── `linear-congruences` WAS HERE AND JOINED THAT SAME SUBJECT ──────────
+     *
+     * THE FOURTH NODE AUTHORED OUT OF THIS AREA, by the SIXTY-SECOND promotion,
+     * one run after the third and into the subject the third founded. It read
+     * "Solving ax ≡ b, which is solvable exactly when the gcd divides b — so
+     * Bézout is the solution method", and that `is` was the specification the
+     * material was held to: its three clauses are the first three knowledge
+     * points, taken in the order two, three, one rather than as written, because
+     * the criterion is what says whether there is anything to solve. The fourth
+     * point asks the question the clauses leave open, which is not which x solve
+     * it but how MANY.
+     *
+     * IT IS THE CHEAPEST DEPARTURE THIS AREA HAS HAD AND THE EXACT INVERSE OF
+     * THE ONE ABOVE. That promotion's node had two `needs` pointing into two
+     * subjects neither of which would take it, so both edges stranded and
+     * `links` went from one entry to three — the most any single promotion has
+     * added anywhere. This node had ONE `need`, `modular-arithmetic`, and it
+     * points at the subject the node was authored into, so the edge is an
+     * ordinary `prerequisite` in ontology-congruences.ts's `EDGES` — the first
+     * entry that file could hold — and `links` is UNTOUCHED at three. Two
+     * consecutive departures, three stranded edges and then none: the cost of a
+     * promotion is a fact about where the node's prerequisites live and not
+     * about how far up the area it sat.
+     *
+     * SO THE CHAIN THIS AREA BEGAN WITH HAS NOW LEFT IT ENTIRELY, four nodes
+     * deep, and each departure made the next one cheap. `division-algorithm`
+     * went to `arithmetic-foundations` at the thirty-ninth; `euclidean-algorithm`
+     * followed it there at the fortieth because both of ITS prerequisites were
+     * already in that subject; `modular-arithmetic` could follow neither and
+     * founded a subject; and this node had nowhere else to go but that new
+     * subject, because its only prerequisite was already in it. A reader
+     * wondering why a number-theory area starts at the Chinese remainder theorem
+     * has the whole answer in these four comments, which is what they are for.
+     *
+     * NOTHING ELSE IN THIS AREA NEEDED EDITING EITHER, and the check is the same
+     * three fields. `chinese-remainder` is the only node that stayed and names
+     * this one, and it declares that edge itself, so `composeAtlas` resolves it
+     * untouched and no `links` entry is owed — an edge is owned by the node that
+     * DECLARES it. The departing node declared no `confusedWith`, no `exercises`
+     * and no `encompasses`, checked before the deletion rather than after,
+     * because those three are the strandings no test catches: `expandEdges`
+     * turns them into `interferes_with` and `encompasses` edges, which constrain
+     * selection and credit rather than gating, so deleting a node that declared
+     * one destroys the edge with every suite still green.
+     *
+     * WHAT IT COST THE ARMATURE IS A JUSTIFICATION RATHER THAN A SLOT. This node
+     * was not an anchor, so Hasspab's three are untouched; but the sixty-first
+     * chose `chinese-remainder` as its refill partly BECAUSE this node was
+     * unwritten and that anchor needs it, so authoring it spends the durability
+     * the choice was made on. armature.ts records the spend beside the anchor and
+     * does not re-pick, for the reasons the sixtieth promotion set out when the
+     * same thing happened to Burdervruke.
      */
-    {
-      id: 'linear-congruences',
-      match: /\b(linear congruence|modular multiplicative inverse)\b/i,
-      name: 'Linear congruences and inverses',
-      is: 'Solving ax ≡ b, which is solvable exactly when the gcd divides b — so Bézout is the solution method.',
-      needs: ['modular-arithmetic'],
-      terms: 'linear congruence modular inverse solvability',
-    },
     {
       id: 'chinese-remainder',
       match: /\bchinese remainder\b/i,

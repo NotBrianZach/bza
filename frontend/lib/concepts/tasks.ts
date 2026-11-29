@@ -1950,13 +1950,24 @@ const TWO_FACTORS_TO_COMPARE: VariableDeclaration[] = [
  * and the number that answers "can c be cancelled?" with a value instead of a
  * verdict, since it is m exactly when the gcd is 1.
  *
- * THE ONE TASK IN THE CONCEPT WITH A `domainConditions` ENTRY, and the reason is
- * that this is the one expression that divides by a SYMBOL. `g != 0` is
- * vacuously satisfied by every substitution the prompts use — a gcd with a
- * nonzero modulus is at least 1 — and it is declared anyway, because a ruling
- * that discarded the condition would be claiming the quotient is defined
- * everywhere. Every other expression in the concept is a sum, a difference or a
+ * THE ONE TASK IN `modular-arithmetic` WITH A `domainConditions` ENTRY, and the
+ * reason is that this is the one expression there that divides by a SYMBOL.
+ * `g != 0` is vacuously satisfied by every substitution the prompts use — a gcd
+ * with a nonzero modulus is at least 1 — and it is declared anyway, because a
+ * ruling that discarded the condition would be claiming the quotient is defined
+ * everywhere. Every other expression in that concept is a sum, a difference or a
  * product of integers and needs none.
+ *
+ * `linear-congruences` ASKS THE SAME EXPRESSION AT A SECOND BINDING AND MEANS
+ * SOMETHING ELSE BY IT, which is why this list is shared rather than copied. At
+ * (12, 4) the answer 3 is how many classes multiplying by 4 reaches; at
+ * (360, 12) the answer 30 is the MODULUS that survives dividing
+ * 84x ≡ 36 (mod 360) through by its gcd. Those are the same quotient read two
+ * ways and the coincidence is not one: the cancellation rule says a conclusion
+ * survives modulo m ÷ gcd(c, m), and the image count is m ÷ gcd(c, m) because
+ * the fibres all have gcd(c, m) members. One list, because it really is one
+ * quantity; two prompts, because a learner needs to be told which reading is
+ * being asked for.
  */
 const A_MODULUS_AND_A_SHARED_FACTOR: VariableDeclaration[] = [
   { name: 'm', assumptions: { integer: true } },
@@ -1974,6 +1985,141 @@ const A_MODULUS_AND_A_SHARED_FACTOR: VariableDeclaration[] = [
 const A_MODULUS_AND_A_CLASS: VariableDeclaration[] = [
   { name: 'p', assumptions: { integer: true } },
   { name: 'a', assumptions: { integer: true } },
+]
+
+/**
+ * A congruence's right-hand side, the gcd that decides it, and the quotient.
+ *
+ * `b - g*q` is the remainder b leaves on division by g = gcd(a, m), and it is 0
+ * exactly when ax ≡ b (mod m) has a solution — the whole solvability criterion
+ * as one subtraction. Asked at TWO bindings that differ only in b, which is the
+ * pair doing the work: at (4, 4, 1) the answer 0 says 8x ≡ 4 (mod 12) is
+ * solvable, and at (5, 4, 1) the answer 1 is a REFUTATION of 8x ≡ 5 (mod 12).
+ *
+ * The second is the shape `division-algorithm`'s block names and
+ * `modular-arithmetic` reuses: the thing that settles a question in the negative
+ * is itself a value, so an `evaluate` can carry it and no `counterexample` kind
+ * is needed. Here it is the cheapest instance of that trick in the build, since
+ * the two tasks are one expression at one changed digit.
+ *
+ * `integer` rather than `positive`, matching every other count in these two
+ * concepts: a congruence with b = 0 is the homogeneous case the fourth point
+ * works, and a `positive` declaration would make it unstateable.
+ */
+const A_RIGHT_HAND_SIDE_AND_THE_GCD: VariableDeclaration[] = [
+  { name: 'b', assumptions: { integer: true } },
+  { name: 'g', assumptions: { integer: true } },
+  { name: 'q', assumptions: { integer: true } },
+]
+
+/**
+ * A class, a candidate reverse multiplier, the modulus, and the multiple of it
+ * taken off their product.
+ *
+ * `a*v - m*k` is 1 exactly when v is the reverse of a modulo m, so one
+ * subtraction checks an inverse — which is what makes the second point's output
+ * verifiable rather than merely produced. Asked at THREE bindings, and the three
+ * are the argument of that point rather than drill:
+ *
+ *   (7, 579, 2026, 2)  7·579 = 4053 = 2·2026 + 1, from the Bézout identity
+ *                      1 = 579·7 − 2·2026. Not a number anybody spots.
+ *   (3, 5, 7, 2)       3·5 = 15 = 2·7 + 1. The SAME identity read at the other
+ *                      modulus: it gives 2026⁻¹ ≡ −2 ≡ 5 (mod 7), and 2026 ≡ 3,
+ *                      so this is the fact `modular-arithmetic` ends on and
+ *                      offers as something to be seen rather than computed.
+ *   (7, 13, 30, 3)     7·13 = 91 = 3·30 + 1, from dividing the prerequisite's
+ *                      own identity 12 = (−3)·360 + 13·84 through by 12.
+ *
+ * TWO OF THE THREE ARE THE SAME `a` AT DIFFERENT MODULI, which is the one thing
+ * about an inverse a learner most reliably gets wrong: 7⁻¹ is 579 modulo 2026
+ * and 13 modulo 30, so the reverse belongs to the PAIR and not to the 7. A list
+ * holding the modulus as a substituted variable rather than baking it into the
+ * expression is what lets the pair of tasks say that.
+ */
+const A_CLASS_ITS_REVERSE_AND_THE_MODULUS: VariableDeclaration[] = [
+  { name: 'a', assumptions: { integer: true } },
+  { name: 'v', assumptions: { integer: true } },
+  { name: 'm', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
+
+/**
+ * A reverse multiplier, the right-hand side it is applied to, the modulus, and
+ * the reduction.
+ *
+ * `v*b - m*k` is the solution itself: multiplying a reduced congruence
+ * a'x ≡ b' (mod m') by a'⁻¹ gives x ≡ v·b', and the subtraction brings it into
+ * the window. At (13, 3, 30, 1) that is 39 − 30 = 9, so x ≡ 9 (mod 30) solves
+ * 84x ≡ 36 (mod 360).
+ *
+ * KEPT APART FROM THE LIST ABOVE although both multiply two of their four
+ * numbers, because the two expressions answer different questions about the same
+ * problem and sharing a list would say they were one question asked twice: that
+ * one CHECKS a reverse and this one USES it. The intermediate 39 is also the
+ * number the other route produces — scaling the prerequisite's identity by 3
+ * gives 36 = (−9)·360 + 39·84 — so this task's unreduced value is where the two
+ * routes of the third point meet, and the prompt says so.
+ */
+const A_REVERSE_AND_A_RIGHT_HAND_SIDE: VariableDeclaration[] = [
+  { name: 'v', assumptions: { integer: true } },
+  { name: 'b', assumptions: { integer: true } },
+  { name: 'm', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
+
+/**
+ * A coefficient, a candidate solution, the modulus, and the multiple of it taken
+ * off their product.
+ *
+ * `a*x - m*k` is what ax ≡ b (mod m) claims: substitute a candidate and the
+ * answer is the right-hand side it actually reproduces. So this is the only list
+ * in the two concepts whose tasks CHECK a solution rather than produce one, and
+ * it is asked at three bindings that each check something different:
+ *
+ *   (84, 9, 360, 2)  756 − 720 = 36, the third point's answer verified in the
+ *                    ORIGINAL congruence rather than the reduced one — which is
+ *                    the check a learner skips, because the reduced congruence
+ *                    is the one still on the page.
+ *   (8, 5, 12, 3)    40 − 36 = 4, a SECOND solution of 8x ≡ 4 (mod 12) after
+ *                    the 2 the first point finds. Same congruence, different x,
+ *                    same answer — which is what "the solutions are a class"
+ *                    means in two numbers.
+ *   (8, 9, 12, 6)    72 − 72 = 0, the homogeneous case, where the answer being 0
+ *                    is the claim rather than a reduction of it.
+ *
+ * `x` is named rather than reusing `a` or `b` because it is the unknown of the
+ * congruence and the declaration order is the author's statement of which symbol
+ * the problem is in — see `primaryVariable`. It is second rather than first
+ * because the coefficient is what the task is about: whether THIS a sends THIS x
+ * to the right-hand side.
+ */
+const A_COEFFICIENT_AND_A_CANDIDATE_SOLUTION: VariableDeclaration[] = [
+  { name: 'a', assumptions: { integer: true } },
+  { name: 'x', assumptions: { integer: true } },
+  { name: 'm', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
+
+/**
+ * A modulus and how many of its classes a multiplier reaches.
+ *
+ * `m/i` is the number of SOLUTIONS a solvable linear congruence has modulo m,
+ * computed as the modulus divided by the size of the image — 12 ÷ 3 = 4 for
+ * a = 8 modulo 12. That it also equals gcd(a, m) is the fourth point's result
+ * and not this expression's definition, which is the reason the list is written
+ * this way round: `m/g` one concept down counts the image FROM the gcd, and this
+ * counts the fibre FROM the image, so the two together are the accounting
+ * (m ÷ g) × g = m rather than one formula asked twice.
+ *
+ * The third `domainConditions` entry in the subject and the third expression in
+ * it that divides by a SYMBOL — the other two are both `m/g`. `i != 0` is
+ * vacuous for every binding the prompts use, since an image is never empty
+ * (a·0 ≡ 0 is always in it). Declared anyway, because a ruling that discarded
+ * the condition would be claiming the quotient is defined everywhere.
+ */
+const A_MODULUS_AND_THE_CLASSES_REACHED: VariableDeclaration[] = [
+  { name: 'm', assumptions: { integer: true } },
+  { name: 'i', assumptions: { integer: true } },
 ]
 
 /**
@@ -19425,6 +19571,295 @@ export const TASKS: PracticeTask[] = [
     // enough that the reduction is doing something.
     reference: '1',
     at: { a: '11', p: '12', k: '10' },
+  },
+
+  // ── congruences-and-residues, sixty-second promotion: linear-congruences
+  //
+  // Eleven tasks across four knowledge points — two, two, four and three — and
+  // all eleven are `evaluate` settled by exact integer arithmetic with no
+  // worker, which is this subject's single-kind list continued.
+  //
+  // THE APOLOGY THIS CONCEPT OWES IS A NEW ONE AND IT IS SHARPER THAN ITS
+  // PREDECESSORS'. `sets` had to record that a set cannot be asked for;
+  // `relations`, that a learner can be asked how many pairs are missing and not
+  // which; `modular-arithmetic`, that the count of classes a multiplier reaches
+  // can be right by the wrong route. Here the ANSWER ITSELF is a set — the
+  // honest answer to 84x ≡ 36 (mod 360) is "x ≡ 9 (mod 30)", or the twelve
+  // classes that spells out — and `evaluate` grades one expression. So no task
+  // below asks for the solution set. They ask for the numbers it is built from
+  // and the numbers that check it: the remainder that decides solvability, a
+  // Bézout coefficient's product, the surviving modulus, the reduced solution,
+  // how many solutions there are, and the right-hand side a candidate
+  // reproduces. A learner who answers all eleven has produced the set without
+  // having been asked for it, and the fourth point's two checking tasks are what
+  // stop that being a claim: 8·5 and 8·9 at the same modulus both reproduce
+  // their right-hand sides, which is "the solutions are a class" in two values.
+  //
+  // THE REFUTATION TRICK IS USED AT ITS CHEAPEST HERE, and it is worth naming
+  // because the pair is one expression at one changed digit. `b - g*q` at
+  // (4, 4, 1) is 0 and says 8x ≡ 4 (mod 12) has a solution; at (5, 4, 1) it is 1
+  // and says 8x ≡ 5 (mod 12) has NONE. The second answer is correct as an answer
+  // and is a refutation as a fact, which is `division-algorithm`'s device and the
+  // reason this concept needs no `counterexample` kind either. Both prompts say
+  // so, for the reason `modular-arithmetic`'s pair gives: a learner who is not
+  // told reads the green tick as "so it is solvable after all".
+  //
+  // ONE NUMBER APPEARS AS AN ANSWER TWICE FOR TWO DIFFERENT REASONS and the
+  // prompts have to carry the difference. 39 is `v*b - m*k`'s unreduced value in
+  // the third point and it is also what scaling the prerequisite's own Bézout
+  // identity by 3 produces, which is where that point's two routes meet. The
+  // task asks for the REDUCED 9 and the prompt names the 39 it passed through,
+  // rather than the other way round, because the answer's modulus is 30 and a
+  // learner who stops at 39 has not finished reducing.
+  //
+  // TWO `domainConditions` ENTRIES IN ELEVEN, both on quotients by a symbol —
+  // `m/g` and `m/i`. The other nine are sums, differences and products of
+  // integers, and the modulus appears in them only as a multiplicand.
+  {
+    id: 'the-gcd-dividing-the-right-hand-side-is-the-whole-criterion-1',
+    knowledgePointId: 'a-congruence-is-a-two-unknown-equation-and-the-gcd-decides-it',
+    kind: 'evaluate',
+    prompt:
+      '8x ≡ 4 (mod 12) is the equation 8x − 12y = 4, and Bézout says the values 8x − 12y can '
+      + 'take are exactly the multiples of g = gcd(8, 12) = 4. So the whole question is whether '
+      + '4 is a multiple of 4, which is one division: 4 = 4·1 plus what is left. Evaluate '
+      + 'b - g*q at b = 4, g = 4, q = 1. Your answer being 0 says there IS a solution — and '
+      + 'indeed multiplying the twelve classes by 8 reaches 0, 4 and 8, so a 4 is available.',
+    given: 'b - g*q',
+    variables: A_RIGHT_HAND_SIDE_AND_THE_GCD,
+    // 4 − 4·1 = 0, so gcd(8, 12) divides 4 and 8x ≡ 4 (mod 12) is solvable.
+    //
+    // THE MODULUS AND THE GROUND SET ARE BOTH CARRIED. 12 is the modulus
+    // `modular-arithmetic` works throughout, and the twelve classes a learner
+    // has built two tables for are the ones 8x is being evaluated over. The
+    // multiplier 8 is the one NEW number, chosen because gcd(8, 12) = 4 gives a
+    // criterion that bites (4 does not divide every b) and a solution count of
+    // 4 that is neither 1 nor 12 — a coprime multiplier would make the criterion
+    // vacuous and the count 1, which is the degenerate case.
+    reference: '0',
+    at: { b: '4', g: '4', q: '1' },
+  },
+  {
+    id: 'a-nonzero-remainder-refutes-solvability-1',
+    knowledgePointId: 'a-congruence-is-a-two-unknown-equation-and-the-gcd-decides-it',
+    kind: 'evaluate',
+    prompt:
+      'Now change the right-hand side and nothing else: 8x ≡ 5 (mod 12), with the same '
+      + 'g = gcd(8, 12) = 4. Evaluate b - g*q at b = 5, g = 4, q = 1. Your answer is CORRECT as '
+      + 'an answer to this task and is a REFUTATION of the congruence: it is not 0, so 5 is not '
+      + 'a multiple of 4, so no x whatever makes 8x ≡ 5 (mod 12). You can see it directly too — '
+      + '8x only ever lands on 0, 4 or 8, and 5 is not one of them.',
+    given: 'b - g*q',
+    variables: A_RIGHT_HAND_SIDE_AND_THE_GCD,
+    // 5 − 4·1 = 1, which is not 0, so 8x ≡ 5 (mod 12) has no solution.
+    //
+    // ONE DIGIT APART FROM THE TASK ABOVE, WHICH IS THE POINT. The two tasks
+    // differ in b alone and answer opposite questions, so a learner who has done
+    // both has located the entire criterion in one number rather than in a
+    // procedure. It is the cheapest instance in the build of the device
+    // `division-algorithm`'s block names — a refutation that is itself a value.
+    reference: '1',
+    at: { b: '5', g: '4', q: '1' },
+  },
+  {
+    id: 'a-bezout-coefficient-is-the-reverse-multiplier-1',
+    knowledgePointId: 'bezout-produces-the-reverse-multiplier-when-the-gcd-is-one',
+    kind: 'evaluate',
+    prompt:
+      'Running the Euclidean algorithm on 2026 and 7 backwards gives 1 = 579·7 − 2·2026. Read '
+      + 'modulo 2026 the second term vanishes, so 579 should be the reverse multiplier of 7. '
+      + 'Check it: evaluate a*v - m*k at a = 7, v = 579, m = 2026, k = 2. Your answer being 1 is '
+      + 'exactly what 7·579 ≡ 1 (mod 2026) says. Note that 579 is not a number anybody spots — '
+      + '`modular-arithmetic` could only find reverses mod 12 by squaring candidates, and that '
+      + 'method reaches nothing here.',
+    given: 'a*v - m*k',
+    variables: A_CLASS_ITS_REVERSE_AND_THE_MODULUS,
+    // 7·579 = 4053 and 2·2026 = 4052, so the difference is 1.
+    //
+    // 2026 AND 7 ARE THE PREREQUISITE'S OWN PAIR, where gcd(2026, 7) = 1 falls
+    // out in three divisions, and they are also the pair `modular-arithmetic`
+    // reduces mod 12. So the third concept in a row works these two numbers, and
+    // each does something the previous could not: a gcd, then a product on the
+    // classes, then an inverse.
+    reference: '1',
+    at: { a: '7', v: '579', m: '2026', k: '2' },
+  },
+  {
+    id: 'the-same-identity-at-the-other-modulus-1',
+    knowledgePointId: 'bezout-produces-the-reverse-multiplier-when-the-gcd-is-one',
+    kind: 'evaluate',
+    prompt:
+      'Take 1 = 579·7 − 2·2026 modulo 7 instead, where the FIRST term vanishes: it leaves '
+      + '−2·2026 ≡ 1 (mod 7), so 2026⁻¹ ≡ −2 ≡ 5. And 2026 ≡ 3 (mod 7), since 7·289 = 2023 — so '
+      + 'what the identity has produced is 3⁻¹ ≡ 5 (mod 7). Check it: evaluate a*v - m*k at '
+      + 'a = 3, v = 5, m = 7, k = 2. Your answer being 1 confirms the exact fact '
+      + '`modular-arithmetic` ends on and offers as something to be SEEN — "mod 7, 3 × 5 = 15 ≡ '
+      + '1, so the reverse of 3 is 5 and not 3". One run of the algorithm, two inverses.',
+    given: 'a*v - m*k',
+    variables: A_CLASS_ITS_REVERSE_AND_THE_MODULUS,
+    // 3·5 = 15 and 2·7 = 14, so the difference is 1.
+    //
+    // THE SAME LIST AND THE SAME ANSWER AS THE TASK ABOVE, FROM THE SAME
+    // IDENTITY READ THE OTHER WAY — which is the pairing doing work rather than
+    // repeating. A Bézout identity is symmetric in its two numbers, so one
+    // computation yields a reverse at each of two moduli, and this pair is the
+    // only place in the build where a prerequisite's unexplained assertion is
+    // discharged by a task rather than by prose.
+    reference: '1',
+    at: { a: '3', v: '5', m: '7', k: '2' },
+  },
+  {
+    id: 'the-modulus-that-survives-dividing-through-1',
+    knowledgePointId: 'solving-it-is-divide-through-by-the-gcd-then-multiply-by-the-inverse',
+    kind: 'evaluate',
+    prompt:
+      'Solving 84x ≡ 36 (mod 360) starts by dividing the whole congruence by g = gcd(360, 84) = '
+      + '12 — and the MODULUS comes down too, which is the step most often skipped. '
+      + '`modular-arithmetic` proved why: cancelling c from a congruence leaves the conclusion '
+      + 'modulo m ÷ gcd(c, m), and here c is g itself. Evaluate m/g at m = 360, g = 12. Your '
+      + 'answer is the modulus the reduced congruence 7x ≡ 3 lives at, and it is the modulus '
+      + 'your final answer will be stated at — not the 360 the question was asked with.',
+    given: 'm/g',
+    variables: A_MODULUS_AND_A_SHARED_FACTOR,
+    domainConditions: ['g != 0'],
+    // 360 ÷ 12 = 30, so 84x ≡ 36 (mod 360) reduces to 7x ≡ 3 (mod 30).
+    //
+    // THE SAME EXPRESSION AND LIST AS `modular-arithmetic`'s count task, AT A
+    // DIFFERENT BINDING AND FOR A DIFFERENT READING — see the list's own
+    // comment. There m/g is how many classes a multiplier reaches; here it is
+    // the modulus a cancellation survives at. The two readings are the same
+    // quotient and the prompts name which, because a learner who conflates them
+    // has two correct formulas and no idea which question either answers.
+    reference: '30',
+    at: { m: '360', g: '12' },
+  },
+  {
+    id: 'dividing-the-identity-gives-the-reduced-inverse-1',
+    knowledgePointId: 'solving-it-is-divide-through-by-the-gcd-then-multiply-by-the-inverse',
+    kind: 'evaluate',
+    prompt:
+      '`euclidean-algorithm`\'s first worked example ends on 12 = (−3)·360 + 13·84. Divide every '
+      + 'term of it by 12 — each survives as a whole number — and you get 1 = (−3)·30 + 13·7, a '
+      + 'Bézout identity for the reduced pair. So 13 should be the reverse of 7 modulo 30. Check '
+      + 'it: evaluate a*v - m*k at a = 7, v = 13, m = 30, k = 3. The algorithm was not run a '
+      + 'second time. And compare the earlier task: the same 7 has reverse 579 modulo 2026 and '
+      + 'your 13 modulo 30, so a reverse belongs to the PAIR and not to the 7.',
+    given: 'a*v - m*k',
+    variables: A_CLASS_ITS_REVERSE_AND_THE_MODULUS,
+    // 7·13 = 91 and 3·30 = 90, so the difference is 1.
+    //
+    // THIRD BINDING OF THE LIST AND THE ONE THAT MAKES THE PAIR POINT. Two of
+    // the three share a = 7 at different moduli and give different reverses,
+    // which is the single misconception this concept most needs to block: an
+    // inverse is not a property of a number.
+    reference: '1',
+    at: { a: '7', v: '13', m: '30', k: '3' },
+  },
+  {
+    id: 'multiplying-by-the-reverse-produces-the-class-1',
+    knowledgePointId: 'solving-it-is-divide-through-by-the-gcd-then-multiply-by-the-inverse',
+    kind: 'evaluate',
+    prompt:
+      '7x ≡ 3 (mod 30) and 13·7 ≡ 1, so multiply both sides by 13: x ≡ 13 × 3 = 39, which is '
+      + 'past the window and needs one 30 taken off. Evaluate v*b - m*k at v = 13, b = 3, '
+      + 'm = 30, k = 1. Your answer is the solution class of the original 84x ≡ 36 (mod 360), '
+      + 'stated modulo 30. The 39 you passed through is worth keeping: scaling the identity '
+      + '12 = (−3)·360 + 13·84 by 3 gives 36 = (−9)·360 + 39·84, so the other route reaches the '
+      + 'same 39 with no inverse at all, and the two agree because dividing an identity by g and '
+      + 'then scaling by b ÷ g is the same two multiplications either way round.',
+    given: 'v*b - m*k',
+    variables: A_REVERSE_AND_A_RIGHT_HAND_SIDE,
+    // 13·3 = 39 and 39 − 30 = 9, so x ≡ 9 (mod 30).
+    //
+    // THE REDUCED 9 AND NOT THE 39, deliberately. 39 is a correct
+    // representative of the answer and is where the point's two routes meet, so
+    // the prompt names it; but the task asks for the member of the window,
+    // because the one thing to carry out of this point is that the answer is a
+    // class modulo 30, and a learner who stops at 39 has not met the window.
+    reference: '9',
+    at: { v: '13', b: '3', m: '30', k: '1' },
+  },
+  {
+    id: 'checking-a-solution-in-the-original-congruence-1',
+    knowledgePointId: 'solving-it-is-divide-through-by-the-gcd-then-multiply-by-the-inverse',
+    kind: 'evaluate',
+    prompt:
+      'Check x = 9 in the congruence as it was ASKED, not as it was reduced: 84·9 = 756, and '
+      + '360·2 = 720. Evaluate a*x - m*k at a = 84, x = 9, m = 360, k = 2. Your answer should be '
+      + 'the 36 the question wanted. This is the check a learner skips, because the reduced '
+      + 'congruence is the one still on the page — and skipping it is how an arithmetic slip in '
+      + 'the division step survives all the way to an answer that satisfies the wrong problem.',
+    given: 'a*x - m*k',
+    variables: A_COEFFICIENT_AND_A_CANDIDATE_SOLUTION,
+    // 84·9 = 756 and 360·2 = 720, so 756 − 720 = 36, the original right-hand side.
+    reference: '36',
+    at: { a: '84', x: '9', m: '360', k: '2' },
+  },
+  {
+    id: 'the-number-of-solutions-is-the-modulus-over-the-image-1',
+    knowledgePointId: 'the-solutions-are-one-class-modulo-m-over-g-so-there-are-g-of-them',
+    kind: 'evaluate',
+    prompt:
+      'Multiplying the twelve classes by 8 mod 12 reaches three of them — 0, 4 and 8 — and the '
+      + 'twelve classes are partitioned by which of the three they land on, so each of the three '
+      + 'is reached from the same number of starting classes. Evaluate m/i at m = 12, i = 3. '
+      + 'Your answer is how many solutions 8x ≡ 4 (mod 12) has, and it is also gcd(8, 12) — '
+      + 'which is the result this point proves rather than this division\'s definition. '
+      + '`modular-arithmetic` counted the three destinations; this counts the sources behind '
+      + 'each, and 3 × 4 = 12 accounts for every class exactly once.',
+    given: 'm/i',
+    variables: A_MODULUS_AND_THE_CLASSES_REACHED,
+    domainConditions: ['i != 0'],
+    // 12 ÷ 3 = 4, namely the solutions 2, 5, 8, 11.
+    //
+    // THE DIVISION RUNS THE OPPOSITE WAY TO THE ONE ONE CONCEPT DOWN, which is
+    // the whole reason this is a separate expression rather than `m/g` at
+    // another binding. There the gcd is given and the image is computed; here
+    // the image is given and the fibre is computed. Writing it as `m/g` would
+    // have made the point's theorem — that the fibre size IS the gcd — true by
+    // definition instead of proved.
+    reference: '4',
+    at: { m: '12', i: '3' },
+  },
+  {
+    id: 'a-second-solution-of-the-same-congruence-1',
+    knowledgePointId: 'the-solutions-are-one-class-modulo-m-over-g-so-there-are-g-of-them',
+    kind: 'evaluate',
+    prompt:
+      'The first point found x = 2 solving 8x ≡ 4 (mod 12). Adding m ÷ g = 12 ÷ 4 = 3 should '
+      + 'give another, because 8·3 = 24 is a multiple of 12 and so changes nothing. Test x = 5: '
+      + '8·5 = 40 and 12·3 = 36. Evaluate a*x - m*k at a = 8, x = 5, m = 12, k = 3. Your answer '
+      + 'is the same 4 the x = 2 solution gives, from a different x — which is what "the '
+      + 'solutions are a whole class" means with the words taken out.',
+    given: 'a*x - m*k',
+    variables: A_COEFFICIENT_AND_A_CANDIDATE_SOLUTION,
+    // 8·5 = 40 and 12·3 = 36, so 40 − 36 = 4, the same right-hand side as x = 2.
+    reference: '4',
+    at: { a: '8', x: '5', m: '12', k: '3' },
+  },
+  {
+    id: 'the-homogeneous-case-counts-the-step-size-1',
+    knowledgePointId: 'the-solutions-are-one-class-modulo-m-over-g-so-there-are-g-of-them',
+    kind: 'evaluate',
+    prompt:
+      'Take the right-hand side away altogether: 8x ≡ 0 (mod 12). Its solutions are 0, 3, 6 and '
+      + '9 — the multiples of m ÷ g = 3 — so there are g = 4 of them, the same count as for '
+      + 'b = 4. Check the far one: 8·9 = 72 and 12·6 = 72. Evaluate a*x - m*k at a = 8, x = 9, '
+      + 'm = 12, k = 6. Here your answer being 0 IS the claim rather than a reduction of it, and '
+      + 'it is the cleanest case because the solutions and the step between them are the same '
+      + 'object: the multiples of 3.',
+    given: 'a*x - m*k',
+    variables: A_COEFFICIENT_AND_A_CANDIDATE_SOLUTION,
+    // 8·9 = 72 = 12·6, so the answer is 0 and x = 9 solves 8x ≡ 0 (mod 12).
+    //
+    // THE THIRD BINDING OF THIS LIST AND THE ONLY ONE WHOSE ANSWER IS 0, which
+    // makes the set of three what it is meant to be: one check in the original
+    // modulus, one of a second solution, one of the homogeneous case. All three
+    // substitute a candidate and report what it actually reaches, so a learner
+    // who has done them has checked a solution three times for three different
+    // reasons rather than once for practice.
+    reference: '0',
+    at: { a: '8', x: '9', m: '12', k: '6' },
   },
 ]
 

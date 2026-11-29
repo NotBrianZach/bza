@@ -1,6 +1,83 @@
 /**
- * Congruences and residues — the nineteenth subject, and the first one founded
- * on a decline that named what the material IS rather than refusing it.
+ * Congruences and residues — the nineteenth subject, founded on a decline that
+ * named what the material IS rather than refusing it, and two concepts deep as
+ * of the sixty-second promotion.
+ *
+ * ── THE SECOND CONCEPT, AND THE FIRST EDGE THIS FILE COULD HOLD ───────────
+ *
+ * `linear-congruences` was the node directly above `modular-arithmetic` in the
+ * `number-theory` area, reading "Solving ax ≡ b, which is solvable exactly when
+ * the gcd divides b — so Bézout is the solution method". That `is` is the
+ * specification the material below is held to: its three clauses are the first
+ * three knowledge points, REORDERED, and the reordering is the one editorial
+ * decision in the concept. The `is` leads with solving and the material leads
+ * with the criterion, because the criterion is what tells you whether there is
+ * anything to solve and the method's first step is to apply it. So the points go
+ * clause two, clause three, clause one. The fourth point is not in the `is` at
+ * all: it asks the question the other three leave open, which is not which x
+ * solve it but how MANY, and the answer closes the previous concept's count.
+ *
+ * IT IS THE CHEAPEST FILING ANY PROMOTION HAS HAD, and the measurement saying
+ * so was written into the `EDGES` comment below by the promotion that created
+ * it rather than by this one. The node's only `needs` is `modular-arithmetic`,
+ * which this subject holds, so the edge is an ordinary entry in `EDGES` — the
+ * first this file could hold — and NOTHING is stranded: `NUMBER_THEORY.links`
+ * in atlas-structures.ts is untouched at three entries, where the sixty-first
+ * added two. That combination, one edge rehomed into the ontology and zero into
+ * an area, has happened only at the forty-eighth and the fifty-second before.
+ *
+ * WHAT THIS CONCEPT IS FOR, PUT IN ONE LINE: the concept below works out what
+ * arithmetic on classes IS and finds that multiplication is the operation with
+ * a condition on it; this one takes that condition seriously enough to solve an
+ * equation under it. The pivot is that `modular-arithmetic`'s third point ends
+ * with the four multipliers mod 12 that have a reverse and the observation that
+ * each happens to be its own — "a peculiarity of 12 and not a rule" — and then
+ * stops, because FINDING a reverse that is not sitting in front of you needs
+ * the Bézout identity. That is the sentence this file is the answer to.
+ *
+ * THE MATERIAL RE-USES THE PREREQUISITES' OWN ARITHMETIC THREE TIMES, which is
+ * the discipline this family states, and here it pays better than usual:
+ *
+ *  - The second point finds 7⁻¹ modulo 2026 from the three divisions
+ *    `euclidean-algorithm`'s second worked example already runs, and reading the
+ *    SAME identity at the other modulus settles something the concept below
+ *    asserts without deriving. That concept's last subgoal says "mod 7, 3 × 5 =
+ *    15 ≡ 1, so the reverse of 3 is 5 and not 3", found by looking; the identity
+ *    1 = 579·7 − 2·2026 read modulo 7 produces it, because 2026 ≡ 3 (mod 7).
+ *    One computation, two inverses, and one loose end closed.
+ *  - The third point solves 84x ≡ 36 (mod 360) and does not re-derive anything.
+ *    `euclidean-algorithm`'s FIRST worked example ends on gcd(360, 84) = 12 with
+ *    the identity 12 = (−3)·360 + 13·84, and its last subgoal says in so many
+ *    words: "The map puts the version of this that uses congruence notation at
+ *    `linear-congruences`". This is that version, on those numbers. Dividing
+ *    that identity by 12 gives 1 = (−3)·30 + 13·7, so 7⁻¹ ≡ 13 (mod 30) with no
+ *    new algorithm run — and that sentence has been corrected to say where the
+ *    material went, because a promotion makes a shipped cross-reference false.
+ *  - The ground set mod 12 is the concept below's throughout, so the first and
+ *    fourth points work 8x ≡ 4 and 8x ≡ 0 on the twelve classes a learner has
+ *    already built two tables for.
+ *
+ * AND THE TWO ROUTES MEET, which is the one observation here that neither
+ * prerequisite could have made. Dividing a Bézout identity through by g is the
+ * same move as inverting a/g modulo m/g, so "reduce then invert" and "scale the
+ * identity" are one computation seen twice: the third point reaches x = 39 by
+ * multiplying 13 by 3, and reaches the same 39 by scaling (−3, 13) by 3. The
+ * fifth subgoal is that agreement, and it is a check a learner can run rather
+ * than a remark.
+ *
+ * ── THE ANCHOR THIS PROMOTION SPENT, WHICH IT DID NOT RE-PICK ─────────────
+ *
+ * The sixty-first emptied Hasspab's `modular-arithmetic` slot and refilled it
+ * with `chinese-remainder`, chosen partly for DURABILITY: that node needs
+ * `linear-congruences` and nothing else, so it "cannot be a candidate until
+ * another promotion lands". This is that promotion, one run later, so the
+ * durability criterion is spent exactly as the fifty-ninth's was by the
+ * sixtieth. The anchor is left alone and the spend is recorded — an anchor
+ * becoming READY is not an anchor being gone, nothing about that choice was
+ * shown wrong, and re-picking on the run that spent the criterion would discard
+ * a one-promotion-old judgement in favour of this one's. tests/atlas.mjs
+ * asserts both halves: the gate the refill was chosen for, and that this
+ * promotion walked through it.
  *
  * ── WHY A NINETEENTH SUBJECT AND NOT A CHEAPER FILING ─────────────────────
  *
@@ -116,29 +193,39 @@
  *
  * ── WHAT IS NOT HERE ──────────────────────────────────────────────────────
  *
- * SOLVING ax ≡ b IS `linear-congruences`, the node directly above this one, and
- * the boundary is sharp rather than a matter of degree. The third point below
- * establishes WHICH multipliers can be cancelled — the four coprime to 12 — and
- * exhibits the reverse multiplication for each of them by squaring, because mod
- * 12 every one of 1, 5, 7 and 11 happens to be its own. FINDING a reverse when
- * it is not sitting there, and solving the equation with it, is Bézout's job and
- * `euclidean-algorithm` already ships the identity: its own last subgoal says
- * "The map puts the version of this that uses congruence notation at
- * `linear-congruences`, two steps up the number-theory area". Nothing below
- * solves an equation.
+ * Both concepts below are covered by this section, and the boundary between THEM
+ * is the first thing it has to state, because it used to be a subject boundary
+ * and is now an internal one.
  *
- * EXPONENTS LIVING MODULO φ(n) IS `fermat-euler`, four nodes up. The second
- * point does reduce a power — 7² ≡ 1 (mod 12), so 7¹⁰⁰ = (7²)⁵⁰ ≡ 1 — and that
- * is a consequence of the PRODUCT rule being well defined and nothing else: one
- * square is computed and the exponent is split. No general statement about which
- * exponent makes a power 1 is made or hinted at, and the φ that answers it is
- * not named.
+ * SOLVING ax ≡ b IS THE SECOND CONCEPT AND NOT THE FIRST, and the line is sharp
+ * rather than a matter of degree. `modular-arithmetic`'s third point establishes
+ * WHICH multipliers can be cancelled — the four coprime to 12 — and exhibits the
+ * reverse multiplication for each of them by squaring, because mod 12 every one
+ * of 1, 5, 7 and 11 happens to be its own. FINDING a reverse when it is not
+ * sitting there, and solving an equation with it, is Bézout's job, and that is
+ * `linear-congruences`. Nothing in the first concept solves an equation and
+ * nothing in the second re-establishes an arithmetic.
  *
- * SIMULTANEOUS CONGRUENCES TO COPRIME MODULI ARE `chinese-remainder`, and WHICH
- * CLASSES ARE SQUARES IS `quadratic-reciprocity`. Both are further up the same
- * area and neither is touched. Nothing below works two moduli at once: the
- * fourth point puts the tables for m = 3 and m = 12 side by side, which is a
- * comparison of two finished systems rather than a claim about a number in both.
+ * EXPONENTS LIVING MODULO φ(n) IS `fermat-euler`, now THREE nodes up rather than
+ * four, because this promotion took the node between. `modular-arithmetic`'s
+ * second point does reduce a power — 7² ≡ 1 (mod 12), so 7¹⁰⁰ = (7²)⁵⁰ ≡ 1 — and
+ * that is a consequence of the PRODUCT rule being well defined and nothing else:
+ * one square is computed and the exponent is split. No general statement about
+ * which exponent makes a power 1 is made or hinted at, and the φ that answers it
+ * is not named. `linear-congruences` does not reach for it either, and the
+ * temptation there is specific: φ(m) would give a second route to an inverse,
+ * since a^(φ(m)−1) is one, and the second point deliberately uses Bézout alone
+ * because that is the route which also handles the case the gcd is not 1.
+ *
+ * SIMULTANEOUS CONGRUENCES TO COPRIME MODULI ARE `chinese-remainder`, now the
+ * node DIRECTLY above this subject rather than two up, and WHICH CLASSES ARE
+ * SQUARES IS `quadratic-reciprocity`. Neither is touched, and the first is the
+ * one worth drawing a line against now that it is adjacent: everything below
+ * solves ONE congruence to ONE modulus. The fourth point of the first concept
+ * puts the tables for m = 3 and m = 12 side by side and the fourth point of the
+ * second counts the solutions of a single congruence mod 12 — both are
+ * comparisons or counts within one system rather than a claim about a number
+ * satisfying two congruences at once.
  *
  * THE DIGIT-SUM TEST FOR 9 IS ALREADY WRITTEN, one layer down, and that is the
  * omission most likely to surprise — it is the first thing a reader expects a
@@ -149,24 +236,45 @@
  * that with congruence notation on top would add a second proof of a shipped
  * fact and no new observation, so it is cited and left where it is.
  *
- * NO `transform_to_form` AND NO `justify`, for ontology-relations.ts's reasons
- * unchanged. The forms this build ships are claims about an algebraic shape and
- * there is no demand of shape here — a residue is wanted because it names the
- * class, not because the answer must be written as a remainder. The `justify`
- * ask would be "prove that congruence respects multiplication", which is the
- * second point's second subgoal and is written out as a derivation a learner
- * reads rather than as a task nothing in this build can observe.
+ * NO `transform_to_form` AND NO `justify` IN EITHER CONCEPT, for
+ * ontology-relations.ts's reasons unchanged. The forms this build ships are
+ * claims about an algebraic shape and there is no demand of shape here — a
+ * residue is wanted because it names the class, not because the answer must be
+ * written as a remainder. The `justify` asks would be "prove that congruence
+ * respects multiplication" and "prove that two solutions differ by a multiple of
+ * m ÷ g"; both are written out as derivations a learner reads, in the first
+ * concept's second point and the second concept's fourth, rather than as tasks
+ * nothing in this build can observe.
  *
- * ── THE ANCHOR THIS PROMOTION EMPTIED ─────────────────────────────────────
+ * THE SECOND CONCEPT HAS ONE ASK IT CANNOT MAKE AND THE SHAPE IS NEW HERE. A
+ * linear congruence's honest answer is a SET — "x ≡ 9 (mod 30)", or the twelve
+ * classes that spells out mod 360 — and `evaluate` grades one expression. So the
+ * tasks ask for the numbers the set is built from and the numbers that check it:
+ * the remainder deciding solvability, a Bézout coefficient, the product that
+ * reduces to a representative, how many solutions there are, and the right-hand
+ * side a candidate reproduces. A learner who answers all of them has produced
+ * the solution set without ever having been asked for it. That is the same cost
+ * `relations` and `modular-arithmetic` record — the count can be right by the
+ * wrong route — narrowed to its one new form: the fourth point asks HOW MANY
+ * solutions and nothing asks WHICH, so the two points that exhibit them do it in
+ * worked examples where every class is written out.
+ *
+ * ── THE ANCHOR THE SIXTY-FIRST EMPTIED, AND WHAT THE SIXTY-SECOND SPENT ───
  *
  * `modular-arithmetic` was one of Hasspab's three anchors, so authoring it
  * vacated a slot and armature.ts carries the refill and the argument. The short
  * version, because it is a judgement rather than a mechanism: Krull's rule is
- * "the node that was next", with the precondition this file's own promotion
- * triggers — the dependent that inherits the place is `linear-congruences`, and
- * this run made it READY, so handing it the slot would hand it to the node most
- * likely to empty the slot again. The refill is one step further up the same
- * chain.
+ * "the node that was next", with the precondition the sixty-first's own
+ * promotion triggered — the dependent that inherited the place was
+ * `linear-congruences`, which that run made READY, so handing it the slot would
+ * have handed it to the node most likely to empty the slot again. The refill is
+ * one step further up the same chain, `chinese-remainder`.
+ *
+ * The sixty-second then authored the node that was passed over, so the refill's
+ * durability is spent and `chinese-remainder` is ready one run after being
+ * chosen for not being able to be. That is recorded rather than acted on; the
+ * section at the top of this file says why, and it is the second time in three
+ * promotions that a durability argument has been worth about one run.
  */
 
 import type { Concept, ConceptEdge, ConceptOntology, Subject } from './types'
@@ -226,18 +334,40 @@ const subject: Subject = {
     + 'DISTINCT entries in row c is m ÷ gcd(c, m), and row c contains a 1 exactly when c can be '
     + 'cancelled. Mod 12 that is four rows of twelve; mod 3 it is both nonzero rows, because 3 '
     + 'is prime and so shares no factor with 1 or 2 — the comparison, not a general law about '
-    + 'primes, which is further up. What is NOT here is a boundary rather than a backlog. '
-    + 'Solving ax ≡ b is `linear-congruences` directly above, and finding a reverse multiplier '
-    + 'that is not simply the class itself needs the Bézout identity `euclidean-algorithm` '
-    + 'already proves; nothing here solves an equation. Which exponent sends a power to 1 in '
-    + 'general is `fermat-euler`, four nodes up — the 7¹⁰⁰ above is one square and a split '
-    + 'exponent, not a theorem. Two moduli at once is `chinese-remainder`, and which classes are '
-    + 'squares is `quadratic-reciprocity`. And the digit-sum test for 9 is NOT here although '
-    + '10 ≡ 1 (mod 9) is its reason: `divisibility`, two layers down, already proves it from the '
-    + 'places and proves it for every number, so it is cited rather than given a second proof. '
-    + 'No task below asks for a class or for a yes: the engine grades an expression, so every '
-    + 'question asks for a residue or a count, and the worked examples are where every class is '
-    + 'written out.',
+    + 'primes, which is further up. Fifth, SOLVING ax ≡ b (mod m) IS ONE DIVISIBILITY QUESTION '
+    + 'AND THEN ONE MULTIPLICATION. Because ≡ means m divides ax − b, the congruence is the '
+    + 'two-unknown equation ax − my = b written shorter, and `euclidean-algorithm`\'s Bézout '
+    + 'identity says exactly which right-hand sides such an equation can reach: the values of '
+    + 'ax + mz are precisely the multiples of g = gcd(a, m). So there is a solution exactly when '
+    + 'g divides b, and the test is one division. Mod 12 with a = 8, g = gcd(8, 12) = 4: '
+    + '8x ≡ 4 has solutions because 4 divides 4, and 8x ≡ 5 has NONE because 4 does not divide '
+    + '5 — multiplying by 8 only ever lands on {0, 4, 8}, the three classes the third part '
+    + 'counts, and 5 is not one of them. When g does divide b, divide the whole congruence by it, '
+    + 'modulus included: 84x ≡ 36 (mod 360) becomes 7x ≡ 3 (mod 30), which is the third part\'s '
+    + 'rule used forwards rather than as a warning. Now the coefficient is coprime to the '
+    + 'modulus, so it HAS a reverse multiplier, and Bézout produces it instead of leaving you to '
+    + 'spot it: 1 = (−3)·30 + 13·7 says 7⁻¹ ≡ 13 (mod 30), so x ≡ 13 × 3 = 39 ≡ 9 (mod 30). The '
+    + 'reverse belongs to the PAIR and not to the 7 — the same 7 has reverse 579 modulo 2026, '
+    + 'from the identity 1 = 579·7 − 2·2026 — and an inverse is unique once the modulus is '
+    + 'fixed, since u ≡ u(au\') = (ua)u\' ≡ u\'. Sixth, THE ANSWER IS NEVER ONE NUMBER AND THE '
+    + 'COUNT IS g. If x solves ax ≡ b (mod m) then so does x + m ÷ g, because a(m ÷ g) = '
+    + '(a ÷ g)m is a multiple of m; and any two solutions differ by a multiple of m ÷ g, because '
+    + 'm divides a(x₁ − x₂) forces m ÷ g to divide (a ÷ g)(x₁ − x₂) and those two are coprime. '
+    + 'So the solutions are exactly ONE class modulo m ÷ g, which is g classes modulo m: '
+    + '8x ≡ 4 (mod 12) is solved by 2, 5, 8 and 11, four of them, and 8x ≡ 0 (mod 12) by 0, 3, 6 '
+    + 'and 9. That closes the third part\'s count from the other side. Multiplying by 8 reaches '
+    + 'm ÷ g = 3 classes, each from g = 4 starting classes, and 3 × 4 = 12 accounts for every '
+    + 'class there is. What is NOT here is a boundary rather than a backlog. Which exponent '
+    + 'sends a power to 1 in general is `fermat-euler`, three nodes up — the 7¹⁰⁰ above is one '
+    + 'square and a split exponent, not a theorem, and φ(m) is never used to find an inverse '
+    + 'because Bézout also handles the case g is not 1. Two moduli at once is '
+    + '`chinese-remainder`, directly above, and everything here solves one congruence to one '
+    + 'modulus. Which classes are squares is `quadratic-reciprocity`. And the digit-sum test for '
+    + '9 is NOT here although 10 ≡ 1 (mod 9) is its reason: `divisibility`, two layers down, '
+    + 'already proves it from the places and proves it for every number, so it is cited rather '
+    + 'than given a second proof. No task below asks for a class, for a set or for a yes: the '
+    + 'engine grades an expression, so every question asks for a residue, a coefficient or a '
+    + 'count, and the worked examples are where every class is written out.',
   medium: 'theorem',
   facetName: 'Concept',
   facetDoes: 'Which concept the statement has to be about.',
@@ -617,8 +747,9 @@ const CONCEPTS: Concept[] = [
                 + 'peculiarity of 12 and not a rule — mod 7, for instance, 3 × 5 = 15 ≡ 1, so '
                 + 'the reverse of 3 is 5 and not 3. FINDING a reverse when it is not sitting in '
                 + 'front of you is the Bézout identity\'s job, and solving ax ≡ b with it is '
-                + '`linear-congruences`, the node directly above this concept. This point stops '
-                + 'at which multipliers have one.',
+                + '`linear-congruences`, the next concept of this subject — whose second point '
+                + 'derives the mod 7 reverse just quoted rather than finding it by looking. This '
+                + 'point stops at which multipliers have one.',
               socratic:
                 'Which of 1 to 12 share no factor with 12, and what does each of those square to '
                 + 'mod 12? Before you draw anything general from the pattern, what do 3 and 5 '
@@ -739,44 +870,565 @@ const CONCEPTS: Concept[] = [
       },
     ],
   },
+  {
+    id: 'linear-congruences',
+    name: 'Linear congruences and inverses',
+    subjectId: subject.id,
+    scope: {
+      id: 'linear-congruences',
+      label: 'Linear congruences and inverses',
+      hint: 'linear congruence modular inverse solvability',
+      /*
+       * Carried verbatim from the map node, as every promotion since the fourth
+       * has carried its own, and for the reason they state: widening a pattern
+       * in the same change that adds material moves the recognition figure in
+       * tests/atlas.mjs and the written-concept count at once, and afterwards
+       * there is no way to say which edit moved which.
+       *
+       * TWO BRANCHES, SO TWO ROWS IN tests/atlas.mjs, which is the sixtieth
+       * promotion's rule and the thing `fidelity: 'checked'` actually needs.
+       * `fidelityMismatches` asks whether a checked concept HAS a pattern, not
+       * whether the pattern fires on anything, so a branch no article is titled
+       * with is dead and invisible. One row per branch is what stops that.
+       *
+       * AND THE TWO BRANCHES ARE NOT IN THE SAME STATE, which is recorded here
+       * because it is the honest half. "Modular multiplicative inverse" is an
+       * article an encyclopaedia really has, so the second branch is live on a
+       * title and that is what makes `checked` a claim rather than a hope. The
+       * `linear congruence` branch was NOT verified against a provider by this
+       * promotion: its row in tests/atlas.mjs pins the pattern's behaviour on
+       * the string, which stops a later narrowing from killing the branch in
+       * silence, and it is not evidence that a page is titled that way. An
+       * encyclopaedia files most of this material under "Modular arithmetic" and
+       * "Chinese remainder theorem", both of which belong to other concepts.
+       * Measuring that branch is a separate change from writing the material,
+       * exactly as the `rank-nullity` and `descriptive-statistics` shortfalls
+       * were.
+       *
+       * THE NEAR MISS WORTH NAMING is "Linear congruential generator", a real
+       * article about a random-number method and not about this. The pattern
+       * misses it because `\b...congruence\b` requires the whole word and the
+       * title has "congruential" — so the thing keeping it out is a word
+       * boundary, and a relaxation to /\blinear congruen/i takes it. There is a
+       * MUST_NOT row for it.
+       */
+      match: /\b(linear congruence|modular multiplicative inverse)\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'decide-solvability-by-dividing-the-right-hand-side-by-the-gcd',
+        statement:
+          'Decide whether ax ≡ b (mod m) has any solution by producing the remainder b leaves '
+          + 'on division by gcd(a, m) — 0 exactly when there is one. Producing the remainder '
+          + 'rather than announcing a verdict is what makes the decision observable, and the '
+          + 'nonzero case is the more useful of the two: the number IS the refutation, in the '
+          + 'way a difference that is not a multiple of the modulus refutes a cancellation one '
+          + 'concept down.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-and-check-a-modular-inverse-from-a-bezout-identity',
+        statement:
+          'Produce the reverse multiplier of a class, modulo a modulus coprime to it, by running '
+          + 'the Euclidean algorithm backwards into an identity au + mv = 1, and check it by '
+          + 'producing au − m·k = 1. A learner who can do this has stopped needing the inverse '
+          + 'to be guessable: 7⁻¹ is 579 modulo 2026 and 13 modulo 30, and neither is findable '
+          + 'by inspection, which is precisely why the previous concept had to stop where it did.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-the-solutions-of-a-linear-congruence-and-how-many-there-are',
+        statement:
+          'Produce a solution of ax ≡ b (mod m) by dividing the congruence through by '
+          + 'g = gcd(a, m), multiplying by the inverse of a ÷ g modulo m ÷ g, and reducing — and '
+          + 'produce how many solutions there are modulo m, which is g. The count is the part '
+          + 'most often got wrong by being got silently: a learner who answers with one number '
+          + 'has answered a question about a class with a representative, and the last point '
+          + 'exists to make that difference a number.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'a-congruence-is-a-two-unknown-equation-and-the-gcd-decides-it',
+        conceptId: 'linear-congruences',
+        statement:
+          'ax ≡ b (mod m) says m divides ax − b, which says ax − b = my for some integer y. So a '
+          + 'linear congruence is the two-unknown equation ax − my = b written shorter, and the '
+          + 'question "is it solvable" is a question about which values ax + mz can take as x '
+          + 'and z range over the integers. `euclidean-algorithm` answers that one: the Bézout '
+          + 'identity produces g = gcd(a, m) as such a combination, every combination is a '
+          + 'multiple of g because g divides both a and m, and scaling the identity reaches every '
+          + 'multiple. So the values of ax + mz are EXACTLY the multiples of g, and ax ≡ b '
+          + '(mod m) has a solution exactly when g divides b. One division decides it. Read on '
+          + 'the classes this is the previous concept\'s own count seen from the other side: '
+          + 'multiplying every class by a lands on m ÷ g of the m classes, and those m ÷ g are '
+          + 'the multiples of g, so b is reachable exactly when it is one of them. The criterion '
+          + 'is not a new fact about congruences; it is what that count was counting.',
+        position: 1,
+        workedExample: {
+          problem:
+            'Work modulo 12, on the twelve classes the previous concept built both tables for, '
+            + 'with a = 8. Turn 8x ≡ 4 (mod 12) into an equation in two unknowns. Work out which '
+            + 'classes 8x can be, say which of 8x ≡ 4 and 8x ≡ 5 is solvable and which is not, '
+            + 'and for the solvable one find every solution among the twelve classes.',
+          subgoals: [
+            {
+              label: 'Unfold the ≡ into an equation, which is where the second unknown comes from',
+              detail:
+                '8x ≡ 4 (mod 12) means 12 divides 8x − 4, by the definition the previous '
+                + 'concept\'s first point settled. To say 12 divides something is to say it is '
+                + '12 times an integer, so 8x − 4 = 12y for some y, or 8x − 12y = 4. The y is '
+                + 'not an extra assumption — it is the quotient that was hidden inside the word '
+                + '"divides", and naming it is what turns a statement about one unknown in a '
+                + 'quotient ring into an ordinary equation in two unknowns over the integers. '
+                + 'That is why the solvability question is answerable at all: there is a shipped '
+                + 'theorem about which numbers 8x − 12y can equal.',
+              socratic:
+                '8x ≡ 4 (mod 12) says 12 divides 8x − 4. Write out what "12 divides something" '
+                + 'means as an equation — what new letter appears, and where was it hiding '
+                + 'before you wrote it down?',
+            },
+            {
+              label: 'List what 8x can be, which the previous concept already counted',
+              detail:
+                'Multiply each of the twelve classes by 8 and reduce: 8·0 = 0, 8·1 = 8, '
+                + '8·2 = 16 ≡ 4, 8·3 = 24 ≡ 0, 8·4 = 32 ≡ 8, 8·5 = 40 ≡ 4, and from there it '
+                + 'repeats — 0, 8, 4, 0, 8, 4, 0, 8, 4, 0, 8, 4. So 8x is only ever 0, 4 or 8: '
+                + 'THREE classes out of twelve, and 12 ÷ gcd(8, 12) = 12 ÷ 4 = 3, which is the '
+                + 'previous concept\'s formula at a multiplier it did not run. Notice what those '
+                + 'three are: 0, 4 and 8 are the multiples of 4, and 4 is the gcd. That is not a '
+                + 'feature of 8 and 12 — Bézout makes the reachable values the multiples of the '
+                + 'gcd for every pair.',
+              socratic:
+                'Multiply all twelve classes by 8 mod 12 and write down the different answers '
+                + 'you get. There are fewer than twelve — how many, and what do the ones you got '
+                + 'all have in common with gcd(8, 12)?',
+            },
+            {
+              label: 'Decide both congruences by one division each, and keep the number that refutes',
+              detail:
+                'g = gcd(8, 12) = 4. For 8x ≡ 4: divide the right-hand side by 4 and the '
+                + 'remainder is 0, since 4 = 4·1 + 0, so 4 is a multiple of the gcd and there IS '
+                + 'a solution — and indeed 4 is in the list above. For 8x ≡ 5: 5 = 4·1 + 1, '
+                + 'remainder 1, so 5 is not a multiple of 4 and there is NO solution. The 1 is '
+                + 'worth keeping rather than discarding, for the same reason the previous '
+                + 'concept keeps the 6 in 8 − 2 = 6: it is a number that settles a question in '
+                + 'the negative, so an engine that grades expressions can carry the refutation. '
+                + 'And the list above confirms it directly — 5 is not 0, 4 or 8, so no x '
+                + 'whatever makes 8x land on it.',
+              socratic:
+                'gcd(8, 12) = 4. Divide 4 by it, then divide 5 by it. One remainder is 0 and one '
+                + 'is not — which congruence does each belong to, and which of the two '
+                + 'remainders is the one that tells you something cannot be done?',
+            },
+            {
+              label: 'Find every solution of the solvable one, and notice how many there are',
+              detail:
+                'From the list, 8x ≡ 4 exactly when x is 2, 5, 8 or 11 — the four places a 4 '
+                + 'appeared. Check one: 8·11 = 88 and 12·7 = 84, so 88 ≡ 4. FOUR solutions among '
+                + 'twelve classes, not one, and 4 = gcd(8, 12) again. They are also evenly '
+                + 'spaced, three apart, and 3 = 12 ÷ 4. So the solution set has a shape rather '
+                + 'than being a list, and both numbers in that shape are made out of the gcd. '
+                + 'This point stops at the observation; the fourth point proves it, because the '
+                + 'proof needs the inverse the second point builds.',
+              socratic:
+                'Your list says 8x is 4 when x is 2, 5, 8 or 11. Count them, then look at the '
+                + 'gaps between them. Both numbers you get can be built out of 12 and '
+                + 'gcd(8, 12) = 4 — how?',
+            },
+          ],
+          answer:
+            '8x ≡ 4 (mod 12) is the equation 8x − 12y = 4. Multiplying the twelve classes by 8 '
+            + 'reaches only 0, 4 and 8 — three classes, which is 12 ÷ gcd(8, 12) = 3, and they '
+            + 'are the multiples of the gcd. So 8x ≡ 4 is solvable because 4 leaves remainder 0 '
+            + 'on division by 4, and 8x ≡ 5 is not because 5 leaves remainder 1. The solutions '
+            + 'of 8x ≡ 4 are x ≡ 2, 5, 8, 11 (mod 12): four of them, spaced 12 ÷ 4 = 3 apart.',
+        },
+      },
+      {
+        id: 'bezout-produces-the-reverse-multiplier-when-the-gcd-is-one',
+        conceptId: 'linear-congruences',
+        statement:
+          'When gcd(a, m) = 1 the Bézout identity reads au + mv = 1 for some integers u and v. '
+          + 'Read that modulo m and the mv disappears, leaving au ≡ 1 (mod m): the u is a reverse '
+          + 'multiplier for a, and the identity did not merely prove one exists, it produced it. '
+          + 'That is the whole advance over the previous concept, which could say which classes '
+          + 'mod 12 have a reverse and could only find them by squaring and looking. The reverse '
+          + 'is unique as a class, by one line: if au ≡ 1 and au\' ≡ 1 then '
+          + 'u ≡ u(au\') = (ua)u\' ≡ u\', so any two candidates are congruent. Two things are '
+          + 'worth getting straight at once. The inverse belongs to the PAIR (a, m) and not to '
+          + 'a: the same 7 has reverse 579 modulo 2026 and reverse 13 modulo 30. And the identity '
+          + 'is symmetric in a and m, so ONE run of the algorithm produces two inverses — u is '
+          + 'a\'s reverse mod m, and v is m\'s reverse mod a.',
+        position: 2,
+        workedExample: {
+          problem:
+            'Take 2026 and 7, the pair `euclidean-algorithm`\'s second worked example runs, where '
+            + 'gcd(2026, 7) = 1 in three divisions. Run those divisions, turn them into a Bézout '
+            + 'identity, and read off the reverse multiplier of 7 modulo 2026. Then read the SAME '
+            + 'identity modulo 7 and say what it gives — the previous concept ends by asserting '
+            + 'that 3 × 5 ≡ 1 (mod 7), found by looking.',
+          subgoals: [
+            {
+              label: 'Run the divisions forward, which is the prerequisite\'s own three lines',
+              detail:
+                '2026 = 7·289 + 3, since 7·289 = 2023. Then 7 = 3·2 + 1. Then 3 = 1·3 + 0, and '
+                + 'the last nonzero remainder is 1, so gcd(2026, 7) = 1 and 7 is invertible '
+                + 'modulo 2026. Nothing here is new — it is the prerequisite\'s second example '
+                + 'verbatim — and the reason to run it again is that this concept needs the '
+                + 'MIDDLE lines, not the answer. A learner who recorded only "the gcd is 1" has '
+                + 'thrown away the two equations the inverse is built from, which is the one '
+                + 'practical difference between that concept and this one.',
+              socratic:
+                'Divide 2026 by 7, then divide 7 by the remainder, then again. You stop when a '
+                + 'remainder is 0 — but this time you need to keep the lines, so which two '
+                + 'equations have you written down before the last one?',
+            },
+            {
+              label: 'Walk the divisions backwards into an identity, one substitution per line',
+              detail:
+                'Start at the line that produced the 1 and make 1 the subject: from 7 = 3·2 + 1, '
+                + '1 = 7 − 3·2. The 3 in that is a remainder, so replace it using the line '
+                + 'above: 3 = 2026 − 7·289. Substituting, 1 = 7 − 2(2026 − 7·289) = '
+                + '7 − 2·2026 + 578·7 = 579·7 − 2·2026. Check it: 579·7 = 4053 and 2·2026 = 4052, '
+                + 'and 4053 − 4052 = 1. Each step replaces one remainder by the two numbers that '
+                + 'produced it, so the identity ends up written in 2026 and 7 alone — which is '
+                + 'the point, since those are the two numbers a modulus and a class are made of.',
+              socratic:
+                'You have 1 = 7 − 3·2, and the 3 came from dividing 2026 by 7. Substitute what '
+                + 'the 3 is equal to — after collecting the 7s, which two numbers is 1 now '
+                + 'written in terms of, and what are their coefficients?',
+            },
+            {
+              label: 'Read the identity modulo 2026, where one whole term vanishes',
+              detail:
+                '579·7 − 2·2026 = 1, and modulo 2026 the term 2·2026 is a multiple of the '
+                + 'modulus and so is ≡ 0. What is left is 579·7 ≡ 1 (mod 2026), which says 579 '
+                + 'is the reverse multiplier of 7. That is the entire step: an identity about '
+                + 'integers becomes a statement about classes by dropping the term the modulus '
+                + 'divides. And 579 is not a number anybody spots — the previous concept could '
+                + 'only reach reverses by squaring candidates mod 12, where all four happened to '
+                + 'be their own, and that method reaches nothing here.',
+              socratic:
+                '579·7 − 2·2026 = 1. One of those two terms is invisible modulo 2026 — which, '
+                + 'and what does the equation say once you have dropped it?',
+            },
+            {
+              label: 'Read the SAME identity modulo 7, which settles the previous concept\'s loose end',
+              detail:
+                'Now drop the other term instead. Modulo 7, 579·7 ≡ 0, so the identity leaves '
+                + '−2·2026 ≡ 1 (mod 7): the reverse of 2026 mod 7 is −2, which is 5 in the window '
+                + '0 ≤ r < 7. And 2026 reduces mod 7 — 7·289 = 2023, so 2026 ≡ 3 — so what has '
+                + 'been produced is 3⁻¹ ≡ 5 (mod 7). Check: 3 × 5 = 15 = 7·2 + 1. That is the '
+                + 'exact fact the previous concept ends on and offers as something to be seen '
+                + 'rather than computed, and it falls out of the one identity already written. '
+                + 'One run of the algorithm, two inverses, at two different moduli.',
+              socratic:
+                'Take 579·7 − 2·2026 = 1 modulo 7 instead. Which term disappears this time, what '
+                + 'is the reverse of 2026 mod 7 — and once you reduce 2026 mod 7, whose reverse '
+                + 'have you just found?',
+            },
+            {
+              label: 'Settle that there is only one reverse, so "the" inverse is legitimate',
+              detail:
+                'Suppose au ≡ 1 and au\' ≡ 1 (mod m). Then u ≡ u·1 ≡ u(au\') = (ua)u\' ≡ 1·u\' = '
+                + 'u\', using nothing but the previous concept\'s respecting property and the '
+                + 'associativity of ordinary multiplication. So the reverse is unique AS A CLASS '
+                + '— which is the only sense in which it could be unique, since 579 and '
+                + '579 + 2026 are the same reverse. Without this, "the inverse" would be an abuse '
+                + 'of language and the next point\'s method would produce an answer depending on '
+                + 'which identity the algorithm happened to give.',
+              socratic:
+                'Suppose au and au\' are both ≡ 1 (mod m). Multiply u by the second of those — '
+                + 'which is 1 — and regroup the three factors. What does that force about u and '
+                + 'u\', and in what sense exactly are they "the same"?',
+            },
+          ],
+          answer:
+            '2026 = 7·289 + 3, 7 = 3·2 + 1, 3 = 1·3 + 0, so gcd(2026, 7) = 1. Back-substituting: '
+            + '1 = 7 − 3·2 = 7 − 2(2026 − 7·289) = 579·7 − 2·2026, checked as 4053 − 4052 = 1. '
+            + 'Modulo 2026 that gives 579·7 ≡ 1, so 7⁻¹ ≡ 579 (mod 2026). Modulo 7 the same '
+            + 'identity gives −2·2026 ≡ 1, so 2026⁻¹ ≡ −2 ≡ 5 (mod 7) — and since 2026 ≡ 3 '
+            + '(mod 7), that is 3⁻¹ ≡ 5, confirming 3 × 5 = 15 ≡ 1. The reverse is unique as a '
+            + 'class, since u ≡ u(au\') = (ua)u\' ≡ u\'.',
+        },
+      },
+      {
+        id: 'solving-it-is-divide-through-by-the-gcd-then-multiply-by-the-inverse',
+        conceptId: 'linear-congruences',
+        statement:
+          'The method is three moves and the first point and the second point supply two of them. '
+          + 'Given ax ≡ b (mod m): take g = gcd(a, m) and check g divides b, or stop. Then divide '
+          + 'the WHOLE congruence by g, modulus included — a ÷ g, b ÷ g and m ÷ g — which is '
+          + 'legitimate because the previous concept proved that cancelling c from a congruence '
+          + 'leaves the conclusion modulo m ÷ gcd(c, m), and here c IS g so that is modulo m ÷ g. '
+          + 'That rule was stated there as a warning about what a cancellation costs; used '
+          + 'forwards it is the step that makes the problem solvable, because a ÷ g and m ÷ g are '
+          + 'coprime by construction, so the reduced coefficient HAS a reverse. Multiply by it '
+          + 'and reduce, and the answer is a class modulo m ÷ g. The economy worth noticing is '
+          + 'that the inverse needs no second algorithm run: dividing a Bézout identity for '
+          + '(a, m) through by g gives one for (a ÷ g, m ÷ g), so the coefficient already '
+          + 'computed IS the inverse wanted.',
+        position: 3,
+        workedExample: {
+          problem:
+            'Solve 84x ≡ 36 (mod 360). `euclidean-algorithm`\'s first worked example ends on '
+            + 'gcd(360, 84) = 12 with the identity 12 = (−3)·360 + 13·84, and its last subgoal '
+            + 'says the map puts the congruence-notation version of that work here. So use it '
+            + 'rather than starting again. Give the solution as a class, then check it in the '
+            + 'original congruence, and finally reach the same answer by scaling the identity '
+            + 'instead of inverting anything.',
+          subgoals: [
+            {
+              label: 'Check the criterion with the gcd the prerequisite already produced',
+              detail:
+                'g = gcd(360, 84) = 12, from that example\'s three divisions — 360 = 84·4 + 24, '
+                + '84 = 24·3 + 12, 24 = 12·2 + 0. Does 12 divide 36? 36 = 12·3 with remainder 0, '
+                + 'so yes, and there is a solution. By the first point there will be g = 12 of '
+                + 'them modulo 360, which is worth knowing before starting so that a single '
+                + 'answer is not mistaken for the answer.',
+              socratic:
+                'The gcd of 360 and 84 is 12 and the right-hand side is 36. One division decides '
+                + 'whether this congruence has a solution at all — do it, and then how many '
+                + 'solutions does the first point tell you to expect?',
+            },
+            {
+              label: 'Divide the congruence through by the gcd, modulus and all',
+              detail:
+                '84 ÷ 12 = 7, 36 ÷ 12 = 3 and 360 ÷ 12 = 30, so 84x ≡ 36 (mod 360) becomes '
+                + '7x ≡ 3 (mod 30). The modulus had to come down too, and that is the step a '
+                + 'learner skips: the previous concept proved that cancelling c leaves the '
+                + 'conclusion modulo m ÷ gcd(c, m), so cancelling 12 from everything leaves it '
+                + 'modulo 360 ÷ 12 = 30. Dividing only the two sides and keeping 360 would be '
+                + 'claiming more than the cancellation gives. What the move buys is that '
+                + 'gcd(7, 30) = 1, so the new coefficient has a reverse where 84 modulo 360 had '
+                + 'none.',
+              socratic:
+                'You are dividing 84x ≡ 36 (mod 360) through by 12. Three numbers change, not '
+                + 'two — which is the third, and what did the previous concept prove about the '
+                + 'modulus a cancellation leaves you with?',
+            },
+            {
+              label: 'Get the reverse of 7 mod 30 by dividing the identity, not by rerunning anything',
+              detail:
+                'The prerequisite\'s identity is 12 = (−3)·360 + 13·84. Divide every term by 12: '
+                + '1 = (−3)·30 + 13·7. That is a Bézout identity for the reduced pair, and by the '
+                + 'second point it says 13·7 ≡ 1 (mod 30), so 7⁻¹ ≡ 13 (mod 30). Check: 13·7 = 91 '
+                + 'and 30·3 = 90, so 91 ≡ 1. The algorithm was not run a second time — dividing '
+                + 'an identity for (a, m) by g always gives one for (a ÷ g, m ÷ g), because every '
+                + 'term of it is divisible by g. And compare the second point: the same 7 has '
+                + 'reverse 579 modulo 2026 and 13 modulo 30, which is what "the inverse belongs '
+                + 'to the pair" means in two numbers.',
+              socratic:
+                'You have 12 = (−3)·360 + 13·84 and you want an identity in 30 and 7. Divide it '
+                + 'by 12 — every term survives as a whole number, so what is 7\'s coefficient, '
+                + 'and what does that make it modulo 30?',
+            },
+            {
+              label: 'Multiply by the reverse and reduce, which produces the class',
+              detail:
+                'From 7x ≡ 3 (mod 30), multiply both sides by 13: 13·7x ≡ 13·3, and 13·7 ≡ 1, so '
+                + 'x ≡ 39 (mod 30). Reduce: 39 = 30 + 9, so x ≡ 9 (mod 30). Check in the reduced '
+                + 'congruence: 7·9 = 63 = 30·2 + 3, which is the 3 wanted. The answer is a CLASS '
+                + 'modulo 30 and not a number — and the modulus of the answer is 30, not the 360 '
+                + 'the question was asked at, which is the single most important thing to carry '
+                + 'out of this point.',
+              socratic:
+                '7x ≡ 3 (mod 30) and you know 13·7 ≡ 1. Multiply through by 13 — what is x '
+                + 'congruent to before reducing, what after, and which modulus is your answer '
+                + 'stated at?',
+            },
+            {
+              label: 'Check in the original, then reach the same number the other way round',
+              detail:
+                'In the original: 84·9 = 756 and 360·2 = 720, so 756 ≡ 36 (mod 360). Correct. Now '
+                + 'the other route, which uses no inverse at all. Scale the prerequisite\'s '
+                + 'identity by 3, since 36 = 12·3: 36 = (−9)·360 + 39·84, checked as '
+                + '−3240 + 3276 = 36. Read it modulo 360 and the 360 term goes, leaving '
+                + '84·39 ≡ 36 — so x = 39 solves it. That is the SAME 39 the multiplication by 13 '
+                + 'produced before reducing, and the agreement is not luck: scaling the identity '
+                + 'by b ÷ g and dividing it by g then multiplying by b ÷ g are the same two '
+                + 'multiplications in the opposite order. Either route gives 39, and 39 ≡ 9 '
+                + '(mod 30).',
+              socratic:
+                'Scale 12 = (−3)·360 + 13·84 up by 3 so the left side is 36, and read the result '
+                + 'modulo 360. The x you get is not reduced — compare it with the 13 × 3 of the '
+                + 'previous subgoal, and why could the two routes not have disagreed?',
+            },
+          ],
+          answer:
+            'gcd(360, 84) = 12 and 12 divides 36, so there are solutions — twelve of them modulo '
+            + '360. Dividing through by 12 gives 7x ≡ 3 (mod 30); dividing the identity '
+            + '12 = (−3)·360 + 13·84 by 12 gives 1 = (−3)·30 + 13·7, so 7⁻¹ ≡ 13 (mod 30); and '
+            + '13 × 3 = 39 ≡ 9, so x ≡ 9 (mod 30). Check: 84·9 = 756 = 360·2 + 36. Scaling the '
+            + 'identity by 3 instead gives 36 = (−9)·360 + 39·84, so x = 39 — the same 39, and '
+            + '39 ≡ 9 (mod 30).',
+        },
+      },
+      {
+        id: 'the-solutions-are-one-class-modulo-m-over-g-so-there-are-g-of-them',
+        conceptId: 'linear-congruences',
+        statement:
+          'The previous point answered modulo m ÷ g a question asked modulo m, and this point is '
+          + 'what that costs and what it means. When ax ≡ b (mod m) is solvable its solutions are '
+          + 'EXACTLY one class modulo m ÷ g, which is g classes modulo m. Both halves are short. '
+          + 'If x solves it then so does x + m ÷ g, because a(m ÷ g) = (a ÷ g)m is a multiple of m '
+          + 'and adding a multiple of m changes nothing: so the solutions come in steps of '
+          + 'm ÷ g. And if x₁ and x₂ both solve it then m divides a(x₁ − x₂), so m ÷ g divides '
+          + '(a ÷ g)(x₁ − x₂), and since a ÷ g and m ÷ g are coprime — the Bézout identity the '
+          + 'second point uses is what licenses dropping a coprime factor from a divisibility — '
+          + 'm ÷ g divides x₁ − x₂: no solutions other than those steps. Hence the count is '
+          + 'm ÷ (m ÷ g) = g, which is the first point\'s observation proved. And it closes the '
+          + 'previous concept\'s count: multiplying by a reaches m ÷ g classes, each from g '
+          + 'starting classes, and (m ÷ g) × g = m accounts for every class exactly once.',
+        position: 4,
+        workedExample: {
+          problem:
+            'Back to modulo 12 with a = 8, where the first point found that 8x ≡ 4 has the four '
+            + 'solutions 2, 5, 8, 11. Solve 8x ≡ 0 (mod 12) and count its solutions. Then build '
+            + 'the whole map of multiply-by-8: which classes it reaches, how many classes land on '
+            + 'each, and check the two counts multiply to twelve.',
+          subgoals: [
+            {
+              label: 'Take the step between solutions and show it keeps you solving',
+              detail:
+                'g = gcd(8, 12) = 4 and m ÷ g = 12 ÷ 4 = 3. Add 3 to a solution and nothing '
+                + 'breaks: 8·3 = 24, which is 12·2, so adding 3 to x adds a multiple of 12 to 8x '
+                + 'and leaves its class alone. In general a(m ÷ g) = (a ÷ g)m, here 8·3 = 2·12, '
+                + 'and a multiple of m is 0. So from x = 2 the numbers 5, 8 and 11 are forced to '
+                + 'be solutions too, which is why the first point found them evenly spaced rather '
+                + 'than scattered — the spacing was the gcd all along.',
+              socratic:
+                'You know x = 2 solves 8x ≡ 4 (mod 12). Add 3 to it: how much does that add to '
+                + '8x, and what is special about that amount modulo 12?',
+            },
+            {
+              label: 'Show there is nothing else, which is where coprimality earns its place',
+              detail:
+                'Suppose x₁ and x₂ both solve 8x ≡ 4 (mod 12). Subtracting, 12 divides '
+                + '8(x₁ − x₂). Divide that divisibility by g = 4 and 3 divides 2(x₁ − x₂). Now '
+                + 'gcd(2, 3) = 1, and a number dividing a product while sharing no factor with '
+                + 'one factor must divide the other — which is Bézout again, since 1 = 2u + 3v '
+                + 'lets you write x₁ − x₂ = 2u(x₁ − x₂) + 3v(x₁ − x₂) with 3 dividing both '
+                + 'terms. So 3 divides x₁ − x₂. Any two solutions differ by a multiple of 3, so '
+                + 'the four found are all there are. Note where the coprimality came from: not '
+                + 'from luck, but from having divided by the gcd, which is exactly what leaves '
+                + 'two numbers sharing nothing.',
+              socratic:
+                '12 divides 8(x₁ − x₂). Divide that through by gcd(8, 12) = 4 and you get 3 '
+                + 'divides 2(x₁ − x₂). Since 3 shares no factor with 2, what must 3 divide — and '
+                + 'so how far apart can two solutions be?',
+            },
+            {
+              label: 'Run the homogeneous case, where the count is visible with no right-hand side',
+              detail:
+                '8x ≡ 0 (mod 12) is the same question with b = 0, and 4 divides 0, so it is '
+                + 'solvable. Divide through by 4: 2x ≡ 0 (mod 3), and since 2 is invertible mod 3 '
+                + '— 2·2 = 4 ≡ 1 — this is x ≡ 0 (mod 3). So the solutions are 0, 3, 6, 9: FOUR '
+                + 'of them, which is g, and they are exactly the multiples of m ÷ g = 3. Check '
+                + 'the far end: 8·9 = 72 = 12·6, so 72 ≡ 0. And 8·1 = 8, 8·2 = 16 ≡ 4, so the '
+                + 'classes in between are genuinely not solutions. This is the cleanest case '
+                + 'because the solution set and the step size are the same object: the multiples '
+                + 'of m ÷ g.',
+              socratic:
+                'Solve 8x ≡ 0 (mod 12) by dividing through by 4 first. How many solutions are '
+                + 'there among the twelve classes, what are they, and which single number are '
+                + 'they all multiples of?',
+            },
+            {
+              label: 'Account for all twelve classes at once, which closes the earlier count',
+              detail:
+                'Collect the whole map of multiply-by-8 mod 12. It sends 0, 3, 6, 9 to 0; it '
+                + 'sends 1, 4, 7, 10 to 8, since 8·1 = 8, 8·4 = 32 ≡ 8, 8·7 = 56 ≡ 8 and '
+                + '8·10 = 80 ≡ 8; and it sends 2, 5, 8, 11 to 4. Three target classes, four '
+                + 'sources each, 3 × 4 = 12, and every class appears exactly once as a source. '
+                + 'The previous concept counted the TARGETS and got m ÷ gcd(c, m) = 3; this '
+                + 'counts the SOURCES behind each and gets g = 4; and the product has to be m '
+                + 'because the twelve classes are being partitioned by where they land. So "how '
+                + 'many classes does multiplying by 8 reach" and "how many solutions does '
+                + '8x ≡ 4 have" are two readings of one fact, and neither concept alone could '
+                + 'say so — that count is this subject\'s own, not either prerequisite\'s.',
+              socratic:
+                'Write down where each of the twelve classes goes under multiply-by-8 mod 12. '
+                + 'How many different destinations, how many classes arrive at each, and what '
+                + 'must those two numbers multiply to — and why?',
+            },
+          ],
+          answer:
+            'With g = gcd(8, 12) = 4 the step is m ÷ g = 3: adding 3 to x adds 8·3 = 24 ≡ 0 to '
+            + '8x, and any two solutions differ by a multiple of 3 because 3 divides 2(x₁ − x₂) '
+            + 'with gcd(2, 3) = 1. So 8x ≡ 4 (mod 12) has exactly the four solutions 2, 5, 8, 11, '
+            + 'and 8x ≡ 0 (mod 12) has exactly 0, 3, 6, 9 — four each, which is g. The full map '
+            + 'sends {0, 3, 6, 9} to 0, {1, 4, 7, 10} to 8 and {2, 5, 8, 11} to 4: three targets, '
+            + 'four sources each, 3 × 4 = 12.',
+        },
+      },
+    ],
+  },
 ]
 
 /*
- * EMPTY, AND THIS IS THE FIRST SUBJECT FOUNDED WHOSE EMPTINESS IS FORCED TWICE
- * OVER RATHER THAN ONCE.
+ * ONE ENTRY, AND IT IS THE ONE THE SIXTY-FIRST PREDICTED IN THIS COMMENT.
  *
- * There is one concept, so there is no internal pair to join — and BOTH of that
- * concept's prerequisites are authored concepts of OTHER subjects:
- * `euclidean-algorithm` in `arithmetic-foundations` and `relations` in
- * `relations-and-orders`. Being authored elsewhere fails the containment test
- * exactly as being an unwritten map node does, so both stranded edges live in
- * `NUMBER_THEORY.links` in atlas-structures.ts, which is the area that owned the
- * departing node.
+ * That promotion left this array empty and wrote down why, twice over: there was
+ * one concept, so no internal pair to join, and BOTH of that concept's
+ * prerequisites were authored concepts of OTHER subjects — `euclidean-algorithm`
+ * in `arithmetic-foundations` and `relations` in `relations-and-orders`. Being
+ * authored elsewhere fails the containment test exactly as being an unwritten map
+ * node does, so both of those edges live in `NUMBER_THEORY.links` in
+ * atlas-structures.ts, the area that owned the departing node. They are still
+ * there and this promotion did not touch them. The shape was ontology-counting.ts's
+ * — two `needs` into two subjects, neither of which would take the concept — with
+ * the one difference that both far ends have material, so both entries gate a real
+ * learner immediately rather than waiting for somebody to author the far end.
  *
- * That makes this the same shape as ontology-counting.ts — two `needs` into two
- * subjects, neither of which would take the concept, so there is no chain to
- * walk and the "one edge per step" count has nothing to be a count of. The one
- * difference worth recording is that BOTH far ends have material here, where
- * that file's second edge pointed at a concept in a subject with its own
- * material too. So both of these entries GATE immediately rather than waiting
- * for somebody to author the far end, which is unusual for a `links` entry and
- * is asserted in tests/atlas.mjs from the composed graph.
+ * Then it named what would end the emptiness, as a measurement rather than a
+ * recommendation, and asked the next run to recompute the field rather than
+ * believe it — because a sentence of exactly this form in ontology-counting.ts had
+ * to be corrected by the promotion that followed it. The field was recomputed and
+ * the sentence held: `linear-congruences` needs this concept and nothing else, so
+ * the edge is an ordinary entry here and NOTHING is stranded. `NUMBER_THEORY.links`
+ * stays at three.
  *
- * WHAT WOULD GIVE THIS SUBJECT A REAL EDGE is the one node this promotion makes
- * ready. `linear-congruences` needs this concept and nothing else, so authored
- * HERE it would make `modular-arithmetic → linear-congruences` an ordinary entry
- * in this array — the first edge this file could hold — and would strand
- * nothing at all. That is the cheapest shape available anywhere on the map after
- * this promotion, and it is recorded as a measurement rather than as a
- * recommendation: the next run should recompute the field, because a sentence of
- * exactly this form in ontology-counting.ts had to be corrected by the
- * promotion that followed it.
+ * SO THIS IS THE FIRST TIME THE PREDICTION SURVIVED, which is the fact worth
+ * carrying forward rather than the edge. Two earlier headers made a claim of this
+ * shape and the next promotion had to correct one of them; the discipline that
+ * made the difference is the one in both comments — name the cheapest filing as a
+ * measurement with its own recomputation instruction attached, never as a queue.
  *
- * Declared as an empty array rather than left off, because `ConceptOntology`
- * requires it and because an explicit empty list is the difference between
- * "there are none" and "somebody forgot".
+ * WHAT WOULD GIVE THIS SUBJECT A SECOND EDGE is `chinese-remainder`, which needs
+ * `linear-congruences` and nothing else and so would strand zero in the same way.
+ * It is also Hasspab's anchor as of the sixty-first, so taking it empties that
+ * slot for the second time in three promotions. Recompute before believing this:
+ * it is the same kind of sentence as the one above and it is owed the same
+ * distrust.
  */
-const EDGES: ConceptEdge[] = []
+const EDGES: ConceptEdge[] = [
+  {
+    id: 'modular-arithmetic->linear-congruences',
+    from: 'modular-arithmetic',
+    to: 'linear-congruences',
+    kind: 'prerequisite',
+    promotedBy: 'author:congruences-and-residues',
+    rationale:
+      'Solving ax ≡ b (mod m) is not available to somebody who has not got an arithmetic on the '
+      + 'classes first, and the dependence is sharper than "it comes earlier": every step of the '
+      + 'method is a theorem of the concept below. Multiplying both sides of a congruence by a '
+      + 'reverse multiplier is licensed by the respecting property and nothing else — without it '
+      + 'the move is a manipulation of notation. Dividing the whole congruence through by the gcd '
+      + 'is that concept\'s cancellation rule read forwards: it proves the conclusion survives '
+      + 'modulo m ÷ gcd(c, m), which is the only reason the reduced modulus is 30 rather than '
+      + '360. The solvability criterion is its class count read as an image, since the classes '
+      + 'multiplying by a reaches are the multiples of the gcd. And the question this concept '
+      + 'exists to answer is the sentence that one ends on — which multipliers have a reverse, '
+      + 'found mod 12 by squaring and looking, with FINDING one left explicitly to Bézout. Taken '
+      + 'the other way round a learner meets an equation over objects whose addition and '
+      + 'multiplication have not been shown to be well defined, so "multiply both sides" is a '
+      + 'rule they have been given rather than one they can see the warrant for.',
+  },
+]
 
 export const CONGRUENCES_AND_RESIDUES: ConceptOntology = {
   subject,

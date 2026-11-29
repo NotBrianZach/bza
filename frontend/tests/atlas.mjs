@@ -17272,6 +17272,30 @@ const TITLES = [
    */
   ['Tree (graph theory)', 'trees'],
   ['Spanning tree', 'trees'],
+  /*
+   * THE SIXTY-SECOND PROMOTION'S TWO, one per branch of `linear-congruences`'
+   * pattern, for the sixtieth's reason unchanged: the concept ships
+   * `fidelity: 'checked'`, `fidelityMismatches` only asks whether a checked
+   * concept HAS a pattern, and a branch no title exercises is dead and
+   * invisible. `/\bmodular multiplicative inverse\b/i` takes the first and
+   * `/\blinear congruence\b/i` the second.
+   *
+   * AND THE TWO ROWS ARE NOT WORTH THE SAME, which is recorded here rather than
+   * smoothed over, because the difference is what `checked` means. "Modular
+   * multiplicative inverse" is an article an encyclopaedia really has, so that
+   * row is evidence about a provider as well as about the pattern. "Linear
+   * congruence" was NOT verified against a provider by that promotion: the row
+   * pins the pattern's behaviour on the string, which is what stops a later
+   * narrowing killing the branch in silence, and it is not evidence that a page
+   * is titled that way. Most of this material is filed under "Modular
+   * arithmetic" and "Chinese remainder theorem", both of which belong to other
+   * concepts and are claimed by them in the rows above. Measuring that branch is
+   * a separate change from writing the material, exactly as the `rank-nullity`
+   * and `descriptive-statistics` shortfalls were — and the concept's own scope
+   * comment says so, which is where a reader of the material will look.
+   */
+  ['Modular multiplicative inverse', 'linear-congruences'],
+  ['Linear congruence', 'linear-congruences'],
 ]
 
 for (const [title, expected] of TITLES) {
@@ -17410,6 +17434,20 @@ const MUST_NOT = [
   ['Tree (data structure)', ['trees']],
   ['Tree (set theory)', ['trees']],
   ['Phylogenetic tree', ['trees']],
+  /*
+   * What `linear-congruences`' pattern must keep refusing, added by the
+   * sixty-second, and the thing keeping it out is a single word boundary.
+   *
+   * A linear congruential generator is a random-number method and has nothing to
+   * do with solving ax ≡ b. The pattern misses it because `\b...congruence\b`
+   * demands the whole word and the title has "congruential" — so the obvious
+   * relaxation to /\blinear congruen/i, which somebody will reach for the day the
+   * `linear congruence` branch turns out to match nothing real (see that row's
+   * note above), takes this title immediately. The near miss and the recorded
+   * shortfall are the SAME branch, which is why both are written down: the fix
+   * for one is the break for the other.
+   */
+  ['Linear congruential generator', ['linear-congruences']],
 ]
 for (const [title, forbidden] of MUST_NOT) {
   const ids = conceptsInOffering(MATHEMATICS, thm(title)).map(c => c.id)
@@ -20246,8 +20284,19 @@ t('the nineteenth subject is named for its content, not for its concept or its a
   && !ONTOLOGIES.some(o => o.subject.id === 'number-theory')
   && AREAS.some(a => a.id === 'number-theory')
   && areaOf(MATHEMATICS, 'modular-arithmetic') === 'congruences-and-residues'
-  // One concept, and it is the promoted one — the subject exists to hold it.
-  && CONGRUENCES_AND_RESIDUES.concepts.map(c => c.id).join(',') === 'modular-arithmetic'
+  /*
+   * The promoted concept is the FIRST of this subject rather than the only one,
+   * which is the narrowing the sixty-second forced. This read
+   * `concepts.map(c => c.id).join(',') === 'modular-arithmetic'` with the
+   * comment "one concept, and it is the promoted one — the subject exists to
+   * hold it", and both halves of that were true of the sixty-first; only the
+   * first is a claim it OWNS. A subject founded to hold one concept acquiring a
+   * second is the intended next step, not a falsification, so the assertion is
+   * re-pointed at position rather than at size — the same repair the
+   * `RO.concepts.length === 2` line in tests/concepts-logic.mjs needed when
+   * `trees` was authored into a two-concept subject.
+   */
+  && CONGRUENCES_AND_RESIDUES.concepts[0].id === 'modular-arithmetic'
   && ONTOLOGIES.length === 19,
   `${ONTOLOGIES.length} subjects; ${CONGRUENCES_AND_RESIDUES.subject.id} holds `
   + `${CONGRUENCES_AND_RESIDUES.concepts.length}`)
@@ -20317,7 +20366,28 @@ t('both stranded edges are links entries on the area, and the new ontology holds
   && (P61_AREA.links ?? []).some(l => l.from === 'relations'
     && l.to === 'modular-arithmetic' && !!l.because)
   && (P61_AREA.links ?? []).filter(l => l.to === 'modular-arithmetic').length === 2
-  && CONGRUENCES_AND_RESIDUES.edges.length === 0
+  /*
+   * NEITHER OF THE TWO IS IN THE ONTOLOGY, asserted by its ENDPOINTS, where this
+   * read `CONGRUENCES_AND_RESIDUES.edges.length === 0`.
+   *
+   * That is the third shape in the historical-rewrite list and this is the
+   * clearest instance of it anywhere in this file: the two readings were
+   * identical while the subject held one concept and diverged the moment the
+   * sixty-second authored a legitimate second edge, so a line about the
+   * Euclidean and relations edges would have gone red because an unrelated
+   * `modular-arithmetic -> linear-congruences` arrived. The emptiness was never
+   * the claim; the claim is that an edge whose far end this subject does not
+   * hold cannot live here, and that is still exactly true.
+   */
+  && !CONGRUENCES_AND_RESIDUES.edges.some(e =>
+    ['euclidean-algorithm', 'relations'].includes(e.from)
+    || ['euclidean-algorithm', 'relations'].includes(e.to))
+  // And the invariant those two absences instantiate, which is what the
+  // emptiness was standing in for: every edge here names only concepts this
+  // subject holds. True of an empty list and of the sixty-second's one.
+  && CONGRUENCES_AND_RESIDUES.edges.every(e =>
+    conceptById(CONGRUENCES_AND_RESIDUES, e.from) !== null
+    && conceptById(CONGRUENCES_AND_RESIDUES, e.to) !== null)
   // Neither far end is a concept of the new subject, which is WHY the edges
   // could not live there — the containment rule, not a stylistic choice.
   && ['euclidean-algorithm', 'relations'].every(id =>
@@ -20397,36 +20467,59 @@ t('no interference or credit edge was destroyed, and the one declared at the far
     .map(e => `${e.from}-${e.kind}->${e.to}`).join(' '))
 
 /*
- * THE LIVE READY FIELD, SIXTEEN, HELD WHILE A MEMBER WAS SUBSTITUTED — the
- * second consecutive promotion to do that, and by the sixtieth's mechanism
- * rather than a new one: the node spent had dependents, exactly one of which
- * needed nothing else.
+ * THE FIELD THIS PROMOTION LEFT, AS A LITERAL — sixteen, held while a member was
+ * substituted, which was the second consecutive promotion to do that and by the
+ * sixtieth's mechanism rather than a new one: the node spent had dependents,
+ * exactly one of which needed nothing else.
  *
- * Asserted by named membership and sorted, never by length, for the reason seven
- * groups in this file now record. This group is the only one that holds the live
- * field; the three before it hold literals of what each LEFT.
+ * WRITTEN AS A LITERAL AND NO LONGER COMPARED AGAINST THE LIVE FIELD, which is
+ * the second shape in the historical-rewrite list. This group used to hold the
+ * live figure, correctly, because the sixty-first was the promotion that last
+ * moved it; the sixty-second moved it again, and a sentence of the form "the
+ * sixty-first left a field of sixteen, these sixteen" does not stop being true
+ * when that happens — it stops being EVALUATED, which is worse, because the line
+ * goes red while the claim it makes is still right. So the sixteen names are
+ * frozen here and each is asserted to be still ready OR since authored, which is
+ * the disjunction that survives any number of later promotions. The live field
+ * is in the sixty-second's group below.
  */
-t('the live ready field is sixteen, by name, and this group is the only one that says so',
-  P61_READY.map(n => n.id).slice().sort().join(',')
-    === ['combinatorial-identities', 'complex-numbers', 'constructions',
-      'functions-formally', 'graph-algorithms', 'graph-colouring-planarity',
-      'graphs-of-functions', 'jordan-normal-form', 'linear-congruences',
-      'linear-inequalities', 'non-euclidean-geometry', 'quadratic-forms',
-      'sampling-and-bias', 'singular-value-decomposition',
-      'supremum-and-completeness', 'word-problems'].slice().sort().join(','),
-  `${P61_READY.length} ready: ${P61_READY.map(n => n.id).slice().sort().join(' ')}`)
+const P61_LEFT_READY = ['combinatorial-identities', 'complex-numbers', 'constructions',
+  'functions-formally', 'graph-algorithms', 'graph-colouring-planarity',
+  'graphs-of-functions', 'jordan-normal-form', 'linear-congruences',
+  'linear-inequalities', 'non-euclidean-geometry', 'quadratic-forms',
+  'sampling-and-bias', 'singular-value-decomposition',
+  'supremum-and-completeness', 'word-problems']
+t('the field it left was sixteen, by name, each still ready or since authored',
+  P61_LEFT_READY.length === 16
+  && P61_LEFT_READY.every(id =>
+    P61_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
+  // And exactly ONE of the sixteen has been taken since, which is the sixty-
+  // second. Asserted as a count and by name, so a later promotion out of this
+  // list moves a number here rather than silently satisfying the disjunction.
+  && P61_LEFT_READY.filter(id => isTeachable(MATHEMATICS, id)).join(',')
+    === 'linear-congruences',
+  `${P61_LEFT_READY.filter(id => isTeachable(MATHEMATICS, id)).length} of 16 since authored`)
 t('the node it spent left the field and one of its two dependents arrived',
   !P61_READY.some(n => n.id === 'modular-arithmetic')
-  && P61_READY.some(n => n.id === 'linear-congruences')
+  // It left the field by being AUTHORED, which is the only way a node leaves it,
+  // and saying so is what distinguishes this from a node that stopped qualifying.
+  && isTeachable(MATHEMATICS, 'modular-arithmetic')
+  // The arrival is asserted as "ready then, and ready or authored now", which is
+  // the same disjunction as above. It was a node of this area when this group
+  // was written and is a concept of `congruences-and-residues` now, so the
+  // membership test had to stop being "is a node here".
+  && P61_LEFT_READY.includes('linear-congruences')
+  && isTeachable(MATHEMATICS, 'linear-congruences')
   // TWO dependents and the yield is ONE, so the bound and the realisation are
   // both named rather than the realisation alone.
   && dependentsOf(MATHEMATICS, 'modular-arithmetic').slice().sort().join(',')
     === 'ideals-and-quotient-rings,linear-congruences'
-  && P61_AREA.nodes.some(n => n.id === 'linear-congruences')
   // And the one that did not arrive has a second prerequisite still unwritten,
-  // which is why the yield was one of two rather than two.
-  && (AREAS.flatMap(a => a.nodes)
-    .find(n => n.id === 'ideals-and-quotient-rings')?.needs ?? [])
+  // which is why the yield was one of two rather than two. Still a node, so the
+  // lookup is safe; `prerequisitesOf` anyway, because a `?? []` on a node lookup
+  // reads an authored id's prerequisites as empty and would pass vacuously the
+  // day somebody authors it.
+  && prerequisitesOf(MATHEMATICS, 'ideals-and-quotient-rings')
     .some(p => !isTeachable(MATHEMATICS, p)),
   `${P61_READY.length} ready; dependents: `
   + `${dependentsOf(MATHEMATICS, 'modular-arithmetic').join(' ')}`)
@@ -20439,31 +20532,58 @@ t('the node it spent left the field and one of its two dependents arrived',
  * Two before, two after, one member different, for the second time on one chain,
  * which is the clearest case yet of why this is never a count.
  */
-t('the root set substituted a second time on the same chain, and is asserted by name',
-  roots(areaOntology(P61_AREA)).slice().sort().join(',')
-    === 'linear-congruences,prime-distribution'
+t('the root set substituted a second time on the same chain, by its mechanism',
+  /*
+   * THE MECHANISM RATHER THAN THE MEMBERSHIP, which is what this group owns.
+   *
+   * This read `roots(...) === 'linear-congruences,prime-distribution'` and that
+   * was the live set when it was written. The sixty-second authored
+   * `linear-congruences`, so the same slot substituted a THIRD time and the live
+   * set is in that promotion's group. What the sixty-first actually claimed is
+   * the mechanism — a node becomes a root of its area when its last in-area
+   * prerequisite departs — and that claim is still checkable on the pair it was
+   * made about: `modular-arithmetic` named only `euclidean-algorithm` inside the
+   * area and `linear-congruences` named only `modular-arithmetic`, so each in
+   * turn had to inherit the place.
+   */
+  prerequisitesOf(MATHEMATICS, 'linear-congruences').join(',') === 'modular-arithmetic'
+  && !P61_AREA.nodes.some(n => n.id === 'modular-arithmetic')
   && !roots(areaOntology(P61_AREA)).includes('modular-arithmetic')
+  // Whatever the membership is, every root is a node of the area — the invariant
+  // a stale root claim breaks, and the half of this that does not go stale.
   && roots(areaOntology(P61_AREA)).every(id => P61_AREA.nodes.some(n => n.id === id))
-  // The arrival is a root because its only prerequisite departed, which is the
-  // mechanism and not a coincidence of this area's shape.
-  && prerequisitesOf(MATHEMATICS, 'linear-congruences').join(',') === 'modular-arithmetic'
-  && !P61_AREA.nodes.some(n => n.id === 'modular-arithmetic'),
+  // `prime-distribution` was the member that did NOT move across either
+  // substitution, which is the fixed point the claim about a substitution needs.
+  && roots(areaOntology(P61_AREA)).includes('prime-distribution'),
   roots(areaOntology(P61_AREA)).join(', '))
 
 /*
- * THE AREA'S FIGURES, owned here because this is the promotion that moved them,
- * and taken off the fortieth's group which had been holding all three.
- * Ten nodes to NINE, a `departed` list of three, territory twelve.
+ * THE AREA'S FIGURES AT THIS PROMOTION, frozen rather than live.
+ *
+ * Ten nodes to NINE, a `departed` list of three, territory twelve. This group
+ * held them live, correctly, because the sixty-first was the promotion that last
+ * moved the first two; the sixty-second moved them again and its group holds the
+ * live pair. TERRITORY IS ASSERTED LIVE AND DELIBERATELY, because that is the
+ * one of the three the sixty-second did NOT move — a departure adds to the list
+ * exactly what it takes off the nodes — so it has been twelve since the fortieth
+ * and a line that goes red for it is reporting something real.
  */
-t('nine nodes, three departures, and twelve of territory against a floor of five',
-  P61_AREA.nodes.length === 9
-  && (P61_AREA.departed ?? []).length === 3
-  && (P61_AREA.departed ?? []).slice().sort().join(',')
-    === 'division-algorithm,euclidean-algorithm,modular-arithmetic'
+t('the three it left are departed and gone from the nodes, and territory is twelve',
+  /*
+   * The three ids as a LITERAL, each asserted departed and not a node — not
+   * `nodes.length === 9` and not `nodes.length + 1 === 9` either. The offset form
+   * is the tempting repair and it is the forbidden one: it writes the
+   * sixty-second's delta into the sixty-first's group, so it reads correctly for
+   * exactly one promotion and then claims the wrong number with nobody told why.
+   * A literal list plus a monotone test is what survives, because a departure is
+   * never undone.
+   */
+  ['division-algorithm', 'euclidean-algorithm', 'modular-arithmetic'].every(id =>
+    (P61_AREA.departed ?? []).includes(id) && !P61_AREA.nodes.some(n => n.id === id))
+  // Live, and unmoved by the promotion below: this is the figure the floor reads.
   && STUB_FLOOR_TERRITORY(P61_AREA) === 12
   && AREAS.filter(a => a.nodes.length + (a.departed?.length ?? 0) < 5).length === 0
-  // The strict node count too, since the one-sided floor group reads that and
-  // nine is comfortably clear of it.
+  // The strict node count too, since the one-sided floor group reads that.
   && P61_AREA.nodes.length >= 5,
   `${P61_AREA.nodes.length} nodes + ${(P61_AREA.departed ?? []).length} departed `
   + `= ${STUB_FLOOR_TERRITORY(P61_AREA)} territory`)
@@ -20496,13 +20616,26 @@ t('the vacated anchor is refilled from one step further up the same chain',
   && (regionBy('hasspab').anchors ?? []).every(id =>
     P61_AREA.nodes.some(n => n.id === id))
   // Krull's rule named the dependent and its precondition fired: the node that
-  // was next is ready BECAUSE of this promotion, so it was passed over.
+  // was next was made ready BY this promotion, so it was passed over. Asserted
+  // off the frozen list above rather than off the live field, since the
+  // sixty-second has since authored it.
   && !(regionBy('hasspab').anchors ?? []).includes('linear-congruences')
-  && P61_READY.some(n => n.id === 'linear-congruences')
-  // And the refill is durable in the sense the fifty-ninth asked for: it needs
-  // the node that was passed over, which is unwritten.
-  && prerequisitesOf(MATHEMATICS, 'chinese-remainder').join(',') === 'linear-congruences'
-  && !isTeachable(MATHEMATICS, 'linear-congruences'),
+  && P61_LEFT_READY.includes('linear-congruences')
+  /*
+   * And the refill was durable in the sense the fifty-ninth asked for: it needs
+   * the node that was passed over.
+   *
+   * THE SECOND HALF OF THAT CLAUSE IS GONE FROM HERE AND IS THE SIXTY-SECOND'S
+   * TO MAKE. This also asserted `!isTeachable(MATHEMATICS, 'linear-congruences')`
+   * — "and that node is unwritten" — which was the whole durability argument and
+   * was true when written. The sixty-second authored it, so the clause is now a
+   * claim about the state of the map rather than about this promotion's choice,
+   * and a claim about the state of the map belongs to whichever promotion last
+   * moved it. What stays here is the structural fact the choice rested on, which
+   * no promotion can undo: the refill's only prerequisite is the node that was
+   * passed over.
+   */
+  && prerequisitesOf(MATHEMATICS, 'chinese-remainder').join(',') === 'linear-congruences',
   (regionBy('hasspab').anchors ?? []).join(' '))
 t('and the region claims the new subject, which is its first authored entry',
   (regionBy('hasspab').authored ?? []).join(',') === 'congruences-and-residues'
@@ -20548,6 +20681,321 @@ t('the concept\'s pattern is the node\'s, and the near misses it names really do
       && String(m) === String(/\bmodular arithmetic\b/i)
   })(),
   `${conceptById(MATHEMATICS, 'modular-arithmetic')?.scope?.match}`)
+
+t('and the composed graph has no structural problems after this one either',
+  shippedAtlasProblems().length === 0,
+  shippedAtlasProblems().join('; '))
+
+/*
+ * ── THE SIXTY-SECOND PROMOTION ────────────────────────────────────────────
+ *
+ * `linear-congruences` into `congruences-and-residues`, the subject the
+ * sixty-first founded one run earlier, and it is the exact inverse of that
+ * promotion in cost: three edges rehomed there and ZERO here.
+ *
+ * THE FIVE THINGS A LATER EDIT COULD UNDO SILENTLY, which is what this group is
+ * for: the first ordinary `EDGES` entry that file has ever held, a `links` list
+ * that must stay at THREE rather than growing, the live ready field — which this
+ * promotion held at sixteen while substituting a member for the THIRD
+ * consecutive run — a root set substituting a third time on one chain, and an
+ * armature anchor whose justification this promotion spent without touching the
+ * anchor.
+ */
+group('the sixty-second promotion: solving the congruence the subject could only evaluate')
+
+const P62_AREA = AREAS.find(a => a.id === 'number-theory')
+const P62_READY = AREAS.flatMap(a => a.nodes)
+  .filter(n => (n.needs ?? []).every(id => isTeachable(MATHEMATICS, id)))
+
+t('the node is gone and the concept is real, which is the collision rule',
+  !P62_AREA.nodes.some(n => n.id === 'linear-congruences')
+  && conceptById(MATHEMATICS, 'linear-congruences')?.subjectId === 'congruences-and-residues'
+  && isTeachable(MATHEMATICS, 'linear-congruences')
+  && isPractisable(MATHEMATICS, 'linear-congruences')
+  // `atlasProblems` rejects a node whose id collides with an authored concept,
+  // so exactly one entry for the id is the thing that had to be true.
+  && MATHEMATICS.concepts.filter(c => c.id === 'linear-congruences').length === 1
+  // And the subject now holds two, in authoring order, which is what makes the
+  // edge below an INTERNAL one.
+  && CONGRUENCES_AND_RESIDUES.concepts.map(c => c.id).join(',')
+    === 'modular-arithmetic,linear-congruences',
+  `${areaOf(MATHEMATICS, 'linear-congruences')}, node here: `
+  + `${P62_AREA.nodes.some(n => n.id === 'linear-congruences')}`)
+
+/*
+ * ZERO `links` ENTRIES, WHICH IS THE OPPOSITE OF THE PROMOTION ABOVE AND THE
+ * CHEAPEST FILING ANY PROMOTION HAS MANAGED OUT OF THIS AREA.
+ *
+ * The node's only `needs` was `modular-arithmetic`, which the host subject
+ * already holds, so the edge is an ordinary `prerequisite` in that ontology's
+ * `EDGES` and no area filing is owed. Asserted from BOTH sides, because the two
+ * failure modes are opposite and each is caught by only one of them: an edge
+ * "tidied" into the area's `links` as well would be a duplicate in the composed
+ * graph, which `composeAtlas` does not notice; an edge dropped from the ontology
+ * and not filed anywhere reddens nothing either, since this one gates a concept
+ * nobody has a dependent of yet.
+ *
+ * THE `links` COUNT IS ASSERTED AS STILL THREE, not as unchanged, because
+ * "unchanged" is not a thing a test can see. Three is the sixty-first's figure
+ * and the claim here is that this promotion added none to it.
+ */
+t('it stranded nothing: the edge is an ordinary entry in the ontology and links is untouched',
+  CONGRUENCES_AND_RESIDUES.edges.some(e => e.from === 'modular-arithmetic'
+    && e.to === 'linear-congruences' && e.kind === 'prerequisite' && !!e.rationale)
+  && CONGRUENCES_AND_RESIDUES.edges.length === 1
+  // No area filed it, this one included, and the `links` list did not grow.
+  && AREAS.filter(a => (a.links ?? []).some(l => l.to === 'linear-congruences')).length === 0
+  && (P62_AREA.links ?? []).length === 3
+  // Exactly one composed prerequisite edge into it, so it is not declared twice.
+  && MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
+    && e.to === 'linear-congruences').length === 1
+  && prerequisitesOf(MATHEMATICS, 'linear-congruences').join(',') === 'modular-arithmetic'
+  // And it GATES: the far end has material, so a learner is not shown how to
+  // solve a congruence before the arithmetic it is solved in.
+  && gatingPrerequisitesOf(MATHEMATICS, 'linear-congruences').join(',') === 'modular-arithmetic',
+  `${CONGRUENCES_AND_RESIDUES.edges.length} ontology edge(s), `
+  + `${(P62_AREA.links ?? []).length} links`)
+
+/*
+ * NOTHING INTERFERING OR CREDITING WAS DESTROYED, asserted with a DIRECTION and
+ * a KIND for the reason the group above had to learn: "no edge mentions it"
+ * would be satisfied by a promotion that dropped one.
+ *
+ * The node declared no `confusedWith`, no `exercises` and no `encompasses`,
+ * checked before the deletion, so nothing of its own could strand. And unlike
+ * `modular-arithmetic` — which has an `encompasses` pointing at it from
+ * `ideals-and-quotient-rings`' `exercises` — nothing anywhere declares this one,
+ * so the absence is total in both directions and is asserted as such rather than
+ * as a count of zero over one direction.
+ *
+ * THE PLAUSIBLE INTERFERENCE IS NAMED AND DECLINED on this file's own rule: a
+ * PREREQUISITE pair is not an interference pair, so `modular-arithmetic ~
+ * linear-congruences` is absent by design and not by omission. The pair a reader
+ * might expect instead is the geometry one, and that is handled by the MUST_NOT
+ * row rather than by an edge — the two ideas share a word, not a learner's
+ * confusion between two things they have both been taught.
+ */
+t('no interference or credit edge existed to destroy, in either direction',
+  MATHEMATICS.edges.filter(e => e.kind === 'interferes_with'
+    && (e.from === 'linear-congruences' || e.to === 'linear-congruences')).length === 0
+  && MATHEMATICS.edges.filter(e => e.kind === 'encompasses'
+    && (e.from === 'linear-congruences' || e.to === 'linear-congruences')).length === 0
+  // Nothing still on the map declares it in any of the three edge-bearing
+  // fields, which is what makes the absence a fact about the graph rather than
+  // about this one node's own declarations.
+  && AREAS.flatMap(a => a.nodes).every(n =>
+    !(n.confusedWith ?? []).some(x => (x.id ?? x) === 'linear-congruences')
+    && !(n.exercises ?? []).includes('linear-congruences')
+    && !(n.encompasses ?? []).includes('linear-congruences'))
+  // The one edge out of it is its dependent's, declared at that end, so
+  // `composeAtlas` resolved it untouched and this promotion owed it nothing.
+  && MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
+    && e.from === 'linear-congruences').map(e => e.to).join(',') === 'chinese-remainder'
+  && (AREAS.flatMap(a => a.nodes).find(n => n.id === 'chinese-remainder')?.needs ?? [])
+    .join(',') === 'linear-congruences',
+  MATHEMATICS.edges.filter(e =>
+    e.from === 'linear-congruences' || e.to === 'linear-congruences')
+    .map(e => `${e.from}-${e.kind}->${e.to}`).join(' '))
+
+/*
+ * THE LIVE READY FIELD, SIXTEEN, HELD WHILE A MEMBER WAS SUBSTITUTED FOR THE
+ * THIRD CONSECUTIVE PROMOTION — which no run of three has managed before, and by
+ * the same mechanism all three times: the node spent had a dependent needing
+ * nothing else.
+ *
+ * Asserted by named membership and sorted, never by length, for the reason eight
+ * groups in this file now record. This group is the only one that holds the live
+ * field; the four before it hold literals of what each LEFT.
+ */
+t('the live ready field is sixteen, by name, and this group is the only one that says so',
+  P62_READY.map(n => n.id).slice().sort().join(',')
+    === ['chinese-remainder', 'combinatorial-identities', 'complex-numbers',
+      'constructions', 'functions-formally', 'graph-algorithms',
+      'graph-colouring-planarity', 'graphs-of-functions', 'jordan-normal-form',
+      'linear-inequalities', 'non-euclidean-geometry', 'quadratic-forms',
+      'sampling-and-bias', 'singular-value-decomposition',
+      'supremum-and-completeness', 'word-problems'].slice().sort().join(','),
+  `${P62_READY.length} ready: ${P62_READY.map(n => n.id).slice().sort().join(' ')}`)
+t('the node it spent left the field and its ONE dependent arrived',
+  !P62_READY.some(n => n.id === 'linear-congruences')
+  && isTeachable(MATHEMATICS, 'linear-congruences')
+  && P62_READY.some(n => n.id === 'chinese-remainder')
+  // ONE dependent and the yield is one, so the bound and the realisation
+  // coincide — which is why this promotion could not have held the field by luck.
+  && dependentsOf(MATHEMATICS, 'linear-congruences').join(',') === 'chinese-remainder'
+  && P62_AREA.nodes.some(n => n.id === 'chinese-remainder'),
+  `${P62_READY.length} ready; dependents: `
+  + `${dependentsOf(MATHEMATICS, 'linear-congruences').join(' ')}`)
+
+/*
+ * THE ROOT SET SUBSTITUTED A THIRD TIME ON ONE CHAIN, which is the clearest
+ * demonstration anywhere in this file of why a root set is never a count.
+ *
+ * `euclidean-algorithm` out and `modular-arithmetic` in at the fortieth,
+ * `modular-arithmetic` out and `linear-congruences` in at the sixty-first,
+ * `linear-congruences` out and `chinese-remainder` in here. Two members before
+ * and two after, every time, and three of the four pairs completely different —
+ * so a `length === 2` check would have passed across all three while the claim it
+ * made was stale twice over. `prime-distribution` is the one member that has
+ * never moved.
+ */
+t('the root set substituted a third time on the same chain, asserted by name',
+  roots(areaOntology(P62_AREA)).slice().sort().join(',')
+    === 'chinese-remainder,prime-distribution'
+  && !roots(areaOntology(P62_AREA)).includes('linear-congruences')
+  && roots(areaOntology(P62_AREA)).every(id => P62_AREA.nodes.some(n => n.id === id))
+  // The arrival is a root because its only prerequisite departed, which is the
+  // mechanism for the third time rather than a coincidence of this area's shape.
+  && prerequisitesOf(MATHEMATICS, 'chinese-remainder').join(',') === 'linear-congruences'
+  && !P62_AREA.nodes.some(n => n.id === 'linear-congruences'),
+  roots(areaOntology(P62_AREA)).join(', '))
+
+/*
+ * THE AREA'S FIGURES, owned here because this is the promotion that moved them.
+ * Nine nodes to EIGHT, a `departed` list of four — and TERRITORY HELD AT TWELVE,
+ * which is the figure worth asserting rather than the other two.
+ *
+ * A departure adds to `departed` exactly what it takes off `nodes`, so territory
+ * cannot move on a promotion and has been twelve since the fortieth. That makes
+ * it the honest measure of how close this area is to the merge question
+ * atlas-foundations.ts reserves for a person: two consecutive departures took the
+ * node count from ten to eight, and a reader measuring headroom off
+ * `nodes.length` would have concluded the area was two closer to that question
+ * when it is exactly as far away as it was. Both figures are asserted so that
+ * the distinction is checkable and not just explained.
+ */
+t('eight nodes, four departures, and twelve of territory with seven of headroom',
+  P62_AREA.nodes.length === 8
+  && (P62_AREA.departed ?? []).length === 4
+  && (P62_AREA.departed ?? []).slice().sort().join(',')
+    === 'division-algorithm,euclidean-algorithm,linear-congruences,modular-arithmetic'
+  && STUB_FLOOR_TERRITORY(P62_AREA) === 12
+  && STUB_FLOOR_TERRITORY(P62_AREA) - 5 === 7
+  && AREAS.filter(a => a.nodes.length + (a.departed?.length ?? 0) < 5).length === 0
+  // The strict node count too, since the one-sided floor group reads that and
+  // eight is still clear of it — unlike `linear-algebra`, which is AT the
+  // literal, so this area is not the one that owes anybody a merge question.
+  && P62_AREA.nodes.length >= 5
+  // Every departure is an authored concept and none is also listed as a node,
+  // which is the misuse no harness could otherwise catch: an id that was never a
+  // node of this area would buy headroom that was never spent.
+  && (P62_AREA.departed ?? []).every(id =>
+    isTeachable(MATHEMATICS, id) && !P62_AREA.nodes.some(n => n.id === id)),
+  `${P62_AREA.nodes.length} nodes + ${(P62_AREA.departed ?? []).length} departed `
+  + `= ${STUB_FLOOR_TERRITORY(P62_AREA)} territory`)
+
+/*
+ * THE ARMATURE: NO SLOT EMPTIED, AND A JUSTIFICATION SPENT.
+ *
+ * This node was not an anchor, so Hasspab's three are untouched and this is the
+ * first departure from this area in three promotions that did not force a refill.
+ * What it DID spend is the argument for the refill the sixty-first made:
+ * `chinese-remainder` was chosen partly because it needs `linear-congruences`
+ * and so "cannot be a candidate until another promotion lands". This is that
+ * promotion, one run later, so the anchor is READY one run after being chosen for
+ * not being able to be — exactly what the sixtieth did to the fifty-ninth's graph
+ * anchor.
+ *
+ * THE ANCHOR IS LEFT ALONE AND THE SPEND IS ASSERTED, which is the move the
+ * sixtieth established and the thing this group exists to make checkable. An
+ * anchor being ready is not an anchor being gone; nothing about that choice was
+ * shown wrong, only overtaken; and re-picking on the run that spent the criterion
+ * would discard a one-promotion-old judgement in favour of this one's. So both
+ * halves are here: the gate the refill was chosen for, and that this promotion
+ * walked through it.
+ */
+t('no anchor slot emptied, and the refill\'s durability is spent rather than re-picked',
+  (regionBy('hasspab').anchors ?? []).slice().sort().join(',')
+    === 'chinese-remainder,prime-distribution,quadratic-reciprocity'
+  && !(regionBy('hasspab').anchors ?? []).includes('linear-congruences')
+  // An anchor must be a node of `area`, which a departure from that area is
+  // exactly the thing that can break — and here the departing node was not one.
+  && (regionBy('hasspab').anchors ?? []).every(id =>
+    P62_AREA.nodes.some(n => n.id === id))
+  // The spend: the gate it was chosen for is now written, so the anchor is ready.
+  && prerequisitesOf(MATHEMATICS, 'chinese-remainder').join(',') === 'linear-congruences'
+  && isTeachable(MATHEMATICS, 'linear-congruences')
+  && P62_READY.some(n => n.id === 'chinese-remainder')
+  // And the region's `authored` claim grew with the subject rather than being
+  // re-made: still one entry, still claimed exactly once across the table.
+  && (regionBy('hasspab').authored ?? []).join(',') === 'congruences-and-residues'
+  && armatureFaults.length === 0,
+  `${(regionBy('hasspab').anchors ?? []).join(' ')}; `
+  + `faults: ${armatureFaults.join('; ') || 'none'}`)
+
+/*
+ * THE PREREQUISITE'S OWN CROSS-REFERENCE WAS MADE FALSE BY THIS PROMOTION AND
+ * HAS BEEN CORRECTED, which is a cost no previous promotion in this area paid.
+ *
+ * `euclidean-algorithm`'s last subgoal has always pointed at this concept — "the
+ * version of this that uses congruence notation is `linear-congruences`" — and
+ * it used to go on "two steps up the number-theory area", which stopped being
+ * true the moment the node became a concept. That is learner-facing prose in a
+ * shipped subject, so leaving it would have sent a reader to look for a node that
+ * is a concept, which is the same confusion the subject-id hazard above is about.
+ *
+ * ASSERTED FROM BOTH ENDS, because a cross-reference is only worth having if the
+ * thing it points at really does what it promises. The sentence names the
+ * concept; the concept's third point really does solve 84x ≡ 36 (mod 360) by
+ * scaling that identity; and the identity in that sentence is the one the
+ * material divides and scales. A citation nobody checks is how two files drift
+ * into disagreeing about the same numbers.
+ */
+t('the prerequisite\'s pointer at this concept is correct and the concept honours it',
+  (() => {
+    const ea = conceptById(ARITH_ONTOLOGY, 'euclidean-algorithm')
+    const lc = conceptById(CONGRUENCES_AND_RESIDUES, 'linear-congruences')
+    if (!ea || !lc) return false
+    const eaProse = ea.knowledgePoints
+      .flatMap(p => p.workedExample.subgoals.map(s => s.detail)).join(' ')
+    const lcProse = lc.knowledgePoints
+      .flatMap(p => [p.workedExample.problem, p.workedExample.answer,
+        ...p.workedExample.subgoals.map(s => s.detail)]).join(' ')
+    return /`linear-congruences`/.test(eaProse)
+      // The stale locator is gone and the live one names the subject instead.
+      && !/two steps up the number-theory area/.test(eaProse)
+      && /congruences-and-residues/.test(eaProse)
+      // The identity both files work, and the congruence the pointer promises.
+      && /12 = \(−3\)·360 \+ 13·84/.test(eaProse)
+      && /12 = \(−3\)·360 \+ 13·84/.test(lcProse)
+      && /84x ≡ 36 \(mod 360\)/.test(lcProse)
+  })(),
+  `pointer honoured: ${/`linear-congruences`/.test(
+    conceptById(ARITH_ONTOLOGY, 'euclidean-algorithm').knowledgePoints
+      .flatMap(p => p.workedExample.subgoals.map(s => s.detail)).join(' '))}`)
+
+/*
+ * THE PATTERN IS THE NODE'S OWN, BOTH BRANCHES HAVE A ROW, AND ONE OF THE TWO
+ * ROWS IS WORTH LESS THAN THE OTHER.
+ *
+ * The identity of the two patterns is what makes "widening is a separate change"
+ * a fact rather than a promise. The two TITLES rows are the sixtieth's
+ * dead-branch rule applied, and the MUST_NOT row is the near miss that the one
+ * plausible widening takes. What is asserted here is the part the rows cannot
+ * say: that the unverified branch and the near miss are the SAME branch, so
+ * whoever measures the first against a provider is the person who must not
+ * relax it.
+ */
+t('the concept\'s pattern is the node\'s, both branches fire, and the near miss misses',
+  (() => {
+    const m = conceptById(MATHEMATICS, 'linear-congruences')?.scope?.match
+    if (!m) return false
+    return String(m) === String(/\b(linear congruence|modular multiplicative inverse)\b/i)
+      // Both branches fire, which is what the two rows above pin.
+      && m.test('Modular multiplicative inverse')
+      && m.test('Linear congruence')
+      // The near miss misses, and on a word boundary alone.
+      && !m.test('Linear congruential generator')
+      && /\blinear congruen/i.test('Linear congruential generator')
+      // And the collision the geometry concept's own comment points at is
+      // refused from this side too.
+      && !m.test('Congruence (geometry)')
+      // The titles an encyclopaedia really files this material under belong to
+      // other concepts, which is the shortfall the scope comment records.
+      && !m.test('Modular arithmetic')
+      && !m.test('Chinese remainder theorem')
+  })(),
+  `${conceptById(MATHEMATICS, 'linear-congruences')?.scope?.match}`)
 
 t('and the composed graph has no structural problems after this one either',
   shippedAtlasProblems().length === 0,

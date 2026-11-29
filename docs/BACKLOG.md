@@ -237,7 +237,9 @@ green in both runs, which is the point.
 still has `app_deploy.pre_deploy_test: null`. `app_deploy_service.py` rsyncs
 `working_dir` from the materialized checkout and *then* runs that command with
 `shell=True, cwd=work_dir`, abandoning the run on a non-zero exit with
-`Pre-deploy tests failed`. Setting it to `npm run test:types` turns this class
+`Pre-deploy tests failed` — recorded as a failed `deployment_history` row under
+that note, so a refused release is as visible as a broken one and tells itself
+apart from one by wording. Setting it to `npm run test:types` turns this class
 of defect from a failed build into a refused one. `work_dir` is
 `/home/zach/.local/share/templedb/fhs-deployments/bza/working/frontend`, which
 is where `build_cmd` runs too, so the gate reads the same packages the build
@@ -302,13 +304,13 @@ Two things not to get wrong:
 - `--skip-tests` bypasses it. So this gates the ordinary path, not a determined
   one, and a green release is not by itself proof the check ran.
 
-Re-verified on every parked run between 2026-11-24 14:16 and 2026-11-27 13:18
-UTC, latest at 13:18, each pass re-running the checks rather than quoting the
-pass before it. All of it still holds: `pre_deploy_test` null, `app_deploy`
-exactly the eleven keys `from_dict` reads, `test:types` first in the `npm test`
-chain, `tests/typecheck.mjs` 176 lines in the DB, and the gate exiting 0 run
-directly in `work_dir`. Nothing about the fix has moved in four days. The item
-is one command wide and stays open only because that command is denied.
+Re-verified on every parked run between 2026-11-24 14:16 and 2026-11-29 19:40
+UTC, each pass re-running the checks rather than quoting the pass before it.
+All of it still holds: `pre_deploy_test` null, `app_deploy` exactly the eleven
+keys `from_dict` reads, `test:types` first in the `npm test` chain,
+`tests/typecheck.mjs` 176 lines in the DB, and the gate exiting 0 run directly
+in `work_dir`. Nothing about the fix has moved in five days. The item is one
+command wide and stays open only because that command is denied.
 
 Read the null out of `projects.deployment_config` with a SELECT, not with
 `deploy project-config bza`: the read-only print is itself a `deploy` verb and
@@ -328,28 +330,48 @@ half to read:
   item 1's "two non-script hits" was. The half that decides whether setting the
   value is safe is *read by*, and that is still two files, `deploy_project.py`
   and `app_deploy_service.py`. Count readers by what consumes the value.
-- `deployment_history` for bza was 366 rows, then 367, then 373, 377, and is
-  379 — head is row 460, started 2026-11-27 13:51 UTC. The claim that matters
-  is the zero and not the total: no row at any of those counts carries
-  `groups_deployed`, so the group orchestrator has still never deployed this
-  project and the path this item gates is the path that runs.
+- `deployment_history` for bza gains a few rows a day — it was 366 on
+  2026-11-26 and is 388, head row 469 started 2026-11-29 03:19 UTC. Every pass
+  has read a different total, which is why the total is not the claim. The
+  claim is the zero: no row at any count has ever carried `groups_deployed`, so
+  the group orchestrator has still never deployed this project and the path
+  this item gates is the path that runs.
 - **Which rows carry `Build failed (exit 1)` moves too, and none of the recent
-  ones is this item's defect.** It was rows 441 and 442; then 450; then 455;
-  then 441, 442, 450, 455 and 459; it is now those five plus 463 and 464. The
-  three middle ones are the same event
-  three times, which is what turned the concurrency reading from a mechanism at
-  hand into the one to start from. Each is a failure with a success 32–35
-  seconds behind it — 450/451, 455/456, 459/460 — where the second run began
-  while the first was still running and no commit landed between the two
+  ones is this item's defect.** Seven rows carry it since 2026-11-23, and they
+  are three different causes: 441 and 442 are the type error this item exists
+  for; 450, 455 and 459 are one concurrency defect three times; 463 and 464 are
+  a lint error. The list has grown at most passes, and reading the growth as
+  the type error returning is the mistake this bullet is here to prevent — read
+  the pairing instead. Each of the concurrency three is a failure with a success
+  32–35 seconds behind it — 450/451, 455/456, 459/460 — where the second run
+  began while the first was still running and no commit landed between the two
   starts, so each failure and the success behind it built the same sources.
   `app_deploy_service.py` took no lock, `_sync_from_checkout` rsyncs
   `-a --delete` into `work_dir`, and the build runs with `cwd=work_dir`, so a
   second deploy starting mid-build deleted and rewrote the tree underneath the
-  first. That was an earlier item of this file and the service now refuses the
-  second deploy instead (templedb 920D4FC185B2917C, 2026-11-28), which takes
-  effect at the next NixOS rebuild and not before — so until that rebuild, keep
-  reading a new `Build failed` row as a possible overlap rather than as the type
-  error coming back.
+  first.
+
+  **That route is closed, and the closure changes how to read a new failure
+  row.** It was an earlier item of this file, fixed in templedb
+  920D4FC185B2917C (2026-11-28 05:06 UTC), and that fix was inert until a
+  rebuild — which has now happened: NixOS system generation 398, built
+  2026-11-28 07:36 CST, which is 13:36 UTC and so three hours before row 464.
+  Both clocks are given because the first draft of this line subtracted them
+  as if they were one. The installed
+  service under `/run/current-system` carries `_acquire_work_dir_lock`, a
+  non-blocking `flock` taken in `deploy()` before `_deploy_locked` reaches
+  `_sync_from_checkout`, so the second deploy is refused rather than admitted.
+  Read a new `Build failed` row as a build that genuinely failed; the overlap
+  reading was right for rows 450, 455 and 459 and should not be reached for
+  again. Confirm the rebuild took by grepping the installed file for
+  `_acquire_work_dir_lock` rather than by the generation date, since a
+  generation can be built for anything.
+
+  One thing to know before looking for the next overlap: **a refused deploy
+  records nothing in `deployment_history`**, deliberately, because a row for it
+  would read as a deploy that failed. So an overlap now leaves no trace in that
+  table at all, which also means the table cannot tell you whether the lock has
+  ever fired. Only the deploy command's own output names the refusal.
 
   Rows 463 and 464 are what the other reading looks like, and they were a real
   defect rather than an overlap: two raw `"` characters in JSX text in
@@ -357,7 +379,7 @@ half to read:
   `react/no-unescaped-entities` reports as an error, so `next build` failed at
   the lint stage after compiling cleanly. They were an item of this file and
   are fixed — E7E28EE6B6924680, 2026-11-28 16:57:35, escaping them as
-  `&ldquo;`/`&rdquo;` — with rows 465 through 468 all `success` behind it.
+  `&ldquo;`/`&rdquo;` — and every bza deploy since has succeeded.
   Note what distinguishes 464/465 from the concurrency pairs, because the two
   shapes are a failure followed by a success either way: the pairs are 32–35
   seconds apart with **no commit between the two starts**, where 465 began
@@ -370,8 +392,12 @@ half to read:
   sets `typescript.ignoreBuildErrors: false`, so the succeeding build of each
   pair type-checked the very sources its predecessor had just failed on. The
   load-bearing half of this evidence is about wording rather than count and is
-  unchanged: the string is `app_deploy_service.py`'s own, lines 443 and 449,
-  which is what proves the gated path is the path that runs.
+  unchanged: the string is `app_deploy_service.py`'s own
+  `f"Build failed (exit {build_result.returncode})"`, which is what proves the
+  gated path is the path that runs. Grep for it rather than citing a line
+  number — this item said "lines 443 and 449" and the lock commit pushed them
+  to 602 and 608, which is incidentally one more way to tell which version of
+  the service is installed.
 
   It would have passed 463 and 464 too, and that is the one reason to read them
   here rather than as closed history: `npm run test:types` runs `tsc --noEmit`,
@@ -393,25 +419,27 @@ half to read:
   Two cautions if you measure this yourself. `started_at`/`completed_at` and
   `duration_ms` disagree — row 450 spans 49s between the columns and records
   87866ms, row 455 spans 48s and records 84792ms — so do not compute elapsed
-  from the pair; the overlap holds under either reading. And the gate inherits
-  that mechanism while it lasts: `pre_deploy_test` runs in that same `work_dir`
-  immediately before the build, so a deploy starting mid-run can make it go red
-  for a reason that is nothing to do with the code — a second route to a false
-  red on the one check being trusted, alongside the dependency-addition one
-  above. The service refuses the overlapping deploy as of templedb
-  920D4FC185B2917C, which closes that route, but only from the next NixOS
-  rebuild; until then both routes are live.
-- `work_dir`'s `package-lock.json` mtime advances on every deploy — `ls` now
-  prints 2026-11-26 20:35, which is local time (CST, UTC−6) and so 2026-11-27
-  02:35 UTC, the `started_at` of row 458, the deploy that rewrote it — while
-  its `node_modules` stays 2026-10-15. Earlier passes read the same way at
-  2026-11-25 21:42 and 2026-11-26 14:19 (rows 447 and 454), and one of those
-  got written down as `14:59`, which is the UTC `started_at` of row 448 and not
-  anything `ls` printed; the two clocks are six hours apart and this is the
-  second place in this file where that has bitten, the other being item 2. So
-  an `ls -l` there shows a lock that appears to have moved past its install,
-  which is exactly the false-red state the warning above describes, and it will
-  show that again after every deploy. The content has not moved: the rsync
+  from the pair; the overlap holds under either reading. And the gate used to
+  inherit that mechanism: `pre_deploy_test` runs in that same `work_dir`
+  immediately before the build, so a deploy starting mid-run could have made it
+  go red for a reason nothing to do with the code. The lock closed that — the
+  gate runs inside `_deploy_locked`, so it is held for the length of it — which
+  leaves the dependency-addition route above as the only way this check goes
+  falsely red. That is the one thing the rebuild bought this item: a red gate
+  is now worth believing.
+- `work_dir`'s `package-lock.json` mtime advances on every deploy and lands a
+  minute or so *before* the `started_at` of the most recent one, because the
+  rsync runs before the tracking row is created — and six hours off it on top
+  of that, because `ls` prints local time (CST, UTC−6) and the column is UTC.
+  As this is written `ls` shows 2026-11-28 21:18, which is 2026-11-29 03:18
+  against row 469's 03:19:11 start, while its `node_modules` stays
+  2026-10-15. Do not quote the stamp: it moves within hours, and one
+  earlier pass wrote down `14:59`, which was a UTC `started_at` and not
+  anything `ls` had printed. This is the second place in this file where those
+  two clocks have bitten, the other being item 2. So an `ls -l` there shows a
+  lock that appears to have moved past its install, which is exactly the
+  false-red state the warning above describes, and it will show that again
+  after every deploy. The content has not moved: the rsync
   recopies the file each time and only the mtime changes, and the file is still
   666475 bytes at `d4b2a40f…`, the hash `source_snapshots` has carried since
   2026-10-16. Compare the hash, not the timestamp, before concluding the tree

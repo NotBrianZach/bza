@@ -613,10 +613,22 @@ const CONCEPTS: Concept[] = [
               detail:
                 'Going left multiplies by ten each step, so going right divides by ten each step: ' +
                 '10⁰, then 10⁻¹ = 1/10, then 10⁻² = 1/100.',
+              socratic:
+                'One step left multiplies a multiplier by ten — that is the rule that made the 4 '
+                + 'of 4073 worth 4·10³, and nothing in it says where to stop. 2.37 has two digits '
+                + 'sitting to the right of the units. Run the same rule backwards: what does one '
+                + 'step right have to do to a multiplier, and what does that make the first place '
+                + 'past 10⁰ worth?',
             },
             {
               label: 'Attach the digits',
               detail: '2·10⁰ + 3·10⁻¹ + 7·10⁻².',
+              socratic:
+                'The rule you used on 4073 was that the rightmost digit sits at position 0, and '
+                + 'the rightmost digit here is the 7. Take that reading seriously for a moment and '
+                + 'work out what it would make 2.37 worth. What is the dot doing that the old rule '
+                + 'had no way to account for, and once you have settled where position 0 is, which '
+                + 'digit does each of your three multipliers belong to?',
             },
             {
               label: 'Add it up exactly',
@@ -624,6 +636,13 @@ const CONCEPTS: Concept[] = [
                 '2 + 3/10 + 7/100. Over a hundredth: 200/100 + 30/100 + 7/100 = 237/100. Which is ' +
                 'the observation that a terminating decimal is a fraction whose denominator is a ' +
                 'power of ten — read off the numeral directly.',
+              socratic:
+                'Carrying worked by trading ten of one place for one of the place above. Run that '
+                + 'trade downward instead and one tenth becomes ten hundredths, one unit a hundred '
+                + 'of them — so the whole of 2.37 can be counted in hundredths and nothing is '
+                + 'rounded away. Counted that way, what are the digits 2, 3 and 7 doing in the '
+                + 'numerator, and which place of the numeral is the one that decided the '
+                + 'denominator?',
             },
           ],
           answer: '2·10⁰ + 3·10⁻¹ + 7·10⁻² = 237/100',
@@ -3059,9 +3078,11 @@ const CONCEPTS: Concept[] = [
                 + 'combination by 5: 60 = (−15)·360 + 65·84. The check is −5400 + 5460 = 60. '
                 + 'Nothing was re-derived — the coefficients from the previous point were '
                 + 'multiplied by 5 — which is the practical payoff of having the combination at '
-                + 'all. The map puts the version of this that uses congruence notation at '
-                + '`linear-congruences`, two steps up the number-theory area, and that is the '
-                + 'same test in a different language.',
+                + 'all. The version of this that uses congruence notation is '
+                + '`linear-congruences`, now authored as the second concept of '
+                + '`congruences-and-residues`, and that is the same test in a different '
+                + 'language: its third point solves 84x ≡ 36 (mod 360) by scaling this very '
+                + 'identity by 3 instead of by 5.',
               socratic:
                 '60 is 5 twelves. You already have 12 = (−3)·360 + 13·84. What do you do to that '
                 + 'identity to get 60 on the left, and what are the two coefficients then?',

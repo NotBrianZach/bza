@@ -1631,10 +1631,28 @@ const CONCEPTS: Concept[] = [
             {
               label: 'Compute',
               detail: '2·(−3) − (−1)·6 = −6 + 6 = 0.',
+              socratic:
+                'Running the cross-check here needs no new rule — it is the same crosswise ' +
+                'arrangement of the same four numbers as on the pair before. The arithmetic is ' +
+                'not the same, though: two of these four carry a minus sign, and crosswise ' +
+                'pairing sends one of them into each product rather than both into the same one, ' +
+                'so the sign of each product is settled on its own account before the ' +
+                'subtraction is reached at all. Which two products does the pairing give here, ' +
+                'and what does taking the second from the first come to once the sign the second ' +
+                'carries is allowed for?',
             },
             {
               label: 'So the pair is dependent',
               detail: 'Which the first point already showed directly: w = 3u.',
+              socratic:
+                'The rule from the previous point asks one thing of that number — whether it is ' +
+                'zero — and this time it is. But this particular pair is the one this concept ' +
+                'opened with, and it was settled there with no cross-check anywhere in sight: w ' +
+                'was found to be a plain multiple of u, and weights were produced that drove the ' +
+                'combination onto the origin. So the zero you are holding is not news about u ' +
+                'and w. What does the rule read off it, and given that the matter was already ' +
+                'closed, what is it that this second and quite differently built route actually ' +
+                'establishes?',
             },
             {
               label: 'The cost, stated plainly',
@@ -1642,6 +1660,15 @@ const CONCEPTS: Concept[] = [
                 'Two vectors and still only a line. The target (7, 0) is unreachable from {u, w} ' +
                 'however the weights are chosen, while {u, v} reached it with weights 3 and 1. ' +
                 'Adding more copies of the same direction never helps.',
+              socratic:
+                'Both of the sets you have worked with hold exactly two vectors, and that is the ' +
+                'end of what they have in common: a 3 on u and a 1 on v built (7, 0) outright, ' +
+                'whereas the first point of this concept pinned down everything {u, w} can ' +
+                'build — the line through u — and piling on further copies of w only scales u ' +
+                'again, which never leaves that line. So two sets of the same size are not ' +
+                'describing the same amount. Where does that leave (7, 0) for anyone working ' +
+                'from {u, w}, and what does it say about using the number of vectors in a set as ' +
+                'the measure of how much the set can describe?',
             },
           ],
           answer: '0 — dependent, so the pair spans a line and not the plane',

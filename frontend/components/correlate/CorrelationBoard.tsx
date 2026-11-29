@@ -25,6 +25,8 @@ import {
   isSelfReply, radioRefusal, selfRepliesLeft, selfReplyRefusal, shouldAutoRadio,
   RADIO_HINT, RADIO_LABEL,
 } from '@/lib/correlate/continuation'
+import { djForSession, type Dj } from '@/lib/correlate/djs'
+import { allDjs, getChosenDjId, saveCustomDj, setChosenDjId } from '@/lib/djStore'
 import {
   isStationTurn, stationRefusal, STATION_BASIS, STATION_HINT, STATION_LABEL,
   STATION_LOOKAHEAD, STATION_TURN_LINE,
@@ -643,6 +645,40 @@ export default function CorrelationBoard({
   }, [session.id, tuning])
 
   /**
+   * ── THE OPENING ───────────────────────────────────────────────────────────
+   *
+   * Who is picking, which DJs this browser knows about, and whether the
+   * write-your-own form is showing. Read from localStorage in an effect rather
+   * than in a useState initialiser, because this component server-renders and a
+   * localStorage read during the first render is a hydration mismatch.
+   */
+  const [djs, setDjs] = useState<Dj[]>([])
+  const [chosenDjId, setChosenDj] = useState<string | null>(null)
+  const [writingDj, setWritingDj] = useState(false)
+  const [draftDj, setDraftDj] = useState({ name: '', from: '', is: '', brief: '' })
+  const [opening, setOpening] = useState(false)
+  const [openMiss, setOpenMiss] = useState('')
+
+  useEffect(() => {
+    setDjs(allDjs())
+    setChosenDj(getChosenDjId())
+  }, [])
+
+  /**
+   * The DJ on duty: the one this browser chose, else the one this session has.
+   *
+   * `djForSession` is deterministic, so a player who never opens the picker
+   * still gets the same character every time they come back to this game —
+   * which is the only thing that makes the character noticeable at all.
+   */
+  const dj: Dj | null = useMemo(() => {
+    const pool = djs.length > 0 ? djs : null
+    if (!pool) return null
+    return pool.find(d => d.id === chosenDjId) ?? djForSession(session.id, pool.filter(d => !d.custom))
+  }, [djs, chosenDjId, session.id])
+
+
+  /**
    * Fold a recorded turn into the board.
    *
    * `takeFocus` defaults to true because a turn the player just took is the turn
@@ -705,6 +741,56 @@ export default function CorrelationBoard({
       }
     }
   }, [focusOn, updateSession])
+
+  /**
+   * Ask the DJ to open, then play what it chose as the player's own move.
+   *
+   * Two requests on purpose. The opening route returns an offering and records
+   * nothing; this posts it through the ordinary turn route, so the opening is a
+   * real move with every guard applied to it — including the server re-looking
+   * up the offering by id, which is what stops a client putting anything it
+   * likes on the table. See the route's header.
+   *
+   * Defined below `absorb` rather than beside the other opening state, because
+   * it calls it: declared above, `absorb` would be a dependency this cannot
+   * name, which works at runtime — nothing calls this during render — and is
+   * exactly the shape that stops working the day somebody memoises something.
+   */
+  const openForMe = useCallback(async () => {
+    if (opening || pending) return
+    setOpening(true)
+    setOpenMiss('')
+    try {
+      const custom = dj?.custom ? dj : null
+      const res = await authedFetch('/api/correlate/open', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: session.id,
+          tuning,
+          djId: dj?.id,
+          ...(custom ? { customDj: { name: custom.name, from: custom.from, is: custom.is, brief: custom.brief } } : {}),
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) { setOpenMiss(data?.error ?? 'That did not go through.'); return }
+      if (!data?.offering) {
+        setOpenMiss('Nothing it named could be found in the catalogue. Try again, or open it yourself.')
+        return
+      }
+      const turn = await postTurn({
+        medium: data.offering.medium,
+        offeringId: data.offering.id,
+        framing: data.offering.framing,
+      })
+      absorb(turn)
+      track('correlate_opened_by_dj', { game: branch.mode, dj: dj?.id ?? 'none', medium: data.offering.medium })
+    } catch (e: any) {
+      setOpenMiss(e?.message ?? 'That did not go through.')
+    } finally {
+      setOpening(false)
+    }
+  }, [opening, pending, dj, session.id, tuning, postTurn, absorb, branch.mode])
 
   /**
    * The partner answers its own offering, once.
@@ -2351,6 +2437,107 @@ export default function CorrelationBoard({
                   : 'A new thread, with nothing on the table. Offer anything.'}
               </p>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">{composerGame.pieces.goal}</p>
+
+              {/* ── SOMEBODY ELSE CAN PUT THE FIRST RECORD ON ──────────────────
+                  An empty table asks the player to INVENT, which is the hardest
+                  move in the game and the one a new player is least equipped
+                  for. One press and there is something to disagree with.
+
+                  The composer below is untouched and still the way to open it
+                  yourself — this is an addition, not a replacement, and the
+                  line under the button says so rather than leaving somebody to
+                  wonder whether they are allowed. */}
+              {dj && (
+                <div className="mt-4 pt-4 border-t border-gray-200/70 dark:border-gray-700/70">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                      onClick={() => { void openForMe() }}
+                      disabled={opening || pending}
+                      className={`flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full ${accent.bg} ${accent.text} hover:brightness-95 dark:hover:brightness-110 transition-all disabled:opacity-50`}
+                    >
+                      {opening ? <Loader2 size={12} className="animate-spin" /> : <Radio size={12} />}
+                      {opening ? 'Picking…' : 'Open it for me'}
+                    </button>
+                    {/* Named, because the character is the entire point: an
+                        opening you cannot attribute is indistinguishable from a
+                        shuffle, and a player who can see WHO chose has somebody
+                        to disagree with. */}
+                    <select
+                      value={dj.id}
+                      onChange={e => {
+                        const id = e.target.value
+                        if (id === '__write__') { setWritingDj(true); return }
+                        setChosenDj(id); setChosenDjId(id)
+                        track('correlate_dj_chosen', { dj: id })
+                      }}
+                      className="text-[11px] bg-transparent text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600 rounded-full px-2 py-1 focus:outline-none"
+                      aria-label="Who is picking"
+                    >
+                      {djs.map(d => (
+                        <option key={d.id} value={d.id}>{d.name} — {d.from}</option>
+                      ))}
+                      <option value="__write__">Write your own…</option>
+                    </select>
+                  </div>
+                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-2">
+                    {dj.is} <span className="text-gray-400 dark:text-gray-500">Or make the first move yourself below — nothing about that has changed.</span>
+                  </p>
+                  {openMiss && (
+                    <p className="text-[11px] text-amber-600 dark:text-amber-400 mt-2">{openMiss}</p>
+                  )}
+
+                  {/* Four fields, and only two are required. A persona written in
+                      thirty seconds is the point; a form would defeat it. */}
+                  {writingDj && (
+                    <div className="mt-3 space-y-2">
+                      <div className="flex gap-2">
+                        <input
+                          value={draftDj.name}
+                          onChange={e => setDraftDj(d => ({ ...d, name: e.target.value }))}
+                          placeholder="Name"
+                          className="flex-1 min-w-0 text-[11px] px-2 py-1 rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800"
+                        />
+                        <input
+                          value={draftDj.from}
+                          onChange={e => setDraftDj(d => ({ ...d, from: e.target.value }))}
+                          placeholder="From (optional) — e.g. Hull, 2004"
+                          className="flex-1 min-w-0 text-[11px] px-2 py-1 rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800"
+                        />
+                      </div>
+                      <textarea
+                        value={draftDj.brief}
+                        onChange={e => setDraftDj(d => ({ ...d, brief: e.target.value }))}
+                        placeholder="What do they reach for? Write it to them: “You open with…”"
+                        rows={3}
+                        className="w-full text-[11px] px-2 py-1 rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 resize-none"
+                      />
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => {
+                            const saved = saveCustomDj(draftDj)
+                            if (!saved) { setOpenMiss('A DJ needs a name and something they reach for.'); return }
+                            setDjs(allDjs())
+                            setChosenDj(saved.id); setChosenDjId(saved.id)
+                            setWritingDj(false)
+                            setDraftDj({ name: '', from: '', is: '', brief: '' })
+                            setOpenMiss('')
+                            track('correlate_dj_written', {})
+                          }}
+                          className={`text-[11px] font-medium px-2.5 py-1 rounded-full ${accent.bg} ${accent.text}`}
+                        >
+                          Save and pick them
+                        </button>
+                        <button
+                          onClick={() => { setWritingDj(false); setOpenMiss('') }}
+                          className="text-[11px] text-gray-500 dark:text-gray-400 px-2 py-1"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           ) : (
             <>

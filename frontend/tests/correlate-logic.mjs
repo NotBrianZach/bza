@@ -53,6 +53,7 @@ function build() {
     join('lib', 'correlate', 'voice.ts'),
     join('lib', 'correlate', 'naming.ts'),
     join('lib', 'correlate', 'voices.ts'),
+    join('lib', 'correlate', 'djs.ts'),
     join('lib', 'offerings', 'composed.ts'),
     join('lib', 'offerings', 'shared.ts'),
     join('lib', 'offerings', 'knowledge.ts'),
@@ -94,6 +95,7 @@ function build() {
     voice:     require(join(outDir, 'correlate', 'voice.js')),
     naming:    require(join(outDir, 'correlate', 'naming.js')),
     voices:    require(join(outDir, 'correlate', 'voices.js')),
+    djs:       require(join(outDir, 'correlate', 'djs.js')),
     composed:  require(join(outDir, 'offerings', 'composed.js')),
     knowledge: require(join(outDir, 'offerings', 'knowledge.js')),
     commons:   require(join(outDir, 'offerings', 'commons.js')),
@@ -113,6 +115,10 @@ const {
   availableMedia, playableMedia, resolveMedia, replyMediaFor,
 } = M.media
 const { KNOWLEDGE_MEDIA, isKnowledge, inScope, trimExtract, firstSentence } = M.knowledge
+const {
+  DJS, DJ_IDS, DEFAULT_DJ_ID, getDj, normalizeDj, djForSession, djBrief,
+  DJ_BRIEF_MAX, DJ_REACH,
+} = M.djs
 const {
   englishLabel, plainText, visibleHtml, looksLikeArtwork, formFromCategories, namesAHistoricalYear,
   mentionsQuery, distinctiveTokens, answersQuery, splitNamed, namesOnlyModernYears,
@@ -1288,8 +1294,14 @@ t('a short mute list is still named', (() => {
 
 group('startingTuning — the default is not the same thing as neutral')
 const START = startingTuning(ALL_MEDIA)
-/** The three media a new game leaves open. */
-const LIVE3 = ['music', 'artwork', 'passage']
+/**
+ * The media a new game leaves open — one, now.
+ *
+ * It was `['music', 'artwork', 'passage']` at 90/5/5. The two 5s were each
+ * defensible and together they made the default vague: one turn in twenty
+ * arrived in a medium nobody had asked for. The default is a station now.
+ */
+const LIVE_MEDIA = ['music']
 // The empty object stays the identity element; what changed is only what a new
 // session is created holding. Every "a neutral tuning says nothing" guarantee
 // above is therefore untouched, which is why none of them needed editing.
@@ -1299,25 +1311,30 @@ t('the default is not', !isNeutral(START))
 // game is filtered from its first turn rather than from whenever the player
 // notices the panel.
 t('a new game is proportioned from turn one', isProportioned(START))
-// The headline numbers. 90/5/5 is only expressible by muting the rest: nine media
-// left at 50 would hand music 90/540, which is the seventeen per cent §16a is
-// about. The weights also sum to 100, so they read as their own percentages.
-t('a new game asks for 90% music', (() => {
+// The headline number, and it is one number now. A single live medium is still
+// only expressible by muting the rest: eleven media left at 50 would hand music
+// 100/650, which is the fifteen per cent §16a is about.
+t('a new game is songs and nothing else', (() => {
   const pct = targetShares(START, ALL_MEDIA).music
-  return pct > 0.89 && pct < 0.91
+  return pct > 0.999
 })(), JSON.stringify(targetShares(START, ALL_MEDIA).music))
-t('and 5% art', (() => {
-  const pct = targetShares(START, ALL_MEDIA).artwork
-  return pct > 0.04 && pct < 0.06
-})(), JSON.stringify(targetShares(START, ALL_MEDIA).artwork))
-t('and 5% from the reader’s own books', (() => {
-  const pct = targetShares(START, ALL_MEDIA).passage
-  return pct > 0.04 && pct < 0.06
-})(), JSON.stringify(targetShares(START, ALL_MEDIA).passage))
-t('everything else is muted', (() => {
+// The two that went. Asserted as absences rather than deleted, because "art used
+// to arrive on its own and no longer does" is the part of this change somebody
+// will want to find later — and because a 5 creeping back in would otherwise
+// restore the vagueness silently.
+// Absent from targetShares rather than present as 0 — it drops muted media
+// entirely — so the assertion is about the key not being there. `=== 0` passed
+// nothing and failed everything, which is at least the honest direction for a
+// wrong assertion to fail in.
+t('art does not arrive unasked any more',
+  targetShares(START, ALL_MEDIA).artwork === undefined
+  && mutedMedia(START, ALL_MEDIA).includes('artwork'))
+t('nor does the reader’s own library',
+  targetShares(START, ALL_MEDIA).passage === undefined
+  && mutedMedia(START, ALL_MEDIA).includes('passage'))
+t('everything but music is muted', (() => {
   const never = mutedMedia(START, ALL_MEDIA)
-  return never.length === ALL_MEDIA.length - 3
-    && !never.some(m => m === 'music' || m === 'artwork' || m === 'passage')
+  return never.length === ALL_MEDIA.length - 1 && !never.includes('music')
 })(), mutedMedia(START, ALL_MEDIA).join(','))
 // `passage` is the one medium a retry refuses — it searches the reader's own
 // books and can come back empty through nobody's fault. Unmuting it is a choice
@@ -1361,29 +1378,34 @@ t('the default asks for no abstraction and no nostalgia', (() => {
   return !d.includes(TUNING_AXES.nostalgia.stops[3].slice(0, 30))
     && !d.includes(TUNING_AXES.abstraction.stops[3].slice(0, 30))
 })())
-// Muting nine of twelve media leaves the reply guarantee resting on the two
-// catalogues, so both had better actually be reachable.
-t('the default leaves music, art and the library answerable', (() => {
+/*
+ * Muting eleven of twelve puts the whole reply guarantee on ONE catalogue, which
+ * is the real cost of this default and the thing to keep an eye on: a Deezer
+ * outage is now a dead default rather than a thinner one. The composed floor in
+ * the turn route is what stands behind it — see the note on STARTING_SHARES.
+ */
+t('the default leaves exactly one medium answerable', (() => {
   const live = weightedReplyMedia(START, ALL_MEDIA)
-  return live[0] === 'music' && live.includes('artwork') && live.includes('passage')
-    && live.length === 3
+  return live.length === 1 && live[0] === 'music'
 })(), weightedReplyMedia(START, ALL_MEDIA).join(','))
-// 5% is small enough to wonder whether it ever arrives. Both small shares are owed
-// on the first turn and roughly every twentieth after, and an adversarial model
-// that always picks the lightest medium it is allowed cannot turn one into the
-// chain.
-t('art is answerable from the first turn',
-  owedMedia(START, ALL_MEDIA, []).includes('artwork'))
-t('so is the reader’s own library',
-  owedMedia(START, ALL_MEDIA, []).includes('passage'))
-t('but a biased model cannot make the game about either', (() => {
-  const h = walk(START, LIVE3, 20, worst)
-  return ['artwork', 'passage'].every(m => h.includes(m) && h.filter(x => x === m).length <= 2)
-})(), walk(START, LIVE3, 20, worst).join(','))
-t('and a greedy one still comes out mostly music', (() => {
-  const h = walk(START, LIVE3, 20, owed => owed[0])
-  return h.filter(m => m === 'music').length / h.length >= 0.85
-})(), walk(START, LIVE3, 20, owed => owed[0]).join(','))
+t('art and the library are reachable but never owed',
+  !owedMedia(START, ALL_MEDIA, []).includes('artwork')
+  && !owedMedia(START, ALL_MEDIA, []).includes('passage')
+  && mutedMedia(START, ALL_MEDIA).includes('artwork'),
+  owedMedia(START, ALL_MEDIA, []).join(','))
+// Muted stops the PARTNER, not the player: every medium is still playable by
+// hand and still answerable when the player names one. That is the whole reason
+// a one-medium default is a station rather than a cage.
+t('a muted medium is still something the player can play',
+  ALL_MEDIA.every(m => !!getMedium(m)))
+t('an adversarial model cannot leave music, because there is nowhere to go', (() => {
+  const h = walk(START, LIVE_MEDIA, 20, worst)
+  return h.every(m => m === 'music')
+})(), walk(START, LIVE_MEDIA, 20, worst).join(','))
+t('and a greedy one agrees', (() => {
+  const h = walk(START, LIVE_MEDIA, 20, owed => owed[0])
+  return h.filter(m => m === 'music').length === h.length
+})(), walk(START, LIVE_MEDIA, 20, owed => owed[0]).join(','))
 // Computed per session, because `media` is already an intersection with what the
 // deployment can serve: a constant would leave a medium the list gained sitting at
 // the default 50 and taking a third of the answers nobody asked it for.
@@ -2997,16 +3019,21 @@ t('no game starts with any of its own core media muted',
     .every(m => shareOf(startFor(g.id), m) > MUTED_SHARE)))
 t('a game with no core media is left exactly as it was',
   JSON.stringify(startFor('tag')) === JSON.stringify(startingTuning(EVERY_MEDIUM)))
+// Against the constant, not against a literal: this assertion broke when the
+// default moved 90 → 100, which is the wrong thing for it to be sensitive to.
+// What it is about is that a game's core media are a FLOOR under the default,
+// never a replacement for it.
 t('the music-first shape survives — it is a floor, not a new default',
-  shareOf(startFor('embodiment'), 'music') === 90 &&
+  shareOf(startFor('embodiment'), 'music') === STARTING_SHARES.music &&
   Math.round(targetShares(startFor('embodiment'), EVERY_MEDIUM).music * 100) > 50)
 t('and the floor is below the weighted media rather than above them',
   CORE_MEDIUM_SHARE < STARTING_SHARES.music)
 t('a core medium the default already weights keeps the default’s number', (() => {
   // Nothing in the registry does this today, so it is asserted against a
-  // hypothetical: the `??` in startingTuning must not let a floor overwrite 90.
+  // hypothetical: the `??` in startingTuning must not let a floor overwrite the
+  // default's own number, whatever that number currently is.
   const t2 = startingTuning(EVERY_MEDIUM, ['music'])
-  return shareOf(t2, 'music') === 90
+  return shareOf(t2, 'music') === STARTING_SHARES.music
 })())
 t('core media are always media the game actually plays',
   GAME_LIST.every(g => (g.coreMedia ?? []).every(m => resolveMedia(g.media).includes(m))))
@@ -4599,6 +4626,142 @@ t('a Biodiversity Heritage Library plate is refused the same way',
 t('a museum scan with no book provenance is untouched by the refusal',
   looksLikeArtwork(em({ Categories: 'PD-Art (PD-old-100-expired)|Paintings by Vincent van Gogh', DateTimeOriginal: '1889' })))
 
+
+
+// ---------------------------------------------------------------------------
+// The DJs — who puts the first record on
+// ---------------------------------------------------------------------------
+
+group('the DJ registry — a disposition, not a filter')
+t('every DJ has the five fields a picker and a prompt both need',
+  DJS.every(d => d.id && d.name && d.from && d.is && d.brief),
+  DJS.filter(d => !(d.id && d.name && d.from && d.is && d.brief)).map(d => d.id).join(','))
+/*
+ * A PLACE, NOT AN ADJECTIVE. The first roster was dispositions without
+ * addresses — an Archivist, a Crate Digger — and "reaches for the obscure"
+ * describes a thousand records equally well, so its openings were arbitrary
+ * inside a slightly smaller box. Kingston 1976 and Sheffield 1981 were both
+ * interested in machines and bass and both suspicious of a polished take, and
+ * they do not produce remotely the same record.
+ */
+t('no two DJs are from the same place',
+  new Set(DJS.map(d => d.from)).size === DJS.length,
+  DJS.map(d => d.from).join(' | '))
+t('every place is specific enough to carry a year',
+  DJS.every(d => /\b(1[89]|20)\d{2}\b/.test(d.from)),
+  DJS.filter(d => !/\b(1[89]|20)\d{2}\b/.test(d.from)).map(d => d.id).join(','))
+// The roster is not four English-speaking cities with different weather.
+t('the roster spans more than one continent',
+  new Set(DJS.map(d => d.from.split(',')[0])).size >= 8,
+  String(new Set(DJS.map(d => d.from.split(',')[0])).size))
+t('ids are unique', new Set(DJ_IDS).size === DJS.length)
+t('the default is one of them', !!getDj(DEFAULT_DJ_ID))
+t('none of them is marked custom', DJS.every(d => !d.custom))
+// The brief is handed to the interpreter, so a long one is a prompt somebody
+// wrote by accident. Every built-in has to fit the budget a custom one is held to.
+t('no brief exceeds what a custom one is allowed',
+  DJS.every(d => d.brief.length <= DJ_BRIEF_MAX),
+  DJS.filter(d => d.brief.length > DJ_BRIEF_MAX).map(d => `${d.id}:${d.brief.length}`).join(','))
+/*
+ * A DISPOSITION, NOT A FILTER — the distinction the module exists to hold.
+ * "Only play records before 1970" is a scope and belongs in scope.ts, where it
+ * can be enforced. A brief that reads like a hard constraint would be making a
+ * promise this layer cannot keep: nothing checks the opening against it.
+ */
+t('no brief is phrased as a hard constraint',
+  DJS.every(d => !/\b(only|never play|must be|exclusively)\b/i.test(d.brief)),
+  DJS.filter(d => /\b(only|never play|must be|exclusively)\b/i.test(d.brief)).map(d => d.id).join(','))
+t('each brief is addressed to the interpreter in the second person',
+  DJS.every(d => /\bYou\b/.test(d.brief)),
+  DJS.filter(d => !/\bYou\b/.test(d.brief)).map(d => d.id).join(','))
+t('each one reads differently from the others',
+  new Set(DJS.map(d => d.brief)).size === DJS.length)
+/*
+ * NOT AN ACCENT. Every brief is taste and scene knowledge, never dialect,
+ * catchphrase or performance. A persona that reproduces how people somewhere
+ * are imagined to TALK is a costume, and it is the one thing here that could
+ * embarrass somebody actually from there. What a DJ knows is the argument;
+ * what they sound like is the voice setting, which is a different control in
+ * a different file.
+ */
+t('no brief tells the interpreter how to talk',
+  DJS.every(d => !/\b(accent|dialect|patois|slang|catchphrase|say things like|sound like you)\b/i.test(d.brief)),
+  DJS.filter(d => /\b(accent|dialect|patois|slang|catchphrase|say things like|sound like you)\b/i.test(d.brief)).map(d => d.id).join(','))
+
+group('a place is gravity, not a fence')
+/*
+ * The promise that a Kingston selector may open with a Scottish folk record
+ * cannot live in the briefs: ten authors writing "of course you may play
+ * anything" ten times is ten chances to forget, and the tenth DJ is the one
+ * that turns into a local radio station. It is appended once, structurally.
+ */
+t('every brief carries the reach when it is handed over',
+  DJS.every(d => djBrief(d).includes(DJ_REACH)),
+  DJS.filter(d => !djBrief(d).includes(DJ_REACH)).map(d => d.id).join(','))
+t('and carries who and where, so the place is in the prompt and not only the UI',
+  DJS.every(d => djBrief(d).includes(d.from) && djBrief(d).includes(d.name)))
+t('the reach says anywhere is fair', /anywhere is fair/i.test(DJ_REACH))
+// The honesty rule the whole section rests on, restated where the opening is
+// chosen: an invented record would be a miss the player cannot see.
+t('the reach forbids inventing a record', /never invent/i.test(DJ_REACH))
+t('a custom DJ inherits the reach too',
+  djBrief(normalizeDj({ name: 'Mine', brief: 'You open quietly.' })).includes(DJ_REACH))
+
+group('a DJ the player wrote is held to the same shape')
+t('a custom DJ needs a name and a brief',
+  normalizeDj({ name: '', brief: 'something' }) === null
+  && normalizeDj({ name: 'Mine', brief: '  ' }) === null)
+// The brief IS the DJ. One with nothing to say would be a name that changes
+// nothing while appearing to, which is the interface lying about what it did.
+t('a nameless brief and a briefless name are both refused',
+  normalizeDj({}) === null)
+t('a custom DJ is marked custom', normalizeDj({ name: 'Mine', brief: 'You open quietly.' })?.custom === true)
+// Optional for a custom DJ and required for a built-in — the one place the two
+// shapes differ on purpose. "Somewhere else" is a fine answer for a persona
+// written in thirty seconds, and refusing it turns an invitation into a form.
+t('a custom DJ may decline to say where it is from',
+  normalizeDj({ name: 'Mine', brief: 'You open quietly.' })?.from === 'Somewhere else')
+t('but keeps one when it gives one',
+  normalizeDj({ name: 'Mine', from: 'Hull, 2004', brief: 'You open quietly.' })?.from === 'Hull, 2004')
+t('it gets a default one-liner rather than an empty cell',
+  !!normalizeDj({ name: 'Mine', brief: 'You open quietly.' })?.is)
+t('whitespace is collapsed rather than carried into the prompt',
+  normalizeDj({ name: '  Mine  ', brief: 'You   open\n\nquietly.' })?.brief === 'You open quietly.')
+t('an over-long brief is cut to the budget',
+  normalizeDj({ name: 'Mine', brief: 'x'.repeat(DJ_BRIEF_MAX + 500) })?.brief.length === DJ_BRIEF_MAX)
+/*
+ * The id is DERIVED, never accepted. A custom DJ that could claim 'archivist'
+ * would shadow a built-in — an easy thing to do by accident by naming yours
+ * after the one you liked, and a confusing way to lose it.
+ */
+t('a custom id cannot collide with a built-in',
+  DJ_IDS.every(id => normalizeDj({ name: id, brief: 'You open loudly.' })?.id !== id))
+t('a custom id is namespaced', normalizeDj({ name: 'The Archivist', brief: 'x' })?.id === 'custom:the-archivist')
+t('a name with nothing sluggable is refused',
+  normalizeDj({ name: '!!!', brief: 'You open loudly.' }) === null)
+t('a custom DJ is findable when it is passed in',
+  getDj('custom:mine', [normalizeDj({ name: 'Mine', brief: 'You open quietly.' })])?.name === 'Mine')
+t('and is not findable in the built-ins alone', getDj('custom:mine') === null)
+
+group('a session keeps its DJ')
+// Deterministic, because the character is the only reason these exist and a
+// fresh roll per request would make it invisible.
+t('the same session gets the same DJ twice',
+  djForSession('abc-123').id === djForSession('abc-123').id)
+t('a numeric id works as well as a string',
+  djForSession(41).id === djForSession('41').id)
+t('different sessions do not all get the same one',
+  new Set(Array.from({ length: 60 }, (_, i) => djForSession(`s-${i}`).id)).size > 1,
+  String(new Set(Array.from({ length: 60 }, (_, i) => djForSession(`s-${i}`).id)).size))
+// Not uniformity, which a character sum will not give — just that no DJ is
+// unreachable, because one that never gets picked is one nobody wrote.
+t('every DJ is reachable', (() => {
+  const seen = new Set(Array.from({ length: 600 }, (_, i) => djForSession(`session-${i}`).id))
+  return DJ_IDS.every(id => seen.has(id))
+})(), DJ_IDS.filter(id => !new Set(Array.from({ length: 600 }, (_, i) => djForSession(`session-${i}`).id)).has(id)).join(','))
+t('an empty pool falls back to the built-ins rather than throwing',
+  !!djForSession('x', []).id)
+t('a pool of one is honoured', djForSession('x', [DJS[2]]).id === DJS[2].id)
 
 rmSync(outDir, { recursive: true, force: true })
 

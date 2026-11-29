@@ -21196,9 +21196,18 @@ const maPairs = (set, m) => [...maClasses(set, m).values()]
   .reduce((s, cls) => s + cls.length * cls.length, 0)
 const maGcd = (a, b) => (b === 0 ? a : maGcd(b, a % b))
 
-t('the nineteenth subject holds one concept, named, with no structural faults',
+t('the nineteenth subject opens with this concept, named, with no structural faults',
   MA.subject.id === 'congruences-and-residues'
-  && MA.concepts.map(c => c.id).join(',') === 'modular-arithmetic'
+  /*
+   * The FIRST concept rather than the only one. This read
+   * `concepts.map(c => c.id).join(',') === 'modular-arithmetic'`, which was true
+   * of the sixty-first and stopped being true of the map when the sixty-second
+   * authored `linear-congruences` into the same subject. A founding promotion
+   * can only ever claim the opening position, since acquiring a second concept
+   * is what a subject is FOR; `ontologyProblems` below is what says the second
+   * one arrived intact, and the sixty-second's own group counts them.
+   */
+  && MA.concepts[0].id === 'modular-arithmetic'
   && MA.concepts[0].subjectId === 'congruences-and-residues'
   && ontologyProblems(MA).length === 0
   && fidelityMismatches(MA).length === 0
@@ -21483,27 +21492,381 @@ t('both edges it owes are absent from this list because neither far end is held 
   && !MA.edges.some(e => e.from === 'relations' || e.to === 'relations')
   && conceptById(MA, 'euclidean-algorithm') === null
   && conceptById(MA, 'relations') === null
-  // One concept, so no internal pair to join and nothing this list could hold.
-  && MA.concepts.length === 1
-  && MA.edges.length === 0
-  // The invariant the two absences instantiate: every edge here, if there ever
-  // is one, names only concepts this subject holds.
+  /*
+   * THE `length === 0` CLAUSES ARE GONE AND THAT WAS THE WHOLE POINT OF THE
+   * COMMENT ABOVE, which this line then went and undercut.
+   *
+   * It read `MA.concepts.length === 1 && MA.edges.length === 0`, described as "a
+   * separate claim about there being one concept and so no internal pair". Both
+   * were true, and both are exactly the shape the comment above warns against
+   * one paragraph earlier: identical to the endpoint reading while the subject
+   * held one concept, and divergent the moment a legitimate second edge arrived.
+   * The sixty-second authored `linear-congruences` into this subject, so the
+   * edge list has one entry and the two absences asserted above are untouched by
+   * it. A line about the Euclidean and relations edges must not go red because a
+   * third edge was added correctly.
+   *
+   * What survives is the INVARIANT the two absences instantiate, which held when
+   * the list was empty and holds now: every edge here names only concepts this
+   * subject contains. That is the rule the two edges failed, stated so that it
+   * can be failed again.
+   */
   && MA.edges.every(e => conceptById(MA, e.from) !== null && conceptById(MA, e.to) !== null),
   `${MA.edges.length} edges, ${MA.concepts.length} concept(s)`)
 /*
- * AND THE ONE EDGE THAT WOULD BELONG HERE IS NAMED, because it is the next
- * promotion's cheapest filing and a measurement rather than a recommendation.
+ * AND THE ONE EDGE THAT WOULD BELONG HERE WAS NAMED, AND THEN ARRIVED.
+ *
+ * The sixty-first wrote this as a measurement rather than a recommendation:
  * `linear-congruences` needs this concept and nothing else, so authored here it
- * would be an ordinary entry in this list and would strand nothing — the
- * cheapest shape available anywhere on the map after this promotion. Asserted as
- * the prerequisite set being exactly this concept, since that is the fact the
- * claim rests on and the one a later edit could change.
+ * would be an ordinary entry in `EDGES` and would strand nothing — the cheapest
+ * shape available anywhere on the map. The sixty-second authored it and the
+ * measurement held, which is the first time a header's "cheapest next filing"
+ * sentence has survived the promotion that followed it rather than needing a
+ * correction.
+ *
+ * So the claim is re-pointed from the absence to the fact underneath it, which is
+ * what the sixty-first said it rested on: this concept has no prerequisite inside
+ * this subject, so it is the subject's own root and the edge could only ever run
+ * outward from it. That was true with one concept and is true with two.
  */
-t('the edge that would belong here is its one dependent\'s, which needs nothing else',
+t('the edge that was predicted here is the one that arrived, and this concept is the root',
   prerequisitesOf(MA, 'modular-arithmetic').length === 0
-  && conceptById(MA, 'linear-congruences') === null
-  && !MA.concepts.some(c => c.id === 'linear-congruences'),
+  && MA.edges.some(e => e.from === 'modular-arithmetic'
+    && e.to === 'linear-congruences' && e.kind === 'prerequisite')
+  && prerequisitesOf(MA, 'linear-congruences').join(',') === 'modular-arithmetic',
   `${MA.concepts.map(c => c.id).join(',')}`)
+
+/*
+ * ── THE SIXTY-SECOND PROMOTION: SOLVING WHAT THE SUBJECT COULD ONLY EVALUATE ─
+ *
+ * `linear-congruences`, the second concept of the nineteenth subject and the
+ * first promotion into a subject the previous promotion founded.
+ *
+ * EVERY NUMBER BELOW IS RECOMPUTED FROM THE RULE RATHER THAN READ OFF THE
+ * MATERIAL, which is the discipline the group above states and matters more here
+ * than anywhere in the subject: this concept's worked examples assert four
+ * Bézout identities, two solution sets and an agreement between two methods, and
+ * every one of those is an arithmetic claim that reads perfectly while being
+ * wrong. A transposed coefficient in `1 = 579·7 − 2·2026` is invisible to a
+ * reader and fatal to a learner.
+ *
+ * The congruence solver is written out of the DEFINITION — x solves ax ≡ b
+ * (mod m) when ax and b leave the same remainder — and never out of the method
+ * the concept teaches. That is deliberate: a solver that divided through by the
+ * gcd and multiplied by an inverse would be the material checking itself, so a
+ * mistake in the method would be reproduced rather than caught. Brute force over
+ * m classes is the only check worth having, and m is at most 360.
+ */
+group('the sixty-second promotion: solving ax ≡ b, and counting how many x do')
+
+const LC = MA.concepts.find(c => c.id === 'linear-congruences')
+const LC_POINTS = LC.knowledgePoints
+const LC_SUBGOALS = LC_POINTS.flatMap(p => p.workedExample.subgoals)
+const LC_TASKS = LC_POINTS.flatMap(p => tasksForPoint(p.id))
+const lcTask = id => LC_TASKS.find(x => x.id === id)
+
+// Solved from the definition, not from the method the concept teaches.
+const lcMod = (n, m) => ((n % m) + m) % m
+const lcSolve = (a, b, m) =>
+  [...Array(m).keys()].filter(x => lcMod(a * x, m) === lcMod(b, m))
+const lcImage = (a, m) => [...new Set([...Array(m).keys()].map(x => lcMod(a * x, m)))]
+  .sort((p, q) => p - q)
+
+t('the second concept is real, named, and the subject has no structural faults',
+  LC.id === 'linear-congruences'
+  && LC.subjectId === 'congruences-and-residues'
+  && LC.name === 'Linear congruences and inverses'
+  && MA.concepts.length === 2
+  && ontologyProblems(MA).length === 0
+  && fidelityMismatches(MA).length === 0
+  && cycles(MA).length === 0
+  && isTeachable(MA, 'linear-congruences'),
+  `${MA.concepts.length} concept(s); ${ontologyProblems(MA).join('; ') || 'no faults'}`)
+t('four knowledge points numbered from 1, each with a subgoal-labelled worked example',
+  LC_POINTS.map(p => p.position).join(',') === '1,2,3,4'
+  && LC_POINTS.length === 4
+  && LC_POINTS.every(p => p.conceptId === 'linear-congruences')
+  && LC_POINTS.every(p => p.workedExample.subgoals.length >= 2)
+  && LC_POINTS.every(p => !!p.workedExample.problem && !!p.workedExample.answer),
+  LC_POINTS.map(p => `${p.position}:${p.workedExample.subgoals.length}`).join(' '))
+
+/*
+ * THE SOLVABILITY CRITERION IS THE PREVIOUS CONCEPT'S CLASS COUNT READ AS AN
+ * IMAGE, which is the first point's whole claim and the one thing in it that is
+ * not just a definition unfolded.
+ *
+ * Three separate facts, and the third is what joins the two concepts: the image
+ * of multiply-by-a has m ÷ gcd(a, m) members (that concept's formula), those
+ * members are exactly the multiples of the gcd (Bézout), and so b is reachable
+ * exactly when the gcd divides it. Checked on a = 8 mod 12, the pair the
+ * material works, and then on every a mod 12 so that the claim is about the rule
+ * rather than about the example.
+ */
+t('the image of a multiplier is the multiples of its gcd, so the criterion is a division',
+  lcImage(8, 12).join(',') === '0,4,8'
+  && lcImage(8, 12).length === 12 / maGcd(8, 12)
+  && lcImage(8, 12).every(c => c % maGcd(8, 12) === 0)
+  // 4 is reachable and 5 is not, which is the pair of congruences the first
+  // point decides — and the criterion agrees with the image both times.
+  && lcImage(8, 12).includes(4) && 4 % maGcd(8, 12) === 0
+  && !lcImage(8, 12).includes(5) && 5 % maGcd(8, 12) === 1
+  // And it is the rule, not the example: for every multiplier mod 12, the image
+  // is exactly the multiples of the gcd and its size is the quotient.
+  && [...Array(12).keys()].every((a) => {
+    const g = maGcd(a === 0 ? 12 : a, 12)
+    const img = lcImage(a, 12)
+    return img.length === 12 / g && img.every(c => c % g === 0)
+  }),
+  `image of 8 mod 12: {${lcImage(8, 12).join(', ')}}`)
+
+/*
+ * ALL FOUR BÉZOUT IDENTITIES THE MATERIAL ASSERTS, multiplied out.
+ *
+ * These are the numbers no reader can check at a glance and the ones a learner
+ * is told to trust, so they are the whole reason this group is long. Two of them
+ * are carried from `euclidean-algorithm` and two are this concept's own
+ * arithmetic on them, and the ONE identity read at two moduli is the second
+ * point's argument rather than an extra check — so the reading is asserted too,
+ * not just the identity.
+ */
+t('four Bézout identities multiply out, and the one read twice gives both inverses',
+  // The second point's, built by back-substitution from 2026 = 7·289 + 3.
+  579 * 7 - 2 * 2026 === 1
+  && 2026 === 7 * 289 + 3 && 7 === 3 * 2 + 1
+  // Read mod 2026: 7⁻¹ = 579. Read mod 7: 2026⁻¹ = −2 ≡ 5, and 2026 ≡ 3, so
+  // 3⁻¹ ≡ 5 — the fact `modular-arithmetic` ends on, now derived.
+  && lcMod(7 * 579, 2026) === 1
+  && lcMod(2026, 7) === 3
+  && lcMod(3 * 5, 7) === 1
+  && lcMod(-2, 7) === 5
+  // The third point's, carried from gcd(360, 84) = 12 and then divided by 12.
+  && -3 * 360 + 13 * 84 === 12
+  && maGcd(360, 84) === 12
+  && -3 * 30 + 13 * 7 === 1
+  && lcMod(7 * 13, 30) === 1
+  // THE TWO ROUTES MEET AT 39, which is the third point's last subgoal and the
+  // only claim in the concept that two methods agree. Route one: multiply the
+  // reduced right-hand side by the inverse. Route two: scale the identity.
+  && 13 * 3 === 39
+  && -9 * 360 + 39 * 84 === 36
+  && lcMod(39, 30) === 9,
+  `7*579-2*2026=${579 * 7 - 2 * 2026}; 13*7-3*30=${13 * 7 - 3 * 30}`)
+
+/*
+ * THE SOLUTION SETS, ENUMERATED, AND THE COUNT THE FOURTH POINT PROVES.
+ *
+ * The material writes out two solution sets mod 12 and claims a count of twelve
+ * mod 360 without listing them, so the listing is done here. Three claims: the
+ * solutions are exactly what the material says, there are gcd(a, m) of them, and
+ * they are spaced m ÷ gcd(a, m) apart. The third is the one that makes the
+ * second a theorem rather than a count of a list.
+ */
+t('the solution sets are what the material lists, g of them, spaced m over g apart',
+  lcSolve(8, 4, 12).join(',') === '2,5,8,11'
+  && lcSolve(8, 0, 12).join(',') === '0,3,6,9'
+  && lcSolve(8, 5, 12).length === 0
+  // g of them, and the spacing is m ÷ g — both read off the enumeration.
+  && lcSolve(8, 4, 12).length === maGcd(8, 12)
+  && lcSolve(8, 0, 12).length === maGcd(8, 12)
+  && lcSolve(8, 4, 12).every((x, i, all) => i === 0 || x - all[i - 1] === 12 / maGcd(8, 12))
+  // The twelve the third point claims mod 360, which it does not list: every one
+  // of them is ≡ 9 (mod 30), and 9 and 39 are both among them.
+  && lcSolve(84, 36, 360).length === 12
+  && lcSolve(84, 36, 360).length === maGcd(84, 360)
+  && lcSolve(84, 36, 360).every(x => lcMod(x, 30) === 9)
+  && lcSolve(84, 36, 360).includes(9) && lcSolve(84, 36, 360).includes(39)
+  // And the count is g for every right-hand side the criterion admits, mod 12,
+  // which is the fourth point's statement rather than its example.
+  && [...Array(12).keys()].every(b => (b % maGcd(8, 12) === 0
+    ? lcSolve(8, b, 12).length === maGcd(8, 12)
+    : lcSolve(8, b, 12).length === 0)),
+  `8x≡4: {${lcSolve(8, 4, 12).join(', ')}}; 84x≡36 mod 360: `
+  + `${lcSolve(84, 36, 360).length} solutions`)
+
+/*
+ * THE ACCOUNTING THAT CLOSES THE PREVIOUS CONCEPT'S COUNT, which is the one
+ * observation in this concept that neither prerequisite could have made.
+ *
+ * That concept counted the image and got m ÷ g. This counts the sources behind
+ * each member of the image and gets g. The claim is that the fibres are all the
+ * same size and the two numbers multiply to m, so the twelve classes are
+ * partitioned by where they land — and the fourth point's worked example writes
+ * the partition out, so the partition is what is checked.
+ */
+t('every fibre has g members, so image times fibre accounts for all m classes',
+  (() => {
+    const g = maGcd(8, 12)
+    const img = lcImage(8, 12)
+    const fibres = img.map(c => lcSolve(8, c, 12))
+    return img.length * g === 12
+      && fibres.every(f => f.length === g)
+      // The partition the material writes out, member for member.
+      && fibres.map(f => `{${f.join(',')}}`).join('') === '{0,3,6,9}{2,5,8,11}{1,4,7,10}'
+      // Every class is a source exactly once, which is what "partition" means
+      // and is the half a list of three fibres could satisfy while overlapping.
+      && fibres.flat().slice().sort((p, q) => p - q).join(',')
+        === [...Array(12).keys()].join(',')
+  })(),
+  `${lcImage(8, 12).length} × ${maGcd(8, 12)} = ${lcImage(8, 12).length * maGcd(8, 12)}`)
+
+/*
+ * THE ELEVEN TASK ANSWERS, each recomputed from its own expression at its own
+ * substitution, which is the check that catches a `reference` that drifted from
+ * its prompt. Same shape as the group above: the expected answer is written here
+ * independently and both the function and the task's `reference` must give it.
+ */
+t('all eleven task answers are what the expression gives at its own substitution',
+  (() => {
+    const want = [
+      ['the-gcd-dividing-the-right-hand-side-is-the-whole-criterion-1',
+        ({ b, g, q }) => b - g * q, 0],
+      ['a-nonzero-remainder-refutes-solvability-1',
+        ({ b, g, q }) => b - g * q, 1],
+      ['a-bezout-coefficient-is-the-reverse-multiplier-1',
+        ({ a, v, m, k }) => a * v - m * k, 1],
+      ['the-same-identity-at-the-other-modulus-1',
+        ({ a, v, m, k }) => a * v - m * k, 1],
+      ['the-modulus-that-survives-dividing-through-1',
+        ({ m, g }) => m / g, 30],
+      ['dividing-the-identity-gives-the-reduced-inverse-1',
+        ({ a, v, m, k }) => a * v - m * k, 1],
+      ['multiplying-by-the-reverse-produces-the-class-1',
+        ({ v, b, m, k }) => v * b - m * k, 9],
+      ['checking-a-solution-in-the-original-congruence-1',
+        ({ a, x, m, k }) => a * x - m * k, 36],
+      ['the-number-of-solutions-is-the-modulus-over-the-image-1',
+        ({ m, i }) => m / i, 4],
+      ['a-second-solution-of-the-same-congruence-1',
+        ({ a, x, m, k }) => a * x - m * k, 4],
+      ['the-homogeneous-case-counts-the-step-size-1',
+        ({ a, x, m, k }) => a * x - m * k, 0],
+    ]
+    return want.length === LC_TASKS.length
+      && want.every(([id, f, answer]) => {
+        const x = lcTask(id)
+        if (!x) return false
+        const at = Object.fromEntries(
+          Object.entries(x.at ?? {}).map(([k, v]) => [k, Number(v)]))
+        // Every declared variable is substituted, which is what makes the
+        // sensitivity claim below meaningful.
+        return x.variables.every(v => at[v.name] !== undefined)
+          && Object.keys(at).length === x.variables.length
+          && f(at) === answer && Number(x.reference) === answer
+      })
+  })(),
+  LC_TASKS.map(x => `${x.id.slice(0, 24)}=${x.reference}`).join(' '))
+
+/*
+ * AND THE CHECKING TASKS REALLY CHECK WHAT THEY SAY THEY DO, which the table
+ * above cannot say: it confirms `a*x - m*k` evaluates to 36, not that 9 solves
+ * 84x ≡ 36 (mod 360). The two are different claims and only the second is the
+ * reason the task exists. Four of the eleven are of that kind — three
+ * substituting a candidate solution and one deciding solvability — so each is
+ * re-stated as the congruence fact it is supposed to witness.
+ */
+t('the four tasks that witness a congruence fact really witness it',
+  // x = 9 solves the ORIGINAL congruence, not merely the reduced one.
+  lcSolve(84, 36, 360).includes(9)
+  // x = 5 is a second solution of 8x ≡ 4 (mod 12), after the 2 the first point
+  // finds — and both give the same right-hand side, which is the task's point.
+  && lcSolve(8, 4, 12).includes(5) && lcSolve(8, 4, 12).includes(2)
+  && lcMod(8 * 5, 12) === lcMod(8 * 2, 12)
+  // x = 9 solves the homogeneous one, where the answer 0 IS the claim.
+  && lcSolve(8, 0, 12).includes(9)
+  // And the refutation task's answer really refutes: 8x ≡ 5 (mod 12) has no
+  // solution, and the nonzero remainder is why.
+  && lcSolve(8, 5, 12).length === 0
+  && 5 % maGcd(8, 12) !== 0,
+  `9 solves 84x≡36 mod 360: ${lcSolve(84, 36, 360).includes(9)}`)
+
+t('all eleven are evaluate, with no form, no unit, and two domain conditions',
+  LC_TASKS.every(x => x.kind === 'evaluate')
+  && LC_TASKS.every(x => x.form === undefined && x.unit === undefined)
+  && LC_TASKS.every(x => x.acceptsUnevaluated === undefined)
+  // The two conditions are on the two expressions that divide by a symbol, and
+  // each names its own symbol — everything else is a sum, difference or product.
+  && LC_TASKS.filter(x => (x.domainConditions ?? []).length > 0)
+    .map(x => `${x.given}:${(x.domainConditions ?? []).join('')}`).join(' ')
+    === 'm/g:g != 0 m/i:i != 0'
+  && LC_TASKS.filter(x => /\//.test(x.given)).length === 2,
+  `kinds: ${[...new Set(LC_TASKS.map(x => x.kind))].join(',')}`)
+t('every task answer moves when any one of its inputs moves',
+  LC_TASKS.every(x => x.variables.every((v) => {
+    const names = x.variables.map(w => w.name)
+    const bind = at => Object.fromEntries(
+      Object.entries(at).map(([k, raw]) => [k, parseExpression(raw, [])]))
+    const base = exactValue(substitute(parseExpression(x.given, names), bind(x.at)))
+    const moved = exactValue(substitute(parseExpression(x.given, names),
+      bind({ ...x.at, [v.name]: String(Number(x.at[v.name]) + 1) })))
+    return base !== null && moved !== null && showExact(base) !== showExact(moved)
+  })),
+  LC_TASKS.map(x => x.id.slice(0, 20)).join(' '))
+
+/*
+ * THE MATERIAL'S OWN STANDARDS, the same four every promotion is held to.
+ *
+ * The question-mark clause earned its keep again and is worth the note: TWO of
+ * these eighteen shipped ending in a full stop in a first draft, both of them
+ * subgoals whose last clause was "and say why…" — an imperative that reads as a
+ * question until you look at the punctuation. The coverage line reports a total
+ * rather than a culprit, so without this assertion the promotion would have
+ * scored sixteen of eighteen with every suite green.
+ */
+t('all eighteen subgoals ship a written question, each ending in a question mark',
+  LC_SUBGOALS.length === 18
+  && LC_SUBGOALS.every(s => typeof s.socratic === 'string' && s.socratic.trim().endsWith('?'))
+  && LC_SUBGOALS.every(s => isInterrogative(s.socratic))
+  // And every subgoal has a label naming the MOVE as well as a detail.
+  && LC_SUBGOALS.every(s => !!s.label && !!s.detail),
+  `${LC_SUBGOALS.filter(s => s.socratic?.trim().endsWith('?')).length} of `
+  + `${LC_SUBGOALS.length} end in '?'`)
+t('no point claims a figure and none is timed',
+  LC_POINTS.every(p => p.visualRef === undefined)
+  && LC_POINTS.every(p => p.automaticityTarget === undefined),
+  LC_POINTS.map(p => `${p.position}:${p.visualRef ?? '-'}/${p.automaticityTarget ?? '-'}`)
+    .join(' '))
+t('all three objectives name a kind this concept really serves',
+  LC.objectives.length === 3
+  && LC.objectives.every(o => o.taskKinds.length > 0)
+  && LC.objectives.every(o => o.taskKinds.every(k =>
+    new Set(LC_TASKS.map(x => x.kind)).has(k))),
+  `kinds shipped: ${[...new Set(LC_TASKS.map(x => x.kind))].join(',')}`)
+t('every knowledge point has a task, so no chain of this concept is unrulable',
+  LC_POINTS.every(p => tasksForPoint(p.id).length > 0)
+  && LC_TASKS.length === 11
+  && new Set(LC_TASKS.map(x => x.id)).size === 11
+  // The distribution, since one point carrying four and another two is a choice
+  // rather than an accident: the method point needs four because the method has
+  // four steps a learner can get individually wrong.
+  && LC_POINTS.map(p => tasksForPoint(p.id).length).join(',') === '2,2,4,3',
+  LC_POINTS.map(p => `${p.position}:${tasksForPoint(p.id).length}`).join(' '))
+
+/*
+ * AND THE EDGE IT OWES IS HERE RATHER THAN ABSENT, which is the inverse of the
+ * group above and the whole cost difference between the two promotions.
+ *
+ * The node's only `needs` was `modular-arithmetic`, a concept of this subject, so
+ * the edge passes the containment test and is an ordinary entry — the first this
+ * file has held. What this harness can say is that the edge is here and that both
+ * its ends are concepts of this ontology; what it cannot say is that no area ALSO
+ * filed it, because it reads one ontology and has no composed atlas. That half is
+ * in the sixty-second's group in tests/atlas.mjs, which asserts the empty `links`
+ * filing and the single composed edge. Both halves are needed to tell a correct
+ * filing from a duplicated one, and they are deliberately in the two files that
+ * can each see one.
+ */
+t('the edge it owes is an ordinary entry here, with both ends held by this subject',
+  MA.edges.length === 1
+  && MA.edges[0].from === 'modular-arithmetic'
+  && MA.edges[0].to === 'linear-congruences'
+  && MA.edges[0].kind === 'prerequisite'
+  && !!MA.edges[0].promotedBy && !!MA.edges[0].rationale
+  && MA.edges.every(e => conceptById(MA, e.from) !== null && conceptById(MA, e.to) !== null)
+  // The direction, which is the thing that is silent when wrong: the arithmetic
+  // must be strong before the equation is introduced, not the other way round.
+  && prerequisitesOf(MA, 'linear-congruences').join(',') === 'modular-arithmetic'
+  && prerequisitesOf(MA, 'modular-arithmetic').length === 0,
+  `${MA.edges.map(e => `${e.from}->${e.to}`).join(' ')}`)
 
 console.log(`\n${questionCoverageLine(EXPONENTS_AND_LOGARITHMS)}`)
 console.log(

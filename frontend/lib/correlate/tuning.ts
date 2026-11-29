@@ -647,25 +647,42 @@ export const DEFAULT_TUNING: Tuning = {
  *    tuning nobody opens the panel to inspect, and these are the numbers it is
  *    described by.
  *
- * `passage` is here despite being the one medium that `replyMediaFor` refuses on a
- * retry: it searches the reader's own books and can come back empty through
- * nobody's fault, so it is not a safety net and must not be mistaken for one. It is
- * here because answering a reader with their own library is the best connection
- * this section can make, and 5% of turns is worth an occasional extra interpreter
- * call on an empty shelf. The actual no-miss media — the composed four — remain
- * muted, so nothing in this default can answer without reaching a catalogue.
+ * ── WHY IT IS ONE MEDIUM AND NOT THREE ──────────────────────────────────────
  *
- * That is survivable only because the turn route does not stop at the tuning. Its
- * last stage reaches the composed four *through* this mute, on the grounds that a
- * muted medium beats an unanswered turn, and says so to the player when it does.
- * Without that floor these three numbers would quietly hand the reply guarantee to
- * Deezer's and Cleveland's uptime — so if the floor is ever removed, this default
- * has to be reconsidered with it. They are one design, written in two files.
+ * This was `music: 90, artwork: 5, passage: 5`, and the 5s were defensible one at
+ * a time: answering a reader with their own library is the best connection this
+ * section can make, and a picture is the cheapest way to show that a chain is not
+ * only about songs. Together they made the default *vague*. One turn in twenty
+ * arrived in a medium the player had not asked for and could not predict, which
+ * reads as the engine wandering rather than as range — and range is what the
+ * medium picker and the tuning panel are both already for.
+ *
+ * So the default is a station: songs, until you say otherwise. Everything else is
+ * one click away in exactly the places it always was, and a player who wants a
+ * painting in the mix now gets it because they chose it, which is also when they
+ * will notice it.
+ *
+ * `passage` losing its 5% costs the least of the three, for a reason worth keeping
+ * written down: it is the one medium `replyMediaFor` refuses on a retry, because
+ * it searches the reader's own books and can come back empty through nobody's
+ * fault. It was never a safety net and must not be mistaken for one.
+ *
+ * ── THE FLOOR MATTERS MORE NOW, NOT LESS ─────────────────────────────────────
+ *
+ * The no-miss media — the composed four — are still muted here, so nothing in this
+ * default can answer without reaching a catalogue. That was survivable at 90% and
+ * it is survivable at 100% for the same single reason: the turn route does not
+ * stop at the tuning. Its last stage reaches the composed four *through* this
+ * mute, on the grounds that a muted medium beats an unanswered turn, and says so
+ * to the player when it does.
+ *
+ * But the exposure is no longer spread. This number now hands the opening of every
+ * new game to one upstream, so a Deezer outage is a dead default rather than a
+ * thinner one. If that floor is ever removed, this line has to be reconsidered in
+ * the same change. They are one design, written in two files.
  */
 export const STARTING_SHARES: Partial<Record<MediumId, number>> = {
-  music: 90,
-  artwork: 5,
-  passage: 5,
+  music: 100,
 }
 
 /**
