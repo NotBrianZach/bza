@@ -80,10 +80,14 @@ const GROUPS: {
   {
     id: 'play', label: 'Play',
     blurb: 'answer a song with a painting, a painting with a passage',
-    // "Play games", not "All games": every other label in this band list names
-    // an action, and this is the band's only route to /play now that the
-    // section below dropped its own duplicate link.
-    links: [{ label: 'Play games', href: '/play' }],
+    // "Browse games", not "Play games". Starting one is now something this
+    // page does — the strip below carries every game that opens on a scene of
+    // its own — so a link promising play would be promising what the reader
+    // already has in front of them. What /play has and this does not is the
+    // rest of it: the six variants, games in progress, retired ones, the
+    // trash. That is browsing, and the label should say which of the two
+    // things the click is for.
+    links: [{ label: 'Browse games', href: '/play' }],
     empty: 'No games in progress.',
   },
   {

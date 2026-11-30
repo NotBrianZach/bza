@@ -1708,6 +1708,21 @@ const GRAPH_EDGE_COUNT: VariableDeclaration[] = [
 ]
 
 /**
+ * The largest degree in a graph, as the input to the greedy colouring bound.
+ *
+ * One letter, and a different letter from `n` on purpose: `d + 1` is a claim
+ * about the most neighbours any ONE vertex has, not about how many vertices
+ * there are, and writing it in n would make it look like the complete-graph
+ * answer it is the loose upper bound for. The whole content of the task is that
+ * it is an upper bound which may fail to meet the clique's lower one — 5 against
+ * 4 on the graph the material works — so the letter has to name the quantity the
+ * bound actually reads.
+ */
+const GRAPH_LARGEST_DEGREE: VariableDeclaration[] = [
+  { name: 'd', assumptions: { integer: true } },
+]
+
+/**
  * Six degrees, one letter each, to be added and halved.
  *
  * `(a+b+c+d+e+f)/2` is the handshake lemma run backwards — the degree sum counts
@@ -2120,6 +2135,173 @@ const A_COEFFICIENT_AND_A_CANDIDATE_SOLUTION: VariableDeclaration[] = [
 const A_MODULUS_AND_THE_CLASSES_REACHED: VariableDeclaration[] = [
   { name: 'm', assumptions: { integer: true } },
   { name: 'i', assumptions: { integer: true } },
+]
+
+/**
+ * A reverse multiplier, the two residues of a simultaneous pair, the modulus the
+ * parameter lives at, and the reduction.
+ *
+ * `v*(b - a) - m*k` is the PARAMETER of a Chinese-remainder problem. Substituting
+ * x = a + m₁t into x ≡ b (mod m₂) leaves m₁t ≡ b − a (mod m₂), so multiplying by
+ * m₁⁻¹ gives t ≡ v(b − a) and the subtraction brings it into the window. At
+ * (13, 9, 3, 30, 2) that is 13·6 − 60 = 18, the t for x ≡ 3 (mod 7) with
+ * x ≡ 9 (mod 30).
+ *
+ * THE DIFFERENCE IS INSIDE THE EXPRESSION RATHER THAN BOUND AS A VARIABLE, which
+ * is the one authoring decision in this list and the reason it is not
+ * `A_REVERSE_AND_A_RIGHT_HAND_SIDE` with a pre-subtracted b. The two residues are
+ * what a learner is GIVEN, and b − a is the first thing the method computes from
+ * them; handing over the difference would be handing over the step that turns two
+ * congruences into one, which is the whole content of the point this task serves.
+ */
+const A_REVERSE_AND_TWO_RESIDUES: VariableDeclaration[] = [
+  { name: 'v', assumptions: { integer: true } },
+  { name: 'b', assumptions: { integer: true } },
+  { name: 'a', assumptions: { integer: true } },
+  { name: 'm', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
+
+/**
+ * A residue, the modulus it was taken at, and the parameter.
+ *
+ * `a + p*t` is the simultaneous solution read off the parameter — the second half
+ * of the substitution the list above runs the first half of. At (3, 7, 18) it is
+ * 3 + 126 = 129.
+ *
+ * NOT REDUCED, DELIBERATELY, and this is the only task in the subject whose
+ * answer is deliberately outside the window. 129 is already the least
+ * non-negative member of its class modulo 210, so there is nothing to reduce —
+ * the modulus of the answer is the PRODUCT of the two moduli, and a learner who
+ * reaches for a subtraction here has not noticed that. The task above and the
+ * task below it in the point are what make that checkable: one reduces modulo 30
+ * because t lives there, and this one does not reduce at all.
+ */
+const A_RESIDUE_AND_A_PARAMETER: VariableDeclaration[] = [
+  { name: 'a', assumptions: { integer: true } },
+  { name: 'p', assumptions: { integer: true } },
+  { name: 't', assumptions: { integer: true } },
+]
+
+/**
+ * A candidate and a modulus to test it against.
+ *
+ * `x - m*k` is the residue a number leaves — the plainest expression in the
+ * subject, and the one that earns its place by being asked at THREE bindings that
+ * check three different things about one answer:
+ *
+ *   (129, 7, 18)    129 − 126 = 3, the first congruence of the pair.
+ *   (129, 30, 4)    129 − 120 = 9, the SECOND congruence of the same pair, which
+ *                   is the half a learner skips: the answer came out of the
+ *                   second congruence by construction, so the first is the one
+ *                   that could have gone wrong, and checking only the one you
+ *                   solved is how a slip in the parameter survives.
+ *   (549, 210, 2)   549 − 420 = 129, the OTHER route's value brought into the
+ *                   window. Combining the Bézout identity directly gives 549,
+ *                   and that is 129 + 2·210 — two representatives of one class
+ *                   rather than a disagreement, which is only knowable once
+ *                   uniqueness is proved.
+ *
+ * KEPT APART FROM `A_COEFFICIENT_AND_A_CANDIDATE_SOLUTION` although that list
+ * holds the same four letters minus one, because the two expressions answer
+ * different questions: that one asks what a·x reproduces and so checks a
+ * coefficient, and this one asks what x itself leaves and so checks a residue.
+ * Folding them together would require a coefficient of 1 in every binding here,
+ * which is a dodge dressed as reuse.
+ */
+const A_CANDIDATE_AND_A_MODULUS: VariableDeclaration[] = [
+  { name: 'x', assumptions: { integer: true } },
+  { name: 'm', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
+
+/**
+ * Two moduli.
+ *
+ * `p*q` is both the modulus a simultaneous solution is stated at and the number
+ * of residue pairs there are to present — one product read two ways, and the
+ * second point's counting proof of existence is exactly the observation that they
+ * are the same number. At (7, 30) it is 210.
+ */
+const TWO_COPRIME_MODULI: VariableDeclaration[] = [
+  { name: 'p', assumptions: { integer: true } },
+  { name: 'q', assumptions: { integer: true } },
+]
+
+/**
+ * Two moduli and the factor they share.
+ *
+ * `p*q - p*q/g` is how many of the p × q residue pairs NO integer can present:
+ * the residue map is injective modulo pq ÷ g, so it reaches pq ÷ g pairs and
+ * misses the rest. At (4, 6, 2) that is 24 − 12 = 12, half of them.
+ *
+ * ASKED AT ONE BINDING ONLY, WHICH IS A LIMIT WORTH RECORDING RATHER THAN
+ * WORKING AROUND. The expression is 0 exactly when g = 1, which is the Chinese
+ * remainder theorem's hypothesis stated as a count, and the obvious second task
+ * is the same expression at (7, 30, 1) answering 0. It is not here, because at
+ * g = 1 the expression is identically zero in p and q — so a learner could answer
+ * it without reading the moduli, and `tests/concepts-logic.mjs` asserts of every
+ * task in this subject that its answer moves when any one input moves. A task
+ * whose answer cannot move is not a task. The coprime side of the comparison is
+ * in the worked example and in the prompt here instead, which is the honest place
+ * for a figure that is zero for structural reasons.
+ *
+ * The fourth `domainConditions` entry in the subject and the fourth expression in
+ * it that divides by a SYMBOL — the others are `m/g` twice and `m/i`. `g != 0` is
+ * vacuous for every binding a prompt uses, a gcd of two positive moduli being at
+ * least 1, and is declared anyway because a ruling that discarded it would be
+ * claiming the quotient is defined everywhere.
+ */
+const TWO_MODULI_AND_THEIR_SHARED_FACTOR: VariableDeclaration[] = [
+  { name: 'p', assumptions: { integer: true } },
+  { name: 'q', assumptions: { integer: true } },
+  { name: 'g', assumptions: { integer: true } },
+]
+
+/**
+ * The counts a split modulus produces on each of its two coprime parts.
+ *
+ * `r*s` is the count on the whole modulus, because the residue map is a bijection
+ * and so each pair of partial answers is exactly one class. At (2, 2) it is the
+ * four classes with x² ≡ 1 modulo 12, available before any of the four is
+ * computed — which is the point of splitting.
+ */
+const TWO_PART_COUNTS: VariableDeclaration[] = [
+  { name: 'r', assumptions: { integer: true } },
+  { name: 's', assumptions: { integer: true } },
+]
+
+/**
+ * How many classes have a reverse, and the two per-part counts of square roots
+ * of 1.
+ *
+ * `u - r*s` is the number of reversible classes that are NOT their own reverse.
+ * A class is its own reverse exactly when x·x ≡ 1, the split gives r·s such
+ * classes, and every one of them is reversible — so the subtraction is a count of
+ * COUNTEREXAMPLES to "every reversible class is its own reverse", and it is 0
+ * exactly when that claim holds.
+ *
+ * THIS IS THE DEVICE AT ITS FULL STRENGTH AND IT IS WHY THE LIST EXISTS. The two
+ * bindings answer a question `modular-arithmetic` raised and declined to settle —
+ * it found all four reversible classes mod 12 to be their own reverses and called
+ * it "a peculiarity of 12 and not a rule":
+ *
+ *   (4, 2, 2)   4 − 4 = 0 at m = 12. The peculiarity, as a zero.
+ *   (8, 2, 2)   8 − 4 = 4 at m = 15. The same split, the same four square roots,
+ *               and eight reversible classes instead of four — so the pattern
+ *               breaks and the four that break it are 2, 8, 7 and 13.
+ *
+ * So the mark carries the verdict: answering 0 IS asserting the predecessor's
+ * observation, and answering 4 one modulus over IS establishing that it was not a
+ * rule. Every earlier instance of this device in the subject answers a question
+ * about one congruence; this answers one about a whole modulus, and it is the
+ * only place in the build where a prerequisite's explicit refusal to generalise
+ * is discharged by a pair of task answers.
+ */
+const A_REVERSIBLE_COUNT_AND_TWO_PART_COUNTS: VariableDeclaration[] = [
+  { name: 'u', assumptions: { integer: true } },
+  { name: 'r', assumptions: { integer: true } },
+  { name: 's', assumptions: { integer: true } },
 ]
 
 /**
@@ -19312,6 +19494,199 @@ export const TASKS: PracticeTask[] = [
     at: { n: '6', e: '8', c: '2' },
   },
 
+  /*
+   * ── `graph-colouring-planarity`, THE SIXTY-EIGHTH PROMOTION ──────────────
+   *
+   * SIX TASKS, TWO PER KNOWLEDGE POINT, ALL `evaluate`, AND THE SUBJECT'S REASON
+   * FOR THAT IS UNCHANGED FOR THE FOURTH CONCEPT RUNNING: the engine grades an
+   * expression, so no task asks for a colouring, a drawing or a verdict. Every
+   * answer is a count, and the worked examples are where the colours, the faces
+   * and the boundary walks are written out.
+   *
+   * THE ONE PLACE THAT COSTS SOMETHING, named rather than left to be noticed.
+   * This concept's sharpest content is that the two bounds on the chromatic
+   * number DISAGREE and that an exhibited colouring is what closes the gap — and
+   * the exhibiting is exactly what cannot be set as a task. So the two tasks of
+   * the first point ask for the two bounds, 6 and 5, and the number they bracket
+   * is in the worked example and the prompts rather than in an answer. That is
+   * the honest division: a learner can be asked for either bound and marked, and
+   * cannot be asked for the colouring that settles which of 4 and 5 is right.
+   *
+   * `n*(n-1)/2` IS ASKED A FOURTH TIME IN THIS SUBJECT AND AT A FOURTH BINDING,
+   * which is the motif rather than a collision. n = 6 counted the available edges
+   * in `graphs`, n = 5 counted a tree's paths in `trees`, and n = 4 counts here
+   * the pairs INSIDE the clique that must take different colours. One unordered
+   * selection, four things counted with it, and each prompt says what is being
+   * halved on its own occasion.
+   *
+   * `2 - n + e` IS ASKED TWICE AT DIFFERENT BINDINGS AND THAT IS THE CONTENT, the
+   * same device the third concept used for `e - n + c`. (4, 6) is the clique
+   * drawn alone and (5, 8) is the whole graph with the vertex 3 added in. The
+   * faces go 4 to 5 while the vertices and edges go up by 1 and 2, so the
+   * learner computes 1 − 2 + 1 = 0 twice over rather than being told that
+   * Euler's quantity is invariant.
+   *
+   * NO TASK ASKS WHETHER A GRAPH IS PLANAR, and the third point's second task is
+   * where that shows. `3*n - 6 - e` is the HEADROOM, a number, and the prompt is
+   * what carries the asymmetry — that a positive headroom refutes nothing while a
+   * negative one settles the question outright. Asking for the headroom and
+   * explaining the asymmetry in the prompt is the closest a graded expression
+   * gets to a one-directional test.
+   */
+  {
+    id: 'the-pairs-inside-a-clique-are-the-colours-it-forces-1',
+    knowledgePointId: 'a-clique-forces-colours-and-a-degree-allows-them-and-the-two-need-not-meet',
+    kind: 'evaluate',
+    prompt:
+      'On the connected graph the two concepts above worked — {2, 3, 4, 6, 12}, the divisors of '
+      + '12 with the vertex 1 dropped, joined when they share a factor bigger than 1, eight '
+      + 'edges — the four even members 2, 4, 6 and 12 are joined to EACH OTHER. A proper '
+      + 'colouring may not give one colour to two ends of an edge, so count the pairs those four '
+      + 'make: evaluate n*(n-1)/2 at n = 4. Your answer is how many pairs must take different '
+      + 'colours, and because every one of them is an edge here — gcd(2, 4) = 2, gcd(2, 6) = 2, '
+      + 'gcd(2, 12) = 2, gcd(4, 6) = 2, gcd(4, 12) = 4, gcd(6, 12) = 6 — no two of the four may '
+      + 'agree and at least 4 colours are needed for the whole graph.',
+    given: 'n*(n-1)/2',
+    variables: GRAPH_VERTEX_COUNT,
+    // 4 × 3 / 2 = 6, the pairs inside the clique, giving a floor of 4 colours.
+    //
+    // THE ANSWER IS THE PAIR COUNT AND NOT THE COLOUR COUNT, which is the one
+    // misreading this task can produce: 6 pairs force 4 colours, and a learner
+    // matching numbers could report 4. The prompt therefore asks for the pairs in
+    // those words and states the 4 as the consequence, so the arithmetic being
+    // graded and the conclusion being drawn are separated in the sentence.
+    reference: '6',
+    at: { n: '4' },
+  },
+  {
+    id: 'the-largest-degree-plus-one-is-a-ceiling-that-need-not-be-met-1',
+    knowledgePointId: 'a-clique-forces-colours-and-a-degree-allows-them-and-the-two-need-not-meet',
+    kind: 'evaluate',
+    prompt:
+      'Colour the same five vertices one at a time, in any order you like. Arriving at a '
+      + 'vertex, the only colours closed to you are the ones already on its neighbours, and it '
+      + 'has at most its DEGREE of those — so one more colour than the largest degree is always '
+      + 'enough, whatever order you chose. The degrees here are 3 at the vertex 2, 2 at 3, 3 at '
+      + '4, 4 at 6 and 4 at 12, adding to 16, which is twice the eight edges as the handshake '
+      + 'lemma requires. Evaluate d + 1 at d = 4. Your answer is a CEILING, and the clique of '
+      + 'four gave a floor of 4 — so the two do not meet, and the worked example has to produce '
+      + 'an actual colouring to decide between them. It produces one with 4.',
+    given: 'd + 1',
+    variables: GRAPH_LARGEST_DEGREE,
+    // 4 + 1 = 5, against the clique's floor of 4. The gap is the point.
+    //
+    // THE ONLY TASK IN THE SUBJECT WHOSE ANSWER IS KNOWN TO BE WRONG AS AN
+    // ANSWER TO THE OBVIOUS QUESTION, and the prompt has to say so. 5 is a true
+    // upper bound and the chromatic number is 4, so a learner who reads the task
+    // as "how many colours does this graph need" gets a correct mark for a wrong
+    // belief. The prompt names it a ceiling twice and states the floor and the
+    // real answer, which is the only repair available when the quantity worth
+    // asking for is a bound rather than a value.
+    reference: '5',
+    at: { d: '4' },
+  },
+  {
+    id: 'eulers-formula-gives-the-faces-of-the-eight-edge-drawing-1',
+    knowledgePointId: 'eulers-formula-fixes-the-faces-of-a-plane-drawing-and-not-which-faces',
+    kind: 'evaluate',
+    prompt:
+      'The same graph can be drawn in the plane with no two edges crossing: draw the triangle '
+      + '2 — 4 — 6, put 12 inside it joined to all three, then put 3 inside a region that '
+      + 'already has 6 and 12 on its boundary and join it to those two. Such a drawing cuts the '
+      + 'plane into FACES, counting the unbounded outside as one of them, and Euler\'s formula '
+      + 'v − e + f = 2 fixes how many. Evaluate 2 - n + e at n = 5, e = 8. Your answer is the '
+      + 'number of faces, and it is settled by the two counts alone — the other admissible '
+      + 'placement of the vertex 3 gives the same number of regions with different boundaries.',
+    given: '2 - n + e',
+    variables: GRAPH_VERTICES_AND_EDGES,
+    // 2 − 5 + 8 = 5: three triangles, one quadrilateral and the outside.
+    //
+    // THE OUTSIDE IS WHY THIS IS WORTH ASKING AS ARITHMETIC AT ALL. A learner
+    // counting regions off their own drawing reliably gets 4 by forgetting the
+    // unbounded face, and nothing in a drawing corrects them. The formula does,
+    // which is the sense in which computing f is not a substitute for looking —
+    // it is the check on having looked properly. The prompt names the outside for
+    // that reason rather than for completeness.
+    reference: '5',
+    at: { n: '5', e: '8' },
+  },
+  {
+    id: 'the-same-formula-on-the-clique-alone-shows-what-the-last-vertex-bought-1',
+    knowledgePointId: 'eulers-formula-fixes-the-faces-of-a-plane-drawing-and-not-which-faces',
+    kind: 'evaluate',
+    prompt:
+      'Now take only the four even divisors {2, 4, 6, 12} and the six edges among them — the '
+      + 'triangle 2 — 4 — 6 with 12 inside, before the vertex 3 was added. Evaluate 2 - n + e at '
+      + 'n = 4, e = 6. Your answer is how many faces THAT drawing has: the three small triangles '
+      + 'and the outside. Compare it with the five the whole graph gave. Adding the vertex 3 '
+      + 'added 1 vertex and 2 edges and bought 1 face, and 1 − 2 + 1 = 0 is why v − e + f could '
+      + 'not move off 2.',
+    given: '2 - n + e',
+    variables: GRAPH_VERTICES_AND_EDGES,
+    // 2 − 4 + 6 = 4, against the whole graph's 5.
+    //
+    // THE SAME EXPRESSION AS THE TASK ABOVE AND A DIFFERENT BINDING, which is
+    // this subject's established device — `n - 1` across two concepts, `e - n + c`
+    // twice inside one — used here for the smallest possible step. The two
+    // answers differ by exactly 1 and the two bindings differ by 1 and 2, so a
+    // learner who has done both has computed the invariance rather than been
+    // shown it, and the alternative of asking for 1 - 2 + 1 directly would be
+    // asking them to confirm an arithmetic identity instead.
+    reference: '4',
+    at: { n: '4', e: '6' },
+  },
+  {
+    id: 'the-planar-edge-bound-on-five-vertices-1',
+    knowledgePointId: 'the-three-v-minus-six-bound-can-refute-planarity-and-never-confirm-it',
+    kind: 'evaluate',
+    prompt:
+      'Every face of a plane drawing on three or more vertices is bounded by at least 3 edges, '
+      + 'and every edge borders exactly 2 faces, so the boundary walks total at least 3f and '
+      + 'exactly 2e — hence 3f ≤ 2e. Substituting Euler\'s f = 2 − n + e gives '
+      + '3(2 − n + e) ≤ 2e, then 6 − 3n + 3e ≤ 2e, then 6 − 3n + e ≤ 0. Evaluate 3*n - 6 at '
+      + 'n = 5. Your answer is the MOST edges any planar graph on five vertices can carry. The '
+      + 'complete graph on five vertices has 5 × 4 / 2 = 10, which is more — so it cannot be '
+      + 'drawn without a crossing, settled by one comparison and no searching.',
+    given: '3*n - 6',
+    variables: GRAPH_VERTEX_COUNT,
+    // 3 × 5 − 6 = 9, against K5's 10 and against this graph's 8.
+    //
+    // THE BOUND IS STATED AS A MAXIMUM AND USED AS A REFUTATION, and the prompt
+    // puts the refutation on K5 rather than on the subject's own graph on
+    // purpose: that graph has 8 and passes, so using it here would invite the
+    // reading that passing proves planarity. The task that asks about this
+    // graph's own position under the bound is the next one, where the asymmetry
+    // is the whole prompt.
+    reference: '9',
+    at: { n: '5' },
+  },
+  {
+    id: 'the-headroom-under-the-planar-bound-refutes-nothing-1',
+    knowledgePointId: 'the-three-v-minus-six-bound-can-refute-planarity-and-never-confirm-it',
+    kind: 'evaluate',
+    prompt:
+      'The eight-edge graph on {2, 3, 4, 6, 12} is the complete graph on those five vertices '
+      + 'with exactly two edges missing, {2, 3} and {3, 4}, since gcd(2, 3) = 1 and '
+      + 'gcd(3, 4) = 1. Evaluate 3*n - 6 - e at n = 5, e = 8. Your answer is its headroom under '
+      + 'the bound — and read what it does and does not tell you. A POSITIVE headroom refutes '
+      + 'nothing: the bound is a condition every planar graph meets, not one that makes a graph '
+      + 'planar, and what establishes this graph is the drawing with its five faces. Put both '
+      + 'missing edges back and the 10 edges exceed the bound by exactly as much as your answer '
+      + 'fell short of it, and THAT settles the complete graph outright.',
+    given: '3*n - 6 - e',
+    variables: GRAPH_VERTICES_AND_EDGES,
+    // 9 − 8 = 1. Adding the two absent edges gives 10, which is 1 over.
+    //
+    // THE ARITHMETIC COINCIDENCE IS REAL AND IS THE REASON THE TASK IS WORTH
+    // SETTING: one of headroom, two edges added, one over. It is not a general
+    // fact — it holds because this graph sits one below the bound and K5 sits one
+    // above — so the prompt says it of these two graphs rather than as a rule. A
+    // learner who has computed 1 here and met 10 > 9 in the task above has the
+    // two sides of a bound that only ever cuts one way.
+    reference: '1',
+    at: { n: '5', e: '8' },
+  },
+
   // ── congruences-and-residues, sixty-first promotion: modular-arithmetic
   //
   // Ten tasks across four knowledge points — two, three, three and two — and
@@ -19860,6 +20235,459 @@ export const TASKS: PracticeTask[] = [
     // reasons rather than once for practice.
     reference: '0',
     at: { a: '8', x: '9', m: '12', k: '6' },
+  },
+
+  // ── congruences-and-residues, seventieth promotion: chinese-remainder
+  //
+  // Twelve tasks across four knowledge points — four, two, three and three — and
+  // all twelve are `evaluate` settled by exact integer arithmetic with no
+  // worker, which is this subject's single-kind list continued for a third
+  // concept.
+  //
+  // THE APOLOGY THIS CONCEPT OWES IS THE PREVIOUS ONE'S, ONE LEVEL WORSE.
+  // `linear-congruences` recorded that its honest answer is a SET — "x ≡ 9
+  // (mod 30)" — and `evaluate` grades one expression. Here the honest answer to
+  // the first two points is a CLASS at a modulus neither congruence mentions
+  // ("x ≡ 129 (mod 210)"), and the honest answer to the fourth is a set OF
+  // classes ({1, 5, 7, 11}). So again no task asks for the answer. They ask for
+  // the parameter the substitution produces, the representative it gives, the two
+  // residues that check it, the product the class lives at, how many residue
+  // pairs are unreachable, and two COUNTS of solution sets. A learner who answers
+  // all twelve has produced both solution sets without once having been handed
+  // the shape of one.
+  //
+  // THE ONE GENUINELY NEW THING IS THAT A COUNT NOW CARRIES A VERDICT ABOUT A
+  // WHOLE MODULUS. Every earlier use of this subject's refutation device answers
+  // a question about one congruence: a remainder that is not 0 refutes
+  // solvability, a difference that is not a multiple refutes a cancellation. The
+  // fourth point's pair answers a question `modular-arithmetic` raised and
+  // explicitly refused to settle — it found every reversible class mod 12 to be
+  // its own reverse and called it "a peculiarity of 12 and not a rule". `u - r*s`
+  // is 4 − 4 = 0 at m = 12 and 8 − 4 = 4 at m = 15, so answering the pair IS
+  // establishing both halves of that refusal. It is the only place in the build
+  // where a prerequisite's declining to generalise is discharged by two task
+  // answers rather than by prose.
+  //
+  // ONE EXPRESSION IS ASKED AT ONE BINDING WHERE TWO WERE AVAILABLE, AND THE
+  // REASON IS A LIMIT RATHER THAN A CHOICE. `p*q - p*q/g` counts the unreachable
+  // residue pairs and is 0 exactly when the moduli are coprime, which is the
+  // theorem's hypothesis as a number — so the natural pair is (4, 6, 2) answering
+  // 12 and (7, 30, 1) answering 0. Only the first ships: at g = 1 the expression
+  // is identically zero in p and q, so the second task would be answerable
+  // without reading the moduli, and the assertion below that every answer in this
+  // subject moves when any input moves would fail on it. The zero is in the
+  // worked example and in the surviving task's prompt. A figure that is zero for
+  // structural reasons is not a question.
+  //
+  // TWO `domainConditions` ENTRIES IN TWELVE, both on quotients by a symbol —
+  // `p*q/g` here and nothing else. The other eleven are sums, differences and
+  // products of integers.
+  {
+    id: 'the-pair-becomes-one-congruence-in-the-parameter-1',
+    knowledgePointId: 'two-coprime-congruences-reduce-to-one-congruence-in-a-parameter',
+    kind: 'evaluate',
+    prompt:
+      'Find the x with x ≡ 3 (mod 7) and x ≡ 9 (mod 30). Write x = 3 + 7t, which is every '
+      + 'solution of the first congruence, and the second becomes 7t ≡ 9 − 3 (mod 30). '
+      + '`linear-congruences` already produced 7⁻¹ ≡ 13 (mod 30) by dividing '
+      + '12 = (−3)·360 + 13·84 through by 12, so multiply by 13 and reduce: evaluate '
+      + 'v*(b - a) - m*k at v = 13, b = 9, a = 3, m = 30, k = 2. Your answer is t, and note that '
+      + 'the modulus here is 30 and not 7 — t was pinned by the SECOND congruence.',
+    given: 'v*(b - a) - m*k',
+    variables: A_REVERSE_AND_TWO_RESIDUES,
+    // 13·(9 − 3) = 13·6 = 78, and 78 − 30·2 = 18, so t ≡ 18 (mod 30).
+    //
+    // THE DIFFERENCE IS COMPUTED INSIDE THE EXPRESSION AND NOT HANDED OVER, for
+    // the reason the list's own comment gives: b − a is the step that turns two
+    // congruences into one, so a binding that pre-subtracted it would skip the
+    // content of this point. The two residues are also both inherited — 3 is the
+    // right-hand side of the reduced congruence the previous concept solved and
+    // 9 is the class it solved it to — so the problem is assembled entirely out
+    // of numbers already on the page.
+    reference: '18',
+    at: { v: '13', b: '9', a: '3', m: '30', k: '2' },
+  },
+  {
+    id: 'putting-the-parameter-back-gives-the-simultaneous-solution-1',
+    knowledgePointId: 'two-coprime-congruences-reduce-to-one-congruence-in-a-parameter',
+    kind: 'evaluate',
+    prompt:
+      'You have t ≡ 18 (mod 30) and x = 3 + 7t. Evaluate a + p*t at a = 3, p = 7, t = 18. Your '
+      + 'answer satisfies both congruences, and the thing to carry away is the modulus it is '
+      + 'stated at: t was determined modulo 30, so x is determined modulo 7 × 30 = 210 — not '
+      + 'modulo 7, not modulo 30. Nothing needs reducing here, which is worth noticing because '
+      + 'the previous task did need it.',
+    given: 'a + p*t',
+    variables: A_RESIDUE_AND_A_PARAMETER,
+    // 3 + 7·18 = 3 + 126 = 129, which is x ≡ 129 (mod 210).
+    //
+    // THE ONE TASK IN THE SUBJECT WHOSE ANSWER IS DELIBERATELY NOT REDUCED. 129
+    // is already the least non-negative member of its class modulo 210, so there
+    // is nothing to take off — and a learner who reaches for a subtraction has
+    // not registered that the answer's modulus went UP. Paired with the task
+    // above, which reduces modulo 30 because that is where t lives, the two make
+    // the change of modulus visible rather than stated.
+    reference: '129',
+    at: { a: '3', p: '7', t: '18' },
+  },
+  {
+    id: 'the-answer-checked-against-the-congruence-it-came-from-1',
+    knowledgePointId: 'two-coprime-congruences-reduce-to-one-congruence-in-a-parameter',
+    kind: 'evaluate',
+    prompt:
+      'Check x = 129 against the SECOND congruence, x ≡ 9 (mod 30): 30·4 = 120. Evaluate '
+      + 'x - m*k at x = 129, m = 30, k = 4. Your answer should be the 9 you were given. This is '
+      + 'the easy half of the check — the answer was built out of this congruence, so it is the '
+      + 'one least likely to be wrong.',
+    given: 'x - m*k',
+    variables: A_CANDIDATE_AND_A_MODULUS,
+    // 129 − 30·4 = 129 − 120 = 9.
+    reference: '9',
+    at: { x: '129', m: '30', k: '4' },
+  },
+  {
+    id: 'the-answer-checked-against-the-congruence-it-did-not-1',
+    knowledgePointId: 'two-coprime-congruences-reduce-to-one-congruence-in-a-parameter',
+    kind: 'evaluate',
+    prompt:
+      'Now the half that matters: check x = 129 against the FIRST congruence, x ≡ 3 (mod 7), '
+      + 'where 7·18 = 126. Evaluate x - m*k at x = 129, m = 7, k = 18. Your answer should be 3. '
+      + 'The parametrisation x = 3 + 7t was supposed to make this automatic, so an answer other '
+      + 'than 3 means the arithmetic in t went wrong rather than the method — which is exactly '
+      + 'why checking only the congruence you solved lets a slip survive.',
+    given: 'x - m*k',
+    variables: A_CANDIDATE_AND_A_MODULUS,
+    // 129 − 7·18 = 129 − 126 = 3.
+    //
+    // SECOND BINDING OF THE LIST, AND THE PAIR IS THE POINT. The two tasks are
+    // one expression at two moduli and together they are the whole verification
+    // of a Chinese-remainder answer. The one that could actually fail is this
+    // one, and the prompts say which is which — a learner told only "check your
+    // answer" checks the congruence still on the page.
+    reference: '3',
+    at: { x: '129', m: '7', k: '18' },
+  },
+  {
+    id: 'the-class-lives-at-the-product-of-the-two-moduli-1',
+    knowledgePointId: 'the-solution-is-one-class-modulo-the-product-and-the-two-counts-match',
+    kind: 'evaluate',
+    prompt:
+      'Evaluate p*q at p = 7, q = 30. Your answer is two things at once, and the second point is '
+      + 'the claim that they are the same number: it is the modulus the solution class is stated '
+      + 'at, since two solutions differ by a multiple of both 7 and 30 and therefore of this; '
+      + 'and it is how many PAIRS of residues (one mod 7, one mod 30) there are to present. The '
+      + 'residue map is injective by uniqueness and runs between that many classes and that many '
+      + 'pairs, so it is onto — which proves existence a second time, by counting, with no '
+      + 'congruence solved at all.',
+    given: 'p*q',
+    variables: TWO_COPRIME_MODULI,
+    // 7 × 30 = 210: the modulus of the answer and the number of residue pairs.
+    //
+    // THE SIMPLEST EXPRESSION IN THE SUBJECT AND IT IS CARRYING THE POINT'S WHOLE
+    // ARGUMENT, which is unusual enough to justify. The counting proof of
+    // existence works because the domain and the codomain of the residue map have
+    // the SAME size, and that size is this product read two ways. A task asking
+    // for it is asking a learner to notice the coincidence the proof turns on;
+    // splitting it into two tasks with the same answer would hide that.
+    reference: '210',
+    at: { p: '7', q: '30' },
+  },
+  {
+    id: 'the-other-route-lands-in-the-same-class-1',
+    knowledgePointId: 'the-solution-is-one-class-modulo-the-product-and-the-two-counts-match',
+    kind: 'evaluate',
+    prompt:
+      'Combining the Bézout identity directly gives a second route: 13·7 = 91 is 0 mod 7 and '
+      + '1 mod 30, and (−3)·30 = −90 is 1 mod 7 and 0 mod 30, so 3·(−90) + 9·91 = 549 has the '
+      + 'right residue at each modulus by construction. That is not the 129 the first point '
+      + 'produced. Evaluate x - m*k at x = 549, m = 210, k = 2. Your answer shows the two routes '
+      + 'agree as CLASSES — and this point\'s uniqueness result is the reason two different '
+      + 'numbers are a check on each other rather than a contradiction.',
+    given: 'x - m*k',
+    variables: A_CANDIDATE_AND_A_MODULUS,
+    // 549 − 210·2 = 549 − 420 = 129, so 549 and 129 are the same class mod 210.
+    //
+    // THIRD BINDING OF THE LIST AND THE ONE THAT MAKES IT A LIST RATHER THAN AN
+    // EXPRESSION. The other two reduce a candidate against an original modulus;
+    // this reduces one route's output against the PRODUCT, so the same
+    // subtraction is a verification twice and a reconciliation once.
+    reference: '129',
+    at: { x: '549', m: '210', k: '2' },
+  },
+  {
+    id: 'a-shared-factor-must-divide-the-difference-of-the-residues-1',
+    knowledgePointId: 'coprimality-is-the-hypothesis-and-what-fails-without-it-is-a-count',
+    kind: 'evaluate',
+    prompt:
+      'Moduli 4 and 6 share the factor g = gcd(4, 6) = 2, so the theorem does not apply and a '
+      + 'condition appears. Substituting x = 1 + 4t turns x ≡ 1 (mod 4) with x ≡ 3 (mod 6) into '
+      + '4t ≡ 3 − 1 (mod 6), and `linear-congruences` says that is solvable exactly when 2 '
+      + 'divides the right-hand side. One division: evaluate b - g*q at b = 2, g = 2, q = 1. '
+      + 'Your answer being 0 says this pair DOES have a simultaneous solution, even though the '
+      + 'moduli are not coprime.',
+    given: 'b - g*q',
+    variables: A_RIGHT_HAND_SIDE_AND_THE_GCD,
+    // 2 − 2·1 = 0, so gcd(4, 6) divides 3 − 1 and the pair is solvable.
+    //
+    // THE PREVIOUS CONCEPT'S OWN LIST AND EXPRESSION AT A THIRD BINDING, WHICH IS
+    // THE CLAIM THIS POINT MAKES. The criterion for a simultaneous pair is not a
+    // new criterion: it is that concept's solvability test read at the gcd of the
+    // two MODULI with the difference of the two RESIDUES as the right-hand side.
+    // Sharing the list says so in a way a fresh one would have obscured.
+    reference: '0',
+    at: { b: '2', g: '2', q: '1' },
+  },
+  {
+    id: 'a-nonzero-remainder-refutes-a-simultaneous-solution-1',
+    knowledgePointId: 'coprimality-is-the-hypothesis-and-what-fails-without-it-is-a-count',
+    kind: 'evaluate',
+    prompt:
+      'Now move the second residue by one and nothing else: x ≡ 1 (mod 4) with x ≡ 4 (mod 6), '
+      + 'so the difference is 4 − 1 = 3 and g is still 2. Evaluate b - g*q at b = 3, g = 2, '
+      + 'q = 1. Your answer is CORRECT as an answer and is a REFUTATION of the pair: it is not '
+      + '0, so 2 does not divide 3, so no integer satisfies both. You can see it without the '
+      + 'division too — x ≡ 1 (mod 4) makes x odd and x ≡ 4 (mod 6) makes x even, and both '
+      + 'congruences are talking about x modulo 2.',
+    given: 'b - g*q',
+    variables: A_RIGHT_HAND_SIDE_AND_THE_GCD,
+    // 3 − 2·1 = 1, which is not 0, so the pair has no simultaneous solution.
+    //
+    // ONE RESIDUE APART FROM THE TASK ABOVE, WHICH IS THE PAIRING THE PREVIOUS
+    // CONCEPT ESTABLISHED AND THIS ONE INHERITS. There the two tasks differed in
+    // the right-hand side of one congruence; here they differ in the second
+    // RESIDUE of a pair, which is the same device moved up a level. The prompt
+    // says the answer is a refutation, for the reason both earlier pairs give: a
+    // learner who is not told reads the green tick as "so it works after all".
+    reference: '1',
+    at: { b: '3', g: '2', q: '1' },
+  },
+  {
+    id: 'half-the-residue-pairs-are-unreachable-when-the-moduli-share-a-factor-1',
+    knowledgePointId: 'coprimality-is-the-hypothesis-and-what-fails-without-it-is-a-count',
+    kind: 'evaluate',
+    prompt:
+      'Measure the damage as a count rather than as a verdict. For moduli 4 and 6 there are '
+      + '4 × 6 = 24 residue pairs, and the solvable ones form one class modulo 4 × 6 ÷ 2 = 12, '
+      + 'so only 12 pairs can be presented at all. Evaluate p*q - p*q/g at p = 4, q = 6, g = 2. '
+      + 'Your answer is how many pairs NO integer can present — half of them. The same '
+      + 'subtraction for the coprime moduli 7 and 30 is 210 − 210 = 0, and that zero is exactly '
+      + 'what the theorem\'s hypothesis buys.',
+    given: 'p*q - p*q/g',
+    variables: TWO_MODULI_AND_THEIR_SHARED_FACTOR,
+    domainConditions: ['g != 0'],
+    // 4·6 = 24 and 24 ÷ 2 = 12, so 24 − 12 = 12 pairs are unreachable.
+    //
+    // THE COPRIME BINDING IS NOT SHIPPED AND THE LIST'S COMMENT SAYS WHY: at
+    // g = 1 this expression is identically 0 in p and q, so the task would be
+    // answerable without reading the moduli and would fail this file's own
+    // moves-when-an-input-moves standard. The 0 is in the prompt instead, which
+    // is where a structurally constant figure belongs.
+    reference: '12',
+    at: { p: '4', q: '6', g: '2' },
+  },
+  {
+    id: 'splitting-a-modulus-multiplies-the-two-counts-1',
+    knowledgePointId: 'a-modulus-splits-into-coprime-parts-so-one-question-becomes-several',
+    kind: 'evaluate',
+    prompt:
+      'How many classes modulo 12 satisfy x² ≡ 1? Split 12 as 4 × 3 — coprime, which the '
+      + 'previous point is the reason for, and forced to be the prime powers of 12 = 2²·3. '
+      + 'Modulo 4 the squares are 0, 1, 0, 1 so two classes work; modulo 3 they are 0, 1, 1 so '
+      + 'two work. Each PAIR of partial answers is exactly one class modulo 12, because the '
+      + 'residue map is a bijection. Evaluate r*s at r = 2, s = 2. Your answer is the count, and '
+      + 'you have it before computing any of the classes themselves — which is what splitting '
+      + 'buys.',
+    given: 'r*s',
+    variables: TWO_PART_COUNTS,
+    // 2 × 2 = 4: the classes 1, 5, 7 and 11 modulo 12.
+    //
+    // THE COUNT RATHER THAN THE CLASSES, DELIBERATELY. The honest answer to the
+    // question is the set {1, 5, 7, 11} and `evaluate` grades one expression, so
+    // the task asks for the number the bijection licenses and the worked example
+    // recombines all four. It is also the better question: the count is available
+    // from the split and the four members are not, so asking for it is asking
+    // what the method gives.
+    reference: '4',
+    at: { r: '2', s: '2' },
+  },
+  {
+    id: 'every-reversible-class-mod-12-is-its-own-reverse-and-the-gap-is-zero-1',
+    knowledgePointId: 'a-modulus-splits-into-coprime-parts-so-one-question-becomes-several',
+    kind: 'evaluate',
+    prompt:
+      '`modular-arithmetic` found that exactly four classes modulo 12 have a reverse — 1, 5, 7 '
+      + 'and 11 — and that each is its OWN reverse, calling it "a peculiarity of 12 and not a '
+      + 'rule". A class is its own reverse exactly when x·x ≡ 1, and you have just counted those: '
+      + 'r·s = 4. Evaluate u - r*s at u = 4, r = 2, s = 2. Your answer counts the reversible '
+      + 'classes that are NOT their own reverse, so a 0 is the peculiarity itself, stated as a '
+      + 'number rather than as a remark.',
+    given: 'u - r*s',
+    variables: A_REVERSIBLE_COUNT_AND_TWO_PART_COUNTS,
+    // 4 − 2·2 = 0: all four reversible classes mod 12 are their own reverses.
+    reference: '0',
+    at: { u: '4', r: '2', s: '2' },
+  },
+  {
+    id: 'the-same-split-at-a-different-modulus-leaves-a-gap-1',
+    knowledgePointId: 'a-modulus-splits-into-coprime-parts-so-one-question-becomes-several',
+    kind: 'evaluate',
+    prompt:
+      'Change the modulus, which is the only way to find out whether something was a rule. '
+      + 'Split 15 as 3 × 5: modulo 3 the square roots of 1 are 1 and 2, modulo 5 they are 1 and '
+      + '4, so there are 2 × 2 = 4 again — namely 1, 4, 11 and 14. But the reversible classes '
+      + 'modulo 15 are the EIGHT coprime to it: 1, 2, 4, 7, 8, 11, 13, 14. Evaluate u - r*s at '
+      + 'u = 8, r = 2, s = 2. Your answer is how many reversible classes are not their own '
+      + 'reverse, and it is no longer 0 — the four that break it are 2, 8, 7 and 13, since '
+      + '2·8 = 16 ≡ 1 and 7·13 = 91 ≡ 1.',
+    given: 'u - r*s',
+    variables: A_REVERSIBLE_COUNT_AND_TWO_PART_COUNTS,
+    // 8 − 2·2 = 4: four of the eight reversible classes mod 15 are not self-reverse.
+    //
+    // THE PAIR IS THE WHOLE ARGUMENT AND NEITHER HALF WORKS ALONE. The count of
+    // square roots of 1 held at 4 across both moduli while the count of
+    // reversible classes went 4 to 8, so 12 was special only in that the two
+    // happened to agree — which is precisely what `modular-arithmetic` suspected
+    // and declined to establish. One task answering 0 looks like a theorem; two
+    // tasks answering 0 and 4 are the refusal to generalise, discharged.
+    reference: '4',
+    at: { u: '8', r: '2', s: '2' },
+  },
+
+  /*
+   * ── `functions-formally`, THE SIXTY-NINTH PROMOTION ───────────────────────
+   *
+   * THREE TASKS, ONE PER KNOWLEDGE POINT, ALL `evaluate`, AND THE ONE-PER-POINT
+   * SHAPE IS THE HOST SUBJECT'S RATHER THAN A SHORTFALL. Every other concept of
+   * `functions-and-inverses` has one task per point except
+   * `mathematical-induction`, which has two and said why; nothing here needed a
+   * second binding to make its point, so matching the subject is the default and
+   * this note is the whole of the justification.
+   *
+   * THE THREE QUESTIONS THIS CONCEPT IS REALLY ABOUT ARE ALL VERDICTS — is this
+   * relation a function, is it onto, is it a bijection — and the engine grades an
+   * expression, so none of them is askable. Each task therefore asks for the
+   * number the verdict turns on, and the third one is the closest this build has
+   * come to a graded verdict: `c - s` is zero exactly when the function is a
+   * bijection, so the learner computes the distance from the property rather than
+   * asserting it. That is better than the `3*n - 6 - e` headroom the previous
+   * promotion had to apologise for, where a positive answer settled nothing in
+   * either direction.
+   *
+   * NO TASK ASKS FOR A SET, which is the apology `sets` and `relations` both had
+   * to make and which is unavoidable here too: an image, a preimage and a
+   * codomain are all sets, and every number below is the SIZE of one. The worked
+   * examples are where the pairs, the images and the five preimages get written
+   * out member by member. The second and third tasks are deliberately on the same
+   * function f(x) = x² on {−2, −1, 0, 1, 2}, so the five sizes the third task
+   * reads off are the same five the second task's image came from.
+   *
+   * AND THE SECOND TASK HAS THE ONE PROPERTY WORTH NAMING: ITS ANSWER MOVES WHEN
+   * NOTHING ABOUT THE FUNCTION MOVES. `c - i` at (5, 3) is 2 and at (3, 3) is 0,
+   * and the second binding is the same five pairs declared into their own image.
+   * The prompt says so, because a learner who reads the task as "how onto is this
+   * rule" has the misconception the point exists to remove.
+   */
+  {
+    id: 'the-two-conditions-count-the-functions-1',
+    knowledgePointId: 'exactly-once-is-two-conditions-and-a-set-of-pairs-shows-them-apart',
+    kind: 'evaluate',
+    prompt:
+      'A = {1, 2, 3} and B = {a, b}. A function from A to B is a set of pairs using every '
+      + 'member of A as a first coordinate exactly once — at least once, so f(1), f(2) and f(3) '
+      + 'all name something, and at most once, so each names only one thing. Together those two '
+      + 'conditions say that each of the three inputs is handed one member of B, and that '
+      + 'nothing ties one input\'s value to another\'s. Evaluate c^d at c = 2, d = 3. Your '
+      + 'answer is how many functions from A to B there are, and the worked example lists them '
+      + 'as triples to check it. A relation leaving 2 unpaired is not among them and neither is '
+      + 'one giving 1 two values — those are the two conditions failing, and what the arithmetic '
+      + 'counts is what survives both.',
+    given: 'c^d',
+    variables: [
+      { name: 'c', assumptions: { integer: true } },
+      { name: 'd', assumptions: { integer: true } },
+    ],
+    // 2³ = 8: (a,a,a), (a,a,b), (a,b,a), (a,b,b), (b,a,a), (b,a,b), (b,b,a),
+    // (b,b,b), writing a function as (f(1), f(2), f(3)).
+    //
+    // THE EXPONENT IS THE DOMAIN AND THE BASE IS THE CODOMAIN, WHICH IS THE ONE
+    // MISREADING THIS TASK CAN PRODUCE, and it is why both symbols are named in
+    // the prompt rather than only bound. 3² = 9 is the answer a learner who has
+    // the two the wrong way round produces, and 9 is wrong without looking wrong.
+    // The prompt states which set is chosen FROM and which is chosen FOR, in
+    // those words, and the worked example's eight triples are three positions
+    // long with two options each so the shape is visible rather than asserted.
+    reference: '8',
+    at: { c: '2', d: '3' },
+  },
+  {
+    id: 'the-shortfall-of-an-image-against-its-codomain-1',
+    knowledgePointId: 'onto-compares-the-image-with-a-declared-codomain-and-not-with-the-pairs',
+    kind: 'evaluate',
+    prompt:
+      'f : {−2, −1, 0, 1, 2} → {0, 1, 2, 3, 4} is given by f(x) = x². The five values are 4, 1, '
+      + '0, 1 and 4, so the IMAGE — the set of values actually produced — is {0, 1, 4} and has '
+      + 'three members, the repeats collapsing because an image is a set. The CODOMAIN is the '
+      + 'five-member set f was declared into, and it was handed to you rather than computed. '
+      + 'Evaluate c - i at c = 5, i = 3. Your answer is how many members of the codomain nothing '
+      + 'reaches — here 2 and 3 — so f is not onto, and onto would be an answer of 0. Now '
+      + 'declare the SAME five pairs into {0, 1, 4} instead and evaluate c - i again at c = 3, '
+      + 'i = 3: the answer is 0 and f is onto. Not one pair changed, which is what "onto is a '
+      + 'claim about the codomain" means.',
+    given: 'c - i',
+    variables: [
+      { name: 'c', assumptions: { integer: true } },
+      { name: 'i', assumptions: { integer: true } },
+    ],
+    // 5 − 3 = 2, the unreached members being 2 and 3.
+    //
+    // THE SECOND BINDING IS IN THE PROMPT RATHER THAN IN A SECOND TASK, and the
+    // reason is that it is not a second question: it is the same question asked
+    // of the same function after someone changed the declaration, which is the
+    // entire content of the point. Split into two tasks a learner could be served
+    // either one alone and would get a correct mark for believing that "not onto"
+    // is a property of x². Asked as one, the 2 and the 0 arrive together.
+    reference: '2',
+    at: { c: '5', i: '3' },
+  },
+  {
+    id: 'how-many-codomain-members-fail-to-have-exactly-one-input-1',
+    knowledgePointId: 'an-inverse-needs-both-conditions-and-a-preimage-needs-neither',
+    kind: 'evaluate',
+    prompt:
+      'Same f : {−2, −1, 0, 1, 2} → {0, 1, 2, 3, 4} with f(x) = x². Collect the inputs landing '
+      + 'on each member of the codomain: f⁻¹({0}) = {0}, f⁻¹({1}) = {−1, 1}, f⁻¹({2}) is empty, '
+      + 'f⁻¹({3}) is empty, f⁻¹({4}) = {−2, 2}. The sizes are 1, 2, 0, 0, 2 and they total 5, '
+      + 'the number of inputs, as they must — every input lands on exactly one member. Exactly '
+      + 'ONE of the five sizes is 1. Evaluate c - s at c = 5, s = 1. Your answer is how many '
+      + 'members of the codomain fail to have exactly one input, and it is 0 exactly when f has '
+      + 'an inverse: a size of 2 is the one-to-one failure, since no rule can send 4 back to the '
+      + 'one it came from, and a size of 0 is the onto failure, since f⁻¹ would have no value at '
+      + '3 at all. Cut the domain to {0, 1, 2} and the codomain to {0, 1, 4} and all three '
+      + 'remaining sizes are 1, so your answer becomes 0 and the inverse exists.',
+    given: 'c - s',
+    variables: [
+      { name: 'c', assumptions: { integer: true } },
+      { name: 's', assumptions: { integer: true } },
+    ],
+    // 5 − 1 = 4: the members 1, 2, 3 and 4 each fail, two with two inputs and two
+    // with none.
+    //
+    // THE ONE TASK IN THIS CONCEPT WHOSE ANSWER IS THE PROPERTY ITSELF RATHER
+    // THAN A QUANTITY NEAR IT, and the reason to say so is that the previous two
+    // promotions both had to apologise for the opposite. A chromatic-number
+    // ceiling is a true bound that is not the answer; a planar headroom refutes
+    // in one direction only. Here 0 means bijection and anything else means not,
+    // with no gap to interpret, because the count is of VIOLATIONS. So the
+    // verdict is recoverable from the mark, which is as close as `evaluate` gets.
+    //
+    // THE SUM OF THE SIZES IS IN THE PROMPT AND IS NOT THE ANSWER, deliberately.
+    // 1 + 2 + 0 + 0 + 2 = 5 is a check on having collected the preimages
+    // correctly and it CANNOT detect a bijection — five sizes of 1 total 5 as
+    // well — so asking for it would be asking for a number that is the same
+    // whether or not the concept's property holds. It earns its place as the
+    // worked example's second subgoal instead.
+    reference: '4',
+    at: { c: '5', s: '1' },
   },
 ]
 

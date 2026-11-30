@@ -7,7 +7,8 @@ import { ArrowRight, Loader2, Pencil, Shuffle, Trash2 } from 'lucide-react'
 import { track } from '@/lib/analytics'
 import { timeAgo } from '@/lib/timeAgo'
 import { correlateQueries, fetchAvailableMedia } from '@/lib/queries/correlate'
-import { ACCENT_CLASSES, FEATURED_GAMES, getGame } from '@/lib/correlate/games'
+import { ACCENT_CLASSES, getGame } from '@/lib/correlate/games'
+import { openingGames } from '@/lib/correlate/switching'
 import { getMedium, resolveMedia } from '@/lib/correlate/media'
 import type { CorrelationSession, MediumId } from '@/lib/correlate/types'
 
@@ -20,10 +21,20 @@ import type { CorrelationSession, MediumId } from '@/lib/correlate/types'
  * it like any other section.
  *
  * Games in progress come first, because a half-finished chain is a stronger
- * invitation than an empty one. Four featured games follow — named explicitly in
- * FEATURED_GAME_IDS, so reordering the picker cannot silently change what the home
- * page promotes, and all four are games you can actually *start*. The other six
- * are reached by switching from inside a chain; /play says so.
+ * invitation than an empty one. Then every game that opens on a scene of its
+ * own — `openingGames()`, which is five.
+ *
+ * DERIVED, NOT LISTED. This read a hard-coded FEATURED_GAME_IDS of four, which
+ * had gone stale twice: once offering cold starts to games that had become
+ * switch-into variants, and once by omitting Navigation, which opens on a scene
+ * of its own and simply never appeared here. `openingGames()` answers the same
+ * question from `canSwitch`, so it cannot drift and a twelfth game arrives by
+ * existing.
+ *
+ * The six VARIANTS are deliberately still not here. They are the same exchange
+ * under different rules, and switching.ts works out why eleven flat cards read
+ * as eleven unrelated games — that is what /play is for, which is also why the
+ * link to it now says Browse.
  */
 /** The order listSessions() returns, so a restored card lands back in its place. */
 const byRecency = (a: CorrelationSession, b: CorrelationSession) =>
@@ -255,7 +266,7 @@ export default function CorrelationGamesSection({
           )
         })}
 
-        {FEATURED_GAMES.map(game => {
+        {openingGames().map(game => {
           const accent = ACCENT_CLASSES[game.accent]
           const playable = resolveMedia(game.media).filter(m => media.includes(m))
           return (

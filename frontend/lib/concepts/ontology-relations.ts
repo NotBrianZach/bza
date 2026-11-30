@@ -2,6 +2,71 @@
  * Relations and orders — the eighteenth subject, and the first one authored by
  * OVERTURNING a refusal rather than by taking an unrefused node.
  *
+ * ── THE FOURTH CONCEPT, AND THE THIRD KIND OF "NOT HERE" ──────────────────
+ *
+ * The sixty-eighth promotion added `graph-colouring-planarity`, and it had to
+ * answer the question the third concept's selection left half-answered. That
+ * selection turned on a distinction between two ways a subject can write a
+ * concept out of itself — a decline of KIND, which forecloses, and a deferral of
+ * RESTRAINT, which asks to be completed — and it named `functions-formally` and
+ * `trees` as the two instances. Colouring and planarity were in the same `covers`
+ * list and were NEITHER. There is no reason of kind: a chromatic number is a
+ * property of the very graphs the second concept builds, counted with the very
+ * pairs and degrees it counts, so nothing about it belongs a layer up the way a
+ * uniqueness condition on a relation does. And there was no deferral either —
+ * nothing above reserved this material by name or specified what it owed, which
+ * is precisely what made `trees` takeable. What the list recorded was the third
+ * thing the header below calls "a boundary nobody wanted to cross": SCOPE, and
+ * scope is a judgement a later pass may revisit on the merits where a decline of
+ * kind is a judgement it may not.
+ *
+ * SO THE TEST APPLIED WAS RULABILITY FIRST, and it is worth saying what passed
+ * and what did not, because the node's `is` promised something this build cannot
+ * observe. "Euler's formula, planar graphs and chromatic number — where easy
+ * questions turn out to be genuinely hard" is four claims, and the fourth is
+ * about computational hardness: the four colour theorem's proof is a machine
+ * case check and finding a chromatic number in general has no efficient method.
+ * No `TaskKind` here can rule either. `justify` is unrulable by declaration and
+ * `state` records nothing, so a knowledge point ABOUT the hardness would have
+ * been a chain that cannot become evidence, and `chainsWithNoRuling` would have
+ * risen. The resolution is that the hardness is not a point of its own — it is
+ * the CONTRAST the first point's countable work establishes. A complete graph
+ * gives n and a cycle gives 2 or 3 off the shape; this graph gave 4 only after a
+ * clique hunt, a degree bound that failed to meet it, and a colouring built by
+ * hand. A learner who has done that arithmetic has met the hardness as the
+ * absence of a formula they looked for, which is the honest version of it, and
+ * every one of the three points keeps a rulable task.
+ *
+ * THE GROUND SET IS CARRIED A FIFTH STEP AND AGAIN DID NOT HAVE TO GROW. This
+ * concept works {2, 3, 4, 6, 12} — the connected graph the second concept ended
+ * on and the third took apart — and every number in it is checkable against that
+ * concept's own eight-edge table: the clique is its four even members, the
+ * degrees are its degrees, the two pairs a colouring may share are its absent
+ * edges, and the faces are counted on those eight edges. ONE FACT ABOUT THE
+ * GROUND SET DID THE SELECTING, and it is the kind of luck worth recording
+ * because it is why this filing is cheap: that graph is the complete graph on
+ * five vertices with exactly the two edges {2, 3} and {3, 4} missing. So the
+ * colouring question, the planarity question and the edge bound all have the
+ * same second example for free — put the two edges back — and K5 is both the
+ * standard non-planar graph and the one case where the bound 3v − 6 decides
+ * something.
+ *
+ * THE COST: ONE `links` ENTRY, the same shape the third concept paid. The node
+ * declared `needs: ['graphs', 'proof-techniques']`. The first is a concept of
+ * THIS subject, so it is an ordinary `EDGES` entry below; the second is a
+ * concept of `methods-of-proof`, which an authored ontology may not name
+ * because it does not contain it, so it is a `links` entry on
+ * `DISCRETE_MATHEMATICS` filed with the area the node left. The rule holds for
+ * the third promotion running: one entry per `need` pointing outside the host.
+ * The `proof-techniques` edge is not decoration — the edge bound is derived by
+ * counting one quantity two ways and the colouring floor by an argument that
+ * every proper colouring of the whole graph colours the clique too, and neither
+ * is a computation.
+ *
+ * NO `confusedWith` ON THE DEPARTING NODE, checked and not assumed. That is the
+ * loss nothing goes red for, and atlas-structures.ts records the check from the
+ * other end as well.
+ *
  * ── THE THIRD CONCEPT, TAKEN BECAUSE THIS FILE RESERVED IT BY NAME ────────
  *
  * The sixtieth promotion added `trees`, and the argument for it was already in
@@ -282,10 +347,13 @@
  * taken up where the decline of `functions-formally` could not.
  *
  * So CYCLES are still named in the second concept only where its fourth point
- * needs the contrast, and the third concept is where they are counted. Colouring
- * and planarity, and the traversal and shortest-path algorithms, remain nodes of
- * `discrete-mathematics` above this subject, and `graph-algorithms` became READY
- * when this material landed. A ROOTED tree is absent and is the omission most
+ * needs the contrast, and the third concept is where they are counted. The
+ * traversal and shortest-path algorithms remain nodes of `discrete-mathematics`
+ * above this subject, and `graph-algorithms` became READY when this material
+ * landed. COLOURING AND PLANARITY WERE IN THIS LIST AND ARE NOT ANY MORE: the
+ * sixty-eighth promotion took them as the FOURTH concept, and the section at the
+ * top of this file argues why a scope boundary could be revisited where the
+ * decline of `functions-formally` could not. A ROOTED tree is absent and is the omission most
  * likely to surprise, since it is the tree a learner coming from computing met
  * first: nothing below distinguishes a vertex, so there are no parents, no
  * children and no depth, and the two trees the material compares are told apart
@@ -379,19 +447,51 @@ const subject: Subject = {
     + 'one tree per component, and e − n + c = 8 − 6 + 2 = 4 says the eight edges are four more '
     + 'than that — which is how eight edges clear a bound of five and leave the graph '
     + 'disconnected anyway: the total was over and the distribution was wrong. '
+    + 'Sixth, COLOURING AND PLANARITY, WHICH ARE WHERE THE COUNTS STOP COMING FROM A FORMULA. '
+    + 'A proper colouring gives no edge two ends of one colour, and the CHROMATIC NUMBER is the '
+    + 'fewest colours that allows. Two counts bracket it without being it: a set of mutually '
+    + 'joined vertices needs a colour each, so the four even divisors {2, 4, 6, 12} — joined in '
+    + 'all 4 × 3 / 2 = 6 of their pairs — force at least 4; and colouring one vertex at a time '
+    + 'never needs more than the largest degree plus one, which here is 4 + 1 = 5, the degrees '
+    + '3, 2, 3, 4, 4 adding to twice the eight edges as the handshake lemma requires. Those '
+    + 'bounds do not meet, so the answer is settled by EXHIBITING a colouring: 2, 4, 6 and 12 '
+    + 'take four colours and the vertex 3, sharing a factor only with 6 and 12, takes the '
+    + 'colour of 2 — so the number is exactly 4. The reason no formula applied is the content: '
+    + 'a complete graph on n vertices needs n and a cycle needs 2 or 3 by the parity of its '
+    + 'length, while this graph is a complete graph on five vertices with two edges missing, '
+    + 'and the 4 came from the fact that the two unjoined pairs {2, 3} and {3, 4} both contain '
+    + 'the vertex 3, so one sharing is available and 5 − 1 = 4 classes are needed. For graphs '
+    + 'in general no efficient method of finding the number is known, which is the hardness the '
+    + 'easy-sounding question hides. PLANARITY is the other half: a graph is planar when it can '
+    + 'be drawn with no edges crossing, such a drawing cuts the plane into FACES with the '
+    + 'outside counting as one, and EULER\'S FORMULA says v − e + f = 2 — so f = 2 − v + e, and '
+    + 'the eight-edge graph drawn as the triangle 2 — 4 — 6 with 12 inside and 3 placed in a '
+    + 'region carrying both its neighbours has 2 − 5 + 8 = 5 faces. The count is forced and the '
+    + 'regions are not, the tree concept\'s separation of a forced count from a free shape '
+    + 'arriving a second time: the other admissible placement of 3 gives five faces with '
+    + 'different boundaries. Euler then bounds the EDGES. Every face is bounded by at least 3 '
+    + 'edges and every edge borders exactly 2 faces, so 3f ≤ 2e — 16 against 15 on that '
+    + 'drawing — and substituting f = 2 − v + e gives e ≤ 3v − 6, which is 9 on five vertices. '
+    + 'The bound works one way only: 8 ≤ 9 refutes nothing and the drawing is what settles this '
+    + 'graph, while the complete graph on the same vertices has 10 > 9 and so cannot be drawn '
+    + 'at all, decided by one comparison. '
     + 'What is NOT here is a boundary rather than a backlog. A relation with a uniqueness '
     + 'condition is a FUNCTION, which is `functions-formally` directly above; comparing '
     + 'infinite sets by bijection is `cardinality` two nodes up, and the finite argument below '
     + 'that a total order can be written out as a list is one of the ones that fails there. '
-    + 'Lattices, suprema in an order and well-ordering are absent. So is everything the TREE '
-    + 'concept stops short of: colouring, planarity and the traversal and shortest-path '
-    + 'algorithms are the nodes above it, and a ROOTED tree — the one with a distinguished '
-    + 'vertex, and parents, children and depth measured from it — is absent too, which is the '
-    + 'one a learner meeting the word in computing will have met first. Nothing here goes past '
-    + 'a degree, a path, a count of components and the n − 1 that connectedness without a '
-    + 'cycle forces. And no task below asks for a relation, a graph, a tree or a verdict: the '
-    + 'engine grades an expression, so every question asks for a count, and the worked '
-    + 'examples are where every pair, every edge and every path is written out.',
+    + 'Lattices, suprema in an order and well-ordering are absent. So are the traversal and '
+    + 'shortest-path algorithms, which are `graph-algorithms` above this subject, and a ROOTED '
+    + 'tree — the one with a distinguished vertex, and parents, children and depth measured '
+    + 'from it — which is the one a learner meeting the word in computing will have met first. '
+    + 'The colouring here stops at a chromatic number bracketed and then exhibited: no greedy '
+    + 'algorithm is run as an algorithm, no bipartite characterisation by odd cycles is proved, '
+    + 'and the FOUR COLOUR THEOREM is named for what it claims and not argued, its proof being '
+    + 'a case check no learner and no page can carry. Planarity stops at Euler\'s formula and '
+    + 'the edge bound it yields; the forbidden-subgraph characterisation that would turn the '
+    + 'bound into a test is absent. And no task below asks for a relation, a graph, a tree, a '
+    + 'colouring or a verdict: the engine grades an expression, so every question asks for a '
+    + 'count, and the worked examples are where every pair, every edge, every path and every '
+    + 'face is written out.',
   medium: 'theorem',
   facetName: 'Concept',
   facetDoes: 'Which concept the statement has to be about.',
@@ -1953,11 +2053,451 @@ const CONCEPTS: Concept[] = [
       },
     ],
   },
+  {
+    id: 'graph-colouring-planarity',
+    name: 'Colouring and planarity',
+    subjectId: subject.id,
+    scope: {
+      id: 'graph-colouring-planarity',
+      label: 'Colouring and planarity',
+      hint: 'graph colouring chromatic number planar euler formula four colour',
+      /*
+       * Carried verbatim from the map node, as all three concepts above did and
+       * as every promotion since the fourth has, for the reason they state: a
+       * widened pattern in the same change that adds material moves the
+       * recognition figure and the written-concept count at once, and then
+       * neither number can be attributed to either edit.
+       *
+       * ALL THREE BRANCHES FIRE ON A REAL TITLE, which is what makes `checked`
+       * honest here without an argument: "Graph coloring" takes the first,
+       * "Planar graph" the second and "Four color theorem" the third, and
+       * tests/atlas.mjs has a TITLES row for each rather than leaving it
+       * assumed. The `(u)?` in two of the three is doing real work and not
+       * defensive spelling — the articles a provider actually returns are
+       * American and the concept's own name is not.
+       *
+       * THE SHORTFALL, named here so the next author does not rediscover it.
+       * "Euler characteristic" and "Planarity testing" are real articles and
+       * this pattern takes neither, and the first is a genuine miss: the second
+       * point's whole content is Euler's formula, and the title a learner would
+       * search for to read more about it does not land here. "Four-color
+       * theorem" with a hyphen misses too, the second branch wanting a space.
+       * Both are recorded rather than fixed, because fixing either means
+       * widening a pattern in an authoring pass. Widening to /\bplanar\b/i is
+       * not the repair for the second: it claims "Planar transmission line" and
+       * every other engineering use of the word, which is the failure the
+       * `graphs` concept describes for /\bgraph\b/i.
+       */
+      match: /\b(graph colo(u)?ring|planar graph|four colo(u)?r)\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'produce-the-colours-a-clique-forces-and-the-colours-a-degree-allows',
+        statement:
+          'Produce the number of colours a set of mutually joined vertices forces, as the count '
+          + 'of pairs inside it that must differ, and produce the number colouring one vertex at '
+          + 'a time can always get away with from the largest degree. The point of producing both '
+          + 'is that they need not meet: a lower bound and an upper bound that disagree leave a '
+          + 'range rather than an answer, and a learner who has computed both knows why the '
+          + 'worked example then has to exhibit a colouring instead of calculating one.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-the-faces-of-a-plane-drawing-from-its-vertices-and-edges',
+        statement:
+          'Produce how many regions a graph drawn in the plane without crossings cuts the plane '
+          + 'into, from the vertex and edge counts alone by Euler\'s formula. Producing it rather '
+          + 'than counting off a picture is the content: the number of faces is FORCED by v and '
+          + 'e, so two different drawings of the same graph have the same count and different '
+          + 'regions — the same separation of what is forced from what is free that the concept '
+          + 'above found for a tree\'s edge count against its shape.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-the-planar-edge-bound-and-the-headroom-a-graph-has-under-it',
+        statement:
+          'Produce the largest number of edges a planar graph on a given number of vertices can '
+          + 'carry, and produce how many edges short of it a particular graph is. One subtraction '
+          + 'then answers the only question the bound can answer: a graph that BREAKS it is '
+          + 'settled as non-planar with no drawing attempted, and a graph that clears it is not '
+          + 'settled at all — which is why the headroom is worth a number rather than a verdict.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'a-clique-forces-colours-and-a-degree-allows-them-and-the-two-need-not-meet',
+        conceptId: 'graph-colouring-planarity',
+        statement:
+          'A PROPER COLOURING gives every vertex a colour so that no edge joins two of the same, '
+          + 'and the CHROMATIC NUMBER is the fewest colours a graph admits one with. Two counts '
+          + 'bracket it and neither is it. From below, any set of vertices joined to EACH OTHER '
+          + 'needs a colour each, so the largest such set is a floor: on the connected graph the '
+          + 'concepts above worked — the divisors of 12 with the vertex 1 dropped, joined when '
+          + 'they share a factor bigger than 1, eight edges — the four vertices 2, 4, 6 and 12 '
+          + 'are joined in all 4 × 3 / 2 = 6 of their pairs, so at least 4 colours are needed. '
+          + 'That 6 is the unordered selection this subject has now counted four things with, '
+          + 'here counting the pairs that must DIFFER. From above, colour the vertices one at a '
+          + 'time in any order: arriving at a vertex, at most as many neighbours are already '
+          + 'coloured as it has, so the largest degree plus one colours is always enough. The '
+          + 'degrees here are 3, 2, 3, 4 and 4 at 2, 3, 4, 6 and 12 — adding to 16, which is '
+          + 'twice the eight edges, the handshake lemma used as a check rather than restated — so '
+          + 'the largest is 4 and 5 colours always suffice. The bounds are 4 and 5 and they DO '
+          + 'NOT MEET, which is the ordinary case and not a failure of either. What settles it is '
+          + 'exhibiting a colouring: give 2, 4, 6 and 12 four different colours, which the clique '
+          + 'forces anyway, and then the vertex 3 shares a factor with 6 and 12 and with nothing '
+          + 'else, so it may take the colour of 2. Four colours, properly used, so the chromatic '
+          + 'number is exactly 4 and the degree bound was true and loose. AND THERE WAS NO '
+          + 'FORMULA TO APPLY, which is what this concept is for. A complete graph on n vertices '
+          + 'needs n, and a cycle needs 2 when its length is even and 3 when it is odd — both '
+          + 'read straight off the shape. Neither describes this graph, and the answer came from '
+          + 'hunting a clique and then building a colouring by hand. The reason the hunt was '
+          + 'short is that five vertices leave only 10 − 8 = 2 pairs unjoined, {2, 3} and '
+          + '{3, 4}, and both of them contain the vertex 3 — so exactly ONE sharing is available '
+          + 'to any colouring and five vertices need 5 − 1 = 4 classes. Nothing in that argument '
+          + 'survives being made bigger, and for graphs in general no efficient method of finding '
+          + 'the number is known. The easy-looking question is the genuinely hard one.',
+        position: 1,
+        /*
+         * No `automaticityTarget`, by the two concepts above's argument rather
+         * than a new one. `d + 1` is a single addition and would time
+         * beautifully, and that is exactly why it must not: the content is that
+         * the number is an upper bound which the clique's floor may fail to
+         * meet, and a speed reward trains the arithmetic past the reason there
+         * are two numbers at all.
+         */
+        workedExample: {
+          problem:
+            'Work on V\' = {2, 3, 4, 6, 12} — the connected graph the two concepts above '
+            + 'finished on, the divisors of 12 with the vertex 1 dropped, joined when they share '
+            + 'a factor bigger than 1, with eight edges. Find the fewest colours a proper '
+            + 'colouring needs. Get a floor from a set of mutually joined vertices, get a '
+            + 'ceiling from the largest degree, and settle the gap between them.',
+          subgoals: [
+            {
+              label: 'Find vertices joined to each other, because each one costs a colour nobody else may use',
+              detail:
+                'Try {2, 4, 6, 12} — the divisors of 12 that are even. All six of its pairs '
+                + 'share a factor bigger than 1: gcd(2, 4) = 2, gcd(2, 6) = 2, gcd(2, 12) = 2, '
+                + 'gcd(4, 6) = 2, gcd(4, 12) = 4 and gcd(6, 12) = 6. So all six are among the '
+                + 'eight edges the `graphs` concept listed, and 6 is 4 × 3 / 2, the unordered '
+                + 'selection again — counting here the pairs that must get DIFFERENT colours. '
+                + 'Every edge inside the set forbids a sharing, and with every pair forbidden no '
+                + 'two of the four may agree, so they use four colours between them. Any proper '
+                + 'colouring of the whole graph colours these four too, so at least 4 colours '
+                + 'are needed: a floor, and it holds no matter what is done with the vertex 3.',
+              socratic:
+                'Every two of 2, 4, 6 and 12 share a factor bigger than 1. If no edge may join '
+                + 'two vertices of the same colour, how many colours do those four use up '
+                + 'between them, and why can no colouring of the whole graph get away with '
+                + 'fewer?',
+            },
+            {
+              label: 'Read a ceiling off the largest degree, and find that it does not meet the floor',
+              detail:
+                'The degrees: 2 is joined to 4, 6 and 12, so 3; the vertex 3 to 6 and 12, so 2; '
+                + '4 to 2, 6 and 12, so 3; 6 to 2, 3, 4 and 12, so 4; and 12 to 2, 3, 4 and 6, '
+                + 'so 4. They add to 3 + 2 + 3 + 4 + 4 = 16, twice the eight edges, which is the '
+                + 'handshake lemma standing in as a check that no neighbour was missed. Now '
+                + 'colour the vertices one at a time, in any order at all. When you arrive at a '
+                + 'vertex, the only colours closed to you are the ones already on its '
+                + 'neighbours, and it has at most 4 of those — so among 5 colours at least one '
+                + 'is always free, and 5 is enough however you order the work. Floor 4, ceiling '
+                + '5. They do not meet, and nothing is wrong: a floor and a ceiling one apart '
+                + 'leave two candidate answers and no argument yet for either.',
+              socratic:
+                'Colour the vertices one at a time, in whatever order you like. When you arrive '
+                + 'at a vertex, how many of its neighbours could already have colours at most — '
+                + 'and what does that tell you about a number of colours that is always enough?',
+            },
+            {
+              label: 'Close the gap by producing a colouring, since an unmet bound decides nothing',
+              detail:
+                'Four colours were forced on 2, 4, 6 and 12, so spend them there: 2 red, 4 '
+                + 'green, 6 blue, 12 yellow. That leaves the vertex 3, and its neighbours are '
+                + 'only 6 and 12 — gcd(3, 2) = 1 and gcd(3, 4) = 1, so no edge joins it to '
+                + 'either of those. The colours closed to it are therefore blue and yellow only, '
+                + 'and red is free: make 3 red. Every edge now joins two different colours, so '
+                + 'this is a proper colouring using 4, and the chromatic number is at most 4. '
+                + 'With the floor of 4 from the clique it is EXACTLY 4, and the ceiling of 5 was '
+                + 'a true statement that happened to be loose. Note which step did the work: the '
+                + 'bounds narrowed the question to two numbers and an exhibited colouring '
+                + 'answered it, because a bound that is not met is evidence and not a result.',
+              socratic:
+                'You know four colours are necessary. The vertex 3 shares a factor with 6 and '
+                + '12 and with neither 2 nor 4 — whose colour may it borrow, and what does '
+                + 'having an actual colouring in hand let you conclude that the two bounds could '
+                + 'not?',
+            },
+            {
+              label: 'Ask what would have happened with a formula, and see that there was not one',
+              detail:
+                'Two families do give the answer straight off. A complete graph on n vertices '
+                + 'has every pair joined, so it needs n colours, and that is the clique argument '
+                + 'with the clique being everything. A cycle needs 2 colours when its length is '
+                + 'even — alternate round it — and 3 when it is odd, because alternating round '
+                + 'an odd cycle arrives back at a clash. This graph is neither: it is a complete '
+                + 'graph on five vertices with the two edges {2, 3} and {3, 4} missing, and the '
+                + 'answer 4 is one less than the 5 that completing it would need. What found the '
+                + '4 was the two unjoined pairs — 10 pairs in all against 8 edges leaves 2 — and '
+                + 'the fact that they SHARE the vertex 3, so a colouring can use one of them and '
+                + 'never both. One sharing saves one colour, and 5 − 1 = 4. That reasoning is '
+                + 'about these two pairs and does not become a rule; for graphs in general no '
+                + 'efficient method of finding the chromatic number is known, which is what the '
+                + 'easy-sounding question turns out to cost.',
+              socratic:
+                'Only two pairs here have no edge between them, {2, 3} and {3, 4}, and the '
+                + 'vertex 3 is in both. How many of those sharings can a single colouring '
+                + 'actually use, and so how many colour classes do the five vertices need?',
+            },
+          ],
+          answer:
+            'The chromatic number is 4. The four even divisors {2, 4, 6, 12} are joined in all '
+            + '4 × 3 / 2 = 6 of their pairs, so each needs its own colour and at least 4 are '
+            + 'necessary. The degrees are 3, 2, 3, 4, 4 — adding to 16, twice the eight edges — '
+            + 'so the largest is 4 and colouring one vertex at a time never needs more than '
+            + '4 + 1 = 5; the two bounds are 4 and 5 and do not meet. Colouring 2, 4, 6, 12 with '
+            + 'four colours and then giving 3 the colour of 2 — legal because 3 shares a factor '
+            + 'only with 6 and 12 — is a proper colouring with 4, so 4 is also sufficient and '
+            + 'therefore exact. The only unjoined pairs are {2, 3} and {3, 4}, which both '
+            + 'contain 3, so one sharing is available and 5 − 1 = 4 is the fewest classes '
+            + 'possible.',
+        },
+      },
+      {
+        id: 'eulers-formula-fixes-the-faces-of-a-plane-drawing-and-not-which-faces',
+        conceptId: 'graph-colouring-planarity',
+        statement:
+          'A graph is PLANAR when it can be drawn in the plane with no two edges crossing, and '
+          + 'such a drawing cuts the plane into regions called FACES — the unbounded outside '
+          + 'counting as one of them, which is the step most often dropped. EULER\'S FORMULA says '
+          + 'that for a connected plane drawing v − e + f = 2, so the number of faces is '
+          + 'f = 2 − v + e and is settled by the vertex and edge counts with nothing else about '
+          + 'the drawing consulted. On the eight-edge graph above, f = 2 − 5 + 8 = 5. The drawing '
+          + 'is worth building in the order the clique suggests: four mutually joined vertices '
+          + 'have essentially one plane drawing, a triangle with the fourth vertex inside joined '
+          + 'to all three, which uses 6 edges and makes 4 faces — three small triangles and the '
+          + 'outside — and 4 − 6 + 4 = 2 as it must. Then the vertex 3 has to reach 6 and 12 '
+          + 'without crossing anything, so it goes inside a face that already has both of them '
+          + 'on its boundary; two such faces exist, and either works. Its two new edges cut that '
+          + 'one face in two, so one vertex and two edges bought one face, and v − e + f moves '
+          + 'by 1 − 2 + 1 = 0 — which is why the total stays at 2 and is the whole mechanism '
+          + 'behind the formula. THE COUNT IS FORCED AND THE REGIONS ARE NOT. Putting 3 in the '
+          + 'other eligible face gives five faces again with different boundaries: a quadrilateral '
+          + 'appears in a different place and the triangles are not the same triangles. This is '
+          + 'the separation the concept above made for trees, where n − 1 edges were forced and '
+          + 'the shape was free, arriving a second time for a different count — and it is the '
+          + 'reason f is worth computing from v and e rather than counted off a picture, since a '
+          + 'picture is one of several and the arithmetic is about all of them.',
+        position: 2,
+        workedExample: {
+          problem:
+            'Draw the eight-edge graph on V\' = {2, 3, 4, 6, 12} in the plane with no crossings, '
+            + 'count the regions it cuts the plane into, and check the count against '
+            + 'v − e + f = 2. Then redraw it with the last vertex placed differently and say '
+            + 'what changed.',
+          subgoals: [
+            {
+              label: 'Draw the four mutually joined vertices first, because they have only one plane drawing',
+              detail:
+                'Take {2, 4, 6, 12}, joined in all six pairs. Draw the triangle 2 — 4 — 6 and '
+                + 'put 12 inside it, joined out to each of the three corners: that is all six '
+                + 'edges and no crossings. The regions are the three small triangles (2, 4, 12), '
+                + '(4, 6, 12) and (2, 6, 12), plus the whole of the plane outside the big '
+                + 'triangle — four faces, counting the outside, which is the one a first count '
+                + 'leaves out. Check: v − e + f = 4 − 6 + 4 = 2. Starting from the clique is not '
+                + 'cosmetic; four mutually joined vertices cannot be drawn any other way than '
+                + 'as a triangle with one vertex inside, so there is no choice to get wrong yet.',
+              socratic:
+                'Draw 2, 4, 6 and 12 with all six edges and no crossings, then count the '
+                + 'regions. Which region is the one people forget, and does v − e + f come out '
+                + 'to 2 without it?',
+            },
+            {
+              label: 'Place the last vertex in a face that already carries both of its neighbours',
+              detail:
+                'The vertex 3 is joined to 6 and 12 and to nothing else. For its two edges to '
+                + 'avoid crossing, it must sit in a region that has both 6 and 12 on its '
+                + 'boundary — and two of the four do: (4, 6, 12) and (2, 6, 12). Take (2, 6, 12) '
+                + 'and join 3 to 6 and to 12. That region, bounded by the edges 2 — 6, 6 — 12 '
+                + 'and 12 — 2, is cut into two: the triangle (3, 6, 12), and the four-sided '
+                + 'region bounded by 3 — 6, 6 — 2, 2 — 12 and 12 — 3. So one new vertex and two '
+                + 'new edges produced exactly one new face. That is the arithmetic of the '
+                + 'formula rather than a coincidence: 1 − 2 + 1 = 0, so v − e + f cannot move, '
+                + 'and whatever it was before it still is.',
+              socratic:
+                'The vertex 3 must reach 6 and 12 without crossing an edge. Which of your four '
+                + 'regions can it be placed in, what has to be true of such a region, and how '
+                + 'many new regions do its two edges create?',
+            },
+            {
+              label: 'Count the finished faces and check them against the formula rather than the picture',
+              detail:
+                'The five faces are the triangles (2, 4, 12), (4, 6, 12) and (3, 6, 12), the '
+                + 'four-sided region (3, 6, 2, 12), and the outside of the big triangle, which '
+                + 'is bounded by 2 — 4, 4 — 6 and 6 — 2. Now v = 5 and e = 8, so '
+                + 'v − e + f = 5 − 8 + 5 = 2, and read the other way f = 2 − v + e = '
+                + '2 − 5 + 8 = 5. Both directions matter: the first checks a drawing somebody '
+                + 'made, and the second produces the number for a graph nobody has drawn yet, '
+                + 'which is the use the tasks below are set on.',
+              socratic:
+                'You have v = 5 and e = 8. Count your regions, then compute 2 − v + e. If those '
+                + 'two numbers disagreed, which of them would you go back and check?',
+            },
+            {
+              label: 'Redraw with the last vertex elsewhere, to separate what is forced from what is chosen',
+              detail:
+                'Put 3 inside the other eligible region, (4, 6, 12), instead. Its edges to 6 and '
+                + '12 cut that one in two and leave (2, 6, 12) whole, so the faces are now the '
+                + 'triangles (2, 4, 12), (2, 6, 12) and (3, 6, 12), the four-sided region '
+                + '(3, 6, 4, 12), and the same outside. Five faces again — it has to be five, '
+                + 'because v and e did not change and the formula does not mention the drawing — '
+                + 'but they are not the same five: the quadrilateral has 4 on it where before it '
+                + 'had 2, and (4, 6, 12) is gone where (2, 6, 12) has returned. So the COUNT of '
+                + 'faces is a property of the graph and the faces themselves are a property of '
+                + 'the drawing. The concept above found the same split for a tree, where n − 1 '
+                + 'was forced and four leaves against two was free.',
+              socratic:
+                'Put 3 in the other region that has 6 and 12 on its boundary. Do you get the '
+                + 'same number of regions, are they the same regions, and which of those two '
+                + 'answers could you have predicted without drawing anything?',
+            },
+          ],
+          answer:
+            'The graph is planar and its drawings have 5 faces. Drawing the clique {2, 4, 6, 12} '
+            + 'as a triangle 2 — 4 — 6 with 12 inside gives 4 faces and 4 − 6 + 4 = 2. The '
+            + 'vertex 3 must go in a region carrying both 6 and 12, of which there are two; '
+            + 'placing it in (2, 6, 12) splits that region into the triangle (3, 6, 12) and the '
+            + 'four-sided (3, 6, 2, 12), so one vertex and two edges added one face and '
+            + '1 − 2 + 1 = 0 left v − e + f alone. The finished drawing has v = 5, e = 8 and '
+            + 'f = 5, with 5 − 8 + 5 = 2 and f = 2 − 5 + 8 = 5. Placing 3 in the other eligible '
+            + 'region gives 5 faces again with different boundaries, so the count is forced by v '
+            + 'and e while the regions are not.',
+        },
+      },
+      {
+        id: 'the-three-v-minus-six-bound-can-refute-planarity-and-never-confirm-it',
+        conceptId: 'graph-colouring-planarity',
+        statement:
+          'Euler\'s formula turns into a bound on EDGES, and the bound is the only part of this '
+          + 'concept that answers a question without a drawing. Count edge-and-face contacts two '
+          + 'ways. From the faces: in a drawing on three or more vertices every face is bounded '
+          + 'by at least 3 edges, so the boundary lengths add to at least 3f. From the edges: '
+          + 'each edge has a face on either side of it, so it is counted exactly twice and the '
+          + 'same total is 2e. Hence 3f ≤ 2e — the handshake lemma\'s own argument, run over '
+          + 'faces instead of vertices. Substituting f = 2 − v + e gives 3(2 − v + e) ≤ 2e, then '
+          + '6 − 3v + 3e ≤ 2e, then 6 − 3v + e ≤ 0, so e ≤ 3v − 6. On five vertices that is '
+          + '3 × 5 − 6 = 9. NOW NOTICE WHICH WAY THE BOUND WORKS, because it is one way only. '
+          + 'The eight-edge graph has 8 ≤ 9, so it satisfies the bound and the bound says '
+          + 'NOTHING: plenty of non-planar graphs are inside it, and the reason that graph is '
+          + 'known to be planar is the drawing in the point above, not this arithmetic. Put the '
+          + 'two missing edges {2, 3} and {3, 4} back and the graph is complete on five '
+          + 'vertices with 10 edges, and 10 > 9, so NO drawing of it exists at all — settled '
+          + 'with no searching, which is what makes the bound worth having. The headroom '
+          + '9 − 8 = 1 is exactly what those two edges overshoot by. So a graph that breaks the '
+          + 'bound is refuted and a graph that clears it is merely not refuted, and the five '
+          + 'faces counted above are the evidence this one is genuinely drawable.',
+        position: 3,
+        workedExample: {
+          problem:
+            'Derive the largest number of edges a planar graph on v vertices can have, using the '
+            + 'five-face drawing from the point above to check each counting step. Then apply it '
+            + 'to that eight-edge graph and to the complete graph on the same five vertices, and '
+            + 'say which of the two the bound decides.',
+          subgoals: [
+            {
+              label: 'Add up the boundary lengths face by face, which gives a floor of three per face',
+              detail:
+                'In a drawing with at least three vertices no face can be bounded by fewer than '
+                + '3 edges, so adding the boundary lengths over all f faces gives at least 3f. '
+                + 'Check it on the finished drawing, whose faces were (2, 4, 12), (4, 6, 12), '
+                + '(3, 6, 12), the four-sided (3, 6, 2, 12) and the outside (2, 4, 6): the '
+                + 'lengths are 3, 3, 3, 4 and 3, adding to 16, and 16 ≥ 3 × 5 = 15. The slack of '
+                + '1 is the quadrilateral having one side more than a triangle, which is exactly '
+                + 'where a bound stops being tight.',
+              socratic:
+                'Go round each of your five regions and count the edges on its boundary. What is '
+                + 'the smallest a region\'s count could possibly be, and how does your total '
+                + 'compare with three times the number of regions?',
+            },
+            {
+              label: 'Add up the same contacts edge by edge, which gives exactly twice the edges',
+              detail:
+                'Look at one edge: it has a face on each side, so it appears in exactly two '
+                + 'boundary walks. Totalling the contacts that way gives 2e with no inequality '
+                + 'at all — and on the drawing 2 × 8 = 16, the same 16 the faces gave. One '
+                + 'quantity counted two ways, one count exact and the other a floor, so '
+                + '3f ≤ 2e. This is the handshake lemma\'s argument reused: there, each edge met '
+                + 'two vertices and the degrees came to 2e; here each edge borders two faces and '
+                + 'the boundaries come to 2e.',
+              socratic:
+                'Count the same edge-and-region contacts a second way, going edge by edge '
+                + 'instead of region by region. How many regions does one edge touch, what does '
+                + 'that make the total, and which of your two totals is exact?',
+            },
+            {
+              label: 'Substitute Euler\'s formula to get rid of the faces',
+              detail:
+                'The inequality 3f ≤ 2e still mentions f, which is about a drawing, and the '
+                + 'bound wanted is about v and e alone. Euler gives f = 2 − v + e, so '
+                + '3(2 − v + e) ≤ 2e. Expand: 6 − 3v + 3e ≤ 2e. Take 2e off both sides: '
+                + '6 − 3v + e ≤ 0. So e ≤ 3v − 6. At v = 5 that is 3 × 5 − 6 = 9, the most edges '
+                + 'any planar graph on five vertices can carry.',
+              socratic:
+                'You have 3f ≤ 2e, and f is a fact about a drawing rather than about the graph. '
+                + 'What does Euler\'s formula let you put in its place, and what inequality '
+                + 'between v and e comes out?',
+            },
+            {
+              label: 'Apply it to both graphs, and see that it refutes one and settles nothing about the other',
+              detail:
+                'The eight-edge graph: 8 ≤ 9, so it passes. That is not a proof of planarity and '
+                + 'it is important not to read it as one — the bound is a condition every planar '
+                + 'graph meets, not a condition that makes a graph planar, and what actually '
+                + 'establishes this one is the drawing with its five faces. The complete graph on '
+                + 'the same five vertices — the eight-edge graph with {2, 3} and {3, 4} put back '
+                + '— has all 5 × 4 / 2 = 10 edges, and 10 > 9. No drawing of it can exist, '
+                + 'because every planar drawing would have to satisfy a bound it fails, and that '
+                + 'conclusion cost one multiplication and one comparison. The headroom under the '
+                + 'bound was 9 − 8 = 1, so the two edges put back overshoot by exactly 1. One '
+                + 'direction gives a verdict and the other gives a licence to keep looking.',
+              socratic:
+                'Your graph has 8 edges and the bound allows 9; the complete graph on the same '
+                + 'five vertices has 10. Which of the two have you just decided, and what is '
+                + 'still open about the other one?',
+            },
+          ],
+          answer:
+            'e ≤ 3v − 6. Every face is bounded by at least 3 edges, so the boundary lengths total '
+            + 'at least 3f; every edge borders exactly 2 faces, so the same total is 2e — on the '
+            + 'five-face drawing both come to 16, with 16 ≥ 15. So 3f ≤ 2e, and substituting '
+            + 'f = 2 − v + e gives 6 − 3v + 3e ≤ 2e, hence 6 − 3v + e ≤ 0 and e ≤ 3v − 6. At '
+            + 'v = 5 the bound is 9. The eight-edge graph has 8 ≤ 9, so it is not refuted and '
+            + 'nothing more — its planarity is established by the drawing, not the arithmetic. '
+            + 'The complete graph on those five vertices has 10 > 9, so it is not planar, and '
+            + 'the 9 − 8 = 1 of headroom is what its two extra edges overshoot by.',
+        },
+      },
+    ],
+  },
 ]
 
 /*
- * TWO ENTRIES, ONE PER PROMOTION INTO THIS SUBJECT, AND THE SECOND IS WHY THE
- * FIRST'S "ONE ENTRY" HEADING HAD TO GO RATHER THAN BE CORRECTED.
+ * THREE ENTRIES, ONE PER PROMOTION INTO THIS SUBJECT, AND THE HEADING IS NOW
+ * WRITTEN SO THAT THE NEXT ONE DOES NOT HAVE TO REWRITE IT AGAIN. It said "ONE
+ * ENTRY" and then "TWO ENTRIES", each time a live count parked in a heading, and
+ * each time the next promotion falsified it. The durable statement is the rule
+ * underneath: one entry here per `need` that points INSIDE this subject, one
+ * `links` entry on the departing area per `need` that points outside.
+ *
+ * THE SIXTY-EIGHTH ADDED `graphs->graph-colouring-planarity` AND SPLIT ITS NODE'S
+ * TWO `needs` THE SAME WAY THE SIXTIETH SPLIT ITS OWN. `graphs` is a concept
+ * here, so that edge is the third entry below; `proof-techniques` is a concept of
+ * `methods-of-proof`, so it is a `links` entry on `DISCRETE_MATHEMATICS`. Both
+ * promotions that followed the fifty-ninth have cost exactly one entry each, so
+ * the fifty-ninth's "stranded nothing" remains the single exception and the rule
+ * has now held three times running.
  *
  * THE SIXTIETH ADDED `graphs->trees` AND COST A `links` ENTRY THE FIFTY-NINTH
  * DID NOT. `trees` declared TWO `needs`: `graphs`, by then a concept of this
@@ -2017,6 +2557,16 @@ const CONCEPTS: Concept[] = [
  * over-claims suppresses review of material a learner has not touched, and the
  * prerequisite edges already carry the ordering.
  *
+ * THE FOURTH CONCEPT ADDS A CASE THAT IS DIFFERENT IN SHAPE AND REFUSED FOR THE
+ * SAME REASON. Its first point counts the clique's six pairs with the very
+ * n(n − 1)/2 the second concept used for a supply of edges, and reads a degree
+ * off that concept's own graph — so an `encompasses` edge to `graphs` looks even
+ * better earned here than it did for `trees`. It is not. Re-using a supply count
+ * and a degree exercises neither the handshake lemma nor the reachable set, which
+ * is most of what that concept is, and nothing in the colouring material
+ * re-establishes connectedness or a component count at all. The prerequisite
+ * edge already says a learner must hold those first.
+ *
  * THE THIRD CONCEPT'S CASE AGAINST AN `exercises` EDGE IS THE SHARPEST OF THE
  * THREE AND IS WORTH THE LINE, because the temptation is real: the fourth point
  * recomputes the second concept's components and its eight edges, so a credit
@@ -2061,6 +2611,27 @@ const EDGES: ConceptEdge[] = [
       + 'meets "connected and acyclic" with no connectedness to restrict and no cycle to have '
       + 'ruled out, and n − 1 arrives as a formula about a shape rather than as the floor of a '
       + 'count they have already been made to clear.',
+  },
+  {
+    id: 'graphs->graph-colouring-planarity',
+    from: 'graphs',
+    to: 'graph-colouring-planarity',
+    kind: 'prerequisite',
+    promotedBy: 'author:relations-and-orders',
+    rationale:
+      'Every number the colouring concept produces is one of the graph concept\'s read against a '
+      + 'new question, which is why that concept and not the tree one is the gate. The clique '
+      + 'floor is six pairs counted by the same n(n − 1)/2 that concept used for the available '
+      + 'edges; the degree ceiling is its DEGREE, with its handshake lemma standing in as the '
+      + 'check that 3 + 2 + 3 + 4 + 4 = 16 is twice the eight edges; the two pairs a colouring '
+      + 'may share are the 10 − 8 it computed as the absent edges; and the faces are counted on '
+      + 'the very eight edges it listed. Taken the other way round a learner meets "no edge may '
+      + 'join two of one colour" with no edge to have been shown a graph is made of, and the '
+      + 'degree bound arrives as a formula rather than as a statement about how many neighbours '
+      + 'can already be coloured. The tree concept is NOT a prerequisite and the omission is '
+      + 'deliberate: nothing here needs connectedness without a cycle, and the one place the two '
+      + 'touch is a shared lesson rather than a dependence — that a count can be forced while '
+      + 'the shape it counts is free, which trees found for n − 1 and this finds for the faces.',
   },
 ]
 

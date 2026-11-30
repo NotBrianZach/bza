@@ -109,7 +109,7 @@ const {
   buildSalvageAccountPrompt, buildSeedPrompt, buildSeedSystemPrompt, normalizeSeed, restateGame,
   buildClaimPrompt, buildClosingPrompt, systemPromptParts,
 } = M.prompt
-const { GAME_LIST, GAMES, getGame, ACCENT_CLASSES, FEATURED_GAMES, FEATURED_GAME_IDS, retiredGameName } = M.games
+const { GAME_LIST, GAMES, getGame, ACCENT_CLASSES, retiredGameName } = M.games
 const {
   MEDIA, MEDIUM_LIST, ALL_MEDIUM_IDS, getMedium, isComposed, isPropositional,
   availableMedia, playableMedia, resolveMedia, replyMediaFor,
@@ -443,10 +443,14 @@ t('the retired game is really gone', getGame('radio') === null)
 t('the retired game is still nameable', retiredGameName('radio') === 'Night Radio')
 t('a game in the registry is not also retired', GAME_LIST.every(g => retiredGameName(g.id) === null))
 t('an unretired unknown id has no name', retiredGameName('no-such-game') === null)
-t('every featured id is a real game', FEATURED_GAME_IDS.every(id => !!getGame(id)),
-  FEATURED_GAME_IDS.filter(id => !getGame(id)).join(', '))
-t('FEATURED_GAMES resolves to the same set', FEATURED_GAMES.length === FEATURED_GAME_IDS.length && FEATURED_GAMES.every(g => !!g))
-t('the front page leads with Tag too', FEATURED_GAMES[0].id === 'tag')
+/*
+ * These three asserted a hard-coded FEATURED_GAME_IDS, which is gone. It was a
+ * second copy of "which games lead" and it had gone stale twice — once
+ * promoting games that had become switch-into variants, and once by omitting
+ * Navigation. Both surfaces now read `openingGames()`, so what is worth
+ * asserting moved with them, into the startability group below.
+ */
+t('the front page leads with Tag too', openingGames()[0].id === ENTRY_GAME_ID)
 
 group('game registry — a medium-change relation needs somewhere to go')
 // A game that permits translation or embodiment but offers only one medium would
@@ -3203,9 +3207,9 @@ t('Tag has a card, whatever else moves',
  * one that can be created. That was the binding constraint when only five could.
  */
 t('every featured game is one that can be started',
-  FEATURED_GAME_IDS.every(id => startableGames().some(g => g.id === id)))
+  openingGames().every(g => startableGames().some(s => s.id === g.id)))
 t('and every featured game has a card of its own, which is the stronger claim',
-  FEATURED_GAME_IDS.every(id => openingGames().some(g => g.id === id)))
+  openingGames().every(g => !!getGame(g.id)))
 t('Embodiment is a variant rather than a card, and startable either way',
   variantGames().some(g => g.id === 'embodiment') &&
   startableGames().some(g => g.id === 'embodiment'))

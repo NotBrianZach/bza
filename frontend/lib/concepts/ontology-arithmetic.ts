@@ -752,10 +752,23 @@ const CONCEPTS: Concept[] = [
               label: 'Find how many whole copies fit',
               detail:
                 '19·7 = 133 and 19·8 = 152, which is already past 137. So the quotient is 7.',
+              socratic:
+                'Multiplying 19 by a whole number is something you can already do — it is the '
+                + 'method you just built on 23 · 47 — while dividing by 19 is not. So run the only '
+                + 'machinery you have and climb the multiples of 19 up towards 137. You will reach '
+                + 'one that is still under 137: what else do you have to work out before you can '
+                + 'call it the last one that fits, and which multiple of 19 is it that tells you '
+                + 'so?',
             },
             {
               label: 'What is left over',
               detail: '137 − 133 = 4. So the remainder is 4.',
+              socratic:
+                'Seven whole copies of 19 use up 133 of the 137, and a copy cannot be broken in '
+                + 'half to help with the rest — that is what made you stop climbing. So the 137 has '
+                + 'fallen into a part the copies covered and a part they did not. What is the part '
+                + 'they did not cover, and why do you get at it by a subtraction rather than by '
+                + 'another go at dividing?',
             },
             {
               label: 'Check r is small enough',
@@ -763,12 +776,27 @@ const CONCEPTS: Concept[] = [
                 '4 < 19. If it were not, another whole copy of 19 would still fit and the ' +
                 'quotient would have been too small — this is the check that makes the answer ' +
                 'unique rather than merely true.',
+              socratic:
+                'Here is a rival answer to the same division: six copies of 19 with 23 left over. '
+                + 'Multiply it back out and it is true, since 114 and 23 really do make 137, so '
+                + 'the identity a = qb + r on its own does not choose between that answer and '
+                + 'yours. Set its leftover of 23 beside the 19 you are dividing by: what can still '
+                + 'be done to that leftover that cannot be done to your 4, and what must a '
+                + 'remainder therefore be kept under if only one pair of answers is to survive?',
             },
             {
               label: 'Verify by the identity, not by repeating the division',
               detail:
                 '19·7 + 4 = 133 + 4 = 137. Checking a division by multiplying back is a genuinely ' +
                 'independent check; redoing the division repeats whatever mistake you made.',
+              socratic:
+                'You were asked to check this without dividing again, and the reason is not '
+                + 'laziness: climb the multiples of 19 a second time and you are leaning on the one '
+                + 'step that could have miscounted, where a miscount made twice looks like '
+                + 'agreement. What you hold instead is a quotient, a remainder, and the '
+                + 'multiplication you built on 23 · 47. What should those two numbers be put back '
+                + 'together into, what must the result come to, and why would a quotient one short '
+                + 'have nowhere to hide once you do that?',
             },
           ],
           answer: '137 = 19·7 + 4, so the quotient is 7 and the remainder 4',
@@ -791,6 +819,15 @@ const CONCEPTS: Concept[] = [
               detail:
                 '8 · 125 = 1000. Taken in the written order you would compute 8 · 7 = 56 first and ' +
                 'then face 56 · 125, which is a long multiplication.',
+              socratic:
+                'Taken as it is written, the first thing you would work out is 8 · 7 = 56, and then '
+                + 'you are left facing 56 · 125 — the full grid of partial products you built for '
+                + '23 · 47, which is the one thing this problem forbids. So left to right is the '
+                + 'expensive way through. Suppose for a moment you were allowed to pick which two of '
+                + 'the three to multiply first, without asking yet whether that is permitted: which '
+                + 'two would you pick so that the first answer is one you could write down with no '
+                + 'method at all, and what is it about that answer that would leave the '
+                + 'multiplication still to come costing nothing?',
             },
             {
               label: 'Reorder, and name the permission',
@@ -798,10 +835,26 @@ const CONCEPTS: Concept[] = [
                 'Commutativity lets you swap 7 and 125; associativity lets you bracket the 8 with ' +
                 'the 125. Both are needed and they are different claims — one about order, one ' +
                 'about grouping.',
+              socratic:
+                'Gathering the four partial products of 23 · 47 into two rows was allowed because '
+                + 'addition is commutative and associative — but there is not a single addition in '
+                + '8 · 7 · 125, so that permission does not reach what you have just done. And what '
+                + 'you did was two separate moves, not one: you changed which number sits beside '
+                + 'which, and you changed which pair gets done first. Try each move on numbers small '
+                + 'enough to check by hand — 3 · 5 against 5 · 3, then (2 · 3) · 5 against '
+                + '2 · (3 · 5). Which of your two moves does each of those two checks settle, and '
+                + 'what would still be unjustified if you only had the first of them?',
             },
             {
               label: 'Finish',
               detail: '(8 · 125) · 7 = 1000 · 7 = 7000.',
+              socratic:
+                'What the reordering has left you with is a thousand taken seven times, and no grid '
+                + 'of partial products anywhere. Multiplying by 1000 is the one multiplication you '
+                + 'never have to work out, because place value has already settled what moving a '
+                + 'digit into a higher column does to its worth. So what does the 7 become, how many '
+                + 'columns did it have to travel to get there, and what is it about 1000 — rather '
+                + 'than about the 7 — that is doing the work?',
             },
           ],
           answer: '7000',
@@ -848,12 +901,27 @@ const CONCEPTS: Concept[] = [
               detail:
                 'Multiply first: 2 + 12. Add first: 5 · 4. These are 14 and 20 — genuinely ' +
                 'different numbers, so the notation on its own is ambiguous.',
+              socratic:
+                'The last thing you settled was that a calculation can be regrouped freely: '
+                + '(2 · 3) · 5 and 2 · (3 · 5) came to the same number, so which pair you did '
+                + 'first was yours to choose. Two choices are open again here — work out the 3 · 4 '
+                + 'first, or work out the 2 + 3 first — so do both. What happened this time that '
+                + 'did not happen with the product, and what does it leave you unable to say about '
+                + '2 + 3 · 4 as it sits on the page?',
             },
             {
               label: 'Apply the convention',
               detail:
                 'Multiplication is agreed to bind tighter than addition, so 3 · 4 is one quantity ' +
                 'that the 2 is then added to. The answer is 14.',
+              socratic:
+                'This one you cannot work out, so take it as told to you: everybody has agreed that '
+                + 'multiplication binds more tightly than addition, which makes 3 · 4 a single '
+                + 'quantity before any adding is allowed to happen. On that agreement one of your '
+                + 'two readings survives — which, and what is the answer? Then the harder half: the '
+                + 'reading you have just dropped got every step of its arithmetic right. In what '
+                + 'sense is it wrong at all, and how is that different from the way 3 · 4 = 11 '
+                + 'would be wrong?',
             },
             {
               label: 'Why this convention and not the other',
@@ -861,6 +929,15 @@ const CONCEPTS: Concept[] = [
                 'It makes polynomials writable without brackets: 2 + 3x means 2 + (3x), which is ' +
                 'the form you want constantly. The convention was chosen to suit the expressions ' +
                 'people actually write, which is the only kind of reason a convention can have.',
+              socratic:
+                'Both agreements were there to be had and the arithmetic prefers neither, so '
+                + 'whatever recommended this one came from outside the arithmetic — from what '
+                + 'people find themselves writing. A number added to a multiple of something, as '
+                + 'in 2 + 3x, is one of the commonest things anybody writes down. Read 2 + 3x under '
+                + 'the agreement you have just used, then read it again under the rejected one: '
+                + 'which of the two readings is the one a writer nearly always means, and what '
+                + 'would every writer have had to put into every such expression, forever, had the '
+                + 'other agreement won?',
             },
           ],
           answer: '14',
@@ -881,10 +958,25 @@ const CONCEPTS: Concept[] = [
             {
               label: 'Do what the brackets demand',
               detail: '2 + 3 = 5 must happen first, because that is what the bracket means.',
+              socratic:
+                'Last time, the agreement about multiplication was the only thing deciding what '
+                + 'went first, and it took the 3 with the 4. Nothing has been withdrawn from that '
+                + 'agreement. But look at where the 3 sits now: shut inside a bracket with the 2, '
+                + 'while the 4 is left outside. The agreement still wants 3 · 4, the bracket wants '
+                + '2 + 3, and only one of them can go first. Which one gives way — and if a bracket '
+                + 'can overrule an agreement you were told was how everybody reads arithmetic, what '
+                + 'is it that a pair of brackets does?',
             },
             {
               label: 'Then the outer operation',
               detail: '5 · 4 = 20.',
+              socratic:
+                'The bracket is settled: the 2 and the 3 are gone, and in their place is the single '
+                + '5 they came to, with the 4 still waiting outside. Work out what is left. Then '
+                + 'the odd thing — in 2 + 3 · 4 this very multiplication had to be done before '
+                + 'anything else was allowed to happen, and here the same multiplication is the '
+                + 'last thing you touch, under an agreement about multiplication that is word for '
+                + 'word the one you used last time. If the rule never moved, what did?',
             },
             {
               label: 'The comparison is the point',
@@ -892,6 +984,14 @@ const CONCEPTS: Concept[] = [
                 '2 + 3 · 4 = 14 and (2 + 3) · 4 = 20. Two expressions, differing by one pair of ' +
                 'brackets, with different values. This is why "simplify" never means "drop the ' +
                 'brackets".',
+              socratic:
+                'Put the two side by side: 2 + 3 · 4 came to 14, and (2 + 3) · 4 came to 20. The '
+                + 'same three digits in the same order, the same plus and the same times — the '
+                + 'entire difference between the two is one pair of brackets, and the answers come '
+                + 'out six apart. So when brackets get called decoration, or when "simplify" gets '
+                + 'read as "tidy the brackets away", what do these two numbers say about that? And '
+                + 'if you rub the brackets out of (2 + 3) · 4, what have you actually changed — the '
+                + 'way it looks, or which expression it is?',
             },
           ],
           answer: '20',

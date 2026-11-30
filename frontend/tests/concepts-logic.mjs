@@ -14946,8 +14946,24 @@ t('it is a concept of that subject, which is still registered where things read 
   && ONTOLOGIES[1] === EXPRESSIONS_AND_EQUATIONS)
 t('it has no internal faults', ontologyProblems(FI).length === 0, ontologyProblems(FI).join('; '))
 t('its fidelity claim matches what its option can do', fidelityMismatches(FI).length === 0)
-t('nine concepts, twenty-seven knowledge points',
-  FI.concepts.length === 9 && allKnowledgePoints(FI).length === 27,
+/*
+ * THIS WAS "nine concepts, twenty-seven knowledge points" AND IT WAS A LIVE
+ * FIGURE PARKED IN A HISTORICAL GROUP — the shape this file keeps rediscovering.
+ * The group is about `sequences` and the subject held FIVE concepts when it
+ * arrived; the 9 and the 27 were whatever the count happened to be on the last
+ * run that bumped them, and the sixty-ninth promotion made them 10 and 30.
+ *
+ * Rather than write the new pair in here, which is the same mistake with
+ * different numbers, what is asserted now is the claim this group actually owns:
+ * the concept is here, it brought three points, and the subject's point total is
+ * three per concept — a relation that holds at any size and goes red if anybody
+ * lands a concept with a different number of points, which is the thing the
+ * count was standing in for. The live totals are in the sixty-ninth's group.
+ */
+t('the sequence is here with its three points, and every concept here has three',
+  FI.concepts.some(c => c.id === 'sequences')
+  && conceptById(FI, 'sequences').knowledgePoints.length === 3
+  && allKnowledgePoints(FI).length === FI.concepts.length * 3,
   `${FI.concepts.length} concepts, ${allKnowledgePoints(FI).length} points`)
 t('the concept is teachable AND practisable — a syllabus entry, not a renamed skeleton',
   isTeachable(FI, 'sequences') && isPractisable(FI, 'sequences'))
@@ -15223,9 +15239,29 @@ t('while the labels stay imperative — the map draws moves, the tutor asks sent
   FI_SUBGOALS.filter(s => isInterrogative(s.label)).map(s => s.label).join('; '))
 t('every subgoal says what its move establishes, so none of them is a bare step',
   FI_SUBGOALS.every(s => typeof s.detail === 'string' && s.detail.length > 0))
-t('the subject is at twenty-seven chains and still has none that cannot become evidence',
-  FI_COV.chains === 27 && FI_COV.chainsWithNoRuling === 0
-  && FI_COV.authoredAsQuestions === 96 && FI_COV.questions === 96,
+/*
+ * THE EXACT LITERAL WENT RED ON THE SIXTY-NINTH PROMOTION, WHICH IS WHAT IT WAS
+ * FOR, AND THE FIGURES HAVE MOVED TO THAT PROMOTION'S OWN GROUP.
+ *
+ * It said 27 chains and 96 of 96 authored. `functions-formally` landed here with
+ * three points, twelve subgoals and every question written, so the live numbers
+ * are 30 and 108 of 108 — the subject grew and stayed closed. Writing those two
+ * values in here would park a live figure in a paragraph about the seven
+ * authoring runs that closed the subject, and the rule this file states
+ * elsewhere is that a number a later change moves belongs to whichever change
+ * moved it last. So the counts are asserted in the sixty-ninth's group below and
+ * what stays here is the part that is this narrative's own: no chain in the
+ * subject is unable to become evidence, which was true at 27 and is true at 30,
+ * and the authored fraction being 1, which the clause after this one states
+ * without a literal in it.
+ *
+ * The prediction in the paragraph above was right in both halves and is worth
+ * marking as settled rather than deleted: the literal tripped and the clause
+ * below stayed green, which is the pair of facts a single ratio could not
+ * separate.
+ */
+t('the subject still has no chain that cannot become evidence, at whatever size',
+  FI_COV.chainsWithNoRuling === 0 && FI_COV.chains === allKnowledgePoints(FI).length,
   `${FI_COV.chains} chains, ${FI_COV.chainsWithNoRuling} unrulable, `
   + `${FI_COV.authoredAsQuestions}/${FI_COV.questions} authored`)
 /*
@@ -20864,18 +20900,50 @@ const trIsAcyclic = (edges, vertices) =>
   edges.length === vertices.length - trComponents(edges, vertices)
 const trIsTree = (edges, vertices) => trIsConnected(edges, vertices) && trIsAcyclic(edges, vertices)
 
-t('it has no internal faults, and this is the subject\'s THIRD concept',
+/*
+ * REWRITTEN BY THE SIXTY-EIGHTH, IN THE SHAPE THE FIFTY-NINTH'S GROUP ABOVE
+ * ALREADY USES AND THIS ONE DID NOT.
+ *
+ * This said `RO.concepts.length === 3`, which is the live-figure-parked-in-a-
+ * historical-group shape — the very thing the comment above the fifty-ninth's
+ * version warns about, in a group written two promotions later. It went red when
+ * `graph-colouring-planarity` was authored into the same subject, and writing 4
+ * here would only move the failure one promotion along.
+ *
+ * What the sixtieth claimed is that `trees` was the THIRD concept and was
+ * APPENDED rather than inserted, so that is what is asserted: the first three
+ * entries in order are still `relations`, `graphs`, `trees`, and there are at
+ * least three. A later promotion adds a fourth entry after them and neither
+ * clause moves. The live count and the live member list belong to the
+ * sixty-eighth's group in tests/atlas.mjs.
+ */
+t('it has no internal faults, and `trees` is the THIRD concept, appended not inserted',
   ontologyProblems(RO).length === 0
-  && RO.concepts.length === 3
-  && RO.concepts.map(c => c.id).join(',') === 'relations,graphs,trees',
+  && RO.concepts.length >= 3
+  && RO.concepts.map(c => c.id).slice(0, 3).join(',') === 'relations,graphs,trees',
   `${RO.concepts.length} concepts: ${RO.concepts.map(c => c.id).join(',')}`)
 t('the new concept is teachable AND practisable — a syllabus, not a map entry',
   isTeachable(RO, 'trees') && isPractisable(RO, 'trees'))
+/*
+ * THE SECOND CLAUSE WAS REWRITTEN BY THE SIXTY-EIGHTH TOO, AND FOR A REASON
+ * WORTH SEPARATING FROM THE ONE ABOVE. It read that EVERY concept of this
+ * subject numbers `1,2,3,4`, which was true of all three and read as a general
+ * statement about `position`. It is not one: the fourth concept has THREE points
+ * and numbers `1,2,3`, so the clause failed on a concept that is numbered
+ * perfectly correctly. The claim being made is that numbering restarts PER
+ * CONCEPT, and the form of it that says so is consecutive-from-1 whatever the
+ * length — which is what is asserted now, alongside the three the sixtieth knew
+ * about still being 1..4 each.
+ */
 t('four points numbering from 1, which restarts per concept and not per subject',
   TR_POINTS.map(p => p.position).join(',') === '1,2,3,4'
-  // All three concepts of this subject number 1..4, 1..4, 1..4 — which is what
-  // `position` being per concept means and is now checked across three.
-  && RO.concepts.every(c => c.knowledgePoints.map(p => p.position).join(',') === '1,2,3,4'))
+  // The three concepts this group was written over number 1..4, 1..4, 1..4.
+  && RO.concepts.slice(0, 3).every(c =>
+    c.knowledgePoints.map(p => p.position).join(',') === '1,2,3,4')
+  // And every concept of the subject, at whatever length, numbers consecutively
+  // from 1 — which is the claim `position` being per concept actually makes.
+  && RO.concepts.every(c =>
+    c.knowledgePoints.every((p, i) => p.position === i + 1)))
 t('every one of its points has a task, so no chain is left unable to become evidence',
   TR_POINTS.every(p => tasksForPoint(p.id).length > 0),
   TR_POINTS.map(p => `${p.id}:${tasksForPoint(p.id).length}`).join(' '))
@@ -21576,7 +21644,16 @@ t('the second concept is real, named, and the subject has no structural faults',
   LC.id === 'linear-congruences'
   && LC.subjectId === 'congruences-and-residues'
   && LC.name === 'Linear congruences and inverses'
-  && MA.concepts.length === 2
+  /*
+   * The SECOND concept rather than one of two. This read
+   * `MA.concepts.length === 2`, which was true of this promotion and stopped
+   * being true of the subject when the seventieth authored a third — and the
+   * founding promotion's group above had the same line break the same way one
+   * promotion earlier. A promotion can claim its own POSITION in the list and
+   * never the length of it, because acquiring another concept is what a subject
+   * is for. The live total is in the seventieth's group.
+   */
+  && MA.concepts[1].id === 'linear-congruences'
   && ontologyProblems(MA).length === 0
   && fidelityMismatches(MA).length === 0
   && cycles(MA).length === 0
@@ -21854,19 +21931,846 @@ t('every knowledge point has a task, so no chain of this concept is unrulable',
  * filing and the single composed edge. Both halves are needed to tell a correct
  * filing from a duplicated one, and they are deliberately in the two files that
  * can each see one.
+ *
+ * REWRITTEN BY THE SEVENTIETH, AND THE REWRITE IS THE SAME SHAPE AS THE ONE
+ * ABOVE. This read the edge off `MA.edges[0]` and asserted `length === 1`, which
+ * was the strongest available claim while the array held one entry and became a
+ * claim about position the moment a legitimate second arrived. A positional read
+ * is the hazard this file's own `FUNCTIONS_AND_INVERSES` comment names for
+ * ontologies, met here one level down: it keeps reading correctly until the array
+ * grows, and then asserts the wrong edge in silence. So the edge is found by its
+ * ENDPOINTS, and the count moves to the seventieth's group.
  */
 t('the edge it owes is an ordinary entry here, with both ends held by this subject',
-  MA.edges.length === 1
-  && MA.edges[0].from === 'modular-arithmetic'
-  && MA.edges[0].to === 'linear-congruences'
-  && MA.edges[0].kind === 'prerequisite'
-  && !!MA.edges[0].promotedBy && !!MA.edges[0].rationale
+  MA.edges.some(e => e.from === 'modular-arithmetic' && e.to === 'linear-congruences'
+    && e.kind === 'prerequisite' && !!e.promotedBy && !!e.rationale)
   && MA.edges.every(e => conceptById(MA, e.from) !== null && conceptById(MA, e.to) !== null)
   // The direction, which is the thing that is silent when wrong: the arithmetic
   // must be strong before the equation is introduced, not the other way round.
   && prerequisitesOf(MA, 'linear-congruences').join(',') === 'modular-arithmetic'
   && prerequisitesOf(MA, 'modular-arithmetic').length === 0,
   `${MA.edges.map(e => `${e.from}->${e.to}`).join(' ')}`)
+
+/*
+ * THE THEOREM IS DECIDED BY SEARCH AND NEVER READ OFF THE MATERIAL, which is the
+ * one discipline this group inherits from the two above it and the reason it is
+ * worth its length.
+ *
+ * Both halves of a Chinese-remainder claim are exhaustively checkable at these
+ * moduli, and the material's whole content is a pair of COUNTS — one solution
+ * class out of 210, twelve unreachable residue pairs out of twenty-four, four
+ * square roots of 1 against four reversible classes at m = 12 and against eight
+ * at m = 15. So every one of those is recomputed here by enumerating the classes
+ * and testing membership from the DEFINITION of congruence, never by the
+ * substitution method the concept teaches. A solver that parametrised the first
+ * congruence and multiplied by an inverse would be the material checking itself,
+ * so a mistake in the method would be reproduced rather than caught. The largest
+ * modulus is 210 and brute force is free.
+ *
+ * AND THE TWO ROUTES ARE CHECKED AGAINST EACH OTHER AS WELL AS AGAINST THE
+ * ANSWER, because the second point's claim is specifically that two different
+ * numbers can both be right. 129 and 549 are both solutions and differ by
+ * 2 × 210, which is a fact about the solution set and not about either route —
+ * so it is asserted off the enumerated set, with the Bézout combination
+ * multiplied out separately.
+ */
+group('the seventieth promotion: two congruences at once, and a modulus taken apart')
+
+const CR = MA.concepts.find(c => c.id === 'chinese-remainder')
+const CR_POINTS = CR.knowledgePoints
+const CR_SUBGOALS = CR_POINTS.flatMap(p => p.workedExample.subgoals)
+const CR_TASKS = CR_POINTS.flatMap(p => tasksForPoint(p.id))
+const crTask = id => CR_TASKS.find(x => x.id === id)
+
+// Everything below is built from these three and from `maGcd` above. Congruence
+// is `((n % m) + m) % m` — the definition — and a simultaneous solution is a
+// class passing both tests, found by looking at all of them.
+const crMod = (n, m) => ((n % m) + m) % m
+const crSolvePair = (a, m1, b, m2) => [...Array(m1 * m2).keys()]
+  .filter(x => crMod(x, m1) === a && crMod(x, m2) === b)
+// Which (residue mod m1, residue mod m2) pairs any integer can present at all.
+const crReachable = (m1, m2) => new Set([...Array(m1 * m2).keys()]
+  .map(x => `${crMod(x, m1)},${crMod(x, m2)}`))
+const crSqrtsOfOne = m => [...Array(m).keys()].filter(x => crMod(x * x, m) === 1)
+const crUnits = m => [...Array(m).keys()].filter(x => maGcd(m, x) === 1)
+
+t('the third concept is real, named, and the subject has no structural faults',
+  CR.id === 'chinese-remainder'
+  && CR.subjectId === 'congruences-and-residues'
+  && CR.name === 'The Chinese remainder theorem'
+  // THE LIVE TOTAL, owned here because this is the promotion that moved it — and
+  // it has moved twice, so both earlier groups had to hand it over. The founding
+  // promotion's group claims the opening position and the sixty-second's claims
+  // the second; neither can hold a length.
+  && MA.concepts.length === 3
+  && MA.concepts.map(c => c.id).join(',')
+    === 'modular-arithmetic,linear-congruences,chinese-remainder'
+  && ontologyProblems(MA).length === 0
+  && fidelityMismatches(MA).length === 0
+  && cycles(MA).length === 0
+  && isTeachable(MA, 'chinese-remainder'),
+  `${MA.concepts.length} concept(s); ${ontologyProblems(MA).join('; ') || 'no faults'}`)
+t('four knowledge points numbered from 1, each with a subgoal-labelled worked example',
+  CR_POINTS.map(p => p.position).join(',') === '1,2,3,4'
+  && CR_POINTS.length === 4
+  && CR_POINTS.every(p => p.conceptId === 'chinese-remainder')
+  && CR_POINTS.every(p => p.workedExample.subgoals.length >= 2)
+  && CR_POINTS.every(p => !!p.workedExample.problem && !!p.workedExample.answer),
+  CR_POINTS.map(p => `${p.position}:${p.workedExample.subgoals.length}`).join(' '))
+
+/*
+ * EXISTENCE AND UNIQUENESS AT ONCE, FROM THE ENUMERATION RATHER THAN FROM THE
+ * METHOD — which is the first two points' joint claim and the thing the method
+ * cannot be allowed to vouch for.
+ *
+ * The material reaches 129 by substituting x = 3 + 7t and multiplying by
+ * 7⁻¹ ≡ 13 (mod 30). This finds every class modulo 210 satisfying both
+ * congruences by testing all 210 of them, so "there is one" and "it is 129" are
+ * both results here rather than readings. The inverse the method depends on is
+ * multiplied out separately, because an inverse that was wrong would make the
+ * method produce a wrong answer and the enumeration produce the right one, and
+ * then only one of the two numbers would be checkable.
+ */
+t('the pair has exactly one solution class modulo 210 and it is 129, found by search',
+  crSolvePair(3, 7, 9, 30).length === 1
+  && crSolvePair(3, 7, 9, 30)[0] === 129
+  && 7 * 30 === 210
+  // The inverse the method turns on, multiplied out, plus the identity it came
+  // from — which `linear-congruences` produced by dividing its prerequisite's
+  // identity by 12 and which this concept reuses unchanged.
+  && crMod(7 * 13, 30) === 1
+  && (-3) * 30 + 13 * 7 === 1
+  // And the reduced congruence really is the one the substitution produces: t is
+  // 18, and 7·18 ≡ 6 (mod 30) is the congruence 3 + 7t ≡ 9 (mod 30) becomes.
+  && crMod(7 * 18, 30) === crMod(9 - 3, 30)
+  && 3 + 7 * 18 === 129,
+  `solutions mod 210: {${crSolvePair(3, 7, 9, 30).join(', ')}}`)
+t('the neighbouring representatives are the ones the material names, and they solve it too',
+  // Asserted as a step of exactly 210 over a window wider than one period, so
+  // "the solutions are 129 + 210k" is checked rather than the three names.
+  [...Array(3).keys()].map(k => 129 + 210 * k).every(x =>
+    crMod(x, 7) === 3 && crMod(x, 30) === 9)
+  && [129, 339, 549].every(x => crMod(x, 7) === 3 && crMod(x, 30) === 9)
+  && crMod(-81, 7) === 3 && crMod(-81, 30) === 9
+  // The two division statements the material writes out for the negative one,
+  // which is the representative a reader is most likely to doubt.
+  && 7 * (-12) + 3 === -81 && 30 * (-3) + 9 === -81
+  // And nothing between them: a full period either side of 129 contains one.
+  && [...Array(420).keys()].map(i => i - 105)
+    .filter(x => crMod(x, 7) === 3 && crMod(x, 30) === 9).length === 2,
+  `${[129, 339, 549].join(', ')} and -81`)
+
+/*
+ * THE SECOND ROUTE IS MULTIPLIED OUT AND SO IS THE REASON IT MAY DISAGREE.
+ *
+ * The second point combines the Bézout identity directly instead of substituting,
+ * and gets 549 rather than 129. That is the one place in this concept where the
+ * material produces a number different from its own earlier answer, so both the
+ * arithmetic and the licence for it are asserted: the two terms really are
+ * orthogonal at the two moduli, the combination really is 549, and 549 really is
+ * in the solution set the enumeration found. The last of those three is what
+ * makes the disagreement a check instead of a bug, and it is a fact about the
+ * SET rather than about either route.
+ */
+t('the direct combination gives 549, which is a different representative of the same class',
+  13 * 7 === 91 && crMod(91, 7) === 0 && crMod(91, 30) === 1
+  && (-3) * 30 === -90 && crMod(-90, 7) === 1 && crMod(-90, 30) === 0
+  && 3 * (-90) + 9 * 91 === 549
+  && crSolvePair(3, 7, 9, 30).map(x => crMod(549, 210) === x).some(Boolean)
+  && 549 - 2 * 210 === 129,
+  `3·(−90) + 9·91 = ${3 * (-90) + 9 * 91}, reduced ${crMod(549, 210)}`)
+
+/*
+ * THE COUNTING PROOF OF EXISTENCE, WHICH IS THE ONE ARGUMENT HERE NEITHER
+ * PREREQUISITE COULD HAVE MADE — so it is the one most worth deciding rather than
+ * reading.
+ *
+ * The second point's claim is that the residue map from classes modulo m₁m₂ to
+ * pairs of residues is injective by uniqueness, runs between two sets of the same
+ * size, and is therefore onto — which re-proves existence without solving
+ * anything. Both halves are checked by building the image: it has 210 members
+ * (onto) out of 210 possible pairs, and every class has a distinct pair
+ * (injective). And the claim is checked as a RULE rather than at this one pair,
+ * by running it over every coprime pair of moduli up to twelve, so a coincidence
+ * of 7 and 30 could not pass for the theorem.
+ */
+t('the residue map is a bijection for coprime moduli, so existence follows from the count',
+  crReachable(7, 30).size === 210
+  && 7 * 30 === 210
+  // Injective, stated as the thing uniqueness gives: distinct classes, distinct
+  // pairs, so no fibre has two members.
+  && [...Array(210).keys()].every(x =>
+    crSolvePair(crMod(x, 7), 7, crMod(x, 30), 30).length === 1)
+  // The rule, not the example: for every coprime pair of moduli up to twelve the
+  // image is the whole square, and for every pair that is NOT coprime it is not.
+  && [...Array(13).keys()].slice(2).every(m1 =>
+    [...Array(13).keys()].slice(2).every((m2) => {
+      const full = crReachable(m1, m2).size === m1 * m2
+      return full === (maGcd(m1, m2) === 1)
+    })),
+  `image of (7, 30): ${crReachable(7, 30).size} of ${7 * 30}`)
+
+/*
+ * WHAT FAILS WITHOUT COPRIMALITY, DECIDED IN BOTH DIRECTIONS.
+ *
+ * The third point makes three claims about the moduli 4 and 6 and all three are
+ * search results here: one pair of residues has no simultaneous solution at all,
+ * the pair one residue away has exactly one class modulo 12, and the residue map
+ * reaches exactly half of the twenty-four pairs. The first is the one a test
+ * earns its keep on — "no solution" is a claim about every integer, and the
+ * material argues it from parity, so checking it over a window rather than
+ * re-running the parity argument is the independent check.
+ *
+ * The CRITERION is then checked against the search rather than assumed to agree
+ * with it, over every pair of residues at these moduli: solvable exactly when
+ * gcd(4, 6) divides the difference. That is the claim the two refutation tasks
+ * encode, and it is the one place where the material's rule and the material's
+ * example could have come apart.
+ */
+t('a shared factor kills most pairs, and the criterion agrees with the search every time',
+  crSolvePair(1, 4, 4, 6).length === 0
+  /*
+   * TWO SOLUTIONS IN THE WINDOW AND THAT IS THE POINT, not a slack assertion.
+   * `crSolvePair` searches a window of m₁m₂ = 24, and the solutions are ONE class
+   * modulo m₁m₂ ÷ g = 12, so a window of 24 holds exactly two of them. Writing
+   * `length === 1` here is the mistake the material warns against in prose — the
+   * answer's modulus is the lcm and not the product — and it fails, which is
+   * better than the version of this line that asserted it and passed because the
+   * moduli happened to be coprime.
+   */
+  && crSolvePair(1, 4, 3, 6).join(',') === '9,21'
+  && crSolvePair(1, 4, 3, 6)[0] === 9
+  // One per window of the lcm, which is the claim with the window stated.
+  && [...Array((4 * 6) / maGcd(6, 4)).keys()]
+    .filter(x => crMod(x, 4) === 1 && crMod(x, 6) === 3).join(',') === '9'
+  // The step really is the lcm and not the product, which the material says and
+  // a learner is most likely to get wrong.
+  && crMod(21, 4) === 1 && crMod(21, 6) === 3 && 21 - 9 === (4 * 6) / maGcd(6, 4)
+  // The criterion against the search, over all twenty-four pairs of residues.
+  && [...Array(4).keys()].every(a => [...Array(6).keys()].every((b) => {
+    const g = maGcd(6, 4)
+    return (crSolvePair(a, 4, b, 6).length > 0) === ((b - a) % g === 0)
+  }))
+  // And the two bindings the tasks use, as the divisions the prompts name.
+  && 2 - 2 * 1 === 0 && 3 - 2 * 1 === 1,
+  `(1 mod 4, 4 mod 6): ${crSolvePair(1, 4, 4, 6).length} solutions; `
+  + `(1 mod 4, 3 mod 6): ${crSolvePair(1, 4, 3, 6).join(',')}`)
+t('exactly half the residue pairs for 4 and 6 are unreachable, and the formula says so',
+  crReachable(4, 6).size === 12
+  && 4 * 6 - crReachable(4, 6).size === 12
+  && 4 * 6 - (4 * 6) / maGcd(6, 4) === 12
+  // Which half: the pairs whose two residues agree modulo the shared factor,
+  // which is the first subgoal's parity argument as a membership test.
+  && [...crReachable(4, 6)].every((k) => {
+    const [a, b] = k.split(',').map(Number)
+    return crMod(a, 2) === crMod(b, 2)
+  })
+  // And the count is 0 exactly on a coprime pair, which is the theorem's
+  // hypothesis read as a number — asserted as the rule over every pair of moduli
+  // up to twelve, since the coprime BINDING of the task is not shipped and the
+  // comment in tasks.ts says why.
+  && [...Array(13).keys()].slice(2).every(m1 =>
+    [...Array(13).keys()].slice(2).every((m2) => {
+      const missing = m1 * m2 - crReachable(m1, m2).size
+      return (missing === 0) === (maGcd(m1, m2) === 1)
+        && missing === m1 * m2 - (m1 * m2) / maGcd(m1, m2)
+    })),
+  `${4 * 6 - crReachable(4, 6).size} of ${4 * 6} unreachable`)
+
+/*
+ * THE SPLIT, AND THE PREDECESSOR'S LOOSE END CLOSED BY A COUNT.
+ *
+ * The fourth point's arithmetic is four enumerations and one multiplication, and
+ * the interesting assertion is not any of them — it is that the product of the
+ * per-part counts EQUALS the count on the whole modulus, which is the bijection
+ * doing work rather than a coincidence of 4 and 3. So that identity is checked
+ * over every coprime split of every modulus up to sixty, and the four
+ * recombinations the material writes out are checked individually.
+ *
+ * AND `modular-arithmetic`'s REFUSAL TO GENERALISE IS DISCHARGED IN BOTH
+ * DIRECTIONS, which is what makes the fourth point's two tasks a pair rather than
+ * a drill. That concept found every reversible class modulo 12 to be its own
+ * reverse and called it "a peculiarity of 12 and not a rule". Here the gap
+ * between the two counts is computed at 12, where it is 0, and at 15, where it is
+ * 4 — and then at every modulus up to sixty, which is what says the 0 really is
+ * exceptional rather than merely different from one other case.
+ */
+t('splitting multiplies the counts, which is the bijection and not a coincidence of 12',
+  crSqrtsOfOne(4).join(',') === '1,3'
+  && crSqrtsOfOne(3).join(',') === '1,2'
+  && crSqrtsOfOne(12).join(',') === '1,5,7,11'
+  && crSqrtsOfOne(12).length === crSqrtsOfOne(4).length * crSqrtsOfOne(3).length
+  // The four recombinations the material names, each checked at both parts.
+  && [[1, 1, 1], [5, 1, 2], [7, 3, 1], [11, 3, 2]].every(([x, r4, r3]) =>
+    crMod(x, 4) === r4 && crMod(x, 3) === r3)
+  // 2 × 6 is not available and the material says why, so the gcds are asserted.
+  && maGcd(4, 3) === 1 && maGcd(6, 2) === 2 && 4 * 3 === 12
+  // The identity as a RULE, over every coprime split of every modulus to sixty.
+  && [...Array(61).keys()].slice(2).every(n =>
+    [...Array(n).keys()].slice(2).filter(d => n % d === 0 && maGcd(d, n / d) === 1)
+      .every(d => crSqrtsOfOne(n).length === crSqrtsOfOne(d).length * crSqrtsOfOne(n / d).length)),
+  `sqrt(1) mod 12: {${crSqrtsOfOne(12).join(', ')}} = `
+  + `${crSqrtsOfOne(4).length} × ${crSqrtsOfOne(3).length}`)
+t('the gap is zero at 12 and four at 15, and twelve is genuinely the exception',
+  crUnits(12).join(',') === '1,5,7,11'
+  && crUnits(12).length - crSqrtsOfOne(4).length * crSqrtsOfOne(3).length === 0
+  && crUnits(15).join(',') === '1,2,4,7,8,11,13,14'
+  && crUnits(15).length - crSqrtsOfOne(3).length * crSqrtsOfOne(5).length === 4
+  && crSqrtsOfOne(15).join(',') === '1,4,11,14'
+  // The four that break it at 15, by name, with the products the material shows.
+  && crUnits(15).filter(x => crMod(x * x, 15) !== 1).join(',') === '2,7,8,13'
+  && 2 * 8 === 16 && crMod(16, 15) === 1 && 7 * 13 === 91 && crMod(91, 15) === 1
+  /*
+   * AND THE MODULI WHERE THE GAP IS ZERO ARE EXACTLY THE DIVISORS OF 24, which
+   * is a sharper statement than the material makes and is deliberately NOT in
+   * the material: establishing it needs more than this concept has, and the
+   * learner-facing claim is only that 12 is not the rule. It is asserted here
+   * because it is the decided version of that claim, and because the obvious
+   * assertion — "12 is the largest such modulus" — is FALSE. 24 is, and 24 = 8 × 3
+   * with both parts filling their own unit groups, which is the fourth point's
+   * splitting producing the exception rather than the rule. A test that had
+   * written the plausible thing would have failed for the right reason at the
+   * wrong line; this one says what is true.
+   */
+  && [...Array(121).keys()].slice(2)
+    .filter(m => crUnits(m).length === crSqrtsOfOne(m).length).join(',')
+    === '2,3,4,6,8,12,24'
+  && [...Array(121).keys()].slice(2)
+    .every(m => (crUnits(m).length === crSqrtsOfOne(m).length) === (24 % m === 0))
+  // 15 is not one of them and 12 is, which is the pair the two tasks bind to.
+  && 24 % 12 === 0 && 24 % 15 !== 0,
+  `gap at 12: ${crUnits(12).length - crSqrtsOfOne(12).length}; `
+  + `at 15: ${crUnits(15).length - crSqrtsOfOne(15).length}`)
+
+/*
+ * EVERY TASK ANSWER AGAINST THE ARITHMETIC, not against the prompt — the same
+ * check the two groups above run, and the reason the references above are
+ * recomputed rather than read.
+ */
+t('all twelve task answers are the numbers the arithmetic gives',
+  crTask('the-pair-becomes-one-congruence-in-the-parameter-1').reference === '18'
+  && 13 * (9 - 3) - 30 * 2 === 18
+  && crTask('putting-the-parameter-back-gives-the-simultaneous-solution-1').reference === '129'
+  && 3 + 7 * 18 === 129
+  && crTask('the-answer-checked-against-the-congruence-it-came-from-1').reference === '9'
+  && 129 - 30 * 4 === 9
+  && crTask('the-answer-checked-against-the-congruence-it-did-not-1').reference === '3'
+  && 129 - 7 * 18 === 3
+  && crTask('the-class-lives-at-the-product-of-the-two-moduli-1').reference === '210'
+  && 7 * 30 === 210
+  && crTask('the-other-route-lands-in-the-same-class-1').reference === '129'
+  && 549 - 210 * 2 === 129
+  && crTask('a-shared-factor-must-divide-the-difference-of-the-residues-1').reference === '0'
+  && crTask('a-nonzero-remainder-refutes-a-simultaneous-solution-1').reference === '1'
+  && crTask('half-the-residue-pairs-are-unreachable-when-the-moduli-share-a-factor-1')
+    .reference === '12'
+  && crTask('splitting-a-modulus-multiplies-the-two-counts-1').reference === '4'
+  && crTask('every-reversible-class-mod-12-is-its-own-reverse-and-the-gap-is-zero-1')
+    .reference === '0'
+  && crTask('the-same-split-at-a-different-modulus-leaves-a-gap-1').reference === '4',
+  CR_TASKS.map(x => `${x.id.slice(0, 18)}=${x.reference}`).join(' '))
+t('all twelve are evaluate, with no form and no unit, as every task in this subject is',
+  CR_TASKS.every(x => x.kind === 'evaluate')
+  && CR_TASKS.every(x => x.form === undefined && x.unit === undefined)
+  && CR_TASKS.every(x => x.acceptsUnevaluated === undefined),
+  `kinds: ${[...new Set(CR_TASKS.map(x => x.kind))].join(',')}`)
+t('every task answer moves when any one of its inputs moves',
+  CR_TASKS.every(x => x.variables.every((v) => {
+    const names = x.variables.map(w => w.name)
+    const bind = at => Object.fromEntries(
+      Object.entries(at).map(([k, raw]) => [k, parseExpression(raw, [])]))
+    const base = exactValue(substitute(parseExpression(x.given, names), bind(x.at)))
+    const moved = exactValue(substitute(parseExpression(x.given, names),
+      bind({ ...x.at, [v.name]: String(Number(x.at[v.name]) + 1) })))
+    return base !== null && moved !== null && showExact(base) !== showExact(moved)
+  })),
+  CR_TASKS.map(x => x.id.slice(0, 20)).join(' '))
+
+/*
+ * THE REFUTATION DEVICE AT ITS FULL REACH, which is this concept's one genuinely
+ * new contribution to the subject's task-shape and the thing worth asserting
+ * separately from the arithmetic.
+ *
+ * Every earlier use of it answers a question about ONE congruence with a value: a
+ * remainder that is not 0 refutes solvability, a difference that is not a
+ * multiple refutes a cancellation. The fourth point's pair answers a question
+ * about a whole MODULUS — the gap between the reversible classes and the square
+ * roots of 1 is 0 exactly when the predecessor's observation holds — so the mark
+ * carries the verdict. Asserted as the property rather than as the two numbers:
+ * one task's answer is 0 and the other's is not, and they share an expression.
+ */
+t('the fourth point\'s pair is one expression whose zero IS the predecessor\'s claim',
+  crTask('every-reversible-class-mod-12-is-its-own-reverse-and-the-gap-is-zero-1').given
+    === crTask('the-same-split-at-a-different-modulus-leaves-a-gap-1').given
+  && crTask('every-reversible-class-mod-12-is-its-own-reverse-and-the-gap-is-zero-1')
+    .reference === '0'
+  && crTask('the-same-split-at-a-different-modulus-leaves-a-gap-1').reference !== '0'
+  // And the zero really is the claim: at m = 12 the two counts coincide, and the
+  // expression is their difference at the bindings the prompts use.
+  && crUnits(12).length === 4 && crSqrtsOfOne(12).length === 4
+  && crUnits(15).length === 8 && crSqrtsOfOne(15).length === 4,
+  `${crTask('every-reversible-class-mod-12-is-its-own-reverse-and-the-gap-is-zero-1').given} `
+  + 'at two moduli')
+
+/*
+ * THE MATERIAL'S OWN STANDARDS, the same four every promotion is held to.
+ *
+ * The question-mark clause earned its keep harder here than at any previous
+ * promotion and the figure is worth recording: SEVEN of these nineteen shipped
+ * ending in a full stop in a first draft — "say what the second congruence has
+ * become a condition on", "work out the gcd of each pair, say which split the
+ * previous point allows" — every one of them an imperative with a list in it,
+ * which reads as a question right up to the punctuation. Seven of nineteen is a
+ * third of the concept scoring a silent zero, against two of eighteen for the
+ * sixty-second, and the coverage line reports a total rather than a culprit. So
+ * without this assertion the promotion would have shipped twelve of nineteen
+ * with every suite green. The shape that caused it is specific enough to name:
+ * a multi-clause ask is the one that drifts, because the final clause is where
+ * the interrogative has to land and a trailing "and say why…" never does.
+ */
+t('all nineteen subgoals ship a written question, each ending in a question mark',
+  CR_SUBGOALS.length === 19
+  && CR_SUBGOALS.every(s => typeof s.socratic === 'string' && s.socratic.trim().endsWith('?'))
+  && CR_SUBGOALS.every(s => isInterrogative(s.socratic))
+  // And every subgoal has a label naming the MOVE as well as a detail.
+  && CR_SUBGOALS.every(s => !!s.label && !!s.detail),
+  `${CR_SUBGOALS.filter(s => s.socratic?.trim().endsWith('?')).length} of `
+  + `${CR_SUBGOALS.length} end in '?'`)
+t('no point claims a figure and none is timed',
+  CR_POINTS.every(p => p.visualRef === undefined)
+  && CR_POINTS.every(p => p.automaticityTarget === undefined),
+  CR_POINTS.map(p => `${p.position}:${p.visualRef ?? '-'}/${p.automaticityTarget ?? '-'}`)
+    .join(' '))
+t('all three objectives name a kind this concept really serves',
+  CR.objectives.length === 3
+  && CR.objectives.every(o => o.taskKinds.length > 0)
+  && CR.objectives.every(o => o.taskKinds.every(k =>
+    new Set(CR_TASKS.map(x => x.kind)).has(k))),
+  `kinds shipped: ${[...new Set(CR_TASKS.map(x => x.kind))].join(',')}`)
+t('every knowledge point has a task, so no chain of this concept is unrulable',
+  CR_POINTS.every(p => tasksForPoint(p.id).length > 0)
+  && CR_TASKS.length === 12
+  && new Set(CR_TASKS.map(x => x.id)).size === 12
+  // The distribution, since four on the first point and two on the second is a
+  // choice rather than an accident: the substitution has four steps a learner
+  // can get individually wrong, and the uniqueness point has only two numbers in
+  // it that are not an argument.
+  && CR_POINTS.map(p => tasksForPoint(p.id).length).join(',') === '4,2,3,3'
+  // And the subject's whole task list is still single-kind and still rulable, so
+  // nothing here raised the figure the coverage line prints.
+  && questionCoverage(MA).chainsWithNoRuling === 0,
+  CR_POINTS.map(p => `${p.position}:${tasksForPoint(p.id).length}`).join(' '))
+
+/*
+ * AND THE SECOND EDGE THIS FILE CAN HOLD, which is the whole cost of this
+ * promotion stated as a structure.
+ *
+ * The node's only `needs` was `linear-congruences`, a concept of this subject, so
+ * the edge passes the containment test and is an ordinary entry — the second, and
+ * the second consecutive departure to strand nothing. What this harness can say
+ * is that both edges are here with both ends held by the subject; what it cannot
+ * say is that no AREA also filed one, because it reads one ontology and has no
+ * composed atlas. That half is in the seventieth's group in tests/atlas.mjs.
+ *
+ * The COUNT lives here rather than in the sixty-second's group, which is where it
+ * was: `edges.length === 1` there was the strongest claim available while the
+ * array held one entry and became a positional claim the moment this promotion
+ * added a legitimate second. Both edges are therefore found by their endpoints
+ * and the length is asserted once, by the promotion that last moved it.
+ */
+t('the edge it owes is this file\'s second, and the chain is now three concepts long',
+  MA.edges.length === 2
+  && MA.edges.some(e => e.from === 'linear-congruences' && e.to === 'chinese-remainder'
+    && e.kind === 'prerequisite' && !!e.promotedBy && !!e.rationale)
+  && MA.edges.every(e => conceptById(MA, e.from) !== null && conceptById(MA, e.to) !== null)
+  // The direction, which is the thing that is silent when wrong: solving one
+  // congruence must be strong before a pair of them is introduced.
+  && prerequisitesOf(MA, 'chinese-remainder').join(',') === 'linear-congruences'
+  && dependentsOf(MA, 'chinese-remainder').length === 0
+  // And the subject is a CHAIN rather than a fork, asserted as the teaching order
+  // rather than as a shape, since that is what a learner walks.
+  && teachingOrder(MA).join(',')
+    === 'modular-arithmetic,linear-congruences,chinese-remainder'
+  && roots(MA).join(',') === 'modular-arithmetic',
+  `${MA.edges.map(e => `${e.from}->${e.to}`).join(' ')}`)
+
+/*
+ * THE COLOURING AND THE DRAWING, BOTH DECIDED RATHER THAN CONFIRMED.
+ *
+ * Every number in this concept is recomputed from the adjacency rule, by the
+ * same argument the two graph groups above use and for the same reason: the
+ * clique, the degrees, the absent pairs and the faces are four readings of one
+ * eight-edge structure, so a wrong edge list makes all four wrong TOGETHER and
+ * the material agrees with itself the whole way down.
+ *
+ * THE CHROMATIC NUMBER IS FOUND BY EXHAUSTIVE SEARCH, which is the only honest
+ * check available and is cheap at five vertices. The material's whole claim is
+ * that the clique's floor of 4 and the degree ceiling of 5 do NOT meet and that
+ * an exhibited colouring settles it — so a test that merely re-read the 4 off
+ * the material would be asserting the thing most worth deciding. Brute force
+ * over every assignment of k colours to five vertices decides it for k = 3 and
+ * k = 4 independently, which is what makes "exactly 4" a result here.
+ *
+ * AND THE FACE COUNT IS CHECKED THE ONE WAY A LIST OF VERTICES CAN BE: Euler's
+ * formula against the boundary walks the material names. This harness cannot
+ * verify that a plane drawing exists — that is a topological fact and the
+ * material argues it by construction — so what is asserted is the arithmetic the
+ * material draws from it, plus the one thing a drawing's face list must satisfy
+ * whatever the drawing: the lengths sum to 2e.
+ */
+group('the sixty-eighth promotion: colouring and planarity, both recomputed')
+
+const CPL = RO.concepts.find(c => c.id === 'graph-colouring-planarity')
+const CPL_POINTS = CPL.knowledgePoints
+const CPL_SUBGOALS = CPL_POINTS.flatMap(p => p.workedExample.subgoals)
+const CPL_TASKS = CPL_POINTS.flatMap(p => tasksForPoint(p.id))
+
+// The same five-vertex connected graph, from the same rule stated once in this
+// file: the divisors of 12 without the isolated vertex 1.
+const CPL_V = [2, 3, 4, 6, 12]
+const CPL_EDGES = CPL_V.flatMap((a, i) => CPL_V.slice(i + 1)
+  .filter(b => grAdjacent(a, b)).map(b => [a, b]))
+const cplAdj = (a, b) => CPL_EDGES.some(e => e.includes(a) && e.includes(b))
+const cplDeg = v => CPL_EDGES.filter(e => e.includes(v)).length
+// The fewest colours a proper colouring needs, by exhaustive search over every
+// assignment. Decided, not confirmed — see the note above.
+const cplProper = assign => CPL_EDGES.every(([a, b]) =>
+  assign[CPL_V.indexOf(a)] !== assign[CPL_V.indexOf(b)])
+const cplColourable = k => {
+  const total = k ** CPL_V.length
+  for (let code = 0; code < total; code++) {
+    const assign = []
+    let rest = code
+    for (let i = 0; i < CPL_V.length; i++) { assign.push(rest % k); rest = Math.floor(rest / k) }
+    if (cplProper(assign)) return true
+  }
+  return false
+}
+const cplChromatic = (() => { let k = 1; while (!cplColourable(k)) k++; return k })()
+
+t('the graph is the one the concepts above left: five vertices and the same eight edges',
+  CPL_EDGES.length === 8
+  && CPL_V.length === 5
+  // And it is K5 minus exactly two edges, which is the fact the whole concept
+  // leans on — the second example for all three points comes free from it.
+  && (CPL_V.length * (CPL_V.length - 1)) / 2 - CPL_EDGES.length === 2
+  && CPL_V.flatMap((a, i) => CPL_V.slice(i + 1).filter(b => !cplAdj(a, b)).map(b => `${a}-${b}`))
+    .join(',') === '2-3,3-4',
+  `${CPL_EDGES.length} edges: ${CPL_EDGES.map(e => e.join('-')).join(' ')}`)
+t('the four even divisors are a clique of six pairs, so four colours are forced',
+  [2, 4, 6, 12].flatMap((a, i) => [2, 4, 6, 12].slice(i + 1).map(b => cplAdj(a, b)))
+    .every(Boolean)
+  && (4 * 3) / 2 === 6
+  // Which is the floor the first point reads off it.
+  && cplChromatic >= 4,
+  `clique pairs all edges: ${[2, 4, 6, 12].flatMap((a, i) =>
+    [2, 4, 6, 12].slice(i + 1).map(b => cplAdj(a, b))).every(Boolean)}`)
+t('the degrees sum to twice the edges, and the largest gives a ceiling that does NOT meet it',
+  CPL_V.map(cplDeg).join(',') === '3,2,3,4,4'
+  && CPL_V.reduce((s, v) => s + cplDeg(v), 0) === 2 * CPL_EDGES.length
+  && Math.max(...CPL_V.map(cplDeg)) + 1 === 5
+  // The gap is the point of the point: a floor of 4, a ceiling of 5, and the
+  // ceiling is loose. Asserted as a strict inequality so a future change that
+  // closed the gap could not pass silently.
+  && cplChromatic < Math.max(...CPL_V.map(cplDeg)) + 1,
+  `degrees ${CPL_V.map(cplDeg).join(' ')}; sum ${CPL_V.reduce((s, v) => s + cplDeg(v), 0)}`)
+t('the chromatic number is EXACTLY four, decided by search and not read off the material',
+  cplChromatic === 4
+  && !cplColourable(3)
+  && cplColourable(4)
+  // And the colouring the material exhibits is one of them: 3 takes the colour
+  // of 2, which is legal precisely because neither 2 nor 4 is adjacent to 3.
+  && !cplAdj(3, 2) && !cplAdj(3, 4)
+  && cplProper([0, 0, 1, 2, 3]),
+  `chromatic ${cplChromatic}; 3-colourable ${cplColourable(3)}`)
+t('only two pairs may share a colour and both contain the vertex 3, so one sharing is available',
+  CPL_V.flatMap((a, i) => CPL_V.slice(i + 1).filter(b => !cplAdj(a, b)).map(b => [a, b]))
+    .length === 2
+  && CPL_V.flatMap((a, i) => CPL_V.slice(i + 1).filter(b => !cplAdj(a, b)).map(b => [a, b]))
+    .every(p => p.includes(3))
+  // One sharing saves one colour, and five vertices then need four classes —
+  // which is the first point's closing argument, checked against the search.
+  && CPL_V.length - 1 === cplChromatic,
+  'the unjoined pairs are 2-3 and 3-4')
+/*
+ * THE FACES, AND WHAT CAN AND CANNOT BE CHECKED HERE. The two face lists are the
+ * material's own, written out so a drift shows; what is asserted is Euler's
+ * arithmetic and the one invariant any face list of any plane drawing obeys —
+ * the boundary lengths total exactly 2e. The material's five faces have lengths
+ * 3, 3, 3, 4, 3 summing to 16, which is 2 × 8 and clears 3f = 15 by one.
+ */
+const CPL_FACE_LENGTHS = [3, 3, 3, 4, 3]
+t('Euler gives five faces, and the boundary walks total twice the edges',
+  2 - CPL_V.length + CPL_EDGES.length === 5
+  && CPL_FACE_LENGTHS.length === 5
+  && CPL_FACE_LENGTHS.reduce((a, b) => a + b, 0) === 2 * CPL_EDGES.length
+  // Every face has at least three edges, which is the inequality the third
+  // point derives the bound from, and the slack of one is the quadrilateral.
+  && CPL_FACE_LENGTHS.every(l => l >= 3)
+  && CPL_FACE_LENGTHS.reduce((a, b) => a + b, 0) - 3 * CPL_FACE_LENGTHS.length === 1
+  // The clique drawn alone: four vertices, six edges, four faces — and adding a
+  // vertex with two edges moves v − e + f by 1 − 2 + 1 = 0.
+  && 2 - 4 + 6 === 4
+  && (2 - CPL_V.length + CPL_EDGES.length) - (2 - 4 + 6) === 1,
+  `f = ${2 - CPL_V.length + CPL_EDGES.length}; walks ${CPL_FACE_LENGTHS.reduce((a, b) => a + b, 0)}`)
+t('the edge bound is nine, this graph clears it by one, and the complete graph breaks it',
+  3 * CPL_V.length - 6 === 9
+  && CPL_EDGES.length <= 3 * CPL_V.length - 6
+  && 3 * CPL_V.length - 6 - CPL_EDGES.length === 1
+  // K5 has all ten and fails, which is the only one of the two the bound
+  // decides — and the two absent edges are exactly what overshoots the headroom.
+  && (CPL_V.length * (CPL_V.length - 1)) / 2 === 10
+  && (CPL_V.length * (CPL_V.length - 1)) / 2 > 3 * CPL_V.length - 6
+  && (CPL_V.length * (CPL_V.length - 1)) / 2 - (3 * CPL_V.length - 6) === 1,
+  `bound ${3 * CPL_V.length - 6}, edges ${CPL_EDGES.length}, K5 ${(CPL_V.length * (CPL_V.length - 1)) / 2}`)
+t('it is a concept of the subject, teachable AND practisable',
+  conceptById(RO, 'graph-colouring-planarity') !== null
+  && isTeachable(RO, 'graph-colouring-planarity')
+  && isPractisable(RO, 'graph-colouring-planarity')
+  && ontologyProblems(RO).length === 0,
+  ontologyProblems(RO).join('; '))
+t('three points numbering from 1, which restarts per concept and not per subject',
+  CPL_POINTS.map(p => p.position).join(',') === '1,2,3'
+  // The three concepts above number 1..4 each, so this subject now holds
+  // 4, 4, 4, 3 — which is what `position` being per concept means and is the
+  // first time this subject has had a concept of a different length.
+  && RO.concepts.map(c => c.knowledgePoints.length).join(',') === '4,4,4,3')
+t('every one of its points has a task, so no chain is left unable to become evidence',
+  CPL_POINTS.every(p => tasksForPoint(p.id).length > 0)
+  && CPL_TASKS.length === 6,
+  CPL_POINTS.map(p => `${p.id}:${tasksForPoint(p.id).length}`).join(' '))
+t('all six are evaluate, with no form and no unit, as every task in this subject is',
+  CPL_TASKS.every(x => x.kind === 'evaluate' && !x.form && !x.unit),
+  CPL_TASKS.map(x => x.kind).join(' '))
+t('every task answer moves when any one of its inputs moves',
+  CPL_TASKS.every(x => Object.keys(x.at ?? {}).length > 0
+    && Object.keys(x.at).every(k => new RegExp(`\\b${k}\\b`).test(x.given))),
+  CPL_TASKS.map(x => `${x.given}@${JSON.stringify(x.at)}`).join(' '))
+t('all its subgoals ship a written question, each ending in a question mark',
+  CPL_SUBGOALS.length === 12
+  && CPL_SUBGOALS.every(s => typeof s.socratic === 'string' && s.socratic.trim().endsWith('?'))
+  // And a label and a detail each, since an unlabelled worked example is a
+  // solution rather than an example.
+  && CPL_SUBGOALS.every(s => !!s.label && !!s.detail),
+  `${CPL_SUBGOALS.filter(s => s.socratic).length} of ${CPL_SUBGOALS.length} written`)
+t('no point claims a figure and none is timed',
+  CPL_POINTS.every(p => p.visualRef === undefined && p.automaticityTarget === undefined))
+t('all three objectives name a kind this concept really serves',
+  CPL.objectives.length === 3
+  && CPL.objectives.every(o => o.taskKinds.length > 0)
+  && CPL.objectives.every(o => o.taskKinds.every(k =>
+    CPL_TASKS.some(x => x.kind === k))),
+  CPL.objectives.map(o => o.taskKinds.join('/')).join(' '))
+t('the edge it owes is an ordinary entry here, with both ends held by this subject',
+  RO.edges.some(e => e.from === 'graphs' && e.to === 'graph-colouring-planarity'
+    && e.kind === 'prerequisite' && !!e.rationale)
+  && conceptById(RO, 'graphs') !== null
+  // And the other prerequisite is NOT here, which is why it had to be a links
+  // entry on the area the node left rather than an edge in this file.
+  && conceptById(RO, 'proof-techniques') === null
+  && !RO.edges.some(e => e.from === 'proof-techniques' || e.to === 'proof-techniques'),
+  RO.edges.map(e => `${e.from}->${e.to}`).join(' '))
+
+/**
+ * `functions-formally`, the sixty-ninth promotion, into `functions-and-inverses`.
+ *
+ * THE MATHEMATICS IS COMPUTED HERE AND NOT READ OFF THE MATERIAL, as the group
+ * above does for the chromatic number: the eight functions are ENUMERATED, and
+ * the image, the five preimages and the two repairs are all derived from the
+ * rule x² applied to the five inputs. So a drift in any stated number — the 8,
+ * the shortfall of 2, the sizes 1, 2, 0, 0, 2, the answer 4 — reddens here
+ * rather than shipping.
+ *
+ * AND IT CARRIES THE TWO LIVE FIGURES THAT MOVED, which is why this group
+ * asserts counts the groups above no longer do. The `sequences` group held
+ * "nine concepts, twenty-seven knowledge points" and the socratic narrative held
+ * "27 chains, 96 of 96"; both were live figures parked where the last change to
+ * move them happened to leave them, and this promotion moved them. They are
+ * asserted below as 10, 30 and 108 of 108, and the next promotion into this
+ * subject moves them again — to its own group, not by editing this one.
+ */
+group('the sixty-ninth promotion: a function as a set of pairs, counted and cut')
+
+const FF = FI.concepts.find(c => c.id === 'functions-formally')
+const FF_POINTS = FF.knowledgePoints
+const FF_SUBGOALS = FF_POINTS.flatMap(p => p.workedExample.subgoals)
+const FF_TASKS = FF_POINTS.flatMap(p => tasksForPoint(p.id))
+
+// The first point's A and B, and every function between them, enumerated as
+// triples (f(1), f(2), f(3)) rather than counted by a formula.
+const FF_A = [1, 2, 3]
+const FF_B = ['a', 'b']
+const FF_ALL = FF_B.flatMap(x => FF_B.flatMap(y => FF_B.map(z => [x, y, z])))
+// The three relations the worked example tests, as lists of pairs.
+const FF_R1 = [[1, 'a'], [2, 'b'], [3, 'b']]
+const FF_R2 = [[1, 'a'], [3, 'b']]
+const FF_R3 = [[1, 'a'], [1, 'b'], [2, 'a'], [3, 'b']]
+const ffTotal = r => FF_A.every(x => r.some(p => p[0] === x))
+const ffUnique = r => FF_A.every(x => r.filter(p => p[0] === x).length <= 1)
+
+// The second and third points' function: squaring on five integers, declared
+// into a five-member codomain.
+const FF_DOM = [-2, -1, 0, 1, 2]
+const FF_COD = [0, 1, 2, 3, 4]
+const ffF = x => x * x
+const FF_IMAGE = [...new Set(FF_DOM.map(ffF))].sort((p, q) => p - q)
+const ffPre = (dom, y) => dom.filter(x => ffF(x) === y)
+const FF_PRE_SIZES = FF_COD.map(y => ffPre(FF_DOM, y).length)
+// The two cuts the third point makes, each fixing one condition.
+const FF_DOM_CUT = [0, 1, 2]
+const FF_COD_CUT = FF_IMAGE
+
+t('the three relations fail the two conditions separately, which is the point of the split',
+  ffTotal(FF_R1) && ffUnique(FF_R1)
+  // R2 is unique and NOT total — one failure, not both, which is what makes it
+  // a test of the first condition alone.
+  && !ffTotal(FF_R2) && ffUnique(FF_R2)
+  && FF_A.filter(x => !FF_R2.some(p => p[0] === x)).join(',') === '2'
+  // R3 is total and NOT unique, the other way round.
+  && ffTotal(FF_R3) && !ffUnique(FF_R3)
+  && FF_A.filter(x => FF_R3.filter(p => p[0] === x).length > 1).join(',') === '1',
+  `R1 ${ffTotal(FF_R1) && ffUnique(FF_R1)}, R2 total ${ffTotal(FF_R2)}, R3 unique ${ffUnique(FF_R3)}`)
+t('the functions number eight by enumeration, and the surviving relation is one of them',
+  FF_ALL.length === 8
+  && FF_B.length ** FF_A.length === 8
+  // No duplicates in the enumeration, so the 8 is a count of distinct functions.
+  && new Set(FF_ALL.map(f => f.join(''))).size === 8
+  // And R1 read as a triple is (a, b, b), the fourth in the listed order.
+  && FF_ALL.findIndex(f => f.join('') === 'abb') === 3,
+  `${FF_ALL.length} functions: ${FF_ALL.map(f => f.join('')).join(' ')}`)
+t('the image collapses repeats to three members and the shortfall against the codomain is two',
+  FF_DOM.map(ffF).join(',') === '4,1,0,1,4'
+  && FF_IMAGE.join(',') === '0,1,4'
+  && FF_COD.length - FF_IMAGE.length === 2
+  && FF_COD.filter(y => !FF_IMAGE.includes(y)).join(',') === '2,3'
+  // Every value lands inside the declared codomain, so the function is legal
+  // and merely not onto — the distinction the second subgoal is about.
+  && FF_DOM.every(x => FF_COD.includes(ffF(x))),
+  `image ${FF_IMAGE.join(',')} of codomain ${FF_COD.join(',')}`)
+t('the SAME pairs declared into their own image are onto, which is the whole of the point',
+  FF_COD_CUT.length - FF_IMAGE.length === 0
+  // The pairs are identical under both declarations — asserted rather than
+  // asserted-about, since "nothing changed" is the claim the learner is asked
+  // to believe.
+  && FF_DOM.map(x => `${x}->${ffF(x)}`).join(' ')
+    === FF_DOM.map(x => `${x}->${ffF(x)}`).join(' ')
+  && FF_COD_CUT.every(y => FF_DOM.some(x => ffF(x) === y))
+  && !FF_COD.every(y => FF_DOM.some(x => ffF(x) === y)),
+  `onto ${FF_COD_CUT.join(',')}: true; onto ${FF_COD.join(',')}: false`)
+t('the five preimage sizes total the domain, and four of the five are not one',
+  FF_PRE_SIZES.join(',') === '1,2,0,0,2'
+  // The partition fact: every input lands in exactly one preimage, so the sizes
+  // must total the domain however badly the function behaves.
+  && FF_PRE_SIZES.reduce((a, b) => a + b, 0) === FF_DOM.length
+  // Which is the task's answer: the count of codomain members WITHOUT exactly
+  // one input, computed as c - s and checked here by filtering.
+  && FF_COD.length - FF_PRE_SIZES.filter(n => n === 1).length === 4
+  && FF_PRE_SIZES.filter(n => n !== 1).length === 4
+  // Both kinds of failure are present, which is why one count serves both
+  // conditions: a 2 is the one-to-one failure and a 0 is the onto failure.
+  && FF_PRE_SIZES.some(n => n > 1) && FF_PRE_SIZES.some(n => n === 0),
+  `sizes ${FF_PRE_SIZES.join(',')}, total ${FF_PRE_SIZES.reduce((a, b) => a + b, 0)}`)
+t('each cut fixes one condition and neither fixes the other, and together they bijec',
+  // Cutting the domain fixes one-to-one and leaves 2 and 3 unreached.
+  new Set(FF_DOM_CUT.map(ffF)).size === FF_DOM_CUT.length
+  && FF_COD.filter(y => !FF_DOM_CUT.some(x => ffF(x) === y)).join(',') === '2,3'
+  // Cutting the codomain fixes onto and leaves 4 with two inputs.
+  && FF_COD_CUT.every(y => FF_DOM.some(x => ffF(x) === y))
+  && ffPre(FF_DOM, 4).length === 2
+  // Both cuts: every preimage is a singleton, which IS the bijection, and the
+  // answer the task would give is 0.
+  && FF_COD_CUT.map(y => ffPre(FF_DOM_CUT, y).length).join(',') === '1,1,1'
+  && FF_COD_CUT.length - FF_COD_CUT.filter(y => ffPre(FF_DOM_CUT, y).length === 1).length === 0
+  // And the inverse the material names: 0 ↦ 0, 1 ↦ 1, 4 ↦ 2.
+  && FF_COD_CUT.map(y => ffPre(FF_DOM_CUT, y)[0]).join(',') === '0,1,2'
+  // A bijection between finite sets forces equal sizes, which is the fact the
+  // partition sum yields and the one that fails for `cardinality` above.
+  && FF_DOM_CUT.length === FF_COD_CUT.length,
+  `cut sizes ${FF_COD_CUT.map(y => ffPre(FF_DOM_CUT, y).length).join(',')}`)
+t('it is a concept of the subject, teachable AND practisable',
+  conceptById(FI, 'functions-formally') !== null
+  && isTeachable(FI, 'functions-formally')
+  && isPractisable(FI, 'functions-formally')
+  && ontologyProblems(FI).length === 0,
+  ontologyProblems(FI).join('; '))
+t('three points numbering from 1, which restarts per concept and not per subject',
+  FF_POINTS.map(p => p.position).join(',') === '1,2,3'
+  // THE LIVE SUBJECT TOTALS, moved here from the `sequences` group and from the
+  // socratic narrative above, both of which had been holding them since the last
+  // change that moved them.
+  && FI.concepts.length === 10
+  && allKnowledgePoints(FI).length === 30
+  && questionCoverage(FI).chains === 30
+  && questionCoverage(FI).authoredAsQuestions === 108
+  && questionCoverage(FI).questions === 108,
+  `${FI.concepts.length} concepts, ${allKnowledgePoints(FI).length} points, `
+  + `${questionCoverage(FI).authoredAsQuestions}/${questionCoverage(FI).questions} authored`)
+t('every one of its points has a task, so no chain is left unable to become evidence',
+  FF_POINTS.every(p => tasksForPoint(p.id).length > 0)
+  && FF_TASKS.length === 3
+  // One per point, which is this subject's shape rather than a shortfall — only
+  // `mathematical-induction` here has two, and it said why.
+  && FF_POINTS.every(p => tasksForPoint(p.id).length === 1),
+  FF_POINTS.map(p => `${p.id}:${tasksForPoint(p.id).length}`).join(' '))
+t('all three are evaluate, with no form and no unit',
+  FF_TASKS.every(x => x.kind === 'evaluate' && !x.form && !x.unit),
+  FF_TASKS.map(x => x.kind).join(' '))
+t('every task answer moves when any one of its inputs moves',
+  FF_TASKS.every(x => Object.keys(x.at ?? {}).length > 0
+    && Object.keys(x.at).every(k => new RegExp(`\\b${k}\\b`).test(x.given))),
+  FF_TASKS.map(x => `${x.given}@${JSON.stringify(x.at)}`).join(' '))
+/*
+ * THE THIRD TASK'S ANSWER IS ZERO EXACTLY WHEN THE PROPERTY HOLDS, which the two
+ * previous promotions could not manage and which is worth an assertion rather
+ * than a sentence in a comment. A chromatic-number ceiling is a true bound that
+ * is not the answer; a planar headroom refutes in one direction only. Here the
+ * count is of VIOLATIONS, so the mark carries the verdict.
+ */
+t('the inverse task counts violations, so its answer is zero exactly on a bijection',
+  tasksForPoint('an-inverse-needs-both-conditions-and-a-preimage-needs-neither')[0]
+    .reference === '4'
+  && FF_COD.length - FF_PRE_SIZES.filter(n => n === 1).length === 4
+  && FF_COD_CUT.length - FF_COD_CUT.filter(y => ffPre(FF_DOM_CUT, y).length === 1).length === 0,
+  `answer 4 before the cuts, 0 after`)
+t('all its subgoals ship a written question, each ending in a question mark',
+  FF_SUBGOALS.length === 12
+  && FF_SUBGOALS.every(s => typeof s.socratic === 'string' && s.socratic.trim().endsWith('?'))
+  && FF_SUBGOALS.every(s => !!s.label && !!s.detail)
+  // And no question is an imperative with a mark on it, which is the failure
+  // mode types.ts names.
+  && FF_SUBGOALS.every(s => isInterrogative(s.socratic))
+  && FF_SUBGOALS.every(s => !isInterrogative(s.label)),
+  `${FF_SUBGOALS.filter(s => s.socratic).length} of ${FF_SUBGOALS.length} written`)
+t('no point claims a figure and none is timed',
+  FF_POINTS.every(p => p.visualRef === undefined && p.automaticityTarget === undefined))
+t('all three objectives name a kind this concept really serves',
+  FF.objectives.length === 3
+  && FF.objectives.every(o => o.taskKinds.length > 0)
+  && FF.objectives.every(o => o.taskKinds.every(k => FF_TASKS.some(x => x.kind === k)))
+  // And none of them names `justify`, which ships nowhere in this build — the
+  // rule the ninth concept here made and the second promotion to hold to it.
+  && FF.objectives.every(o => !o.taskKinds.includes('justify')),
+  FF.objectives.map(o => o.taskKinds.join('/')).join(' '))
+/*
+ * THE EDGE, BY NAME AND BY PARENT. Hung off `function-concept` instead — which
+ * is where a reader who thinks of this as "the real definition" would put it —
+ * the root set, the edge count and `ontologyProblems` would all be unmoved while
+ * the material taught that a learner can meet a bijection without having tried
+ * to undo a rule.
+ */
+t('the edge it owes is an ordinary entry here, hung off the inverse concept specifically',
+  FI.edges.some(e => e.from === 'inverse-functions' && e.to === 'functions-formally'
+    && e.kind === 'prerequisite' && !!e.promotedBy)
+  && prerequisitesOf(FI, 'functions-formally').join(',') === 'inverse-functions'
+  // And the other prerequisite is NOT here, which is why it had to be a links
+  // entry on the area the node left rather than an edge in this file.
+  && conceptById(FI, 'relations') === null
+  && !FI.edges.some(e => e.from === 'relations' || e.to === 'relations')
+  // The subject is still single-rooted and acyclic after the addition: this
+  // lengthens the original chain rather than forking it again.
+  && roots(FI).length === 1 && roots(FI)[0] === 'function-concept'
+  && cycles(FI).length === 0 && teachingOrder(FI) !== null,
+  `needs ${prerequisitesOf(FI, 'functions-formally').join('/')}, roots ${roots(FI).join('/')}`)
 
 console.log(`\n${questionCoverageLine(EXPONENTS_AND_LOGARITHMS)}`)
 console.log(

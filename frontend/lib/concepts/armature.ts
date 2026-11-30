@@ -268,8 +268,65 @@ export const REGIONS: Region[] = [
     // map. If it is taken, this slot turns over a third time, and the right move
     // then is the one this file's tenth-turnover note prescribes: re-read `area`
     // and `because` together rather than patch the list again.
+    //
+    // ── THE THIRD TURNOVER, AT THE SEVENTIETH PROMOTION ────────────────────
+    //
+    // IT WAS TAKEN, AND THE PARAGRAPH ABOVE PREDICTED THIS CORRECTLY ONE RUN
+    // AFTER ITS OWN PREDICTION FAILED — so the two halves of that block score
+    // one each, and the half that was right is the pessimistic one. The
+    // sixty-second authored `linear-congruences` and the seventieth authored
+    // `chinese-remainder` itself, which is this slot's third turnover in four
+    // promotions. The durability argument has now been overtaken twice in a row
+    // on this one chain, which is enough to state as a rule rather than a run of
+    // bad luck: ON A DRAINED CHAIN DURABILITY IS NOT A PROPERTY AN ANCHOR CAN
+    // HAVE. A node is durable here because its gate is unwritten, and the gate
+    // of a durable node sitting one step above authored material is precisely
+    // the area's cheapest next filing — so choosing for durability selects the
+    // node most likely to have its gate written next. The right use of the
+    // criterion is as a TIE-BREAK, never as the reason.
+    //
+    // KRULL'S RULE RETURNS TWO AND ITS PRECONDITION EXCLUDES BOTH, which is the
+    // first time the precondition has had to turn down more than one candidate.
+    // The rule is "the dependent that becomes a root" and the precondition is
+    // "UNLESS the promotion that freed the slot also made that node ready".
+    // `chinese-remainder` had TWO dependents in this area — `fermat-euler`, which
+    // needs `exponent-rules` as well, and `diophantine-equations`, which needs
+    // `pythagoras` — and both of those second prerequisites were already
+    // authored, so this promotion made BOTH dependents ready and both became
+    // roots. The precondition fires twice for the same reason it fires once:
+    // handing the slot to a node this promotion made ready hands it to a node
+    // guaranteed to empty it again.
+    //
+    // SO THE DISTANCE CRITERION DECIDES, AND IT RETURNS EXACTLY ONE. Measured at
+    // the shallowest UNANCHORED depth, with the two excluded dependents set
+    // aside: `prime-distribution` is one unwritten prerequisite away and is an
+    // anchor already; `quadratic-reciprocity` is two away and is an anchor
+    // already; `cryptographic-number-theory` and `analytic-number-theory` are
+    // both two or more away. `primitive-roots` is ONE unwritten prerequisite
+    // away — `fermat-euler`, which is ready — and is not an anchor. One node at
+    // the shallowest unanchored depth means the choice is forced once the
+    // criterion is stated, which is the most a judgement of this kind can be.
+    //
+    // AND IT READS RIGHT AGAINST THE `because`, which is the check no
+    // `armatureProblems` pass can make and the one the tenth-turnover note says
+    // to fall back on. The region's reason is that number theory "feels found
+    // rather than built, inscribed rather than invented". A primitive root is the
+    // most literal instance of that in the whole area: there is no formula that
+    // produces one, you test candidates until one generates every class, and the
+    // discrete logarithm is hard in exactly the direction that makes the
+    // generator feel discovered rather than designed. Mage-priests reading law
+    // off basalt is the right picture for a quantity you can only find by
+    // looking.
+    //
+    // ITS DURABILITY IS WORTH ONE PROMOTION AT BEST AND THIS BLOCK SAYS SO
+    // RATHER THAN CLAIMING MORE, because that is the rule above applied to this
+    // choice honestly. `primitive-roots` needs `fermat-euler`, which is now one
+    // of the two cheapest fillings on this chain, so the next promotion out of
+    // this area is the one most likely to empty the slot a fourth time. It is
+    // chosen on distance and on the `because`, and the durability is noted as a
+    // consequence rather than offered as a reason.
     authored: ['congruences-and-residues'],
-    anchors: ['quadratic-reciprocity', 'chinese-remainder', 'prime-distribution'],
+    anchors: ['quadratic-reciprocity', 'primitive-roots', 'prime-distribution'],
     because: 'Mage-priests read divine law off a sepulcher of basalt and desert glass cut down into bedrock. Number theory is the mathematics that feels found rather than built, inscribed rather than invented — which is how Hasspab treats its law.',
   },
   {

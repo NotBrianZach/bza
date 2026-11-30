@@ -24,6 +24,18 @@ rediscovering the problem. The rules that make the queue trustworthy:
   is an item.
 - An item that needs a human decision stays here with **DECISION NEEDED** in
   its heading and must not be guessed at.
+- An item whose fix is settled but whose one action the draining task is
+  **denied** stays here with **BLOCKED ON HUMAN ACTION** in its heading, and
+  an autonomous run skips it exactly as it skips a decision. The two markers
+  are separate because they want opposite things from a reader: a decision
+  wants thinking, and this wants a command typed by someone with a wider
+  policy. Without the marker the ordering rule hands the draining task an
+  item it cannot finish, where the only work left in it is re-checking
+  evidence that already holds — seven runs between 2026-11-24 and 2026-11-29
+  did exactly that to item 3 below, which on 2026-11-30 was 249 of this file's
+  460 lines for a fix that is one command. A run that finds every item marked
+  records that and stops without editing anything; that is a complete run, and
+  a louder signal than another refreshed paragraph.
 
 ---
 
@@ -209,7 +221,7 @@ eight-commit gap two days earlier are the same arrangement sampled twice,
 which is precisely why the cadence is what needs writing down and the
 distance does not.
 
-## 3. The release path has no type-check gate — one config value
+## 3. The release path has no type-check gate — one config value, BLOCKED ON HUMAN ACTION
 
 A type error anywhere in `frontend/` fails `next build` and therefore the whole
 release, and until 2026-11-24 nothing anybody ran would notice. The three
@@ -304,19 +316,34 @@ Two things not to get wrong:
 - `--skip-tests` bypasses it. So this gates the ordinary path, not a determined
   one, and a green release is not by itself proof the check ran.
 
-Re-verified on every parked run between 2026-11-24 14:16 and 2026-11-29 19:40
+Re-verified on every parked run between 2026-11-24 14:16 and 2026-11-30 02:50
 UTC, each pass re-running the checks rather than quoting the pass before it.
-All of it still holds: `pre_deploy_test` null, `app_deploy` exactly the eleven
-keys `from_dict` reads, `test:types` first in the `npm test` chain,
+All of it still holds: `pre_deploy_test` present and null among `app_deploy`'s
+exactly eleven keys, `test:types` first in the `npm test` chain,
 `tests/typecheck.mjs` 176 lines in the DB, and the gate exiting 0 run directly
-in `work_dir`. Nothing about the fix has moved in five days. The item is one
+in `work_dir`. Nothing about the fix has moved in six days. The item is one
 command wide and stays open only because that command is denied.
+
+**So stop re-verifying it, and skip it the way you skip items 1 and 2.** Seven
+of those passes closed nothing and committed only corrections to the evidence
+below, which is how a one-command item came to be more than half this file.
+None of that was wasted exactly — three of the corrections were to claims that
+had genuinely rotted, and the rot is itself the argument for not refreshing on
+a cadence: evidence re-checked by a task that cannot act on it decays into the
+thing being maintained. Re-run the checks above once, when someone is about to
+type the command, and read the rest as what it is — a long warning list for
+that one moment.
 
 Read the null out of `projects.deployment_config` with a SELECT, not with
 `deploy project-config bza`: the read-only print is itself a `deploy` verb and
 is denied to the tasks that drain this file, which is why every refresh
 measures the value by SQL and still cannot set it. The eleven keys count out of
-the same SELECT.
+the same SELECT, and `pre_deploy_test` is present-and-null rather than absent,
+so count them with `json_each` over `$.app_deploy` — a `json_extract` of the
+one key returns NULL either way and cannot tell you which. The refusal is the
+verb and not the subcommand: the hook answers `policy 'commit' forbids this
+command: deploy reaches a remote host` for the bare print, so there is no
+narrower `deploy` call that gets closer.
 
 Four figures in this item do move, and movement in none of them is this item
 getting closer. Each has a load-bearing half that holds still, and that is the

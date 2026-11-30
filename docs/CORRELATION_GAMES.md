@@ -404,9 +404,15 @@ that build a world, because those ask you to hold more.
 
 Two smaller consequences:
 
-- `FEATURED_GAME_IDS` is explicit data rather than `GAME_LIST.slice(0, 4)`,
-  so reordering the picker cannot silently change what the home page
-  promotes.
+- `FEATURED_GAME_IDS` was explicit data rather than `GAME_LIST.slice(0, 4)`,
+  so reordering the picker could not silently change what the home page
+  promotes. **It is gone** — the worry was right and the mechanism was one
+  list too many. It went stale twice: first promoting games that had become
+  switch-into variants, then omitting Navigation, which opens on a scene of
+  its own and so never appeared on the home strip or in /play's "Start
+  playing" row. Both now read `openingGames()`, which answers the same
+  question from `canSwitch` — immune to reordering, and a twelfth game lands
+  in the right set by existing.
 - Prediction can have `relations: 'all'` again. It was narrowed in §12
   only because it was music-only, which made translation and embodiment
   unplayable there; now that it is cross-medium the restriction is

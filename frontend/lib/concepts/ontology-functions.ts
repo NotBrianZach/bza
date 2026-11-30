@@ -458,6 +458,113 @@
  * So what is written is ordinary induction, three times, on three different
  * kinds of claim — and the third point is there precisely so the concept does
  * not read as a fact about sums.
+ *
+ * ── A TENTH CONCEPT, AND THE FIRST TO BE TAKEN ON A HOST'S REFUSAL BEING
+ *    READ AGAINST THE HOST THAT GAVE IT ──────────────────────────────────────
+ *
+ * `functions-formally` was a node of `discrete-mathematics` in
+ * atlas-structures.ts and is authored here, the sixty-ninth promotion. It is
+ * the first concept this subject has taken from that area, and the first from
+ * atlas-structures.ts at all.
+ *
+ * WHY IT WAS AVAILABLE, which is the whole of the selection and has to be
+ * argued because four runs in a row recorded this node as refused. The field
+ * was fifteen ready nodes. Six are floor-blocked — `algebra-foundations` and
+ * `linear-algebra` both sit on the stub-floor literal of five, so the next
+ * departure from either IS the merge decision atlas-foundations.ts argues for
+ * and which belongs to a person. Eleven are armature anchors, whose promotion
+ * vacates a region slot and makes the refill a judgement. That leaves three
+ * clear of both guards, and the refusals that bind are the four written in
+ * ontology-quantifiers.ts and ontology-proof.ts: `graphs-of-functions`,
+ * `constructions`, `non-euclidean-geometry` and `supremum-and-completeness`.
+ * Of the three, `non-euclidean-geometry` is in that list.
+ * `combinatorial-identities` is refused at length in ontology-chance.ts on
+ * rulability, and that refusal cannot expire by authoring: a double-counting
+ * argument is observable by no `TaskKind` this build ships, `justify` being
+ * unrulable by declaration.
+ *
+ * THIS NODE IS IN NEITHER LIST, AND WHAT IT HAS INSTEAD IS A HOST'S DECLINE.
+ * `relations-and-orders` writes it out of itself by name, in its `covers` and
+ * at length in ontology-relations.ts, with a reason of KIND: "the uniqueness
+ * condition is a restriction ON a relation, so it belongs one layer up and
+ * arrives with something to restrict". That decline is real and this promotion
+ * does not overturn it — the sixty-eighth took a node off the same list only
+ * after arguing the exclusion was SCOPE rather than kind, and this one is kind.
+ * What it forecloses is one host. A refusal is a sentence written by a subject
+ * about its own syllabus, so it binds where it was written; the clause "it
+ * belongs one layer up" is a LOCATOR pointing elsewhere, and reading it as a
+ * reservation would leave the concept with no home at all, since the only
+ * subject that contains `relations` is the subject declining.
+ *
+ * WHY THIS SUBJECT, by the cost rule `radical-equations` and the ninth concept
+ * here were filed by. The node declared `needs: ['relations',
+ * 'inverse-functions']`. A new subject holds neither and costs TWO `links`
+ * entries; `relations-and-orders` holds one and is foreclosed; this subject
+ * holds `inverse-functions`, so exactly one edge strands and it becomes
+ * `DISCRETE_MATHEMATICS.links`' tenth entry. One against two, and the filing
+ * this subject's own `covers` permits — the absence list there is graphs,
+ * transformations, families, asymptotes, level curves, the other named family
+ * of sequence and strong induction, and nothing in it reaches a function's
+ * uniqueness condition or the three words this concept defines.
+ *
+ * AND THERE IS A POSITIVE ARGUMENT, WHICH IS THE ONE WORTH HAVING: TWO
+ * CONCEPTS HERE HAND THIS MATERIAL OFF IN SHIPPED PROSE.
+ * `the-range-is-what-it-reaches` says the range is "usually smaller than the
+ * numbers it is ALLOWED to produce" and never names that second set — which is
+ * the CODOMAIN, and surjectivity is the comparison of the two.
+ * `it-has-to-be-one-to-one` demands that different inputs give different
+ * outputs before an inverse can exist, and repairs the failure by cutting the
+ * DOMAIN — which is one of the two repairs, and the subject could not state the
+ * other because it had never declared a codomain to cut. So the concept arrives
+ * with something to restrict after all. Not a relation, which is what
+ * ontology-relations.ts was right to say it does not have here, but a pair of
+ * claims this subject has already shipped with one half each.
+ *
+ * WHAT IT MUST NOT BE A SECOND LAP OF, and there are three candidates rather
+ * than the usual one, so this is stated per concept:
+ *
+ *  - `function-concept` says "exactly one output per input" about a RULE and
+ *    calls the uniqueness "the whole content of the definition". On a rule
+ *    given by a formula that is true and harmless, because substituting always
+ *    produces one answer. On a set of pairs it is two conditions that fail
+ *    differently — a missing pair and a doubled first coordinate — and the
+ *    first point below is the split, not the restatement.
+ *  - `domain-and-range` computes a range off a formula over the reals. The
+ *    second point below compares an image against a DECLARED codomain over
+ *    finite sets, and its content is that the same pairs are onto one codomain
+ *    and not onto a larger one. No count made from the pairs alone answers it,
+ *    which is exactly why that concept could name the set and not use it.
+ *  - `inverse-functions` establishes injectivity informally on the reals, with
+ *    squaring as its example. The third point below uses THE SAME EXAMPLE
+ *    deliberately, finite and with a codomain attached, so that the second
+ *    repair appears beside the one the learner already has rather than as a new
+ *    topic. What is new is that an inverse needs BOTH conditions and that the
+ *    symbol f⁻¹ does a second job — the PREIMAGE of a set — which needs
+ *    neither.
+ *
+ * WHY ALL THREE OBJECTIVES NAME ONLY `evaluate`, which is the ninth concept's
+ * rule held to for a second promotion into this subject. Every other concept
+ * here names `justify` beside `evaluate` and no `justify` task exists anywhere
+ * in the build, so matching the local style would name an observation that
+ * cannot be made. The three unrulable questions this concept is really about —
+ * whether a set of pairs is a function, whether it is onto, whether it is a
+ * bijection — are all VERDICTS, and the engine grades an expression. So each
+ * task asks for the number the verdict turns on: the count of functions, the
+ * shortfall against the codomain, and the count of codomain members without
+ * exactly one preimage. The third is zero exactly when the function has an
+ * inverse, which is the closest a graded expression gets to the verdict itself.
+ *
+ * WHAT IT LEAVES BEHIND. `cardinality` — comparing infinite sets by bijection —
+ * is the node directly above and stays mapped, and every finite argument below
+ * is one of the ones that fails there: the count of functions is a product with
+ * one factor per input, and the preimage sizes totalling the domain size is the
+ * claim that breaks when the domain does not run out. WELL-DEFINEDNESS on
+ * equivalence classes is absent and is the omission most likely to surprise,
+ * the word being in the node's `terms`: a rule on classes is well defined when
+ * it does not depend on the representative, which needs the partition
+ * ontology-relations.ts owns at the far end of a `links` edge rather than a
+ * prerequisite, and nothing below asks for a class. And no task below asks for
+ * a function, a set or a verdict.
  */
 
 import type { Concept, ConceptEdge, ConceptOntology, Subject } from './types'
@@ -485,12 +592,26 @@ const subject: Subject = {
     'there is no term to add. Strong induction is named as absent: assuming every earlier case ' +
     'rather than the previous one needs a claim whose instances are not reached one at a time, ' +
     'and the natural examples are about prime factors and recurrences that sit elsewhere. ' +
+    'Then the whole of it again as a set of PAIRS rather than a rule, which splits the first ' +
+    'concept\'s "exactly one output per input" into the two conditions it runs together — every ' +
+    'input used, none used twice — and makes the count of all the functions between two finite ' +
+    'sets one independent choice per input. Then the set the second concept called "the numbers ' +
+    'it is allowed to produce" without naming it: the CODOMAIN is declared rather than read off ' +
+    'the pairs, ONTO means the image exhausts it, and the same pairs are onto one codomain and ' +
+    'not onto a larger one. Then what an inverse really costs: the fourth concept\'s one-to-one ' +
+    'condition and this onto condition together, a BIJECTION, repaired by cutting the domain and ' +
+    'by cutting the codomain respectively — and the other job the symbol f⁻¹ does, the PREIMAGE ' +
+    'of a set, which is defined whether or not an inverse is. ' +
     'Nothing about graphs — reading a curve ' +
     'is the natural next step and its questions are about a picture, which this verifier cannot ' +
     'rule — and so nothing about transformations, families or asymptotes either, and nothing ' +
     'about level curves or surfaces, which are the same boundary one dimension further out; ' +
     'and nothing about the OTHER named family, whose constant ratio, closed form and sum to ' +
-    'infinity are still on the map.',
+    'infinity are still on the map. Comparing INFINITE sets by bijection is `cardinality`, ' +
+    'directly above the formal account here, and every finite argument given for it is one of ' +
+    'the ones that fails there. WELL-DEFINEDNESS on equivalence classes is absent too: a rule ' +
+    'on classes is well defined when the answer does not depend on which member is picked, and ' +
+    'the classes it would need are `relations`, outside this subject.',
   medium: 'theorem',
   facetName: 'Concept',
   facetDoes: 'Which concept the statement has to be about.',
@@ -2405,6 +2526,306 @@ const CONCEPTS: Concept[] = [
       },
     ],
   },
+  {
+    id: 'functions-formally',
+    name: 'Functions, formally',
+    subjectId: subject.id,
+    scope: {
+      id: 'functions-formally',
+      label: 'Functions, formally',
+      hint: 'function as a set of pairs injective surjective bijective image preimage',
+      /*
+       * Carried verbatim from the map node, as every promotion since the fourth
+       * has, for the reason they state: a widened pattern in the same change
+       * that adds material moves the recognition figure and the written-concept
+       * count at once, and then neither number can be attributed to either
+       * edit.
+       *
+       * ALL THREE BRANCHES FIRE ON A REAL TITLE, which is what `checked` claims
+       * and tests/atlas.mjs has a TITLES row for each: "Function
+       * (mathematics)", "Injective function", "Surjective function" and
+       * "Bijection" are all real articles. The anchored first branch is doing
+       * real work — the bare word is in a dozen node names and
+       * `function-concept` already claims it, so an unanchored `function` here
+       * would make every article about a function partly about this one.
+       *
+       * THE SHORTFALL, named here so the next author does not rediscover it.
+       * The three words are matched in the forms the branches spell and in no
+       * other, so "Bijective function" misses — `\bbijection\b` is not a prefix
+       * of "bijective" — and so do "Injection (mathematics)" and "Surjection".
+       * "Codomain", "Image (mathematics)" and "Preimage" miss as well, and the
+       * first of those is the one a learner would search for after the second
+       * point; `domain-and-range`'s pattern already claims the word, which is
+       * why widening to it here would be a collision rather than a repair.
+       * Recorded rather than fixed, because fixing any of them means widening a
+       * pattern in an authoring pass.
+       */
+      match: /^function \(mathematics\)|\b(injective|surjective|bijection)\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'produce-the-count-the-two-conditions-license',
+        statement:
+          'Produce how many functions there are from one finite set to another. The point of '
+          + 'producing it is that the arithmetic IS the definition: a relation with a pair '
+          + 'missing is not counted and a relation with a first coordinate used twice is not '
+          + 'counted either, so what is left is exactly one independent choice per input, and '
+          + 'the product has one factor per element of the domain for that reason rather than '
+          + 'by a counting rule imported from elsewhere.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-the-shortfall-of-an-image-against-its-declared-codomain',
+        statement:
+          'Produce how many members of a declared codomain a function never reaches. That '
+          + 'number decides ONTO, and the reason to produce it rather than to answer yes or no '
+          + 'is that it moves when the codomain is redeclared and the pairs are left untouched — '
+          + 'so a learner who has computed it twice on one set of pairs has met the fact that '
+          + 'onto is a claim about the declaration and not a property of the rule.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-how-far-a-function-is-from-having-an-inverse',
+        statement:
+          'Produce how many members of the codomain fail to have exactly one input sent to '
+          + 'them. The number is zero exactly when the function has an inverse, so one count '
+          + 'answers both halves of what an inverse costs — a member with two inputs is the '
+          + 'one-to-one failure the subject already met, and a member with none is the onto '
+          + 'failure it could not state.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'exactly-once-is-two-conditions-and-a-set-of-pairs-shows-them-apart',
+        conceptId: 'functions-formally',
+        statement:
+          'A function from A to B is a set of ordered pairs, each with its first coordinate in '
+          + 'A and its second in B, in which every member of A appears as a first coordinate '
+          + 'EXACTLY ONCE. "Exactly once" is two conditions: at least once, so there is a value '
+          + 'to name, and at most once, so the value named is the only one. A rule given by a '
+          + 'formula hides the split because substituting always produces one answer; a set of '
+          + 'pairs can fail either condition on its own, and the two failures look nothing '
+          + 'alike.',
+        position: 1,
+        workedExample: {
+          problem:
+            'A = {1, 2, 3} and B = {a, b}. Of the three relations R₁ = {(1,a), (2,b), (3,b)}, '
+            + 'R₂ = {(1,a), (3,b)} and R₃ = {(1,a), (1,b), (2,a), (3,b)}, which are functions '
+            + 'from A to B — and how many functions from A to B are there altogether?',
+          subgoals: [
+            {
+              label: 'Test the condition that fails by omission',
+              detail:
+                'R₂ has no pair whose first coordinate is 2, so there is nothing to call f(2). '
+                + 'R₁ and R₃ each use all three members of A. One relation out on this '
+                + 'condition.',
+              socratic:
+                'Write out the first coordinates each relation uses and set them against A. R₂ '
+                + 'breaks no rule about repetition — every pair in it is different and no input '
+                + 'appears twice. Which member of A is left with nothing opposite it, and what '
+                + 'is the thing you can no longer write down because of that?',
+            },
+            {
+              label: 'Test the condition that fails by duplication',
+              detail:
+                'R₃ contains both (1,a) and (1,b), so the input 1 has two values and "f(1)" '
+                + 'names neither of them. R₁ uses each of 1, 2 and 3 once. R₃ is out.',
+              socratic:
+                'R₃ passed the first test — all three inputs are used. Look at how often each '
+                + 'one is used. Which input is listed twice, and what goes wrong when somebody '
+                + 'writes f(1) into a longer expression and expects a number back?',
+            },
+            {
+              label: 'Reduce the two conditions to one choice per input',
+              detail:
+                'R₁ survives both. In general the conditions say exactly this: each of 1, 2 and '
+                + '3 gets given one member of B, and nothing in the conditions ties one '
+                + 'input\'s choice to another\'s. Three inputs, two choices each, chosen '
+                + 'independently.',
+              socratic:
+                'Build a function from scratch instead of testing one. You must hand 1 a value, '
+                + 'and the conditions permit a and permit b. Having fixed that, what do they say '
+                + 'about the value 2 may be given — and is the answer any different from what it '
+                + 'was before you decided about 1?',
+            },
+            {
+              label: 'Count them',
+              detail:
+                '2 × 2 × 2 = 8. Written as the triple (f(1), f(2), f(3)) they are (a,a,a), '
+                + '(a,a,b), (a,b,a), (a,b,b), (b,a,a), (b,a,b), (b,b,a) and (b,b,b) — and R₁ is '
+                + '(a,b,b), the fourth of the eight.',
+              socratic:
+                'Three independent choices with two options apiece. Multiply rather than add, '
+                + 'and then check the number by writing the functions out as triples — how many '
+                + 'do you get, and does the one relation that survived both tests appear among '
+                + 'them?',
+            },
+          ],
+          answer:
+            'Only R₁. R₂ leaves 2 with no value and R₃ gives 1 two values. There are 2³ = 8 '
+            + 'functions from A to B in total.',
+        },
+      },
+      {
+        id: 'onto-compares-the-image-with-a-declared-codomain-and-not-with-the-pairs',
+        conceptId: 'functions-formally',
+        statement:
+          'The IMAGE of a function is the set of values it actually produces; the CODOMAIN is '
+          + 'the set it was declared into. ONTO — surjective — means the two are equal. The '
+          + 'codomain cannot be recovered from the pairs, so it is part of what the function IS, '
+          + 'and the same pairs are onto one codomain and not onto a larger one. This is the set '
+          + 'the range point above called "the numbers it is allowed to produce" and did not '
+          + 'name: there was no second set declared for the range to be compared against.',
+        position: 2,
+        workedExample: {
+          problem:
+            'f : {−2, −1, 0, 1, 2} → {0, 1, 2, 3, 4} is given by f(x) = x². How many members of '
+            + 'the codomain does it never reach?',
+          subgoals: [
+            {
+              label: 'Produce every value the rule reaches',
+              detail:
+                'f(−2) = 4, f(−1) = 1, f(0) = 0, f(1) = 1, f(2) = 4. As a SET that is {0, 1, 4}: '
+                + 'three members, not five, because an image collects values and does not count '
+                + 'how often each arrives.',
+              socratic:
+                'Five inputs go in, so five values come out — but the image is a set. Work the '
+                + 'rule at each of the five inputs and then write down what you have as a set. '
+                + 'How many DIFFERENT numbers are in it, and what happened to the other two '
+                + 'results?',
+            },
+            {
+              label: 'Set the image against what was declared',
+              detail:
+                'The codomain {0, 1, 2, 3, 4} has five members. 0, 1 and 4 are reached; 2 and 3 '
+                + 'are not. Both are legitimate members of the codomain — the declaration '
+                + 'promised the values would land in that set, not that they would fill it.',
+              socratic:
+                'The codomain was handed to you in the problem rather than worked out, so '
+                + 'nothing you computed could have changed it. Go through its five members and '
+                + 'ask of each whether some input produced it. Which ones did no input produce, '
+                + 'and does their being unreached make the function illegal or merely not onto?',
+            },
+            {
+              label: 'Measure the failure as a number',
+              detail:
+                '5 − 3 = 2 members unreached, so f is not onto. A shortfall of 0 would be onto; '
+                + 'there is nothing in between to interpret.',
+              socratic:
+                'You have the size of the codomain and the size of the image. One subtraction '
+                + 'turns "not onto" into a measurement. What is the number, and what would it '
+                + 'have had to be for the answer to be onto?',
+            },
+            {
+              label: 'Redeclare the codomain and change nothing else',
+              detail:
+                'Take the same five pairs and declare them into {0, 1, 4} instead. Every member '
+                + 'is now reached, so the shortfall is 0 and f is onto. Not one pair was '
+                + 'touched. So onto is not a property of the pairs: it is a relation between the '
+                + 'pairs and a set somebody chose.',
+              socratic:
+                'Suppose you were allowed to change the declaration but not a single pair, which '
+                + 'is a strange licence until you see what it buys. The image is already {0, 1, '
+                + '4}. Which codomain would you declare to make the shortfall zero — and since '
+                + 'the rule x² and all five pairs are exactly as they were, what does that say '
+                + 'about where the word "onto" gets its answer from?',
+            },
+          ],
+          answer:
+            'Two — 2 and 3 are never produced, so f is not onto {0, 1, 2, 3, 4}. The same pairs '
+            + 'declared into {0, 1, 4} are onto.',
+        },
+      },
+      {
+        id: 'an-inverse-needs-both-conditions-and-a-preimage-needs-neither',
+        conceptId: 'functions-formally',
+        statement:
+          'ONE-TO-ONE — injective — means no two inputs share a value. An inverse function needs '
+          + 'one-to-one AND onto together, which is a BIJECTION: f⁻¹ has to be defined at every '
+          + 'member of the codomain, and single-valued where it is defined. The inverse concept '
+          + 'above repaired a failure by cutting the DOMAIN, which is the repair for one-to-one; '
+          + 'with a codomain declared there is a second repair, cutting the codomain down to the '
+          + 'image, and it is the repair for onto. The PREIMAGE f⁻¹(S) — every input the '
+          + 'function sends into S — is a SET and is defined for every function, so the symbol '
+          + 'f⁻¹ does two jobs and only one of them needs a bijection.',
+        position: 3,
+        workedExample: {
+          problem:
+            'For the same f : {−2, −1, 0, 1, 2} → {0, 1, 2, 3, 4} with f(x) = x², find the '
+            + 'preimage of each member of the codomain, and say how many members fail to have '
+            + 'exactly one.',
+          subgoals: [
+            {
+              label: 'Collect the inputs landing on each member of the codomain',
+              detail:
+                'f⁻¹({0}) = {0}, f⁻¹({1}) = {−1, 1}, f⁻¹({2}) = { }, f⁻¹({3}) = { } and '
+                + 'f⁻¹({4}) = {−2, 2}. Sizes 1, 2, 0, 0, 2. Note that two of them are empty and '
+                + 'this is not an error: a preimage is permitted to be empty, which is what lets '
+                + 'it be defined for every function.',
+              socratic:
+                'Work backwards for a change. Fix the codomain member 1 and go through all five '
+                + 'inputs asking which ones the rule sends there. Then do the same for 3. What '
+                + 'do you collect each time, and why is the answer for 3 still a legitimate '
+                + 'answer rather than a sign you have made a mistake?',
+            },
+            {
+              label: 'Check the five sizes against the domain',
+              detail:
+                '1 + 2 + 0 + 0 + 2 = 5, which is the number of inputs. Every input lands on '
+                + 'exactly one member of the codomain — that is the uniqueness condition from '
+                + 'the first point — so the preimages cut the domain into pieces and the pieces '
+                + 'must total it. A sum that came out wrong would mean a miscount rather than an '
+                + 'interesting function.',
+              socratic:
+                'Add the five sizes. The total is forced before you add, by something the first '
+                + 'point established about every input. Which number must the five sizes come '
+                + 'to, and what would a different total have told you about your five '
+                + 'collections?',
+            },
+            {
+              label: 'Read both failures off the sizes',
+              detail:
+                'A size of 2 is a one-to-one failure: 4 has both −2 and 2, so no rule can send 4 '
+                + 'back to the one it came from. A size of 0 is an onto failure: 3 is reached by '
+                + 'nothing, so f⁻¹ would have no value at all there. Exactly one member, 0, has '
+                + 'a preimage of size 1. So four of the five fail, and both kinds of failure are '
+                + 'present.',
+              socratic:
+                'Two of the sizes are 2 and two are 0, and these are not the same complaint '
+                + 'about f. Imagine being handed the number 4 and told to produce the input it '
+                + 'came from, then being handed 3 and told the same. What exactly stops you in '
+                + 'each case — and which of the two problems is the one the squaring example in '
+                + 'the inverse concept already showed you?',
+            },
+            {
+              label: 'Repair each failure with its own cut',
+              detail:
+                'Cut the domain to {0, 1, 2}: the values are 0, 1, 4, all different, so one-to-'
+                + 'one holds. Cut the codomain to {0, 1, 4}: nothing is unreached, so onto '
+                + 'holds. Now f : {0, 1, 2} → {0, 1, 4} is a bijection, every preimage has size '
+                + '1, and the inverse is the rule 0 ↦ 0, 1 ↦ 1, 4 ↦ 2. Each cut fixed one '
+                + 'condition and neither fixed the other — cutting the domain left 2 and 3 '
+                + 'unreached, and cutting the codomain left 4 with two inputs.',
+              socratic:
+                'You have two faults and the inverse concept gave you one tool, cutting the '
+                + 'domain. Apply it first: which inputs would you stop accepting so that no two '
+                + 'survivors share a value, and check whether 2 and 3 are reached now. Then, for '
+                + 'the fault that is left, what is the only set you could declare as the codomain '
+                + 'to make the shortfall zero — and once both cuts are made, what rule sends each '
+                + 'of 0, 1 and 4 back where it came from?',
+            },
+          ],
+          answer:
+            'Four. The preimage sizes are 1, 2, 0, 0, 2, so only the member 0 has exactly one '
+            + 'input; 1 and 4 have two each and 2 and 3 have none. Cutting the domain to '
+            + '{0, 1, 2} and the codomain to {0, 1, 4} leaves a bijection whose inverse is '
+            + '0 ↦ 0, 1 ↦ 1, 4 ↦ 2.',
+        },
+      },
+    ],
+  },
 ]
 
 /**
@@ -2825,6 +3246,72 @@ const EDGES: ConceptEdge[] = [
    * have material now, so the scheduler is free to introduce them together and
    * is likelier than before to actually do it. The missing expressiveness is
    * `links` carrying an edge KIND; nothing else in the build would fix this.
+   */
+  /**
+   * The tenth concept's prerequisite, AND IT IS ONE OF THE TWO THE NODE
+   * DECLARED — the same split the ninth concept made, by the same single test:
+   * the endpoint has to be a concept of THIS ontology.
+   *
+   * `inverse-functions → functions-formally` is the half that can come here.
+   * The other half, `relations → functions-formally`, names a concept of
+   * `relations-and-orders`, so an edge written here would make
+   * `ontologyProblems` report an unknown endpoint, and it is
+   * `DISCRETE_MATHEMATICS.links` instead — that area's tenth entry, and the
+   * first one it has taken for a node leaving to a subject other than the six
+   * founded out of it. Both ends are authored, so it gates from the moment it
+   * exists, which is the case that is easy to drop and leaves every suite green
+   * when dropped.
+   *
+   * THE SECOND PRONG OF THE FORK GROWS A THIRD LEVEL AND THE FIRST GROWS A
+   * FOURTH. The subject is `function-concept` → {`domain-and-range` →
+   * `function-composition` → `inverse-functions` → THIS, and `sequences` →
+   * {`sigma-notation` → `mathematical-induction`, `arithmetic-sequences`}}, so
+   * the original chain of four is now five and this is its new leaf. Hung off
+   * `function-concept` instead — which is where a reader who thinks of this as
+   * "the real definition" would put it — the root set, the edge count and
+   * `ontologyProblems` would all be unmoved while the material taught that a
+   * learner can meet a bijection without ever having tried to undo a rule. Both
+   * suites assert this edge by NAME for that reason.
+   *
+   * THE EDGE IS REAL AND NOT MERELY INHERITED FROM THE MAP, which has to be
+   * argued because the formal definition looks like a thing that comes FIRST.
+   * It does not here, because this concept is written as the completion of a
+   * specific unfinished claim: `it-has-to-be-one-to-one` demands that different
+   * inputs give different outputs and repairs the failure by cutting the
+   * domain, and the third point below is that this is one of two repairs and
+   * which failure it fixes. A learner who has not been stopped by the 9 with
+   * two square roots behind it meets injectivity as a definition to memorise,
+   * and the second cut — shrinking the codomain — as a manoeuvre answering
+   * nothing. The first two points need the same concept less sharply and the
+   * third could not be written without it.
+   */
+  {
+    id: 'inverse-functions->functions-formally',
+    from: 'inverse-functions',
+    to: 'functions-formally',
+    kind: 'prerequisite',
+    promotedBy: 'author:functions-and-inverses',
+  },
+  /**
+   * NO CREDIT EDGE AND NO INTERFERENCE FOR THE TENTH CONCEPT EITHER, and
+   * neither is a near miss this time.
+   *
+   * `functions-formally => inverse-functions` is the candidate and it fails the
+   * `gcd-and-lcm` test on the first task: `c^d` counts functions and has no
+   * undoing in it at all. The third task is the only one that runs backwards
+   * and what it produces is a count of preimages, which is the job of f⁻¹ that
+   * needs NO inverse to exist — so it exercises the distinction the point is
+   * about rather than the sub-skill. Zero of three.
+   *
+   * The map node declared NO `confusedWith`, so unlike the edge above there was
+   * nothing to rescue: deleting the node destroyed no `interferes_with`, which
+   * is the stranding that leaves every suite green. The two confusions this
+   * concept really carries are both INTERNAL — injective against surjective,
+   * and the inverse function against the preimage — and `interferes_with`
+   * relates two concepts and cannot say "these two halves of one concept are
+   * confusable". They are taught where they are met: the third point's two
+   * preimage sizes, 2 and 0, ARE the two conditions failing side by side, and
+   * its first subgoal is why an empty preimage is not an error.
    */
 ]
 

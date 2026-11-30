@@ -10,7 +10,8 @@ import { track } from '@/lib/analytics'
 import { timeAgo } from '@/lib/timeAgo'
 import { fuzzySearch } from '@/lib/fuzzy'
 import { correlateQueries, fetchAvailableMedia } from '@/lib/queries/correlate'
-import { ACCENT_CLASSES, FEATURED_GAMES, GAME_LIST, getGame, retiredGameName } from '@/lib/correlate/games'
+import { ACCENT_CLASSES, GAME_LIST, getGame, retiredGameName } from '@/lib/correlate/games'
+import { openingGames } from '@/lib/correlate/switching'
 import { MEDIUM_LIST, getMedium, mediaByProvider } from '@/lib/correlate/media'
 import { RELATION_LIST } from '@/lib/correlate/relations'
 import type { CorrelationSession, MediumId } from '@/lib/correlate/types'
@@ -334,11 +335,19 @@ function PlayPageInner() {
             keeps every option it had; this row is the subset that needs no
             options at all.
 
-            DRIVEN BY `FEATURED_GAMES`, NOT BY A LIST WRITTEN HERE. The registry
-            already names which games lead — `FEATURED_GAME_IDS` in
-            lib/correlate/games.ts — and `tag` is first in it. A literal 'tag'
-            here would be a second copy of that decision, going stale the day the
-            registry is reordered and silently promoting the wrong game.
+            DRIVEN BY `openingGames()`, NOT BY A LIST WRITTEN HERE. A literal
+            'tag' here would be a second copy of a decision the engine already
+            makes, going stale the day the registry changes and silently
+            promoting the wrong game. This used to read `FEATURED_GAMES`, which
+            was that second copy one level up: a hard-coded four that had drifted
+            from the five games which open on a scene of their own. The derived
+            set cannot drift, and `tag` leads it because `ENTRY_GAME_ID` does.
+
+            THE SAME ROW IS ON THE FRONT PAGE and that is not a duplicate worth
+            removing. This one exists for the first visit from a phone, where
+            the picker sits below a header, a title, an example chain and up to
+            six game rows — a reason that holds for anyone who lands here
+            directly, bookmark or link, without passing the home page.
 
             WHY ONE TAP IS HONEST RATHER THAN A SHORTCUT THAT HIDES A CHOICE:
             `startGame(id)` takes an id and nothing else. `turnLimit` is optional
@@ -362,7 +371,7 @@ function PlayPageInner() {
             Start playing
           </h2>
           <div className="flex flex-wrap gap-2">
-            {FEATURED_GAMES.map(g => {
+            {openingGames().map(g => {
               const accent = ACCENT_CLASSES[g.accent] ?? ACCENT_CLASSES.indigo
               return (
                 <button

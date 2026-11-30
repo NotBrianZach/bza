@@ -1,7 +1,80 @@
 /**
  * Congruences and residues — the nineteenth subject, founded on a decline that
- * named what the material IS rather than refusing it, and two concepts deep as
- * of the sixty-second promotion.
+ * named what the material IS rather than refusing it, and three concepts deep as
+ * of the SEVENTIETH promotion.
+ *
+ * ── THE THIRD CONCEPT, AND THE SECOND PREDICTION TO SURVIVE ───────────────
+ *
+ * `chinese-remainder` was the node directly above `linear-congruences`, reading
+ * "Independent congruences to coprime moduli have a simultaneous solution, which
+ * splits a modulus into its prime-power parts". That `is` is the specification
+ * the material below is held to, and it has TWO clauses where the previous two
+ * nodes had three — so the usual "one clause per knowledge point, reordered" does
+ * not fill a concept, and what the four points are is worth stating:
+ *
+ *  - The first clause splits into EXISTENCE and UNIQUENESS, which are the first
+ *    two points and are two different arguments rather than one worked twice.
+ *    Existence is the previous concept applied once; uniqueness is its
+ *    cancellation rule applied once; and the second point then re-proves
+ *    existence by COUNTING, which is the one argument in this file neither
+ *    prerequisite could have made.
+ *  - The third point is not in the `is` at all. It asks what the hypothesis is
+ *    FOR, which an `is` stating a hypothesis never says: drop coprimality and the
+ *    theorem acquires a condition, and the honest measure of the damage is the
+ *    number of residue pairs no integer can present — 0 exactly when the moduli
+ *    are coprime. That is this subject's habit since `division-algorithm`, a
+ *    refutation that is itself a value, and it is the fourth concept in a row to
+ *    use it.
+ *  - The fourth point is the second clause, which is the theorem read backwards:
+ *    a modulus taken apart rather than two congruences handed over.
+ *
+ * IT IS THE SECOND CHEAPEST FILING IN A ROW AND THE PREDICTION FOR IT WAS MADE A
+ * PROMOTION IN ADVANCE. The node's only `needs` was `linear-congruences`, which
+ * this subject holds, so the edge is an ordinary entry in `EDGES` and
+ * `NUMBER_THEORY.links` is untouched at three for the second consecutive
+ * departure. The `EDGES` comment below has the full accounting, including why
+ * this run of cheap filings ends with the next one.
+ *
+ * WHAT THIS CONCEPT IS FOR, PUT IN ONE LINE: the two concepts below work with
+ * one modulus at a time, and this one is what says a modulus is not atomic. The
+ * pivot is a sentence `modular-arithmetic` ends on and deliberately does not
+ * explain — each of the four reversible classes mod 12 is its own reverse, "a
+ * peculiarity of 12 and not a rule". The fourth point below is the explanation:
+ * 12 = 4 × 3 and x² ≡ 1 has two solutions on each part, so it has 2 × 2 = 4 modulo
+ * 12, and 12 happens to have exactly four reversible classes. The gap between
+ * those two counts is 0 at 12 and 4 at 15, so the peculiarity is a coincidence
+ * between two counts and the gap is the number that states it. A loose end left
+ * two concepts ago is closed by a count rather than by a second look.
+ *
+ * THE MATERIAL RE-USES THE PREREQUISITES' OWN ARITHMETIC THROUGHOUT, which is
+ * the discipline this family states, and here it is carried further than either
+ * predecessor managed: the whole of the first two points runs on ONE Bézout
+ * identity, computed three concepts ago and now read for the fourth time.
+ *
+ *  - `euclidean-algorithm`'s first worked example ends on
+ *    12 = (−3)·360 + 13·84. `linear-congruences` divided it by 12 to get
+ *    1 = (−3)·30 + 13·7 and read 7⁻¹ ≡ 13 (mod 30) off it. The first point below
+ *    uses that same 13 to solve 7t ≡ 6 (mod 30), and the second uses it AGAIN to
+ *    turn "30 divides 7s" into "s ≡ 0 (mod 30)" — which is the uniqueness proof.
+ *    So one run of the algorithm has produced a gcd, an inverse, an existence
+ *    argument and a uniqueness argument, and no second run appears anywhere.
+ *  - The same identity read as a pair of orthogonal idempotents gives the OTHER
+ *    route to the answer: 13·7 = 91 is 0 mod 7 and 1 mod 30, (−3)·30 = −90 is
+ *    1 mod 7 and 0 mod 30, so 3·(−90) + 9·91 = 549 has the right residue at each
+ *    modulus by construction. That is 129 + 2·210, which is where the second
+ *    point's uniqueness earns its keep: two routes giving two different numbers
+ *    is a CHECK rather than a contradiction only once you know the answer is one
+ *    class.
+ *  - The residues are the predecessors' own. 9 is the class `linear-congruences`
+ *    reduced 84x ≡ 36 (mod 360) down to, 3 is that reduced congruence's
+ *    right-hand side, and 7 and 30 are the pair it divided out — so the first
+ *    point's problem is assembled entirely from numbers already on the page.
+ *    12 and its four reversible classes are `modular-arithmetic`'s ground set
+ *    throughout.
+ *
+ * THE ONE PLACE A NEW MODULUS APPEARS IS THE FOURTH POINT'S CONTROL, and it has
+ * to: 15 is there precisely to show that what happens at 12 does not happen
+ * everywhere, so re-using 12 would have been re-using the thing under test.
  *
  * ── THE SECOND CONCEPT, AND THE FIRST EDGE THIS FILE COULD HOLD ───────────
  *
@@ -206,8 +279,9 @@
  * `linear-congruences`. Nothing in the first concept solves an equation and
  * nothing in the second re-establishes an arithmetic.
  *
- * EXPONENTS LIVING MODULO φ(n) IS `fermat-euler`, now THREE nodes up rather than
- * four, because this promotion took the node between. `modular-arithmetic`'s
+ * EXPONENTS LIVING MODULO φ(n) IS `fermat-euler`, now DIRECTLY above this
+ * subject rather than three nodes up, because the sixty-second took the node
+ * between and the seventieth took the one above that. `modular-arithmetic`'s
  * second point does reduce a power — 7² ≡ 1 (mod 12), so 7¹⁰⁰ = (7²)⁵⁰ ≡ 1 — and
  * that is a consequence of the PRODUCT rule being well defined and nothing else:
  * one square is computed and the exponent is split. No general statement about
@@ -217,15 +291,20 @@
  * since a^(φ(m)−1) is one, and the second point deliberately uses Bézout alone
  * because that is the route which also handles the case the gcd is not 1.
  *
- * SIMULTANEOUS CONGRUENCES TO COPRIME MODULI ARE `chinese-remainder`, now the
- * node DIRECTLY above this subject rather than two up, and WHICH CLASSES ARE
- * SQUARES IS `quadratic-reciprocity`. Neither is touched, and the first is the
- * one worth drawing a line against now that it is adjacent: everything below
- * solves ONE congruence to ONE modulus. The fourth point of the first concept
- * puts the tables for m = 3 and m = 12 side by side and the fourth point of the
- * second counts the solutions of a single congruence mod 12 — both are
- * comparisons or counts within one system rather than a claim about a number
- * satisfying two congruences at once.
+ * SIMULTANEOUS CONGRUENCES TO COPRIME MODULI WERE `chinese-remainder` AND ARE
+ * NOW THE THIRD CONCEPT OF THIS FILE, which is the seventieth promotion and the
+ * line this paragraph drew being crossed deliberately rather than eroded. It
+ * read: "everything below solves ONE congruence to ONE modulus. The fourth point
+ * of the first concept puts the tables for m = 3 and m = 12 side by side and the
+ * fourth point of the second counts the solutions of a single congruence mod 12 —
+ * both are comparisons or counts within one system rather than a claim about a
+ * number satisfying two congruences at once." Every word of that is still true of
+ * the two concepts it was about, and the boundary has MOVED rather than been
+ * wrong: the first two concepts still touch no pair of moduli, and the third is
+ * where a pair arrives. WHICH CLASSES ARE SQUARES IS STILL `quadratic-reciprocity`
+ * and is still untouched — the third concept asks which classes square to 1, four
+ * squarings at a split modulus, and never which right-hand sides have a square
+ * root at all.
  *
  * THE DIGIT-SUM TEST FOR 9 IS ALREADY WRITTEN, one layer down, and that is the
  * omission most likely to surprise — it is the first thing a reader expects a
@@ -236,15 +315,20 @@
  * that with congruence notation on top would add a second proof of a shipped
  * fact and no new observation, so it is cited and left where it is.
  *
- * NO `transform_to_form` AND NO `justify` IN EITHER CONCEPT, for
+ * NO `transform_to_form` AND NO `justify` IN ANY OF THE THREE CONCEPTS, for
  * ontology-relations.ts's reasons unchanged. The forms this build ships are
  * claims about an algebraic shape and there is no demand of shape here — a
  * residue is wanted because it names the class, not because the answer must be
  * written as a remainder. The `justify` asks would be "prove that congruence
- * respects multiplication" and "prove that two solutions differ by a multiple of
- * m ÷ g"; both are written out as derivations a learner reads, in the first
- * concept's second point and the second concept's fourth, rather than as tasks
- * nothing in this build can observe.
+ * respects multiplication", "prove that two solutions differ by a multiple of
+ * m ÷ g" and "prove that two numbers congruent to each other at both of two
+ * coprime moduli are congruent at their product"; all three are written out as
+ * derivations a learner reads — the first concept's second point, the second
+ * concept's fourth and the third concept's second — rather than as tasks nothing
+ * in this build can observe. The third is the one that would have been most
+ * tempting to ask for, because its proof is four lines and uses nothing new; the
+ * reason it is still prose is that what a learner would submit is an argument,
+ * and the thing asked instead is the COUNT the argument licenses.
  *
  * THE SECOND CONCEPT HAS ONE ASK IT CANNOT MAKE AND THE SHAPE IS NEW HERE. A
  * linear congruence's honest answer is a SET — "x ≡ 9 (mod 30)", or the twelve
@@ -258,6 +342,20 @@
  * wrong route — narrowed to its one new form: the fourth point asks HOW MANY
  * solutions and nothing asks WHICH, so the two points that exhibit them do it in
  * worked examples where every class is written out.
+ *
+ * THE THIRD CONCEPT INHERITS THAT ASK AND ADDS A WORSE ONE, and the repair is
+ * the same device pushed one step further. Its honest answers are a class — "x ≡
+ * 129 (mod 210)" — and, in the fourth point, a SET OF classes: {1, 5, 7, 11}. So
+ * the twelve tasks ask for the parameter, the representative, the two residues
+ * that check it, the product the class lives at, how many pairs are unreachable,
+ * and two COUNTS of solution sets rather than the sets. The fourth point's two
+ * are the ones worth naming, because they are the first in this subject whose
+ * answer is a count of a set the learner is never asked to list: u − r·s is the
+ * gap between the reversible classes and the square roots of 1, and it is 0
+ * exactly when every reversible class is its own reverse. A mark of 0 therefore
+ * carries the verdict `modular-arithmetic` could not state, which is the shape
+ * this family has been converging on — make the task count VIOLATIONS, so being
+ * right and the claim being true are the same number.
  *
  * ── THE ANCHOR THE SIXTY-FIRST EMPTIED, AND WHAT THE SIXTY-SECOND SPENT ───
  *
@@ -275,6 +373,27 @@
  * chosen for not being able to be. That is recorded rather than acted on; the
  * section at the top of this file says why, and it is the second time in three
  * promotions that a durability argument has been worth about one run.
+ *
+ * ── AND THE SEVENTIETH TOOK THAT ANCHOR, WHICH IS THE THIRD TURNOVER ──────
+ *
+ * The sixty-second's note said the slot would turn over again if its gate was
+ * taken, and it was. `chinese-remainder` is the concept below, so Hasspab lost an
+ * anchor for the third time in four promotions and armature.ts carries the
+ * refill and the argument. The short version, because this file's business is the
+ * material: Krull's rule returns `fermat-euler` and `diophantine-equations`,
+ * BOTH of which this promotion made ready, so the precondition excludes both for
+ * the second turnover running — and for the first time it excludes two nodes
+ * rather than one, because the departing node had two dependents in the area
+ * instead of one. The refill is `primitive-roots`, the only node left at the
+ * shallowest unanchored depth.
+ *
+ * ITS DURABILITY IS WORTH ONE PROMOTION AT BEST AND THIS BLOCK SAYS SO, because
+ * saying otherwise has been wrong twice: `primitive-roots` needs `fermat-euler`,
+ * which is now one of the two cheapest fillings on this chain, so the next run out
+ * of this area is the one most likely to empty the slot a fourth time. The
+ * pattern is stable enough to name: on a drained chain a node chosen for not
+ * being promotable is a node one promotion away from being promotable, and
+ * durability is not a property an anchor on a live chain can have.
  */
 
 import type { Concept, ConceptEdge, ConceptOntology, Subject } from './types'
@@ -357,12 +476,62 @@ const subject: Subject = {
     + '8x ≡ 4 (mod 12) is solved by 2, 5, 8 and 11, four of them, and 8x ≡ 0 (mod 12) by 0, 3, 6 '
     + 'and 9. That closes the third part\'s count from the other side. Multiplying by 8 reaches '
     + 'm ÷ g = 3 classes, each from g = 4 starting classes, and 3 × 4 = 12 accounts for every '
-    + 'class there is. What is NOT here is a boundary rather than a backlog. Which exponent '
-    + 'sends a power to 1 in general is `fermat-euler`, three nodes up — the 7¹⁰⁰ above is one '
-    + 'square and a split exponent, not a theorem, and φ(m) is never used to find an inverse '
-    + 'because Bézout also handles the case g is not 1. Two moduli at once is '
-    + '`chinese-remainder`, directly above, and everything here solves one congruence to one '
-    + 'modulus. Which classes are squares is `quadratic-reciprocity`. And the digit-sum test for '
+    + 'class there is. Seventh, TWO CONGRUENCES TO COPRIME MODULI ARE ONE CONGRUENCE IN '
+    + 'DISGUISE, AND THE ANSWER IS ONE CLASS AT THE PRODUCT. Asked for an x with x ≡ a (mod m₁) '
+    + 'and x ≡ b (mod m₂), spend the first congruence completely by writing x = a + m₁t — every '
+    + 'solution of it has that shape and every t gives one — and the second becomes '
+    + 'm₁t ≡ b − a (mod m₂), one congruence in one unknown. So nothing new has to be proved; the '
+    + 'fifth part solves it. What COPRIMALITY buys is that the criterion cannot fail: gcd(m₁, m₂) '
+    + 'has to divide b − a, and 1 divides everything, so a coprime pair is solvable for every '
+    + 'pair of residues and the condition is removed rather than merely passed. Read the other '
+    + 'way, coprime moduli share no information, so neither congruence can contradict the other. '
+    + 'With x ≡ 3 (mod 7) and x ≡ 9 (mod 30): 7t ≡ 6 (mod 30), and 7⁻¹ ≡ 13 from the identity '
+    + 'the fifth part already divided out, so t ≡ 78 ≡ 18 and x = 3 + 7·18 = 129 — stated modulo '
+    + '7 × 30 = 210, since t was pinned modulo 30. Uniqueness is the sixth part\'s cancellation '
+    + 'used once: if x and y both solve it then x − y = 7s with 30 dividing 7s, and multiplying '
+    + 'by 13 gives s ≡ 0 (mod 30), so x − y is a multiple of 210 and the solutions are exactly '
+    + '129 + 210k. No lowest common multiple is invoked anywhere; the reverse multiplier does the '
+    + 'whole step. AND THE COUNTS THEN PROVE EXISTENCE A SECOND TIME, which is the one argument '
+    + 'here neither prerequisite could have made: the map sending a class modulo 210 to its pair '
+    + 'of residues is injective by that uniqueness, and runs between 210 classes and 7 × 30 = 210 '
+    + 'pairs, so it is onto — every pair of residues is presented by some class, obtained by '
+    + 'counting rather than by solving. Eighth, WITHOUT COPRIMALITY WHAT FAILS IS A COUNT. Both '
+    + 'congruences fix x modulo g = gcd(m₁, m₂), and if they fix it differently no integer can '
+    + 'satisfy both: x ≡ 1 (mod 4) makes x odd and x ≡ 4 (mod 6) makes x even, decided with no '
+    + 'arithmetic at all. As a division it is the fifth part\'s criterion unchanged — 4 − 1 = 3 '
+    + 'leaves remainder 1 on division by 2, and that 1 is the refutation; move the second residue '
+    + 'to 3 and the difference 2 leaves remainder 0, so x ≡ 1 (mod 4) with x ≡ 3 (mod 6) is '
+    + 'solvable and comes to x ≡ 9 (mod 12), one class modulo m₁m₂ ÷ g rather than modulo m₁m₂. '
+    + 'The damage measured honestly is a number and not a verdict: the residue map reaches '
+    + 'm₁m₂ ÷ g of the m₁m₂ pairs, so m₁m₂ − m₁m₂ ÷ g are unreachable — 24 − 12 = 12 for the '
+    + 'moduli 4 and 6, half of them, against 210 − 210 = 0 for 7 and 30. The theorem\'s '
+    + 'hypothesis and the surjectivity of that map are one fact counted two ways. Ninth, A '
+    + 'MODULUS SPLITS INTO COPRIME PARTS, SO ONE QUESTION BECOMES SEVERAL. Run the seventh part '
+    + 'backwards: if n = n₁n₂ with the parts coprime, a class modulo n IS a pair of classes '
+    + 'modulo n₁ and n₂, so a question about arithmetic modulo n becomes the same question on '
+    + 'each part with the answers recombined — and when the question is "how many classes", the '
+    + 'counts MULTIPLY, because each pair of partial answers is exactly one class. The parts have '
+    + 'to be coprime, which is the eighth part, and that forces the split to be into prime '
+    + 'powers: `prime-factorisation` gives 12 = 2²·3, so 12 splits as 4 × 3 and NOT as 2 × 6. '
+    + 'This settles a loose end the third part leaves open. Modulo 4 the classes with x² ≡ 1 are '
+    + '1 and 3, modulo 3 they are 1 and 2, so there are 2 × 2 = 4 modulo 12 — namely 1, 5, 7 and '
+    + '11, which are exactly the four reversible classes the third part found. "Every reversible '
+    + 'class is its own reverse" says those two counts are EQUAL, so the peculiarity of 12 is the '
+    + 'gap 4 − 4 = 0. One modulus over it is gone: 15 = 3 × 5 gives the same four square roots of '
+    + '1 (1, 4, 11, 14) against EIGHT reversible classes, a gap of 4, with 2 · 8 ≡ 1 and '
+    + '7 · 13 ≡ 1 breaking the pattern. So the third part was right to refuse to call it a rule, '
+    + 'and this is the number that says why. What is NOT here is a boundary rather than a '
+    + 'backlog. Which exponent sends a power to 1 in general is `fermat-euler`, now directly '
+    + 'above — the 7¹⁰⁰ above is one square and a split exponent, not a theorem; φ(m) is never '
+    + 'used to find an inverse because Bézout also handles the case g is not 1; and the reversible '
+    + 'classes above are counted by LISTING them at two small moduli, so no multiplicative '
+    + 'counting function is introduced and the identity φ(n₁n₂) = φ(n₁)φ(n₂) — the one corollary '
+    + 'of the ninth part that cannot be stated without naming φ — is left where φ is. Which '
+    + 'classes are squares is `quadratic-reciprocity`; the ninth part asks only which classes '
+    + 'square to 1, settled by enumerating three or four of them. Equations required to have '
+    + 'whole-number solutions are `diophantine-equations`, also now directly above: the pair of '
+    + 'congruences in the seventh part is solved over the integers, but the question asked is '
+    + 'always which CLASS, never which integers satisfy a shape. And the digit-sum test for '
     + '9 is NOT here although 10 ≡ 1 (mod 9) is its reason: `divisibility`, two layers down, '
     + 'already proves it from the places and proves it for every number, so it is cited rather '
     + 'than given a second proof. No task below asks for a class, for a set or for a yes: the '
@@ -1367,9 +1536,571 @@ const CONCEPTS: Concept[] = [
       },
     ],
   },
+  {
+    id: 'chinese-remainder',
+    name: 'The Chinese remainder theorem',
+    subjectId: subject.id,
+    scope: {
+      id: 'chinese-remainder',
+      label: 'The Chinese remainder theorem',
+      hint: 'chinese remainder theorem coprime moduli simultaneous congruence',
+      /*
+       * Carried verbatim from the map node, as every promotion since the fourth
+       * has carried its own, and for the reason they state: widening a pattern
+       * in the same change that adds material moves the recognition figure in
+       * tests/atlas.mjs and the written-concept count at once, and afterwards
+       * there is no way to say which edit moved which.
+       *
+       * THE TITLE ROW IT NEEDS ALREADY EXISTED AND IS NOT THIS PROMOTION'S,
+       * which is the second time a promotion has inherited one — the sixty-first
+       * was the first. tests/atlas.mjs has had the row
+       * ['Chinese remainder theorem', 'chinese-remainder'] since before any of
+       * this material was written, pinned against the map node's pattern, and it
+       * is the same pattern. So `fidelity: 'checked'` is a claim about a real
+       * article rather than a declaration: an encyclopaedia files this theorem
+       * under exactly that title, and one branch means one row and no dead
+       * branch to go stale.
+       *
+       * THE SHORTFALL, named here so the next author does not have to find it.
+       * "Residue number system" is the engineering reading of this concept's
+       * fourth point — a modulus split into coprime parts so that arithmetic
+       * runs independently on each — and this pattern takes none of it, because
+       * the title does not say whose theorem makes it work. That is a genuine
+       * miss recorded rather than fixed. Widening to /\bremainder\b/i is NOT the
+       * repair and is the reason it is worth writing down: "Remainder" is the
+       * article `division-algorithm` is about, two subjects down and already
+       * authored, so the widening would hand this concept a page belonging to
+       * one of its own prerequisites.
+       *
+       * THE OVER-REACH WORTH NAMING is the other direction, which no previous
+       * promotion in this subject has had to record. This pattern claims
+       * anything titled with the theorem's name, including the cryptographic
+       * applications — secret sharing built on it, for one — and those are
+       * better filed under `cryptographic-number-theory`, which is still a node
+       * of this area three steps up. So the branch is live and slightly wide,
+       * and it is left wide rather than narrowed to /\bchinese remainder
+       * theorem$/i: an over-reach onto an unwritten node costs a learner an
+       * offering that is about the right theorem, and a narrowing that killed
+       * the branch on a real title would cost `fidelity: 'checked'` its
+       * meaning.
+       */
+      match: /\bchinese remainder\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'produce-the-number-two-coprime-congruences-agree-on',
+        statement:
+          'Produce the number satisfying two congruences at once, to coprime moduli, by '
+          + 'parametrising the first congruence, reducing the pair to a SINGLE linear congruence '
+          + 'in the parameter, and multiplying by the reverse multiplier the concept below '
+          + 'produces. And state the answer at the product of the two moduli rather than at '
+          + 'either one: naming that modulus is half the answer, since a learner who reports 129 '
+          + 'without the 210 has reported one member of a class and called it the solution.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-the-number-that-decides-a-pair-with-a-shared-factor',
+        statement:
+          'Produce the remainder the difference of the two residues leaves on division by '
+          + 'gcd(m₁, m₂), which is 0 exactly when the pair has a simultaneous solution, and '
+          + 'produce how many of the m₁ × m₂ residue pairs no integer can present. Both are '
+          + 'numbers that settle a question in the negative, which is the device this subject '
+          + 'has used since `division-algorithm` and the reason no `counterexample` kind is '
+          + 'needed: a verdict this build cannot grade is answered by a value it can.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'split-a-modulus-into-coprime-parts-and-recombine-the-counts',
+        statement:
+          'Split a modulus into coprime parts, answer a counting question separately on each '
+          + 'part, and produce the count the recombination gives — the product of the per-part '
+          + 'counts, because each pair of partial answers is exactly one class. A learner who '
+          + 'can then produce the GAP between that count and the number of reversible classes '
+          + 'has measured the thing the concept below could only call a peculiarity of 12, and '
+          + 'the measurement is 0 there and not 0 one modulus over.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'two-coprime-congruences-reduce-to-one-congruence-in-a-parameter',
+        conceptId: 'chinese-remainder',
+        statement:
+          'A pair x ≡ a (mod m₁) and x ≡ b (mod m₂) looks like a new kind of problem and is not '
+          + 'one. Every solution of the FIRST congruence is a + m₁t for some integer t, and that '
+          + 'is the whole content of the first congruence — so substituting it into the second '
+          + 'leaves a + m₁t ≡ b (mod m₂), which is m₁t ≡ b − a (mod m₂): one linear congruence in '
+          + 'one unknown, which is exactly what `linear-congruences` solves. So existence is not '
+          + 'a theorem to be proved from scratch; it is the concept below applied once, and the '
+          + 'only question is whether the congruence it hands you is solvable. That is where '
+          + 'COPRIMALITY does its work, and it does more than get this one instance through: the '
+          + 'solvability criterion says m₁t ≡ b − a (mod m₂) has a solution exactly when '
+          + 'gcd(m₁, m₂) divides b − a, and when that gcd is 1 it divides EVERY integer. So a '
+          + 'coprime pair of moduli is solvable for every a and every b, with no condition left '
+          + 'to check — which is what makes the theorem a theorem rather than a case analysis. '
+          + 'Reading it the other way is also worth having: coprimality means the two congruences '
+          + 'carry no shared information, so neither can contradict the other.',
+        position: 1,
+        workedExample: {
+          problem:
+            'Find every integer with x ≡ 3 (mod 7) and x ≡ 9 (mod 30). Note that 9 is the class '
+            + 'the previous concept solved 84x ≡ 36 (mod 360) down to, and that 7 and 30 are the '
+            + 'pair whose Bézout identity it already divided out, so no new algorithm is needed '
+            + 'anywhere in this problem.',
+          subgoals: [
+            {
+              label: 'Parametrise the first congruence, which is what gives the second one something to bite on',
+              detail:
+                'x ≡ 3 (mod 7) says 7 divides x − 3, so x − 3 = 7t and x = 3 + 7t for some '
+                + 'integer t. Nothing has been assumed and nothing lost: every solution of the '
+                + 'first congruence has this shape and every t gives one, so the first congruence '
+                + 'has been spent completely and replaced by a formula. The second congruence can '
+                + 'now be read as a condition on t rather than on x, which is the move the whole '
+                + 'point rests on — two conditions on one unknown have become one condition on a '
+                + 'different unknown.',
+              socratic:
+                'x ≡ 3 (mod 7) is a condition on x. What formula produces every such x from one '
+                + 'free integer, and once you have written it, which unknown is the second '
+                + 'congruence now a condition on?',
+            },
+            {
+              label: 'Substitute, and read off the single linear congruence you now have',
+              detail:
+                'Put x = 3 + 7t into x ≡ 9 (mod 30): 3 + 7t ≡ 9 (mod 30), so 7t ≡ 6 (mod 30). '
+                + 'That is a linear congruence in t with coefficient 7, right-hand side 6 and '
+                + 'modulus 30 — the previous concept\'s object exactly, and the previous '
+                + 'concept\'s numbers exactly, since 7x ≡ 3 (mod 30) is the congruence it reduced '
+                + '84x ≡ 36 (mod 360) to. The coefficient and the modulus are the two moduli of '
+                + 'the original problem, which is not a coincidence of these numbers: '
+                + 'substituting a + m₁t always leaves m₁t ≡ b − a (mod m₂).',
+              socratic:
+                'Substitute x = 3 + 7t into x ≡ 9 (mod 30) and tidy it. Which of the three '
+                + 'numbers in the congruence you get came from the first modulus, and which from '
+                + 'the second?',
+            },
+            {
+              label: 'Check solvability, and notice that coprimality makes the check unnecessary',
+              detail:
+                'gcd(7, 30) = 1, which the previous concept already has from dividing '
+                + 'gcd(360, 84) = 12 out of the pair. The criterion asks whether that gcd divides '
+                + 'the right-hand side 6, and 1 divides 6, so yes. But 1 divides everything, so '
+                + 'the check could not have failed whatever the right-hand side had been — and '
+                + 'the right-hand side is b − a, which is where a and b entered. THAT is the '
+                + 'theorem: for coprime moduli the pair is solvable for every pair of residues, '
+                + 'and the hypothesis has not merely got this example through, it has removed the '
+                + 'condition.',
+              socratic:
+                'The criterion for 7t ≡ 6 (mod 30) asks whether gcd(7, 30) divides 6. What is '
+                + 'that gcd, which right-hand sides would it FAIL to divide, and what does your '
+                + 'answer to that tell you about every pair of congruences to coprime moduli?',
+            },
+            {
+              label: 'Multiply by the reverse multiplier, which the prerequisite already produced',
+              detail:
+                '`linear-congruences` divided 12 = (−3)·360 + 13·84 through by 12 to get '
+                + '1 = (−3)·30 + 13·7, and read that modulo 30 as 7⁻¹ ≡ 13. The same identity is '
+                + 'what is wanted here, unchanged. Multiply 7t ≡ 6 (mod 30) by 13: '
+                + 't ≡ 13 × 6 = 78, and 78 − 60 = 18, so t ≡ 18 (mod 30). The Euclidean algorithm '
+                + 'has now been run once, three concepts ago, and reused three times — for a gcd, '
+                + 'for an inverse, and here.',
+              socratic:
+                '7⁻¹ ≡ 13 (mod 30), from the identity the previous concept divided out. Multiply '
+                + '7t ≡ 6 (mod 30) by 13 and bring the answer into the window 0 to 29 — what is '
+                + 't?',
+            },
+            {
+              label: 'Put the parameter back, and state the answer at the modulus it actually lives at',
+              detail:
+                'x = 3 + 7t with t ≡ 18 (mod 30) gives x = 3 + 7·18 = 129. The modulus is NOT 7 '
+                + 'and NOT 30: t was determined modulo 30, so x = 3 + 7t is determined modulo '
+                + '7 × 30 = 210. Check both halves of the original problem, which is the step a '
+                + 'learner skips because the answer came out of the second congruence: '
+                + '129 = 7·18 + 3, so 129 ≡ 3 (mod 7); and 129 = 30·4 + 9, so 129 ≡ 9 (mod 30). '
+                + 'Both hold, so x ≡ 129 (mod 210) is the answer — and the next point is what '
+                + 'says there is no other class.',
+              socratic:
+                't ≡ 18 (mod 30) and x = 3 + 7t, so one value of x is 129. What modulus is the '
+                + 'ANSWER stated at, given that it is neither 7 nor 30 — and does 129 really '
+                + 'satisfy both of the congruences you were given?',
+            },
+          ],
+          answer:
+            'x = 3 + 7t turns x ≡ 9 (mod 30) into 7t ≡ 6 (mod 30). gcd(7, 30) = 1 divides 6 — and '
+            + 'divides every integer, which is the theorem — and 7⁻¹ ≡ 13 (mod 30) from the '
+            + 'identity 1 = (−3)·30 + 13·7, so t ≡ 13 × 6 = 78 ≡ 18 (mod 30). Then '
+            + 'x = 3 + 7·18 = 129, modulo 7 × 30 = 210. Check: 129 = 7·18 + 3 and 129 = 30·4 + 9.',
+        },
+      },
+      {
+        id: 'the-solution-is-one-class-modulo-the-product-and-the-two-counts-match',
+        conceptId: 'chinese-remainder',
+        statement:
+          'The pair has at least one solution; this point is why it has exactly one CLASS of '
+          + 'them, modulo m₁m₂. Suppose x and y both solve the pair. Then m₁ divides x − y and so '
+          + 'does m₂, and for coprime moduli that forces m₁m₂ to divide x − y: write x − y = m₁s, '
+          + 'then m₂ divides m₁s, and multiplying by m₁⁻¹ modulo m₂ — which exists precisely '
+          + 'because the moduli are coprime — gives s ≡ 0 (mod m₂), so s = m₂s\' and '
+          + 'x − y = m₁m₂s\'. No appeal to a lowest common multiple is needed; the previous '
+          + 'concept\'s reverse multiplier does the whole step. Now count. There are m₁m₂ classes '
+          + 'modulo m₁m₂, and there are m₁ × m₂ pairs of residues, and the map sending a class to '
+          + 'its pair of residues is INJECTIVE by the uniqueness just proved. An injection '
+          + 'between two finite sets of the same size is a bijection, so the map is also ONTO — '
+          + 'which is the first point\'s existence result, proved a second time and without '
+          + 'constructing anything. Two independent proofs of one theorem is worth more than one: '
+          + 'the construction tells a learner what to compute, and the count tells them why '
+          + 'nothing could have gone wrong.',
+        position: 2,
+        workedExample: {
+          problem:
+            'Take the pair x ≡ 3 (mod 7), x ≡ 9 (mod 30) and its solution 129 from the previous '
+            + 'point. Show no other class modulo 210 solves it, write down the neighbouring '
+            + 'representatives, and check the two counts the residue map runs between. Then '
+            + 'reach 129 by the other route — combining the Bézout identity directly — and '
+            + 'confirm it lands in the same class.',
+          subgoals: [
+            {
+              label: 'Subtract two supposed solutions, which turns uniqueness into a divisibility',
+              detail:
+                'Suppose x and y both satisfy the pair. Then x ≡ y (mod 7) and x ≡ y (mod 30), so '
+                + '7 divides x − y and 30 divides x − y. The question "how many solutions" has '
+                + 'become "what must a number divisible by both 7 and 30 look like", which is a '
+                + 'question about two moduli and no residues at all — so the answer will not '
+                + 'depend on the 3 and the 9.',
+              socratic:
+                'Suppose x and y both solve the pair. What does subtracting one congruence from '
+                + 'the other tell you about x − y, and notice what has dropped out of the problem '
+                + 'when you write it down?',
+            },
+            {
+              label: 'Combine the two divisibilities with the reverse multiplier rather than with a word',
+              detail:
+                '7 divides x − y, so x − y = 7s. Then 30 divides 7s. Multiply by 7⁻¹ ≡ 13 '
+                + '(mod 30): 13·7s ≡ s (mod 30), and 13·7s ≡ 13·0 = 0, so s ≡ 0 (mod 30) and '
+                + 's = 30s\'. Hence x − y = 7·30·s\' = 210s\'. The step that did the work is the '
+                + 'existence of 7⁻¹ modulo 30, which is coprimality again — the SAME hypothesis '
+                + 'that made the first point\'s congruence solvable now makes this one\'s '
+                + 'cancellation legal. Saying "so 210 is the lowest common multiple" names the '
+                + 'answer without producing it; this produces it from the previous concept.',
+              socratic:
+                'You have x − y = 7s and 30 divides 7s. Multiply that second statement by 13, the '
+                + 'reverse of 7 modulo 30 — what does it say about s, and so what does x − y have '
+                + 'to be a multiple of?',
+            },
+            {
+              label: 'Name the neighbouring representatives, so a class is not mistaken for a number',
+              detail:
+                'So the solutions are exactly 129 + 210k: ..., −81, 129, 339, 549, ... Check one '
+                + 'at each end. 339 = 7·48 + 3 and 339 = 30·11 + 9, both right. −81 = 7·(−12) + 3, '
+                + 'since 7·(−12) = −84 and −84 + 3 = −81, and −81 = 30·(−3) + 9, since −90 + 9 = '
+                + '−81 — so the negative representatives work too, which is the previous '
+                + 'concept\'s freedom to choose any member of a class. The answer "129" alone is '
+                + 'a member; the answer "129 (mod 210)" is the solution.',
+              socratic:
+                'The solutions are 129 plus multiples of 210. Write down the next one up and the '
+                + 'next one DOWN, and check each against both original congruences — does the '
+                + 'negative one really work?',
+            },
+            {
+              label: 'Count both ends of the residue map, which proves existence a second time',
+              detail:
+                'Send each of the 210 classes modulo 210 to its pair (class mod 7, class mod 30). '
+                + 'There are 7 × 30 = 210 such pairs. The map is injective — two classes with the '
+                + 'same pair differ by a multiple of 210, which is to say they are the same class, '
+                + 'which is what the first two subgoals proved. An injection between two finite '
+                + 'sets of 210 elements leaves nothing in the target unhit, so EVERY pair of '
+                + 'residues is presented by some class. That is existence, and it was obtained by '
+                + 'counting rather than by solving: not one congruence was divided through to get '
+                + 'it.',
+              socratic:
+                'The residue map takes 210 classes to pairs of residues. How many pairs are '
+                + 'there, is the map injective, and what does an injection between two finite '
+                + 'sets of the same size have to be — so what have you just proved for free?',
+            },
+            {
+              label: 'Reach the same class by the other route, which is what a unique answer licenses',
+              detail:
+                'The identity 1 = (−3)·30 + 13·7 has 13·7 = 91 ≡ 0 (mod 7) and ≡ 1 (mod 30), '
+                + 'while (−3)·30 = −90 ≡ 1 (mod 7) and ≡ 0 (mod 30) — check the first: '
+                + '−90 = 7·(−13) + 1 since 7·(−13) = −91. So 3·(−90) + 9·91 has the right residue '
+                + 'at each modulus by construction, and it is −270 + 819 = 549. That is not 129, '
+                + 'and by this point\'s own result it does not need to be: 549 − 2·210 = 129, so '
+                + 'the two routes produce two representatives of ONE class. Without uniqueness '
+                + 'the disagreement would be a reason to recheck both; with it, the agreement '
+                + 'modulo 210 is a check on both.',
+              socratic:
+                'Combining the identity directly gives 3·(−90) + 9·91 = 549, where the previous '
+                + 'point produced a smaller number. What is left of 549 once you take off '
+                + 'multiples of 210, and which result of this point is the reason two routes '
+                + 'reaching two different numbers is not a contradiction?',
+            },
+          ],
+          answer:
+            'Two solutions differ by a multiple of 7 and of 30; writing x − y = 7s and multiplying '
+            + '30 | 7s by 7⁻¹ ≡ 13 gives 30 | s, so x − y is a multiple of 210. The solutions are '
+            + 'therefore exactly 129 + 210k — ..., −81, 129, 339, 549, ... — one class and no '
+            + 'more. The residue map runs between 210 classes and 7 × 30 = 210 pairs and is '
+            + 'injective, so it is onto, which re-proves existence by counting. The direct '
+            + 'combination 3·(−90) + 9·91 = 549 = 129 + 2·210 is the same class.',
+        },
+      },
+      {
+        id: 'coprimality-is-the-hypothesis-and-what-fails-without-it-is-a-count',
+        conceptId: 'chinese-remainder',
+        statement:
+          'Drop coprimality and the theorem does not merely weaken, it acquires a condition — and '
+          + 'the condition is the previous concept\'s own criterion read at g = gcd(m₁, m₂). The '
+          + 'first point\'s substitution still works: the pair becomes m₁t ≡ b − a (mod m₂), '
+          + 'solvable exactly when g divides b − a. When g = 1 that is no condition at all; when '
+          + 'g > 1 it fails for most pairs of residues, and the reason is visible before any '
+          + 'arithmetic — both congruences say something about x modulo g, and if they say '
+          + 'different things no integer can satisfy both. When the condition DOES hold the '
+          + 'solutions are again one class, but modulo m₁m₂ ÷ g rather than modulo m₁m₂. The '
+          + 'honest way to measure the damage is as a COUNT rather than as a verdict, which is '
+          + 'this subject\'s habit: the residue map still sends classes to pairs, it is still '
+          + 'injective modulo m₁m₂ ÷ g, so it reaches m₁m₂ ÷ g of the m₁m₂ pairs and leaves '
+          + 'm₁m₂ − m₁m₂ ÷ g of them unreachable. That number is 0 exactly when g = 1, so the '
+          + 'hypothesis of the theorem and the surjectivity of the map are one fact counted two '
+          + 'ways.',
+        position: 3,
+        workedExample: {
+          problem:
+            'Work with the moduli 4 and 6, where gcd(4, 6) = 2. Decide x ≡ 1 (mod 4) together '
+            + 'with x ≡ 4 (mod 6), then change the second residue to 3 and decide again. Solve '
+            + 'whichever of the two is solvable and find the modulus its answer lives at. Then '
+            + 'count how many of the 4 × 6 residue pairs no integer can present, and compare '
+            + 'that count for the coprime pair 7 and 30.',
+          subgoals: [
+            {
+              label: 'Read both congruences modulo the shared factor, which settles one pair with no algorithm',
+              detail:
+                'The shared factor is g = gcd(4, 6) = 2. A congruence modulo 4 implies one '
+                + 'modulo 2, since 4 divides x − 1 forces 2 to divide it: x ≡ 1 (mod 4) gives '
+                + 'x ≡ 1 (mod 2), so x is odd. Likewise x ≡ 4 (mod 6) gives x ≡ 0 (mod 2), so x '
+                + 'is even. Nothing is both, so the pair has no solution — and that was decided '
+                + 'by looking at what the two congruences say about the SAME smaller modulus, '
+                + 'which is the whole mechanism of the failure. Coprime moduli have no such '
+                + 'common modulus to disagree at, which is the reading of the hypothesis the '
+                + 'first point gave.',
+              socratic:
+                'Both 4 and 6 are even. What does x ≡ 1 (mod 4) say about x modulo 2, and what '
+                + 'does x ≡ 4 (mod 6) say about x modulo 2 — and can any integer do both?',
+            },
+            {
+              label: 'State the criterion as a division, the way the previous concept states its own',
+              detail:
+                'The substitution x = 1 + 4t turns x ≡ 4 (mod 6) into 4t ≡ 3 (mod 6), and '
+                + '`linear-congruences` says that is solvable exactly when gcd(4, 6) = 2 divides '
+                + '3. One division: 3 = 2·1 + 1, remainder 1, so no. Keep the 1 — it is the value '
+                + 'that refutes the pair, in the same way a nonzero remainder refutes a single '
+                + 'congruence and a difference that is no multiple of the modulus refutes a '
+                + 'cancellation. Now change the second residue to 3: the right-hand side becomes '
+                + '3 − 1 = 2, and 2 = 2·1 + 0, remainder 0, so x ≡ 1 (mod 4) with x ≡ 3 (mod 6) '
+                + 'IS solvable. One residue moved by one and the answer flipped.',
+              socratic:
+                'The criterion asks whether gcd(4, 6) divides the difference of the two residues. '
+                + 'Run that division for the pair (1, 4) and then for the pair (1, 3) — which '
+                + 'remainder is the one that tells you something is impossible?',
+            },
+            {
+              label: 'Solve the solvable pair, and find the modulus the answer is stated at',
+              detail:
+                'x = 1 + 4t and x ≡ 3 (mod 6) give 4t ≡ 2 (mod 6). Divide through by '
+                + 'g = 2, modulus included — the previous concept\'s rule — to get 2t ≡ 1 (mod 3). '
+                + 'Now gcd(2, 3) = 1 and 2·2 = 4 ≡ 1, so 2⁻¹ ≡ 2 and t ≡ 2·1 = 2 (mod 3). Then '
+                + 'x = 1 + 4·2 = 9, and since t is determined modulo 3 the x is determined modulo '
+                + '4 × 3 = 12 — which is 4 × 6 ÷ 2, not 4 × 6. Check: 9 = 4·2 + 1 and 9 = 6·1 + 3, '
+                + 'both right; and 21 = 4·5 + 1 and 21 = 6·3 + 3, so the step really is 12 and not '
+                + '24.',
+              socratic:
+                'Solve 4t ≡ 2 (mod 6) by dividing through by 2 first, then put t back into '
+                + 'x = 1 + 4t. If t is only determined modulo 3, what modulus is x determined '
+                + 'to?',
+            },
+            {
+              label: 'Count the pairs the residue map misses, which turns the failure into a number',
+              detail:
+                'There are 4 × 6 = 24 residue pairs. The map is injective modulo 12, so it '
+                + 'reaches exactly 12 of them — and the 12 it reaches are those whose two '
+                + 'residues agree modulo 2, which the first subgoal is the reason for: 2 choices '
+                + 'of even residue mod 4 times 3 even residues mod 6, plus 2 times 3 for the odd '
+                + 'ones, is 6 + 6 = 12. So 24 − 12 = 12 pairs are unreachable, which is half of '
+                + 'them. Do the same sum for 7 and 30: 210 pairs, 210 ÷ 1 = 210 reached, '
+                + '210 − 210 = 0 unreachable. The theorem\'s hypothesis is exactly the condition '
+                + 'that makes this count 0, which is a sharper statement than "the theorem needs '
+                + 'coprime moduli" and is a number rather than a verdict.',
+              socratic:
+                'There are 24 residue pairs for the moduli 4 and 6, and the solvable ones are '
+                + 'one class modulo 12. How many pairs does that let you reach, how many are left '
+                + 'over, and what is the same subtraction for the moduli 7 and 30?',
+            },
+          ],
+          answer:
+            'x ≡ 1 (mod 4) with x ≡ 4 (mod 6) has NO solution: both congruences fix x modulo '
+            + 'gcd(4, 6) = 2 and they disagree, one making x odd and the other even. The '
+            + 'criterion says the same thing as a division — the difference 4 − 1 = 3 leaves '
+            + 'remainder 1 on division by 2, and that 1 is the refutation. Changing the second '
+            + 'residue to 3 makes the difference 2, remainder 0, and the pair is solvable: '
+            + '4t ≡ 2 (mod 6) reduces to 2t ≡ 1 (mod 3), so t ≡ 2 (mod 3) and x = 9, modulo '
+            + '4 × 6 ÷ 2 = 12. Of the 24 residue pairs only 12 are reachable, so 12 are not — '
+            + 'against 210 − 210 = 0 for the coprime moduli 7 and 30.',
+        },
+      },
+      {
+        id: 'a-modulus-splits-into-coprime-parts-so-one-question-becomes-several',
+        conceptId: 'chinese-remainder',
+        statement:
+          'Run the theorem backwards. The first two points were handed two congruences; this one '
+          + 'takes a single modulus apart. If n = n₁n₂ with gcd(n₁, n₂) = 1, then the residue map '
+          + 'is a bijection between the n classes modulo n and the pairs of classes modulo n₁ and '
+          + 'n₂ — so a class modulo n IS a pair, and a question about arithmetic modulo n becomes '
+          + 'the same question modulo n₁ and modulo n₂, with the answers recombined. The parts '
+          + 'must be coprime, which the previous point is the reason for, and that forces the '
+          + 'split to be into PRIME POWERS: `prime-factorisation` gives 12 = 2²·3, so the coprime '
+          + 'split of 12 is 4 and 3, and 2 and 6 is not available. When the question is "how many '
+          + 'classes satisfy this", the recombination multiplies: each pair of partial answers is '
+          + 'exactly one class, so the count modulo n is the product of the counts modulo the '
+          + 'parts. That is what settles a loose end `modular-arithmetic` left open. It noticed '
+          + 'that each of the four reversible classes modulo 12 is its own reverse and called it '
+          + '"a peculiarity of 12 and not a rule"; splitting says what the peculiarity IS, and '
+          + 'one modulus over it is gone.',
+        position: 4,
+        workedExample: {
+          problem:
+            'Find every class modulo 12 with x² ≡ 1, by splitting 12 rather than by trying all '
+            + 'twelve. Compare the answer with `modular-arithmetic`\'s four reversible classes '
+            + 'modulo 12, and then run the same split on 15 to see whether what you find is a '
+            + 'rule or a coincidence.',
+          subgoals: [
+            {
+              label: 'Choose the split, and let the previous point make the choice for you',
+              detail:
+                '12 factors as 4 × 3 and as 2 × 6. gcd(4, 3) = 1 and gcd(2, 6) = 2, so only the '
+                + 'first is a legitimate split: the previous point showed that moduli sharing a '
+                + 'factor reach only half the residue pairs, so 2 and 6 would lose half the '
+                + 'classes modulo 12 and the recombination would be a guess. `prime-factorisation` '
+                + 'says 12 = 2²·3, and grouping a factorisation into coprime parts can only mean '
+                + 'keeping each prime\'s whole power together — so the coprime split of any '
+                + 'modulus is its prime powers, and for 12 that is 4 and 3.',
+              socratic:
+                '12 can be written 4 × 3 or 2 × 6. What is the gcd of each pair, which of the two '
+                + 'splits does the previous point allow, and what does that rule force the parts '
+                + 'of any modulus to be?',
+            },
+            {
+              label: 'Answer the question separately on each part, where it is small enough to enumerate',
+              detail:
+                'Modulo 4 there are four classes and 0² = 0, 1² = 1, 2² = 4 ≡ 0, 3² = 9 ≡ 1, so '
+                + 'x² ≡ 1 holds for x ≡ 1 and x ≡ 3: TWO classes. Modulo 3 there are three '
+                + 'classes and 0² = 0, 1² = 1, 2² = 4 ≡ 1, so it holds for x ≡ 1 and x ≡ 2: TWO '
+                + 'classes. Each enumeration is four or three squarings, against twelve for the '
+                + 'direct attack — and the saving grows, since splitting a modulus into two parts '
+                + 'turns a search of size n₁n₂ into two searches of size n₁ and n₂.',
+              socratic:
+                'Square every class modulo 4, then every class modulo 3, and collect the ones '
+                + 'that give 1. How many at each part, and how many squarings did that cost '
+                + 'against doing it modulo 12 directly?',
+            },
+            {
+              label: 'Multiply the counts, because each pair of partial answers is exactly one class',
+              detail:
+                'Two choices modulo 4 and two modulo 3 make 2 × 2 = 4 pairs, and the residue map '
+                + 'is a bijection, so each pair is exactly one class modulo 12 — no pair is lost '
+                + 'and no two pairs collide. Recombining by the first point\'s method: (1, 1) '
+                + 'gives 1; (1, 2) gives 5, since 5 = 4·1 + 1 and 5 = 3·1 + 2; (3, 1) gives 7, '
+                + 'since 7 = 4·1 + 3 and 7 = 3·2 + 1; and (3, 2) gives 11. So x² ≡ 1 (mod 12) has '
+                + 'exactly the four solutions 1, 5, 7, 11, and the COUNT was available from the '
+                + 'product before any of them was computed.',
+              socratic:
+                'You have two classes modulo 4 and two modulo 3. How many classes modulo 12 does '
+                + 'that give, why can you multiply, and which four numbers do the four pairs '
+                + 'recombine to?',
+            },
+            {
+              label: 'Compare the answer with the reversible classes, which closes the predecessor\'s loose end',
+              detail:
+                '`modular-arithmetic` found that exactly four classes modulo 12 have a reverse — '
+                + '1, 5, 7 and 11, the ones coprime to 12 — and noticed that each of those four '
+                + 'is its OWN reverse, calling it a peculiarity of 12. Compare the lists: the '
+                + 'four square roots of 1 just found are the same four. A class is its own reverse '
+                + 'exactly when x·x ≡ 1, so "every reversible class is its own reverse" says the '
+                + 'number of square roots of 1 EQUALS the number of reversible classes. Here both '
+                + 'are 4 and the gap is 4 − 4 = 0. So the peculiarity is a coincidence between two '
+                + 'counts, and the gap is the number that states it.',
+              socratic:
+                'The four reversible classes modulo 12 are 1, 5, 7, 11, and you have just found '
+                + 'the four square roots of 1. How do the two lists compare, and what would the '
+                + 'DIFFERENCE of those two counts have to be for "every reversible class is its '
+                + 'own reverse" to hold?',
+            },
+            {
+              label: 'Change the modulus to find out whether it was a rule, which is the only honest test',
+              detail:
+                'Split 15 = 3 × 5, coprime. Modulo 3 the square roots of 1 are 1 and 2 as before; '
+                + 'modulo 5, 0² = 0, 1² = 1, 2² = 4, 3² = 9 ≡ 4, 4² = 16 ≡ 1, so they are 1 and '
+                + '4 — two each, so 2 × 2 = 4 square roots modulo 15, namely 1, 4, 11 and 14. '
+                + 'Check: 4² = 16 = 15 + 1 and 11² = 121 = 8·15 + 1. But the reversible classes '
+                + 'modulo 15 are the eight coprime to it — 1, 2, 4, 7, 8, 11, 13, 14 — so the gap '
+                + 'is 8 − 4 = 4, not 0, and four of them are NOT their own reverse: 2·8 = 16 ≡ 1 '
+                + 'and 7·13 = 91 = 6·15 + 1. The count of square roots stayed at 4 while the count '
+                + 'of reversible classes grew, so 12 was special only in that the two happened to '
+                + 'agree. The predecessor was right to refuse to call it a rule.',
+              socratic:
+                'Split 15 into coprime parts and count the square roots of 1 the same way. Then '
+                + 'list the reversible classes modulo 15 and take the difference — is the '
+                + 'peculiarity of 12 a rule, and which classes break it?',
+            },
+          ],
+          answer:
+            '12 splits as 4 × 3 and not as 2 × 6, since the parts must be coprime and that forces '
+            + 'the prime powers of 12 = 2²·3. Modulo 4 the square roots of 1 are 1 and 3; modulo '
+            + '3 they are 1 and 2; so there are 2 × 2 = 4 modulo 12, and recombining gives 1, 5, '
+            + '7, 11 — exactly the four reversible classes, so the gap is 4 − 4 = 0 and that zero '
+            + 'IS the peculiarity `modular-arithmetic` named. Modulo 15 = 3 × 5 the same split '
+            + 'gives four square roots (1, 4, 11, 14) against eight reversible classes, a gap of '
+            + '4, with 2·8 ≡ 1 and 7·13 ≡ 1 breaking the pattern. So it was a coincidence of 12 '
+            + 'and not a rule.',
+        },
+      },
+    ],
+  },
 ]
 
 /*
+ * TWO ENTRIES, AND THE SECOND IS THE ONE THE COMMENT BELOW PREDICTED — SO THE
+ * PREDICTION HAS NOW SURVIVED TWICE IN A ROW, ON THE SAME CHAIN.
+ *
+ * The sixty-second's half of this comment ends by naming `chinese-remainder` as
+ * what would give this subject a second edge, with the instruction to recompute
+ * before believing it. The field was recomputed from the tree and the sentence
+ * held exactly: that node's only `needs` was `linear-congruences`, a concept this
+ * subject holds, so the edge passes the containment test and is an ordinary
+ * entry here. `NUMBER_THEORY.links` is UNTOUCHED at three for the second
+ * consecutive promotion.
+ *
+ * WHAT MAKES THAT WORTH MORE THAN A REPEAT is that the two predictions were made
+ * by different promotions about different nodes and both came true unaltered,
+ * which is the first run of two anywhere in this build. The discipline is the one
+ * both comments state and it has not changed: name the cheapest filing as a
+ * MEASUREMENT with its own recomputation instruction attached, never as a queue.
+ * A queue would have been wrong here anyway — the sixty-second's note called this
+ * node "Hasspab's anchor as of the sixty-first, so taking it empties that slot
+ * for the second time in three promotions", and that cost was real and is paid in
+ * armature.ts rather than argued away.
+ *
+ * WHAT WOULD GIVE THIS SUBJECT A THIRD EDGE IS NOTHING, and this is the first
+ * time that answer has been available rather than a node name. The departure
+ * leaves `number-theory` with two ready nodes, `fermat-euler` and
+ * `diophantine-equations`, and BOTH were made ready by this promotion — so both
+ * would be cheap filings here, and both have a second `needs` pointing OUT of
+ * this subject: `exponent-rules` in `exponents-and-logarithms` and `pythagoras`
+ * in `plane-geometry`. So the next promotion out of this chain strands one edge
+ * into `NUMBER_THEORY.links` whichever of the two it takes, and the three-entry
+ * run ends. Recompute before believing this too; it is the same kind of sentence
+ * as the two above and it is owed the same distrust.
+ *
+ * ── THE SIXTY-SECOND'S NOTE, WHICH IS WHAT THE ABOVE IS ANSWERING ─────────
+ *
  * ONE ENTRY, AND IT IS THE ONE THE SIXTY-FIRST PREDICTED IN THIS COMMENT.
  *
  * That promotion left this array empty and wrote down why, twice over: there was
@@ -1427,6 +2158,31 @@ const EDGES: ConceptEdge[] = [
       + 'the other way round a learner meets an equation over objects whose addition and '
       + 'multiplication have not been shown to be well defined, so "multiply both sides" is a '
       + 'rule they have been given rather than one they can see the warrant for.',
+  },
+  {
+    id: 'linear-congruences->chinese-remainder',
+    from: 'linear-congruences',
+    to: 'chinese-remainder',
+    kind: 'prerequisite',
+    promotedBy: 'author:congruences-and-residues',
+    rationale:
+      'The theorem above is the concept below applied ONCE, which is a sharper dependence than '
+      + '"it comes earlier" and is the whole reason its first point is short. Parametrising '
+      + 'x ≡ a (mod m₁) as a + m₁t and substituting turns a pair of congruences into the single '
+      + 'congruence m₁t ≡ b − a (mod m₂) — the object this concept is about, in the unknown t — '
+      + 'so a learner who cannot solve one congruence cannot carry out the proof of the theorem, '
+      + 'only recite it. Three further steps are this concept\'s and not restated above: the '
+      + 'SOLVABILITY CRITERION is what the coprimality hypothesis is for, since gcd(m₁, m₂) = 1 '
+      + 'divides every right-hand side and so removes the condition rather than merely passing '
+      + 'it; the REVERSE MULTIPLIER is what produces t, and the identity used is literally this '
+      + 'concept\'s own 1 = (−3)·30 + 13·7 reused unchanged; and the CANCELLATION of a coprime '
+      + 'factor from a divisibility is the uniqueness argument, since 30 | 7s becomes s ≡ 0 '
+      + '(mod 30) by multiplying through by 13 and by nothing else. The failure case needs it '
+      + 'too: with a shared factor the criterion is the only thing that says which pairs of '
+      + 'residues are simultaneously presentable. Taken the other way round a learner is handed '
+      + 'an existence theorem whose proof is a method they have not met, and the honest form of '
+      + 'that is a formula to be trusted — which is exactly what the concept below exists to '
+      + 'stop being necessary for an inverse.',
   },
 ]
 

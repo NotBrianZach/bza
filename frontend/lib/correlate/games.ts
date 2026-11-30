@@ -554,20 +554,25 @@ export const GAME_LIST: CorrelationGame[] = [
   GAMES.prediction,
 ]
 
-/**
- * What the front-page strip shows, as explicit data rather than a slice of
- * GAME_LIST — so reordering the picker cannot silently change the home page.
+/*
+ * FEATURED_GAME_IDS IS GONE. It named four games as "what the front page
+ * shows", as explicit data rather than a slice of GAME_LIST, so that reordering
+ * the picker could not silently change the home page. That fear was right and
+ * the fix was one list too many.
  *
- * Every id here must be one `startableGames()` offers, because this strip's
- * buttons *create a session*. It used to be `['tag', 'chain', 'translation',
- * 'embodiment']` and three of those are now reached by switching rather than by
- * starting, so the home page would have been offering a cold start to games the
- * picker had just explained you enter from inside Tag. A test asserts the subset
- * rather than this comment being the only guard.
+ * It had already gone stale once — it used to be ['tag', 'chain',
+ * 'translation', 'embodiment'] and three of those became switch-into variants,
+ * so the home page was offering a cold start to games the picker had just
+ * explained you enter from inside Tag. It was stale again when it was removed:
+ * four ids against the five games that open on a scene of their own, quietly
+ * omitting Navigation from every surface that read it.
+ *
+ * `openingGames()` in ./switching.ts is the same question answered
+ * structurally. It derives from `canSwitch`, so it is immune to reordering —
+ * the actual worry — and cannot drift, because a twelfth game lands in the
+ * correct set by existing rather than by somebody remembering. Both surfaces
+ * that read the old constant now read that.
  */
-export const FEATURED_GAME_IDS = ['tag', 'duel', 'transformation', 'investigation'] as const
-
-export const FEATURED_GAMES: CorrelationGame[] = FEATURED_GAME_IDS.map(id => GAMES[id])
 
 /**
  * Games retired from the registry.
