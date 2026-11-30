@@ -142,7 +142,9 @@ const {
   matchScore, pickConfidently, parseBarge, parseChoice, openingSentence, isAddressed,
   CONFIDENT_SCORE, CONFIDENT_MARGIN,
 } = M.voice
-const { autoTitleFor, isDefaultTitle, MAX_AUTO_TITLE, announcementFor } = M.naming
+const {
+  autoTitleFor, isDefaultTitle, MAX_AUTO_TITLE, announcementFor, shouldIdent, IDENT_EVERY,
+} = M.naming
 const { VOICE_CHOICES, getVoice } = M.voices
 const {
   TUNING_AXES, AXIS_LIST, ALL_AXIS_IDS, AXIS_STOPS, DEFAULT_WEIGHT, WEIGHT_LABELS, WEIGHT_HINTS,
@@ -4820,6 +4822,52 @@ t('a different partner is a different prefix, which is the right cost', (() => {
   const b = systemPromptParts(getGame('tag'), ALL_MEDIA, ALL_RELATIONS, TU({}), false, undefined, false, [], DJS[1])
   return a.stable !== b.stable
 })())
+
+group('the station says who is playing — sometimes')
+/*
+ * The announcement's CONTENT has been in the partner's taste since a DJ became
+ * the partner: it is the first sentence of a reading that persona wrote. What
+ * was missing was anybody saying WHOSE taste it is, which on radio is the one
+ * thing every station does.
+ *
+ * This is a name, not a manner of speaking. The briefs are still forbidden from
+ * telling the interpreter how to talk — see the group above — and an ident does
+ * not change that: it attributes, it does not perform.
+ */
+const TRACK = { title: 'Yèkèrmo Sèw', attribution: 'Mulatu Astatke' }
+t('without an ident the announcement is exactly what it always was',
+  announcementFor(TRACK, 'A theme stated once.') === announcementFor(TRACK, 'A theme stated once.', undefined, null))
+t('an ident names the station before the record',
+  announcementFor(TRACK, 'A theme stated once.', undefined, 'The Swing')
+    === 'The Swing. Yèkèrmo Sèw, Mulatu Astatke. A theme stated once.')
+// Before the title, because it frames everything after it — a name arriving
+// after the reading reads as an afterthought rather than as an attribution.
+t('the name comes first, not last', (() => {
+  const line = announcementFor(TRACK, 'A theme stated once.', undefined, 'The Swing')
+  return line.indexOf('The Swing') < line.indexOf('Yèkèrmo')
+})())
+t('an ident still works when there is no reading to follow it',
+  announcementFor(TRACK, null, undefined, 'The Swing') === 'The Swing. Yèkèrmo Sèw, Mulatu Astatke.')
+t('a blank ident changes nothing',
+  announcementFor(TRACK, null, undefined, '   ') === announcementFor(TRACK, null))
+t('a track with no title is still nothing to announce',
+  announcementFor({ title: '' }, 'x', undefined, 'The Swing') === null)
+
+/*
+ * The cadence, which is the part worth asserting: a name before EVERY record
+ * stops being information and becomes a jingle, and this is spoken into a gap
+ * the music was paused to make, so it is charged in silence.
+ */
+t('the first track of a run is idented', shouldIdent(0))
+t('the next few are not', !shouldIdent(1) && !shouldIdent(2) && !shouldIdent(3) && !shouldIdent(4))
+t('and then it says so again', shouldIdent(IDENT_EVERY))
+t('it idents roughly once every five tracks', (() => {
+  const hits = Array.from({ length: 20 }, (_, i) => shouldIdent(i)).filter(Boolean).length
+  return hits === Math.ceil(20 / IDENT_EVERY)
+})(), String(Array.from({ length: 20 }, (_, i) => shouldIdent(i)).filter(Boolean).length))
+t('a nonsense count idents nothing rather than throwing',
+  !shouldIdent(-1) && !shouldIdent(NaN))
+
 
 
 rmSync(outDir, { recursive: true, force: true })

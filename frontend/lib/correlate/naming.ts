@@ -64,15 +64,50 @@ export function announcementFor(
   offering: { title?: string | null; attribution?: string | null; origin?: string },
   reading: string | null,
   opening: (text: string) => { opening: string } = (t) => ({ opening: t }),
+  /**
+   * Who is playing it, on the announcements that say so — see `shouldIdent`.
+   *
+   * A NAME, not a manner of speaking. The reading that follows is already in
+   * the partner's taste, because the partner wrote it; what was missing was
+   * anybody saying whose taste it is, which on radio is the one thing every
+   * station does and this one did not. Null on most tracks and that is the
+   * point: an ident on every record is a jingle.
+   */
+  ident?: string | null,
 ): string | null {
   const title = (offering.title ?? '').trim()
   if (!title) return null
   const named = offering.attribution?.trim()
     ? `${title}, ${offering.attribution.trim()}.`
     : `${title}.`
+  const who = (ident ?? '').trim()
+  // Before the title, because it is the frame for everything after it — and
+  // because a name arriving after the reading reads as an afterthought rather
+  // than as an attribution.
+  const head = who ? `${who}. ${named}` : named
   const rest = (reading ?? '').trim()
-  if (!rest) return named
-  return `${named} ${opening(rest).opening}`.trim()
+  if (!rest) return head
+  return `${head} ${opening(rest).opening}`.trim()
+}
+
+/**
+ * Whether this announcement should say who is playing.
+ *
+ * The first one, and then every fifth. Radio idents because a listener who
+ * joined halfway needs to know what they are listening to; it does NOT ident
+ * every track, because a name before every record stops being information and
+ * becomes a jingle — and this one is spoken into a gap the music was paused to
+ * make, so it is charged in silence.
+ *
+ * Pure and here rather than inline in the board for the reason the rest of this
+ * file exists: the interesting part is a rule about when NOT to speak, and a
+ * rule about restraint is exactly the kind that gets quietly dropped.
+ */
+export const IDENT_EVERY = 5
+
+export function shouldIdent(announced: number): boolean {
+  if (!Number.isFinite(announced) || announced < 0) return false
+  return announced % IDENT_EVERY === 0
 }
 
 /**

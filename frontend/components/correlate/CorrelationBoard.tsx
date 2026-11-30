@@ -32,7 +32,7 @@ import {
   STATION_LOOKAHEAD, STATION_TURN_LINE,
 } from '@/lib/correlate/station'
 import { activeBranch, playedUnder, switchTargets } from '@/lib/correlate/switching'
-import { announcementFor } from '@/lib/correlate/naming'
+import { announcementFor, shouldIdent } from '@/lib/correlate/naming'
 import {
   hintsFor, openingSentence, pickConfidently,
   type VoiceCommand, type VoiceIntent, type VoiceStage,
@@ -682,6 +682,15 @@ export default function CorrelationBoard({
    * somebody opens the picker.
    */
   const customDjRef = useRef<{ name: string; from: string; is: string; brief: string } | null>(null)
+  /**
+    * How many tracks this run has announced, for the ident cadence.
+    *
+    * Distinct from `announcedRef` further down, which holds the last-announced
+    * offering id so a revisited track is not announced twice. Two different
+    * questions — "have I said this one" and "how many have I said" — and the
+    * type gate caught them sharing a name.
+    */
+  const announceCountRef = useRef(0)
 
   useEffect(() => {
     setDjs(allDjs())
@@ -1067,6 +1076,9 @@ export default function CorrelationBoard({
     // would end the new run early on the strength of the old one's bad luck.
     radioSilent.current = 0
     radioFailures.current = 0
+    // A new run idents again on its first track, like the other two counters
+    // which also treat a deliberate toggle as a fresh start.
+    announceCountRef.current = 0
     setRadioStopped('')
     track('correlate_radio_toggled', { game: branch.mode, on: next, from })
   }, [yt, changeTuning, tuning, playingIndex, audible, player, branch.mode])
@@ -2118,8 +2130,20 @@ export default function CorrelationBoard({
     // `openingSentence` injected rather than imported inside naming.ts, which
     // owns no opinion about voice — it is the same trimmer `absorb` uses, so a
     // landed turn and an announced track clip the reading identically.
-    const line = announcementFor(offering, turn?.reading ?? null, openingSentence)
+    /*
+     * Who is playing, on the first announcement and every fifth after it.
+     *
+     * The announcement's CONTENT has been in the partner's taste since the DJ
+     * became the partner — it is the first sentence of a reading that persona
+     * wrote. What was missing was anybody saying whose taste it is, which on
+     * radio is the one thing every station does. Counted per run rather than
+     * per session, so somebody who comes back to a chain hours later is told
+     * again instead of being expected to remember.
+     */
+    const ident = dj && shouldIdent(announceCountRef.current) ? dj.name : null
+    const line = announcementFor(offering, turn?.reading ?? null, openingSentence, ident)
     if (!line) return
+    announceCountRef.current += 1
 
     const wasPlaying = !pausedRef.current
     if (wasPlaying) togglePlayback()
@@ -2132,7 +2156,10 @@ export default function CorrelationBoard({
       // it, and resuming would overrule them.
       if (wasPlaying && pausedRef.current) togglePlayback()
     })
-  }, [narrate, currentId, audible, turns, togglePlayback])
+    // `dj` is listed because the ident reads it. Re-running when the partner
+    // changes is harmless: the guard above returns early for a track that has
+    // already been announced, so a mid-run swap does not re-announce anything.
+  }, [narrate, currentId, audible, turns, togglePlayback, dj])
 
   /**
    * Whether "again" is available, in a ref the voice handler can read.
