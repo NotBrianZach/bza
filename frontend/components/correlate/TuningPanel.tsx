@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, Info, RotateCcw, SlidersHorizontal, Volume2 } from 'lucide-react'
 import { getMedium } from '@/lib/correlate/media'
 import {
@@ -12,6 +12,8 @@ import {
   CONTINUATION_HINTS, CONTINUATION_LABELS, CONTINUATION_OFF, CONTINUATION_STOPS,
 } from '@/lib/correlate/continuation'
 import { facetsFor, scopableMedia, selectedOptions, type Scopes } from '@/lib/correlate/scope'
+import type { Dj } from '@/lib/correlate/djs'
+import { allDjs } from '@/lib/djStore'
 import { VOICE_CHOICES, getVoice } from '@/lib/correlate/voices'
 import { personaSpeak } from '@/lib/persona'
 import type { MediumId } from '@/lib/correlate/types'
@@ -60,6 +62,16 @@ export default function TuningPanel({
   disabled?: boolean
 }) {
   const [open, setOpen] = useState(false)
+  /**
+   * The DJs this browser knows about: the built-ins plus any the player wrote.
+   *
+   * Loaded in an effect rather than a useState initialiser because the list
+   * comes from localStorage and this component server-renders — reading it
+   * during the first render is a hydration mismatch. Empty until it lands,
+   * which is why the row below renders nothing rather than an empty select.
+   */
+  const [djs, setDjs] = useState<Dj[]>([])
+  useEffect(() => { setDjs(allDjs()) }, [open])
   /** Which medium's facets are expanded. One at a time — twelve open at once is a wall. */
   const [openScope, setOpenScope] = useState<MediumId | null>(null)
   const summary = useMemo(() => tuningSummary(tuning, media), [tuning, media])
@@ -169,6 +181,41 @@ export default function TuningPanel({
             This changes what your partner reaches <em>for</em>. It never changes what makes a
             connection hold, and it takes effect on your next move.
           </p>
+
+          {/* ── WHO IS ANSWERING ───────────────────────────────────────────
+              Here rather than only on the empty table, because a partner you
+              can choose once and never change is a setting disguised as a
+              choice — and because this panel is already the answer to "what
+              does my partner reach for", which is the only thing a DJ changes.
+
+              It writes `tuning.dj`, so it persists with the game and reaches
+              the server on every turn, and "The game's own" writes null and
+              gives back exactly the prompt this engine had before DJs existed. */}
+          {djs.length > 0 && (
+            <div>
+              <p className="text-[10px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-1">
+                Who is answering
+              </p>
+              <select
+                value={tuning.dj ?? ''}
+                disabled={disabled}
+                onChange={e => onChange({ ...tuning, dj: e.target.value || null })}
+                className="w-full text-[11px] px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 focus:outline-none disabled:opacity-50"
+              >
+                <option value="">The game&rsquo;s own — no character added</option>
+                {djs.map(d => (
+                  <option key={d.id} value={d.id}>{d.name} — {d.from}</option>
+                ))}
+              </select>
+              {tuning.dj && (
+                <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1 leading-relaxed">
+                  {djs.find(d => d.id === tuning.dj)?.is}
+                  {' '}Their taste chooses between the answers these settings allow; it never
+                  overrules them.
+                </p>
+              )}
+            </div>
+          )}
 
           <PresetPicker
             tuning={tuning}

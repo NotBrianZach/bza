@@ -9,6 +9,7 @@ import type {
 } from './types'
 import { getMedium, isComposed, isPropositional, resolveMedia } from './media'
 import { SELF_REPLY_GUIDANCE } from './continuation'
+import { djBrief, type Dj } from './djs'
 import { RELATIONS, getRelation, resolveRelations } from './relations'
 import { mergeWorld } from './graph'
 import {
@@ -166,6 +167,21 @@ export function systemPromptParts(
    * in play have pictures. See `lookAt` in the turn route.
    */
   seen: MediumId[] = [],
+  /**
+   * Who the partner is, when the player has chosen somebody — see ./djs.ts.
+   *
+   * A ninth positional argument rather than an options object, which is the
+   * lesser of two uglinesses: every caller and every test passes these
+   * positionally today, and a signature change would touch all of them to
+   * express something this file can say in one line.
+   *
+   * It belongs in `stable` and not in the volatile tail, which is the only
+   * structural question worth getting right here. A DJ is fixed for a game, so
+   * it is byte-identical between turns and stays inside the cached prefix; a
+   * player who switches DJs mid-game simply starts a new cache entry, which is
+   * the correct cost for having changed who they are playing with.
+   */
+  partner: Dj | null = null,
 ): SystemPrompt {
   const worldKeys = game.worldKeys.map(k => `  - ${k.key}: ${k.description}`).join('\n')
 
@@ -268,9 +284,33 @@ export function systemPromptParts(
   // this schema has always carried, so an untouched game's prompt is unchanged.
   const lengths = readingLengths(tuning)
 
+  /**
+   * The partner's own taste, above the rules rather than inside them.
+   *
+   * Placed immediately after the game's persona because it is the same KIND of
+   * statement — who is answering — and because anything below this point is the
+   * rules, which a disposition must not read as negotiable.
+   *
+   * `djBrief` rather than `dj.brief`: that is what appends DJ_REACH, which says
+   * the place is not a fence and, more importantly, carries the one rule that
+   * must survive being given a character — name a real record, never invent
+   * one. A persona is exactly the instruction most likely to be read as licence
+   * to be interesting instead of accurate, so the correction travels with it.
+   */
+  const partnerBlock = partner
+    ? `WHO YOU ARE, FOR THIS GAME
+${djBrief(partner)}
+
+This is your taste, not your rules. Everything below governs what a legal turn
+is, and nothing above changes it: where the two disagree, the rules win and your
+taste chooses between whatever they leave open.
+
+`
+    : ''
+
   const stable = `${game.persona}
 
-You are the interpreter for a correlation game called "${game.name}". In this game an
+${partnerBlock}You are the interpreter for a correlation game called "${game.name}". In this game an
 offering is: ${game.offeringIs}.
 
 A correlation game is one where each turn proposes a connection between two things

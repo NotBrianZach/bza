@@ -55,6 +55,7 @@
  * only which tuning a session is born holding.
  */
 
+import { DJ_IDS } from './djs'
 import type { MediumId } from './types'
 import { getMedium } from './media'
 import {
@@ -491,6 +492,24 @@ export interface TuningVoice {
 
 export interface Tuning {
   /**
+   * Who your partner is, by id — see ./djs.ts. Absent means the game's own
+   * persona and nothing added.
+   *
+   * IN this object and IN `describeTuning`'s family of things the interpreter is
+   * told, which is the opposite of `continuation` and `radio` two fields down.
+   * The test is the one this interface already uses everywhere: does it change
+   * what the partner reaches for? A DJ is nothing but that. Who takes the next
+   * turn is not the interpreter's business; what kind of listener is answering
+   * is the only thing it is.
+   *
+   * Stored as an ID and not as the brief. A brief in the tuning would be a
+   * prompt the client can rewrite, saved per session, and the server would have
+   * no way to tell a player's own DJ from a player's own instructions — which is
+   * a different feature with a different guard. Built-ins resolve from the
+   * registry; a custom one is sent alongside the turn and normalized there.
+   */
+  dj?: string | null
+  /**
    * Raw 0–100 weight per medium; absent means `DEFAULT_SHARE`.
    *
    * Stored under a new key rather than reusing `weights`, because a stored `2`
@@ -813,6 +832,26 @@ export function normalizeTuning(raw: unknown, media: MediumId[]): Tuning {
   const src = raw as {
     shares?: unknown; weights?: unknown; axes?: unknown; scopes?: unknown
     continuation?: unknown; radio?: unknown; station?: unknown; notes?: unknown; voice?: unknown
+    dj?: unknown
+  }
+
+  /*
+   * The DJ, validated the same way the voice is and for a sharper reason.
+   *
+   * A built-in has to BE one — an unknown id would resolve to nothing on the
+   * server and the player would get the game's plain persona while the picker
+   * showed a name, which is the voice failure one field down, repeated.
+   *
+   * A custom one is accepted on its SHAPE rather than its membership, because
+   * the registry cannot know about a DJ that lives in somebody's browser. The
+   * shape is the one `normalizeDj` produces, so an id that did not come from
+   * there does not get in, and the brief itself is still normalized server-side
+   * before it reaches a prompt — this check is about not storing nonsense, not
+   * about trusting what arrives.
+   */
+  if (typeof src.dj === 'string') {
+    const id = src.dj.trim()
+    if (DJ_IDS.includes(id) || /^custom:[a-z0-9][a-z0-9-]{0,48}$/.test(id)) out.dj = id
   }
 
   /*
@@ -908,6 +947,8 @@ export function isNeutral(tuning: Tuning): boolean {
   return Object.keys(tuning.shares).length === 0
     && Object.keys(tuning.axes).length === 0
     && isUnscoped(tuning.scopes ?? {})
+    // A chosen DJ reaches the prompt, so a tuning carrying one says something.
+    && !tuning.dj
     // Included because this function's contract is "says nothing to the
     // interpreter", and a note is the most direct thing in here that speaks to it.
     // `continuation` is excluded on exactly the same test and gets the opposite

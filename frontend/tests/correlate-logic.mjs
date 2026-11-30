@@ -4763,6 +4763,65 @@ t('an empty pool falls back to the built-ins rather than throwing',
   !!djForSession('x', []).id)
 t('a pool of one is honoured', djForSession('x', [DJS[2]]).id === DJS[2].id)
 
+group('a DJ is a partner, not only an opener')
+/*
+ * The partner persona rides in the tuning, which is the field family it
+ * belongs to: everything in Tuning answers "what should my partner reach for",
+ * and a DJ answers nothing else. `continuation` and `radio` live there too and
+ * are excluded from the prompt on exactly the opposite test — they govern WHO
+ * takes the next turn, which the interpreter must not learn.
+ */
+t('a chosen DJ survives normalisation', normalizeTuning({ dj: 'kingston' }, ALL_MEDIA).dj === 'kingston')
+t('an unknown id is dropped rather than carried to a prompt that cannot resolve it',
+  !normalizeTuning({ dj: 'nobody-here' }, ALL_MEDIA).dj)
+t('a custom id is accepted on its shape',
+  normalizeTuning({ dj: 'custom:mine' }, ALL_MEDIA).dj === 'custom:mine')
+t('a shape that did not come from normalizeDj is refused',
+  !normalizeTuning({ dj: 'custom:Not A Slug' }, ALL_MEDIA).dj
+  && !normalizeTuning({ dj: 'custom:' }, ALL_MEDIA).dj)
+t('a non-string is ignored', !normalizeTuning({ dj: 42 }, ALL_MEDIA).dj)
+// Neutral means "says nothing to the interpreter", and a DJ says plenty.
+t('a tuning carrying only a DJ is not neutral', !isNeutral(TU({ dj: 'kingston' })))
+t('and the empty tuning still is', isNeutral(TU({})))
+t('the default has no partner — a new game is the game, not a character',
+  !startingTuning(ALL_MEDIA).dj)
+
+group('the partner reaches the prompt, and the rules outrank it')
+const WITH_DJ = buildSystemPrompt(getGame('tag'), ALL_MEDIA, ALL_RELATIONS, TU({}), false, undefined, false, [], DJS[0])
+const NO_DJ = buildSystemPrompt(getGame('tag'), ALL_MEDIA, ALL_RELATIONS, TU({}), false, undefined, false, [], null)
+t('no partner means the prompt is unchanged from before any of this existed',
+  NO_DJ === buildSystemPrompt(getGame('tag'), ALL_MEDIA, ALL_RELATIONS, TU({})))
+t('a partner puts its name and its place in the prompt',
+  WITH_DJ.includes(DJS[0].name) && WITH_DJ.includes(DJS[0].from))
+t('and its taste', WITH_DJ.includes(DJS[0].brief.slice(0, 60)))
+/*
+ * The reach travels with the persona, and it is the half that matters: a
+ * character is exactly the instruction most likely to be read as licence to be
+ * interesting rather than accurate, so "name a real record, never invent one"
+ * has to arrive in the same breath.
+ */
+t('the honesty rule arrives with the character', WITH_DJ.includes(DJ_REACH))
+t('the persona is told it is taste and not rules', /taste, not your rules/i.test(WITH_DJ))
+// Above the rules in the text, so nothing below reads as negotiable — and
+// inside the cacheable prefix, since a DJ is fixed for a game.
+t('the persona sits above the rules it must not override',
+  WITH_DJ.indexOf(DJS[0].brief.slice(0, 40)) < WITH_DJ.indexOf('A correlation game is one where'))
+t('it is in the cacheable half, not the per-turn tail', (() => {
+  const parts = systemPromptParts(getGame('tag'), ALL_MEDIA, ALL_RELATIONS, TU({}), false, undefined, false, [], DJS[0])
+  return parts.stable.includes(DJS[0].name) && !parts.volatile.includes(DJS[0].name)
+})())
+t('two turns with the same partner produce the same prefix', (() => {
+  const a = systemPromptParts(getGame('tag'), ALL_MEDIA, ALL_RELATIONS, TU({}), false, undefined, false, [], DJS[0])
+  const b = systemPromptParts(getGame('tag'), ALL_MEDIA, ALL_RELATIONS, TU({}), false, undefined, false, [], DJS[0])
+  return a.stable === b.stable
+})())
+t('a different partner is a different prefix, which is the right cost', (() => {
+  const a = systemPromptParts(getGame('tag'), ALL_MEDIA, ALL_RELATIONS, TU({}), false, undefined, false, [], DJS[0])
+  const b = systemPromptParts(getGame('tag'), ALL_MEDIA, ALL_RELATIONS, TU({}), false, undefined, false, [], DJS[1])
+  return a.stable !== b.stable
+})())
+
+
 rmSync(outDir, { recursive: true, force: true })
 
 console.log(`\n${pass} passed, ${failures.length} failed`)

@@ -20,6 +20,7 @@ import {
   weightedReplyMedia,
 } from '@/lib/correlate/tuning'
 import { selfRepliesSince, selfReplyRefusal } from '@/lib/correlate/continuation'
+import { getDj, normalizeDj, type Dj } from '@/lib/correlate/djs'
 import { autoTitleFor } from '@/lib/correlate/naming'
 import {
   activeBranch, carriedSeedKeys, derivedSeedSpec, modeAlong, pathSinceSwitch, playedUnder,
@@ -309,6 +310,8 @@ export async function POST(req: NextRequest) {
     selfReply?: boolean
     switchTo?: string
     replyIn?: MediumId
+    /** A DJ the player wrote, whose brief lives in their browser. See `partner`. */
+    customDj?: { name?: string; from?: string; is?: string; brief?: string }
   } | null]
 
   if (!userId) return err('Not authenticated', 401)
@@ -432,6 +435,26 @@ export async function POST(req: NextRequest) {
     body !== null && body.tuning !== undefined ? body.tuning : session.tuning,
     media,
   )
+
+  /**
+   * Who the partner is this turn, resolved once and handed to every interpreter
+   * call below — including the retry and the salvage, which must be identical in
+   * every respect but their prompt. A turn answered in character and a retry
+   * answered out of it would be two different partners inside one exchange.
+   *
+   * `tuning.dj` is only an id (see its note there). A built-in resolves from the
+   * registry; a custom one travels beside the tuning and is normalized here,
+   * because a client-supplied brief is client-supplied text — `normalizeDj` caps
+   * it so a custom DJ cannot quietly become the prompt.
+   *
+   * Null is the ordinary case and costs nothing: `systemPromptParts` adds no
+   * block, so a game nobody has given a partner produces exactly the prompt it
+   * produced before any of this existed.
+   */
+  const customDj: Dj | null = body?.customDj ? normalizeDj(body.customDj) : null
+  const partner: Dj | null = tuning.dj
+    ? (customDj && customDj.id === tuning.dj ? customDj : getDj(tuning.dj))
+    : null
 
   // --- 1. Where in the graph this turn goes --------------------------------
   //
@@ -1061,7 +1084,7 @@ export async function POST(req: NextRequest) {
    * line to make the prefix hold.
    */
   const systemPrompt = systemPromptParts(
-    game, media, relations, tuning, selfReply, answerIn, !!prediction, seenMedia,
+    game, media, relations, tuning, selfReply, answerIn, !!prediction, seenMedia, partner,
   )
   const userPrompt = buildUserPrompt({
     game,
@@ -1127,7 +1150,7 @@ export async function POST(req: NextRequest) {
       `${seeing.map(i => i.of).join(', ')}); retrying without them`,
     )
     firstRaw = await callInterpreter(
-      buildSystemPrompt(game, media, relations, tuning, selfReply, answerIn, !!prediction),
+      buildSystemPrompt(game, media, relations, tuning, selfReply, answerIn, !!prediction, [], partner),
       userPrompt,
     )
   }
@@ -1285,7 +1308,7 @@ export async function POST(req: NextRequest) {
       console.warn(`[correlate] retrying reply in ${game.id}: ${problem}`)
 
       const retryRaw = await callInterpreter(
-        buildSystemPrompt(game, retryMedia, relations, tuning, selfReply, retryMedia),
+        buildSystemPrompt(game, retryMedia, relations, tuning, selfReply, retryMedia, false, [], partner),
         buildRetryPrompt({
           game, media: retryMedia, relations, move, previous, problem, attempted,
           reading: interpretation.reading, selfReply,
@@ -1351,7 +1374,7 @@ export async function POST(req: NextRequest) {
         console.warn(`[correlate] salvaged a reply in ${game.id} after two interpreter attempts`)
 
         const accountRaw = await callInterpreter(
-          buildSystemPrompt(game, media, relations, tuning, selfReply, answerIn),
+          buildSystemPrompt(game, media, relations, tuning, selfReply, answerIn, false, [], partner),
           buildSalvageAccountPrompt({ move, reply, reading: interpretation.reading, selfReply }),
         )
         const account = accountRaw ? parseJsonObject(accountRaw) : null
@@ -1401,7 +1424,7 @@ export async function POST(req: NextRequest) {
         )
 
         const floorRaw = await callInterpreter(
-          buildSystemPrompt(game, floorMedia, relations, tuning, selfReply, floorMedia),
+          buildSystemPrompt(game, floorMedia, relations, tuning, selfReply, floorMedia, false, [], partner),
           buildRetryPrompt({
             game, media: floorMedia, relations, move, previous, selfReply, floor: true,
             problem: failure.current

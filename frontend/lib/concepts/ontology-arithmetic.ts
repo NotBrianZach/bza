@@ -687,16 +687,36 @@ const CONCEPTS: Concept[] = [
             {
               label: 'Split both numbers',
               detail: '23 = 20 + 3 and 47 = 40 + 7.',
+              socratic:
+                'Place value already says 23 is 2·10 + 3, so writing it as 20 + 3 tells you '
+                + 'nothing you did not have — and the same goes for 47. But you were handed two '
+                + 'numerals to multiply, and written that way they are no longer two single '
+                + 'things. What is each of them now a sum of, and what does that make the thing '
+                + 'you have actually been asked to multiply?',
             },
             {
               label: 'Multiply every part by every part',
               detail:
                 '(20 + 3)(40 + 7) = 20·40 + 20·7 + 3·40 + 3·7 = 800 + 140 + 120 + 21. Four ' +
                 'products because each of two parts meets each of two parts.',
+              socratic:
+                'The split has turned this into (20 + 3) lots of (40 + 7). Take the first bracket '
+                + 'on its own first: 23 lots of anything is 20 lots of it plus 3 more lots of it, '
+                + 'so the job falls into two pieces before you have touched the second bracket at '
+                + 'all. Now break each of those two pieces the same way down the second bracket — '
+                + 'how many products are you left holding, and which of them would be missing if '
+                + 'you had carried over the tens-with-tens, units-with-units habit from adding 78 '
+                + 'and 45?',
             },
             {
               label: 'Add them',
               detail: '800 + 140 + 120 + 21 = 1081.',
+              socratic:
+                'Collect the four products the way you collected 78 and 45 — hundreds with '
+                + 'hundreds, tens with tens — and notice first that not one of 800, 140, 120 and '
+                + '21 reaches a thousand on its own. What do the hundreds come to once they are '
+                + 'collected, and what does the rule that a place may hold only a single digit '
+                + 'then force you to do with that total?',
             },
             {
               label: 'Where the two rows of the written method went',
@@ -705,6 +725,13 @@ const CONCEPTS: Concept[] = [
                 '40·23 = 920. Same four products, added in a different order, which is legal ' +
                 'because addition is associative and commutative. This is the same identity that ' +
                 'later expands (x + 3)(x + 7) — the letters change nothing.',
+              socratic:
+                'Set beside the column method for 23 · 47 you have four products, 800, 140, 120 '
+                + 'and 21, while the column method writes down only two numbers: a row of 161 and '
+                + 'a row of 920. Neither row can have come from outside your four, so each one is '
+                + 'some of them already added together. Which products went into the 161 and '
+                + 'which into the 920, and what has to be true about addition for gathering them '
+                + 'into two rows to leave the total untouched?',
             },
           ],
           answer: '1081',

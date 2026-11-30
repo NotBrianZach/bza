@@ -630,10 +630,25 @@ export default function CorrelationBoard({
    * recorded.
    */
   const postTurn = useCallback(async (payload: Record<string, unknown>) => {
+    /*
+     * A custom DJ's brief lives in this browser, and `tuning.dj` carries only
+     * an id — so the brief has to travel with every turn or the server resolves
+     * nothing and the partner silently loses its character. Here rather than at
+     * each call site because "every turn" includes the ones the player does not
+     * press: a radio run is a self-reply every few seconds, and a partner that
+     * was in character for the move and out of it for the next eight answers
+     * would be the worst version of this feature.
+     */
+    const custom = customDjRef.current
     const res = await authedFetch('/api/correlate/turn', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sessionId: session.id, tuning, ...payload })
+      body: JSON.stringify({
+        sessionId: session.id,
+        tuning,
+        ...(custom ? { customDj: custom } : {}),
+        ...payload,
+      })
     })
     const data = await res.json()
     if (!res.ok) {
@@ -658,6 +673,15 @@ export default function CorrelationBoard({
   const [draftDj, setDraftDj] = useState({ name: '', from: '', is: '', brief: '' })
   const [opening, setOpening] = useState(false)
   const [openMiss, setOpenMiss] = useState('')
+  /**
+   * The chosen DJ's brief, when the player wrote it themselves.
+   *
+   * A ref because `postTurn` is defined above `dj` and is a dependency of half
+   * the callbacks in this file: reading it through a ref keeps one shared
+   * `postTurn` identity instead of rebuilding the turn-taking graph every time
+   * somebody opens the picker.
+   */
+  const customDjRef = useRef<{ name: string; from: string; is: string; brief: string } | null>(null)
 
   useEffect(() => {
     setDjs(allDjs())
@@ -674,8 +698,26 @@ export default function CorrelationBoard({
   const dj: Dj | null = useMemo(() => {
     const pool = djs.length > 0 ? djs : null
     if (!pool) return null
-    return pool.find(d => d.id === chosenDjId) ?? djForSession(session.id, pool.filter(d => !d.custom))
-  }, [djs, chosenDjId, session.id])
+    /*
+     * Three sources, most specific first. `tuning.dj` is this GAME's partner —
+     * it persists with the session and the server reads it on every turn, so it
+     * has to win over a browser-wide preference that was only ever a default
+     * for the next new game. Then the preference, then the session's own
+     * deterministic pick.
+     */
+    return pool.find(d => d.id === tuning.dj)
+      ?? pool.find(d => d.id === chosenDjId)
+      ?? djForSession(session.id, pool.filter(d => !d.custom))
+  }, [djs, tuning.dj, chosenDjId, session.id])
+
+  // Kept in step here rather than set at the picker, so a DJ restored from
+  // storage on a reload is carried too — not only one chosen by hand this
+  // session.
+  useEffect(() => {
+    customDjRef.current = dj?.custom
+      ? { name: dj.name, from: dj.from, is: dj.is, brief: dj.brief }
+      : null
+  }, [dj])
 
 
   /**
@@ -2468,6 +2510,11 @@ export default function CorrelationBoard({
                         const id = e.target.value
                         if (id === '__write__') { setWritingDj(true); return }
                         setChosenDj(id); setChosenDjId(id)
+                        /* Also the PARTNER for this game, not only whoever
+                           opens it. Picking a DJ to choose the first record and
+                           then being answered by somebody else would be the
+                           stranger of the two behaviours. */
+                        changeTuning({ ...tuning, dj: id })
                         track('correlate_dj_chosen', { dj: id })
                       }}
                       className="text-[11px] bg-transparent text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600 rounded-full px-2 py-1 focus:outline-none"
@@ -2518,6 +2565,7 @@ export default function CorrelationBoard({
                             if (!saved) { setOpenMiss('A DJ needs a name and something they reach for.'); return }
                             setDjs(allDjs())
                             setChosenDj(saved.id); setChosenDjId(saved.id)
+                            changeTuning({ ...tuning, dj: saved.id })
                             setWritingDj(false)
                             setDraftDj({ name: '', from: '', is: '', brief: '' })
                             setOpenMiss('')
