@@ -46,6 +46,7 @@ import { COUNTING_AND_ARRANGEMENTS } from './ontology-counting'
 import { RELATIONS_AND_ORDERS } from './ontology-relations'
 import { CONGRUENCES_AND_RESIDUES } from './ontology-congruences'
 import { CHANCE_AND_EVENTS } from './ontology-chance'
+import { OPERATIONS_AND_AXIOMS } from './ontology-structure'
 import type { ConceptEdge, ConceptOntology, Subject } from './types'
 import type { Concept } from './types'
 
@@ -166,6 +167,34 @@ export { RELATIONS_AND_ORDERS } from './ontology-relations'
  * of those circular.
  */
 export { CONGRUENCES_AND_RESIDUES } from './ontology-congruences'
+/*
+ * `OPERATIONS_AND_AXIOMS` is re-exported by the seventy-fourth promotion, for
+ * the empty-edge-list reason the forty-fifth, fifty-eighth and sixty-first
+ * groups give, and for one that is this subject's alone.
+ *
+ * The edge-list claim has the sixty-first's sharpest form: BOTH of the promoted
+ * node's `needs` point outside, `functions-formally` into
+ * `functions-and-inverses` and `isometries-and-symmetry` into `plane-geometry`.
+ * So this ontology's `edges` must be empty, and the two ways to get it wrong are
+ * opposite — a run that "tidied" either edge into this array would be caught by
+ * `ontologyProblems`, and a run that dropped either would be caught only by the
+ * `links` assertions on `ABSTRACT_ALGEBRA`, which before this promotion had no
+ * `links` at all and so had no assertion to extend.
+ *
+ * The new reason is that the refusal this subject rests on is a host's decline of
+ * KIND rather than a boundary written into a `covers` about a concept. The seven
+ * subjects founded before it were each refused by a host that had already written
+ * the concept out by name, so a test could assert a string about the declining
+ * subject's own material. Here `plane-geometry`'s `covers` declines the
+ * ABSTRACTION of material it holds — "the GROUP is absent, and deliberately" —
+ * which is a claim about what that subject will not do rather than about what it
+ * does not contain. The assertable form is therefore that `plane-geometry` holds
+ * `isometries-and-symmetry` and does not hold `binary-operations`, which needs
+ * both subjects by name, plus that this subject's `covers` never uses the word
+ * the decline turns on. A positional reference can assert none of that against
+ * the right subject.
+ */
+export { OPERATIONS_AND_AXIOMS } from './ontology-structure'
 
 const subject: Subject = {
   id: 'rational-expressions',
@@ -2786,6 +2815,40 @@ export const ONTOLOGIES: ConceptOntology[] = [
    * genuinely load-bearing, which it is for index 0 and nowhere else.
    */
   CONGRUENCES_AND_RESIDUES,
+  /*
+   * APPENDED, AND THIS IS THE FIRST ENTRY FOR WHICH THERE WAS NOTHING TO WEIGH
+   * AT ALL — not even the agreement the entry above records.
+   *
+   * Every paragraph above weighs a slot the subject's prerequisites allow
+   * against which index a test reads by name. The one before this found its two
+   * prerequisites at indices 0 and 17, so the earliest legal slot was 18, which
+   * was also the first free one, and called that agreement a first. This
+   * subject's two prerequisites are `functions-formally`, a concept of
+   * `functions-and-inverses` at index 13, and `isometries-and-symmetry`, a
+   * concept of `plane-geometry` at index 2. The later is 13, so every index from
+   * 14 upward is legal and the append is one of six valid answers rather than
+   * the only one.
+   *
+   * It is appended anyway, for the reason the two entries above give: eight
+   * assertions in tests/concepts-logic.mjs now pin a subject to a POSITION,
+   * inserting shifts every one of them, and an assertion belongs in the group of
+   * the change that last moved it. Nothing pins index 19.
+   *
+   * What the position claims is only that a learner meets the axioms after the
+   * formal account of a function and after the symmetries of a figure. Both are
+   * load-bearing rather than merely defensible: the first knowledge point's
+   * input is an ORDERED PAIR and its count of operations is one independent
+   * choice per pair, which is `functions-formally`'s own counting applied to a
+   * domain this concept names; and the second point's last subgoal reads the
+   * composition of two reflections as an operation that is associative without
+   * being commutative, which is the one place in the material a law is exhibited
+   * on something other than a formula. A learner arriving here before either
+   * would meet the demands before anything that satisfies them.
+   *
+   * `data-summaries` is NOT moved, for the second promotion running — it sat at
+   * 14 and sits at 14.
+   */
+  OPERATIONS_AND_AXIOMS,
 ]
 
 export function getOntology(subjectId: string): ConceptOntology | null {

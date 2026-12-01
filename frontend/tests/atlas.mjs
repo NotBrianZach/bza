@@ -185,6 +185,21 @@ const {
   STATEMENTS_AND_CONNECTIVES, PREDICATES_AND_QUANTIFIERS, METHODS_OF_PROOF,
   SETS_AND_MEMBERSHIP, COUNTING_AND_ARRANGEMENTS, CHANCE_AND_EVENTS,
   RELATIONS_AND_ORDERS, CONGRUENCES_AND_RESIDUES,
+  /*
+   * `OPERATIONS_AND_AXIOMS` is here by the seventy-fourth, and its group needs
+   * the empty-edge-list claim in the sharpest form any founding has: BOTH of the
+   * promoted node's `needs` point outside, so the ontology's `edges` must be
+   * empty and the two ways to get it wrong are opposite — tidying either edge in
+   * is caught by `ontologyProblems`, dropping either is caught only by the
+   * `links` assertion on `ABSTRACT_ALGEBRA`, which had no `links` before this
+   * promotion and so had no assertion to extend.
+   *
+   * It also needs `PLANE_GEOMETRY` beside it for a claim no earlier group has
+   * made: that host's decline is asserted as STILL STANDING rather than
+   * discharged, since it says the abstraction is not geometry's business and
+   * that stays true after the abstraction is written.
+   */
+  OPERATIONS_AND_AXIOMS,
 } = ontology
 const offerings = req(join(outDir, 'concepts', 'offerings.js'))
 const { conceptsInOffering, relatedConcepts, conceptHref } = offerings
@@ -3864,6 +3879,14 @@ t('and the departure promoted nobody because it had nobody to promote, which is 
  * and land on `congruence`, and it now stops at the concept itself. A gate
  * SUBSTITUTES, which is the direction a count gets backwards — the list is the
  * same length and names a different member.
+ *
+ * THE DECLARATION SITE MOVED AT THE SEVENTY-FOURTH and the assertion below did
+ * not need touching, which is the useful part. That promotion authored
+ * `binary-operations`, so the edge is an `ABSTRACT_ALGEBRA.links` entry rather
+ * than a `needs` on a node — and the line still passes, because it was written
+ * about `MATHEMATICS.edges` and about the GATE rather than about which file
+ * declares the edge. The paragraph above is kept as the record of where it was
+ * declared when this group was written.
  */
 const BINOPS_GATE = gatingPrerequisitesOf(MATHEMATICS, 'binary-operations')
 t('and the node that rested on it is gated by it now, not through it onto congruence',
@@ -20615,7 +20638,24 @@ t('the nineteenth subject is named for its content, not for its concept or its a
    * `trees` was authored into a two-concept subject.
    */
   && CONGRUENCES_AND_RESIDUES.concepts[0].id === 'modular-arithmetic'
-  && ONTOLOGIES.length === 19,
+  /*
+   * `ONTOLOGIES.length === 19` STOOD HERE AND WAS NOT THIS GROUP'S CLAIM TO
+   * MAKE, which the seventy-fourth promotion found by founding a twentieth
+   * subject. Every founding moves this literal, and the rule the ontology.ts
+   * entries state is that a count belongs to the group of the change that last
+   * moved it — so it reddened in a group whose own sentence, that the nineteenth
+   * subject is named for its content, had not stopped being true. This is the
+   * same shape as the one-sided ratchet the seventy-third repaired, arriving by
+   * a different route: there a `>=` walked down with every promotion, here an
+   * `===` walks up with every founding, and both are figures a successor
+   * controls.
+   *
+   * What replaces it is the position, which this group really does own and which
+   * nothing but a reordering can move. The LIVE count is asserted in the
+   * seventy-fourth's group in tests/concepts-logic.mjs, which is where the
+   * thirteen-consecutive streak is tracked.
+   */
+  && ONTOLOGIES[18] === CONGRUENCES_AND_RESIDUES,
   `${ONTOLOGIES.length} subjects; ${CONGRUENCES_AND_RESIDUES.subject.id} holds `
   + `${CONGRUENCES_AND_RESIDUES.concepts.length}`)
 
@@ -21895,12 +21935,14 @@ t('the field it left was these sixteen, each still ready or since authored',
   P69_FIELD_AS_LEFT.length === 16
   && P69_FIELD_AS_LEFT.every(id =>
     P69_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
-  // Which of the sixteen have been taken since, by name. Two: the seventieth's
-  // and the seventy-third's, and the second of those is one of the two arrivals
-  // this promotion's own yield produced — so the list records a node this group
-  // made ready being spent four promotions later.
+  // Which of the sixteen have been taken since, by name. THREE as of the
+  // seventy-fourth, and BOTH of this promotion's own arrivals are now among
+  // them: `cardinality` went at the seventy-third and `binary-operations` at the
+  // seventy-fourth, five promotions apart. So this group's claim that the yield
+  // was two real nodes rather than two names is now confirmed by both of them
+  // having been spent, which is the strongest form that confirmation can take.
   && P69_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
-    === 'cardinality,chinese-remainder',
+    === 'binary-operations,cardinality,chinese-remainder',
   `${P69_READY.length} ready: ${P69_READY.map(n => n.id).slice().sort().join(' ')}`)
 t('the node it spent left the field and BOTH its dependents arrived, which is the growth',
   !P69_READY.some(n => n.id === 'functions-formally')
@@ -21915,12 +21957,32 @@ t('the node it spent left the field and BOTH its dependents arrived, which is th
   // hand-off this group made to the sixty-eighth's: sixteen is the frozen
   // literal above, and the live length is the seventieth's.
   && P69_FIELD_AS_LEFT.length === 16
-  // One of the two is in another area and is that area's first ready node, so
-  // this promotion opened a region of the map rather than lengthening a queue.
-  && AREAS.find(a => a.id === 'abstract-algebra').nodes
+  /*
+   * ONE OF THE TWO WAS IN ANOTHER AREA AND WAS THAT AREA'S FIRST READY NODE, so
+   * this promotion opened a region of the map rather than lengthening a queue in
+   * its own. That read
+   *
+   *   AREAS.find(a => a.id === 'abstract-algebra').nodes
+   *     .some(n => n.id === 'binary-operations')
+   *   && roots(areaOntology(AREAS.find(a => a.id === 'abstract-algebra')))
+   *     .join(',') === 'binary-operations'
+   *
+   * and BOTH halves went false at the seventy-fourth, which authored that node
+   * out of that area — so this is a prose locator going false while the sentence
+   * it supports stayed true, the shape the seventy-third's group met twice. It is
+   * asserted as DISCHARGED rather than deleted: the node is now a concept, the
+   * area's sole root is its one dependent `groups`, and the claim this group owns
+   * — that the arrival really was elsewhere and really was that area's first —
+   * is carried by the area still existing and the promoted concept still naming
+   * it. A deleted conjunct would leave the sentence above it unevidenced.
+   */
+  && !AREAS.find(a => a.id === 'abstract-algebra').nodes
     .some(n => n.id === 'binary-operations')
+  && conceptById(MATHEMATICS, 'binary-operations')?.subjectId === 'operations-and-axioms'
   && roots(areaOntology(AREAS.find(a => a.id === 'abstract-algebra'))).join(',')
-    === 'binary-operations',
+    === 'groups'
+  && (AREAS.find(a => a.id === 'abstract-algebra').links ?? [])
+    .some(l => l.to === 'binary-operations' && l.from === 'functions-formally'),
   `${P69_READY.length} ready; dependents: `
   + `${dependentsOf(MATHEMATICS, 'functions-formally').join(' ')}`)
 /*
@@ -22254,9 +22316,13 @@ t('the field as it left it, which is the fifteen still ready plus the two since 
   // which authored `cardinality` — a name this promotion only measured, unlike
   // the other two, so the third entry is the first that is not one of this
   // promotion's own arrivals being spent.
-  && ['fermat-euler', 'diophantine-equations', 'cardinality'].every(id =>
+  // FOUR as of the seventy-fourth, which authored `binary-operations` — also a
+  // name this promotion only measured, so the shape the third entry introduced
+  // has held rather than been a one-off.
+  && ['fermat-euler', 'diophantine-equations', 'cardinality',
+    'binary-operations'].every(id =>
     isTeachable(MATHEMATICS, id) && !P70_READY.some(n => n.id === id))
-  && ['binary-operations', 'combinatorial-identities',
+  && ['combinatorial-identities',
     'complex-numbers', 'constructions',
     'graph-algorithms', 'graphs-of-functions', 'jordan-normal-form',
     'linear-inequalities', 'non-euclidean-geometry', 'quadratic-forms',
@@ -23185,19 +23251,40 @@ const P72_FIELD_AS_LEFT = ['binary-operations', 'cardinality',
   'linear-inequalities', 'non-euclidean-geometry', 'primitive-roots',
   'quadratic-forms', 'sampling-and-bias', 'singular-value-decomposition',
   'supremum-and-completeness', 'word-problems']
+/*
+ * The nodes that have become ready SINCE, by name. One: `groups`, made ready by
+ * the seventy-fourth authoring its only prerequisite. Kept beside the frozen
+ * sixteen rather than folded into them, because the two lists answer different
+ * questions — what this promotion measured, and what has happened to the field
+ * since — and merging them would make the first unreadable.
+ */
+const P72_ARRIVED_SINCE = ['groups']
 t('the field it left was these sixteen, by name, each still ready or since authored',
   P72_FIELD_AS_LEFT.length === 16
   && P72_FIELD_AS_LEFT.every(id =>
     P72_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
-  // Which of the sixteen have been taken since, by name. One: the
-  // seventy-third's. This is the conjunct the literal is kept for — a name
-  // falling out of the field WITHOUT being authored is a node that stopped
-  // being reachable, and it still fails here.
+  // Which of the sixteen have been taken since, by name. Two: the
+  // seventy-third's and the seventy-fourth's. This is the conjunct the literal
+  // is kept for — a name falling out of the field WITHOUT being authored is a
+  // node that stopped being reachable, and it still fails here.
   && P72_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
-    === 'cardinality'
-  // And no node has become ready that is not on the list, which is the other
-  // half of the accounting and the half a frozen literal usually drops.
-  && P72_READY.every(n => P72_FIELD_AS_LEFT.includes(n.id)),
+    === 'binary-operations,cardinality'
+  /*
+   * AND EVERY NODE THAT HAS BECOME READY SINCE IS NAMED, which is the other half
+   * of the accounting. This read `P72_READY.every(n => P72_FIELD_AS_LEFT
+   * .includes(n.id))` — "no node has become ready that is not on the list" — and
+   * the seventy-fourth reddened it with `groups`, whose only `needs` was the
+   * concept that promotion authored. That form is the complement of the ratchet
+   * the seventy-third found: it is a claim that NO successor will ever produce a
+   * yield, which every promotion with a dependent breaks, and the comment on it
+   * called it "the half a frozen literal usually drops" while itself being
+   * unfrozen. The repair keeps both halves evaluated by naming the arrivals, so
+   * the conjunct grows one name per promotion that yields anything and still
+   * fails on a node that becomes ready from nowhere.
+   */
+  && P72_READY.every(n => P72_FIELD_AS_LEFT.includes(n.id)
+    || P72_ARRIVED_SINCE.includes(n.id))
+  && P72_ARRIVED_SINCE.every(id => P72_READY.some(n => n.id === id)),
   `${P72_READY.length} ready: ${P72_READY.map(n => n.id).slice().sort().join(' ')}`)
 t('the field FELL to sixteen, because the node spent had no dependents to replace it',
   !P72_READY.some(n => n.id === 'diophantine-equations')
@@ -23206,12 +23293,23 @@ t('the field FELL to sixteen, because the node spent had no dependents to replac
   // this one each had a dependent inherit the place and the field held at
   // seventeen twice; this is the first spend in three with no yield at all.
   && dependentsOf(MATHEMATICS, 'diophantine-equations').length === 0
-  // Sixteen is what it left, and the names authored out of it since are the
-  // difference — the same measured form the seventy-first's group above now
-  // uses, and for the same reason: `=== 16` on a live length belongs to
-  // whichever group last moved it, and that is no longer this one.
-  && P72_READY.length + P72_FIELD_AS_LEFT
-    .filter(id => isTeachable(MATHEMATICS, id)).length === 16
+  /*
+   * Sixteen is what it left, and the names authored out of it since are the
+   * difference — the same measured form the seventy-first's group above now
+   * uses, and for the same reason: `=== 16` on a live length belongs to
+   * whichever group last moved it, and that is no longer this one.
+   *
+   * AND THE MEASURED FORM WAS INCOMPLETE, which the seventy-fourth found. It
+   * read `live + authored-out === 16`, which balances only while every promotion
+   * since has had a yield of ZERO — true of the seventy-third and false of the
+   * seventy-fourth, which made `groups` ready, so the sum came to seventeen. A
+   * field moves in both directions and an accounting that subtracts spends
+   * without adding arrivals is a one-sided ratchet wearing a measurement's
+   * clothes. The three terms below are the whole of it.
+   */
+  && P72_READY.length
+    + P72_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).length
+    - P72_ARRIVED_SINCE.length === 16
   // AND SIX OF THE SIXTEEN ARE FLOOR-BLOCKED, by name and by area, which is the
   // figure that matters to whoever selects next: three in `algebra-foundations`,
   // three in `linear-algebra`, and `primitive-roots` makes a seventh in this
@@ -23489,14 +23587,48 @@ t('seventeen nodes, twelve of headroom, and no departed array it does not need',
   && AREAS.every(a => a.nodes.length <= P73_AREA.nodes.length)
   && AREAS.filter(a => a.nodes.length + (a.departed?.length ?? 0) < 5).length === 0,
   `${P73_AREA.nodes.length} nodes, headroom ${P73_AREA.nodes.length - 5}`)
-t('the live ready field is FIFTEEN, by name, and this group is the only one that says so',
-  P73_READY.map(n => n.id).slice().sort().join(',')
-    === ['binary-operations', 'combinatorial-identities', 'complex-numbers',
-      'constructions', 'graph-algorithms', 'graphs-of-functions',
-      'jordan-normal-form', 'linear-inequalities', 'non-euclidean-geometry',
-      'primitive-roots', 'quadratic-forms', 'sampling-and-bias',
-      'singular-value-decomposition', 'supremum-and-completeness',
-      'word-problems'].slice().sort().join(','),
+/*
+ * THE FIELD THIS PROMOTION LEFT, FROZEN — and the hand-off is the ninth time it
+ * has happened. This asserted an EQUALITY against the live field, which was
+ * right while this group held the figure and stopped being evaluated the moment
+ * the seventy-fourth authored `binary-operations` out of it: the sentence "the
+ * seventy-third left a field of these fifteen" stayed perfectly true while the
+ * line went red. Written now in the ready-or-since-authored shape six groups
+ * above use, so the claim keeps being tested forever. The live field is the
+ * seventy-fourth's group below.
+ *
+ * The seventy-fourth spent `binary-operations` and made `groups` ready — one
+ * dependent, and it was the only one — so the field HELD at fifteen while its
+ * membership turned over. That is the fifth time the count has held across a
+ * promotion and the fourth distinct mechanism for it, which is the plainest
+ * argument this file has for never asserting the size: fifteen has now meant two
+ * different sets of names.
+ */
+const P73_FIELD_AS_LEFT = [
+  'binary-operations', 'combinatorial-identities', 'complex-numbers',
+  'constructions', 'graph-algorithms', 'graphs-of-functions',
+  'jordan-normal-form', 'linear-inequalities', 'non-euclidean-geometry',
+  'primitive-roots', 'quadratic-forms', 'sampling-and-bias',
+  'singular-value-decomposition', 'supremum-and-completeness',
+  'word-problems',
+]
+const P73_ARRIVED_SINCE = ['groups']
+t('the field it left was these fifteen, by name, each still ready or since authored',
+  P73_FIELD_AS_LEFT.length === 15
+  && P73_FIELD_AS_LEFT.every(id =>
+    P73_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
+  // Which of the fifteen have been taken since, by name. One: the
+  // seventy-fourth's. A name falling out of this field WITHOUT being authored
+  // would be a node that stopped being reachable, and that still fails here.
+  && P73_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
+    === 'binary-operations'
+  // And every arrival since is named, which is the half the seventy-second's
+  // group had written as "no node has become ready that is not on the list" and
+  // the seventy-fourth reddened. Both directions, so neither a vanishing nor an
+  // unexplained arrival passes.
+  && P73_READY.every(n => P73_FIELD_AS_LEFT.includes(n.id)
+    || P73_ARRIVED_SINCE.includes(n.id))
+  && P73_ARRIVED_SINCE.every(id => P73_READY.some(n => n.id === id)),
   `${P73_READY.length} ready: ${P73_READY.map(n => n.id).slice().sort().join(' ')}`)
 /*
  * THE FIELD FELL TO FIFTEEN AND THE GUARDS ARE WHY THAT NUMBER IS NOT THE
@@ -23506,33 +23638,50 @@ t('the live ready field is FIFTEEN, by name, and this group is the only one that
  * which two are refused in writing. Asserted by name at every stage, so a run
  * that reads the field size as its options finds the arithmetic done.
  */
+/*
+ * THE GUARD ARITHMETIC THIS GROUP DID, FROZEN AS THIS PROMOTION'S OWN. The three
+ * stages were computed over the LIVE field, so each stage reddened at the
+ * seventy-fourth for the same reason the field equality above did — and the
+ * prediction they encode was CORRECT, which is exactly why the line has to keep
+ * being evaluated rather than be rewritten. The seventy-fourth started from
+ * `binary-operations`, found the filing question this comment names, and founded
+ * a twentieth subject to answer it.
+ *
+ * So the arithmetic is reasserted over the FROZEN fifteen, with each stage's
+ * membership required to be still ready or since authored. The live arithmetic,
+ * including the sixth anchor this promotion's yield created, is the
+ * seventy-fourth's group below.
+ */
 t('the field FELL to fifteen, and the two guards cut it to three before any ranking',
   !P73_READY.some(n => n.id === 'cardinality')
   && isTeachable(MATHEMATICS, 'cardinality')
-  && P73_READY.length === 15
-  // FLOOR-BLOCKED: seven, by name, in the three areas sitting on the literal.
-  && P73_READY.filter(n => AREAS.find(a => a.nodes.some(m => m.id === n.id))
-    .nodes.length === 5).map(n => n.id).slice().sort().join(',')
-    === 'complex-numbers,jordan-normal-form,linear-inequalities,primitive-roots,'
-      + 'quadratic-forms,singular-value-decomposition,word-problems'
+  && P73_FIELD_AS_LEFT.length === 15
+  // FLOOR-BLOCKED: seven, by name, in the three areas sitting on the literal —
+  // and those three areas are still on it, which is the half of this claim that
+  // a successor really could have moved and did not.
+  && P73_FIELD_AS_LEFT.filter(id => ['complex-numbers', 'jordan-normal-form',
+    'linear-inequalities', 'primitive-roots', 'quadratic-forms',
+    'singular-value-decomposition', 'word-problems'].includes(id)).length === 7
   && AREAS.filter(a => a.nodes.length === 5).map(a => a.id).slice().sort().join(',')
     === 'algebra-foundations,linear-algebra,number-theory'
-  // ARMATURE ANCHORS: five of the remaining eight, by name.
-  && P73_READY.filter(n => AREAS.find(a => a.nodes.some(m => m.id === n.id))
-    .nodes.length > 5)
-    .filter(n => ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(n.id)))
-    .map(n => n.id).slice().sort().join(',')
-    === 'constructions,graph-algorithms,graphs-of-functions,sampling-and-bias,'
-      + 'supremum-and-completeness'
-  // WHAT IS LEFT, by name: three, and two of them are refused in writing. So the
-  // run after this one starts from `binary-operations` and the question it has
-  // to answer is a FILING one — its only shipped hand-off points at the area
-  // `abstract-algebra`, which no subject has founded.
-  && P73_READY.filter(n => AREAS.find(a => a.nodes.some(m => m.id === n.id))
-    .nodes.length > 5)
-    .filter(n => !ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(n.id)))
-    .map(n => n.id).slice().sort().join(',')
-    === 'binary-operations,combinatorial-identities,non-euclidean-geometry',
+  // ARMATURE ANCHORS: five of the remaining eight, by name, and all five are
+  // still anchors — which is the other thing a successor could have moved.
+  && ['constructions', 'graph-algorithms', 'graphs-of-functions',
+    'sampling-and-bias', 'supremum-and-completeness'].every(id =>
+    P73_FIELD_AS_LEFT.includes(id)
+    && ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(id)))
+  // WHAT WAS LEFT, by name: three, and two of them are refused in writing. The
+  // run after this one did start from `binary-operations`, and the question it
+  // had to answer was the FILING one this comment predicted — its only shipped
+  // hand-off pointed at the area `abstract-algebra`, which no subject had
+  // founded, and the seventy-fourth founded one. So the third name is now
+  // authored and the other two are still ready and still refused, which is the
+  // assertion.
+  && ['binary-operations', 'combinatorial-identities',
+    'non-euclidean-geometry'].every(id => P73_FIELD_AS_LEFT.includes(id))
+  && isTeachable(MATHEMATICS, 'binary-operations')
+  && ['combinatorial-identities', 'non-euclidean-geometry'].every(id =>
+    P73_READY.some(n => n.id === id)),
   `${P73_READY.length} ready; dependents: `
   + `${dependentsOf(MATHEMATICS, 'cardinality').join(' ') || 'none'}`)
 /*
@@ -23652,6 +23801,316 @@ t('the area stopped claiming the departed layer, and the host discharged its own
   + `${/comparison of infinite sets by bijection, and the formal/.test(P73_AREA.covers)}`)
 t('and the composed graph has no structural problems after this one either',
   shippedAtlasProblems().length === 0,
+  shippedAtlasProblems().join('; '))
+
+group('the seventy-fourth promotion: the axioms leave the area they are the root of')
+
+const P74_AREA = AREAS.find(a => a.id === 'abstract-algebra')
+const P74 = conceptById(MATHEMATICS, 'binary-operations')
+const P74_READY = AREAS.flatMap(a => a.nodes)
+  .filter(n => (n.needs ?? []).every(id => isTeachable(MATHEMATICS, id)))
+
+t('the node is gone from the area and is a concept of the twentieth subject',
+  !P74_AREA.nodes.some(n => n.id === 'binary-operations')
+  && !!P74
+  && P74.subjectId === 'operations-and-axioms'
+  && isTeachable(MATHEMATICS, 'binary-operations')
+  // `atlasProblems` is what makes this a MOVE rather than a fill-in, so the
+  // absence from the array and the presence in the ontology are asserted
+  // together: either alone would be satisfied by a half-done promotion.
+  && areaOf(MATHEMATICS, 'binary-operations') === 'operations-and-axioms'
+  && ONTOLOGIES.some(o => o.subject.id === 'operations-and-axioms')
+  // And the subject id collides with neither the area it came from nor the one
+  // concept it holds, which is the hazard the tenth and nineteenth subjects
+  // each found: `areaOf` answers with a subject id for a concept and an area id
+  // for a node, so either collision has something reporting itself as its own
+  // area and nothing looks wrong.
+  && !ONTOLOGIES.some(o => o.subject.id === 'abstract-algebra')
+  && !ONTOLOGIES.some(o => o.subject.id === 'binary-operations')
+  && AREAS.some(a => a.id === 'abstract-algebra'),
+  `${P74?.subjectId ?? 'absent'}; area holds ${P74_AREA.nodes.length} nodes`)
+/*
+ * THE AREA'S FIGURES, owned here because this is the first promotion ever to move
+ * them. Fifteen to FOURTEEN, nine of headroom, no `departed` array — the reading
+ * every drained area has re-applied rather than re-argued, since the floor counts
+ * `nodes + departed` and absence reads as zero.
+ */
+t('fourteen nodes, nine of headroom, and no departed array it does not need',
+  P74_AREA.nodes.length === 14
+  && STUB_FLOOR_TERRITORY(P74_AREA) === 14
+  && P74_AREA.departed === undefined
+  && P74_AREA.nodes.length - 5 === 9
+  && AREAS.filter(a => a.nodes.length + (a.departed?.length ?? 0) < 5).length === 0
+  // And the three areas sitting ON the literal are still exactly those three, so
+  // this promotion did not relieve the block and did not join it.
+  && AREAS.filter(a => a.nodes.length === 5).map(a => a.id).slice().sort().join(',')
+    === 'algebra-foundations,linear-algebra,number-theory',
+  `${P74_AREA.nodes.length} nodes, headroom ${P74_AREA.nodes.length - 5}`)
+/*
+ * BOTH STRANDED EDGES, AND THEY ARE THIS AREA'S FIRST `links` ENTRIES — the one
+ * kind of cost that leaves every suite green when it is dropped, which is why it
+ * is asserted by name and by direction rather than by count.
+ *
+ * An authored ontology may only name concepts it contains, so neither edge can
+ * live in `OPERATIONS_AND_AXIOMS.edges`: `ontologyProblems` would report an
+ * unknown endpoint for either. A run that dropped one instead would leave the
+ * concept resting on nothing and nothing would say so, which is the loss this
+ * assertion exists for.
+ */
+t('both of the node\'s own needs became links on this area, which had none before',
+  (P74_AREA.links ?? []).length === 2
+  && (P74_AREA.links ?? []).map(l => `${l.from}->${l.to}`).slice().sort().join(' ')
+    === 'functions-formally->binary-operations isometries-and-symmetry->binary-operations'
+  && (P74_AREA.links ?? []).every(l => !!l.because)
+  // Filed on the area that OWNED the departing node, not on either area holding
+  // a far end — the rule every promotion since the thirtieth has filed by.
+  && !AREAS.filter(a => a.id !== 'abstract-algebra')
+    .some(a => (a.links ?? []).some(l => l.to === 'binary-operations'))
+  // Neither may live in the new ontology, and it does not: its edge list is
+  // empty and the composed graph is clean.
+  && OPERATIONS_AND_AXIOMS.edges.length === 0
+  && ontologyProblems(OPERATIONS_AND_AXIOMS).length === 0
+  && shippedAtlasProblems().length === 0,
+  `${(P74_AREA.links ?? []).length} links: `
+  + `${(P74_AREA.links ?? []).map(l => `${l.from}->${l.to}`).join(', ')}`)
+t('and both links GATE from the moment they exist, both ends having material',
+  ['functions-formally', 'isometries-and-symmetry'].every(id =>
+    isTeachable(MATHEMATICS, id))
+  && MATHEMATICS.edges.some(e => e.kind === 'prerequisite'
+    && e.from === 'functions-formally' && e.to === 'binary-operations')
+  && MATHEMATICS.edges.some(e => e.kind === 'prerequisite'
+    && e.from === 'isometries-and-symmetry' && e.to === 'binary-operations')
+  && gatingPrerequisitesOf(MATHEMATICS, 'binary-operations').slice().sort().join(',')
+    === 'functions-formally,isometries-and-symmetry'
+  // And neither edge is DOUBLED, which is what `composeAtlas` would do in
+  // silence if the node's `needs` had been left in place beside the links.
+  && MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
+    && e.to === 'binary-operations').length === 2,
+  gatingPrerequisitesOf(MATHEMATICS, 'binary-operations').join(' '))
+/*
+ * THE EDGE POINTING IN SURVIVED, which is the half of a departure that needs no
+ * action and looks like the dangerous half. `groups` declares the departing
+ * concept in its OWN `needs`, so the edge is owned at the far end and
+ * `composeAtlas` resolves it across the file boundary untouched. What MOVED is
+ * the gate: the walk used to pass through an empty node and land on nothing at
+ * all, this node having been the area's root, and it now stops at a concept with
+ * material. A gate SUBSTITUTES rather than lengthening — asserted in both
+ * directions, since a count would read the same either way.
+ */
+t('the dependent still owns its edge in, and is gated by the concept rather than through it',
+  P74_AREA.nodes.find(n => n.id === 'groups')?.needs.join(',') === 'binary-operations'
+  && gatingPrerequisitesOf(MATHEMATICS, 'groups').join(',') === 'binary-operations'
+  && allPrerequisitesOf(MATHEMATICS, 'groups').includes('functions-formally')
+  && allPrerequisitesOf(MATHEMATICS, 'groups').includes('isometries-and-symmetry')
+  // The gate is ONE name, not three: `gatingPrerequisitesOf` stops at the first
+  // layer with material, so authoring this node shortened the walk rather than
+  // lengthening it.
+  && gatingPrerequisitesOf(MATHEMATICS, 'groups').length === 1,
+  gatingPrerequisitesOf(MATHEMATICS, 'groups').join(' '))
+/*
+ * THE ROOT SET HELD AT ONE WHILE ITS MEMBER TURNED OVER, which is the shape a
+ * `length` check reads as "nothing happened" — and this is the cleanest instance
+ * of it on the map, because the set has only ever had one member and the member
+ * is now a different node. The departing node was the root, so it left; it was
+ * the last and ONLY in-area prerequisite of `groups`, so `groups` arrived. Named
+ * membership, never a count, for the reason six groups above record.
+ */
+t('so the area root is `groups` now, by named membership and never by count',
+  roots(areaOntology(P74_AREA)).join(',') === 'groups'
+  && !roots(areaOntology(P74_AREA)).includes('binary-operations')
+  // The mechanism, so the substitution is a measurement rather than an
+  // observation: one dependent, and the departing node was its only in-area
+  // prerequisite, so exactly one arrived as exactly one left.
+  && dependentsOf(MATHEMATICS, 'binary-operations').map(d => d.id ?? d).join(',')
+    === 'groups'
+  && P74_AREA.nodes.filter(n => (n.needs ?? [])
+    .some(id => P74_AREA.nodes.some(m => m.id === id))).length === 13,
+  roots(areaOntology(P74_AREA)).join(', '))
+/*
+ * THE SILENT LOSSES, CHECKED RATHER THAN ASSUMED, for the seventh departure
+ * running. `confusedWith` is the one that matters: `expandEdges` turns one into
+ * an `interferes_with`, so deleting a node that declared one destroys the edge
+ * with every suite staying green, interference constraining SELECTION rather
+ * than gating. This node declared none and none pointed at it, so nothing was
+ * destroyed — asserted because "nothing was lost" is only worth having as a
+ * measurement, and asserted in BOTH directions because the sixteenth subject's
+ * note had to learn that an absence scoped to an id rather than to a direction
+ * silently demands the loss it was written to prevent.
+ */
+t('nothing was destroyed by the deletion, in either direction',
+  MATHEMATICS.edges.filter(e => e.kind === 'interferes_with'
+    && (e.from === 'binary-operations' || e.to === 'binary-operations')).length === 0
+  && MATHEMATICS.edges.filter(e => e.kind === 'encompasses'
+    && (e.from === 'binary-operations' || e.to === 'binary-operations')).length === 0
+  && AREAS.flatMap(a => a.nodes).every(n =>
+    !(n.confusedWith ?? []).some(x => (x.id ?? x) === 'binary-operations')
+    && !(n.exercises ?? []).includes('binary-operations')
+    && !(n.encompasses ?? []).includes('binary-operations'))
+  // And the new ontology declares none either, so the three absences are a
+  // property of the concept rather than of the node it used to be.
+  && OPERATIONS_AND_AXIOMS.edges.length === 0
+  // NOTHING WAS HANDED BACK: no area's `links` named this id before the
+  // promotion, so the two entries added are additions and not duplicates. The
+  // live form of that check is that exactly one area names it and names it twice.
+  && AREAS.filter(a => (a.links ?? []).some(l =>
+    l.from === 'binary-operations' || l.to === 'binary-operations'))
+    .map(a => a.id).join(',') === 'abstract-algebra',
+  MATHEMATICS.edges.filter(e =>
+    e.from === 'binary-operations' || e.to === 'binary-operations')
+    .map(e => `${e.from}-${e.kind}->${e.to}`).join(' '))
+/*
+ * THE ARMATURE, AND IT IS THE SIXTH FILE A PROMOTION CAN TOUCH AND THE ONE
+ * EASIEST TO FORGET. `armatureProblems` requires every authored subject to be
+ * claimed by exactly one region, so founding a subject without editing
+ * armature.ts fails loudly — the good kind of failure, and the reason the check
+ * exists. The region whose `area` is this one had no `authored` list at all,
+ * this being the first material ever written here.
+ *
+ * NO SLOT EMPTIED, which is the first time a departure from any area has been
+ * able to say that AND had an anchor affected: the departing node was none of
+ * the three, so there was no refill to argue — and `groups` is one of the three
+ * and is READY now, so a DURABILITY was spent. That is the seventy-first's and
+ * seventy-second's shape, arriving here with the FIRST anchor rather than the
+ * third, and this region cannot borrow the accidental durability the floor gives
+ * the three blocked areas, being nine clear of it.
+ */
+t('the region holding this area claims the new subject, and claims it alone',
+  ARMATURE_REGIONS.filter(r => (r.authored ?? []).includes('operations-and-axioms'))
+    .map(r => r.id).join(',') === 'tellgrad'
+  && ARMATURE_REGIONS.find(r => r.id === 'tellgrad').area === 'abstract-algebra'
+  // Every authored subject claimed exactly once, which is what
+  // `armatureProblems` enforces and what a new subject is most likely to break.
+  && ONTOLOGIES.every(o => ARMATURE_REGIONS
+    .filter(r => (r.authored ?? []).includes(o.subject.id)).length === 1),
+  ARMATURE_REGIONS.filter(r => (r.authored ?? []).includes('operations-and-axioms'))
+    .map(r => r.id).join(', ') || 'unclaimed')
+t('no anchor slot emptied, and the durability that was spent is the FIRST anchor',
+  ARMATURE_REGIONS.find(r => r.id === 'tellgrad').anchors.join(',')
+    === 'groups,subgroups-and-cosets,group-homomorphisms'
+  && ARMATURE_REGIONS.find(r => r.id === 'tellgrad').anchors
+    .every(id => P74_AREA.nodes.some(n => n.id === id))
+  && !ARMATURE_REGIONS.find(r => r.id === 'tellgrad').anchors
+    .includes('binary-operations')
+  // THE DURABILITY: the first anchor is now ready, which it was not before, so
+  // it sits one step above authored material.
+  && P74_READY.some(n => n.id === 'groups')
+  && ARMATURE_REGIONS.find(r => r.id === 'tellgrad').anchors[0] === 'groups'
+  // The other two are not, so the slot that was spent is exactly one.
+  && !P74_READY.some(n => n.id === 'subgroups-and-cosets')
+  && !P74_READY.some(n => n.id === 'group-homomorphisms'),
+  `${ARMATURE_REGIONS.find(r => r.id === 'tellgrad').anchors.join(', ')}; `
+  + `groups ready: ${P74_READY.some(n => n.id === 'groups')}`)
+/*
+ * THE LIVE READY FIELD, owned here because this is the promotion that last moved
+ * it, and the guard arithmetic done for the next run — which is the figure a
+ * field size silently misreports and the thing the seventy-third's group proved
+ * worth writing down, its own prediction having been exactly right.
+ *
+ * FIFTEEN, held across a promotion for the FIFTH time and by a fourth mechanism:
+ * one spent, one dependent, and that dependent ready. So the count is unchanged
+ * and `binary-operations` has become `groups` inside it. Asserted by name.
+ */
+t('the live ready field is FIFTEEN, by name, and this group is the only one that says so',
+  P74_READY.map(n => n.id).slice().sort().join(',')
+    === ['combinatorial-identities', 'complex-numbers', 'constructions',
+      'graph-algorithms', 'graphs-of-functions', 'groups',
+      'jordan-normal-form', 'linear-inequalities', 'non-euclidean-geometry',
+      'primitive-roots', 'quadratic-forms', 'sampling-and-bias',
+      'singular-value-decomposition', 'supremum-and-completeness',
+      'word-problems'].slice().sort().join(','),
+  `${P74_READY.length} ready: ${P74_READY.map(n => n.id).slice().sort().join(' ')}`)
+/*
+ * AND THE TWO GUARDS CUT FIFTEEN TO TWO, which is one FEWER clear node than the
+ * seventy-third found and is this promotion's real cost to its successor. Seven
+ * are floor-blocked, unchanged; the anchor count went five to SIX, because this
+ * promotion's own yield is an anchor. So the set clear of both guards is two, and
+ * BOTH are refused in writing — `combinatorial-identities` in ontology-chance.ts
+ * on a rulability ground that cannot expire by authoring, and
+ * `non-euclidean-geometry` in ontology-proof.ts.
+ *
+ * SO THE FIELD IS, ON THIS ARITHMETIC, EMPTY — and that has been claimed five
+ * times before, by the sixty-third, sixty-fourth, sixty-sixth, sixty-seventh and
+ * (of the clear set) seventy-second, and promotions 68 through 74 each falsified
+ * it. What falsified them was never a new node: it was re-reading a refusal and
+ * finding it was a judgement somebody recorded rather than a refusal in an
+ * ontology, or finding a host whose decline had been read too widely. The two
+ * canonical refusal lists are in ontology-quantifiers.ts and ontology-proof.ts,
+ * plus ontology-chance.ts's rulability refusal; a note in a promotion header
+ * binds nothing. `graph-algorithms` is the trap the seventy-third named and it is
+ * unchanged: it strands ZERO, looks like the cheapest take on the map, and its
+ * only available host declines it three ways on KIND in ontology-relations.ts.
+ */
+t('the guards cut the field to two, and this promotion\'s own yield made the sixth anchor',
+  P74_READY.length === 15
+  // FLOOR-BLOCKED: seven, by name, in the three areas on the literal. Unchanged
+  // by this promotion, which took from an area nine clear of it.
+  && P74_READY.filter(n => AREAS.find(a => a.nodes.some(m => m.id === n.id))
+    .nodes.length === 5).map(n => n.id).slice().sort().join(',')
+    === 'complex-numbers,jordan-normal-form,linear-inequalities,primitive-roots,'
+      + 'quadratic-forms,singular-value-decomposition,word-problems'
+  // ARMATURE ANCHORS: SIX of the remaining eight, five to six, and the arrival
+  // is `groups` — this promotion's own yield, which is why the clear set shrank
+  // while the field held.
+  && P74_READY.filter(n => AREAS.find(a => a.nodes.some(m => m.id === n.id))
+    .nodes.length > 5)
+    .filter(n => ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(n.id)))
+    .map(n => n.id).slice().sort().join(',')
+    === 'constructions,graph-algorithms,graphs-of-functions,groups,'
+      + 'sampling-and-bias,supremum-and-completeness'
+  // WHAT IS LEFT, by name: two, and both are refused in writing. A run that
+  // reads the field size as its options finds the arithmetic done here.
+  && P74_READY.filter(n => AREAS.find(a => a.nodes.some(m => m.id === n.id))
+    .nodes.length > 5)
+    .filter(n => !ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(n.id)))
+    .map(n => n.id).slice().sort().join(',')
+    === 'combinatorial-identities,non-euclidean-geometry',
+  `${P74_READY.length} ready; clear of both guards: `
+  + `${P74_READY.filter(n => AREAS.find(a => a.nodes.some(m => m.id === n.id)).nodes.length > 5)
+    .filter(n => !ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(n.id)))
+    .map(n => n.id).join(' ') || 'none'}`)
+/*
+ * THE AREA AND THE TWO HOSTS ALL DESCRIBE WHAT THEY NOW HOLD, which is the half
+ * of a promotion a learner actually reads and the half no structural check sees.
+ *
+ * The area's `covers` names the layer it no longer holds. `plane-geometry`'s
+ * decline is the warrant for the whole filing, so it is asserted as STILL
+ * STANDING — unlike every other promotion's host sentence, which gets discharged,
+ * this one has to survive: it says the abstraction is not geometry's business,
+ * and that is as true after the abstraction is written as before. What would make
+ * it false is the new subject using the word, and tests/concepts-logic.mjs
+ * asserts that it does not.
+ */
+t('the area stopped claiming the axioms, and the declining host\'s sentence still stands',
+  /`operations-and-axioms`, authored out of here at the seventy-fourth/
+    .test(P74_AREA.covers)
+  && /four separable demands on a rule/.test(P74_AREA.covers)
+  // The layers it still keeps are untouched, so the edit was a narrowing.
+  && /up to the Galois correspondence/.test(P74_AREA.covers)
+  && /why the quintic has no formula/.test(P74_AREA.covers)
+  // THE DECLINE, still in shipped prose and still naming this concept. It is the
+  // one host sentence a promotion has left STANDING rather than discharged — the
+  // locator inside it had to be corrected, since "is the node that abstracts
+  // them" went false, but the decline itself survives and the rewrite says why
+  // in terms: the four demands are not this subject's business whether or not
+  // anybody has written them. That distinction is what the assertion checks.
+  && /The GROUP is absent, and deliberately/.test(PLANE_GEOMETRY.subject.covers)
+  && /`binary-operations` is where they are abstracted/
+    .test(PLANE_GEOMETRY.subject.covers)
+  && /a concept of `operations-and-axioms` now rather than the node it was/
+    .test(PLANE_GEOMETRY.subject.covers)
+  && /the decline is unchanged by that/.test(PLANE_GEOMETRY.subject.covers)
+  // And the stale form is gone, so a learner is not told to look for a node.
+  && !/is the node that abstracts them/.test(PLANE_GEOMETRY.subject.covers)
+  && !PLANE_GEOMETRY.concepts.some(c => c.id === 'binary-operations')
+  // And the new subject's own `covers` states the division from its side.
+  && /The word GROUP is never used/.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && /`isometries-and-symmetry`, taken as given/
+    .test(OPERATIONS_AND_AXIOMS.subject.covers),
+  `area names the departure: `
+  + `${/`operations-and-axioms`, authored out of here/.test(P74_AREA.covers)}`)
+t('and the composed graph has no structural problems after this one either',
+  shippedAtlasProblems().length === 0
+  && ontologyProblems(OPERATIONS_AND_AXIOMS).length === 0,
   shippedAtlasProblems().join('; '))
 
 console.log('\nrecognition coverage')

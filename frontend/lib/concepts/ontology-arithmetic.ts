@@ -1657,6 +1657,17 @@ const CONCEPTS: Concept[] = [
             {
               label: 'Add the digits',
               detail: '4 + 5 + 8 + 1 = 18, and 18 is 9 · 2.',
+              socratic:
+                'Settling this the way you settled 1274 means chipping chunks of 9 off 4581 until '
+                + 'nothing is left, which is an afternoon\'s work. The test offered here declines '
+                + 'to treat 4581 as a quantity at all: it looks only at the four symbols the '
+                + 'number is written with, and adds them. Do that much, and then be careful with '
+                + 'what you are holding, because a learner who half-remembers the test as "the '
+                + 'digits have to come to 9" will see that your total is not 9 and answer no. Put '
+                + 'the total beside what you settled on 1274, where 7 divided that number because '
+                + 'the number was 7 times something: what does your total have to be before the '
+                + 'test counts as met, does it meet that, and which of 4581 and the total were '
+                + 'you ever going to be able to decide without dividing at all?',
             },
             {
               label: 'Why that settles it',
@@ -1665,6 +1676,19 @@ const CONCEPTS: Concept[] = [
                 '100 = 99 + 1 and 10 = 9 + 1, and 999, 99 and 9 are all multiples of 9. So ' +
                 '4581 = (4·999 + 5·99 + 8·9) + (4 + 5 + 8 + 1) — a multiple of 9 plus the digit ' +
                 'sum.',
+              socratic:
+                'That total settles the question only if something ties it to 4581, and so far '
+                + 'nothing does — a digit sum is a remark about four symbols, while 4581 is a '
+                + 'quantity. So start where the two of them meet, and let place value hand you '
+                + '4581 as four terms, each a digit times a power of ten. Then stop looking at the '
+                + 'digits and look at the multipliers, asking of each power of ten how far it '
+                + 'stands from a multiple of 9. One that is no use to you here will show you the '
+                + 'pattern without doing your work for you: 10000 is 9999 and one more, and 9 goes '
+                + 'into 9999 exactly 1111 times. Do that to each power of ten 4581 really uses, '
+                + 'then send each digit across both of the pieces it produces, the way 23 lots of '
+                + '(40 + 7) fell into 20 lots plus 3 more lots. Once you gather up what comes out, '
+                + 'what two piles has the whole of 4581 collapsed into, and what has become of '
+                + 'every digit\'s multiplier in the second of them?',
             },
             {
               label: 'Read off the conclusion',
@@ -1672,6 +1696,17 @@ const CONCEPTS: Concept[] = [
                 'The bracketed part is divisible by 9 whatever the digits are, so the whole number ' +
                 'is divisible by 9 exactly when the digit sum is. 18 is, so 4581 is. The same ' +
                 'argument gives the test for 3, because 999, 99 and 9 are multiples of 3 too.',
+              socratic:
+                'Look at the first of the two piles on its own. Every term in it is some digit '
+                + 'times a number that 9 goes into exactly, so each term is itself a whole number '
+                + 'of nines, and whole numbers of nines added together leave you a whole number of '
+                + 'nines — and notice that getting that far never once needed the digits to be 4, '
+                + '5, 8 and 1. A part of 4581 that is a multiple of 9 whatever the digits turn out '
+                + 'to be cannot be the part that tips the answer either way. So what does the '
+                + 'question of whether 9 divides 4581 come down to entirely, why does that leave '
+                + 'you a claim running in both directions rather than only the one you travelled, '
+                + 'and which step of the whole argument would you have to redo if somebody asked '
+                + 'the same thing about 3 instead of 9?',
             },
           ],
           answer: 'Yes — the digit sum is 18, which 9 divides',

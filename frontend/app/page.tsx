@@ -161,6 +161,19 @@ const GROUPS: {
   },
 ]
 const BAND_KEY = 'bza-home-band'
+/**
+ * Which sections inside an open band are shut.
+ *
+ * A LIST OF THE SHUT ONES, not of the open ones, and that is the whole reason
+ * no migration is needed: an absent key and an empty list both mean "everything
+ * open", which is the behaviour this page had before sections could collapse.
+ * Storing the open ones instead would make a first visit — and anybody whose
+ * localStorage predates this — read as every section collapsed.
+ *
+ * It is also why a section id arriving later needs no handling: an id nobody has
+ * shut is not in the list, so a twelfth section appears open.
+ */
+const COLLAPSED_KEY = 'bza-home-collapsed'
 const SECTION_GROUP: Record<SectionId, GroupId> = {
   revisit: 'read',
   diveback: 'read',
@@ -301,6 +314,11 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
   // disagree about which band is open, which React reports as a hydration
   // mismatch. Read it in the same effect that loads the layout instead.
   const [openBand, setOpenBand] = useState<GroupId | null>('read')
+  /* Empty to begin with, and read from localStorage in the same effect as the
+     layout and the band — for the reason documented just above: this component
+     server-renders, and touching localStorage during the first render makes the
+     server and client disagree, which React reports as a hydration mismatch. */
+  const [collapsedSections, setCollapsedSections] = useState<SectionId[]>([])
   const [customizing, setCustomizing] = useState(false)
   const [srVersion, setSrVersion] = useState(0) // bump to re-evaluate due books after SR advance
   const [autoCover, setAutoCover] = useState(true)
@@ -367,6 +385,20 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
       if (b === 'none') setOpenBand(null)
       else if (b === 'read' || b === 'play' || b === 'learn') setOpenBand(b)
     } catch {}
+    try {
+      const c = localStorage.getItem(COLLAPSED_KEY)
+      // Filtered against the ids this build knows, so a renamed or retired
+      // section cannot leave a dead id in the list holding nothing shut.
+      if (c) {
+        const parsed = JSON.parse(c)
+        if (Array.isArray(parsed)) {
+          setCollapsedSections(parsed.filter(
+            (id: unknown): id is SectionId =>
+              typeof id === 'string' && id in SECTION_GROUP,
+          ))
+        }
+      }
+    } catch {}
     setCardSizes(getCardSizes())
     setAutoCover(localStorage.getItem(AUTO_COVER_KEY) !== 'false')
     try {
@@ -417,6 +449,14 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
   const updateSections = (next: SectionConfig[]) => {
     setSections(next)
     localStorage.setItem(LAYOUT_KEY, JSON.stringify(next))
+  }
+
+  const toggleSection = (id: SectionId) => {
+    const next = collapsedSections.includes(id)
+      ? collapsedSections.filter(x => x !== id)
+      : [...collapsedSections, id]
+    setCollapsedSections(next)
+    try { localStorage.setItem(COLLAPSED_KEY, JSON.stringify(next)) } catch {}
   }
 
   const moveSectionDir = (id: SectionId, dir: -1 | 1) => {
@@ -1515,10 +1555,22 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
         <div className="mb-8 divide-y divide-gray-200 dark:divide-gray-700 border-y border-gray-200 dark:border-gray-700">
           {GROUPS.filter(g => g.id !== 'learn' || isAuthenticated === true).map(group => {
             const open = openBand === group.id
+            /* Kept as (config, node) pairs rather than bare nodes, because each
+               one now needs its own heading and the heading comes from the
+               config. `renderSection` still decides whether a section has
+               anything to show — a null node is dropped exactly as before, so a
+               collapsed heading never appears for a section that would have
+               rendered nothing. */
             const rendered = sections
               .filter(s => SECTION_GROUP[s.id] === group.id)
-              .map(s => renderSection(s))
-              .filter(Boolean)
+              .map(s => ({ section: s, node: renderSection(s) }))
+              .filter(r => !!r.node)
+            /* Per-section headings only where there are at least two of them.
+               A band holding one section — Play and Learn both do — would
+               otherwise get a chevron directly under its own chevron, naming
+               the same thing twice and making two clicks out of one. Read is
+               the band with seven, and the band this was asked for. */
+            const perSection = rendered.length > 1
             return (
               <div key={group.id}>
                 <button
@@ -1558,9 +1610,40 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                         </Link>
                       ))}
                     </div>
-                    {rendered.length > 0
-                      ? rendered
-                      : <p className="pl-8 text-xs text-gray-400 dark:text-gray-500">{group.empty}</p>}
+                    {rendered.length === 0 && (
+                      <p className="pl-8 text-xs text-gray-400 dark:text-gray-500">{group.empty}</p>
+                    )}
+                    {rendered.length > 0 && !perSection && rendered.map(r => r.node)}
+                    {rendered.length > 0 && perSection && rendered.map(({ section, node }) => {
+                      const shut = collapsedSections.includes(section.id)
+                      return (
+                        <div key={section.id}>
+                          <button
+                            onClick={() => toggleSection(section.id)}
+                            aria-expanded={!shut}
+                            className="w-full flex items-center gap-1.5 text-left pl-8 py-1.5 group"
+                          >
+                            <ChevronDown
+                              size={12}
+                              className={`flex-shrink-0 text-gray-400 transition-transform ${shut ? '-rotate-90' : ''}`}
+                            />
+                            <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200 transition-colors">
+                              {section.label}
+                            </span>
+                          </button>
+                          {/* Unmounted rather than hidden with a class. These
+                              are not inert markup — DiveBackIn calls an edge
+                              function and the feed sections fetch — so a
+                              display:none version of "collapsed" would still
+                              pay for every section somebody shut precisely
+                              because they did not want it. The cost is that
+                              re-opening re-fetches, which is the right way
+                              round: the section somebody is looking at is the
+                              one worth a request. */}
+                          {!shut && node}
+                        </div>
+                      )
+                    })}
                   </div>
                 )}
               </div>

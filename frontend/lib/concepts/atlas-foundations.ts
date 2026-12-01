@@ -3445,6 +3445,16 @@ const EUCLIDEAN_GEOMETRY: MapArea = {
      * `isometries-and-symmetry` now has material of its own, so that is what a
      * learner has to demonstrate. A gate SUBSTITUTES — it does not lengthen.
      *
+     * AND THE SEVENTY-FOURTH TOOK OWNERSHIP OF THAT EDGE OFF THE FAR END, which
+     * is the paragraph above being DISCHARGED rather than wrong. It authored
+     * `binary-operations` into `operations-and-axioms`, and an authored ontology
+     * may only name concepts it contains — so the edge could no longer be a
+     * `needs` on the far end and is an `ABSTRACT_ALGEBRA.links` entry now. The
+     * edge itself is unmoved and still gates, which is what the paragraph was
+     * defending; what changed is which file declares it, and the lesson is that
+     * "declared at the far end, so nothing to do" is a claim with a shelf life —
+     * it lasts exactly until somebody authors the far end.
+     *
      * THE ROOT SET SHRANK, six to FIVE, and this time nothing arrived. The node
      * was a root itself, so it left; and it was the last in-area prerequisite of
      * NOTHING, because its only dependent anywhere in the atlas is in another

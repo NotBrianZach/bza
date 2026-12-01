@@ -4025,16 +4025,111 @@ const ABSTRACT_ALGEBRA: MapArea = {
   name: 'Abstract algebra',
   covers:
     'Groups, rings and fields: what follows from the axioms alone, up to the Galois correspondence ' +
-    'and why the quintic has no formula.',
-  nodes: [
+    'and why the quintic has no formula. The axioms THEMSELVES — closure, associativity, an ' +
+    'identity and inverses, as four separable demands on a rule — are the one layer this area no ' +
+    'longer holds: they are `operations-and-axioms`, authored out of here at the seventy-fourth ' +
+    'promotion, and everything below still rests on them.',
+  /*
+   * ── THE FIRST DEPARTURE FROM THIS AREA, AND IT TOOK THE ROOT ─────────────
+   *
+   * `binary-operations` was this area's first node and its only root — the one
+   * node with no in-area prerequisite — and is now the whole of
+   * `operations-and-axioms`, the twentieth subject, in lib/concepts/
+   * ontology-structure.ts. FIFTEEN NODES BECOME FOURTEEN.
+   *
+   * WHY THE NODE HAD TO GO RATHER THAN BE FILLED IN, which is the rule a reader
+   * meeting their first promotion most needs and the one most likely to be
+   * rediscovered the expensive way. `atlasProblems` REJECTS a map node whose id
+   * collides with an authored concept. The composed list would hold two entries
+   * for `binary-operations`, the shadowing copy carries no knowledge points, and
+   * `isTeachable` reads a concept with no points as unteachable — so a fully
+   * authored concept would report itself as unwritten and the collision would
+   * look like a data bug rather than like a duplicate. Promoting is therefore a
+   * MOVE out of this array, never a fill-in, and the five files it moves across
+   * are listed in the header of the file it moved into.
+   *
+   * TWO STRANDED EDGES, AND THIS AREA'S FIRST `links` ENTRIES. The departing
+   * node declared `needs: ['functions-formally', 'isometries-and-symmetry']` and
+   * BOTH are stranded, which has happened twice before on the map. An authored
+   * ontology may only name concepts it contains, so neither edge can live in the
+   * new subject's own `edges` — `functions-formally` is a concept of
+   * `functions-and-inverses` and `isometries-and-symmetry` one of
+   * `plane-geometry` — and `ontologyProblems` reports an unknown endpoint for
+   * either. They are the two `links` entries below, filed with the area that
+   * OWNED the departing node rather than with either subject holding a far end,
+   * which is the rule every promotion since the thirtieth has filed by. Both
+   * ends of both are authored, so each GATES from the moment it exists; a `links`
+   * entry pointing at an unwritten node would not.
+   *
+   * Only a node's OWN `needs` is stranded by deleting it. `groups` names the
+   * departing concept in its own `needs`, `groups` stayed, so that edge is
+   * declared at the far end and `composeAtlas` resolves it across the file
+   * boundary untouched. What moved is the GATE at the far end: the walk used to
+   * pass through an empty node and land on nothing at all, this node having been
+   * the root, and it now stops at a concept with material. A gate SUBSTITUTES;
+   * it does not lengthen.
+   *
+   * THE ROOT SET HELD AT ONE WHILE ITS MEMBER TURNED OVER, which is the shape a
+   * `length` check reads as "nothing happened". The departing node was the root,
+   * so it left; it was the last — and only — in-area prerequisite of `groups`, so
+   * `groups` arrived. One out, one in. Every claim a size-one assertion could
+   * make about this set is now false while the size is unchanged, which is why the
+   * assertion in tests/atlas.mjs names the member.
+   *
+   * NOTHING WAS HANDED BACK. No `links` entry of this area — nor of any other —
+   * named `binary-operations` at either end, checked before the node was deleted.
+   * That case is real and no test catches it: `composeAtlas` would have produced
+   * the same edge twice and said nothing.
+   *
+   * NO `confusedWith`, NO `exercises` AND NO `encompasses` ON THE DEPARTING NODE,
+   * checked on the node before the deletion rather than inferred from the suites
+   * passing afterwards, because those three are the strandings no test catches.
+   * `expandEdges` turns them into `interferes_with` and `encompasses` edges, which
+   * constrain selection and credit rather than gating, so deleting a node that
+   * declared one destroys the edge with every suite still green. Checked in the
+   * other direction as well: no node anywhere named this one in either field.
+   *
+   * FOURTEEN NODES AND NINE OF HEADROOM, AND NO `departed` ARRAY, for the reading
+   * the sixth through ninth departures from `discrete-mathematics` recorded: the
+   * floor counts `nodes.length + (departed?.length ?? 0)`, absence reads as zero,
+   * and an area nine clear of the literal has no use for the field. Declare one
+   * here when this area reaches SIX, which is the deadline the fifty-first set for
+   * `probability` and the only form of that instruction that survives being read
+   * by a different area.
+   *
+   * WHAT IT COST THE ARMATURE IS NOTHING AND WHAT IT SPENT IS A DURABILITY.
+   * Tellgrad anchors on `groups`, `subgroups-and-cosets` and
+   * `group-homomorphisms`, so the departing node was not one of the three and
+   * there was no slot to refill. But `groups` is now READY — this promotion
+   * authored its gate — so Tellgrad's first anchor sits one step above authored
+   * material, which armature.ts's note on Hasspab says is exactly when an anchor
+   * stops being durable. Same shape as the seventy-first and seventy-second:
+   * a durability spent with no slot emptied.
+   */
+  links: [
     {
-      id: 'binary-operations',
-      match: /\b(binary operation|magma \(algebra\)|monoid|semigroup)\b/i,
-      name: 'Binary operations and axioms',
-      is: 'Closure, associativity, identity and inverse as separable properties — and examples failing exactly one of them.',
-      needs: ['functions-formally', 'isometries-and-symmetry'],
-      terms: 'binary operation closure associative identity inverse cayley table',
+      from: 'functions-formally',
+      to: 'binary-operations',
+      because:
+        'An operation on S IS a function, with the ordered pairs of S as its domain and S '
+        + 'itself as its codomain — so the two demands the authored concept opens on are that '
+        + 'function\'s totality and its codomain, and its count of the operations a '
+        + 'three-member set admits is this prerequisite\'s own one-choice-per-input counting '
+        + 'applied to a domain of nine pairs.',
     },
+    {
+      from: 'isometries-and-symmetry',
+      to: 'binary-operations',
+      because:
+        'Composing the symmetries of a figure is the motivating example the four demands are '
+        + 'abstracted from, and `plane-geometry` declines the abstraction in its own `covers` '
+        + 'rather than merely omitting it. It is also the one place the authored concept '
+        + 'exhibits a law on something other than a formula: composition of maps is '
+        + 'associative for every three, and two reflections in mirrors at 60° compose one way '
+        + 'to one rotation and the other way to its opposite.',
+    },
+  ],
+  nodes: [
     {
       id: 'groups',
       match: /^group \(mathematics\)|\b(abelian group|cyclic group|symmetric group|dihedral group)\b/i,

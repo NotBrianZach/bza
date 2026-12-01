@@ -105,6 +105,12 @@ const {
   // near miss for both its concept's id and its area's — and a lookup keyed on
   // the string under test cannot be evidence about it.
   CONGRUENCES_AND_RESIDUES,
+  // By name from the seventy-fourth promotion, for the reason the nineteenth
+  // subject's import gives plus one of its own: this group asserts that
+  // `plane-geometry` declines the ABSTRACTION of material it holds, which is a
+  // claim about two specific subjects, and that this subject's own `covers`
+  // never uses the word that decline turns on.
+  OPERATIONS_AND_AXIOMS,
   ONTOLOGIES, getOntology, ontologyForPoint, pointIdCollisions,
 } = M.ontology
 const {
@@ -2646,9 +2652,18 @@ group('a second subject the schema was not designed around')
  * would have gone green twelve times in silence, and what this block knows that
  * no other block does is exactly how a subject count behaves when it is asserted
  * four thousand lines from the registry it counts.
+ *
+ * THE TWENTIETH MAKES IT THIRTEEN CONSECUTIVE, and it repeated the eighteenth's
+ * and nineteenth's result a third time: the ONLY assertion in this suite that
+ * the seventy-fourth promotion's new subject moved, with all 2174 others passing
+ * unchanged, including every shape, parse and ruling check over its three new
+ * tasks. Three subjects running have now had the identical bill, so what was a
+ * prediction at the eighteenth and a measurement at the nineteenth is now a
+ * property of the suite: founding a subject costs exactly this line here, and
+ * everything else a promotion costs is in tests/atlas.mjs.
  */
-t('it is registered, and the registry now holds nineteen subjects',
-  ONTOLOGIES.length === 19 && getOntology('exponents-and-logarithms') === X2,
+t('it is registered, and the registry now holds twenty subjects',
+  ONTOLOGIES.length === 20 && getOntology('exponents-and-logarithms') === X2,
   `${ONTOLOGIES.length} subjects: ${ONTOLOGIES.map(o => o.subject.id).join(', ')}`)
 t('it reports no structural problems', ontologyProblems(X2).length === 0, JSON.stringify(ontologyProblems(X2)))
 t('its fidelity claims match what its options can do', fidelityMismatches(X2).length === 0)
@@ -5650,8 +5665,11 @@ t('and the twelfth takes that fork to four, hanging off congruence specifically'
   allPrerequisitesOf(PG, 'isometries-and-symmetry').join(', '))
 /*
  * And it is a LEAF of this subject: nothing in `plane-geometry` depends on it,
- * and its one dependent anywhere in the build is `binary-operations`, a node of
- * `abstract-algebra`. So the fork set did not move, and the claim is written as
+ * and its one dependent anywhere in the build is `binary-operations` — a node of
+ * `abstract-algebra` when this was written and a concept of
+ * `operations-and-axioms` since the seventy-fourth, which moves the locator and
+ * not the claim: the dependent is in another subject either way, so nothing in
+ * `plane-geometry` rests on this concept. So the fork set did not move, and the claim is written as
  * "no edge leaves this node" alongside the named set rather than as a count,
  * since a count would read the same if an edge had been added out of it to a
  * node that already had a parent.
@@ -24085,6 +24103,408 @@ t('no credit edge and no interference, the near miss being in the examples not t
   // edge was declined rather than assuming it was forgotten.
   && /one-to-one and onto/.test(CD_POINTS[0].workedExample.subgoals[2].detail),
   `${edgesOfKind(FI, 'encompasses').length} credit edge(s) in the subject`)
+
+group('the seventy-fourth promotion: four demands on a rule, taken one at a time')
+
+const OA = OPERATIONS_AND_AXIOMS
+const BO = OA.concepts.find(c => c.id === 'binary-operations')
+const BO_POINTS = BO.knowledgePoints
+const BO_SUBGOALS = BO_POINTS.flatMap(p => p.workedExample.subgoals)
+const BO_TASKS = BO_POINTS.flatMap(p => tasksForPoint(p.id))
+const boTask = id => BO_TASKS.find(x => x.id === id)
+
+/*
+ * Every claim below is recomputed from the three rules rather than read back out
+ * of the prose, which is what the groups since the sixty-first have done. The
+ * three operations are defined once here and the worked examples' arithmetic is
+ * re-derived from these functions.
+ */
+const BO_S = [-1, 0, 1]
+const boPairs = s => s.flatMap(a => s.map(b => [a, b]))
+const boTriples = s => s.flatMap(a => s.flatMap(b => s.map(c => [a, b, c])))
+const boDouble = (a, b) => 2 * (a + b)          // the commutative, non-associative one
+const boLeft = a => a                            // the associative, non-commutative one
+const boShift = (a, b) => a + b - 7              // the one with all four demands on Z
+const BO_T = [...Array(40).keys()].map(i => i + 7) // {7, 8, …, 46}, a window on T
+
+t('the twentieth subject holds one real concept and reports no structural faults',
+  BO.id === 'binary-operations'
+  && BO.subjectId === 'operations-and-axioms'
+  && BO.name === 'Binary operations and axioms'
+  && OA.subject.id === 'operations-and-axioms'
+  && OA.concepts.length === 1
+  && allKnowledgePoints(OA).length === 3
+  && ontologyProblems(OA).length === 0
+  && fidelityMismatches(OA).length === 0
+  && cycles(OA).length === 0
+  && isTeachable(OA, 'binary-operations')
+  && isPractisable(OA, 'binary-operations'),
+  `${OA.concepts.length} concept(s); ${ontologyProblems(OA).join('; ') || 'no faults'}`)
+/*
+ * THE REGISTRY POSITION, AND THE RELATIONAL CLAIM THAT OUTLIVES IT. The literal
+ * index is asserted because this group is the one that added it — the rule the
+ * ontology.ts entries above state is that a position belongs to the change that
+ * last moved it — and the claim that stays meaningful when a twenty-first subject
+ * appends is the second half: this subject comes after BOTH subjects holding its
+ * prerequisites. That is the first time a founding group has had two of those to
+ * check rather than one.
+ */
+const oaAt = id => ONTOLOGIES.findIndex(o => o.subject.id === id)
+t('it is registered TWENTIETH, and sits behind both subjects holding its prerequisites',
+  ONTOLOGIES[19] === OA
+  && ONTOLOGIES.length === 20
+  && oaAt('functions-and-inverses') < oaAt('operations-and-axioms')
+  && oaAt('plane-geometry') < oaAt('operations-and-axioms')
+  && !!conceptById(getOntology('functions-and-inverses'), 'functions-formally')
+  && !!conceptById(getOntology('plane-geometry'), 'isometries-and-symmetry')
+  // And it displaced nothing: `data-summaries` is the index eight groups above
+  // have each had to re-assert, and appending leaves it where it was.
+  && oaAt('data-summaries') === 14,
+  `functions at ${oaAt('functions-and-inverses')}, geometry at ${oaAt('plane-geometry')}, `
+  + `this at ${oaAt('operations-and-axioms')}`)
+t('three points numbering from 1, each with a task, and no chain left unable to be evidence',
+  BO_POINTS.map(p => p.position).join(',') === '1,2,3'
+  && BO_POINTS.every(p => p.conceptId === 'binary-operations')
+  && BO_POINTS.every(p => tasksForPoint(p.id).length === 1)
+  && BO_TASKS.length === 3
+  && BO_POINTS.map(p => p.workedExample.subgoals.length).join(',') === '4,5,4'
+  && questionCoverage(OA).chains === 3
+  && questionCoverage(OA).questions === 13
+  && questionCoverage(OA).authoredAsQuestions === 13,
+  `${BO_TASKS.length} tasks, `
+  + `${questionCoverage(OA).authoredAsQuestions}/${questionCoverage(OA).questions} authored`)
+/*
+ * THE FIRST POINT: THE TWO DEMANDS THAT COME FIRST, AND THAT FAIL SEPARATELY.
+ *
+ * The three rules are checked over all nine pairs by running them, so "all nine
+ * products are in S" is a count and not a transcription. The two failures are
+ * asserted as DISJOINT, which is the point's actual claim: addition answers every
+ * pair and escapes, division never escapes and fails to answer.
+ */
+t('the pair is ordered, so there are nine inputs and not six',
+  boPairs(BO_S).length === 9
+  && new Set(boPairs(BO_S).map(p => p.join(','))).size === 9
+  // The asymmetry the first subgoal uses to settle it, on a rule not under test.
+  && 1 - (-1) === 2 && (-1) - 1 === -2,
+  `${boPairs(BO_S).length} ordered pairs`)
+t('multiplication keeps all nine answers inside S, which is the only one that does',
+  boPairs(BO_S).every(([a, b]) => BO_S.includes(a * b))
+  && boPairs(BO_S).map(([a, b]) => a * b).length === 9
+  // The nine products as the worked example lists them, row by row.
+  && BO_S.map(a => BO_S.map(b => a * b).join(',')).join(' | ') === '1,0,-1 | 0,0,0 | -1,0,1',
+  BO_S.map(a => BO_S.map(b => a * b).join(',')).join(' | '))
+t('addition answers every pair and escapes on exactly two, which is the second demand alone',
+  // It answers all nine — there is no undefined sum — and lands outside on TWO,
+  // which is the figure this assertion was written claiming four and had to be
+  // corrected to. The two are the extremes, (−1, −1) and (1, 1), so the only
+  // escapes are the pairs that double the ends; the material names (1, 1) and
+  // claims no count, which is why it needed no correction.
+  boPairs(BO_S).every(([a, b]) => Number.isFinite(a + b))
+  && boPairs(BO_S).filter(([a, b]) => !BO_S.includes(a + b)).length === 2
+  && boPairs(BO_S).filter(([a, b]) => !BO_S.includes(a + b))
+    .map(([a, b]) => `${a}+${b}`).join(' ') === '-1+-1 1+1'
+  && boPairs(BO_S).some(([a, b]) => a === 1 && b === 1 && a + b === 2)
+  && !BO_S.includes(2),
+  `${boPairs(BO_S).filter(([a, b]) => !BO_S.includes(a + b)).length} of 9 escape`)
+t('division escapes on NONE and fails to answer on three, so the two failures are disjoint',
+  // The six pairs it answers: every quotient is in S, so the escape addition
+  // suffered never happens here.
+  boPairs(BO_S).filter(([, b]) => b !== 0).every(([a, b]) => BO_S.includes(a / b))
+  && boPairs(BO_S).filter(([, b]) => b !== 0).length === 6
+  // The three it does not: b = 0, and the reason is that nothing times 0 is 1.
+  && boPairs(BO_S).filter(([, b]) => b === 0).length === 3
+  && BO_S.every(x => x * 0 !== 1),
+  `${boPairs(BO_S).filter(([, b]) => b !== 0).length} answered, all inside`)
+t('the count of operations is the pair count in the exponent and the set size in the base',
+  3 ** 9 === 19683
+  && 2 ** 4 === 16
+  && boTask('how-many-operations-a-finite-set-admits-1').reference === '19683'
+  && boTask('how-many-operations-a-finite-set-admits-1').at.n === '3'
+  // The exponent really is the pair count at both bindings, which is what makes
+  // the expression a statement about operations rather than a formula.
+  && boPairs(BO_S).length === 3 * 3
+  && boPairs([0, 1]).length === 2 * 2,
+  `3^9 = ${3 ** 9}, 2^4 = ${2 ** 4}`)
+/*
+ * THE SECOND POINT: THE TWO LAWS, AND THE TRIPLE THAT HIDES ONE.
+ *
+ * The gap is computed by RUNNING both groupings rather than by evaluating
+ * 2a − 2c, so the agreement between the two methods is a result. The family on
+ * which the gap vanishes is checked as an exact characterisation in both
+ * directions — zero whenever the ends match, non-zero whenever they do not —
+ * because "the test can pass on a failing operation" is the point's whole
+ * content and a one-sided check would miss half of it.
+ */
+const boGap = (a, b, c) => boDouble(boDouble(a, b), c) - boDouble(a, boDouble(b, c))
+t('the doubling rule is commutative everywhere and the check needs no cases',
+  boTriples([...Array(21).keys()].map(i => i - 10))
+    .every(([a, b]) => boDouble(a, b) === boDouble(b, a))
+  // And off the shape: the rule reaches a and b only through their sum.
+  && boDouble(3, 5) === boDouble(5, 3)
+  && boDouble(7, 125) === 2 * (7 + 125),
+  `2(a+b) symmetric over ${21 * 21} pairs`)
+t('and the gap between its groupings is 2a - 2c, computed by running both sides',
+  boTriples([...Array(15).keys()].map(i => i - 7))
+    .every(([a, b, c]) => boGap(a, b, c) === 2 * a - 2 * c)
+  // The two bindings the material and the task use, recomputed through the rule.
+  && boDouble(boDouble(1, 0), 0) === 4
+  && boDouble(1, boDouble(0, 0)) === 2
+  && boGap(1, 0, 0) === 2
+  && boDouble(boDouble(2, 3), 2) === 24
+  && boDouble(2, boDouble(3, 2)) === 24
+  && boGap(2, 3, 2) === 0
+  // And the expansion the second subgoal gives, as a third independent route.
+  && boTriples([...Array(9).keys()].map(i => i - 4)).every(([a, b, c]) =>
+    boDouble(boDouble(a, b), c) === 4 * a + 4 * b + 2 * c
+    && boDouble(a, boDouble(b, c)) === 2 * a + 4 * b + 4 * c),
+  `gap(1,0,0) = ${boGap(1, 0, 0)}, gap(2,3,2) = ${boGap(2, 3, 2)}`)
+t('the gap is zero EXACTLY when the ends match, which is why a careless triple passes',
+  boTriples([...Array(15).keys()].map(i => i - 7))
+    .every(([a, b, c]) => (boGap(a, b, c) === 0) === (a === c))
+  // Both directions named, since a one-sided check would allow a gap that is
+  // zero everywhere and would read as "associative" rather than as "untested".
+  && boTriples([...Array(15).keys()].map(i => i - 7)).some(([a, b, c]) => boGap(a, b, c) !== 0)
+  && boTask('the-gap-between-the-two-groupings-1').reference === '2'
+  && boTask('the-gap-between-the-two-groupings-1').at.l === '4'
+  && boTask('the-gap-between-the-two-groupings-1').at.r === '2',
+  `zero iff a === c over ${15 ** 3} triples`)
+t('the left-input rule is associative everywhere and commutative at no distinct pair',
+  boTriples([...Array(15).keys()].map(i => i - 7))
+    .every(([a, b, c]) => boLeft(boLeft(a, b)) === boLeft(a) && boLeft(a) === a)
+  // Associativity, written as the two groupings rather than as a simplification.
+  && boTriples([...Array(15).keys()].map(i => i - 7))
+    .every(([a, b, c]) => boLeft(boLeft(a)) === boLeft(a))
+  // And it fails commutativity at every pair of distinct members, which is the
+  // strongest form of "not commutative" and stronger than the point claims.
+  && boPairs([...Array(15).keys()].map(i => i - 7))
+    .every(([a, b]) => (boLeft(a) === boLeft(b)) === (a === b)),
+  'left projection: associative, commutative only on the diagonal')
+/*
+ * THE THIRD POINT: AN IDENTITY THAT IS NOT 0, AND INVERSES THAT LEAVE WITH THE
+ * SET RATHER THAN WITH THE RULE.
+ *
+ * Every one of the four demands is re-checked on `boShift` over a window, and
+ * then re-checked on the SAME rule restricted to T — which is the only way the
+ * point's claim is assertable, since the claim is that three of the four survive
+ * the restriction and one does not.
+ */
+const boWindow = [...Array(21).keys()].map(i => i - 10)
+t('the shift rule has an identity of 7 and not 0, and the condition loses its a',
+  // 0 fails, which is the first subgoal.
+  boWindow.some(a => boShift(0, a) !== a)
+  && boWindow.every(a => boShift(0, a) === a - 7)
+  // 7 works on BOTH sides and for every a in the window, which is what "for
+  // every a" means and is why one number can serve all of them.
+  && boWindow.every(a => boShift(7, a) === a && boShift(a, 7) === a)
+  // And it is the ONLY one that does, searched rather than assumed.
+  && boWindow.filter(e => boWindow.every(a => boShift(e, a) === a && boShift(a, e) === a))
+    .join(',') === '7',
+  `identity candidates that work: ${boWindow.filter(e => boWindow.every(a => boShift(e, a) === a)).join(',') || 'none'}`)
+t('and on the integers every member inverts, the inverse being twice the identity less it',
+  boWindow.every(a => boShift(a, 2 * 7 - a) === 7 && boShift(2 * 7 - a, a) === 7)
+  && 2 * 7 - 3 === 11
+  && boShift(3, 11) === 7
+  && 2 * 7 - 9 === 5
+  && boShift(9, 5) === 7
+  // Associative and closed on Z, so all four demands really do hold there.
+  && boTriples(boWindow).every(([a, b, c]) =>
+    boShift(boShift(a, b), c) === boShift(a, boShift(b, c))
+    && boShift(boShift(a, b), c) === a + b + c - 14)
+  && boTask('the-inverse-against-an-identity-that-is-not-zero-1').reference === '11'
+  && boTask('the-inverse-against-an-identity-that-is-not-zero-1').at.e === '7',
+  `inverse of 3 is ${2 * 7 - 3}, of 9 is ${2 * 7 - 9}`)
+t('restricted to the integers from 7 up it keeps three demands and loses only the fourth',
+  // CLOSED: the smallest answer is 7 ∗ 7 = 7, so nothing drops below the floor.
+  BO_T.every(a => BO_T.every(b => boShift(a, b) >= 7))
+  && boShift(7, 7) === 7
+  // ASSOCIATIVE: unchanged, the rule not having moved.
+  && boTriples(BO_T.slice(0, 8)).every(([a, b, c]) =>
+    boShift(boShift(a, b), c) === boShift(a, boShift(b, c)))
+  // IDENTITY: still 7, and 7 is still a member.
+  && BO_T.includes(7)
+  && BO_T.every(a => boShift(7, a) === a && boShift(a, 7) === a)
+  // INVERSES: exactly one member keeps one, and it is the identity itself. The
+  // inverse of 9 is still 5 and 5 is simply not in the set, which is the point —
+  // the inverse was never missing, the SET stopped holding it.
+  && BO_T.filter(a => BO_T.some(b => boShift(a, b) === 7)).join(',') === '7'
+  && !BO_T.includes(5)
+  && boShift(9, 5) === 7,
+  `members of T with an inverse: ${BO_T.filter(a => BO_T.some(b => boShift(a, b) === 7)).join(',')}`)
+/*
+ * THE SHAPE CHECKS, which are the same five every founding group has made plus
+ * the two this subject owes.
+ */
+t('all thirteen subgoals ship a written question, each ending in a question mark',
+  BO_SUBGOALS.length === 13
+  && BO_SUBGOALS.every(s => typeof s.socratic === 'string' && s.socratic.trim().endsWith('?'))
+  && BO_SUBGOALS.every(s => !!s.label && !!s.detail),
+  `${BO_SUBGOALS.filter(s => !s.socratic?.trim().endsWith('?')).map(s => s.label).join('; ') || 'all end in ?'}`)
+t('no point claims a figure and none is timed, both for stated reasons',
+  BO_POINTS.every(p => p.visualRef === undefined)
+  && BO_POINTS.every(p => p.automaticityTarget === undefined),
+  'no visualRef, no automaticityTarget')
+t('all three objectives name a kind this concept really serves, and it is only evaluate',
+  BO.objectives.length === 3
+  && BO.objectives.every(o => o.taskKinds.length > 0)
+  && BO.objectives.every(o => o.taskKinds.every(k => BO_TASKS.some(x => x.kind === k)))
+  && BO.objectives.every(o => o.taskKinds.join(',') === 'evaluate')
+  // The three refusals, asserted as refusals: `counterexample` is the one the
+  // concept's header argues about at length, since three of the four demands are
+  // universally quantified and a counterexample is exactly what refutes them —
+  // the kind cannot carry an operation as a declared symbol, so the demand is met
+  // by the second task's gap instead.
+  && BO.objectives.every(o => !o.taskKinds.includes('counterexample')
+    && !o.taskKinds.includes('justify') && !o.taskKinds.includes('state')
+    && !o.taskKinds.includes('transform_to_form')),
+  BO.objectives.map(o => o.taskKinds.join('/')).join(' '))
+t('no task carries a domain condition, a form or a unit, there being nothing undefined',
+  BO_TASKS.every(x => x.kind === 'evaluate')
+  && BO_TASKS.every(x => x.domainConditions === undefined)
+  && BO_TASKS.every(x => x.form === undefined)
+  && BO_TASKS.every(x => x.unit === undefined)
+  && BO_TASKS.every(x => x.acceptsUnevaluated === undefined)
+  // Division appears in the first point's worked example and in NO task, which
+  // is deliberate: the undefinedness of 1 ÷ 0 is the example's content and would
+  // be an authoring fault in a task.
+  && BO_TASKS.every(x => !x.given.includes('/')),
+  BO_TASKS.map(x => x.given).join(' | '))
+t('it declares no edges, so the single concept is its own root, and both needs are outside',
+  OA.edges.length === 0
+  && roots(OA).length === 1
+  && roots(OA)[0] === 'binary-operations'
+  && prerequisitesOf(OA, 'binary-operations').length === 0
+  // The two prerequisites are real, authored, and in two OTHER subjects — which
+  // is why the edges are `links` entries rather than a tidy-up away from living
+  // here. tests/atlas.mjs asserts where they do live.
+  && isTeachable(getOntology('functions-and-inverses'), 'functions-formally')
+  && isTeachable(getOntology('plane-geometry'), 'isometries-and-symmetry')
+  && !OA.concepts.some(c => c.id === 'functions-formally' || c.id === 'isometries-and-symmetry'),
+  `${OA.edges.length} edges; root ${roots(OA).join(',')}`)
+/*
+ * THE REFUSAL THIS FILING RESTS ON, AND IT IS A DIFFERENT SHAPE FROM THE SEVEN
+ * FOUNDING GROUPS BEFORE IT.
+ *
+ * Each of those was refused by a host that had written the concept out of its own
+ * `covers` by name — a claim about what that subject does not CONTAIN, which a
+ * string test reads directly. `plane-geometry` holds `isometries-and-symmetry`
+ * and declines the ABSTRACTION of it: "The GROUP is absent, and deliberately",
+ * naming this concept as what abstracts the composition facts it does teach. That
+ * is a claim about what the subject will not DO.
+ *
+ * So the assertable form is three-part: that subject holds the prerequisite and
+ * not this concept, its `covers` says so in the words it used, and this subject
+ * honours the division by never using the word the decline turns on. The third
+ * part is the one with teeth — a later pass that introduced "group" into the
+ * material would make `plane-geometry`'s printed sentence false and nothing else
+ * would notice.
+ */
+t('the subject holding its nearer prerequisite declined the abstraction in shipped prose',
+  isTeachable(getOntology('plane-geometry'), 'isometries-and-symmetry')
+  && !getOntology('plane-geometry').concepts.some(c => c.id === 'binary-operations')
+  && /The GROUP is absent, and deliberately/.test(getOntology('plane-geometry').subject.covers)
+  && /`binary-operations`/.test(getOntology('plane-geometry').subject.covers),
+  getOntology('plane-geometry').subject.covers.match(/The GROUP is absent[^.]*\./)?.[0] ?? 'absent')
+t('and this subject honours it: the word the decline turns on appears in no point or task',
+  BO_POINTS.every(p => !/\bgroup\b/i.test(p.statement))
+  && BO_SUBGOALS.every(s => !/\bgroup\b/i.test(s.detail) && !/\bgroup\b/i.test(s.socratic))
+  && BO_TASKS.every(x => !/\bgroup\b/i.test(x.prompt))
+  && BO_POINTS.every(p => !/\bgroup\b/i.test(p.workedExample.problem)
+    && !/\bgroup\b/i.test(p.workedExample.answer))
+  // The `covers` DOES use it, once, to say the word is not used — which is the
+  // boundary being stated rather than broken, so the test distinguishes the two.
+  && /The word GROUP is never used/.test(OA.subject.covers)
+  && /`groups`/.test(OA.subject.covers),
+  BO_SUBGOALS.filter(s => /\bgroup\b/i.test(s.detail)).map(s => s.label).join('; ') || 'none')
+/*
+ * THE TWO LAWS ARE CITED AND NOT RE-PROVED, which is the boundary against
+ * ALREADY-AUTHORED material and the one no refusal list could have carried.
+ *
+ * `integer-arithmetic` teaches commutativity and associativity as permission to
+ * reorder 8 · 7 · 125, and `order-of-operations` shows subtraction and division
+ * failing associativity with 20 − 8 − 5. Both are in this concept's gate. So the
+ * test has two halves: this concept's material must not re-derive either (its
+ * tasks contain no reordering of an ordinary product and no 20 − 8 − 5), and the
+ * two existing concepts must still hold what is being cited — a later edit that
+ * removed either would leave this subject resting on a citation to nothing.
+ */
+const BO_CITED = allKnowledgePoints(getOntology('arithmetic-foundations'))
+t('the two rearranging laws are still taught below, which is what makes citing them honest',
+  BO_CITED.some(p => p.id === 'regrouping-makes-arithmetic-easier'
+    && /[Cc]ommutativity and associativity/.test(p.statement))
+  && BO_CITED.some(p => p.id === 'equal-rank-goes-left-to-right'
+    && /not associative/.test(p.statement))
+  // And this concept adds the half neither can reach: an operation with exactly
+  // one of the two laws. Asserted on the recomputed functions, not on the prose.
+  && boTriples([1, 2]).some(([a, b, c]) => boGap(a, b, c) !== 0)
+  && boPairs([1, 2]).every(([a, b]) => boDouble(a, b) === boDouble(b, a))
+  && boPairs([1, 2]).some(([a, b]) => boLeft(a) !== boLeft(b)),
+  'both cited concepts present; this one exhibits each law without the other')
+t('its pattern is the map node\'s unchanged, so recognition did not move with the material',
+  String(BO.scope.match) === String(/\b(binary operation|magma \(algebra\)|monoid|semigroup)\b/i)
+  && BO.fidelity === 'checked'
+  && BO.caveat === undefined
+  && BO.scope.hint === 'binary operation closure associative identity inverse cayley table',
+  String(BO.scope.match))
+t('and the recall shortfall is named rather than quietly widened, two of it already claimed',
+  // The five titles that ARE this concept's content and match nothing here.
+  !BO.scope.match.test('Closure (mathematics)')
+  && !BO.scope.match.test('Associative property')
+  && !BO.scope.match.test('Commutative property')
+  && !BO.scope.match.test('Identity element')
+  && !BO.scope.match.test('Inverse element')
+  // What it does match: three of its four branches.
+  && BO.scope.match.test('Binary operation')
+  && BO.scope.match.test('Monoid')
+  && BO.scope.match.test('Semigroup')
+  // AND THE REASON WIDENING IS NOT A ONE-LINE FIX: two of the five are already
+  // claimed by `integer-arithmetic`, so adding them here would make
+  // `conceptsInOffering` return two concepts for one page and order them by
+  // pattern source length. That disagreement is a change of its own.
+  && conceptById(getOntology('arithmetic-foundations'), 'integer-arithmetic')
+    .scope.match.test('Associative property')
+  && conceptById(getOntology('arithmetic-foundations'), 'integer-arithmetic')
+    .scope.match.test('Commutative property'),
+  `monoid: ${BO.scope.match.test('Monoid')}, identity element: ${BO.scope.match.test('Identity element')}`)
+/*
+ * THE FOURTH BRANCH IS DEAD, AND IT IS ASSERTED AS DEAD RATHER THAN REPAIRED.
+ *
+ * `magma \(algebra\)` can never match the title "Magma (algebra)", and the cause
+ * is the trailing `\b` shared by the whole alternation: `\b` after a `)` needs a
+ * WORD character on the other side, and a title ends there. So the branch fires
+ * only on something like "Magma (algebra)x", which no encyclopaedia title is. The
+ * seventy-fourth promotion carried the pattern across verbatim, found this by
+ * running the assertion it expected to pass, and left it alone.
+ *
+ * WHY IT WAS NOT RETIRED, since there is a precedent for retiring one — the
+ * fortieth promotion dropped `radical-equations`' dead `/\bradical equation\b/i`
+ * and recorded that retiring a dead branch is not narrowing. That branch was the
+ * WHOLE pattern, so dropping it moved the recognition figure by exactly one and
+ * the arithmetic was visible. This one is one of four, so the pattern would
+ * survive and the figure would not move — but `conceptsInOffering` sorts matched
+ * concepts by pattern SOURCE LENGTH descending, and shortening this pattern from
+ * 61 characters to 42 could reorder a collision with some other concept without
+ * anything here noticing. Two different reasons to touch it, one unverifiable
+ * side effect, and no learner-visible gain: the honest move is to assert the
+ * behaviour so the next reader finds the claim rather than discovering it.
+ *
+ * THE ONE-CHARACTER FIX, for whoever does take it: the `\b` is outside the group
+ * and the three live branches all end in a word character, so moving the boundary
+ * inside — `(binary operation\b|magma \(algebra\)|monoid\b|semigroup\b)` — would
+ * revive this branch and change nothing else. That is a change of its own and it
+ * belongs with a measurement of what else it reorders.
+ */
+t('its fourth branch is dead on the title it was written for, which is asserted not fixed',
+  !BO.scope.match.test('Magma (algebra)')
+  && !BO.scope.match.test('Magma (algebra) and rings')
+  // The cause, isolated: without the trailing boundary the same branch matches.
+  && /\b(binary operation|magma \(algebra\)|monoid|semigroup)/i.test('Magma (algebra)')
+  // And it is the boundary and not the escaping, since the parenthesised form
+  // matches fine when a word character follows.
+  && BO.scope.match.test('Magma (algebra)x')
+  // The three live branches, so the pattern is not dead — only this branch is.
+  && ['Binary operation', 'Monoid', 'Semigroup'].every(s => BO.scope.match.test(s)),
+  `magma: ${BO.scope.match.test('Magma (algebra)')}, without \\b: `
+  + `${/\b(binary operation|magma \(algebra\)|monoid|semigroup)/i.test('Magma (algebra)')}`)
 
 console.log(`\n${questionCoverageLine(EXPONENTS_AND_LOGARITHMS)}`)
 console.log(

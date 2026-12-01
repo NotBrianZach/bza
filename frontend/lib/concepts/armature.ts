@@ -406,7 +406,12 @@ export const REGIONS: Region[] = [
     // inherits the departing node's place — and there is none to inherit it
     // here: `isometries-and-symmetry`'s only dependent anywhere is
     // `binary-operations`, in `abstract-algebra`, so an anchor cannot be taken
-    // from it. Paravgrad's fallback is to pick off the region's own `because`,
+    // from it. (The dependent is unchanged and the locator is not: the
+    // seventy-fourth authored it into `operations-and-axioms`, so it is a
+    // concept rather than a node of that area. The argument is untouched — a
+    // dependent outside the area could not supply an anchor then and cannot
+    // now, and being authored puts it further out of reach rather than nearer.)
+    // Paravgrad's fallback is to pick off the region's own `because`,
     // and this region's two other anchors already hold the compass and the
     // straight line it describes. What is left is the node holding the
     // departing node's CONTENT: the same translations, rotations and
@@ -1357,6 +1362,28 @@ export const REGIONS: Region[] = [
   {
     id: 'tellgrad', name: 'Tellgrad', epithet: 'The Rising Chorus',
     km: 3700, area: 'abstract-algebra', xy: { x: 0.781, y: 0.409 },
+    // The seventy-fourth promotion authored `binary-operations` into
+    // `operations-and-axioms`, the first material ever written in this area, and
+    // `armatureProblems` requires every authored subject to be claimed by
+    // exactly one region — so founding a subject without touching this file
+    // fails loudly, which is the good kind of failure and is why that check
+    // exists. This region's `area` is where the concept came from, so the claim
+    // belongs here and there was nothing to weigh.
+    //
+    // NO SLOT EMPTIED, unlike the fourteenth through sixteenth promotions out of
+    // Druuvruke: the departing node was none of the three anchors below, so
+    // there was no refill to argue.
+    //
+    // BUT A DURABILITY WAS SPENT, which is the shape the seventy-first and
+    // seventy-second recorded without a slot emptying. `groups`' only `needs` is
+    // the concept just authored, so it is READY now and was not before. The
+    // argument above Hasspab — that no anchor can be durable while sitting one
+    // step above authored material, because a durable node's gate is the area's
+    // own cheapest next filing — has therefore arrived here, and it arrives with
+    // the first anchor rather than the third. Fourteen nodes is nine clear of
+    // the stub floor, so unlike the three areas sitting ON it this region cannot
+    // borrow the floor's accidental durability either.
+    authored: ['operations-and-axioms'],
     anchors: ['groups', 'subgroups-and-cosets', 'group-homomorphisms'],
     because: 'The Choir rules by the collective respect of the other kulns, and Morrenian philosophy holds a society together through "local cohesion and understood hierarchical responsibilities". Structure, nesting, and what is preserved when you map one hierarchy onto another.',
   },

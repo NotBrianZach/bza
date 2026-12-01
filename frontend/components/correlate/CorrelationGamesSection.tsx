@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, Loader2, Pencil, Shuffle, Trash2 } from 'lucide-react'
+import { ArrowRight, Loader2, Pencil, Plus, Shuffle, Trash2 } from 'lucide-react'
 import { track } from '@/lib/analytics'
 import { timeAgo } from '@/lib/timeAgo'
 import { correlateQueries, fetchAvailableMedia } from '@/lib/queries/correlate'
@@ -198,6 +198,46 @@ export default function CorrelationGamesSection({
         </p>
       )}
 
+      {/* ── START ONE, IN ONE CLICK ─────────────────────────────────────────
+          The five openable games as pills, above the strip rather than inside
+          it. They used to be cards appended AFTER the active sessions in the
+          same `overflow-x-auto` row, which meant a player with six games on the
+          go had to scroll horizontally past all six to reach "Play Tag" — the
+          commonest thing anybody wants from this section was the least
+          reachable thing in it, and on a phone the Play buttons were entirely
+          off-screen.
+
+          Pills rather than a second row of cards because the information a card
+          carried — tagline, media chips — is browsing, and browsing is what
+          /play is for and what the band's own link offers. The tagline survives
+          as the title attribute, so it is still one hover away.
+
+          `openingGames()` is derived, not listed, so a twelfth game arrives
+          here by existing; see switching.ts. It is five today: Tag, Duel,
+          Transformation, Investigation, Navigation. */}
+      <div className="flex flex-wrap items-center gap-1.5 mb-3">
+        <span className="text-[10px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mr-0.5">
+          Start one
+        </span>
+        {openingGames().map(game => {
+          const accent = ACCENT_CLASSES[game.accent]
+          return (
+            <button
+              key={game.id}
+              onClick={() => start(game.id)}
+              disabled={starting !== null}
+              title={game.tagline}
+              className={`inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full border transition-colors disabled:opacity-50 ${accent.ring} ${accent.bg} ${accent.text} hover:brightness-95 dark:hover:brightness-110`}
+            >
+              {starting === game.id
+                ? <Loader2 size={10} className="animate-spin" />
+                : <Plus size={10} />}
+              {game.name}
+            </button>
+          )
+        })}
+      </div>
+
       <div className="flex gap-3 overflow-x-auto pb-1">
         {sessions.map(s => {
           const game = getGame(s.mode)
@@ -266,7 +306,15 @@ export default function CorrelationGamesSection({
           )
         })}
 
-        {openingGames().map(game => {
+        {/* The full cards survive for the empty state ONLY.
+            With games in progress they said the same five things the pill row
+            above now says, and said them further to the right — duplication
+            that cost exactly the scroll this change exists to remove. With
+            nothing in progress there is no strip to compete with and no scroll
+            to cause, and a first-time visitor gets the taglines and the media
+            each game can be played in, which is the one moment that reading is
+            worth the space. */}
+        {sessions.length === 0 && openingGames().map(game => {
           const accent = ACCENT_CLASSES[game.accent]
           const playable = resolveMedia(game.media).filter(m => media.includes(m))
           return (

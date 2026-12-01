@@ -2414,7 +2414,11 @@ const A_MODULUS_AND_ITS_TOTIENT: VariableDeclaration[] = [
  * one that was needed. The quotient is exact at every binding anybody would write
  * — the order divides φ(n) — and that is the fact `fermat-euler` deliberately does
  * NOT prove, since it needs the group structure `binary-operations` and
- * `subgroups-and-cosets` are nodes for.
+ * `subgroups-and-cosets` supply. `binary-operations` stopped being a node at the
+ * seventy-fourth promotion and is a concept of `operations-and-axioms`;
+ * `subgroups-and-cosets` is still a node, and it is the half the proof turns on,
+ * so what this comment says `fermat-euler` does not prove is as out of reach as
+ * it was.
  *
  * `f - d*q` was the alternative and is refused: the remainder is 0 for every such
  * binding, so a learner could answer it without reading either number. A figure
@@ -21920,6 +21924,173 @@ export const TASKS: PracticeTask[] = [
     // proved there, and nothing here claims otherwise.
     reference: '17',
     at: { x1: '3', x2: '3', y1: '2', y2: '2' },
+  },
+  /*
+   * ── `binary-operations`, THE SEVENTY-FOURTH PROMOTION ─────────────────────
+   *
+   * THREE TASKS, ONE PER KNOWLEDGE POINT, ALL `evaluate`, settled by exact
+   * integer arithmetic with no worker. This is the first concept of
+   * `operations-and-axioms`, the twentieth subject, so the list is not inherited
+   * from anything and the shape is this subject's to set.
+   *
+   * THE RULABILITY ARGUMENT HAS TO BE MADE HERE AND NOT CITED, because THREE OF
+   * THE FOUR DEMANDS THIS CONCEPT TEACHES ARE VERDICTS. "Is this closed", "is
+   * this associative", "is this commutative" are each a yes, and `evaluate`
+   * grades an expression. The sharp test is the seventy-third's — a rulability
+   * refusal survives only where the number a task would ask for is one the
+   * learner could produce WITHOUT the concept — and the weak way to pass it is
+   * to find a quantity in the neighbourhood of a verdict and ask for that. None
+   * of these three is that:
+   *
+   *  - The first asks how many operations a finite set admits, and the two
+   *    POSITIONS of the expression are the two demands rather than a proxy for
+   *    them. The exponent is the number of ordered pairs, which is every pair
+   *    getting an answer; the base is the size of the set the answers are drawn
+   *    from, which is every answer landing inside. A learner who has written
+   *    `n^(n*n)` has said what an operation on a set is. The second binding
+   *    takes it to the two-member case, where the four cells and sixteen
+   *    fillings can be written out by hand, so the exponent is seen to be a
+   *    pair count rather than a formula.
+   *  - The second asks for the GAP between the two groupings, and this is the
+   *    strongest of the three. A non-zero gap is not evidence about
+   *    associativity, it IS the refutation — "these two expressions are not the
+   *    same number" is the whole content of the counterexample, and `evaluate`
+   *    can hold it where `counterexample` cannot (see the concept's header on
+   *    why that kind does not fit). The second binding is what earns the task:
+   *    the same expression at the triple anybody reaches for first returns 0,
+   *    so the learner observes a test passing on an operation that fails.
+   *  - The third asks for an inverse against an identity that is neither 0 nor
+   *    1. 2·7 − 3 = 11 is trivial arithmetic and is unreachable without the
+   *    concept, because the 7 is not in the question — it is what the worked
+   *    example's second subgoal located by cancelling the a out of a + e − 7 = a.
+   *    The second binding returns 5, a number that is an inverse on the integers
+   *    and is NOT in the set the prompt restricts to, which is the fourth demand
+   *    failing on its own.
+   *
+   * WHY THE IDENTITY ITSELF IS NOT A TASK, which was the obvious fourth and is
+   * refused on the seventieth's rule rather than on effort. The identity of
+   * a + b − 7 is 7, and 7 is printed in the rule — so a learner could answer
+   * without reading anything, by the same route that makes a remainder of 0 a
+   * free mark. What is askable is what the identity BUYS, which is the inverse,
+   * and that is the third task. The alternative was a rule whose identity is not
+   * one of its own numerals, and every such rule at this level needs either a
+   * fraction or a modulus, neither of which is in this concept's gate.
+   *
+   * AND NONE OF THE THREE EXPRESSIONS IS CONSTANT OR AN IDENTITY. `n^(n*n)` was
+   * the one at risk of being neither — a single variable in two positions is
+   * exactly the shape that collapses — and it does not: 19683 and 16 at the two
+   * bindings. `l - r` is a plain difference and is zero on a family of triples
+   * rather than structurally, which is the second task's whole subject. `2*e - a`
+   * holds both numbers the learner needs and is not `14 - a`, deliberately: the
+   * literal 14 would hide that the number is twice the identity, and a learner
+   * who writes `14 - a` has memorised this rule's answer where one who writes
+   * `2*e - a` has the move.
+   */
+  {
+    id: 'how-many-operations-a-finite-set-admits-1',
+    knowledgePointId: 'an-operation-must-answer-every-ordered-pair-and-answer-inside-the-set',
+    kind: 'evaluate',
+    prompt:
+      'An operation on S must answer for every ORDERED pair from S, and each answer must be a '
+      + 'member of S — so a table for it has one cell per pair and each cell may be filled with '
+      + 'any member. For S = {−1, 0, 1} that is 3 · 3 = 9 cells with 3 choices each, '
+      + 'independently. Evaluate n^(n*n) at n = 3. Your answer is how many operations on a '
+      + 'three-member set there are, of which a · b is one and a + b is not. Now evaluate the '
+      + 'same expression at n = 2, where the whole thing can be checked by hand: 4 cells, 2 '
+      + 'choices each, 16 operations. The exponent is the pair count and the base is the set the '
+      + 'answers come from, which is why specifying a useful operation is the only way to get '
+      + 'one.',
+    given: 'n^(n*n)',
+    variables: [
+      { name: 'n', assumptions: { integer: true, positive: true } },
+    ],
+    // 3^9 = 19683, and 2^4 = 16 at the second binding. MAX_EXPONENT in
+    // numerals.ts is 64, so n*n stays inside what `exactValue` will expand for
+    // any n a prompt would bind here.
+    //
+    // THE SECOND BINDING IS IN THE PROMPT RATHER THAN A SECOND TASK, as the
+    // seventy-third's first task does and for the same reason: it is not a
+    // second question. The n = 2 case is where the exponent can be seen to be a
+    // count of PAIRS — four cells laid out and sixteen fillings enumerable — and
+    // split into its own task it could be served alone, leaving a learner who
+    // had only ever met `n^(n*n)` as a formula.
+    reference: '19683',
+    at: { n: '3' },
+  },
+  {
+    id: 'the-gap-between-the-two-groupings-1',
+    knowledgePointId: 'commutativity-and-associativity-are-separate-demands-neither-implying-the-other',
+    kind: 'evaluate',
+    prompt:
+      'On the integers let a ∗ b = 2(a + b). At the triple (1, 0, 0) the left grouping is '
+      + '(1 ∗ 0) ∗ 0 = 2 ∗ 0 = 4 and the right grouping is 1 ∗ (0 ∗ 0) = 1 ∗ 0 = 2. Evaluate '
+      + 'l - r at l = 4, r = 2. Your answer is the gap between the two groupings, and a gap that '
+      + 'is not 0 is itself the refutation: associativity asks for every triple, so one triple '
+      + 'where the two differ settles it. Now evaluate the same expression at the triple '
+      + '(2, 3, 2), where (2 ∗ 3) ∗ 2 = 10 ∗ 2 = 24 and 2 ∗ (3 ∗ 2) = 2 ∗ 10 = 24, so l = 24 and '
+      + 'r = 24: the gap is 0 and the test reports nothing. Expanding both sides gives '
+      + '4a + 4b + 2c and 2a + 4b + 4c, which differ by 2a − 2c — so the gap vanishes exactly '
+      + 'when the two ends of the triple match, and (2, 3, 2) is one of those. The operation is '
+      + 'commutative throughout, since it touches a and b only through a + b.',
+    given: 'l - r',
+    variables: [
+      { name: 'l', assumptions: { integer: true } },
+      { name: 'r', assumptions: { integer: true } },
+    ],
+    // 4 − 2 = 2, and 24 − 24 = 0 at the second triple. Both groupings
+    // recomputed from the rule rather than from the expansion: (1∗0)∗0 = 2∗0 = 4
+    // against 1∗(0∗0) = 1∗0 = 2, and (2∗3)∗2 = 10∗2 = 24 against 2∗(3∗2) =
+    // 2∗10 = 24. The expansion agrees — 4·1+4·0+2·0 = 4 and 2·1+4·0+4·0 = 2;
+    // 4·2+4·3+2·2 = 24 and 2·2+4·3+4·2 = 24 — so the two methods are a check on
+    // each other and neither is assumed.
+    //
+    // THE ZERO IS THE SECOND BINDING AND NEVER THE REFERENCE, which inverts the
+    // seventy-third's third task. There a 0 was the one answer the construction
+    // must not produce; here a 0 is a real and instructive answer that happens
+    // to be the wrong thing to have measured. It is not a structural zero — the
+    // gap is 2a − 2c, which is zero on the diagonal family and nowhere else —
+    // and the family is named in the prompt so the learner leaves with the
+    // reason rather than with the surprise.
+    //
+    // `2*a - 2*c` WAS THE ALTERNATIVE AND IS REFUSED. It is the derived formula,
+    // so a learner could answer it having never applied ∗ at all, and it hides
+    // the b — which the point wants visible, since the b agreeing on both sides
+    // is how the outer doubling's asymmetry is located.
+    reference: '2',
+    at: { l: '4', r: '2' },
+  },
+  {
+    id: 'the-inverse-against-an-identity-that-is-not-zero-1',
+    knowledgePointId: 'an-identity-and-an-inverse-are-located-by-their-conditions-not-recognised',
+    kind: 'evaluate',
+    prompt:
+      'On the integers let a ∗ b = a + b − 7. Its identity is not 0: the condition a ∗ e = a '
+      + 'reads a + e − 7 = a, the a cancels, and e = 7 — which is also why one number can serve '
+      + 'every a. An inverse of a is the b landing on that identity, so a + b − 7 = 7 and the '
+      + 'inverse is twice the identity less the member. Evaluate 2*e - a at e = 7, a = 3. Your '
+      + 'answer is the inverse of 3, and 3 ∗ 11 = 3 + 11 − 7 = 7 checks it. Now restrict the '
+      + 'same rule to T = {7, 8, 9, …}: it is still closed, still associative, and 7 is still '
+      + 'the identity and still a member. Evaluate the same expression at e = 7, a = 9 — the '
+      + 'answer is 5, which is not in T, so 9 has no inverse there. An identity does not bring '
+      + 'inverses with it.',
+    given: '2*e - a',
+    variables: [
+      { name: 'e', assumptions: { integer: true } },
+      { name: 'a', assumptions: { integer: true } },
+    ],
+    // 2·7 − 3 = 11, and 2·7 − 9 = 5 at the second binding. Checked through the
+    // rule both ways: 3 ∗ 11 = 3 + 11 − 7 = 7 = e, and 9 ∗ 5 = 9 + 5 − 7 = 7 = e
+    // — so 5 really is 9's inverse on the integers and the only thing wrong with
+    // it is that T does not contain it. That is the point: the inverse was never
+    // missing, the SET stopped holding it, and 14 − a reaches 7 or more only
+    // when a is 7 or less, so 7 is the one member of T that keeps one.
+    //
+    // THE IDENTITY IS BOUND RATHER THAN WRITTEN IN, which is what makes the task
+    // about the move instead of about this rule. `14 - a` would grade the same
+    // two answers and would hide that 14 is twice the identity; with `e` bound,
+    // a learner who has not located the 7 has nothing to substitute.
+    reference: '11',
+    at: { e: '7', a: '3' },
   },
 ]
 

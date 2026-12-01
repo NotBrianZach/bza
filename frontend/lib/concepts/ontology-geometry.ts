@@ -1584,8 +1584,11 @@ const subject: Subject = {
     'inscribed-angle theorem: that every isometry of the plane is a translation, a rotation, a ' +
     'reflection or a glide reflection needs an argument about where three fixed points can lie, ' +
     'not the definition. The GROUP is absent, and deliberately: the composition facts here are ' +
-    'the motivating example the axioms are abstracted from, and `binary-operations` in ' +
-    '`abstract-algebra` is the node that abstracts them. Then those same maps in coordinates, ' +
+    'the motivating example the axioms are abstracted from, and `binary-operations` is where ' +
+    'they are abstracted — a concept of `operations-and-axioms` now rather than the node it was ' +
+    'when this sentence was written, and the decline is unchanged by that: closure, ' +
+    'associativity, an identity and inverses as demands on a rule are not this subject\'s ' +
+    'business whether or not anybody has written them. Then those same maps in coordinates, ' +
     'which is the sentence this one used to end by excluding — it said every transformation ' +
     'written in coordinates was still mapped only, and that this subject\'s one coordinate ' +
     'concept was here for an edge rather than as the start of a syllabus. The second half of ' +
