@@ -1602,10 +1602,28 @@ const CONCEPTS: Concept[] = [
               label: 'Divide and watch the remainder',
               detail:
                 '7 · 100 = 700, leaving 574. 7 · 80 = 560, leaving 14. 7 · 2 = 14, leaving 0.',
+              socratic:
+                'Climbing the multiples of 19 one at a time was how you divided 137, but 1274 is a '
+                + 'long way up and counting sevens that far is an afternoon\'s work. Some multiples '
+                + 'of 7 cost nothing to write down, though — place value hands you 7 · 10 and '
+                + '7 · 1000 with no multiplying at all — so you can take a big chunk off 1274 in '
+                + 'one go and then start again on whatever is left of it. Find the biggest such '
+                + 'chunk that will fit, take it off, and keep going until no more will fit: of all '
+                + 'the numbers that process leaves behind, which one is the answer to the question '
+                + 'you were actually asked, and what would have had to be true of it for the '
+                + 'answer to come out the other way?',
             },
             {
               label: 'Collect the quotient',
               detail: '100 + 80 + 2 = 182, and the remainder is 0.',
+              socratic:
+                'Every bite left two numbers behind it: the piece of 1274 it took away — 700, then '
+                + '560, then 14 — and the count of sevens that piece was worth. A quotient is a '
+                + 'count of sevens and not a piece of 1274, so only one of those two columns can '
+                + 'supply it, and nowhere along the way did you work out 7 · 182. So which column '
+                + 'is the quotient assembled out of, what does it come to once all three bites are '
+                + 'put together, and why would adding up the other column instead have told you '
+                + 'nothing you did not already know?',
             },
             {
               label: 'State it as the definition requires',
@@ -1613,6 +1631,13 @@ const CONCEPTS: Concept[] = [
                 '1274 = 7 · 182 with nothing left over, so 7 divides 1274 and 182 is the other ' +
                 'factor. Note that finding one factor hands you a second one for free — factors ' +
                 'come in pairs.',
+              socratic:
+                'What you hold is 1274 = 7 · 182 with nothing left over, and that line plays no '
+                + 'favourites — it is as much a statement about the 182 as about the 7. Now suppose '
+                + 'somebody had simply spotted 7 · 182 = 1274 at a glance and never written down a '
+                + 'single subtraction: their line and yours would be the same line. So what second '
+                + 'divisibility fact does yours hand you for no further work, and what does their '
+                + 'shortcut settle about what the claim that 7 divides 1274 is a claim about?',
             },
           ],
           answer: '1274 = 7 · 182, so yes, with quotient 182',

@@ -21133,6 +21133,156 @@ export const TASKS: PracticeTask[] = [
     reference: '4',
     at: { c: '5', s: '1' },
   },
+
+  /*
+   * ── `cardinality`, THE SEVENTY-THIRD PROMOTION ────────────────────────────
+   *
+   * THREE TASKS, ONE PER KNOWLEDGE POINT, ALL `evaluate`, which is the host
+   * subject's shape for the second promotion running and needs no separate
+   * justification beyond the sixty-ninth's: every concept of
+   * `functions-and-inverses` has one task per point except
+   * `mathematical-induction`, which has two and said why.
+   *
+   * THE RULABILITY ARGUMENT IS MADE HERE RATHER THAN ASSERTED, because the run
+   * before this one judged this concept unrulable and the three tasks are the
+   * answer. The sixty-ninth's practice was "each task asks for the number the
+   * verdict turns on", and a weaker version of that is available to any concept
+   * at all — pick a quantity in the neighbourhood and ask for it. So the test
+   * these three are held to is sharper: the number must be one the learner could
+   * NOT produce without the concept.
+   *
+   *  - The first asks for a surplus, and the number alone is worthless. What
+   *    earns it is the SECOND binding: 20 − 10 = 10 and 40 − 20 = 20 from one
+   *    expression, which is the growth, which is the reason counting is
+   *    abandoned. A learner who computes it once has done arithmetic; twice, and
+   *    they have the premise of the point.
+   *  - The second asks for a position in a listing. This is the strongest of the
+   *    three and the reason is definitional rather than pedagogical: a set is
+   *    countable exactly when every member has a position, so the number IS the
+   *    property instantiated and not a proxy for it. There is no verdict left
+   *    over that the number fails to reach.
+   *  - The third asks for a digit gap. 4 − 3 = 1 is trivial arithmetic and is
+   *    the step of the proof: d is off row three because that difference is not
+   *    zero, and the construction's whole content is that it is never zero at
+   *    any place. So this is the inverse of the sixty-ninth's third task, where
+   *    0 meant the property held. Here ZERO IS THE FAILURE CASE and the answer
+   *    is never it — which is why the second binding is in the prompt, giving 1
+   *    again at a different place from a different pair of digits.
+   *
+   * NO TASK ASKS FOR A SET, A BIJECTION OR A LIST, which is the apology every
+   * concept in this neighbourhood has had to make. The pairing n ↦ 2n, the seven
+   * blocks of the listing and the five rows of the diagonal are all written out
+   * in the worked examples; what is asked for here is a difference, a position
+   * and a difference.
+   *
+   * AND NONE OF THE THREE EXPRESSIONS IS CONSTANT OR AN IDENTITY, which was a
+   * live risk on the first one. `2*k - k` is the natural way to write the
+   * surplus of a segment over its even part and it collapses to `k`, so the task
+   * would have asked for its own input. Binding the two sizes separately as
+   * `s - e` keeps both numbers the learner computed in the expression and makes
+   * the second binding say something — 40 and 20 are not twice 20 and 10 by
+   * accident, they are the same segment rule at a different cut.
+   */
+  {
+    id: 'the-surplus-of-a-segment-over-its-even-part-1',
+    knowledgePointId: 'a-pairing-survives-where-counting-stops-and-a-part-can-match-the-whole',
+    kind: 'evaluate',
+    prompt:
+      'Inside {1, 2, …, 20} there are 20 members and 10 even ones — 2, 4, …, 20 — so the even '
+      + 'members are exactly half. Evaluate s - e at s = 20, e = 10. Your answer is how many '
+      + 'members the segment has over and above its even part. Now move the cut and evaluate the '
+      + 'same expression at s = 40, e = 20: inside {1, 2, …, 40} the answer is 20, and inside '
+      + '{1, 2, …, 2k} it is k. Neither of the two sets you are comparing changed between those '
+      + 'two sums — only where you cut — so the surplus is not a deficit the counting numbers '
+      + 'have. The rule n ↦ 2n pairs them with the even ones exactly, 10 with 20 and 1013 with '
+      + '2026, and nothing is left over on either side.',
+    given: 's - e',
+    variables: [
+      { name: 's', assumptions: { integer: true } },
+      { name: 'e', assumptions: { integer: true } },
+    ],
+    // 20 − 10 = 10. At (40, 20) it is 20, and at (2k, k) it is k.
+    //
+    // THE SECOND BINDING IS IN THE PROMPT RATHER THAN IN A SECOND TASK, as the
+    // sixty-ninth's second task does, and for the same reason: it is not a
+    // second question. Split in two, a learner could be served either alone and
+    // be marked correct for believing that the evens are half of the counting
+    // numbers in the way they are half of a segment. Asked as one, the 10 and
+    // the 20 arrive together and the growth is the thing that was observed.
+    reference: '10',
+    at: { s: '20', e: '10' },
+  },
+  {
+    id: 'the-position-a-rational-takes-in-the-height-listing-1',
+    knowledgePointId: 'a-listing-need-not-be-increasing-and-that-is-what-puts-the-rationals-in-one',
+    kind: 'evaluate',
+    prompt:
+      'The positive rationals are listed by increasing total p + q, and within one total by '
+      + 'increasing p, skipping any p/q not in lowest terms. The totals 2 to 7 give blocks of '
+      + 'size 1, 2, 2, 4, 2 and 6 — that is 1/1 | 1/2, 2/1 | 1/3, 3/1 | 1/4, 2/3, 3/2, 4/1 | '
+      + '1/5, 5/1 | 1/6, 2/5, 3/4, 4/3, 5/2, 6/1 — so 17 entries come before total 8. The '
+      + 'total-8 block is 1/7, 3/5, 5/3, 7/1 once 2/6, 4/4 and 6/2 are dropped, and 3/5 is the '
+      + 'second of those four. Evaluate b + k at b = 17, k = 2. Your answer is the position 3/5 '
+      + 'occupies in the list. Every positive rational has such a position, and having one is '
+      + 'what COUNTABLE means — not that the list rises, which for the rationals it cannot, '
+      + 'since between any two of them lies another.',
+    given: 'b + k',
+    variables: [
+      { name: 'b', assumptions: { integer: true } },
+      { name: 'k', assumptions: { integer: true } },
+    ],
+    // 17 + 2 = 19. Verified by enumeration: the coprime pairs with p + q = h
+    // number 1, 2, 2, 4, 2, 6 for h = 2…7, totalling 17, and the h = 8 block is
+    // 1/7, 3/5, 5/3, 7/1 at positions 18, 19, 20, 21.
+    //
+    // THE BLOCK SIZES ARE IN THE PROMPT AND ARE NOT THE ANSWER, deliberately.
+    // Their irregularity is the whole reason the position has to be computed
+    // rather than read off a formula — 1, 2, 2, 4, 2, 6 is φ(h), which is
+    // `fermat-euler`'s object in another subject and is not needed here, so the
+    // honest move is to list the blocks and let the learner add them. A task
+    // asking for a block size instead would be asking for a count of coprime
+    // pairs, which this concept does not teach and `gcd-and-lcm` does.
+    reference: '19',
+    at: { b: '17', k: '2' },
+  },
+  {
+    id: 'the-digit-gap-the-diagonal-forces-1',
+    knowledgePointId: 'the-diagonal-builds-a-real-no-row-of-a-proposed-list-can-hold',
+    kind: 'evaluate',
+    prompt:
+      'A proposed list of reals in [0, 1) begins r₁ = 0.13579…, r₂ = 0.24680…, r₃ = 0.33333…, '
+      + 'r₄ = 0.71828…, r₅ = 0.41421…. Reading the nth digit of rₙ gives the diagonal 1, 4, 3, '
+      + '2, 1, and adding 1 to each — 9 would become 0, though none of these is 9 — gives '
+      + 'd = 0.25432…. At the third place r₃ has 3 and d has 4. Evaluate a - b at a = 4, b = 3. '
+      + 'Your answer is the gap between d and r₃ at the place d was built to differ from it, and '
+      + 'a gap of 0 would have meant d might be that row. Evaluate the same expression at '
+      + 'a = 2, b = 1 for the first place against r₁: the answer is 1 again, for a different '
+      + 'pair of digits, because the rule added 1 at every place. So d is on no row of the list, '
+      + 'and nothing about which reals were listed was used.',
+    given: 'a - b',
+    variables: [
+      { name: 'a', assumptions: { integer: true } },
+      { name: 'b', assumptions: { integer: true } },
+    ],
+    // 4 − 3 = 1, and 2 − 1 = 1 at the first place. The five diagonal digits are
+    // 1, 4, 3, 2, 1 and d's are 2, 5, 4, 3, 2, so the gap is 1 at all five.
+    //
+    // THE ANSWER IS NEVER ZERO AND THAT IS THE POINT, which inverts the
+    // sixty-ninth's third task: there 0 meant the property held, here 0 is the
+    // one answer the construction must never produce. A learner who gets 0 has
+    // either read the wrong place of the row or applied the rule to a digit it
+    // did not come from, and both are worth catching, which is why the prompt
+    // says what a 0 would have meant rather than leaving it implied.
+    //
+    // THE FIVE DIGITS OF d ARE 2, 5, 4, 3, 2 AND NONE IS 0 OR 9, which is not
+    // decoration: the construction's one real subtlety is that 0.4999… and
+    // 0.5000… name the same number, so a d ending in all 9s could sit on a row
+    // it differs from digit by digit. The worked example's fourth subgoal names
+    // the tightening that avoids it. No task asks for it, because the number
+    // would be a digit nobody computed.
+    reference: '1',
+    at: { a: '4', b: '3' },
+  },
   // ── congruences-and-residues, seventy-first promotion: fermat-euler
   //
   // Thirteen tasks across four knowledge points — three, three, four and three —

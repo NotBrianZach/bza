@@ -1,11 +1,12 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Accessibility, AlertTriangle, Atom, BookOpen, Clapperboard, Dumbbell, Footprints, Frame,
-  Hand, Leaf, Loader2, Mountain, Music2, Plus, Search, Send, Sigma, Trash2, X,
+  Hand, Leaf, Loader2, Mountain, Music2, Plus, Repeat2, Search, Send, Sigma, Trash2, X,
 } from 'lucide-react'
 import { authedFetch } from '@/lib/authedFetch'
+import { djHomeLabel, suggestDjsFor, SWITCHES_OFFERED, type Dj } from '@/lib/correlate/djs'
 import { getMedium } from '@/lib/correlate/media'
 import { RELATIONS } from '@/lib/correlate/relations'
 import type {
@@ -57,6 +58,9 @@ export default function OfferingPicker({
   declaredRelation,
   spentRelations = [],
   previousMedium,
+  dj,
+  customDjs = [],
+  onSwitchDj,
   disabled,
   onSubmit,
 }: {
@@ -66,6 +70,16 @@ export default function OfferingPicker({
   spentRelations?: RelationId[]
   /** Medium of the offering on the table, so medium-change relations can be marked. */
   previousMedium?: MediumId | null
+  /**
+   * Who is answering this game, so the medium tabs can offer somebody at home in
+   * whichever one was just chosen. Null for "the game's own", in which case there
+   * is no partner to be the wrong one and nothing is suggested.
+   */
+  dj?: Dj | null
+  /** The player's own personas, so a suggestion can land on one of theirs too. */
+  customDjs?: Dj[]
+  /** Absent means the board is not offering the switch, and the line is not drawn. */
+  onSwitchDj?: (id: string) => void
   disabled?: boolean
   onSubmit: (draft: MoveDraft) => void
 }) {
@@ -89,6 +103,21 @@ export default function OfferingPicker({
 
   const def = getMedium(medium)
   const isComposed = def?.origin === 'composed'
+
+  /**
+   * Who else is at home in the medium just chosen — empty for "the one you have
+   * is fine", which is what this gives on a music tab with a music partner and
+   * on every tab when the partner is one the player wrote.
+   *
+   * The player's own come first, so a dozen personas of theirs do not get
+   * crowded out of a three-slot row by twenty-four built-ins.
+   */
+  const candidates = useMemo(
+    () => suggestDjsFor(medium, dj ?? null, customDjs),
+    [medium, dj, customDjs],
+  )
+  const offered = candidates.slice(0, SWITCHES_OFFERED)
+  const hidden = candidates.length - offered.length
 
   // Reset the medium-specific half whenever the medium changes: a framing written
   // for a painting is not a framing for a stretch, and carrying it over silently
@@ -203,6 +232,69 @@ export default function OfferingPicker({
           )
         })}
       </div>
+
+      {/* ── WHO IS ANSWERING THIS, GIVEN WHAT YOU JUST PICKED ──────────────
+          The medium tabs are the loudest choice on this form, and until now the
+          partner was deaf to them: choose artworks and a sound-system selector
+          whose entire disposition is about what a bass line does would answer,
+          because the ten built-in personas were all record people.
+
+          This is the switch, offered where the choice was made. It is NOT a
+          correction — `DJ_REACH` means any persona may reach into any medium and
+          that is the good case — so the line says who ELSE is in the room rather
+          than that the current one is wrong, and it is one click rather than a
+          trip to the panel two sections down.
+
+          `suggestDjsFor` is empty whenever the partner is already at home here,
+          which is most of the time. That silence is the feature: a line that
+          appeared on every tab would be learned and then ignored on the turn it
+          mattered. A persona the player wrote is never second-guessed, so one on
+          duty silences this entirely.
+
+          The player's own come FIRST and are capped at `SWITCHES_OFFERED`, with
+          the remainder counted rather than dropped. A dozen personas of theirs
+          is a list they built themselves, and it is the one list that could push
+          the composer's own fields off a 390px column. */}
+      {offered.length > 0 && onSwitchDj && (
+        <div className="text-[11px] space-y-1">
+          <p className="text-gray-400 dark:text-gray-500">
+            {dj?.name} knows {djHomeLabel(dj)}. For {def?.plural ?? medium}:
+          </p>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {offered.map(d => (
+              <button
+                key={d.id}
+                onClick={() => onSwitchDj(d.id)}
+                disabled={disabled}
+                title={d.is}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border transition-colors disabled:opacity-50 ${
+                  d.custom
+                    ? 'border-gray-400 dark:border-gray-400 text-gray-800 dark:text-gray-100 font-medium'
+                    : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-gray-400 dark:hover:border-gray-500'
+                }`}
+              >
+                <Repeat2 size={11} />
+                {d.name}
+                {/* A persona of theirs is marked as theirs rather than left to be
+                    recognised, since a name they chose can look exactly like a
+                    built-in and the point of putting them first is lost if they
+                    cannot tell which is which. */}
+                <span className="text-gray-400 dark:text-gray-500">
+                  {d.custom ? 'yours' : d.from}
+                </span>
+              </button>
+            ))}
+            {/* Stated, not silently dropped. A capped list that says nothing
+                reads as the whole list, and then "it does not offer mine" is
+                indistinguishable from "mine is fourth". */}
+            {hidden > 0 && (
+              <span className="text-gray-400 dark:text-gray-500">
+                +{hidden} more in Your partner
+              </span>
+            )}
+          </div>
+        </div>
+      )}
 
       {def && (
         <p className="text-[11px] text-gray-400 dark:text-gray-500">{def.provider}</p>

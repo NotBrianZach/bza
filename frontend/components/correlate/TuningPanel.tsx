@@ -12,7 +12,7 @@ import {
   CONTINUATION_HINTS, CONTINUATION_LABELS, CONTINUATION_OFF, CONTINUATION_STOPS,
 } from '@/lib/correlate/continuation'
 import { facetsFor, scopableMedia, selectedOptions, type Scopes } from '@/lib/correlate/scope'
-import type { Dj } from '@/lib/correlate/djs'
+import { djHomeLabel, type Dj } from '@/lib/correlate/djs'
 import { allDjs } from '@/lib/djStore'
 import { VOICE_CHOICES, getVoice } from '@/lib/correlate/voices'
 import { personaSpeak } from '@/lib/persona'
@@ -72,6 +72,28 @@ export default function TuningPanel({
    */
   const [djs, setDjs] = useState<Dj[]>([])
   useEffect(() => { setDjs(allDjs()) }, [open])
+  /**
+   * The roster, grouped by what each persona is at home in.
+   *
+   * Built in insertion order rather than sorted, so the groups come out in
+   * roster order and the music ten stay at the top — which is where the default
+   * tuning still points, and reordering a picker somebody has used before is a
+   * worse cost than an alphabetised list is a benefit.
+   *
+   * A persona the player wrote has no declared home, so it would otherwise group
+   * under 'whatever is on the table' beside nothing; 'Yours' is both shorter and
+   * the thing they are actually looking for.
+   */
+  const djGroups = useMemo(() => {
+    const groups: { label: string; djs: Dj[] }[] = []
+    for (const d of djs) {
+      const label = d.custom ? 'Yours' : djHomeLabel(d)
+      const found = groups.find(g => g.label === label)
+      if (found) found.djs.push(d)
+      else groups.push({ label, djs: [d] })
+    }
+    return groups
+  }, [djs])
   /** Which medium's facets are expanded. One at a time — twelve open at once is a wall. */
   const [openScope, setOpenScope] = useState<MediumId | null>(null)
   const summary = useMemo(() => tuningSummary(tuning, media), [tuning, media])
@@ -203,8 +225,18 @@ export default function TuningPanel({
                 className="w-full text-[11px] px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 focus:outline-none disabled:opacity-50"
               >
                 <option value="">The game&rsquo;s own — no character added</option>
-                {djs.map(d => (
-                  <option key={d.id} value={d.id}>{d.name} — {d.from}</option>
+                {/* Grouped by what each one is at home in, because the roster is
+                    no longer ten record people: twenty names in a flat list is a
+                    wall, and the question somebody opens this with is "who is
+                    good for the medium I keep playing in" rather than "who is
+                    twelfth". The group headings are the medium tabs' own labels,
+                    so the two controls name the same things the same way. */}
+                {djGroups.map(g => (
+                  <optgroup key={g.label} label={g.label}>
+                    {g.djs.map(d => (
+                      <option key={d.id} value={d.id}>{d.name} — {d.from}</option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
               {tuning.dj && (

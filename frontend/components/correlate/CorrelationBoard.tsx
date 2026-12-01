@@ -25,7 +25,7 @@ import {
   isSelfReply, radioRefusal, selfRepliesLeft, selfReplyRefusal, shouldAutoRadio,
   RADIO_HINT, RADIO_LABEL,
 } from '@/lib/correlate/continuation'
-import { djForSession, type Dj } from '@/lib/correlate/djs'
+import { djForSession, djsKnowingAny, type Dj } from '@/lib/correlate/djs'
 import { allDjs, getChosenDjId, saveCustomDj, setChosenDjId } from '@/lib/djStore'
 import {
   isStationTurn, stationRefusal, STATION_BASIS, STATION_HINT, STATION_LABEL,
@@ -670,7 +670,13 @@ export default function CorrelationBoard({
   const [djs, setDjs] = useState<Dj[]>([])
   const [chosenDjId, setChosenDj] = useState<string | null>(null)
   const [writingDj, setWritingDj] = useState(false)
-  const [draftDj, setDraftDj] = useState({ name: '', from: '', is: '', brief: '' })
+  /* `knows` starts empty and empty is a real answer — at home with whatever is
+     on the table, which is how an untagged persona gets offered on every medium
+     tab rather than on none. Tagging is for an author who wants theirs to be
+     the art one specifically. */
+  const [draftDj, setDraftDj] = useState<{
+    name: string; from: string; is: string; brief: string; knows: MediumId[]
+  }>({ name: '', from: '', is: '', brief: '', knows: [] })
   const [opening, setOpening] = useState(false)
   const [openMiss, setOpenMiss] = useState('')
   /**
@@ -714,10 +720,22 @@ export default function CorrelationBoard({
      * for the next new game. Then the preference, then the session's own
      * deterministic pick.
      */
+    /*
+     * The deterministic fallback draws from the personas at home in a medium
+     * THIS game actually plays in, not from the whole roster. Since the roster
+     * grew past records, an unpicked partner on a music game could otherwise
+     * come out as a Helsinki running coach — at home in two media the default
+     * tuning mutes, so the one character the player never chose would be the
+     * one with the least to say. The empty case falls back to the whole roster
+     * rather than to no partner: a game whose media match nobody is a reason to
+     * be answered by somebody reaching outside their corner, which `DJ_REACH`
+     * explicitly allows, not a reason to have no character at all.
+     */
+    const atHome = djsKnowingAny(media)
     return pool.find(d => d.id === tuning.dj)
       ?? pool.find(d => d.id === chosenDjId)
-      ?? djForSession(session.id, pool.filter(d => !d.custom))
-  }, [djs, tuning.dj, chosenDjId, session.id])
+      ?? djForSession(session.id, atHome.length > 0 ? atHome : pool.filter(d => !d.custom))
+  }, [djs, tuning.dj, chosenDjId, session.id, media])
 
   // Kept in step here rather than set at the picker, so a DJ restored from
   // storage on a reload is carried too — not only one chosen by hand this
@@ -2585,6 +2603,46 @@ export default function CorrelationBoard({
                         rows={3}
                         className="w-full text-[11px] px-2 py-1 rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 resize-none"
                       />
+                      {/* ── WHAT THEY ARE FOR, OPTIONALLY ────────────────────
+                          Chips rather than a labelled field, because the note
+                          above this form is right that writing one in thirty
+                          seconds is the point and a form would defeat it. So
+                          there is nothing to fill in: untagged means at home
+                          with whatever is on the table, which is what gets them
+                          offered on EVERY medium tab. Tagging is for the author
+                          who wants theirs to be the art one specifically, and it
+                          narrows where they are offered rather than widening
+                          it. */}
+                      <div>
+                        <div className="flex flex-wrap gap-1">
+                          {media.map(id => {
+                            const m = getMedium(id)
+                            if (!m) return null
+                            const on = draftDj.knows.includes(id)
+                            return (
+                              <button
+                                key={id}
+                                onClick={() => setDraftDj(d => ({
+                                  ...d,
+                                  knows: on ? d.knows.filter(x => x !== id) : [...d.knows, id],
+                                }))}
+                                className={`text-[10px] px-1.5 py-0.5 rounded-full border transition-colors ${
+                                  on
+                                    ? 'border-gray-900 dark:border-gray-100 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900'
+                                    : 'border-gray-200 dark:border-gray-600 text-gray-500 dark:text-gray-400'
+                                }`}
+                              >
+                                {m.plural}
+                              </button>
+                            )
+                          })}
+                        </div>
+                        <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1">
+                          {draftDj.knows.length === 0
+                            ? 'Tap any they are especially for — or leave it blank and they are offered for everything.'
+                            : `Offered when you pick ${draftDj.knows.length === media.length ? 'any medium' : 'those'}.`}
+                        </p>
+                      </div>
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => {
@@ -2594,7 +2652,7 @@ export default function CorrelationBoard({
                             setChosenDj(saved.id); setChosenDjId(saved.id)
                             changeTuning({ ...tuning, dj: saved.id })
                             setWritingDj(false)
-                            setDraftDj({ name: '', from: '', is: '', brief: '' })
+                            setDraftDj({ name: '', from: '', is: '', brief: '', knows: [] })
                             setOpenMiss('')
                             track('correlate_dj_written', {})
                           }}
@@ -3103,6 +3161,19 @@ export default function CorrelationBoard({
                 declaredRelation={composerGame.declaredRelation}
                 spentRelations={spent}
                 previousMedium={onTheTable?.medium ?? null}
+                /* So the medium tabs can offer somebody at home in whichever
+                   one was just picked. Writes `tuning.dj` through the same
+                   `changeTuning` the panel and the empty-table chooser use —
+                   one field, three doors to it, so a switch made here persists
+                   with the game and reaches the server on the next turn exactly
+                   as one made in the panel does. */
+                dj={dj}
+                customDjs={djs.filter(d => d.custom)}
+                onSwitchDj={id => {
+                  setChosenDj(id); setChosenDjId(id)
+                  changeTuning({ ...tuning, dj: id })
+                  track('correlate_dj_switched', { dj: id, at: 'composer' })
+                }}
                 disabled={pending}
                 onSubmit={play}
               />

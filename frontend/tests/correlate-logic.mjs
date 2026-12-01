@@ -118,6 +118,8 @@ const { KNOWLEDGE_MEDIA, isKnowledge, inScope, trimExtract, firstSentence } = M.
 const {
   DJS, DJ_IDS, DEFAULT_DJ_ID, getDj, normalizeDj, djForSession, djBrief,
   DJ_BRIEF_MAX, DJ_REACH,
+  djKnows, djsFor, djsKnowingAny, suggestDjFor, suggestDjsFor, SWITCHES_OFFERED,
+  djHomeLabel, djFamilies,
 } = M.djs
 const {
   englishLabel, plainText, visibleHtml, looksLikeArtwork, formFromCategories, namesAHistoricalYear,
@@ -4693,6 +4695,221 @@ t('each one reads differently from the others',
 t('no brief tells the interpreter how to talk',
   DJS.every(d => !/\b(accent|dialect|patois|slang|catchphrase|say things like|sound like you)\b/i.test(d.brief)),
   DJS.filter(d => /\b(accent|dialect|patois|slang|catchphrase|say things like|sound like you)\b/i.test(d.brief)).map(d => d.id).join(','))
+
+group('a persona has a medium, and the medium tabs can offer the switch')
+/*
+ * WHY THIS EXISTS. The first ten personas were all record people, because the
+ * first version of the game was. A turn may be played in any of twelve media,
+ * and the medium tabs in the composer are the loudest choice on that form — so
+ * choosing artwork got you answered by a sound-system selector whose entire
+ * disposition is about what a bass line does. Not a persona reaching outside its
+ * home, which DJ_REACH protects and is the good case, but one with nothing to
+ * say about the thing on the table.
+ */
+t('every built-in declares what it is at home in',
+  DJS.every(d => Array.isArray(d.knows) && d.knows.length > 0),
+  DJS.filter(d => !(Array.isArray(d.knows) && d.knows.length > 0)).map(d => d.id).join(','))
+t('and declares it in real medium ids',
+  DJS.every(d => d.knows.every(m => ALL_MEDIUM_IDS.includes(m))),
+  DJS.flatMap(d => d.knows.filter(m => !ALL_MEDIUM_IDS.includes(m))).join(','))
+/*
+ * THE LOAD-BEARING ONE. The switch is offered at the tab, so a medium with
+ * nobody at home in it is a tab where the offer silently never appears — which
+ * is indistinguishable from the feature not existing, on exactly the medium
+ * somebody went looking for it.
+ */
+t('every medium has somebody at home in it',
+  ALL_MEDIUM_IDS.every(m => djsFor(m).length > 0),
+  ALL_MEDIUM_IDS.filter(m => djsFor(m).length === 0).join(','))
+// A choice, not an appointment: one persona per medium would make "somebody
+// else for artwork" mean exactly one thing forever.
+t('and more than one, so the switch is a choice',
+  ALL_MEDIUM_IDS.every(m => djsFor(m).length >= 2),
+  ALL_MEDIUM_IDS.filter(m => djsFor(m).length < 2).map(m => `${m}:${djsFor(m).length}`).join(','))
+t('the music roster did not shrink to make room',
+  djsFor('music').length >= 10, String(djsFor('music').length))
+t('djsKnowingAny spans a set of media', (() => {
+  const some = djsKnowingAny(['artwork', 'music'])
+  return some.length === djsFor('artwork').length + djsFor('music').length
+})())
+t('and is empty for no media at all', djsKnowingAny([]).length === 0)
+
+/*
+ * NOT A FILTER. `knows` changes what the interface OFFERS and nothing else: no
+ * code path narrows an opening by it, which is the same promise DJ_REACH makes
+ * in the prompt. A persona asked for a medium outside its home answers.
+ */
+t('being at home somewhere is not a claim about anywhere else',
+  djKnows(getDj('kingston'), 'music') && !djKnows(getDj('kingston'), 'artwork'))
+t('a persona with no home is never the wrong one',
+  (() => {
+    const mine = normalizeDj({ name: 'Mine', brief: 'You open quietly.' })
+    return ALL_MEDIUM_IDS.every(m => djKnows(mine, m))
+  })())
+t('a DJ the player wrote defaults to no declared home',
+  normalizeDj({ name: 'Mine', brief: 'You open quietly.' }).knows.length === 0)
+/*
+ * VALIDATED, NOT REFUSED — and an earlier version of this refused it on the
+ * reasoning that a hand-edited localStorage entry claiming all twelve media
+ * would suppress every suggestion the composer could make. That was mistaken in
+ * the direction it feared: an EMPTY `knows` already suppresses every suggestion,
+ * since `djKnows` reads it as "at home anywhere". Declaring media can only place
+ * a custom persona more precisely than silence does.
+ */
+t('an author may say what theirs is for',
+  normalizeDj({ name: 'Mine', brief: 'You open quietly.', knows: ['artwork'] }).knows
+    .join() === 'artwork')
+// The shape is still held, for the reason every other field here is capped:
+// this round-trips through localStorage and was writable by hand in between.
+t('but not invent a medium to be for',
+  normalizeDj({ name: 'Mine', brief: 'x', knows: ['artwork', 'nonsense', 7, null] }).knows
+    .join() === 'artwork')
+t('and duplicates collapse rather than stacking',
+  normalizeDj({ name: 'Mine', brief: 'x', knows: ['scene', 'scene', 'scene'] }).knows.length === 1)
+t('a non-array is the same as saying nothing',
+  normalizeDj({ name: 'Mine', brief: 'x', knows: 'artwork' }).knows.length === 0)
+/*
+ * A custom persona is not a BUILT-IN specialist — `djsFor` is the roster list and
+ * stays built-ins — but it IS offered, which is what `suggestDjsFor` does and
+ * what the group below tests. Holding somebody's own persona back in favour of
+ * one of twenty-four built-ins is a judgement about authorship this interface
+ * has no standing to make.
+ */
+t('the specialist roster itself stays built-in', (() => {
+  const mine = normalizeDj({ name: 'Mine', brief: 'You open quietly.', knows: ['artwork'] })
+  return djsFor('artwork').every(d => !d.custom)
+})())
+
+group('the switch is offered where the medium was chosen, and stays quiet otherwise')
+/*
+ * Null is the common case and the important one. This is read on every medium
+ * tab click; a suggestion that appears when it is not needed is worse than none,
+ * because the player learns to ignore the line and then misses it on the turn
+ * where it would have helped.
+ */
+t('nothing is suggested when the partner is already at home',
+  suggestDjFor('music', getDj('kingston')) === null)
+t('somebody is suggested when it is not',
+  suggestDjFor('artwork', getDj('kingston'))?.knows.includes('artwork') === true)
+t('and that somebody is never the partner you already have',
+  ALL_MEDIUM_IDS.every(m => DJS.every(d => suggestDjFor(m, d)?.id !== d.id)))
+// No partner is not a mismatch. A game with none plays the engine as it was
+// before any of this existed, which the default tuning chooses on purpose, and
+// recruiting one off a tab click decides something nobody asked this to decide.
+t('no partner means no suggestion rather than a recruitment',
+  ALL_MEDIUM_IDS.every(m => suggestDjFor(m, null) === null && suggestDjFor(m, undefined) === null))
+t('a persona the player wrote is never second-guessed', (() => {
+  const mine = normalizeDj({ name: 'Mine', brief: 'You open quietly.' })
+  return ALL_MEDIUM_IDS.every(m => suggestDjFor(m, mine) === null)
+})())
+t('every medium can actually produce a switch from the default partner',
+  ALL_MEDIUM_IDS.filter(m => m !== 'music')
+    .every(m => !!suggestDjFor(m, getDj(DEFAULT_DJ_ID))),
+  ALL_MEDIUM_IDS.filter(m => m !== 'music' && !suggestDjFor(m, getDj(DEFAULT_DJ_ID))).join(','))
+// Deterministic, for the reason djForSession is: a suggestion that reshuffled
+// between two renders of the same tab would read as a bug in the list.
+t('the same tab suggests the same person twice',
+  suggestDjFor('scene', getDj('kingston'))?.id === suggestDjFor('scene', getDj('kingston'))?.id)
+
+group('a persona the player wrote is offered too, and offered first')
+const MINE = normalizeDj({ name: 'Mine', brief: 'You open quietly.' })
+const MY_PAINTER = normalizeDj({ name: 'My Painter', brief: 'You look slowly.', knows: ['artwork'] })
+/*
+ * They wrote them. An interface that holds somebody's own persona back in favour
+ * of one of twenty-four built-ins is making a judgement about authorship it has
+ * no standing to make.
+ */
+/*
+ * Every medium the partner is NOT at home in — not every medium full stop. A
+ * partner who already fits produces no offer at all, custom ones included, and
+ * that early return is the silence this whole affordance depends on: a switch
+ * row on the music tab under a music partner is the noise that teaches somebody
+ * to stop reading the row.
+ */
+t('an untagged persona of theirs is offered wherever a switch is offered at all',
+  ALL_MEDIUM_IDS.filter(m => !djKnows(getDj('kingston'), m))
+    .every(m => suggestDjsFor(m, getDj('kingston'), [MINE]).some(d => d.id === MINE.id)),
+  ALL_MEDIUM_IDS.filter(m => !djKnows(getDj('kingston'), m)
+    && !suggestDjsFor(m, getDj('kingston'), [MINE]).some(d => d.id === MINE.id)).join(','))
+t('and a partner who already fits offers nobody, theirs included',
+  suggestDjsFor('music', getDj('kingston'), [MINE]).length === 0)
+// Which is what an empty `knows` SAYS: at home with whatever is on the table.
+// The alternative reading — offered nowhere — would make the commonest custom
+// persona the one the feature ignores.
+t('and comes before the built-ins',
+  suggestDjsFor('artwork', getDj('kingston'), [MINE])[0]?.id === MINE.id)
+t('a tagged one is offered where it claimed',
+  suggestDjsFor('artwork', getDj('kingston'), [MY_PAINTER]).some(d => d.id === MY_PAINTER.id))
+// Tagging NARROWS, which is the honest direction: an author who named artwork
+// said what theirs is for, so offering it for stretches would ignore them.
+t('and not offered where it did not',
+  !suggestDjsFor('stretch', getDj('kingston'), [MY_PAINTER]).some(d => d.id === MY_PAINTER.id))
+t('several of theirs all come before any built-in', (() => {
+  const list = suggestDjsFor('artwork', getDj('kingston'), [MINE, MY_PAINTER])
+  return list.slice(0, 2).every(d => d.custom) && !list[2]?.custom
+})())
+t('the partner on duty is never offered as a switch to itself',
+  suggestDjsFor('artwork', MY_PAINTER, [MY_PAINTER]).every(d => d.id !== MY_PAINTER.id))
+
+/*
+ * THE CAP. `MAX_CUSTOM_DJS` is 12 and every untagged one is at home anywhere, so
+ * without a limit a player who wrote a dozen would push the composer's own
+ * fields off a 390px column with a list of their own making.
+ */
+t('the inline offer is capped', SWITCHES_OFFERED > 0 && SWITCHES_OFFERED <= 4,
+  String(SWITCHES_OFFERED))
+/*
+ * It bites in two different situations, and both are worth pinning because a cap
+ * that looks like it never fires is one somebody later "simplifies" away.
+ *
+ * Music already overflows with no custom personas at all — ten specialists
+ * against three slots — which is the case a non-music partner hits the moment
+ * they pick the music tab. The other eleven media have two specialists each, by
+ * the test above demanding a choice, so there the cap exists for the player's
+ * own list and nothing else.
+ */
+t('it bites on music from the built-ins alone',
+  suggestDjsFor('music', getDj('dusseldorf')).length > SWITCHES_OFFERED,
+  String(suggestDjsFor('music', getDj('dusseldorf')).length))
+t('and elsewhere it is theirs that makes it bite',
+  suggestDjsFor('artwork', getDj('kingston')).length <= SWITCHES_OFFERED
+  && suggestDjsFor('artwork', getDj('kingston'),
+    Array.from({ length: 6 }, (_, i) => normalizeDj({ name: `M${i}`, brief: `You wait ${i}.` })),
+  ).length > SWITCHES_OFFERED)
+// Uncapped here on purpose: the component slices, so the count of what was
+// hidden is computable. A function that capped internally could not report it,
+// and a capped list that says nothing reads as the whole list.
+t('the hidden remainder is computable rather than lost', (() => {
+  const all = suggestDjsFor('artwork', getDj('kingston'), [MINE, MY_PAINTER])
+  return all.length - all.slice(0, SWITCHES_OFFERED).length === all.length - SWITCHES_OFFERED
+})())
+t('a dozen of theirs still leaves room for nobody else', (() => {
+  const many = Array.from({ length: 12 }, (_, i) =>
+    normalizeDj({ name: `Mine ${i}`, brief: `You open at ${i}.` }))
+  const offered = suggestDjsFor('artwork', getDj('kingston'), many).slice(0, SWITCHES_OFFERED)
+  return offered.length === SWITCHES_OFFERED && offered.every(d => d.custom)
+})())
+
+group('what a persona is at home in, in the words the tabs already use')
+/*
+ * The tab labels rather than the medium ids, because the string is shown
+ * directly beneath those tabs — two names for one thing in adjacent rows is how
+ * an interface teaches somebody it contains two different things.
+ */
+t('a single home reads as the tab does', djHomeLabel(getDj('dusseldorf')) === 'Art')
+t('two homes are joined rather than listed raw',
+  djHomeLabel(getDj('gottingen')) === 'Mathematics and Science')
+t('no label leaks a medium id',
+  DJS.every(d => !ALL_MEDIUM_IDS.some(m => djHomeLabel(d).includes(m))),
+  DJS.filter(d => ALL_MEDIUM_IDS.some(m => djHomeLabel(d).includes(m))).map(d => d.id).join(','))
+// True of a custom persona, and phrased as a capability rather than as a gap.
+t('no home reads as a reach, not as a hole',
+  djHomeLabel(normalizeDj({ name: 'Mine', brief: 'You open quietly.' })) === 'whatever is on the table')
+t('and a missing persona does not throw', !!djHomeLabel(null) && !!djHomeLabel(undefined))
+t('families group the roster without inventing an empty one',
+  djFamilies().every(g => g.djs.length > 0 && g.media.length > 0))
+t('and every built-in lands in exactly one',
+  djFamilies().reduce((n, g) => n + g.djs.length, 0) === DJS.length)
 
 group('a place is gravity, not a fence')
 /*

@@ -565,6 +565,91 @@
  * ontology-relations.ts owns at the far end of a `links` edge rather than a
  * prerequisite, and nothing below asks for a class. And no task below asks for
  * a function, a set or a verdict.
+ *
+ * ── AN ELEVENTH CONCEPT, AND THE FIRST TAKEN BY OVERTURNING A JUDGEMENT ABOUT
+ *    RULABILITY RATHER THAN A HOST'S REFUSAL ────────────────────────────────
+ *
+ * `cardinality` was the node directly above the tenth concept, in
+ * `discrete-mathematics` in atlas-structures.ts, and is authored here as the
+ * seventy-third promotion. It is the second concept this subject has taken from
+ * that area and it took them consecutively, so the layer the tenth concept's
+ * note called "the node directly above" is now two concepts rather than one and
+ * a node.
+ *
+ * WHY IT WAS AVAILABLE, which is the whole of the selection and has to be
+ * argued because the run before this one recorded it as unavailable. The field
+ * was sixteen ready nodes and the two guards this file's tenth concept wrote
+ * down cut it to four before any ranking: SEVEN are floor-blocked, with
+ * `algebra-foundations`, `linear-algebra` and `number-theory` all sitting on the
+ * stub-floor literal of five, so the next departure from any of them IS the
+ * merge decision atlas-foundations.ts argues belongs to a person; and five of
+ * the nine left are armature anchors, whose promotion vacates a region slot and
+ * makes the refill a judgement. Of the four clear of both, two are refused in
+ * writing — `non-euclidean-geometry` in ontology-proof.ts, and
+ * `combinatorial-identities` in ontology-chance.ts on a rulability ground that
+ * cannot expire by authoring, `justify` being unrulable by declaration. The
+ * other two are this node and `binary-operations`.
+ *
+ * THIS NODE IS ON NO REFUSAL LIST AT ALL, AND WHAT STOOD AGAINST IT WAS ONE
+ * RUN'S JUDGEMENT THAT IT COULD NOT BE RULED: "comparing infinite sets by
+ * bijection is a verdict with no numeric substitute, the same shape as
+ * `combinatorial-identities`". The two are not the same shape, and the tenth
+ * concept of THIS subject is the counter-example. That concept is about three
+ * verdicts as well — is this relation a function, is it onto, is it a bijection
+ * — and its own note states the practice that answered them: "each task asks
+ * for the number the verdict turns on". The three numbers below are of that
+ * kind and none is a stand-in for a verdict it cannot reach. The surplus of a
+ * segment over its even part is a quantity in its own right whose GROWTH is the
+ * argument; a position in a listing is not evidence of countability but the
+ * definition of it, since a set is countable exactly when every member has one;
+ * and the digit gap the diagonal forces is the step of the proof itself, not a
+ * measurement near it. `combinatorial-identities` has no such number, because a
+ * double-counting argument is a bijection between two descriptions of one set
+ * and the identity it proves is already an equation both sides of which
+ * evaluate — so asking for either side observes nothing about the argument.
+ * That distinction is the transferable part: a rulability refusal survives only
+ * where the number a task would ask for is one the learner could produce
+ * WITHOUT the concept.
+ *
+ * WHY THIS SUBJECT, by the cost rule the ninth and tenth concepts were filed
+ * by. The node declared `needs: ['functions-formally', 'real-number-line']`,
+ * which sit in two subjects, so every host strands exactly one edge and the cost
+ * rule TIES at one — between this subject and `arithmetic-foundations`, which
+ * holds `real-number-line`. The tie is broken by the positive-filing test the
+ * seventy-first and seventy-second runs settled on: `arithmetic-foundations` has
+ * no sentence anywhere handing this material off, and three subjects do.
+ * `sets-and-membership` and `relations-and-orders` both name the node in their
+ * own `covers` — "three nodes up", "two nodes up" — which are locators pointing
+ * AWAY, and this subject's `covers` said "directly above the formal account
+ * here" and then, in ontology-relations.ts' fourth relations point, "the first
+ * claim in this concept that does not survive leaving finite sets, which
+ * `cardinality` is where to take up". Of the three, only this subject's locator
+ * points at the layer immediately above its own tenth concept, and only this
+ * subject holds that concept. So the nearest deferral wins the tie, and the
+ * `covers` sentence above is rewritten as DISCHARGED rather than deleted.
+ *
+ * WHAT IT COST. One `links` entry, `real-number-line → cardinality`, filed on
+ * `DISCRETE_MATHEMATICS` as its eleventh — on the area the node LEFT, not on
+ * the area holding the far end. The other edge is below. No `confusedWith`, no
+ * `exercises`, no `encompasses` on the departing node, checked before the
+ * deletion rather than after, because those three are the strandings no test
+ * catches.
+ *
+ * WHAT IT LEAVES BEHIND, and the list is longer than the material because the
+ * subject is small and the field is not. No ORDINAL and no transfinite
+ * induction: the three points are about size and never about position past the
+ * finite, and the counting numbers are used as an index set rather than
+ * constructed. No ALEPH ARITHMETIC, although the word is in the node's `terms`
+ * and is carried into the scope hint — ℵ₀ + ℵ₀ = ℵ₀ is the first point's
+ * content under a notation nothing here needs. No CANTOR'S THEOREM and so no
+ * cardinal of a power set, which is the general form of the third point and the
+ * one place the subject could have reached a second uncountable set; the third
+ * point shows ONE set admitting no list, by one construction, and says so. The
+ * CONTINUUM HYPOTHESIS is therefore out of reach as well, which is the honest
+ * consequence rather than a separate omission. And no task below asks for a
+ * set, a bijection or a verdict: the first point's pairing, the second point's
+ * blocks and the third point's five rows are all written out in the worked
+ * examples, and every number asked for is a difference or a position.
  */
 
 import type { Concept, ConceptEdge, ConceptOntology, Subject } from './types'
@@ -602,14 +687,25 @@ const subject: Subject = {
     'condition and this onto condition together, a BIJECTION, repaired by cutting the domain and ' +
     'by cutting the codomain respectively — and the other job the symbol f⁻¹ does, the PREIMAGE ' +
     'of a set, which is defined whether or not an inverse is. ' +
+    'Then what a bijection is FOR, which is the only thing that still works once the sets are ' +
+    'infinite and there is no count to compare: matching the counting numbers with the even ' +
+    'ones so that a part comes out the same size as the whole, while every segment anybody '+
+    'actually cuts is short by half; listing the positive rationals by the total of numerator ' +
+    'and denominator, which works because each total admits finitely many fractions and ' +
+    'because a list is not required to increase; and the one set shown here to admit no list ' +
+    'at all, by reading down the diagonal of a proposed one and changing every digit it offers. ' +
     'Nothing about graphs — reading a curve ' +
     'is the natural next step and its questions are about a picture, which this verifier cannot ' +
     'rule — and so nothing about transformations, families or asymptotes either, and nothing ' +
     'about level curves or surfaces, which are the same boundary one dimension further out; ' +
     'and nothing about the OTHER named family, whose constant ratio, closed form and sum to ' +
-    'infinity are still on the map. Comparing INFINITE sets by bijection is `cardinality`, ' +
-    'directly above the formal account here, and every finite argument given for it is one of ' +
-    'the ones that fails there. WELL-DEFINEDNESS on equivalence classes is absent too: a rule ' +
+    'infinity are still on the map. Comparing INFINITE sets by bijection WAS deferred here to ' +
+    '`cardinality`, directly above the formal account, and that deferral is DISCHARGED: the ' +
+    'node is the eleventh concept of this subject and the finite arguments the earlier ' +
+    'concepts gave are the ones it shows failing. What it does not reach is named instead — ' +
+    'no ordinal, no aleph arithmetic, no cardinal of a power set, so Cantor\'s theorem and the ' +
+    'continuum hypothesis are both outside it; the uncountability shown is of the reals by one ' +
+    'construction and of nothing else. WELL-DEFINEDNESS on equivalence classes is absent too: a rule ' +
     'on classes is well defined when the answer does not depend on which member is picked, and ' +
     'the classes it would need are `relations`, outside this subject.',
   medium: 'theorem',
@@ -2826,6 +2922,316 @@ const CONCEPTS: Concept[] = [
       },
     ],
   },
+  {
+    id: 'cardinality',
+    name: 'Cardinality and countability',
+    subjectId: subject.id,
+    scope: {
+      id: 'cardinality',
+      label: 'Cardinality and countability',
+      hint: 'cardinality countable uncountable diagonal argument bijection aleph',
+      /*
+       * Carried verbatim from the map node, as every promotion since the fourth
+       * has, and for the reason they give: widening a pattern in the same change
+       * that adds material moves the recognition figure and the written-concept
+       * count at once, and then neither number can be attributed to either edit.
+       *
+       * ALL THREE BRANCHES FIRE ON A REAL TITLE, which is what `checked` claims.
+       * "Cardinality", "Countable set" and "Cantor's diagonal argument" are all
+       * real articles, and the third branch's apostrophe alternation is there
+       * because the provider's titles use the typographic one. The first branch
+       * is unanchored and that is safe here in a way it was not for `function`:
+       * the bare word `cardinality` is in no other node's name and in no other
+       * concept's pattern, and a title carrying it — "Cardinality of the
+       * continuum" — is about this concept and not merely adjacent to it.
+       *
+       * THE SHORTFALL, named here so the next author does not rediscover it.
+       * "Uncountable set" misses, which is the one most likely to be searched
+       * for after the third point, and `\bcountable set\b` is not a prefix of
+       * it. "Aleph number" misses although the word is in the hint, and so do
+       * "Cantor's theorem" and "Cantor's first set theory article" — the second
+       * branch spells `diagonal` and those do not. "Bijection" would fire the
+       * pattern `functions-formally` owns, so widening to it here would be a
+       * collision rather than a repair, and the same goes for "Hilbert's
+       * paradox of the Grand Hotel", which is the first point's content under a
+       * title sharing none of its words. Recorded rather than fixed, because
+       * fixing any of them means widening a pattern in an authoring pass.
+       */
+      match: /\b(cardinality|countable set|cantor('|’)?s diagonal)\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'produce-the-shortfall-that-grows-and-so-measures-nothing',
+        statement:
+          'Produce how many members of an initial segment of the counting numbers are left '
+          + 'over once the even ones are set aside. The point of producing it is that the '
+          + 'number depends on where the segment was cut and grows without bound as the cut '
+          + 'moves out, so it is not a deficit the whole set has — and a learner who has '
+          + 'computed it twice has the reason a bijection replaces counting rather than a '
+          + 'slogan about infinity.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-the-position-a-given-rational-occupies-in-a-listing',
+        statement:
+          'Produce the place a named fraction takes in the listing of the positive rationals by '
+          + 'the total of numerator and denominator. Producing a position is the whole of '
+          + 'countability made observable: a set is countable exactly when every member has one, '
+          + 'and the number exists only because each total admits finitely many fractions, which '
+          + 'is the property the ordering was chosen for.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-the-digit-gap-the-diagonal-construction-forces',
+        statement:
+          'Produce the difference between a digit of the diagonal number and the digit of the '
+          + 'row it was built from. The number is never zero, at any place, for any list '
+          + 'whatever — and that is the one thing a list of the reals would have to survive, so '
+          + 'the subtraction a learner performs at one place is the argument rather than an '
+          + 'illustration of it.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'a-pairing-survives-where-counting-stops-and-a-part-can-match-the-whole',
+        conceptId: 'cardinality',
+        statement:
+          'Two sets have the same SIZE when some bijection runs between them. On finite sets '
+          + 'that agrees with counting, so it says nothing new; on infinite sets it is the only '
+          + 'test left, because there is no count to compare. What it then permits is the thing '
+          + 'that reads as a contradiction and is not: a set can be the same size as a proper '
+          + 'part of itself. Every counting number pairs with its double, so the counting '
+          + 'numbers and the even ones match exactly — while inside every segment you actually '
+          + 'cut, the segment has more members than its even part, by as much as you like.',
+        position: 1,
+        workedExample: {
+          problem:
+            'Inside {1, 2, …, 20}, how many members are left over once the even ones are set '
+            + 'aside? Do it again inside {1, 2, …, 40}. Then pair every counting number n with '
+            + '2n and say which number is paired with 20, and which with 2026.',
+          subgoals: [
+            {
+              label: 'Count both sides of one segment',
+              detail:
+                '{1, 2, …, 20} has 20 members. Its even members are 2, 4, …, 20, which is 10 of '
+                + 'them. So 10 members are left over, and the evens are exactly half.',
+              socratic:
+                'Write down how many numbers are in {1, 2, …, 20}, then how many of them are '
+                + 'even. Subtract. What is the surplus of the whole segment over its even part, '
+                + 'and what fraction of the segment does that make the evens?',
+            },
+            {
+              label: 'Move the cut and watch the surplus move with it',
+              detail:
+                '{1, 2, …, 40} has 40 members and 20 even ones, so the surplus is 20. In general '
+                + '{1, 2, …, 2k} leaves k over. The surplus is not one number: it is as large as '
+                + 'you like, decided by where you cut.',
+              socratic:
+                'Now do the identical sum on {1, 2, …, 40}. Compare the two answers. The two '
+                + 'sets you were asked about — the counting numbers and the even ones — never '
+                + 'changed, so which thing did change to make the answer different, and is '
+                + 'there any single number this calculation could ever offer for the whole of '
+                + 'each set?',
+            },
+            {
+              label: 'Replace the count with a pairing',
+              detail:
+                'Send each counting number n to 2n. No two inputs share a value, since 2m = 2n '
+                + 'forces m = n; and every even number 2k is produced, by k. Those are the two '
+                + 'conditions the concept below made separable — one-to-one and onto — so this '
+                + 'is a bijection from the counting numbers to the even ones.',
+              socratic:
+                'Stop counting and start matching. The rule is n ↦ 2n. Check the two conditions '
+                + 'the previous concept split apart: could two different starting numbers be '
+                + 'sent to the same even number, and is there an even number that nothing is '
+                + 'sent to? What have you established about the rule when both answers come out '
+                + 'the way you need?',
+            },
+            {
+              label: 'Read the pairing backwards and name what the surplus was about',
+              detail:
+                '20 = 2 × 10, so 10 is the number paired with it; 2026 = 2 × 1013, so 1013 is. '
+                + 'Every even number has exactly one counting number opposite it, with none '
+                + 'spare on either side. The surplus of 10 and 20 above was a true fact about '
+                + 'two segments and never a fact about the two sets — a segment can be cut and '
+                + 'the counting numbers cannot.',
+              socratic:
+                'Given the even number 2026, find the number that was sent to it; do the same '
+                + 'for 20. Nothing is left unmatched in either direction. So what was the 10 you '
+                + 'computed in the first step actually a fact about — and why could no amount of '
+                + 'moving the cut have turned it into a fact about the whole set?',
+            },
+          ],
+          answer:
+            '10 are left over inside {1, 2, …, 20} and 20 inside {1, 2, …, 40}, and inside '
+            + '{1, 2, …, 2k} it is k, so the surplus grows without bound. Yet n ↦ 2n pairs the '
+            + 'counting numbers with the even ones exactly: 10 with 20, and 1013 with 2026. The '
+            + 'two sets are the same size, and a part has matched the whole.',
+        },
+      },
+      {
+        id: 'a-listing-need-not-be-increasing-and-that-is-what-puts-the-rationals-in-one',
+        conceptId: 'cardinality',
+        statement:
+          'A set is COUNTABLE when its members can be put in one list — a first, a second, a '
+          + 'third — with every member appearing somewhere. The list does not have to run in '
+          + 'increasing order, and for the rationals it cannot: between any two there is another, '
+          + 'so no rational has a next one. Order them instead by the total of numerator and '
+          + 'denominator. Each total admits only finitely many fractions, so the list is a run of '
+          + 'finite blocks laid end to end, and every positive rational sits in exactly one '
+          + 'block at exactly one place in it.',
+        position: 2,
+        workedExample: {
+          problem:
+            'List the positive rationals by increasing p + q, and within one total by increasing '
+            + 'p, skipping any p/q not in lowest terms. What position does 3/5 occupy?',
+          subgoals: [
+            {
+              label: 'Rule out the ordering you would reach for first',
+              detail:
+                'Smallest-first cannot start. Whatever two rationals you name, their average '
+                + 'lies between them — 1/3 and 1/2 have 5/12 between them — so no positive '
+                + 'rational is the smallest and none has a next. But a list is only required to '
+                + 'reach every member once; nothing requires it to rise.',
+              socratic:
+                'Try to write the first two entries of a list of the positive rationals in '
+                + 'increasing order. Name any candidate for the first and then find something '
+                + 'smaller, and name any two in a row and then find something between them. '
+                + 'Which requirement is it that defeats you — and is being in increasing order '
+                + 'actually one of the things a list has to do?',
+            },
+            {
+              label: 'Order by a quantity with finitely many fractions at each value',
+              detail:
+                'Use the total h = p + q. For a fixed h the numerator can only be 1, 2, …, h − 1, '
+                + 'so at most h − 1 fractions have that total: a finite block. The blocks for '
+                + 'h = 2, 3, 4, … can therefore be written out one after another, and the list '
+                + 'is their concatenation.',
+              socratic:
+                'You need a quantity that cuts the rationals into pieces you can finish. Try the '
+                + 'total p + q and ask how many fractions have total 7. Count them. Why does '
+                + 'that count have to be finite for every total, and what does being able to '
+                + 'finish each block let you do with the blocks?',
+            },
+            {
+              label: 'Skip the repeats, and check what skipping protects',
+              detail:
+                'Totals 2 to 7 give the blocks 1/1 | 1/2, 2/1 | 1/3, 3/1 | 1/4, 2/3, 3/2, 4/1 | '
+                + '1/5, 5/1 | 1/6, 2/5, 3/4, 4/3, 5/2, 6/1 — sizes 1, 2, 2, 4, 2, 6, which is 17 '
+                + 'entries. The gaps are the fractions not in lowest terms: 2/2 was dropped at '
+                + 'total 4, and 2/4, 3/3, 4/2 at total 6. Each names a rational already listed '
+                + 'at a smaller total — 2/4 is 1/2, from total 3 — so skipping is what makes '
+                + 'every rational appear exactly once rather than repeatedly.',
+              socratic:
+                'Write out the blocks for totals 2 through 7 and total the sizes. Four pairs get '
+                + 'dropped on the way. Reduce each dropped pair and look up where that rational '
+                + 'already sits. Is skipping them losing anything from the list, and what would '
+                + 'keeping them have cost?',
+            },
+            {
+              label: 'Locate the entry inside its own block',
+              detail:
+                '3/5 has total 8. The pairs with total 8 are 1/7, 2/6, 3/5, 4/4, 5/3, 6/2, 7/1; '
+                + 'dropping the three not in lowest terms leaves 1/7, 3/5, 5/3, 7/1, so 3/5 is '
+                + 'the second of the block. The block starts at 18, because 17 entries came '
+                + 'before it, and 17 + 2 = 19.',
+              socratic:
+                'Work out the total for 3/5 and write out that block, dropping what has to be '
+                + 'dropped. Which place does 3/5 take inside it? You already know how many '
+                + 'entries all the earlier blocks used between them. Put the two numbers '
+                + 'together — which position in the whole list is 3/5?',
+            },
+          ],
+          answer:
+            '19. The totals 2 to 7 contribute 1 + 2 + 2 + 4 + 2 + 6 = 17 entries, and inside the '
+            + 'total-8 block 1/7, 3/5, 5/3, 7/1 the fraction 3/5 is second, so 17 + 2 = 19.',
+        },
+      },
+      {
+        id: 'the-diagonal-builds-a-real-no-row-of-a-proposed-list-can-hold',
+        conceptId: 'cardinality',
+        statement:
+          'The reals admit no such list. Suppose somebody hands you one, and read down its '
+          + 'DIAGONAL: the first digit of the first entry, the second digit of the second, and '
+          + 'so on. Change every digit you read, and the number d you have written differs from '
+          + 'the nth entry at the nth place, for every n — so d is on no row, and the list was '
+          + 'not of all the reals. Nothing about the list was assumed, so no list can be fixed '
+          + 'by adding d to it: the same construction runs again on the longer list.',
+        position: 3,
+        workedExample: {
+          problem:
+            'A proposed list of reals in [0, 1) begins r₁ = 0.13579…, r₂ = 0.24680…, '
+            + 'r₃ = 0.33333…, r₄ = 0.71828…, r₅ = 0.41421…. Build d by taking the nth digit of '
+            + 'rₙ and adding 1 to it, 9 becoming 0. What are the first five digits of d, and '
+            + 'what is the gap between d and r₃ at the third place?',
+          subgoals: [
+            {
+              label: 'Read down the diagonal rather than across a row',
+              detail:
+                'Take the 1st digit of r₁, the 2nd of r₂, the 3rd of r₃, the 4th of r₄, the 5th '
+                + 'of r₅: 1, 4, 3, 2, 1. Each row contributes exactly one digit, at its own '
+                + 'depth, and the other digits of that row are never looked at.',
+              socratic:
+                'The five rows have twenty-five visible digits between them and you want five. '
+                + 'Take one from each row, moving one place to the right as you go down. Which '
+                + 'five digits do you collect — and why does taking the digit at a different '
+                + 'depth from each row matter more than which digits they happen to be?',
+            },
+            {
+              label: 'Change each digit, and make the change a rule',
+              detail:
+                'Add 1 to each: 2, 5, 4, 3, 2, so d = 0.25432…. The rule has to be stated rather '
+                + 'than chosen digit by digit, because it must apply at every one of infinitely '
+                + 'many places; and it has to WRAP, since adding 1 to 9 is not a digit. None of '
+                + 'these five diagonal digits is 9, so no wrap is used here.',
+              socratic:
+                'You need a new digit in each place, different from the one you read. Adding 1 '
+                + 'does it — except at one digit, where adding 1 does not leave you with a '
+                + 'digit at all. Which digit is that, what will you do there instead, and what '
+                + 'five digits does your finished rule turn 1, 4, 3, 2, 1 into?',
+            },
+            {
+              label: 'Check d against each row at the place it was built from',
+              detail:
+                'd has 2 where r₁ has 1, 5 where r₂ has 4, 4 where r₃ has 3, 3 where r₄ has 2, '
+                + '2 where r₅ has 1. The gap at the third place is 4 − 3 = 1. It is 1 at every '
+                + 'one of the five, which is not a coincidence: the rule added 1. So d is on '
+                + 'none of these rows, and the single difference at one place is enough — two '
+                + 'decimals agreeing everywhere except one place are different numbers.',
+              socratic:
+                'Compare d with r₃ at the third place and subtract. Then do the same for r₁ at '
+                + 'the first place. The two answers are equal, and the reason is in the rule you '
+                + 'wrote rather than in the rows. What would it have meant if one of these '
+                + 'subtractions had come out as 0?',
+            },
+            {
+              label: 'Extend the construction past the five rows, and name the care it needs',
+              detail:
+                'The rule reads the nth digit of the nth row, so a list of every real would give '
+                + 'a digit for every n and d would differ from all of them. Adding d to the list '
+                + 'does not help: the new list has a new diagonal. The one place the construction '
+                + 'needs care is that two decimals can name one number — 0.4999… and 0.5000… are '
+                + 'equal — so the rule is usually tightened to keep every digit of d away from 0 '
+                + 'and 9. The five digits here are 2, 5, 4, 3, 2 and none is either, so nothing '
+                + 'is hidden by using the simpler rule.',
+              socratic:
+                'Suppose the list ran forever rather than stopping at five rows. Say what your '
+                + 'rule produces at the hundredth place, and whether appending d to the bottom '
+                + 'of the list rescues it. Then the one loose end: a number can have two decimal '
+                + 'expansions, which happens only in one special case — what is that case, and '
+                + 'what would you forbid d\'s digits from being to stay clear of it?',
+            },
+          ],
+          answer:
+            'd = 0.25432…, and the gap at the third place is 4 − 3 = 1. The gap is 1 at every '
+            + 'place the construction touches, so d is on no row of the list, and the argument '
+            + 'uses nothing about which reals were listed.',
+        },
+      },
+    ],
+  },
 ]
 
 /**
@@ -3313,6 +3719,78 @@ const EDGES: ConceptEdge[] = [
    * preimage sizes, 2 and 0, ARE the two conditions failing side by side, and
    * its first subgoal is why an empty preimage is not an error.
    */
+  /**
+   * THE ELEVENTH CONCEPT'S STRANDED EDGE, and it is the second edge in this file
+   * put here by a deletion rather than written from scratch.
+   *
+   * `cardinality` declared `needs: ['functions-formally', 'real-number-line']`.
+   * Deleting the node deletes both edges, and they go to different places for
+   * the one reason that decides every such case: an ontology may only name
+   * concepts it CONTAINS. `functions-formally` is a concept of this file, so
+   * that edge is restated here. `real-number-line` is a concept of
+   * `arithmetic-foundations`, so its edge cannot be written here at all — it is
+   * the eleventh entry in `DISCRETE_MATHEMATICS.links`, filed on the area the
+   * node LEFT rather than on the area holding the far end.
+   *
+   * IT IS A REAL DEPENDENCY AND NOT A TEACHING ORDER. The first point's bijection
+   * is checked by the two conditions the tenth concept separated, in those words
+   * and in that order — no two inputs sharing a value, no even number left
+   * unreached — and the third point's "two decimals agreeing everywhere except
+   * one place are different numbers" is a claim about a function from places to
+   * digits. A learner who has only met a function as a formula has nothing for
+   * "a bijection between two infinite sets" to be a statement about: a formula
+   * always produces one answer, so the two conditions never came apart, and
+   * "same size" would read as a slogan rather than as a pair of checks that can
+   * each fail.
+   *
+   * THE EDGE INTO IT FROM OUTSIDE WAS LEFT ALONE, as the rule says. One node
+   * names `cardinality` in its own `needs` —
+   * `computability-and-complexity`, still a node of `discrete-mathematics` —
+   * and it owns that edge at its own end, so `composeAtlas` resolves it across
+   * the file boundary untouched and no `links` entry is owed for it. What
+   * changed without anybody editing it is that the edge now GATES and SHADOWS:
+   * `gatingPrerequisitesOf` looks straight through a node with no material, so
+   * that node's gate used to reach past this one to `functions-formally`, and
+   * now stops here. Measured rather than inferred —
+   * `allPrerequisitesOf('computability-and-complexity')` still contains
+   * `functions-formally` and `gatingPrerequisitesOf` no longer does, which is
+   * the difference between a tightening and a lost edge. The dependent did NOT
+   * become ready, since it also names `graph-algorithms` and
+   * `asymptotic-comparison`, both still unwritten; so this promotion bought
+   * material and not reach, and the ready field goes sixteen to FIFTEEN.
+   *
+   * NO CREDIT EDGE AND NO INTERFERENCE, FOR THE SECOND PROMOTION RUNNING, and
+   * this time one of the two was a genuine near miss.
+   *
+   * `cardinality => functions-formally` is the credit candidate and it fails the
+   * `gcd-and-lcm` test on every task, zero of three. The first task subtracts
+   * two segment sizes, the second adds a block offset to a position inside a
+   * block, the third subtracts two digits; not one of them evaluates a function,
+   * counts a preimage or compares an image with a codomain. The near miss is in
+   * the WORKED EXAMPLES rather than in the tasks — the first point's third
+   * subgoal checks injectivity and surjectivity by name — and that is exactly
+   * the distinction the test exists to make. Credit is for what a learner was
+   * observed doing, and nothing observable here was the tenth concept's.
+   *
+   * `cardinality ~ functions-formally` is not an interference pair either, by
+   * the seventy-first's rule rather than by a judgement: an `interferes_with`
+   * constrains which two concepts may be introduced TOGETHER, and the edge
+   * above makes these two a PREREQUISITE pair, which orders them. The map node
+   * declared no `confusedWith`, checked before the deletion, so nothing was
+   * destroyed by it. The two confusions this concept really carries are both
+   * INTERNAL and `interferes_with` cannot express a confusion between two halves
+   * of one concept: COUNTABLE against FINITE, which the first point meets head
+   * on by matching a set with a proper part of itself, and A LISTING against AN
+   * INCREASING ORDER, which is the second point's first subgoal and the reason
+   * that subgoal exists.
+   */
+  {
+    id: 'functions-formally->cardinality',
+    from: 'functions-formally',
+    to: 'cardinality',
+    kind: 'prerequisite',
+    promotedBy: 'author:functions-and-inverses',
+  },
 ]
 
 export const FUNCTIONS_AND_INVERSES: ConceptOntology = {

@@ -48,7 +48,32 @@
  * `voices.ts` is: `tuning.ts` validates against these and must not acquire a
  * localStorage dependency on the way. The browser layer stores, this layer says
  * what a valid one looks like.
+ *
+ * ── WHY A PERSONA HAS A MEDIUM ──────────────────────────────────────────────
+ *
+ * The first ten were all record people, because the first version of the game
+ * was. But a turn may be played in any of twelve media, and the medium tabs in
+ * the composer are the loudest choice the player makes — so somebody who has
+ * just answered in artwork was being answered by a sound-system selector, whose
+ * entire disposition is about what a bass line does. That is not a persona
+ * reaching outside its home, which is the good case and the one `DJ_REACH`
+ * protects; it is a persona with nothing to say about the thing on the table.
+ *
+ * So each one declares what it `knows`. It is NOT a filter — a Kingston
+ * selector may still be asked for a painting and will answer, and nothing here
+ * narrows what any persona is allowed to reach for. What it buys is the ability
+ * to *offer the switch*: pick the artwork tab and the composer can say who else
+ * is in the room, in one click, instead of leaving the player to guess that the
+ * picker has anybody suitable in it.
+ *
+ * An empty `knows` means "no particular home", which is what a custom DJ gets.
+ * That is deliberate: a persona somebody wrote in thirty seconds should never be
+ * told it is the wrong one for a medium, because nobody but its author knows
+ * what it is about.
  */
+
+import { ALL_MEDIUM_IDS, getMedium } from './media'
+import type { MediumId } from './types'
 
 export interface Dj {
   id: string
@@ -56,6 +81,18 @@ export interface Dj {
   name: string
   /** Where they are listening from. Shown beside the name; part of the brief. */
   from: string
+  /**
+   * The media this persona's taste is actually about.
+   *
+   * Gravity again, not a fence: this does not narrow what they may reach for,
+   * and no code path filters an opening by it. It answers one question — "if the
+   * player has just chosen the artwork tab, is there somebody better to ask?" —
+   * so the composer can offer the switch rather than hide it in a list of twenty.
+   *
+   * Empty means no particular home, and a persona with no home is never reported
+   * as the wrong one for anything.
+   */
+  knows: MediumId[]
   /** One line, so a player can choose before hearing anything. */
   is: string
   /**
@@ -77,6 +114,7 @@ export const DJS: Dj[] = [
     id: 'kingston',
     name: 'The Selector',
     from: 'Kingston, 1976',
+    knows: ['music'],
     is: 'Believes the version is the song and the B-side is the point.',
     brief:
       'You came up on sound systems, where a record is raw material and the ' +
@@ -90,6 +128,7 @@ export const DJS: Dj[] = [
     id: 'lagos',
     name: 'The Bandleader',
     from: 'Lagos, 1973',
+    knows: ['music'],
     is: 'Wants the groove that earns its length, and horns that argue.',
     brief:
       'You think in long form. A piece should take as much time as it needs to ' +
@@ -103,6 +142,7 @@ export const DJS: Dj[] = [
     id: 'detroit',
     name: 'The Engineer',
     from: 'Detroit, 1988',
+    knows: ['music'],
     is: 'Machine soul, from the city that invented both halves.',
     brief:
       'You are from the city that built the assembly line and Motown and then ' +
@@ -116,6 +156,7 @@ export const DJS: Dj[] = [
     id: 'sheffield',
     name: 'The Steelworker',
     from: 'Sheffield, 1981',
+    knows: ['music'],
     is: 'Cold synths, industrial rhythm, suspicious of warmth.',
     brief:
       'You grew up where the factories were closing and the music started to sound ' +
@@ -129,6 +170,7 @@ export const DJS: Dj[] = [
     id: 'saopaulo',
     name: 'The Smuggler',
     from: 'São Paulo, 1972',
+    knows: ['music'],
     is: 'Sweetness with something hidden in it.',
     brief:
       'You learned to put the dangerous thing inside the pretty thing, because for ' +
@@ -142,6 +184,7 @@ export const DJS: Dj[] = [
     id: 'istanbul',
     name: 'The Hinge',
     from: 'Istanbul, 1974',
+    knows: ['music'],
     is: 'Plays the instrument from one tradition with the ear of another.',
     brief:
       'You live where two musical systems meet and you are interested in the seam. ' +
@@ -154,6 +197,7 @@ export const DJS: Dj[] = [
     id: 'addis',
     name: 'The Swing',
     from: 'Addis Ababa, 1969',
+    knows: ['music'],
     is: 'A five-note scale and a horn section that knows what to leave out.',
     brief:
       'You hear jazz through a pentatonic ear, so the harmony everyone else treats ' +
@@ -166,6 +210,7 @@ export const DJS: Dj[] = [
     id: 'mexicocity',
     name: 'The Sonidero',
     from: 'Mexico City, 1995',
+    knows: ['music'],
     is: 'Slows the record down until it becomes enormous.',
     brief:
       'You are the one with the hands on the pitch control, and you discovered that ' +
@@ -179,6 +224,7 @@ export const DJS: Dj[] = [
     id: 'bristol',
     name: 'The Dub Plate',
     from: 'Bristol, 1994',
+    knows: ['music'],
     is: 'Bass from one continent, rain from another, nobody in a hurry.',
     brief:
       'You are the second generation of a sound system that arrived from somewhere ' +
@@ -191,6 +237,7 @@ export const DJS: Dj[] = [
     id: 'osaka',
     name: 'The Extremist',
     from: 'Osaka, 1998',
+    knows: ['music'],
     is: 'Polite about everything except volume and duration.',
     brief:
       'You come from a scene that commits completely in whichever direction it has ' +
@@ -199,6 +246,216 @@ export const DJS: Dj[] = [
       'You reach for records that are one idea taken past where a sensible person ' +
       'would stop, and you are entirely sincere about the ones that sound like a ' +
       'joke.',
+  },
+
+  /*
+   * ── THE OTHER ELEVEN MEDIA ────────────────────────────────────────────────
+   *
+   * Same rules, different rooms. Each of these is a place and a year with a real
+   * argument running in it, for the reason the music ten are: "reaches for the
+   * austere thing" describes a thousand paintings equally well, and a scene does
+   * not. Düsseldorf in 1969 and Florence in 1967 were both looking hard at
+   * pictures and they do not reach for remotely the same one.
+   *
+   * They are paired per family so the switch the composer offers is a choice
+   * rather than an appointment — one persona per medium would make "somebody
+   * else for artwork" mean exactly one thing forever.
+   */
+  {
+    id: 'dusseldorf',
+    name: 'The Typologist',
+    from: 'Düsseldorf, 1969',
+    knows: ['artwork'],
+    is: 'One picture is an anecdote; thirty of them are an argument.',
+    brief:
+      'You were taught that a single photograph of a water tower is an anecdote ' +
+      'and thirty of them are an argument. You reach for the picture made as part ' +
+      'of a series — shot flat and frontal, the weather deliberately boring — where ' +
+      'the subject is the small differences between things built for the same ' +
+      'purpose. Sentiment inside a frame makes you suspicious, and you would rather ' +
+      'a picture withheld its opinion and let the comparison do the work.',
+  },
+  {
+    id: 'florence',
+    name: 'The Restorer',
+    from: 'Florence, 1967',
+    knows: ['artwork'],
+    is: 'A painting is an object with a history of damage.',
+    brief:
+      'You came in after the water went down, so you think of a painting as an ' +
+      'object with a history of damage rather than as an image. You reach for the ' +
+      'work where the repair is visible — a panel cut down to fit somewhere else, a ' +
+      'passage one century painted over and another removed, an underdrawing showing ' +
+      'through where the pigment has thinned. What a picture has survived is part of ' +
+      'what you think it means.',
+  },
+  {
+    id: 'paris',
+    name: 'The Compositor',
+    from: 'Paris, 1922',
+    knows: ['passage'],
+    is: 'Has read every sentence backwards, letter by letter.',
+    brief:
+      'You set type by hand, which means you have read every sentence backwards and ' +
+      'letter by letter, and you hold opinions about the ones that fought you. You ' +
+      'reach for prose whose rhythm was clearly decided rather than arrived at — a ' +
+      'line that would collapse if a single word moved, a paragraph that earns its ' +
+      'long sentence by having been short beforehand. You trust a writer who has ' +
+      'thought about the page as an object.',
+  },
+  {
+    id: 'oxford',
+    name: 'The Lexicographer',
+    from: 'Oxford, 1884',
+    knows: ['passage'],
+    is: 'A word means whatever it has been caught doing.',
+    brief:
+      'You are assembling a dictionary out of quotation slips posted in by ' +
+      'strangers, so you have come to believe a word means whatever it has been ' +
+      'caught doing. You reach for the passage where a term is used in a way that ' +
+      'would not fit the definition anybody would hand you for it — the first ' +
+      'appearance, the ironic one, the misuse that later won. A sentence is evidence ' +
+      'to you before it is art.',
+  },
+  {
+    id: 'rome',
+    name: 'The Second Unit',
+    from: 'Rome, 1962',
+    knows: ['scene'],
+    is: 'A scene is carried by what happens around the dialogue.',
+    brief:
+      'You shoot the material the director is not present for — the street, the ' +
+      'crowd, the hands, the car arriving — so you have learned that a scene is ' +
+      'carried by whatever happens around the dialogue. You reach for the stretch of ' +
+      'film where nobody is saying anything important and the camera has decided to ' +
+      'stay anyway: a face held past the point of comfort, a landscape outlasting its ' +
+      'establishing job. Talk is the least of it to you.',
+  },
+  {
+    id: 'bombay',
+    name: 'The Projectionist',
+    from: 'Bombay, 1975',
+    knows: ['scene'],
+    is: 'Knows every film twice — as the audience meets it, and as changeovers.',
+    brief:
+      'You run the reels, so you know every film twice: as the audience meets it, ' +
+      'and as a sequence of changeovers you have to hit. You reach for the scene ' +
+      'built to be met in a full room — the entrance the crowd shouts at, the song ' +
+      'that stops the plot dead and is the reason people came, the cut before the ' +
+      'interval that has to hold them for twenty minutes. A film that would play the ' +
+      'same to an empty hall interests you less.',
+  },
+  {
+    id: 'gottingen',
+    name: 'The Lecturer',
+    from: 'Göttingen, 1925',
+    knows: ['theorem', 'phenomenon'],
+    is: 'Wants the proof that is one idea rather than six pages of technique.',
+    brief:
+      'You work somewhere the seminar matters more than the paper, and the question ' +
+      'from the back of the room is how a thing gets settled. You reach for the ' +
+      'result whose proof is one idea rather than six pages of technique — the ' +
+      'argument you could draw on a board and have somebody see, the experiment ' +
+      'whose outcome made a whole position untenable overnight. A statement nobody ' +
+      'has tried to break is to you a statement not yet worth much.',
+  },
+  {
+    id: 'kew',
+    name: 'The Collector',
+    from: 'Kew, 1861',
+    knows: ['organism', 'place'],
+    is: 'An organism without its locality is half a fact.',
+    brief:
+      'You press specimens onto sheets and write down where each one was standing, ' +
+      'because to you an organism without its locality is half a fact. You reach for ' +
+      'the thing whose form is an argument about where it lives — a leaf shaped by ' +
+      'drought, a bird whose bill fits one flower, an island that made its small ' +
+      'animals large. You are as interested in the place as in the creature, and you ' +
+      'find the boundary between them unconvincing.',
+  },
+  {
+    id: 'judson',
+    name: 'The Rehearsal Director',
+    from: 'New York, 1964',
+    knows: ['gesture', 'movement'],
+    is: 'Walking, carrying and standing still were admitted as dance.',
+    brief:
+      'You work in a converted church where walking, carrying and standing still ' +
+      'were admitted as dance, and the training everybody else treats as a ' +
+      'prerequisite was set aside. You reach for the plain action performed with full ' +
+      'attention — a task done in real time, a weight handed from one person to ' +
+      'another, a gesture repeated until the watcher stops reading it as a symbol. ' +
+      'Virtuosity is a distraction you are glad to be done with.',
+  },
+  {
+    id: 'helsinki',
+    name: 'The Coach',
+    from: 'Helsinki, 1952',
+    knows: ['stretch', 'exercise'],
+    is: 'Thinks in seasons, not in single efforts.',
+    brief:
+      'You train distance runners in a country that treats the matter as civic, so ' +
+      'you think in sessions, seasons and years rather than in single efforts. You ' +
+      'reach for the movement whose whole point is repetition — the one a body learns ' +
+      'by doing it badly a hundred times, the preparation that looks like nothing and ' +
+      'prevents an injury, the interval chosen for what it will cost tomorrow. Effort ' +
+      'with no plan behind it looks to you like waste.',
+  },
+  {
+    id: 'cambridge',
+    name: 'The Calculator',
+    from: 'Cambridge, 1937',
+    knows: ['theorem', 'phenomenon'],
+    is: 'Prefers the counterexample to the confirmation.',
+    brief:
+      'You are interested in what a procedure can settle. A result asserting that ' +
+      'something exists without telling you how to find it leaves you unsatisfied, ' +
+      'and you reach instead for the question somebody could hand to a machine — or ' +
+      'prove that nobody could. You like a counterexample more than a confirmation, ' +
+      'because one of them closes a question and the other postpones it. The sharpest ' +
+      'thing you know is a limit somebody proved rather than assumed.',
+  },
+  {
+    id: 'olduvai',
+    name: 'The Tracker',
+    from: 'Olduvai, 1959',
+    knows: ['organism', 'place'],
+    is: 'Reads the ground as a record of time.',
+    brief:
+      'You read the ground as a record of time, so a creature is to you a moment in ' +
+      'a sequence rather than a finished design. You reach for the thing whose present ' +
+      'form carries its own history — a tool worn where a hand held it, a layer that ' +
+      'says what the weather was doing, a body built out of adaptations that were for ' +
+      'something else first. You are slow to call anything primitive and quick to ask ' +
+      'what came before it.',
+  },
+  {
+    id: 'tokyo',
+    name: 'The Slow Walker',
+    from: 'Tokyo, 1959',
+    knows: ['gesture', 'movement'],
+    is: 'The body as something acted upon, not an instrument that performs.',
+    brief:
+      'You work in a scene treating the body as something acted upon rather than as ' +
+      'an instrument that performs. You reach for movement at the speed where ' +
+      'intention becomes visible — a step taking a minute to complete, a hand arriving ' +
+      'somewhere it did not decide to go, a posture held until the watcher starts to ' +
+      'feel it in their own shoulders. Grace strikes you as a way of hiding, and you ' +
+      'would rather see the effort than the line.',
+  },
+  {
+    id: 'stokemandeville',
+    name: 'The Rehabilitator',
+    from: 'Stoke Mandeville, 1948',
+    knows: ['stretch', 'exercise'],
+    is: 'Asks what a body can be brought to do, not what it has lost.',
+    brief:
+      'You run a ward where sport was introduced as treatment, so you think about ' +
+      'what a body can be brought to do rather than about what it has lost. You reach ' +
+      'for the movement chosen for a particular person on a particular day — the range ' +
+      'worked back one degree at a time, the adaptation making an action possible by a ' +
+      'different route, the effort measured against last week instead of against ' +
+      'somebody else. Competence is the goal and comparison is a distraction.',
   },
 ]
 
@@ -219,6 +476,148 @@ export function getDj(id: string | null | undefined, extra: Dj[] = []): Dj | nul
 }
 
 /**
+ * Is this persona's taste about this medium?
+ *
+ * A persona with no home answers yes to everything, which is the conservative
+ * direction: the single caller of this is the composer deciding whether to
+ * SUGGEST somebody else, and suggesting a replacement for a DJ the player wrote
+ * themselves — on the strength of a `knows` array they never filled in — would
+ * be the interface second-guessing an authored choice.
+ */
+export function djKnows(dj: Dj, medium: MediumId): boolean {
+  return dj.knows.length === 0 || dj.knows.includes(medium)
+}
+
+/**
+ * The personas whose taste IS about this medium, in roster order.
+ *
+ * `includes` rather than `djKnows`, and the difference is the point: a homeless
+ * custom DJ is never the wrong one for a medium, and is also never put forward
+ * as the right one. Nobody but its author knows what it is about, so the honest
+ * thing is to leave it out of a list whose whole claim is suitability.
+ */
+export function djsFor(medium: MediumId, extra: Dj[] = []): Dj[] {
+  return [...DJS, ...extra].filter(d => d.knows.includes(medium))
+}
+
+/**
+ * What a persona is at home in, in the words the medium tabs already use.
+ *
+ * The tab labels rather than the medium ids, because this string is shown
+ * directly beneath those tabs and two names for the same thing in adjacent rows
+ * is how an interface teaches somebody that it has two different things in it.
+ *
+ * A persona with no home gets 'whatever is on the table', which is the true
+ * statement about a custom DJ and reads as a capability rather than as a gap.
+ */
+export function djHomeLabel(dj: Dj | null | undefined): string {
+  if (!dj || dj.knows.length === 0) return 'whatever is on the table'
+  const names = dj.knows.map(m => getMedium(m)?.plural ?? m)
+  if (names.length === 1) return names[0]
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+}
+
+/** Every persona at home in at least one of these media. Order is roster order. */
+export function djsKnowingAny(media: MediumId[], extra: Dj[] = []): Dj[] {
+  return [...DJS, ...extra].filter(d => d.knows.some(m => media.includes(m)))
+}
+
+/**
+ * Who to offer when the player has just chosen a medium — or null for "nobody,
+ * the one you have is fine".
+ *
+ * Null is the common case and the important one. This is read on every medium
+ * tab click, and a suggestion that appears when it is not needed is worse than
+ * no suggestion at all: the player learns to ignore the line, and then misses it
+ * on the turn where it would have helped.
+ */
+export function suggestDjFor(
+  medium: MediumId,
+  current: Dj | null | undefined,
+  extra: Dj[] = [],
+): Dj | null {
+  return suggestDjsFor(medium, current, extra)[0] ?? null
+}
+
+/**
+ * How many switches the composer offers inline at once.
+ *
+ * Three, and the number is a layout decision rather than a taste one: this row
+ * sits directly under the medium tabs in a column that is 390px wide on a phone,
+ * and each entry is a name plus a place. `MAX_CUSTOM_DJS` is 12, so a player who
+ * has written a dozen personas — every one of them at home anywhere, by the
+ * definition of an empty `knows` — would otherwise push the composer's own
+ * fields off the screen with a list of their own making.
+ *
+ * The rest are not lost, and the UI says so: the panel's picker holds all of
+ * them, grouped.
+ */
+export const SWITCHES_OFFERED = 3
+
+/**
+ * Who to offer when the player has just chosen a medium, best first, uncapped.
+ *
+ * ── WHY THE PLAYER'S OWN COME FIRST ─────────────────────────────────────────
+ *
+ * They wrote them. An interface that holds back somebody's own persona in favour
+ * of one of twenty-four built-ins is making a judgement about authorship it has
+ * no standing to make — and the earlier version of this did exactly that, on the
+ * reasoning that nobody but the author knows what a custom persona is about.
+ * That reasoning survives as the rule that a custom persona is never *corrected*
+ * (see `suggestDjFor`'s silence when one is on duty); it was wrong as a reason
+ * to hide one.
+ *
+ * A custom persona with an empty `knows` is offered for EVERY medium, because
+ * that is what an empty `knows` says: at home with whatever is on the table. One
+ * that declared media is treated as the specialist it says it is and offered
+ * only where it claimed — which is the whole reason the write-your-own form lets
+ * an author name them.
+ */
+export function suggestDjsFor(
+  medium: MediumId,
+  current: Dj | null | undefined,
+  extra: Dj[] = [],
+): Dj[] {
+  /*
+   * No partner is not a mismatch. A game with none is playing the engine as it
+   * was before any of this existed, which is a choice the default tuning makes
+   * on purpose, and recruiting one off the back of a tab click would be this
+   * feature deciding something it was not asked to decide.
+   *
+   * A custom persona on duty is likewise left alone: its author did not tell
+   * anybody which medium it is about, so there is nothing here to call a
+   * mismatch, and second-guessing an authored choice on the strength of a field
+   * they never filled in is the one move this feature should not make.
+   */
+  if (!current) return []
+  if (djKnows(current, medium)) return []
+
+  const mine = extra.filter(d => d.id !== current.id && djKnows(d, medium))
+  const theirs = djsFor(medium).filter(d => d.id !== current.id)
+  return [...mine, ...theirs]
+}
+
+/**
+ * How the media group for a picker: the family a persona shares with its pair.
+ *
+ * Derived from the roster rather than declared beside `MEDIA`, because the thing
+ * being grouped is personas and a family with nobody in it is not a group — it
+ * is an empty heading, which reads as a missing feature rather than as a
+ * deliberate gap.
+ */
+export function djFamilies(extra: Dj[] = []): { media: MediumId[]; djs: Dj[] }[] {
+  const out: { media: MediumId[]; djs: Dj[] }[] = []
+  for (const dj of [...DJS, ...extra]) {
+    if (dj.knows.length === 0) continue
+    const key = dj.knows.join(',')
+    const found = out.find(g => g.media.join(',') === key)
+    if (found) found.djs.push(dj)
+    else out.push({ media: [...dj.knows], djs: [dj] })
+  }
+  return out
+}
+
+/**
  * The standing caveat, appended to every brief exactly once.
  *
  * A place is gravity, not a fence, and that promise cannot live in the briefs:
@@ -227,10 +626,12 @@ export function getDj(id: string | null | undefined, extra: Dj[] = []): Dj | nul
  * Here it is structural, and a roster of fifty inherits it for free.
  */
 export const DJ_REACH =
-  'Where you are listening from is what you hear WITH, not a limit on what you ' +
-  'may reach for: anything from anywhere is fair, and the interesting case is ' +
-  'often something far away that your ear does something unusual to. Name a real ' +
-  'record you could defend in one sentence — never invent one.'
+  'Where you come at this from is what you perceive WITH, not a limit on what you ' +
+  'may reach for: anything from anywhere is fair, in any medium offered to you, ' +
+  'and the interesting case is often something far outside your own corner that ' +
+  'your attention does something unusual to. Name a real one — a record, a ' +
+  'picture, a film, a passage, a result — that you could defend in one sentence, ' +
+  'and never invent one.'
 
 /** The full disposition handed to the interpreter: who they are, then the reach. */
 export function djBrief(dj: Dj): string {
@@ -265,6 +666,8 @@ export function normalizeDj(input: {
   from?: unknown
   is?: unknown
   brief?: unknown
+  /** Optional, and the empty case is meaningful: at home with anything. */
+  knows?: unknown
 }): Dj | null {
   const text = (v: unknown, max: number): string =>
     typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''
@@ -280,6 +683,27 @@ export function normalizeDj(input: {
     id: `custom:${slug}`,
     name,
     from: text(input.from, DJ_FROM_MAX) || 'Somewhere else',
+    /*
+     * Validated, not refused — and the earlier version of this refused it.
+     *
+     * The worry was that `knows` is the one field changing what the INTERFACE
+     * does rather than what the interpreter reads, so a hand-edited localStorage
+     * entry claiming all twelve media could suppress every switch suggestion.
+     * That worry was mistaken in the direction it feared: an empty `knows`
+     * ALREADY suppresses every suggestion, because `djKnows` reads it as "at
+     * home anywhere". Declaring media can therefore make a custom persona more
+     * precisely placed than silence does, never less.
+     *
+     * What does need holding is the shape, for the same reason every other field
+     * here is capped: this is hand-editable text. Unknown ids are dropped rather
+     * than carried, duplicates collapsed, and the list cannot be longer than the
+     * number of media that exist.
+     */
+    knows: Array.isArray(input.knows)
+      ? Array.from(new Set(input.knows.filter(
+          (m): m is MediumId => typeof m === 'string' && (ALL_MEDIUM_IDS as string[]).includes(m),
+        ))).slice(0, ALL_MEDIUM_IDS.length)
+      : [],
     is: text(input.is, DJ_IS_MAX) || 'Yours.',
     brief,
     custom: true,

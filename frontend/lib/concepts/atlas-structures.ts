@@ -1694,23 +1694,119 @@ const DISCRETE_MATHEMATICS: MapArea = {
     'founded: a function read as a set of pairs rather than as a rule, the two conditions that ' +
     '"exactly one output per input" runs together, a codomain declared rather than recovered ' +
     'from the pairs so that ONTO has something to be a claim about, and what an inverse costs ' +
-    'once both conditions are named, are the functions-and-inverses syllabus. ' +
+    'once both conditions are named, are the functions-and-inverses syllabus — and so, now, is ' +
+    'the layer above that one, the comparison of INFINITE sets by bijection: a part of a set ' +
+    'coming out the same size as the whole, the positive rationals in one list because each ' +
+    'total of numerator and denominator admits finitely many of them, and the reals in no list ' +
+    'at all by the diagonal construction. Two consecutive departures went to that subject, so ' +
+    'the layer this area used to hold above the relations is two concepts of somebody else\'s ' +
+    'syllabus. ' +
     'This area points at all seven rather than restating any, and keeps the layers ' +
     'above them: the counting ' +
     'identities proved by counting one set two ways and inclusion–exclusion over n sets — the ' +
     'two-set correction having gone with the sets that force it and the three-set one with the ' +
     'counting that derives it — the sequences defined by their own predecessors, the ' +
-    'traversals and shortest paths above the trees, the comparison of infinite sets by ' +
-    'bijection, and the formal systems, where derivation inside a stated calculus is a ' +
+    'traversals and shortest paths above the trees, and the formal systems, where derivation ' +
+    'inside a stated calculus is a ' +
     'different subject from the arguments a person writes for another person and is the one ' +
-    'still mapped only.',
+    'still mapped only. What the departing comparison did NOT take with it is the aleph ' +
+    'arithmetic, the ordinals and the cardinal of a power set, none of which is a node here ' +
+    'either — so Cantor\'s theorem and the continuum hypothesis are on no layer of this map ' +
+    'at present, which is a gap in the MAP rather than in anybody\'s syllabus.',
   /**
-   * TEN NODES HAVE LEFT THIS AREA. THE FIRST FOUR WENT ON FOUR CONSECUTIVE
+   * ELEVEN NODES HAVE LEFT THIS AREA. THE FIRST FOUR WENT ON FOUR CONSECUTIVE
    * PROMOTIONS, UP ONE CHAIN, EACH THE ROOT AT THE TIME. THE FIFTH IS NONE OF
    * THOSE THINGS, THE SIXTH WAS REFUSED IN WRITING BY THE FIFTH, THE SEVENTH IS
    * THE FIRST THAT DID NOT FOUND A SUBJECT, THE EIGHTH AND NINTH WENT TO THE
-   * SAME SUBJECT AS THE SEVENTH, AND THE TENTH IS THE FIRST TO LEAVE FOR A
-   * SUBJECT THIS AREA DID NOT FOUND.
+   * SAME SUBJECT AS THE SEVENTH, THE TENTH IS THE FIRST TO LEAVE FOR A
+   * SUBJECT THIS AREA DID NOT FOUND, AND THE ELEVENTH FOLLOWED IT THERE.
+   *
+   * ── THE ELEVENTH DEPARTURE, AND THE FIRST TAKEN BY OVERTURNING A JUDGEMENT
+   *    ABOUT RULABILITY ──────────────────────────────────────────────────────
+   *
+   * `cardinality` went to `functions-and-inverses` at the seventy-third
+   * promotion, directly after `functions-formally` went to the same subject at
+   * the sixty-ninth. Two consecutive departures from here into one subject
+   * founded elsewhere, and they were the two bottom layers of the same stack —
+   * a function as a set of pairs, then the comparison of infinite sets by
+   * bijection that the first makes statable. So the fact the tenth's note
+   * recorded as a one-off ("this one left for a subject founded out of
+   * atlas-analysis.ts") is now the pattern for this neighbourhood of the map:
+   * the layer above a relation is a function, the layer above that is the size
+   * of a set, and the subject that teaches functions is somewhere else.
+   *
+   * IT WAS ON NO REFUSAL LIST, WHICH IS WHAT MADE THE SELECTION UNUSUAL. Every
+   * departure from here since the sixty-seventh had to deal with a sentence some
+   * subject had written against the node. This one had the opposite: three
+   * subjects name it in their own `covers` as the place where comparing infinite
+   * sets is taken up, and `relations-and-orders` does it again inside a shipped
+   * knowledge point — "the first claim in this concept that does not survive
+   * leaving finite sets, which `cardinality` is where to take up". What stood
+   * against it was one run's judgement that the material could not be RULED:
+   * "a verdict with no numeric substitute, the same shape as
+   * `combinatorial-identities`". The argument against that is in
+   * ontology-functions.ts and turns on the tenth concept of the host subject,
+   * which is about three verdicts too and answered them by asking for the number
+   * each verdict turns on. The transferable half is the test it suggests: a
+   * rulability refusal survives only where the number a task would ask for is
+   * one the learner could produce WITHOUT the concept.
+   *
+   * THE ROOT SET SHRANK TO THREE, which is the second time in twelve departures
+   * and the first time the shrink was not also the yield being zero by accident.
+   * The departing node had exactly one in-area dependent,
+   * `computability-and-complexity`, and that node names `graph-algorithms` and
+   * `asymptotic-comparison` as well, both still unwritten — so nothing arrived
+   * and {`cardinality`, `combinatorial-identities`, `graph-algorithms`,
+   * `recurrence-relations`} becomes {`combinatorial-identities`,
+   * `graph-algorithms`, `recurrence-relations`}. The SEQUENCE of sizes across
+   * twelve promotions out of here is 1, 1, 1, 1, 2, 3, 4, 5, 5, 4, 4, 3 — grown,
+   * held, shrunk, held and shrunk again, so a `length` check would have been
+   * wrong in three directions and right by accident in a fourth. Computed from
+   * the live graph, not read off the departing node: that inference has been got
+   * wrong in draft three times in this area's history.
+   *
+   * THE YIELD IS ZERO AND THE FIELD WENT DOWN, sixteen to FIFTEEN, for the
+   * second time it has fallen on a promotion out of here. The reason is specific
+   * and is not the sixty-eighth's: that node had NO dependents, so nothing could
+   * have arrived. This one has a dependent and it has three prerequisites, of
+   * which this promotion wrote the first. So the honest statement is that the
+   * promotion bought material and a THIRD of one node's reach — and the edge it
+   * did buy is visible, because `gatingPrerequisitesOf` looks straight through a
+   * node with no material and no longer looks through this one. Measured:
+   * `allPrerequisitesOf('computability-and-complexity')` still contains
+   * `functions-formally` and `gatingPrerequisitesOf` no longer does, the gate
+   * having stopped one layer earlier. That is a tightening rather than a lost
+   * edge, and it is the same shape the ninth departure's group asserts.
+   *
+   * SEVENTEEN NODES, TWELVE OF HEADROOM, AND STILL NO `departed` ARRAY, for the
+   * same reading the sixth through tenth recorded: the floor counts
+   * `nodes.length + (departed?.length ?? 0)`, absence reads as zero, and an area
+   * twelve clear of the literal has no use for the field. This is still the area
+   * with the most NODES on the map. Adding the array would be the first thing to
+   * do if that stopped being true, because the floor is the one assertion in
+   * tests/atlas.mjs that still reads a raw node count.
+   *
+   * NO ANCHOR SLOT EMPTIED AND NO JUSTIFICATION SPENT, checked both ways this
+   * time. The departing node was not one of Burdervruke's three —
+   * `generating-functions`, `graph-algorithms`, `formal-logic-and-incompleteness`
+   * — so there was no refill to make. And it was named in no anchor's
+   * justification either, which is the other way a departure has cost this
+   * armature something: the seventy-first spent `primitive-roots`' refill
+   * argument without vacating a slot, because that argument's whole content was
+   * that its one unwritten prerequisite was the node being authored. armature.ts
+   * does not mention this node at all, so nothing there needed editing and
+   * nothing there was quietly invalidated.
+   *
+   * NO `confusedWith`, NO `exercises` AND NO `encompasses` ON THE DEPARTING
+   * NODE, checked before the deletion rather than after, for the sixth departure
+   * running. The `confusedWith` check is the one that matters, because
+   * `expandEdges` turns one into an `interferes_with` and deleting the node
+   * destroys that edge with every suite staying green — interference constrains
+   * SELECTION rather than gating, so nothing goes red while the scheduler is
+   * freed to introduce two confusable concepts together. The two confusions this
+   * concept really carries are both INTERNAL and could not have been declared
+   * here anyway: COUNTABLE against FINITE, and A LISTING against AN INCREASING
+   * ORDER. Where they are taught is named in ontology-functions.ts.
    *
    * ── THE TENTH DEPARTURE, AND THE FIRST TO LEAVE THE NEIGHBOURHOOD ────────
    *
@@ -1778,7 +1874,10 @@ const DISCRETE_MATHEMATICS: MapArea = {
    * is its single root — so this promotion opened a region of the map that no
    * promotion has entered rather than merely lengthening a queue in this one.
    * The other, `cardinality`, is this area's new root and is the member that
-   * replaced the departing node in the root set.
+   * replaced the departing node in the root set. (SUPERSEDED BY THE ELEVENTH
+   * DEPARTURE, which authored that root: the set is now the three named in the
+   * block above. The sentence is kept because the claim it makes about the
+   * sixty-ninth — one arrived as one left — is what that promotion did.)
    *
    * EIGHTEEN NODES, THIRTEEN OF HEADROOM, AND STILL NO `departed` ARRAY, for the
    * same reading the sixth through ninth recorded: the floor counts
@@ -1786,7 +1885,9 @@ const DISCRETE_MATHEMATICS: MapArea = {
    * thirteen clear of the literal has no use for the field. This is still the
    * area furthest from five on the map, though `linear-algebra` now scores
    * higher on TERRITORY — see the note the sixty-eighth left about the two
-   * quantities not being the same one.
+   * quantities not being the same one. (Eighteen and thirteen are what the
+   * sixty-ninth left; the eleventh departure took them to seventeen and twelve.
+   * Both readings — no `departed` array, furthest from five on nodes — survive.)
    *
    * NO ANCHOR SLOT EMPTIED, AND THE SPENT DURABILITY IS STILL SPENT. The
    * departing node was not one of Burdervruke's three; `graph-algorithms` still
@@ -2775,16 +2876,54 @@ const DISCRETE_MATHEMATICS: MapArea = {
         'the five preimages whose sizes have to total the domain because every input lands in ' +
         'exactly one of them.',
     },
+    /*
+     * THE ELEVENTH DEPARTURE'S STRANDED EDGE, and the second entry running whose
+     * far end is a concept of `functions-and-inverses`.
+     *
+     * `cardinality` declared `needs: ['functions-formally', 'real-number-line']`
+     * and the two edges split, which is why exactly one entry is owed here
+     * rather than two or none. `functions-formally` is a concept of the subject
+     * that took the node, so that edge became an ordinary `EDGES` entry in
+     * ontology-functions.ts. `real-number-line` is a concept of
+     * `arithmetic-foundations`, which the host ontology may not name, so this
+     * edge has nowhere to live but the area the node LEFT. Filed here and not on
+     * `number-and-arithmetic`: the rule is the departing node's area, not the
+     * area holding the far end, and getting that backwards puts the entry where
+     * nobody looking at this promotion would read it.
+     *
+     * IT GATES IMMEDIATELY, which half the entries above do not. Both ends have
+     * material — `real-number-line` is a concept of `arithmetic-foundations` and
+     * the promoted node is authored — so `gatingPrerequisitesOf` on the concept
+     * returns this edge and the one from `functions-formally`, and a learner
+     * cannot be shown the diagonal argument until the line the reals sit on is
+     * strong. That is also the correction a run reading a stale summary of the
+     * map would need: the seventieth's note records a draft that called
+     * `real-number-line` unwritten and so predicted this node would not become
+     * available at all.
+     *
+     * If `real-number-line` ever MOVED into `functions-and-inverses` this entry
+     * would become an ordinary `needs` there and would have to be DELETED, which
+     * is the same hazard the two entries above carry: two identical edges in the
+     * composed graph is not a duplicate `composeAtlas` notices and no test
+     * reports one, so tests/atlas.mjs asserts the far end's subject by name.
+     */
+    {
+      from: 'real-number-line',
+      to: 'cardinality',
+      because:
+        'The third point shows that no list holds every real, and the claim is empty without ' +
+        'the reals already being a set a learner can distinguish from the rationals. That ' +
+        'concept is where the distinction is made: a decimal that does not terminate and does ' +
+        'not repeat is on the line and is not a fraction, so the line has members the second ' +
+        'point\'s listing cannot reach. It is also where the decimal notation the construction ' +
+        'manipulates is established at all — a real as a digit in every place, which is what ' +
+        'makes "the nth digit of the nth entry" a thing to read — and where the one subtlety ' +
+        'the fourth subgoal names lives, that 0.4999… and 0.5000… are the same point on the ' +
+        'line. Taken the other way round the diagonal is a manipulation of symbols that refutes ' +
+        'nothing, because the learner has no set it is supposed to be exhausting.',
+    },
   ],
   nodes: [
-    {
-      id: 'cardinality',
-      match: /\b(cardinality|countable set|cantor('|’)?s diagonal)\b/i,
-      name: 'Cardinality and countability',
-      is: 'Comparing infinite sets by bijection: the rationals are countable, the reals are not, and the diagonal argument shows it.',
-      needs: ['functions-formally', 'real-number-line'],
-      terms: 'cardinality countable uncountable diagonal argument bijection aleph',
-    },
     {
       id: 'combinatorial-identities',
       match: /\b(pascal('|’)?s triangle|inclusion(–|-)exclusion)\b/i,

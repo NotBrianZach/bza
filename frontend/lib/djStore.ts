@@ -58,6 +58,15 @@ export function saveCustomDj(input: {
   from?: string
   is?: string
   brief?: string
+  /**
+   * Which media theirs is especially for, or empty for all of them.
+   *
+   * Passed straight through to `normalizeDj`, which validates the ids rather
+   * than trusting them — the same treatment every other field here gets, and for
+   * the same reason: this round-trips through localStorage, so the value coming
+   * back out on the next read was writable by hand in between.
+   */
+  knows?: string[]
 }): Dj | null {
   const dj = normalizeDj(input)
   if (!dj) return null

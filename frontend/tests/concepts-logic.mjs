@@ -22719,16 +22719,37 @@ t('it is a concept of the subject, teachable AND practisable',
   && isPractisable(FI, 'functions-formally')
   && ontologyProblems(FI).length === 0,
   ontologyProblems(FI).join('; '))
+/*
+ * THE SUBJECT TOTALS THIS GROUP HELD ARE NOW WHAT THE SIXTY-NINTH LEFT, and the
+ * live ones have gone to the seventy-third's group. Ten, thirty and 108/108 were
+ * correct when written and the seventy-third authored an eleventh concept into
+ * the same subject, so each figure is kept and the ARRIVAL is subtracted off it
+ * by name. That is the shape five area groups in tests/atlas.mjs use for a node
+ * count, applied to a subject for the first time; a `=== 11` rewrite would have
+ * thrown away the claim this group actually owns, and a concept DISAPPEARING
+ * from the subject still fails every line below.
+ */
+const P69_FI_ARRIVALS = ['cardinality']
+const p69FiPoints = id => conceptById(FI, id)?.knowledgePoints ?? []
+const p69FiSubgoals = id =>
+  p69FiPoints(id).reduce((n, p) => n + p.workedExample.subgoals.length, 0)
+const p69FiWritten = id =>
+  p69FiPoints(id).reduce((n, p) => n + p.workedExample.subgoals
+    .filter(s => (s.socratic ?? '').trim().endsWith('?')).length, 0)
 t('three points numbering from 1, which restarts per concept and not per subject',
   FF_POINTS.map(p => p.position).join(',') === '1,2,3'
-  // THE LIVE SUBJECT TOTALS, moved here from the `sequences` group and from the
-  // socratic narrative above, both of which had been holding them since the last
-  // change that moved them.
-  && FI.concepts.length === 10
-  && allKnowledgePoints(FI).length === 30
-  && questionCoverage(FI).chains === 30
-  && questionCoverage(FI).authoredAsQuestions === 108
-  && questionCoverage(FI).questions === 108,
+  // Which concepts have arrived since, by name. One: the seventy-third's. This
+  // is the conjunct the literal is kept for.
+  && P69_FI_ARRIVALS.every(id => conceptById(FI, id) !== null)
+  && FI.concepts.length - P69_FI_ARRIVALS.length === 10
+  && allKnowledgePoints(FI).length
+    - P69_FI_ARRIVALS.reduce((n, id) => n + p69FiPoints(id).length, 0) === 30
+  && questionCoverage(FI).chains
+    - P69_FI_ARRIVALS.reduce((n, id) => n + p69FiPoints(id).length, 0) === 30
+  && questionCoverage(FI).authoredAsQuestions
+    - P69_FI_ARRIVALS.reduce((n, id) => n + p69FiWritten(id), 0) === 108
+  && questionCoverage(FI).questions
+    - P69_FI_ARRIVALS.reduce((n, id) => n + p69FiSubgoals(id), 0) === 108,
   `${FI.concepts.length} concepts, ${allKnowledgePoints(FI).length} points, `
   + `${questionCoverage(FI).authoredAsQuestions}/${questionCoverage(FI).questions} authored`)
 t('every one of its points has a task, so no chain is left unable to become evidence',
@@ -23732,6 +23753,338 @@ t('the subject is a FORK and that is what makes the interference expressible',
   && cycles(MA).length === 0,
   `${MA.edges.filter(e => e.kind === 'interferes_with')
     .map(e => `${e.from}~${e.to}`).join(' ') || 'none'}`)
+
+/*
+ * ── `cardinality`, THE SEVENTY-THIRD PROMOTION, into `functions-and-inverses` ──
+ *
+ * EVERY FIGURE IS DECIDED BY SEARCH OR ENUMERATION AND NONE IS READ OFF THE
+ * MATERIAL, which is the discipline the four groups above share. The segment
+ * surpluses are recounted, the pairing is checked as a bijection by building
+ * both directions, the listing of the rationals is rebuilt from scratch by
+ * filtering coprime pairs, and the diagonal number is reconstructed from the
+ * five rows. So "19" and "0.25432…" are results here rather than readings.
+ *
+ * AND THE THREE CLAIMS MOST LIKELY TO BE PLAUSIBLE-BUT-FALSE ARE CHECKED AS
+ * RULES RATHER THAN AT ONE BINDING, which is what the seventy-second's run
+ * learned the hard way when a sentence about Pythagorean parity was true of the
+ * primitive triples and false of the equal-parity pairs the same sentence was
+ * about:
+ *
+ *  - "THE BLOCKS OF THE LISTING GROW" is the natural thing to say after writing
+ *    out 1, 2, 2, 4, 2, 6 and it is FALSE: the next block is 4. The material
+ *    says finite, never growing, and the test pins the non-monotonicity so a
+ *    later edit cannot quietly upgrade the word. The counts are φ(h), which is
+ *    another subject's object and is deliberately not used as the method here —
+ *    the blocks are built by filtering gcds, so the agreement with φ is a
+ *    result and not an assumption.
+ *  - "SKIPPING THE FRACTIONS NOT IN LOWEST TERMS LOSES NOTHING" is the third
+ *    subgoal's claim and it needs every skipped pair to reduce to something
+ *    ALREADY LISTED, at a strictly smaller total. Checked over every skipped
+ *    pair up to total 40, not just the four the worked example names.
+ *  - "d DIFFERS FROM EVERY ROW" is what the construction establishes, and the
+ *    tempting over-statement is that d differs from every row at every place.
+ *    It does not: d AGREES with r₂ at the first place and with r₅ at the third,
+ *    and the whole point is that only the diagonal place is required. Asserted
+ *    as the agreement, because a reader who believes the stronger claim will
+ *    write a fifth subgoal that is false.
+ */
+group('the seventy-third promotion: comparing infinite sets by pairing them')
+
+const CD = FI.concepts.find(c => c.id === 'cardinality')
+const CD_POINTS = CD.knowledgePoints
+const CD_SUBGOALS = CD_POINTS.flatMap(p => p.workedExample.subgoals)
+const CD_TASKS = CD_POINTS.flatMap(p => tasksForPoint(p.id))
+const cdTask = id => CD_TASKS.find(x => x.id === id)
+
+// Everything below is built from these. `cdGcd` is used to decide lowest terms,
+// so the block sizes are a COUNT of coprime pairs rather than a lookup of φ.
+const cdGcd = (a, b) => (b === 0 ? a : cdGcd(b, a % b))
+const cdSeg = n => [...Array(n).keys()].map(i => i + 1)
+const cdEvens = n => cdSeg(n).filter(x => x % 2 === 0)
+const cdBlock = h => cdSeg(h - 1).filter(p => cdGcd(p, h - p) === 1).map(p => [p, h - p])
+const cdListing = maxH => {
+  const out = []
+  for (let h = 2; h <= maxH; h++) for (const [p, q] of cdBlock(h)) out.push(`${p}/${q}`)
+  return out
+}
+const CD_ROWS = ['13579', '24680', '33333', '71828', '41421']
+const CD_DIAG = CD_ROWS.map((r, i) => Number(r[i]))
+const CD_D = CD_DIAG.map(x => (x + 1) % 10)
+
+t('the eleventh concept is real, named, and the subject has no structural faults',
+  CD.id === 'cardinality'
+  && CD.subjectId === 'functions-and-inverses'
+  && CD.name === 'Cardinality and countability'
+  // THE POSITION, WHICH IS WHAT THIS GROUP OWNS, asserted as a PREFIX rather
+  // than as a length — the shape four groups above had each to hand on in turn
+  // after `concepts.length === N` reddened on the next promotion.
+  && FI.concepts.findIndex(c => c.id === 'cardinality') === 10
+  && FI.concepts.slice(9, 11).map(c => c.id).join(',') === 'functions-formally,cardinality'
+  && ontologyProblems(FI).length === 0
+  && fidelityMismatches(FI).length === 0
+  && cycles(FI).length === 0
+  && isTeachable(FI, 'cardinality')
+  && isPractisable(FI, 'cardinality'),
+  `${FI.concepts.length} concept(s); ${ontologyProblems(FI).join('; ') || 'no faults'}`)
+t('three points numbering from 1, and the LIVE subject totals, taken over from the tenth',
+  CD_POINTS.map(p => p.position).join(',') === '1,2,3'
+  && CD_POINTS.every(p => p.conceptId === 'cardinality')
+  && CD_POINTS.every(p => p.workedExample.subgoals.length === 4)
+  // THE LIVE TOTALS, moved here from the sixty-ninth's group, which now asserts
+  // ten and thirty as what IT left plus the arrival by name.
+  && FI.concepts.length === 11
+  && allKnowledgePoints(FI).length === 33
+  && questionCoverage(FI).chains === 33
+  && questionCoverage(FI).questions === 120
+  && questionCoverage(FI).authoredAsQuestions === 120,
+  `${FI.concepts.length} concepts, ${allKnowledgePoints(FI).length} points, `
+  + `${questionCoverage(FI).authoredAsQuestions}/${questionCoverage(FI).questions} authored`)
+/*
+ * THE FIRST POINT: A SURPLUS THAT GROWS, AND A PAIRING THAT LEAVES NONE.
+ *
+ * The surplus is checked as a RULE over every segment rather than at 20 and 40,
+ * because "half the members are missing" is the kind of sentence that is true of
+ * the even cut and needs stating for the odd one too: {1, …, 2k+1} has k evens
+ * and a surplus of k+1, so the claim the material makes — the surplus is k on
+ * {1, …, 2k} — is about the even cut specifically and the test says so.
+ */
+t('the surplus is k on every even segment and grows without bound, recounted',
+  cdSeg(20).length === 20
+  && cdEvens(20).length === 10
+  && cdSeg(20).length - cdEvens(20).length === 10
+  && cdSeg(40).length - cdEvens(40).length === 20
+  // The rule, over every even cut to 400, which is what makes "without bound" a
+  // measurement rather than a flourish.
+  && [...Array(200).keys()].map(i => i + 1)
+    .every(k => cdSeg(2 * k).length - cdEvens(2 * k).length === k)
+  // And the odd cut, which the material does NOT claim and a reader might: the
+  // surplus there is k+1, so "half are missing" is exactly true only on an even
+  // segment.
+  && [...Array(200).keys()].map(i => i + 1)
+    .every(k => cdSeg(2 * k + 1).length - cdEvens(2 * k + 1).length === k + 1),
+  `${cdSeg(20).length} - ${cdEvens(20).length} = ${cdSeg(20).length - cdEvens(20).length}`)
+t('n to 2n is a bijection onto the evens, both conditions checked separately',
+  // INJECTIVE: no two inputs share a value, checked by counting distinct images.
+  new Set(cdSeg(500).map(n => 2 * n)).size === 500
+  // SURJECTIVE onto the evens of the matching segment: every even number is hit,
+  // which is the condition a segment comparison cannot see.
+  && cdEvens(1000).every(m => cdSeg(500).some(n => 2 * n === m))
+  && cdEvens(1000).length === 500
+  // The two readings the material gives, backwards.
+  && 2 * 10 === 20
+  && 2 * 1013 === 2026
+  // And the inverse is single-valued, which is the two conditions together.
+  && cdEvens(1000).every(m => cdSeg(500).filter(n => 2 * n === m).length === 1),
+  `1013 -> ${2 * 1013}`)
+/*
+ * THE SECOND POINT: THE LISTING, REBUILT FROM SCRATCH.
+ *
+ * `cdBlock` filters coprime pairs, so the block sizes are counted rather than
+ * looked up — and the agreement with φ is then a result worth noting and not the
+ * method. The position of 3/5 is read off the rebuilt list, which is the only
+ * way "19" can be a claim rather than a transcription.
+ */
+t('the blocks are these sizes, they do NOT grow, and 3/5 lands at 19',
+  [2, 3, 4, 5, 6, 7].map(h => cdBlock(h).length).join(',') === '1,2,2,4,2,6'
+  && cdListing(7).length === 17
+  // THE NON-MONOTONICITY, pinned: the next block is 4, so "the blocks grow" is
+  // false and the material's word is "finite".
+  && cdBlock(8).length === 4
+  && cdBlock(8).map(([p, q]) => `${p}/${q}`).join(',') === '1/7,3/5,5/3,7/1'
+  && [2, 3, 4, 5, 6, 7, 8].map(h => cdBlock(h).length).join(',') === '1,2,2,4,2,6,4'
+  // The position, read off the rebuilt listing rather than computed as 17 + 2.
+  && cdListing(20).indexOf('3/5') + 1 === 19
+  && cdListing(20).indexOf('3/5') + 1 === cdListing(7).length + 2
+  // Every entry appears exactly once, which is what the skipping buys.
+  && new Set(cdListing(30)).size === cdListing(30).length,
+  `3/5 at ${cdListing(20).indexOf('3/5') + 1}`)
+t('every skipped pair reduces to an entry already listed, at a strictly smaller total',
+  // The four the worked example names, with what each reduces to.
+  [[2, 2, '1/1'], [2, 4, '1/2'], [3, 3, '1/1'], [4, 2, '2/1']].every(([p, q, red]) => {
+    const g = cdGcd(p, q)
+    return g > 1 && `${p / g}/${q / g}` === red && (p / g) + (q / g) < p + q
+  })
+  // And the rule, over every skipped pair up to total 40 — which is the conjunct
+  // that makes "skipping loses nothing" a claim about the construction rather
+  // than about four cases.
+  && [...Array(39).keys()].map(i => i + 2).every(h =>
+    cdSeg(h - 1).filter(p => cdGcd(p, h - p) > 1).every(p => {
+      const q = h - p
+      const g = cdGcd(p, q)
+      return (p / g) + (q / g) < h && cdListing(40).includes(`${p / g}/${q / g}`)
+    }))
+  // The three skipped at total 8, by name, since the worked example lists them.
+  && cdSeg(7).filter(p => cdGcd(p, 8 - p) > 1).map(p => `${p}/${8 - p}`).join(',')
+    === '2/6,4/4,6/2',
+  'every skipped pair reduces downward into the list')
+t('no positive rational has a next one, which is why the listing cannot increase',
+  // Between any two distinct entries of the rebuilt list lies a third rational
+  // that is also in it — checked over every adjacent pair of the first 60 by
+  // value, which is the claim the first subgoal rules the obvious ordering out
+  // with.
+  (() => {
+    const vals = cdListing(14).map(s => {
+      const [p, q] = s.split('/').map(Number)
+      return p / q
+    }).slice().sort((a, b) => a - b)
+    return vals.every((v, i) => i === 0 || vals[i - 1] < v)
+      && vals.slice(1).every((v, i) => {
+        const mid = (vals[i] + v) / 2
+        return mid > vals[i] && mid < v
+      })
+  })()
+  // The material's own instance: 5/12 lies between 1/3 and 1/2.
+  && 1 / 3 < 5 / 12 && 5 / 12 < 1 / 2
+  && cdGcd(5, 12) === 1,
+  'the average of two rationals lies strictly between them')
+/*
+ * THE THIRD POINT: THE DIAGONAL, RECONSTRUCTED FROM THE FIVE ROWS.
+ *
+ * The five rows are the real decimals the material names — 0.13579…, 0.24680…,
+ * 1/3, e − 2 and √2 − 1 — and the last two are checked against the library
+ * values rather than trusted, because a mistyped digit of e would make the
+ * diagonal wrong in a way no structural test could see.
+ */
+t('the five rows are the decimals the material claims, two of them checked against values',
+  CD_ROWS.join(',') === '13579,24680,33333,71828,41421'
+  // r₃, r₄, r₅ are 1/3, e − 2 and √2 − 1 to five places. Floored rather than
+  // rounded, which is what reading digits off an expansion does.
+  && String(Math.floor((1 / 3) * 1e5)).padStart(5, '0') === CD_ROWS[2]
+  && String(Math.floor((Math.E - 2) * 1e5)) === CD_ROWS[3]
+  && String(Math.floor((Math.SQRT2 - 1) * 1e5)) === CD_ROWS[4],
+  `e-2 -> ${Math.floor((Math.E - 2) * 1e5)}, sqrt2-1 -> ${Math.floor((Math.SQRT2 - 1) * 1e5)}`)
+t('the diagonal is 14321, d is 0.25432, and the gap is 1 at every place',
+  CD_DIAG.join('') === '14321'
+  && CD_D.join('') === '25432'
+  // The gap, at every place, which is the construction's content.
+  && CD_D.map((d, i) => d - CD_DIAG[i]).join(',') === '1,1,1,1,1'
+  && CD_D.every((d, i) => d !== Number(CD_ROWS[i][i]))
+  // The two the tasks bind: the third place and the first.
+  && CD_D[2] - Number(CD_ROWS[2][2]) === 1
+  && CD_D[0] - Number(CD_ROWS[0][0]) === 1
+  // THE WRAP IS NEEDED IN GENERAL AND UNUSED HERE, both asserted. Adding 1 mod
+  // 10 changes every digit, which is what makes the rule a rule.
+  && [...Array(10).keys()].every(x => (x + 1) % 10 !== x)
+  && !CD_DIAG.includes(9)
+  // AND THE ONE SUBTLETY, as a measurement: none of d's digits is 0 or 9, so the
+  // 0.4999… = 0.5000… coincidence the fourth subgoal names cannot bite on these
+  // five places and the simpler rule hides nothing.
+  && CD_D.every(d => d !== 0 && d !== 9),
+  `diagonal ${CD_DIAG.join('')} -> d ${CD_D.join('')}`)
+t('d AGREES with two rows away from the diagonal, which is why only the depth matters',
+  // The over-statement this rules out: d does NOT differ from every row at every
+  // place. It agrees with r₂ at the first place and with r₅ at the third, and
+  // differs from each at its own diagonal place regardless.
+  CD_D[0] === Number(CD_ROWS[1][0])
+  && CD_D[2] === Number(CD_ROWS[4][2])
+  && CD_D[1] !== Number(CD_ROWS[1][1])
+  && CD_D[4] !== Number(CD_ROWS[4][4])
+  // And a construction that read a FIXED place instead of the diagonal would
+  // escape one row only — the count of rows it is known to differ from falls
+  // from five to one, which is the arithmetic behind "read down, not across".
+  && CD_ROWS.filter((r, i) => Number(r[i]) !== CD_D[i]).length === 5
+  && CD_ROWS.filter(r => Number(r[0]) !== CD_D[0]).length === 4,
+  `d agrees with r2 at place 1: ${CD_D[0] === Number(CD_ROWS[1][0])}`)
+/*
+ * THE TASKS. One per point, which is this subject's shape rather than a
+ * shortfall — only `mathematical-induction` here has two, and it said why.
+ */
+t('every one of its points has a task, so no chain is left unable to become evidence',
+  CD_POINTS.every(p => tasksForPoint(p.id).length === 1)
+  && CD_TASKS.length === 3,
+  CD_POINTS.map(p => `${p.id}:${tasksForPoint(p.id).length}`).join(' '))
+/*
+ * ALL THREE ARE `evaluate`, AND THE SUBJECT IS NOT SINGLE-KIND — which this
+ * assertion got wrong in draft and the test found. "As every task in this
+ * subject is" was the obvious thing to write after three promotions of
+ * `evaluate`-only material, and it is FALSE: `mathematical-induction` ships two
+ * `transform_to_form` tasks, which is the one concept here whose demand is a
+ * SHAPE ("write the claim with k + 1 in it") rather than a number. So the claim
+ * is made about this concept and the exception is named, which is the shape a
+ * subject-wide `every` should have had from the start.
+ */
+t('all three are evaluate with no form and no unit, and the subject\'s one exception is named',
+  CD_TASKS.every(x => x.kind === 'evaluate' && !x.form && !x.unit)
+  && FI.concepts.flatMap(c => c.knowledgePoints).flatMap(p => tasksForPoint(p.id))
+    .filter(x => x.kind !== 'evaluate')
+    .every(x => x.kind === 'transform_to_form'
+      && conceptOfPoint(FI, x.knowledgePointId).id === 'mathematical-induction'),
+  CD_TASKS.map(x => x.kind).join(' '))
+t('every task answer moves when any one of its inputs moves',
+  CD_TASKS.every(x => Object.keys(x.at ?? {}).length > 0
+    && Object.keys(x.at).every(k => new RegExp(`\\b${k}\\b`).test(x.given))),
+  CD_TASKS.map(x => `${x.given}@${JSON.stringify(x.at)}`).join(' '))
+t('the three references agree with the recomputed figures, and none is identically zero',
+  cdTask('the-surplus-of-a-segment-over-its-even-part-1').reference === '10'
+  && cdSeg(20).length - cdEvens(20).length === 10
+  && cdTask('the-position-a-rational-takes-in-the-height-listing-1').reference === '19'
+  && cdListing(20).indexOf('3/5') + 1 === 19
+  && cdTask('the-digit-gap-the-diagonal-forces-1').reference === '1'
+  && CD_D[2] - Number(CD_ROWS[2][2]) === 1
+  // NONE OF THE THREE EXPRESSIONS COLLAPSES, which was a live risk on the first:
+  // `2*k - k` is the natural way to write the surplus and is the identity `k`,
+  // so the task would have asked for its own input. Both sizes are bound
+  // separately instead, which is also what lets the second binding say
+  // something.
+  && cdTask('the-surplus-of-a-segment-over-its-even-part-1').given === 's - e'
+  && Object.keys(cdTask('the-surplus-of-a-segment-over-its-even-part-1').at).length === 2
+  && CD_TASKS.every(x => Object.keys(x.at).length === 2)
+  // AND THE THIRD'S ANSWER IS NEVER ZERO, which inverts the tenth concept's
+  // third task where 0 meant the property held. Here 0 is the one answer the
+  // construction must not produce, at any place.
+  && CD_D.every((d, i) => d - CD_DIAG[i] !== 0),
+  CD_TASKS.map(x => `${x.id}=${x.reference}`).join(' '))
+t('all its subgoals ship a written question, each ending in a question mark',
+  CD_SUBGOALS.length === 12
+  && CD_SUBGOALS.every(s => !!s.socratic && s.socratic.trim().endsWith('?'))
+  // AND NOT ONE LABEL IS INTERROGATIVE, which is why all twelve moved the
+  // authored measure rather than only some: a label already phrased as a
+  // question would have counted before this promotion wrote anything.
+  && CD_SUBGOALS.every(s => !s.label.trim().endsWith('?'))
+  && CD_SUBGOALS.every(s => !!s.label && !!s.detail),
+  `${CD_SUBGOALS.filter(s => s.socratic?.trim().endsWith('?')).length} of ${CD_SUBGOALS.length}`)
+t('no point claims a figure and none is timed',
+  CD_POINTS.every(p => p.visualRef === undefined)
+  && CD_POINTS.every(p => p.automaticityTarget === undefined),
+  'no visualRef, no automaticityTarget')
+t('all three objectives name a kind this concept really serves',
+  CD.objectives.length === 3
+  && CD.objectives.every(o => o.taskKinds.length > 0)
+  && CD.objectives.every(o => o.taskKinds.every(k => CD_TASKS.some(x => x.kind === k)))
+  // Only `evaluate`, which is the ninth concept's rule held to for a third
+  // promotion into this subject: every other concept here names `justify`
+  // beside it and no `justify` task exists anywhere in the build, so matching
+  // the local style would name an observation that cannot be made.
+  && CD.objectives.every(o => o.taskKinds.join(',') === 'evaluate'),
+  CD.objectives.map(o => o.taskKinds.join('/')).join(' '))
+t('the prerequisite is hung off the formal account and not off its parent',
+  // The subject is a FORK, so "the prerequisites are a chain" cannot be asserted
+  // as one ordered string — this node hangs off `functions-formally`
+  // specifically, and an edge accidentally hung off that concept's own parent
+  // would pass a string comparison written after the fact.
+  prerequisitesOf(FI, 'cardinality').join(',') === 'functions-formally'
+  && !prerequisitesOf(FI, 'cardinality').includes('inverse-functions')
+  && prerequisitesOf(FI, 'functions-formally').join(',') === 'inverse-functions'
+  && dependentsOf(FI, 'functions-formally').join(',') === 'cardinality'
+  && dependentsOf(FI, 'cardinality').length === 0
+  && roots(FI).join(',') === 'function-concept'
+  && cycles(FI).length === 0,
+  `${prerequisitesOf(FI, 'cardinality').join(' ')}`)
+t('no credit edge and no interference, the near miss being in the examples not the tasks',
+  // `cardinality => functions-formally` fails the `gcd-and-lcm` test on every
+  // task: a segment subtraction, a block offset and a digit difference evaluate
+  // no function, count no preimage and compare no image with a codomain. The
+  // near miss is the first point's third subgoal, which checks injectivity and
+  // surjectivity by name — and credit is for what a learner was OBSERVED doing.
+  edgesOfKind(FI, 'encompasses').every(e =>
+    e.from !== 'cardinality' && e.to !== 'cardinality')
+  && edgesOfKind(FI, 'interferes_with').every(e =>
+    e.from !== 'cardinality' && e.to !== 'cardinality')
+  && CD_TASKS.every(x => !/f\(|preimage|codomain/.test(x.given))
+  // The near miss, asserted as present in the prose so a later run reads why the
+  // edge was declined rather than assuming it was forgotten.
+  && /one-to-one and onto/.test(CD_POINTS[0].workedExample.subgoals[2].detail),
+  `${edgesOfKind(FI, 'encompasses').length} credit edge(s) in the subject`)
 
 console.log(`\n${questionCoverageLine(EXPONENTS_AND_LOGARITHMS)}`)
 console.log(

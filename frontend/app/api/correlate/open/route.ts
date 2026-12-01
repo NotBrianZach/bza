@@ -4,7 +4,7 @@ import { getUserFromToken, checkQuota, logUsage } from '@/lib/apiQuota'
 import { serverData } from '@/lib/supabaseSchema'
 import { getGame } from '@/lib/correlate/games'
 import { getMedium, isComposed, playableMedia, availableMedia } from '@/lib/correlate/media'
-import { djBrief, djForSession, getDj, type Dj, normalizeDj } from '@/lib/correlate/djs'
+import { djBrief, djForSession, djsKnowingAny, getDj, type Dj, normalizeDj } from '@/lib/correlate/djs'
 import { parseJsonObject } from '@/lib/correlate/prompt'
 import { normalizeTuning, weightedReplyMedia } from '@/lib/correlate/tuning'
 import { resolveReply } from '@/lib/offerings'
@@ -154,10 +154,20 @@ export async function POST(req: NextRequest) {
    * so a custom DJ cannot quietly become the prompt.
    */
   const custom: Dj | null = body?.customDj ? normalizeDj(body.customDj) : null
+  /*
+   * The unasked-for case draws from the personas at home in a medium this
+   * opening could actually BE, not from the whole roster. Since the roster grew
+   * past records, `djForSession(sessionId)` alone could hand a music-weighted
+   * game to a persona whose two media the tuning has muted — so the opening
+   * would come from somebody with the least to say about it, and the player
+   * never chose them. An empty set falls back to the full roster rather than
+   * refusing: reaching outside your own corner is what DJ_REACH is for.
+   */
+  const atHome = djsKnowingAny(choices)
   const dj: Dj =
     (custom && (!body?.djId || body.djId === custom.id) ? custom : null)
     ?? getDj(body?.djId ?? null, custom ? [custom] : [])
-    ?? djForSession(sessionId)
+    ?? djForSession(sessionId, atHome.length > 0 ? atHome : undefined)
 
   const mediaLines = choices
     .map(m => `  ${m} — ${getMedium(m)?.plural ?? m}`)

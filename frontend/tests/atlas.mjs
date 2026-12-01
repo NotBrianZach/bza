@@ -1379,21 +1379,47 @@ const regressed = MATHEMATICS.concepts
  * atlas-structures.ts, so the phrase is now wrong as a generalisation and the
  * name list below is split: five from the analysis file and one from the
  * structures file.
+ *
+ * ELEVEN, AND THE ELEVENTH CAME FROM THE SAME AREA AS THE TENTH, which turns the
+ * tenth's exception into a second entry under the same heading rather than a
+ * third category. `cardinality` came out of `discrete-mathematics` at the
+ * seventy-third promotion, so the split is five from the analysis file and TWO
+ * from the structures file, and the two structures arrivals are consecutive and
+ * are the two bottom layers of one stack — a function as a set of pairs, then
+ * the comparison of infinite sets by bijection it makes statable.
+ *
+ * SEVEN OF THE ELEVEN ARE THEREFORE NOT IN THE `functions` MAP AREA, which is
+ * the number the paragraph above means when it says this is not a statement
+ * about that area's size.
  */
-t('the subject contributes ten concepts to the map', FN_IDS.size === 10, `${FN_IDS.size}`)
+t('the subject contributes eleven concepts to the map', FN_IDS.size === 11, `${FN_IDS.size}`)
 /*
- * And by NAME, because the count alone cannot say which ten. Six of these were
- * nodes of other map files and four were written here, and once a node is
+ * And by NAME, because the count alone cannot say which eleven. Seven of these
+ * were nodes of other map files and four were written here, and once a node is
  * promoted the composed map stops recording where it came from — `areaOf`
  * reports the SUBJECT for every authored concept, so there is nothing to read
  * the origin off. The names are the only durable form of the claim.
  */
-t('and they are these ten, six promoted in — five from analysis, one from structures',
+t('and they are these eleven, seven promoted in — five from analysis, two from structures',
   [...FN_IDS].sort().join(' ')
-    === 'arithmetic-sequences domain-and-range function-composition function-concept '
-      + 'functions-formally functions-of-several-variables inverse-functions '
-      + 'mathematical-induction sequences sigma-notation',
+    === 'arithmetic-sequences cardinality domain-and-range function-composition '
+      + 'function-concept functions-formally functions-of-several-variables '
+      + 'inverse-functions mathematical-induction sequences sigma-notation',
   [...FN_IDS].sort().join(' '))
+/*
+ * And that the two structures arrivals are a PREREQUISITE PAIR in that order,
+ * which is the claim the name list cannot make. Promoting a node strands only
+ * the `needs` written ON it, so `functions-formally → cardinality` had to be
+ * restated by hand in ontology-functions.ts' `EDGES`; an edge silently dropped
+ * there would leave both names in the list above with nothing between them.
+ */
+t('and the two from structures arrived in dependency order, the edge restated by hand',
+  prerequisitesOf(MATHEMATICS, 'cardinality').includes('functions-formally')
+  && gatingPrerequisitesOf(MATHEMATICS, 'cardinality').includes('functions-formally')
+  && FUNCTIONS.edges.some(e => e.from === 'functions-formally'
+    && e.to === 'cardinality' && e.kind === 'prerequisite')
+  && !prerequisitesOf(MATHEMATICS, 'functions-formally').includes('cardinality'),
+  gatingPrerequisitesOf(MATHEMATICS, 'cardinality').join(' '))
 t('nothing that existed before it gained a gate on it',
   regressed.length === 0, regressed.map(c => c.id).join(', '))
 t('the gates it created reach mapped nodes and later subjects, never backwards', (() => {
@@ -17394,6 +17420,17 @@ const TITLES = [
   ['Diophantine equation', 'diophantine-equations'],
   ['Fermat\'s Last Theorem', 'diophantine-equations'],
   ['Pell\'s equation', 'diophantine-equations'],
+  /*
+   * The seventy-third's three rows, one per branch of a pattern carried
+   * verbatim, which is the dead-branch discipline `arithmetic-sequences`
+   * established and the fortieth's single row got wrong. All three are real
+   * articles, which is what `checked` claims; the third exercises the
+   * apostrophe alternation, since the provider's titles use the typographic
+   * form and a pattern spelling only `'` would miss every one of them.
+   */
+  ['Cardinality', 'cardinality'],
+  ['Countable set', 'cardinality'],
+  ['Cantor’s diagonal argument', 'cardinality'],
 ]
 
 for (const [title, expected] of TITLES) {
@@ -17576,6 +17613,23 @@ const MUST_NOT = [
    * one is the break for the other.
    */
   ['Planar transmission line', ['graph-colouring-planarity']],
+  /*
+   * The seventy-third's prohibition, and it points at the concept DIRECTLY
+   * BELOW rather than at a stranger — the same shape as the seventy-first's
+   * Fermat row and for the same reason: handing a page to the neighbour one
+   * step down is worse than claiming an outsider's, because nothing looks
+   * wrong. "Bijection" is the word `cardinality`'s whole first point turns on,
+   * so a pattern widened to it would be defensible and would still be a
+   * collision: `functions-formally` owns that title, declares the branch, and
+   * is where the two conditions a bijection runs together are separated.
+   *
+   * "Set (mathematics)" is the other temptation and belongs to `sets`, whose
+   * material is membership and the operations. A pattern reaching the bare word
+   * `set` here would claim it; the live pattern requires `countable set` as a
+   * phrase, which is the narrowing that makes the row pass.
+   */
+  ['Bijection', ['cardinality']],
+  ['Set (mathematics)', ['cardinality']],
 ]
 for (const [title, forbidden] of MUST_NOT) {
   const ids = conceptsInOffering(MATHEMATICS, thm(title)).map(c => c.id)
@@ -20367,9 +20421,15 @@ t('the root set swapped `trees` for `graph-algorithms`, named not counted',
  * EXTENDED BY THE SIXTY-NINTH, which took it to eighteen. The departure list in
  * the sum grows by one name per promotion out of this area and the 20 does not
  * move, which is the shape the paragraph above describes working a second time.
+ *
+ * EXTENDED BY THE SEVENTY-THIRD, which took it to seventeen. Third time, same
+ * one-name edit, and the repair is now cheap enough to be the default: a figure
+ * about what a promotion LEFT costs one name per later departure to keep, and
+ * what it buys is that the figure stays asserted instead of being overwritten.
  */
 t('twenty nodes as it left them, fifteen of headroom, and no departed array it does not need',
-  P60_AREA.nodes.length + ['graph-colouring-planarity', 'functions-formally'].filter(id =>
+  P60_AREA.nodes.length + ['graph-colouring-planarity', 'functions-formally',
+    'cardinality'].filter(id =>
     isTeachable(MATHEMATICS, id)).length === 20
   && P60_AREA.departed === undefined
   && STUB_FLOOR_TERRITORY(P60_AREA) === P60_AREA.nodes.length
@@ -21552,7 +21612,7 @@ t('the root set lost a member and gained none, asserted by name and then by size
  * it on, exactly as the fifty-eighth's note said it would have to.
  */
 t('nineteen nodes as it left them, fourteen of headroom, and no departed array it does not need',
-  P68_AREA.nodes.length + ['functions-formally'].filter(id =>
+  P68_AREA.nodes.length + ['functions-formally', 'cardinality'].filter(id =>
     isTeachable(MATHEMATICS, id)).length === 19
   && P68_AREA.departed === undefined
   && STUB_FLOOR_TERRITORY(P68_AREA) === P68_AREA.nodes.length
@@ -21728,9 +21788,17 @@ t('the host that declined it still declines it, in both the prose and the covers
  * pointed at a concept of the declining subject and could not, so it is this
  * area's tenth `links` entry. Both ends are authored, so it gates immediately —
  * which is the case that leaves every suite green when dropped.
+ *
+ * REWRITTEN BY THE SEVENTY-THIRD, which added an eleventh entry to the same
+ * list. "Tenth" was a claim about a POSITION in an array and positions are not
+ * durable, so what is asserted now is the ORDINAL of this entry within the list
+ * — it is the tenth of however many there are — which is the thing the sentence
+ * above actually means and which a later entry cannot falsify.
  */
 t('one edge went into the ontology and the other is this area\'s tenth links entry',
-  P69_AREA.links.length === 10
+  P69_AREA.links.findIndex(l => l.from === 'relations'
+    && l.to === 'functions-formally') === 9
+  && P69_AREA.links.length >= 10
   && P69_AREA.links.some(l => l.from === 'relations' && l.to === 'functions-formally'
     && !!l.because)
   && FUNCTIONS.edges.some(e => e.from === 'inverse-functions'
@@ -21752,15 +21820,32 @@ t('one edge went into the ontology and the other is this area\'s tenth links ent
  * area has done that, and the reason every group here states membership rather
  * than size. `cardinality` had `functions-formally` as its only in-area
  * prerequisite, so one arrived as one left.
+ *
+ * REWRITTEN BY THE SEVENTY-THIRD, AND THIS IS THE SIXTH TIME A ROOT-SET
+ * ASSERTION IN THIS FILE HAS GONE RED FOR THE SAME REASON: it stated the claim
+ * against the LIVE set. The claim this group owns — one arrived as one left, so
+ * the size held while the membership turned over — is still true, and is now
+ * asserted on the two nodes that SWAPPED rather than on the whole set. The four
+ * names become a literal, each required to be a root still OR authored since,
+ * which is the shape the sixty-eighth's group above uses. The live set goes to
+ * the seventy-third's group, which owns it until the next run takes it.
  */
+const P69_ROOTS_AS_LEFT = ['cardinality', 'combinatorial-identities',
+  'graph-algorithms', 'recurrence-relations']
 t('the root set swapped the departing node for `cardinality`, named not counted',
-  roots(areaOntology(P69_AREA)).slice().sort().join(',')
-    === 'cardinality,combinatorial-identities,graph-algorithms,recurrence-relations'
+  P69_ROOTS_AS_LEFT.length === 4
+  && P69_ROOTS_AS_LEFT.every(id =>
+    roots(areaOntology(P69_AREA)).includes(id) || isTeachable(MATHEMATICS, id))
+  // Which of the four have been authored out since, by name. One: the
+  // seventy-third's. This is the conjunct the literal is kept for — a root
+  // vanishing without being authored still fails it.
+  && P69_ROOTS_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
+    === 'cardinality'
   && roots(areaOntology(P69_AREA)).every(id => P69_AREA.nodes.some(n => n.id === id))
-  // The substitution, by name on both sides, so the held size is a consequence
-  // rather than the claim.
+  // The substitution this promotion made, by name on both sides, so the held
+  // size was a consequence rather than the claim.
   && !roots(areaOntology(P69_AREA)).includes('functions-formally')
-  && roots(areaOntology(P69_AREA)).length === 4,
+  && isTeachable(MATHEMATICS, 'functions-formally'),
   roots(areaOntology(P69_AREA)).join(', '))
 /*
  * THE AREA'S FIGURES AND THE LIVE READY FIELD, owned here because this is the
@@ -21783,11 +21868,20 @@ t('the root set swapped the departing node for `cardinality`, named not counted'
  * ready-or-since-authored disjunction, in the shape five groups above use, and
  * the live field moves to the seventieth's group.
  */
+/*
+ * REWRITTEN BY THE SEVENTY-THIRD, which took the area to seventeen, in the same
+ * one-name shape the two groups above use. Eighteen and thirteen are kept as
+ * what this promotion left, measured against the departure list rather than
+ * against the live node count. The two READINGS survive unchanged and are worth
+ * keeping separately from the figure: no `departed` array because the floor
+ * counts `nodes + departed` and absence reads as zero, and still the area with
+ * the most NODES on the map.
+ */
 t('eighteen nodes, thirteen of headroom, and no departed array it does not need',
-  P69_AREA.nodes.length === 18
-  && STUB_FLOOR_TERRITORY(P69_AREA) === 18
+  P69_AREA.nodes.length + ['cardinality'].filter(id =>
+    isTeachable(MATHEMATICS, id)).length === 18
+  && STUB_FLOOR_TERRITORY(P69_AREA) === P69_AREA.nodes.length
   && P69_AREA.departed === undefined
-  && P69_AREA.nodes.length - 5 === 13
   && AREAS.every(a => a.nodes.length <= P69_AREA.nodes.length)
   && AREAS.filter(a => a.nodes.length + (a.departed?.length ?? 0) < 5).length === 0,
   `${P69_AREA.nodes.length} nodes, headroom ${P69_AREA.nodes.length - 5}`)
@@ -21801,9 +21895,12 @@ t('the field it left was these sixteen, each still ready or since authored',
   P69_FIELD_AS_LEFT.length === 16
   && P69_FIELD_AS_LEFT.every(id =>
     P69_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
-  // Which of the sixteen have been taken since, by name. One: the seventieth's.
+  // Which of the sixteen have been taken since, by name. Two: the seventieth's
+  // and the seventy-third's, and the second of those is one of the two arrivals
+  // this promotion's own yield produced — so the list records a node this group
+  // made ready being spent four promotions later.
   && P69_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
-    === 'chinese-remainder',
+    === 'cardinality,chinese-remainder',
   `${P69_READY.length} ready: ${P69_READY.map(n => n.id).slice().sort().join(' ')}`)
 t('the node it spent left the field and BOTH its dependents arrived, which is the growth',
   !P69_READY.some(n => n.id === 'functions-formally')
@@ -21857,12 +21954,30 @@ t('no anchor slot emptied and every anchor still resolves against the live atlas
  * goes false silently when a node moves. This area listed "the uniqueness
  * condition that turns a relation into a function" among the layers it KEEPS, and
  * it is now below the area rather than in it.
+ *
+ * REWRITTEN BY THE SEVENTY-THIRD, AND BOTH HALVES WENT FALSE FOR THE SAME
+ * REASON ONE PROMOTION APART, which is the fourth prose locator in this file to
+ * do it. The two conjuncts repaired are not errors in this group: it asserted
+ * that the layers this area STILL KEEPS were untouched by the sixty-ninth's
+ * edit, naming "the comparison of infinite sets by" as one of them, and that
+ * the host's `covers` recorded `cardinality` as still a node. The seventy-third
+ * authored exactly that node into exactly that host. So both are asserted as
+ * DISCHARGED rather than deleted — the comparison has left this area and the
+ * host's deferral has been honoured — which is the repair three earlier locator
+ * failures in this file settled on. Deleting either conjunct would lose the
+ * claim that the sixty-ninth's edit was a NARROWING.
  */
 t('the area stopped claiming the departed layer, and the host describes what it now teaches',
   !/uniqueness condition that turns a relation into a function/.test(P69_AREA.covers)
   && /functions-and-inverses syllabus/.test(P69_AREA.covers)
-  // The layers it still keeps are untouched, so the edit was a narrowing.
-  && /comparison of infinite sets by/.test(P69_AREA.covers)
+  // The layers it still keeps are untouched, so the edit was a narrowing. The
+  // comparison of infinite sets was one of them when this group was written and
+  // has since left, by the seventy-third — so what is asserted is that it left
+  // the KEEPS list and is now named as the host's, not that it vanished.
+  && !/keeps the layers[\s\S]*comparison of infinite sets by bijection, and the formal/
+    .test(P69_AREA.covers)
+  && /comparison of INFINITE sets by bijection/.test(P69_AREA.covers)
+  && /functions-and-inverses syllabus — and so, now, is/.test(P69_AREA.covers)
   && /traversals and shortest paths/.test(P69_AREA.covers)
   // And the host's own `covers` names the three things this concept adds, in its
   // own words rather than by a count of sections.
@@ -21871,9 +21986,14 @@ t('the area stopped claiming the departed layer, and the host describes what it 
   && /BIJECTION/.test(FUNCTIONS.subject.covers)
   && /PREIMAGE/.test(FUNCTIONS.subject.covers)
   // Including what it leaves behind, which is the half a `covers` most often
-  // omits: `cardinality` is still a node and well-definedness is absent.
-  && /Comparing INFINITE sets by bijection is `cardinality`/
+  // omits: `cardinality` was still a node and well-definedness is absent. The
+  // seventy-third authored that node into this subject, so the deferral is
+  // asserted as DISCHARGED — the sentence still names the concept and now says
+  // the node arrived, which is a stronger claim than the original and fails the
+  // same way if anybody deletes the sentence.
+  && /Comparing INFINITE sets by bijection WAS deferred here to\s+`cardinality`/
     .test(FUNCTIONS.subject.covers)
+  && /that deferral is DISCHARGED/.test(FUNCTIONS.subject.covers)
   && /WELL-DEFINEDNESS/.test(FUNCTIONS.subject.covers),
   `area still claims it: ${/uniqueness condition that turns/.test(P69_AREA.covers)}`)
 t('and the composed graph has no structural problems after this one either',
@@ -22130,10 +22250,13 @@ t('the field as it left it, which is the fifteen still ready plus the two since 
   // `diophantine-equations` at the seventy-second, which is BOTH of the two
   // arrivals this promotion produced spent within two runs — the strongest
   // possible confirmation of the paragraph below and the reason the second list
-  // shrinks twice rather than being rewritten.
-  && ['fermat-euler', 'diophantine-equations'].every(id =>
+  // shrinks twice rather than being rewritten. THREE as of the seventy-third,
+  // which authored `cardinality` — a name this promotion only measured, unlike
+  // the other two, so the third entry is the first that is not one of this
+  // promotion's own arrivals being spent.
+  && ['fermat-euler', 'diophantine-equations', 'cardinality'].every(id =>
     isTeachable(MATHEMATICS, id) && !P70_READY.some(n => n.id === id))
-  && ['binary-operations', 'cardinality', 'combinatorial-identities',
+  && ['binary-operations', 'combinatorial-identities',
     'complex-numbers', 'constructions',
     'graph-algorithms', 'graphs-of-functions', 'jordan-normal-form',
     'linear-inequalities', 'non-euclidean-geometry', 'quadratic-forms',
@@ -22658,10 +22781,19 @@ t('the field HELD at seventeen: one spent, one arrived, and the size says neithe
   // membership changed, and the seventy-second then broke the run by departing a
   // node with NO dependents at all — so the field fell to sixteen and `=== 17`
   // moved to that promotion's group. The MECHANISM is what this one owns and it
-  // is all above: one spent, one arrived, and a size that says neither. Keeping
-  // the conjunct as a lower bound records that the spend was offset without
-  // claiming a figure a successor controls.
-  && P71_READY.length >= 16,
+  // is all above: one spent, one arrived, and a size that says neither.
+  //
+  // THE LOWER BOUND IS GONE AND WHAT REPLACES IT IS THE SEVENTEEN ITSELF. A
+  // `>= 16` on a live length is a ONE-SIDED RATCHET: every later promotion
+  // spends a node and walks it down, so the conjunct reddened one run after
+  // being written and would have reddened again at the run after that. The
+  // durable form is the one five area groups in this file already use — the
+  // figure this promotion left, plus the names authored out of it since, which
+  // is a measurement rather than a bound. Seventeen is what it left; the
+  // seventy-second took `diophantine-equations` and the seventy-third took
+  // `cardinality`, and a name leaving the field any OTHER way still fails it.
+  && P71_READY.length + ['diophantine-equations', 'cardinality']
+    .filter(id => isTeachable(MATHEMATICS, id)).length === 17,
   `${P71_READY.length} ready; dependents: `
   + `${dependentsOf(MATHEMATICS, 'fermat-euler').join(' ')}`)
 
@@ -23038,14 +23170,34 @@ t('five nodes, seven departures, twelve of territory — and NO departure of cle
   `${P72_AREA.nodes.length} nodes + ${(P72_AREA.departed ?? []).length} departed `
   + `= ${STUB_FLOOR_TERRITORY(P72_AREA)} territory`)
 
-t('the live ready field is SIXTEEN, by name, and this group is the only one that says so',
-  P72_READY.map(n => n.id).slice().sort().join(',')
-    === ['binary-operations', 'cardinality', 'combinatorial-identities',
-      'complex-numbers', 'constructions', 'graph-algorithms', 'graphs-of-functions',
-      'jordan-normal-form', 'linear-inequalities', 'non-euclidean-geometry',
-      'primitive-roots', 'quadratic-forms', 'sampling-and-bias',
-      'singular-value-decomposition', 'supremum-and-completeness',
-      'word-problems'].slice().sort().join(','),
+/*
+ * THE LIVE FIELD IS GONE FROM HERE, TAKEN BY THE SEVENTY-THIRD, which is the
+ * eighth time that hand-off has happened and the second time running that it
+ * went DOWN on being handed over. This group held it legitimately, having last
+ * moved it. The seventy-third authored `cardinality`, whose one dependent did
+ * NOT become ready — it names two more unwritten nodes — so sixteen became
+ * FIFTEEN, and the sixteen names are frozen here with the
+ * ready-or-since-authored disjunction, in the shape five groups above use.
+ */
+const P72_FIELD_AS_LEFT = ['binary-operations', 'cardinality',
+  'combinatorial-identities', 'complex-numbers', 'constructions',
+  'graph-algorithms', 'graphs-of-functions', 'jordan-normal-form',
+  'linear-inequalities', 'non-euclidean-geometry', 'primitive-roots',
+  'quadratic-forms', 'sampling-and-bias', 'singular-value-decomposition',
+  'supremum-and-completeness', 'word-problems']
+t('the field it left was these sixteen, by name, each still ready or since authored',
+  P72_FIELD_AS_LEFT.length === 16
+  && P72_FIELD_AS_LEFT.every(id =>
+    P72_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
+  // Which of the sixteen have been taken since, by name. One: the
+  // seventy-third's. This is the conjunct the literal is kept for — a name
+  // falling out of the field WITHOUT being authored is a node that stopped
+  // being reachable, and it still fails here.
+  && P72_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
+    === 'cardinality'
+  // And no node has become ready that is not on the list, which is the other
+  // half of the accounting and the half a frozen literal usually drops.
+  && P72_READY.every(n => P72_FIELD_AS_LEFT.includes(n.id)),
   `${P72_READY.length} ready: ${P72_READY.map(n => n.id).slice().sort().join(' ')}`)
 t('the field FELL to sixteen, because the node spent had no dependents to replace it',
   !P72_READY.some(n => n.id === 'diophantine-equations')
@@ -23054,7 +23206,12 @@ t('the field FELL to sixteen, because the node spent had no dependents to replac
   // this one each had a dependent inherit the place and the field held at
   // seventeen twice; this is the first spend in three with no yield at all.
   && dependentsOf(MATHEMATICS, 'diophantine-equations').length === 0
-  && P72_READY.length === 16
+  // Sixteen is what it left, and the names authored out of it since are the
+  // difference — the same measured form the seventy-first's group above now
+  // uses, and for the same reason: `=== 16` on a live length belongs to
+  // whichever group last moved it, and that is no longer this one.
+  && P72_READY.length + P72_FIELD_AS_LEFT
+    .filter(id => isTeachable(MATHEMATICS, id)).length === 16
   // AND SIX OF THE SIXTEEN ARE FLOOR-BLOCKED, by name and by area, which is the
   // figure that matters to whoever selects next: three in `algebra-foundations`,
   // three in `linear-algebra`, and `primitive-roots` makes a seventh in this
@@ -23179,6 +23336,320 @@ t('the area stopped claiming the departed layer, and the host discharged its own
     .test(CONGRUENCES_AND_RESIDUES.subject.covers),
   `area still claims it: `
   + `${/which equations have whole-number solutions/.test(P72_AREA.covers)}`)
+t('and the composed graph has no structural problems after this one either',
+  shippedAtlasProblems().length === 0,
+  shippedAtlasProblems().join('; '))
+
+/*
+ * ── THE SEVENTY-THIRD PROMOTION: `cardinality` FOLLOWS THE TENTH CONCEPT ─────
+ *
+ * The eleventh departure from `discrete-mathematics` and the SECOND consecutive
+ * one into `functions-and-inverses`, so the sixty-ninth's "first to leave the
+ * neighbourhood" is now a pattern rather than an exception.
+ *
+ * WHAT THIS GROUP IS REALLY FOR. The node was on NO refusal list — the two
+ * canonical lists are in ontology-quantifiers.ts and ontology-proof.ts, and
+ * ontology-chance.ts holds the rulability refusal — and three subjects name it
+ * positively in their own `covers`. What stood against it was the seventy-second
+ * run's JUDGEMENT that the material could not be ruled, recorded in that run's
+ * notes rather than in any ontology. So what is tested here is the narrower
+ * claim this run actually made: a rulability objection is answerable by three
+ * tasks, and the test it has to pass is that each asks for a number the learner
+ * could NOT produce without the concept. Both halves are asserted, because a
+ * future run reading "cardinality was once called unrulable" should find the
+ * answer in the harness rather than re-litigate it.
+ */
+const P73_AREA = AREAS.find(a => a.id === 'discrete-mathematics')
+const P73_READY = AREAS.flatMap(a => a.nodes)
+  .filter(n => (n.needs ?? []).every(id => isTeachable(MATHEMATICS, id)))
+const P73 = FUNCTIONS.concepts.find(c => c.id === 'cardinality')
+
+group('the seventy-third promotion: comparing infinite sets, where counting stops')
+
+t('it is an authored concept of the functions subject and no longer a node anywhere',
+  isTeachable(MATHEMATICS, 'cardinality')
+  && areaOf(MATHEMATICS, 'cardinality') === 'functions-and-inverses'
+  && !AREAS.some(a => a.nodes.some(n => n.id === 'cardinality'))
+  && !!P73,
+  `${areaOf(MATHEMATICS, 'cardinality')}`)
+/*
+ * NO HOST DECLINED IT, WHICH IS WHAT MADE THIS SELECTION DIFFERENT, and the
+ * assertion is on the POSITIVE filings rather than on the absence of a refusal —
+ * an absence over nineteen ontologies is cheap to assert and says nothing about
+ * why this subject. Three subjects name the node in their own `covers` and two
+ * of the three point AWAY from themselves while doing it, which is the
+ * distinction that broke the cost-rule tie.
+ */
+t('three hosts named it and only one of the three pointed at itself',
+  // The two that point away, by the locator each uses.
+  /`cardinality`, three nodes/.test(SETS_AND_MEMBERSHIP.subject.covers)
+  && /`cardinality` two nodes up/.test(RELATIONS_AND_ORDERS.subject.covers)
+  && !SETS_AND_MEMBERSHIP.concepts.some(c => c.id === 'cardinality')
+  && !RELATIONS_AND_ORDERS.concepts.some(c => c.id === 'cardinality')
+  // And a hand-off inside SHIPPED knowledge-point prose, which is the strongest
+  // form of specification this build recognises and the one the sixty-ninth
+  // settled on: a host that writes down what it is not teaching and names the
+  // concept that would has specified that concept.
+  && RELATIONS_AND_ORDERS.concepts.flatMap(c => c.knowledgePoints)
+    .some(p => /`cardinality` is where to take up/.test(p.statement + p.workedExample.subgoals
+      .map(s => s.detail).join(' ')))
+  // Neither declining ontology names it as an edge endpoint, which is what
+  // `ontologyProblems` would report had a run written the stranded edge there.
+  && ![SETS_AND_MEMBERSHIP, RELATIONS_AND_ORDERS].some(o => o.edges.some(e =>
+    e.from === 'cardinality' || e.to === 'cardinality')),
+  'three named it; one holds it')
+/*
+ * THE STRANDED EDGE, AND WHICH SIDE IT WENT. The node declared two `needs` in
+ * two different subjects, so the cost rule tied at one and every host stranded
+ * exactly one edge. `functions-formally` is a concept of the destination, so
+ * that edge became an ordinary `EDGES` entry there; `real-number-line` is a
+ * concept of `arithmetic-foundations`, which the host ontology may not name, so
+ * it is this area's eleventh `links` entry — filed on the area the node LEFT and
+ * not on the one holding the far end.
+ */
+t('it stranded exactly one edge, filed on the area it left, and both prerequisites gate',
+  P73_AREA.links.length === 11
+  && P73_AREA.links.some(l => l.from === 'real-number-line' && l.to === 'cardinality'
+    && !!l.because)
+  && FUNCTIONS.edges.some(e => e.from === 'functions-formally'
+    && e.to === 'cardinality' && e.kind === 'prerequisite')
+  // Filed on the departing node's area, which is the rule and is the half a run
+  // gets backwards: the area holding the FAR end owes nothing. Asserted over
+  // every other area rather than against one by name, so it cannot be satisfied
+  // by an area id that has since been renamed.
+  && AREAS.filter(a => (a.links ?? []).some(l => l.to === 'cardinality'))
+    .map(a => a.id).join(',') === 'discrete-mathematics'
+  // Resolved exactly once each in the composed graph, which catches a duplicate
+  // however the edge arrives — a `links` entry restating an edge an ontology
+  // also declares is not a fault `composeAtlas` reports.
+  && MATHEMATICS.edges.filter(e => e.to === 'cardinality'
+    && e.kind === 'prerequisite').length === 2
+  && MATHEMATICS.edges.filter(e => e.from === 'real-number-line'
+    && e.to === 'cardinality').length === 1
+  // And both really gate, both ends having material, so the `links` entry is
+  // more than bookkeeping from the day it was written.
+  && gatingPrerequisitesOf(MATHEMATICS, 'cardinality').slice().sort().join(',')
+    === 'functions-formally,real-number-line',
+  `${P73_AREA.links.length} links; gates: `
+  + `${gatingPrerequisitesOf(MATHEMATICS, 'cardinality').join(' ')}`)
+/*
+ * THE ROOT SET SHRANK TO THREE, the second shrink in twelve departures from this
+ * area — and it shrank for a reason the sixty-eighth's shrink did not have. That
+ * node had NO dependents, so nothing could have arrived. This one HAS a
+ * dependent and the dependent still names two unwritten nodes, so the arrival
+ * was blocked rather than absent. Stated by name on all three survivors and on
+ * the departing member, never by size.
+ */
+t('the root set SHRANK to three, asserted by name on the survivors and the member lost',
+  roots(areaOntology(P73_AREA)).slice().sort().join(',')
+    === 'combinatorial-identities,graph-algorithms,recurrence-relations'
+  && !roots(areaOntology(P73_AREA)).includes('cardinality')
+  && isTeachable(MATHEMATICS, 'cardinality')
+  && roots(areaOntology(P73_AREA)).every(id => P73_AREA.nodes.some(n => n.id === id))
+  // THE MECHANISM, so the shrink is a consequence rather than the claim: the one
+  // dependent was blocked by prerequisites this promotion did not write.
+  && dependentsOf(MATHEMATICS, 'cardinality').join(',') === 'computability-and-complexity'
+  && prerequisitesOf(MATHEMATICS, 'computability-and-complexity').slice().sort().join(',')
+    === 'asymptotic-comparison,cardinality,graph-algorithms'
+  && !isTeachable(MATHEMATICS, 'asymptotic-comparison')
+  && !isTeachable(MATHEMATICS, 'graph-algorithms'),
+  roots(areaOntology(P73_AREA)).join(', '))
+/*
+ * THE GATE TIGHTENED WITHOUT ANYBODY EDITING AN EDGE, which is the one piece of
+ * reach this promotion did buy and the kind that is invisible in a node count.
+ * `gatingPrerequisitesOf` looks straight through a node with no material, so the
+ * dependent's gate used to reach PAST this node to `functions-formally`; now it
+ * stops here. Asserted as the pair — still reachable, no longer gating — which
+ * is the shape the sixty-eighth's group uses to distinguish a tightening from a
+ * lost edge.
+ */
+t('the dependent\'s gate stops one layer earlier, which is a tightening and not a loss',
+  allPrerequisitesOf(MATHEMATICS, 'computability-and-complexity').includes('functions-formally')
+  && !gatingPrerequisitesOf(MATHEMATICS, 'computability-and-complexity')
+    .includes('functions-formally')
+  && gatingPrerequisitesOf(MATHEMATICS, 'computability-and-complexity').includes('cardinality')
+  // And the dependent is still not ready, so the tightening is all this bought.
+  && !P73_READY.some(n => n.id === 'computability-and-complexity'),
+  gatingPrerequisitesOf(MATHEMATICS, 'computability-and-complexity').join(' '))
+/*
+ * THE AREA'S FIGURES AND THE LIVE READY FIELD, owned here because this is the
+ * promotion that moved them. Eighteen to SEVENTEEN, twelve of headroom, still no
+ * `departed` array — the sixth through tenth departures' reading re-applied
+ * rather than re-argued, since the floor counts `nodes + departed` and absence
+ * reads as zero.
+ */
+t('seventeen nodes, twelve of headroom, and no departed array it does not need',
+  P73_AREA.nodes.length === 17
+  && STUB_FLOOR_TERRITORY(P73_AREA) === 17
+  && P73_AREA.departed === undefined
+  && P73_AREA.nodes.length - 5 === 12
+  // Still the area with the most NODES on the map, which is why the field would
+  // be dead weight — and measured on nodes rather than on territory, which is
+  // the distinction the fifty-ninth's group got wrong.
+  && AREAS.every(a => a.nodes.length <= P73_AREA.nodes.length)
+  && AREAS.filter(a => a.nodes.length + (a.departed?.length ?? 0) < 5).length === 0,
+  `${P73_AREA.nodes.length} nodes, headroom ${P73_AREA.nodes.length - 5}`)
+t('the live ready field is FIFTEEN, by name, and this group is the only one that says so',
+  P73_READY.map(n => n.id).slice().sort().join(',')
+    === ['binary-operations', 'combinatorial-identities', 'complex-numbers',
+      'constructions', 'graph-algorithms', 'graphs-of-functions',
+      'jordan-normal-form', 'linear-inequalities', 'non-euclidean-geometry',
+      'primitive-roots', 'quadratic-forms', 'sampling-and-bias',
+      'singular-value-decomposition', 'supremum-and-completeness',
+      'word-problems'].slice().sort().join(','),
+  `${P73_READY.length} ready: ${P73_READY.map(n => n.id).slice().sort().join(' ')}`)
+/*
+ * THE FIELD FELL TO FIFTEEN AND THE GUARDS ARE WHY THAT NUMBER IS NOT THE
+ * CHOOSABLE SET — which is the figure the next run most needs and the one a
+ * field size silently misreports. Seven of the fifteen are floor-blocked and
+ * five more are armature anchors, so the set clear of both guards is THREE, of
+ * which two are refused in writing. Asserted by name at every stage, so a run
+ * that reads the field size as its options finds the arithmetic done.
+ */
+t('the field FELL to fifteen, and the two guards cut it to three before any ranking',
+  !P73_READY.some(n => n.id === 'cardinality')
+  && isTeachable(MATHEMATICS, 'cardinality')
+  && P73_READY.length === 15
+  // FLOOR-BLOCKED: seven, by name, in the three areas sitting on the literal.
+  && P73_READY.filter(n => AREAS.find(a => a.nodes.some(m => m.id === n.id))
+    .nodes.length === 5).map(n => n.id).slice().sort().join(',')
+    === 'complex-numbers,jordan-normal-form,linear-inequalities,primitive-roots,'
+      + 'quadratic-forms,singular-value-decomposition,word-problems'
+  && AREAS.filter(a => a.nodes.length === 5).map(a => a.id).slice().sort().join(',')
+    === 'algebra-foundations,linear-algebra,number-theory'
+  // ARMATURE ANCHORS: five of the remaining eight, by name.
+  && P73_READY.filter(n => AREAS.find(a => a.nodes.some(m => m.id === n.id))
+    .nodes.length > 5)
+    .filter(n => ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(n.id)))
+    .map(n => n.id).slice().sort().join(',')
+    === 'constructions,graph-algorithms,graphs-of-functions,sampling-and-bias,'
+      + 'supremum-and-completeness'
+  // WHAT IS LEFT, by name: three, and two of them are refused in writing. So the
+  // run after this one starts from `binary-operations` and the question it has
+  // to answer is a FILING one — its only shipped hand-off points at the area
+  // `abstract-algebra`, which no subject has founded.
+  && P73_READY.filter(n => AREAS.find(a => a.nodes.some(m => m.id === n.id))
+    .nodes.length > 5)
+    .filter(n => !ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(n.id)))
+    .map(n => n.id).slice().sort().join(',')
+    === 'binary-operations,combinatorial-identities,non-euclidean-geometry',
+  `${P73_READY.length} ready; dependents: `
+  + `${dependentsOf(MATHEMATICS, 'cardinality').join(' ') || 'none'}`)
+/*
+ * THE SILENT LOSSES, CHECKED RATHER THAN ASSUMED, for the sixth departure
+ * running. `confusedWith` is the one that matters: `expandEdges` turns one into
+ * an `interferes_with`, so deleting a node that declared one destroys the edge
+ * with every suite staying green, interference constraining SELECTION rather
+ * than gating. This node declared none, so nothing was destroyed — asserted
+ * because "nothing was lost" is only worth having as a measurement.
+ */
+t('nothing was destroyed by the deletion, and the two real confusions are internal',
+  MATHEMATICS.edges.filter(e => e.kind === 'interferes_with'
+    && (e.from === 'cardinality' || e.to === 'cardinality')).length === 0
+  && MATHEMATICS.edges.filter(e => e.kind === 'encompasses'
+    && (e.from === 'cardinality' || e.to === 'cardinality')).length === 0
+  && AREAS.flatMap(a => a.nodes).every(n =>
+    !(n.confusedWith ?? []).some(x => (x.id ?? x) === 'cardinality')
+    && !(n.exercises ?? []).includes('cardinality')
+    && !(n.encompasses ?? []).includes('cardinality'))
+  // And `cardinality ~ functions-formally` is not an interference pair, by the
+  // seventy-first's rule rather than by a judgement: the edge between them is a
+  // PREREQUISITE, which orders them, and an `interferes_with` constrains which
+  // two may be introduced TOGETHER.
+  && prerequisitesOf(MATHEMATICS, 'cardinality').includes('functions-formally'),
+  MATHEMATICS.edges.filter(e =>
+    e.from === 'cardinality' || e.to === 'cardinality')
+    .map(e => `${e.from}-${e.kind}->${e.to}`).join(' '))
+/*
+ * THE ARMATURE: NOTHING EMPTIED AND NOTHING SPENT, and the second half is the
+ * one worth measuring. A departure can cost this armature a slot — the node was
+ * an anchor — or a JUSTIFICATION, which is what the seventy-first did by
+ * authoring the one unwritten prerequisite an anchor's refill argument rested
+ * on. armature.ts does not mention this node at all, so neither happened, and
+ * the assertion is on the file being silent about it rather than on the slot
+ * alone.
+ */
+t('no anchor slot emptied and no refill argument was quietly spent',
+  !ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes('cardinality'))
+  && (regionBy('burdervruke').anchors ?? []).slice().sort().join(',')
+    === 'formal-logic-and-incompleteness,generating-functions,graph-algorithms'
+  // No anchor anywhere names the departing node as a prerequisite, which is the
+  // way a justification gets spent without a slot moving.
+  && ARMATURE_REGIONS.flatMap(r => r.anchors ?? []).every(id =>
+    !prerequisitesOf(MATHEMATICS, id).includes('cardinality'))
+  && armatureFaults.length === 0
+  && armatureProblems(conceptIdsByArea, authoredSubjectIds).length === 0,
+  `${(regionBy('burdervruke').anchors ?? []).join(' ')}; `
+  + `faults: ${armatureFaults.join('; ') || 'none'}`)
+/*
+ * THE PATTERN IS THE NODE'S OWN, carried verbatim for the reason every promotion
+ * since the fourth has given, and the three TITLES rows above exercise its three
+ * branches one each.
+ *
+ * THE PROHIBITION IS "Bijection" AND IT POINTS DOWNWARD. That title belongs to
+ * `functions-formally`, the concept directly below, and the word is what this
+ * concept's first point turns on — so a widening to it would be defensible and
+ * would still hand a page to the neighbour one step down, which is the failure
+ * the seventy-first's Fermat row names as worse than claiming a stranger's.
+ *
+ * THE SHORTFALL IS "Uncountable set", asserted as a shortfall. The third
+ * knowledge point is entirely about a set that admits no list and the pattern
+ * does not reach the word for it, because `\bcountable set\b` is not a prefix of
+ * "uncountable set". Recorded rather than fixed: widening a pattern in the same
+ * change that adds material moves the recognition figure and the written-concept
+ * count at once, and then neither number can be attributed to either edit.
+ */
+t('its own pattern decides its three titles, and the prohibition points downward',
+  P73.fidelity === 'checked'
+  && ['Cardinality', 'Countable set', 'Cantor’s diagonal argument',
+    'Cardinality of the continuum'].every(title => P73.scope.match.test(title))
+  // The straight apostrophe too, since the alternation is there for exactly this.
+  && P73.scope.match.test("Cantor's diagonal argument")
+  // THE PROHIBITION: the title below stays below, and the sibling still owns it.
+  && !P73.scope.match.test('Bijection')
+  && FUNCTIONS.concepts.find(c => c.id === 'functions-formally')
+    .scope.match.test('Bijection')
+  // THE SHORTFALLS, asserted as shortfalls rather than left to be rediscovered.
+  && !P73.scope.match.test('Uncountable set')
+  && !P73.scope.match.test('Aleph number')
+  && !P73.scope.match.test("Cantor's theorem")
+  && !P73.scope.match.test('Set (mathematics)')
+  // And the composed atlas agrees, which is the half a pattern test cannot see.
+  && conceptsInOffering(MATHEMATICS, thm('Countable set'))
+    .map(c => c.id).join(',') === 'cardinality',
+  `checked: ${P73.fidelity}`)
+/*
+ * THE AREA AND THE HOST BOTH DESCRIBE WHAT THEY NOW HOLD, which is the half of a
+ * promotion a learner actually reads and the half no structural check sees. The
+ * area had the comparison of infinite sets among the layers it KEEPS, which is
+ * the prose-locator failure the sixty-second's note says to grep for.
+ */
+t('the area stopped claiming the departed layer, and the host discharged its own deferral',
+  /comparison of INFINITE sets by bijection/.test(P73_AREA.covers)
+  && /Two consecutive departures went to that subject/.test(P73_AREA.covers)
+  && !/keeps the layers[\s\S]*comparison of infinite sets by bijection, and the formal/
+    .test(P73_AREA.covers)
+  // The layers it still keeps are untouched, so the edit was a narrowing.
+  && /traversals and shortest paths/.test(P73_AREA.covers)
+  && /sequences defined by their own predecessors/.test(P73_AREA.covers)
+  // And what did NOT go with it, which is the clause a later run is most likely
+  // to over-read: the alephs, the ordinals and the power-set cardinal are on no
+  // layer of this map, which is a gap in the MAP and not in a syllabus.
+  && /gap in the MAP rather than in anybody/.test(P73_AREA.covers)
+  // The host's own `covers` names what this concept adds, in its own words, and
+  // DISCHARGES the deferral that pointed at it.
+  && /that deferral is DISCHARGED/.test(FUNCTIONS.subject.covers)
+  && /what a bijection is FOR/.test(FUNCTIONS.subject.covers)
+  && /a part comes out the same size as the whole/.test(FUNCTIONS.subject.covers)
+  && /the total of numerator/.test(FUNCTIONS.subject.covers)
+  && /reading down the diagonal/.test(FUNCTIONS.subject.covers)
+  // Including the limits the material is careful about.
+  && /no ordinal, no aleph arithmetic, no cardinal of a power set/
+    .test(FUNCTIONS.subject.covers)
+  && /of the reals by one\s+construction and of nothing else/
+    .test(FUNCTIONS.subject.covers),
+  `area still claims it in the keeps list: `
+  + `${/comparison of infinite sets by bijection, and the formal/.test(P73_AREA.covers)}`)
 t('and the composed graph has no structural problems after this one either',
   shippedAtlasProblems().length === 0,
   shippedAtlasProblems().join('; '))
