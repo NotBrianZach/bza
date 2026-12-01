@@ -2647,7 +2647,7 @@ export default function CorrelationBoard({
                         <button
                           onClick={() => {
                             const saved = saveCustomDj(draftDj)
-                            if (!saved) { setOpenMiss('A DJ needs a name and something they reach for.'); return }
+                            if (!saved) { setOpenMiss('A partner needs a name and something they reach for.'); return }
                             setDjs(allDjs())
                             setChosenDj(saved.id); setChosenDjId(saved.id)
                             changeTuning({ ...tuning, dj: saved.id })

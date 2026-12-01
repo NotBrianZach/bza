@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, Info, RotateCcw, SlidersHorizontal, Volume2 } from 'lucide-react'
+import { ChevronDown, Info, Plus, RotateCcw, SlidersHorizontal, Trash2, Volume2 } from 'lucide-react'
 import { getMedium } from '@/lib/correlate/media'
 import {
   AXIS_LIST, DEFAULT_SHARE, MUTED_SHARE, NOTES_MAX, SHARE_MAX, allShares, axisValue,
@@ -13,7 +13,7 @@ import {
 } from '@/lib/correlate/continuation'
 import { facetsFor, scopableMedia, selectedOptions, type Scopes } from '@/lib/correlate/scope'
 import { djHomeLabel, type Dj } from '@/lib/correlate/djs'
-import { allDjs } from '@/lib/djStore'
+import { allDjs, removeCustomDj, saveCustomDj } from '@/lib/djStore'
 import { VOICE_CHOICES, getVoice } from '@/lib/correlate/voices'
 import { personaSpeak } from '@/lib/persona'
 import type { MediumId } from '@/lib/correlate/types'
@@ -72,6 +72,12 @@ export default function TuningPanel({
    */
   const [djs, setDjs] = useState<Dj[]>([])
   useEffect(() => { setDjs(allDjs()) }, [open])
+  /** Whether the write-or-edit form is showing, and what is in it. */
+  const [writing, setWriting] = useState(false)
+  const [draft, setDraft] = useState<{
+    name: string; from: string; is: string; brief: string; knows: MediumId[]
+  }>({ name: '', from: '', is: '', brief: '', knows: [] })
+  const [saveMiss, setSaveMiss] = useState('')
   /**
    * The roster, grouped by what each persona is at home in.
    *
@@ -92,7 +98,11 @@ export default function TuningPanel({
       if (found) found.djs.push(d)
       else groups.push({ label, djs: [d] })
     }
-    return groups
+    /* 'Yours' to the front. It is built last because customs come last out of
+       `allDjs`, and leaving it there put somebody's own partners below eight
+       headings of built-ins — the opposite of the ordering the composer's switch
+       row already uses, and the complaint that prompted moving this here. */
+    return groups.sort((a, b) => Number(b.label === 'Yours') - Number(a.label === 'Yours'))
   }, [djs])
   /** Which medium's facets are expanded. One at a time — twelve open at once is a wall. */
   const [openScope, setOpenScope] = useState<MediumId | null>(null)
@@ -225,6 +235,10 @@ export default function TuningPanel({
                 className="w-full text-[11px] px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 focus:outline-none disabled:opacity-50"
               >
                 <option value="">The game&rsquo;s own — no character added</option>
+                {/* Yours first, because they are the ones somebody came here
+                    looking for: a picker that opens on ten record people and
+                    buries the partner you wrote under eight headings is one you
+                    scroll past your own work in. */}
                 {/* Grouped by what each one is at home in, because the roster is
                     no longer ten record people: twenty names in a flat list is a
                     wall, and the question somebody opens this with is "who is
@@ -239,7 +253,150 @@ export default function TuningPanel({
                   </optgroup>
                 ))}
               </select>
-              {tuning.dj && (
+              {/* ── YOUR OWN PARTNERS, WRITTEN AND EDITED HERE ─────────────
+                  This used to live on the empty table and nowhere else, which
+                  meant the one surface for making a partner was one you stop
+                  seeing after the first move. So a player mid-game had a picker
+                  listing twenty-six characters and no way to add a twenty-seventh
+                  — and anybody who had written one had no way back in to fix a
+                  brief that was not landing. A partner you can create once and
+                  never modify is the same bug as one you can choose once and
+                  never change, which is why the picker was moved here in the
+                  first place.
+
+                  The empty-table chooser stays: opening a game is exactly when
+                  you want to pick who deals, and this is the panel for changing
+                  your mind later. Both write `tuning.dj` through this same
+                  `onChange`, so neither is the privileged one. */}
+              <div className="mt-1.5 flex items-center gap-2 flex-wrap">
+                <button
+                  onClick={() => {
+                    const mine = djs.find(d => d.id === tuning.dj && d.custom)
+                    setDraft(mine
+                      ? { name: mine.name, from: mine.from, is: mine.is, brief: mine.brief, knows: mine.knows }
+                      : { name: '', from: '', is: '', brief: '', knows: [] })
+                    setWriting(w => !w)
+                    setSaveMiss('')
+                  }}
+                  disabled={disabled}
+                  className="inline-flex items-center gap-1 text-[10px] text-gray-600 dark:text-gray-300 underline decoration-dotted underline-offset-2 hover:decoration-solid disabled:opacity-50"
+                >
+                  <Plus size={10} />
+                  {/* Named for what it will do, because the same button is both
+                      "new" and "edit" depending on whose partner is selected, and
+                      a button that silently changes meaning is one somebody
+                      presses expecting the other thing. */}
+                  {djs.find(d => d.id === tuning.dj && d.custom)
+                    ? `Edit ${djs.find(d => d.id === tuning.dj)?.name}`
+                    : 'Write your own partner'}
+                </button>
+                {djs.find(d => d.id === tuning.dj && d.custom) && (
+                  <button
+                    onClick={() => {
+                      removeCustomDj(tuning.dj!)
+                      setDjs(allDjs())
+                      /* Hand the game back to its own voice rather than to an id
+                         that no longer resolves: `normalizeTuning` would drop it
+                         server-side anyway, so leaving it set would mean the
+                         panel and the prompt disagreed until the next reload. */
+                      onChange({ ...tuning, dj: null })
+                      setWriting(false)
+                    }}
+                    disabled={disabled}
+                    className="inline-flex items-center gap-1 text-[10px] text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 disabled:opacity-50"
+                  >
+                    <Trash2 size={10} />
+                    Remove
+                  </button>
+                )}
+              </div>
+
+              {writing && (
+                <div className="mt-2 space-y-2 rounded-lg border border-gray-200 dark:border-gray-700 p-2">
+                  <div className="flex gap-2">
+                    <input
+                      value={draft.name}
+                      onChange={e => setDraft(d => ({ ...d, name: e.target.value }))}
+                      placeholder="Name"
+                      className="flex-1 min-w-0 text-[11px] px-2 py-1 rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800"
+                    />
+                    <input
+                      value={draft.from}
+                      onChange={e => setDraft(d => ({ ...d, from: e.target.value }))}
+                      placeholder="From (optional) — e.g. Hull, 2004"
+                      className="flex-1 min-w-0 text-[11px] px-2 py-1 rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800"
+                    />
+                  </div>
+                  <textarea
+                    value={draft.brief}
+                    onChange={e => setDraft(d => ({ ...d, brief: e.target.value }))}
+                    placeholder="What do they reach for? Write it to them: “You open with…”"
+                    rows={3}
+                    className="w-full text-[11px] px-2 py-1 rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 resize-none"
+                  />
+                  {/* Which media theirs is especially for. Untagged means offered
+                      for all of them, which is what an empty `knows` says, so
+                      there is nothing anybody has to fill in here. */}
+                  <div className="flex flex-wrap gap-1">
+                    {media.map(id => {
+                      const m = getMedium(id)
+                      if (!m) return null
+                      const on = draft.knows.includes(id)
+                      return (
+                        <button
+                          key={id}
+                          onClick={() => setDraft(d => ({
+                            ...d,
+                            knows: on ? d.knows.filter(x => x !== id) : [...d.knows, id],
+                          }))}
+                          className={`text-[10px] px-1.5 py-0.5 rounded-full border transition-colors ${
+                            on
+                              ? 'border-gray-900 dark:border-gray-100 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900'
+                              : 'border-gray-200 dark:border-gray-600 text-gray-500 dark:text-gray-400'
+                          }`}
+                        >
+                          {m.plural}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  <p className="text-[10px] text-gray-400 dark:text-gray-500">
+                    {draft.knows.length === 0
+                      ? 'Tap any they are especially for — or leave it blank and they are offered for everything.'
+                      : 'Offered when you pick those.'}
+                  </p>
+                  {saveMiss && (
+                    <p className="text-[10px] text-amber-600 dark:text-amber-400">{saveMiss}</p>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        const saved = saveCustomDj(draft)
+                        if (!saved) {
+                          setSaveMiss('A partner needs a name and something they reach for.')
+                          return
+                        }
+                        setDjs(allDjs())
+                        onChange({ ...tuning, dj: saved.id })
+                        setWriting(false)
+                        setSaveMiss('')
+                      }}
+                      disabled={disabled}
+                      className={`text-[10px] font-medium px-2 py-1 rounded-full ${accentText} border border-current disabled:opacity-50`}
+                    >
+                      Save and pick them
+                    </button>
+                    <button
+                      onClick={() => { setWriting(false); setSaveMiss('') }}
+                      className="text-[10px] text-gray-500 dark:text-gray-400 px-1 py-1"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {tuning.dj && !writing && (
                 <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1 leading-relaxed">
                   {djs.find(d => d.id === tuning.dj)?.is}
                   {' '}Their taste chooses between the answers these settings allow; it never

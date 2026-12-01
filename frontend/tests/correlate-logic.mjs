@@ -4728,6 +4728,29 @@ t('and more than one, so the switch is a choice',
   ALL_MEDIUM_IDS.filter(m => djsFor(m).length < 2).map(m => `${m}:${djsFor(m).length}`).join(','))
 t('the music roster did not shrink to make room',
   djsFor('music').length >= 10, String(djsFor('music').length))
+/*
+ * A HEADING OF ITS OWN, where one was asked for. Stretch and Exercise were
+ * covered by the Helsinki/Stoke Mandeville pair and by nothing else, so the
+ * picker showed a heading reading "Stretch and Exercise" and none for either
+ * alone — while the share sliders directly below list them separately. Two names
+ * for the arrangement in adjacent rows is what `djHomeLabel` exists to avoid.
+ *
+ * Asserted for these two only. Mathematics/Science, Life/Places and
+ * Gesture/Dance still share a pair on purpose: a roster grows by being asked
+ * for, and a blanket "every medium needs a sole-home persona" would commit
+ * eight more briefs nobody has requested.
+ */
+t('stretch and exercise each have a persona at home there alone',
+  ['stretch', 'exercise'].every(m => djsFor(m).some(d => d.knows.length === 1 && d.knows[0] === m)),
+  ['stretch', 'exercise'].filter(m => !djsFor(m).some(d => d.knows.length === 1 && d.knows[0] === m)).join(','))
+t('so the picker gets a heading named for each',
+  djFamilies().some(g => g.media.join() === 'stretch')
+  && djFamilies().some(g => g.media.join() === 'exercise'))
+// And the pair that used to be their only cover is still there, so the count
+// went up rather than sideways.
+t('without displacing the pair that already covered them',
+  djsFor('stretch').length >= 3 && djsFor('exercise').length >= 3,
+  `${djsFor('stretch').length}/${djsFor('exercise').length}`)
 t('djsKnowingAny spans a set of media', (() => {
   const some = djsKnowingAny(['artwork', 'music'])
   return some.length === djsFor('artwork').length + djsFor('music').length

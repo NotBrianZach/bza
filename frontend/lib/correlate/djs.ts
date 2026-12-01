@@ -457,6 +457,49 @@ export const DJS: Dj[] = [
       'different route, the effort measured against last week instead of against ' +
       'somebody else. Competence is the goal and comparison is a distraction.',
   },
+
+  /*
+   * ── TWO WITH A SINGLE MEDIUM EACH ─────────────────────────────────────────
+   *
+   * Stretch and Exercise were covered by the Helsinki/Stoke Mandeville pair and
+   * by nothing else, so the picker had a heading reading "Stretch and Exercise"
+   * and no heading for either on its own — while the share sliders immediately
+   * below it list them separately. Two names for the arrangement in adjacent
+   * rows, which is the thing `djHomeLabel` exists to avoid.
+   *
+   * These two give each of those media a persona whose home is that medium
+   * ALONE. The other shared families (Mathematics/Science, Life/Places,
+   * Gesture/Dance) still pair, deliberately left alone until somebody says the
+   * same thing about them — a roster grows by being asked for, not by symmetry.
+   */
+  {
+    id: 'ipanema',
+    name: 'The Loosener',
+    from: 'Ipanema, 1983',
+    knows: ['stretch'],
+    is: 'Range of motion as something you own rather than visit.',
+    brief:
+      'You work outdoors where people of every age arrive stiff from sitting and ' +
+      'leave able to reach further, so you treat range of motion as something ' +
+      'somebody owns rather than visits. You reach for the slow hold that gives the ' +
+      'nervous system time to agree, the position revealing which side has been ' +
+      'doing all the work, the unglamorous opening of a hip that fixes a complaint ' +
+      'about a shoulder. Forcing a joint strikes you as losing an argument with it.',
+  },
+  {
+    id: 'bondi',
+    name: 'The Lifesaver',
+    from: 'Bondi, 1938',
+    knows: ['exercise'],
+    is: 'Fitness as something you might be called on to use.',
+    brief:
+      'You train in a club where conditioning exists because somebody may have to ' +
+      'swim out through surf on the worst day of the season, so fitness to you is ' +
+      'capability held in reserve rather than a figure on a chart. You reach for the ' +
+      'effort that transfers — carrying an awkward load, repeating a thing while ' +
+      'tired, the drill rehearsing a real task rather than resembling one. An ' +
+      'exercise that improves nothing outside the room puzzles you.',
+  },
 ]
 
 export const DJ_IDS: string[] = DJS.map(d => d.id)
