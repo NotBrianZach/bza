@@ -2305,6 +2305,234 @@ const A_REVERSIBLE_COUNT_AND_TWO_PART_COUNTS: VariableDeclaration[] = [
 ]
 
 /**
+ * A multiplier, the class it acts on, and the modulus with a multiple of it.
+ *
+ * `a*c - m*k` is one step of the permutation the first point of `fermat-euler`
+ * turns on: multiplying class `c` by `a` and reducing. At (3, 4, 7, 1) it is
+ * 12 − 7 = 5, so 4 is sent to 5 modulo 7.
+ *
+ * The reduction is handed over as `m*k` rather than computed, which is this
+ * subject's convention since `modular-arithmetic` and is why `k` is a declared
+ * variable: the learner is being asked for a class, not for a division. Four
+ * letters rather than three because the multiplier and the class are different
+ * roles — the proof needs `a` held fixed while `c` runs over the classes — and a
+ * list that named them both `a` would make that invisible.
+ */
+const A_MULTIPLIER_A_CLASS_AND_A_MODULUS: VariableDeclaration[] = [
+  { name: 'a', assumptions: { integer: true } },
+  { name: 'c', assumptions: { integer: true } },
+  { name: 'm', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
+
+/**
+ * A base, a prime, and a multiple of that prime.
+ *
+ * `a^(p-1) - p*k` is Fermat's little theorem as a number: at (3, 7, 104) it is
+ * 729 − 728 = 1. The exponent is written `p-1` rather than declared separately,
+ * which is the whole reason this list is three letters and not four — the theorem
+ * is about the exponent BEING p − 1, so a task that handed that over as its own
+ * symbol would let a learner answer without knowing which exponent the prime
+ * supplies.
+ *
+ * `integer` and not `positive` on `p`, for the reason the counting lists give: a
+ * tighter declaration would assert the hypothesis the material exists to make
+ * checkable. The prompt says p is prime; nothing here can.
+ */
+const A_BASE_A_PRIME_AND_A_MULTIPLE: VariableDeclaration[] = [
+  { name: 'a', assumptions: { integer: true } },
+  { name: 'p', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
+
+/**
+ * A product to be cancelled, a prime, and a multiple of it.
+ *
+ * `f - p*k` is the class that (p − 1)! sits in — the factor Fermat's argument
+ * cancels from both sides. At (720, 7, 102) it is 6, and the point of asking is
+ * that cancellation needs the factor coprime to the modulus, which
+ * `modular-arithmetic`'s third point establishes and which fails at a composite
+ * modulus: 11! ≡ 0 (mod 12), so there the same step cancels nothing.
+ *
+ * Separate from `A_CANDIDATE_AND_A_MODULUS` although the expression is the same
+ * shape, because the first letter is a product of classes rather than a candidate
+ * solution and the second is a prime rather than any modulus. The two lists
+ * reading alike is what the names are for.
+ */
+const A_PRODUCT_A_PRIME_AND_A_MULTIPLE: VariableDeclaration[] = [
+  { name: 'f', assumptions: { integer: true } },
+  { name: 'p', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
+
+/**
+ * A base, the totient of the modulus, the modulus, and a multiple of it.
+ *
+ * `a^f - n*k` is Euler's theorem: at (7, 4, 12, 200) it is 2401 − 2400 = 1. The
+ * difference from the Fermat list is exactly one letter, and that letter is the
+ * content — `f` is φ(n), a COUNT of classes, where the prime case could write the
+ * exponent as p − 1 because at a prime every nonzero class is reversible. A
+ * learner who can see why the two lists differ by one symbol has the relation
+ * between the two theorems.
+ */
+const A_BASE_A_TOTIENT_AND_A_MODULUS: VariableDeclaration[] = [
+  { name: 'a', assumptions: { integer: true } },
+  { name: 'f', assumptions: { integer: true } },
+  { name: 'n', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
+
+/**
+ * A modulus and how many of its classes have a reverse.
+ *
+ * `n - f` counts the classes Euler's theorem is silent about, and the silence is
+ * total rather than provisional: if a^e ≡ 1 (mod n) then a^(e − 1) is a reverse
+ * for a, so a class without one has NO exponent sending it to 1. At (12, 4) it is
+ * 8 of the twelve.
+ *
+ * So this is the subject's refutation device pointed at the hypothesis itself
+ * rather than at a conclusion — a claim about every integer and every exponent,
+ * made as a count the engine can grade.
+ *
+ * IT IS NEVER 0, AND THE PLAUSIBLE READING IS THE WRONG ONE. At a prime it is at
+ * its smallest and that value is 1, not 0: φ(p) = p − 1, so the single class
+ * without a reverse is 0 itself. Which means this expression does not carry a
+ * verdict the way `r*s - u*v` and `u - r*s` do — it is a size rather than a
+ * refutation count — and it is listed here beside them so that nobody reads the
+ * resemblance as the same device.
+ */
+const A_MODULUS_AND_ITS_TOTIENT: VariableDeclaration[] = [
+  { name: 'n', assumptions: { integer: true } },
+  { name: 'f', assumptions: { integer: true } },
+]
+
+/**
+ * The totient and the least exponent that already works.
+ *
+ * `f/d` is how many times the order of a class fits into φ(n). At (4, 2) it is 2:
+ * φ(12) = 4 while 7² ≡ 1 (mod 12) already, so the theorem's exponent is twice the
+ * one that was needed. The quotient is exact at every binding anybody would write
+ * — the order divides φ(n) — and that is the fact `fermat-euler` deliberately does
+ * NOT prove, since it needs the group structure `binary-operations` and
+ * `subgroups-and-cosets` are nodes for.
+ *
+ * `f - d*q` was the alternative and is refused: the remainder is 0 for every such
+ * binding, so a learner could answer it without reading either number. A figure
+ * that is zero for structural reasons is not a question — the seventieth's rule,
+ * applied here to a division rather than to a product.
+ */
+const A_TOTIENT_AND_A_LEAST_EXPONENT: VariableDeclaration[] = [
+  { name: 'f', assumptions: { integer: true } },
+  { name: 'd', assumptions: { integer: true } },
+]
+
+/**
+ * A prime and the power it is raised to.
+ *
+ * `p^k - p^(k-1)` is φ(p^k): the classes modulo p^k are p^k in number and those
+ * sharing a factor with it are exactly the p^(k−1) multiples of p. At (2, 2) it is
+ * 4 − 2 = 2, which the list {1, 3} confirms.
+ *
+ * This is the base case the multiplicative rule stands on, so the two together
+ * compute φ of anything factored — and a prime factorisation is what
+ * `prime-factorisation`, two subjects down, supplies. The formula is also the one
+ * place in the concept where a general n is handled without a split, which is why
+ * it is a task rather than a line of prose.
+ */
+const A_PRIME_AND_AN_EXPONENT: VariableDeclaration[] = [
+  { name: 'p', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
+
+/**
+ * A modulus and the two primes dividing it.
+ *
+ * `n - n/p - n/q + n/(p*q)` counts the classes modulo n coprime to n by
+ * inclusion-exclusion: take out the multiples of each prime and put back the ones
+ * removed twice. At (12, 2, 3) it is 12 − 6 − 4 + 2 = 4, which is φ(12) and
+ * matches both the split 2 × 2 and the list 1, 5, 7, 11.
+ *
+ * THREE ROUTES TO ONE NUMBER IS THE POINT, and this is the route that survives a
+ * modulus too big to list and too awkward to split by hand. It is also the only
+ * one of the three that never mentions φ of a part, so a learner who has only
+ * this one has still never had to take the multiplicative rule on trust.
+ *
+ * Two `domainConditions` on the task rather than one, and `p*q != 0` is NOT among
+ * them: it follows from the other two, and a condition restating a consequence of
+ * its neighbours is noise in a ruling.
+ */
+const A_MODULUS_AND_ITS_TWO_PRIMES: VariableDeclaration[] = [
+  { name: 'n', assumptions: { integer: true } },
+  { name: 'p', assumptions: { integer: true } },
+  { name: 'q', assumptions: { integer: true } },
+]
+
+/**
+ * The per-part totients of one modulus split two different ways.
+ *
+ * `r*s - u*v` is what a careless split of a modulus costs. At (2, 2, 1, 2) it is
+ * 4 − 2 = 2: φ(4)·φ(3) = 4 is right for 12 because gcd(4, 3) = 1, and
+ * φ(2)·φ(6) = 2 is wrong because gcd(2, 6) = 2.
+ *
+ * IT IS 0 EXACTLY WHEN THE SECOND SPLIT IS COPRIME TOO, which is what makes the
+ * mark carry the verdict rather than merely the arithmetic — φ(n) ≥ φ(d)·φ(n/d)
+ * for every divisor d, with equality precisely when gcd(d, n/d) = 1. So this is
+ * the count-the-violations device aimed at a CHOICE about a modulus rather than at
+ * a property of one, which is a step past the two instances before it.
+ *
+ * Four letters and no relation imposed between them, which is deliberate and is
+ * the limit the seventieth had to record. Its `p*q - p*q/g` was 0 exactly on
+ * coprime moduli and identically zero at g = 1, so the coprime side could only be
+ * prose. Here both sides are reachable as bindings — (2, 2, 1, 2) gives 2 and
+ * (2, 2, 2, 1) gives 0 — and every one of the four moves the answer.
+ */
+const TWO_SPLITS_OF_ONE_MODULUS: VariableDeclaration[] = [
+  { name: 'r', assumptions: { integer: true } },
+  { name: 's', assumptions: { integer: true } },
+  { name: 'u', assumptions: { integer: true } },
+  { name: 'v', assumptions: { integer: true } },
+]
+
+/**
+ * An exponent, the totient it is reduced by, and the quotient.
+ *
+ * `e - f*q` is the exponent that survives: at (100, 48, 2) it is 100 − 96 = 4, so
+ * 11¹⁰⁰ ≡ 11⁴ modulo 210. `f` is φ(n) and NOT the modulus, and that is the one
+ * distinction the fourth knowledge point exists to make — the base lives modulo n
+ * and the exponent lives modulo φ(n).
+ *
+ * The task's prompt carries the wrong division as well as the right one, because
+ * the wrong one is silent: 100 divided by the modulus 210 leaves 100, so nothing
+ * fails and no number looks odd. A list that could not express the mistake would
+ * leave the point to be remembered rather than seen.
+ */
+const AN_EXPONENT_A_TOTIENT_AND_A_QUOTIENT: VariableDeclaration[] = [
+  { name: 'e', assumptions: { integer: true } },
+  { name: 'f', assumptions: { integer: true } },
+  { name: 'q', assumptions: { integer: true } },
+]
+
+/**
+ * A base, the exponent left after reduction, the modulus and a multiple of it.
+ *
+ * `a^r - n*k` is the answer: at (11, 4, 210, 69) it is 14641 − 14490 = 151, which
+ * is 11¹⁰⁰ modulo 210. Both reductions have been used by the time this is
+ * evaluated and at their own moduli — `r` came out of a division by φ(210) = 48
+ * and the subtraction is a reduction modulo 210.
+ *
+ * Distinct from `A_BASE_A_TOTIENT_AND_A_MODULUS` although the arity matches,
+ * because the second letter is a reduced exponent rather than a totient. The
+ * expressions would be interchangeable and the mathematics is not: one asserts a
+ * power is 1 and the other computes a power that is not.
+ */
+const A_BASE_A_REDUCED_EXPONENT_AND_A_MODULUS: VariableDeclaration[] = [
+  { name: 'a', assumptions: { integer: true } },
+  { name: 'r', assumptions: { integer: true } },
+  { name: 'n', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
+
+/**
  * The option counts of a sequence of choices, one letter per choice.
  *
  * `a*b*c` IS the product rule, which is why the list is three plain integers and
@@ -3705,6 +3933,222 @@ const A_PLAIN_AVERAGE_AGAINST_A_PARAMETERISED_MEAN: VariableDeclaration[] = [
   { name: 'j', assumptions: { integer: true } },
   { name: 'b', assumptions: { integer: true } },
   { name: 'm', assumptions: { integer: true } },
+]
+
+/**
+ * A right-hand side, the gcd of the two coefficients, and a quotient.
+ *
+ * `c - g*q` is the whole solvability test for ax + by = c, and the useful
+ * binding is the one where it is NOT zero: at (30, 12, 2) it is 6, which proves
+ * 84x + 360y = 30 has no solutions, because every value the left-hand side takes
+ * is a multiple of 12. The solvable side is (36, 12, 3) answering 0 and it is in
+ * the prompt and the worked example rather than as a second task — not because
+ * that answer is structural (it moves with all three inputs) but because a 0 is
+ * the weaker half of the lesson, and this subject's device since
+ * `division-algorithm` is a refutation that is itself a value.
+ */
+const A_RIGHT_HAND_SIDE_A_GCD_AND_A_QUOTIENT: VariableDeclaration[] = [
+  { name: 'c', assumptions: { integer: true } },
+  { name: 'g', assumptions: { integer: true } },
+  { name: 'q', assumptions: { integer: true } },
+]
+
+/**
+ * A two-coefficient equation and a candidate pair for it.
+ *
+ * `a*x + b*y` is what a candidate solution reproduces. ONE binding ships, and
+ * the second one worth having is in the worked example instead — which is a
+ * limit rather than an oversight, so it is written down:
+ *
+ *   (7, 39, 30, −9)    273 − 270 = 3. Ships. The pair the Bézout identity
+ *                      scales to directly, and the one with a negative
+ *                      coordinate, which is a solution and not a near miss.
+ *   (84, 9, 360, −2)   756 − 720 = 36. In the worked example's fifth subgoal.
+ *                      The SAME solution one step along the family and put back
+ *                      into the equation it was reduced FROM — the half a
+ *                      learner skips, since the step was derived on the reduced
+ *                      equation and checking it there checks nothing about the
+ *                      division that produced it. It is not a task because the
+ *                      concept's third task already asks for the 9 in that
+ *                      pair, so shipping both would ask one learner to produce
+ *                      the same number twice.
+ *
+ * KEPT APART FROM `A_COEFFICIENT_AND_A_CANDIDATE_SOLUTION`, which holds a
+ * congruence's coefficient and candidate: that expression asks what a·x
+ * reproduces modulo m and so checks a residue, and this one asks what the whole
+ * two-term left-hand side reproduces over the integers. Folding them together
+ * would need a modulus in every binding here, and there is no modulus in this
+ * point at all.
+ */
+const A_LINEAR_EQUATION_AND_A_CANDIDATE_PAIR: VariableDeclaration[] = [
+  { name: 'a', assumptions: { integer: true } },
+  { name: 'x', assumptions: { integer: true } },
+  { name: 'b', assumptions: { integer: true } },
+  { name: 'y', assumptions: { integer: true } },
+]
+
+/**
+ * A particular solution, the coefficient the step is built from, the gcd and a
+ * step count.
+ *
+ * `x0 + (b/g)*t` is the solution family's x-coordinate. The step is b ÷ g rather
+ * than b, and that is the whole content of the declaration: a learner stepping
+ * by 360 instead of by 30 lands on a solution every twelfth time and will think
+ * the family is sparser than it is. At (39, 360, 12, −1) it is 9, which is the
+ * smallest positive member.
+ *
+ * `g != 0` is declared and is vacuous for every binding a prompt would use, a
+ * gcd of two nonzero coefficients being at least 1. It is declared for the
+ * reason the subject's other quotients-by-a-symbol are: a ruling that discarded
+ * it would be claiming the quotient is defined everywhere.
+ */
+const A_PARTICULAR_SOLUTION_AND_A_STEP: VariableDeclaration[] = [
+  { name: 'x0', assumptions: { integer: true } },
+  { name: 'b', assumptions: { integer: true } },
+  { name: 'g', assumptions: { integer: true } },
+  { name: 't', assumptions: { integer: true } },
+]
+
+/**
+ * A modulus and the number of its classes a left-hand side can reach.
+ *
+ * `m - s` counts the classes that are REFUTATIONS: a right-hand side in one of
+ * them proves the equation has no integer solutions at all. At (9, 7) it is 2 —
+ * the classes 3 and 6, which a sum of two squares never occupies modulo 9, and 3
+ * is where 21 sits. The same expression at (4, 3) is 1, which is the modulus the
+ * point starts with and the reason it has to move on from it: one refuting class
+ * out of four is a weak test and 21 is what slips through it.
+ *
+ * Asked at the NINE binding rather than the four, because the four is in the
+ * prompt and the worked example and the nine is the one that does the work.
+ *
+ * THE NAME IS AWKWARD ON PURPOSE. `A_MODULUS_AND_THE_CLASSES_REACHED` already
+ * exists two concepts down and holds `m` and `i` for `m/i`, the number of
+ * SOLUTIONS a linear congruence has; this holds `m` and `s` for the classes an
+ * equation's left-hand side can occupy. The two are a modulus and a count in
+ * both cases and the counts are of different things, so sharing the name would
+ * have been a silent mis-filing — and it was: the first draft of this file
+ * reused the name and the compiler caught the redeclaration, but renaming the
+ * wrong one of the two uses pointed the EXISTING task at this declaration, where
+ * `i` is undeclared and the task's answer stopped being computable. Four
+ * assertions in the previous concept's group reddened and none of them mentioned
+ * a name. Two declarations whose letters differ by one are worth keeping
+ * visibly apart.
+ */
+const A_MODULUS_AND_THE_CLASSES_A_LEFT_SIDE_REACHES: VariableDeclaration[] = [
+  { name: 'm', assumptions: { integer: true } },
+  { name: 's', assumptions: { integer: true } },
+]
+
+/**
+ * Two parameters of a Pythagorean triple.
+ *
+ * `m^2 - n^2` is the odd leg. At (5, 2) it is 21, and the other two sides come
+ * out of the same pair as 2mn = 20 and m² + n² = 29. Only the first ships as a
+ * task: the other two are one multiplication and one addition, and asking all
+ * three would be asking the same question three times at decreasing difficulty.
+ */
+const TWO_TRIPLE_PARAMETERS: VariableDeclaration[] = [
+  { name: 'm', assumptions: { integer: true } },
+  { name: 'n', assumptions: { integer: true } },
+]
+
+/**
+ * Three candidate sides.
+ *
+ * `a^2 + b^2 - c^2` is 0 exactly on a right triangle, so the mark carries the
+ * verdict — the count-the-violations shape this family has used since the
+ * sixty-ninth. At (21, 20, 29) it is 441 + 400 − 841 = 0.
+ *
+ * NOT A STRUCTURAL ZERO, which is the distinction the seventieth had to record
+ * for an expression that was one. This is not identically zero in anything: at
+ * (22, 20, 29) it is 43, at (21, 21, 29) it is 41 and at (21, 20, 30) it is −59,
+ * so a learner cannot reach 0 without doing the arithmetic even though 0 is what
+ * the parametrisation promises. The same licence `a^(p-1) - p*k` answers 1
+ * under.
+ */
+const THREE_CANDIDATE_SIDES: VariableDeclaration[] = [
+  { name: 'a', assumptions: { integer: true } },
+  { name: 'b', assumptions: { integer: true } },
+  { name: 'c', assumptions: { integer: true } },
+]
+
+/**
+ * Two parameters and the factor they share out.
+ *
+ * `(m^2 - n^2)/g` is the odd leg of the PRIMITIVE triple hiding inside a
+ * non-primitive one. At (5, 3, 2) it is 16 ÷ 2 = 8, and 8, 15, 17 is the triple
+ * underneath 16, 30, 34 — so the answer is the thing the parity condition
+ * exists to avoid producing twice. The point of asking it with g as a symbol is
+ * that g is 1 whenever the parameters have opposite parity and 2 whenever they
+ * do not, which is the condition stated as a number.
+ *
+ * `g != 0` is declared and vacuous, for the reason the other quotients in this
+ * subject declare theirs.
+ */
+const TWO_PARAMETERS_AND_A_SHARED_FACTOR: VariableDeclaration[] = [
+  { name: 'm', assumptions: { integer: true } },
+  { name: 'n', assumptions: { integer: true } },
+  { name: 'g', assumptions: { integer: true } },
+]
+
+/**
+ * A candidate triple for the equation descent rules out.
+ *
+ * `3*z^2 - x^2 - y^2` is the shortfall a candidate leaves in x² + y² = 3z², and
+ * it is 0 only at (0, 0, 0). At (3, 1, 2) it is 12 − 9 − 1 = 2, which is a
+ * refutation of that one candidate — and the modulus predicted it with no
+ * arithmetic, since 3 divides x but not y, so x² + y² is 1 modulo 3 while 3z² is
+ * 0.
+ *
+ * A LIMIT WORTH RECORDING RATHER THAN WORKING AROUND, and it is the opposite of
+ * the one the seventieth hit. There the coprime case was unreachable as a
+ * binding; here the zero case is reachable only at the single triple (0, 0, 0),
+ * because the point's whole content is that no other solution exists. So the
+ * 0-answer binding is not a second task but the concept's conclusion, and no
+ * `evaluate` can ask for "and there are no others" — that claim is about an
+ * infinite set and lives in the worked example's descent instead.
+ */
+const A_CANDIDATE_TRIPLE_FOR_THE_DESCENT_EQUATION: VariableDeclaration[] = [
+  { name: 'x', assumptions: { integer: true } },
+  { name: 'y', assumptions: { integer: true } },
+  { name: 'z', assumptions: { integer: true } },
+]
+
+/**
+ * A candidate pair for Pell's equation.
+ *
+ * `x^2 - 2*y^2` is 1 exactly on a solution. At (3, 2) it is 9 − 8 = 1, the
+ * smallest solution beyond the trivial (1, 0), and the contrast the fourth point
+ * needs: one shape with no solutions but the zero one, and this shape with
+ * infinitely many. Not a structural one — at (3, 1) it is 7 and at (4, 2) it is
+ * 8 — so the mark is earned by the arithmetic.
+ */
+const A_PELL_CANDIDATE_PAIR: VariableDeclaration[] = [
+  { name: 'x', assumptions: { integer: true } },
+  { name: 'y', assumptions: { integer: true } },
+]
+
+/**
+ * Two Pell solutions to compose.
+ *
+ * `x1*x2 + 2*y1*y2` is the x-coordinate of the composition, which is what makes
+ * Pell's equation generate rather than be searched: (x₁ + y₁√2)(x₂ + y₂√2) has
+ * rational part x₁x₂ + 2y₁y₂ and √2 part x₁y₂ + y₁x₂. At (3, 3, 2, 2) it is
+ * 9 + 8 = 17, and (3 + 2√2)² = 17 + 12√2 with 289 − 288 = 1.
+ *
+ * FOUR SEPARATE LETTERS FOR WHAT THIS BINDING SQUARES, deliberately. Writing
+ * `x^2 + 2*y^2` would answer 17 at (3, 2) as well and would be a smaller
+ * expression, and it would also quietly make the task about squaring one
+ * solution rather than about composing two — so a later binding at two DIFFERENT
+ * solutions, which is where the generating rule earns its name, could not be
+ * written without a new declaration.
+ */
+const TWO_PELL_SOLUTIONS_TO_COMPOSE: VariableDeclaration[] = [
+  { name: 'x1', assumptions: { integer: true } },
+  { name: 'x2', assumptions: { integer: true } },
+  { name: 'y1', assumptions: { integer: true } },
+  { name: 'y2', assumptions: { integer: true } },
 ]
 
 export const TASKS: PracticeTask[] = [
@@ -20688,6 +21132,644 @@ export const TASKS: PracticeTask[] = [
     // worked example's second subgoal instead.
     reference: '4',
     at: { c: '5', s: '1' },
+  },
+  // ── congruences-and-residues, seventy-first promotion: fermat-euler
+  //
+  // Thirteen tasks across four knowledge points — three, three, four and three —
+  // and all thirteen are `evaluate` settled by exact integer arithmetic with no
+  // worker, which is this subject's single-kind list continued for a fourth
+  // concept.
+  //
+  // THE APOLOGY THE THREE CONCEPTS BEFORE THIS ONE OWED IS NOT OWED HERE, and
+  // that is the one thing about this list worth reading before the tasks. Each of
+  // them had to record that no task asks for its real answer: `linear-congruences`
+  // answers with a set, `chinese-remainder` with a class at a modulus neither
+  // congruence mentions, and `evaluate` grades one expression. This concept's
+  // headline answers ARE single integers — a^(p−1) reduced is 1, φ(n) is a count,
+  // 11¹⁰⁰ modulo 210 is 151 — so for the first time in the subject the tasks ask
+  // for the thing the concept is about rather than for a witness to it. The
+  // fourth point's task answers 151 and that is the answer, not a step towards
+  // one.
+  //
+  // THE THEOREM IS ASKED AS A NUMBER THAT IS 1 AND NOT AS A VERDICT, which is
+  // worth distinguishing from the structural-zero problem the seventieth ran
+  // into. `a^(p-1) - p*k` at (3, 7, 104) is 1 because 729 − 728 = 1, and the
+  // expression is not identically 1 in anything — move a, move p or move k and
+  // the answer moves. So the theorem is checkable by a learner who cannot yet
+  // prove it, and the mark carries the verdict without the expression being
+  // vacuous. The contrast is `p*q - p*q/g` at g = 1, which that promotion had to
+  // leave out.
+  //
+  // AND ONE TASK COUNTS THE DAMAGE A WRONG SPLIT DOES, extending the
+  // count-the-violations shape the sixty-ninth and seventieth both used.
+  // `r*s - u*v` is φ of a modulus by a coprime split minus φ by a split that
+  // shares a factor, and it is 0 EXACTLY when the second split is coprime too —
+  // because φ(n) ≥ φ(d)·φ(n/d) always, with equality precisely when
+  // gcd(d, n/d) = 1. At (2, 2, 1, 2) it is 4 − 2 = 2, so answering it is
+  // establishing that 12 = 2 × 6 is the wrong way to split 12. A learner who
+  // produces 2 has refuted their own arithmetic, which is the strongest form this
+  // subject's refutation device has taken.
+  //
+  // TWO `domainConditions` ENTRIES IN THIRTEEN, both on quotients by a symbol —
+  // `f/d` and the three terms of the inclusion-exclusion count. The other eleven
+  // are sums, differences, products and powers of integers.
+  {
+    id: 'one-step-of-the-permutation-at-a-prime-1',
+    knowledgePointId: 'multiplying-by-a-coprime-class-permutes-the-others-so-the-product-cancels',
+    kind: 'evaluate',
+    prompt:
+      'Modulo 7, multiplying by 3 shuffles the six nonzero classes rather than collapsing any '
+      + 'of them together. Take one step of that shuffle: 3·4 = 12, and 7·1 = 7. Evaluate '
+      + 'a*c - m*k at a = 3, c = 4, m = 7, k = 1. Your answer is which class 4 is sent to, and '
+      + 'the six answers taken together are 3, 6, 2, 5, 1, 4 — every class once, which is what '
+      + 'the whole argument rests on.',
+    given: 'a*c - m*k',
+    variables: A_MULTIPLIER_A_CLASS_AND_A_MODULUS,
+    // 3·4 = 12 and 12 − 7 = 5, so 4 is sent to the class 5.
+    //
+    // THE EASIEST TASK IN THE CONCEPT AND IT IS FIRST ON PURPOSE. It is one
+    // reduction, which `modular-arithmetic` already drills — the point is that
+    // the learner has computed one entry of a permutation before being told that
+    // a permutation is what the proof needs. The other five entries are in the
+    // worked example's first subgoal.
+    reference: '5',
+    at: { a: '3', c: '4', m: '7', k: '1' },
+  },
+  {
+    id: 'fermats-little-theorem-at-one-binding-1',
+    knowledgePointId: 'multiplying-by-a-coprime-class-permutes-the-others-so-the-product-cancels',
+    kind: 'evaluate',
+    prompt:
+      'Fermat\'s little theorem says a^(p − 1) ≡ 1 (mod p) when the prime p does not divide a. '
+      + 'Check it at a = 3 and p = 7, where 3⁶ = 729 and 7·104 = 728. Evaluate a^(p-1) - p*k at '
+      + 'a = 3, p = 7, k = 104. Your answer IS the theorem at this binding — and note that it '
+      + 'is a number you can produce without being able to prove anything, which is why the '
+      + 'worked example spends five steps on the argument instead.',
+    given: 'a^(p-1) - p*k',
+    variables: A_BASE_A_PRIME_AND_A_MULTIPLE,
+    // 3⁶ = 729, 7·104 = 728, and 729 − 728 = 1.
+    //
+    // NOT A STRUCTURAL ZERO AND NOT A STRUCTURAL ONE, which is the distinction
+    // the list comment above draws. The expression is 1 here because of what 729
+    // and 728 are; at (2, 5, 3) it is 16 − 15 = 1 as well, and at (3, 7, 103) it
+    // is 8. So the answer moves with every input and a learner cannot reach 1
+    // without doing the arithmetic, even though 1 is what the theorem promises.
+    reference: '1',
+    at: { a: '3', p: '7', k: '104' },
+  },
+  {
+    id: 'the-factorial-the-argument-cancels-1',
+    knowledgePointId: 'multiplying-by-a-coprime-class-permutes-the-others-so-the-product-cancels',
+    kind: 'evaluate',
+    prompt:
+      'The proof finishes by cancelling the product of the six nonzero classes, '
+      + '1·2·3·4·5·6 = 720, from both sides of 3⁶ · 720 ≡ 720 (mod 7). Produce the class that '
+      + 'product sits in: 7·102 = 714, so evaluate f - p*k at f = 720, p = 7, k = 102. A factor '
+      + 'may only be cancelled when it is coprime to the modulus, and your answer being a '
+      + 'nonzero class is the visible half of that — the argument\'s half is that every factor '
+      + 'of 720 is smaller than the prime 7.',
+    given: 'f - p*k',
+    variables: A_PRODUCT_A_PRIME_AND_A_MULTIPLE,
+    // 720 = 7·102 + 6, so 6! ≡ 6 (mod 7).
+    //
+    // THE STEP THAT NEEDS PERMISSION, ASKED AS THE QUANTITY THE PERMISSION IS
+    // ABOUT. `modular-arithmetic`'s third point shows a cancellation going wrong
+    // when the factor shares a factor with the modulus, so this is the one place
+    // in the concept where the prerequisite's condition is load-bearing rather
+    // than cited. The answer 6 is not itself the licence — gcd(720, 7) = 1 is,
+    // and the prompt says where that comes from — but a learner who produced 0
+    // would have found the composite case, which is exactly what the next point
+    // is about.
+    reference: '6',
+    at: { f: '720', p: '7', k: '102' },
+  },
+  {
+    id: 'eulers-theorem-at-a-composite-modulus-1',
+    knowledgePointId: 'the-exponent-that-works-at-any-modulus-is-the-count-of-reversible-classes',
+    kind: 'evaluate',
+    prompt:
+      'Modulo 12 the classes with a reverse are 1, 5, 7 and 11, so φ(12) = 4. Euler\'s theorem '
+      + 'says 7⁴ ≡ 1 (mod 12), and 7⁴ = 2401 with 12·200 = 2400. Evaluate a^f - n*k at a = 7, '
+      + 'f = 4, n = 12, k = 200. The exponent here is a COUNT of classes, which is the whole '
+      + 'difference from the previous point: at a prime that count happens to be p − 1.',
+    given: 'a^f - n*k',
+    variables: A_BASE_A_TOTIENT_AND_A_MODULUS,
+    // 7⁴ = 2401 = 12·200 + 1.
+    reference: '1',
+    at: { a: '7', f: '4', n: '12', k: '200' },
+  },
+  {
+    id: 'the-classes-no-exponent-reaches-1',
+    knowledgePointId: 'the-exponent-that-works-at-any-modulus-is-the-count-of-reversible-classes',
+    kind: 'evaluate',
+    prompt:
+      'φ(12) = 4 of the twelve classes have a reverse. Evaluate n - f at n = 12, f = 4. Your '
+      + 'answer counts the classes Euler\'s theorem says nothing about — and it says nothing '
+      + 'about them because there is nothing to say: if a^e ≡ 1 (mod n) for any e at all then '
+      + 'a^(e − 1) is a reverse for a, so a class without a reverse has no exponent sending it '
+      + 'to 1 rather than a larger one.',
+    given: 'n - f',
+    variables: A_MODULUS_AND_ITS_TOTIENT,
+    // 12 − 4 = 8.
+    //
+    // A COUNT THAT CARRIES A CLAIM ABOUT EVERY INTEGER, which is this subject's
+    // device since `division-algorithm` and the reason no `counterexample` kind
+    // is needed. "No exponent whatever works for 2" is a statement about an
+    // infinite set and `evaluate` cannot grade it; 12 − 4 = 8 is the same
+    // statement made about all eight such classes at once, as a number. The
+    // proof is one line and it is in the prompt, so the task is not asking the
+    // learner to take the figure on trust.
+    reference: '8',
+    at: { n: '12', f: '4' },
+  },
+  {
+    id: 'phi-is-an-exponent-that-works-not-the-least-one-1',
+    knowledgePointId: 'the-exponent-that-works-at-any-modulus-is-the-count-of-reversible-classes',
+    kind: 'evaluate',
+    prompt:
+      '7² = 49 = 12·4 + 1, so 2 already sends 7 to the class 1 modulo 12 — while φ(12) = 4. '
+      + 'Evaluate f/d at f = 4, d = 2. Your answer is how many times the least exponent fits '
+      + 'into the one the theorem hands you, and it being a whole number here is not a '
+      + 'coincidence, though nothing below proves that. The point is narrower: φ(n) is AN '
+      + 'exponent that works, never a claim to be the first.',
+    given: 'f/d',
+    variables: A_TOTIENT_AND_A_LEAST_EXPONENT,
+    domainConditions: ['d != 0'],
+    // 4 ÷ 2 = 2.
+    //
+    // THE SUBJECT'S FIFTH `domainConditions` ENTRY and the fifth expression in it
+    // dividing by a SYMBOL. `d != 0` is vacuous for every binding a prompt could
+    // use, a least exponent being at least 1, and is declared anyway for the
+    // reason the four before it were: a ruling that discarded it would be
+    // claiming the quotient is defined everywhere.
+    //
+    // AND THE ANSWER IS NOT ASKED AS A REMAINDER, deliberately. `f - d*q` would
+    // answer 0 and would be the structural zero this subject refuses — the least
+    // exponent divides φ(n) for every binding anybody would write, so the
+    // remainder cannot move and the task could be answered without reading
+    // either number.
+    reference: '2',
+    at: { f: '4', d: '2' },
+  },
+  {
+    id: 'phi-over-a-coprime-split-1',
+    knowledgePointId: 'phi-multiplies-over-coprime-parts-because-the-residue-map-is-a-bijection',
+    kind: 'evaluate',
+    prompt:
+      '210 = 7 × 30 and gcd(7, 30) = 1, which `linear-congruences` produced and '
+      + '`chinese-remainder` used. φ(7) = 6 because 7 is prime, and φ(30) = 8 by listing 1, 7, '
+      + '11, 13, 17, 19, 23, 29. Evaluate r*s at r = 6, s = 8. Your answer is φ(210), reached '
+      + 'without looking at any of the 210 classes — and the licence for multiplying is the '
+      + 'previous concept\'s bijection restricted to the reversible classes.',
+    given: 'r*s',
+    variables: TWO_PART_COUNTS,
+    // 6 × 8 = 48, which 210 = 2·3·5·7 confirms as 1 × 2 × 4 × 6.
+    //
+    // THE SAME BINDING SHAPE THE SEVENTIETH USED FOR A DIFFERENT COUNT, which is
+    // why this reuses that declaration rather than adding one. There it was the
+    // square roots of 1 recombined as 2 × 2; here it is the reversible classes
+    // recombined as 6 × 8. One theorem, two counting questions, and the comment
+    // on the declaration now names both.
+    reference: '48',
+    at: { r: '6', s: '8' },
+  },
+  {
+    id: 'phi-of-a-prime-power-1',
+    knowledgePointId: 'phi-multiplies-over-coprime-parts-because-the-residue-map-is-a-bijection',
+    kind: 'evaluate',
+    prompt:
+      'A prime power needs no splitting: the classes modulo p^k sharing a factor with it are '
+      + 'exactly the multiples of p, and there are p^(k−1) of those below p^k. Evaluate '
+      + 'p^k - p^(k-1) at p = 2, k = 2. Your answer is φ(4), and you can check it against the '
+      + 'list — 1 and 3 are the classes modulo 4 with a reverse, and 0 and 2 are the multiples '
+      + 'of 2 the formula subtracts.',
+    given: 'p^k - p^(k-1)',
+    variables: A_PRIME_AND_AN_EXPONENT,
+    // 2² − 2¹ = 4 − 2 = 2, and {1, 3} is the list.
+    reference: '2',
+    at: { p: '2', k: '2' },
+  },
+  {
+    id: 'phi-by-inclusion-exclusion-1',
+    knowledgePointId: 'phi-multiplies-over-coprime-parts-because-the-residue-map-is-a-bijection',
+    kind: 'evaluate',
+    prompt:
+      'Count the classes modulo 12 coprime to 12 directly instead of by splitting. Of the '
+      + 'twelve, 12/2 = 6 are multiples of 2 and 12/3 = 4 are multiples of 3, and the multiples '
+      + 'of 6 were taken out twice so they go back. Evaluate n - n/p - n/q + n/(p*q) at n = 12, '
+      + 'p = 2, q = 3. Your answer should be the φ(12) you get from the split 4 × 3, which is '
+      + 'the point of asking it a second way.',
+    given: 'n - n/p - n/q + n/(p*q)',
+    variables: A_MODULUS_AND_ITS_TWO_PRIMES,
+    domainConditions: ['p != 0', 'q != 0'],
+    // 12 − 6 − 4 + 2 = 4, and the list is 1, 5, 7, 11.
+    //
+    // THE SIXTH `domainConditions` ENTRY IN THE SUBJECT, and the first with two
+    // conditions rather than one. Both are vacuous for any binding a prompt would
+    // use — a prime factor is at least 2 — and `p*q != 0` is NOT declared
+    // separately, since it follows from the two and a condition that restates a
+    // consequence of its neighbours is noise in a ruling.
+    //
+    // A THIRD ROUTE TO ONE NUMBER, which is what makes this worth a task rather
+    // than a line of the worked example. The split gives 2 × 2, the listing gives
+    // four names, and this gives 12 − 6 − 4 + 2. All three are in the concept and
+    // the third is the only one that generalises to a modulus too big to list and
+    // too awkward to split by hand.
+    reference: '4',
+    at: { n: '12', p: '2', q: '3' },
+  },
+  {
+    id: 'the-damage-a-shared-factor-does-to-the-split-1',
+    knowledgePointId: 'phi-multiplies-over-coprime-parts-because-the-residue-map-is-a-bijection',
+    kind: 'evaluate',
+    prompt:
+      'Split 12 both ways. Coprimely, 12 = 4 × 3 gives φ(4)·φ(3) = 2 × 2. Carelessly, '
+      + '12 = 2 × 6 gives φ(2)·φ(6) = 1 × 2, and gcd(2, 6) = 2. Evaluate r*s - u*v at r = 2, '
+      + 's = 2, u = 1, v = 2. Your answer is how much the careless split loses, and it is 0 '
+      + 'exactly when the second split is coprime as well — so producing anything other than 0 '
+      + 'is producing the refutation.',
+    given: 'r*s - u*v',
+    variables: TWO_SPLITS_OF_ONE_MODULUS,
+    // 2·2 − 1·2 = 4 − 2 = 2.
+    //
+    // THE COUNT-THE-VIOLATIONS SHAPE, EXTENDED FROM A MODULUS TO A CHOICE ABOUT
+    // ONE. The sixty-ninth made a task count the codomain members without exactly
+    // one input, so the mark was 0 exactly on a bijection; the seventieth made
+    // one count square roots against reversible classes, so the mark was 0
+    // exactly where `modular-arithmetic` had declined to generalise. This counts
+    // what a non-coprime split costs, and it is 0 exactly on a coprime one —
+    // because φ(n) ≥ φ(d)·φ(n/d) for every divisor d, with equality precisely
+    // when gcd(d, n/d) = 1. So the mark carries the verdict on the SPLIT rather
+    // than on the arithmetic.
+    //
+    // AND IT IS NOT A STRUCTURAL ZERO IN EITHER DIRECTION, which is what the
+    // seventieth's `p*q - p*q/g` could not manage. Four free symbols and no
+    // relation imposed between them: at (2, 2, 1, 2) it is 2, at (2, 2, 2, 1) it
+    // is 0, and moving any one of the four moves the answer. The coprime case is
+    // reachable as a binding rather than only as prose, which is the limit that
+    // promotion had to record.
+    reference: '2',
+    at: { r: '2', s: '2', u: '1', v: '2' },
+  },
+  {
+    id: 'reducing-the-exponent-modulo-phi-1',
+    knowledgePointId: 'an-exponent-reduces-modulo-phi-while-the-base-reduces-modulo-n',
+    kind: 'evaluate',
+    prompt:
+      'To compute 11¹⁰⁰ modulo 210: gcd(11, 210) = 1, and φ(210) = 48 from the previous point. '
+      + 'Divide the exponent by φ(210), not by 210 — 48·2 = 96. Evaluate e - f*q at e = 100, '
+      + 'f = 48, q = 2. Your answer is the exponent that is left, and the error worth avoiding '
+      + 'is visible in the arithmetic: dividing 100 by the MODULUS 210 leaves 100 exactly as it '
+      + 'was, so the wrong divisor announces itself nowhere.',
+    given: 'e - f*q',
+    variables: AN_EXPONENT_A_TOTIENT_AND_A_QUOTIENT,
+    // 100 − 48·2 = 100 − 96 = 4, so 11¹⁰⁰ ≡ 11⁴ (mod 210).
+    reference: '4',
+    at: { e: '100', f: '48', q: '2' },
+  },
+  {
+    id: 'the-power-the-reduced-exponent-leaves-1',
+    knowledgePointId: 'an-exponent-reduces-modulo-phi-while-the-base-reduces-modulo-n',
+    kind: 'evaluate',
+    prompt:
+      '11¹⁰⁰ ≡ 11⁴ (mod 210), and 11⁴ = 14641 with 210·69 = 14490. Evaluate a^r - n*k at '
+      + 'a = 11, r = 4, n = 210, k = 69. Your answer is 11¹⁰⁰ modulo 210 — the actual answer to '
+      + 'the question, not a step towards it — and the two reductions have now been used at '
+      + 'their own moduli: the exponent came down modulo 48 and the value modulo 210.',
+    given: 'a^r - n*k',
+    variables: A_BASE_A_REDUCED_EXPONENT_AND_A_MODULUS,
+    // 11⁴ = 14641 = 210·69 + 151.
+    //
+    // THE FIRST TASK IN THIS SUBJECT WHOSE ANSWER IS THE CONCEPT'S OWN ANSWER.
+    // The three concepts before it each had to record that `evaluate` grades one
+    // expression while their honest answer was a set or a class at an unmentioned
+    // modulus. 11¹⁰⁰ mod 210 is a single integer and 151 is it, so there is no
+    // apology to make here — which is worth stating because the absence of one
+    // is easy to read as an oversight.
+    reference: '151',
+    at: { a: '11', r: '4', n: '210', k: '69' },
+  },
+  {
+    id: 'the-answer-checked-through-a-coprime-split-1',
+    knowledgePointId: 'an-exponent-reduces-modulo-phi-while-the-base-reduces-modulo-n',
+    kind: 'evaluate',
+    prompt:
+      'Check 151 against the split 210 = 7 × 30 rather than against the method that produced '
+      + 'it. Modulo 7: 11 ≡ 4 and 4⁴ = 256 ≡ 4, so the answer should be 4 there too. Evaluate '
+      + 'x - m*k at x = 151, m = 7, k = 21. This route uses neither φ nor the exponent '
+      + 'reduction, so agreeing with it is a real check — and the previous concept\'s '
+      + 'uniqueness then says only one class modulo 210 presents the pair you have found.',
+    given: 'x - m*k',
+    variables: A_CANDIDATE_AND_A_MODULUS,
+    // 151 − 7·21 = 151 − 147 = 4, and 11⁴ ≡ 4⁴ = 256 = 7·36 + 4 ≡ 4 (mod 7).
+    //
+    // THE SAME DECLARATION AND THE SAME EXPRESSION THE SEVENTIETH USED TO CHECK
+    // ITS OWN ANSWER AGAINST BOTH CONGRUENCES, reused here against one part of a
+    // split. The other part is in the worked example: 151 = 30·5 + 1 and
+    // 11² = 121 ≡ 1 (mod 30), so 11⁴ ≡ 1 there. Only the mod-7 half ships as a
+    // task, because the mod-30 half answers 1 and the concept already has three
+    // tasks answering 1 — a fourth would be measuring the learner's patience
+    // rather than anything else.
+    reference: '4',
+    at: { x: '151', m: '7', k: '21' },
+  },
+
+  // ── congruences-and-residues, seventy-second promotion: diophantine-equations
+  //
+  // Twelve tasks across four knowledge points, three each, and all twelve are
+  // `evaluate` settled by exact integer arithmetic with no worker — this
+  // subject's single-kind list continued for a fifth concept.
+  //
+  // THREE OF THE FOUR POINTS ASK FOR THEIR OWN ANSWER AND THE FOURTH CANNOT,
+  // which is the accounting the three concepts before `fermat-euler` each had to
+  // make and which is worth making precisely rather than apologetically. The
+  // first point's answer is a solution pair and both coordinates are asked. The
+  // second point's answer is a residue and a count and both are asked. The third
+  // point's answer is a triple and all of it is asked. The FOURTH point's answer
+  // is "there are no solutions apart from (0, 0, 0)", which is a claim about an
+  // infinite set, and `evaluate` grades one expression — so what ships is one
+  // candidate's shortfall, plus the two numbers of the contrast equation that
+  // DOES have solutions. The descent itself is in the worked example and cannot
+  // be anywhere else.
+  //
+  // TWO TASKS CARRY A VERDICT IN THEIR MARK, IN OPPOSITE DIRECTIONS. `c - g*q`
+  // is nonzero exactly when a linear equation is unsolvable, so producing 6 is
+  // producing the proof; `a^2 + b^2 - c^2` is zero exactly on a right triangle,
+  // so producing 0 is producing the triple. Neither is a structural constant —
+  // move any input of either and the answer moves — and the pair is worth
+  // noticing because the subject's device has until now always pointed one way,
+  // with nonzero as the refutation.
+  //
+  // TWO `domainConditions` ENTRIES IN TWELVE, both on quotients by a SYMBOL:
+  // `(b/g)` and `(m^2 - n^2)/g`. Both are `g != 0` and both are vacuous for any
+  // binding a prompt would use, a gcd being at least 1. The other ten are sums,
+  // differences, products and powers of integers.
+  {
+    id: 'the-gcd-remainder-that-refutes-a-linear-equation-1',
+    knowledgePointId: 'the-criterion-is-bezouts-and-the-solutions-are-a-whole-family',
+    kind: 'evaluate',
+    prompt:
+      'gcd(84, 360) = 12, so every value 84x + 360y can take is a multiple of 12. Test the '
+      + 'right-hand side 30 against that: 12·2 = 24, so evaluate c - g*q at c = 30, g = 12, '
+      + 'q = 2. A nonzero answer is not a near miss — it is a proof that 84x + 360y = 30 has no '
+      + 'integer solutions at all. For c = 36 the same expression gives 36 − 36 = 0, which is '
+      + 'why that equation is the one the worked example goes on to solve.',
+    given: 'c - g*q',
+    variables: A_RIGHT_HAND_SIDE_A_GCD_AND_A_QUOTIENT,
+    // 30 − 12·2 = 30 − 24 = 6.
+    //
+    // ONE DIVISION AGAINST INFINITELY MANY PAIRS, which is this subject's habit
+    // since `division-algorithm` and is the reason the concept opens here. A
+    // learner who produces 6 has refuted an equation without trying a single
+    // candidate, and the contrast with the search in the fourth point's last
+    // subgoal — three values of z, settling three values of z — is the whole
+    // argument for working modulo anything.
+    reference: '6',
+    at: { c: '30', g: '12', q: '2' },
+  },
+  {
+    id: 'the-bezout-pair-checked-in-the-reduced-equation-1',
+    knowledgePointId: 'the-criterion-is-bezouts-and-the-solutions-are-a-whole-family',
+    kind: 'evaluate',
+    prompt:
+      'Dividing 84x + 360y = 36 through by 12 gives 7x + 30y = 3, and scaling the identity '
+      + '1 = 13·7 − 3·30 by 3 gives the pair (39, −9). Check it: evaluate a*x + b*y at a = 7, '
+      + 'x = 39, b = 30, y = −9. Your answer should be the right-hand side 3 — and the negative '
+      + 'coordinate is a solution rather than a near miss, because the question asks for '
+      + 'integers and not for positive ones.',
+    given: 'a*x + b*y',
+    variables: A_LINEAR_EQUATION_AND_A_CANDIDATE_PAIR,
+    // 7·39 = 273 and 30·(−9) = −270, so the sum is 3.
+    //
+    // THE IDENTITY READ OVER THE INTEGERS RATHER THAN AS AN INVERSE, which is
+    // the one editorial point of the whole concept. `linear-congruences` reads
+    // the same 13 as 7⁻¹ modulo 30 and answers with a class; here the same
+    // identity scaled by the same 3 is a pair of integers. One computation,
+    // three concepts, two kinds of answer.
+    reference: '3',
+    at: { a: '7', x: '39', b: '30', y: '-9' },
+  },
+  {
+    id: 'the-smallest-positive-member-of-the-family-1',
+    knowledgePointId: 'the-criterion-is-bezouts-and-the-solutions-are-a-whole-family',
+    kind: 'evaluate',
+    prompt:
+      'The solutions of 84x + 360y = 36 are (x₀ + (b ÷ g)t, y₀ − (a ÷ g)t) for every integer t, '
+      + 'and the step in x is b ÷ g rather than b. From x₀ = 39, evaluate x0 + (b/g)*t at '
+      + 'x0 = 39, b = 360, g = 12, t = −1. Your answer is the smallest positive x there is, and '
+      + 'stepping by 360 instead of by 30 would have found a solution only every twelfth time.',
+    given: 'x0 + (b/g)*t',
+    variables: A_PARTICULAR_SOLUTION_AND_A_STEP,
+    domainConditions: ['g != 0'],
+    // 360 ÷ 12 = 30, and 39 + 30·(−1) = 9. The matching y is −9 − 7·(−1) = −2,
+    // and 84·9 + 360·(−2) = 756 − 720 = 36.
+    //
+    // THE SAME 9 THE PREVIOUS CONCEPT STOPPED AT, which is what makes this a
+    // task rather than a line of the worked example: `linear-congruences`
+    // produces x ≡ 9 (mod 30) as the solution class of 7x ≡ 3 (mod 30), and the
+    // integer 9 produced here by stepping a family is the same fact asked the
+    // other way. A learner who has both has the distinction the concept exists
+    // to make.
+    reference: '9',
+    at: { x0: '39', b: '360', g: '12', t: '-1' },
+  },
+  {
+    id: 'the-class-a-sum-of-two-squares-cannot-occupy-1',
+    knowledgePointId: 'one-modulus-can-refute-an-equation-and-choosing-it-is-the-whole-art',
+    kind: 'evaluate',
+    prompt:
+      'A square is 0 or 1 modulo 4, so a sum of two squares is 0, 1 or 2 and never 3. Find '
+      + 'which class 2027 sits in: 4·506 = 2024, so evaluate x - m*k at x = 2027, m = 4, '
+      + 'k = 506. Your answer being the one unreachable class is a proof that x² + y² = 2027 has '
+      + 'no integer solutions — four squarings and one division, and not a single pair tried.',
+    given: 'x - m*k',
+    variables: A_CANDIDATE_AND_A_MODULUS,
+    // 2027 − 2024 = 3, and {0, 1} + {0, 1} = {0, 1, 2} modulo 4.
+    //
+    // A FOURTH BINDING OF THE SUBJECT'S PLAINEST EXPRESSION, and the first in
+    // which the residue is a REFUTATION rather than an answer. The three
+    // bindings the seventieth and seventy-first wrote each check that a number
+    // has the residue it should; this one checks that it has one it must not,
+    // which is the same expression doing the opposite job.
+    reference: '3',
+    at: { x: '2027', m: '4', k: '506' },
+  },
+  {
+    id: 'the-classes-the-modulus-nine-rules-out-1',
+    knowledgePointId: 'one-modulus-can-refute-an-equation-and-choosing-it-is-the-whole-art',
+    kind: 'evaluate',
+    prompt:
+      '21 = 4·5 + 1 survives the test at the modulus 4 and is still not a sum of two squares. '
+      + 'Modulo 9 the squares are 0, 1, 4 and 7, and their pairwise sums reach seven of the nine '
+      + 'classes. Evaluate m - s at m = 9, s = 7. Your answer counts the classes that are '
+      + 'refutations at this modulus — they are 3 and 6, and 21 = 9·2 + 3 is in the first of '
+      + 'them. The same expression at the modulus 4 answers 1, which is why that test let 21 '
+      + 'through.',
+    given: 'm - s',
+    variables: A_MODULUS_AND_THE_CLASSES_A_LEFT_SIDE_REACHES,
+    // 9 − 7 = 2, the classes 3 and 6. Squares mod 9 are {0, 1, 4, 7} and the
+    // pairwise sums are {0, 1, 2, 4, 5, 7, 8}.
+    //
+    // THE COUNT THAT MEASURES THE TEST RATHER THAN THE EQUATION, which is what
+    // makes "the modulus is the judgement" a number instead of advice. One
+    // refuting class in four against two in nine is the difference between a
+    // test 21 walks through and a test that stops it, and a learner who has both
+    // counts can see why the choice of modulus is the step with no procedure
+    // behind it.
+    reference: '2',
+    at: { m: '9', s: '7' },
+  },
+  {
+    id: 'the-reachable-classes-of-a-split-modulus-1',
+    knowledgePointId: 'one-modulus-can-refute-an-equation-and-choosing-it-is-the-whole-art',
+    kind: 'evaluate',
+    prompt:
+      '36 = 4 × 9 with gcd(4, 9) = 1, so `chinese-remainder` says a class modulo 36 IS a pair of '
+      + 'classes modulo 4 and modulo 9, and the two can be prescribed independently. A sum of '
+      + 'two squares reaches 3 of the 4 classes at the first part and 7 of the 9 at the second. '
+      + 'Evaluate r*s at r = 3, s = 7. Your answer is how many of the 36 classes it can reach, '
+      + 'leaving 36 − 21 refutations — and reaching one of them is survival, never a solution.',
+    given: 'r*s',
+    variables: TWO_PART_COUNTS,
+    // 3 × 7 = 21 of 36, confirmed by enumerating x² + y² modulo 36 over all
+    // 1296 pairs: exactly 21 classes occur. So 15 are unreachable.
+    //
+    // THE THIRD COUNTING QUESTION THIS DECLARATION HAS ANSWERED, which is why it
+    // is reused rather than added to. The seventieth recombined square roots of
+    // 1 as 2 × 2, the seventy-first recombined reversible classes as 6 × 8, and
+    // this recombines the classes an EQUATION can reach as 3 × 7. One theorem,
+    // three counting questions, and the first of the three that is about a
+    // left-hand side rather than about a set of classes.
+    reference: '21',
+    at: { r: '3', s: '7' },
+  },
+  {
+    id: 'the-odd-leg-from-the-two-parameters-1',
+    knowledgePointId: 'the-shape-with-infinitely-many-solutions-is-parametrised-and-the-parity-is-forced',
+    kind: 'evaluate',
+    prompt:
+      'Every primitive Pythagorean triple is m² − n², 2mn, m² + n² for some m > n > 0 that are '
+      + 'coprime and of opposite parity. Take m = 5 and n = 2 and produce the odd leg: evaluate '
+      + 'm^2 - n^2 at m = 5, n = 2. The other two sides come out of the same pair as 2mn = 20 '
+      + 'and m² + n² = 29, so two parameters have listed a triple instead of your having to test '
+      + 'candidates for one.',
+    given: 'm^2 - n^2',
+    variables: TWO_TRIPLE_PARAMETERS,
+    // 25 − 4 = 21, with 2·5·2 = 20 and 25 + 4 = 29.
+    reference: '21',
+    at: { m: '5', n: '2' },
+  },
+  {
+    id: 'the-triple-checked-against-its-hypotenuse-1',
+    knowledgePointId: 'the-shape-with-infinitely-many-solutions-is-parametrised-and-the-parity-is-forced',
+    kind: 'evaluate',
+    prompt:
+      'The parameters 5 and 2 produced the sides 21, 20 and 29. Check that they really are a '
+      + 'triple: 21² = 441, 20² = 400 and 29² = 841, so evaluate a^2 + b^2 - c^2 at a = 21, '
+      + 'b = 20, c = 29. The answer is 0 exactly when the three are a right triangle, so your '
+      + 'mark carries the verdict rather than reporting one — and it is 0 for every m and n, '
+      + 'because (m² − n²)² + (2mn)² expands to (m² + n²)².',
+    given: 'a^2 + b^2 - c^2',
+    variables: THREE_CANDIDATE_SIDES,
+    // 441 + 400 − 841 = 0.
+    //
+    // NOT A STRUCTURAL ZERO, which is the distinction the seventieth had to
+    // record for an expression that was one. At (22, 20, 29) this is 43, at
+    // (21, 21, 29) it is 41 and at (21, 20, 30) it is −59, so the answer moves
+    // with every input and a learner cannot reach 0 without doing the
+    // arithmetic. The licence is `a^(p-1) - p*k`'s: a theorem's promised value
+    // is a fine reference as long as the expression is not identically that
+    // value.
+    reference: '0',
+    at: { a: '21', b: '20', c: '29' },
+  },
+  {
+    id: 'the-primitive-triple-under-a-non-primitive-one-1',
+    knowledgePointId: 'the-shape-with-infinitely-many-solutions-is-parametrised-and-the-parity-is-forced',
+    kind: 'evaluate',
+    prompt:
+      'Break the parity condition: m = 5 and n = 3 are both odd. The formulas still give a '
+      + 'genuine triple, 16² + 30² = 34², but its three members share the factor g = 2. Evaluate '
+      + '(m^2 - n^2)/g at m = 5, n = 3, g = 2. Your answer is the odd leg of the primitive triple '
+      + 'hiding inside it — the full triple being 8, 15, 17, with 64 + 225 = 289 — so what the '
+      + 'equal parity cost is not a triple but a NEW one.',
+    given: '(m^2 - n^2)/g',
+    variables: TWO_PARAMETERS_AND_A_SHARED_FACTOR,
+    domainConditions: ['g != 0'],
+    // (25 − 9) ÷ 2 = 16 ÷ 2 = 8, and 30 ÷ 2 = 15, 34 ÷ 2 = 17.
+    //
+    // THE PARITY CONDITION ASKED AS A NUMBER, because "are the parameters of
+    // opposite parity" is a verdict and the engine grades an expression. g is 1
+    // whenever they are and 2 whenever they are not, so the quotient is the leg
+    // itself in the primitive case and half of it otherwise. A learner who
+    // answers 8 has found the smaller triple the condition exists to make the
+    // formula produce directly.
+    reference: '8',
+    at: { m: '5', n: '3', g: '2' },
+  },
+  {
+    id: 'the-shortfall-a-candidate-leaves-in-the-descent-equation-1',
+    knowledgePointId: 'descent-shrinks-a-solution-until-there-is-nowhere-left-to-go',
+    kind: 'evaluate',
+    prompt:
+      'x² + y² = 3z² has no solution but (0, 0, 0), and the modulus 3 is why: a square is 0 or 1 '
+      + 'there, so x² + y² ≡ 0 forces 3 to divide both x and y. Test the candidate x = 3, y = 1, '
+      + 'z = 2, where 3 divides x and not y: evaluate 3*z^2 - x^2 - y^2 at x = 3, y = 1, z = 2. A '
+      + 'nonzero answer refutes this one candidate, and the modulus had already predicted it — '
+      + 'x² + y² is 1 modulo 3 while 3z² is 0.',
+    given: '3*z^2 - x^2 - y^2',
+    variables: A_CANDIDATE_TRIPLE_FOR_THE_DESCENT_EQUATION,
+    // 3·4 − 9 − 1 = 12 − 10 = 2.
+    //
+    // ONE CANDIDATE, WHICH IS ALL AN `evaluate` CAN REFUTE, and the gap is the
+    // point of the point. The concept's conclusion is that no solution exists
+    // outside the origin, and that is a claim about an infinite set: the only
+    // binding of this expression answering 0 is (0, 0, 0) itself, so there is no
+    // second task to write and the descent lives in the worked example. What
+    // ships here is the contrast made concrete — one pair takes one line of
+    // arithmetic to kill, and the descent kills all of them at once.
+    reference: '2',
+    at: { x: '3', y: '1', z: '2' },
+  },
+  {
+    id: 'pells-smallest-nontrivial-solution-1',
+    knowledgePointId: 'descent-shrinks-a-solution-until-there-is-nowhere-left-to-go',
+    kind: 'evaluate',
+    prompt:
+      'Change the shape again and the answer changes again: x² − 2y² = 1 has infinitely many '
+      + 'solutions. Check its smallest beyond the trivial (1, 0): evaluate x^2 - 2*y^2 at x = 3, '
+      + 'y = 2. Your answer is 1 exactly on a solution, so producing it is producing the '
+      + 'contrast the descent needs — one shape with nothing but the zero solution, and this one '
+      + 'with no end of them.',
+    given: 'x^2 - 2*y^2',
+    variables: A_PELL_CANDIDATE_PAIR,
+    // 9 − 8 = 1. Not a structural one: at (3, 1) it is 7 and at (4, 2) it is 8.
+    reference: '1',
+    at: { x: '3', y: '2' },
+  },
+  {
+    id: 'the-next-pell-solution-by-composition-1',
+    knowledgePointId: 'descent-shrinks-a-solution-until-there-is-nowhere-left-to-go',
+    kind: 'evaluate',
+    prompt:
+      'Pell solutions compose: (x₁ + y₁√2)(x₂ + y₂√2) has rational part x₁x₂ + 2y₁y₂, because '
+      + '√2·√2 = 2. Compose (3, 2) with itself: evaluate x1*x2 + 2*y1*y2 at x1 = 3, x2 = 3, '
+      + 'y1 = 2, y2 = 2. Your answer is the next solution\'s x, whose y is x₁y₂ + y₁x₂ = 12 — and '
+      + '17² − 2·12² = 289 − 288 = 1, so the pair found by multiplying is a solution found '
+      + 'without searching.',
+    given: 'x1*x2 + 2*y1*y2',
+    variables: TWO_PELL_SOLUTIONS_TO_COMPOSE,
+    // 3·3 + 2·2·2 = 9 + 8 = 17, and (3 + 2√2)² = 17 + 12√2.
+    //
+    // THE THIRD BEHAVIOUR MADE PRODUCTIVE RATHER THAN DESCRIBED. The point names
+    // three answers a Diophantine shape can have — infinitely many, one, and
+    // infinitely many reached by composition — and the first two already have
+    // tasks. This is the third, and it is the only task in the concept that
+    // GENERATES a solution instead of checking one, which is why it is last.
+    // That every solution arises this way is stated in the material and not
+    // proved there, and nothing here claims otherwise.
+    reference: '17',
+    at: { x1: '3', x2: '3', y1: '2', y2: '2' },
   },
 ]
 

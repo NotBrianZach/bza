@@ -17021,6 +17021,27 @@ const TITLES = [
   ['Bézout\'s identity', 'euclidean-algorithm'],
   ['Modular arithmetic', 'modular-arithmetic'],
   ['Chinese remainder theorem', 'chinese-remainder'],
+  /*
+   * The seventy-first promotion's three, and the first rows in this table that
+   * `congruences-and-residues` did not inherit from a map node — the sixty-first
+   * and the seventieth both found a row already written against theirs.
+   *
+   * All three are real articles and the node's pattern was measured against them
+   * before the rows were written, which is what `fidelity: 'checked'` has to mean.
+   * "Euler's theorem" is the deliberate over-reach: there are a dozen theorems of
+   * Euler and the bare possessive claims the disambiguation page too, but the
+   * article under that exact title IS the totient theorem, so narrowing would
+   * kill a live branch to avoid an offering that is at worst adjacent.
+   *
+   * What the pattern does NOT take is "Modular exponentiation", which
+   * `modular-arithmetic`'s own scope comment hands to this concept by name. That
+   * is a genuine miss recorded rather than fixed — widening a pattern in the same
+   * change that adds material moves the recognition figure and the
+   * written-concept count at once. The MUST_NOT rows below are the other half.
+   */
+  ['Fermat\'s little theorem', 'fermat-euler'],
+  ['Euler\'s theorem', 'fermat-euler'],
+  ['Euler\'s totient function', 'fermat-euler'],
   ['Quadratic reciprocity', 'quadratic-reciprocity'],
   ['Galois theory', 'galois-theory'],
   ['Residue theorem', 'residue-theorem'],
@@ -17361,6 +17382,18 @@ const TITLES = [
   ['Bijection', 'functions-formally'],
   ['Planar graph', 'graph-colouring-planarity'],
   ['Four color theorem', 'graph-colouring-planarity'],
+  /*
+   * The seventy-second's three, and the first rows in this table that were
+   * written against their pattern BEFORE the concept existed — as a prohibition.
+   * "Fermat's Last Theorem" has been in MUST_NOT below since the seventy-first,
+   * keeping it away from `fermat-euler` on the grounds that it belongs to this
+   * node, so these rows and that one are the pair that pins the width from both
+   * sides. The prohibition is left exactly as it was: it names only the sibling,
+   * so it still passes.
+   */
+  ['Diophantine equation', 'diophantine-equations'],
+  ['Fermat\'s Last Theorem', 'diophantine-equations'],
+  ['Pell\'s equation', 'diophantine-equations'],
 ]
 
 for (const [title, expected] of TITLES) {
@@ -17389,6 +17422,24 @@ const MUST_NOT = [
   ['Congruence (geometry)', ['linear-congruences', 'modular-arithmetic']],
   // "Series" likewise.
   ['Taylor series', ['fourier-series', 'power-series', 'infinite-series']],
+  /*
+   * The two a widening of `fermat-euler`'s pattern would have cost, and the first
+   * of them is the sharp one: "Fermat's Last Theorem" is a claim about
+   * whole-number solutions of a shape, which is `diophantine-equations` — a
+   * SIBLING node of the same area, one step sideways from the concept just
+   * authored. So `\bfermat\b` would hand this concept a page belonging to the
+   * node beside it, which is a worse failure than claiming a stranger's.
+   *
+   * "Euler's formula" is the planarity relation `graph-colouring-planarity`
+   * proves, and the complex identity as well. The live pattern requires the
+   * possessive followed by "theorem" or "totient", so it takes neither — and the
+   * seventy-first's group asserts that directly off the pattern, where these rows
+   * assert it through the composed atlas. Both halves are wanted: a pattern that
+   * rejected the title while some other concept's claimed it for this id would
+   * pass one and fail the other.
+   */
+  ['Fermat\'s Last Theorem', ['fermat-euler']],
+  ['Euler\'s formula', ['fermat-euler']],
   // A named theorem must not be claimed by the general area it sits in.
   ['Bayes\' theorem', ['hypothesis-testing', 'bayesian-inference']],
   ['Pythagorean theorem', ['pythagorean-identity']],
@@ -20993,9 +21044,11 @@ t('it stranded nothing: the edge is an ordinary entry in the ontology and links 
   && CONGRUENCES_AND_RESIDUES.edges.every(e =>
     CONGRUENCES_AND_RESIDUES.concepts.some(c => c.id === e.from)
     && CONGRUENCES_AND_RESIDUES.concepts.some(c => c.id === e.to))
-  // No area filed it, this one included, and the `links` list did not grow.
+  // No area filed it, this one included. The `links` LENGTH was asserted here as
+  // 3 and has moved to the seventy-first's group, which is the promotion that
+  // grew it to four — a length belongs to whoever last changed it, and the claim
+  // this group owns is that ITS departure added nothing to the list.
   && AREAS.filter(a => (a.links ?? []).some(l => l.to === 'linear-congruences')).length === 0
-  && (P62_AREA.links ?? []).length === 3
   // Exactly one composed prerequisite edge into it, so it is not declared twice.
   && MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
     && e.to === 'linear-congruences').length === 1
@@ -21871,11 +21924,12 @@ t('it is an authored concept of the congruences subject and no longer a node any
   // `atlasProblems` rejects a node whose id collides with an authored concept, so
   // exactly one entry for the id is the thing that had to be true.
   && MATHEMATICS.concepts.filter(c => c.id === 'chinese-remainder').length === 1
-  // THE LIVE SUBJECT TOTAL, owned here because this promotion moved it — and the
-  // third concept in order, which is what makes the edge below internal. The
-  // founding promotion's group claims the opening position and the sixty-second's
-  // the second; a length belongs to whoever last changed it.
-  && CONGRUENCES_AND_RESIDUES.concepts.map(c => c.id).join(',')
+  // THE LIVE SUBJECT TOTAL WAS OWNED HERE AND HAS MOVED to the seventy-first's
+  // group. What this group keeps is the POSITION, which is what makes the edge
+  // below internal and is the claim a later arrival cannot falsify: third in
+  // order, with the first three ids a prefix of the list.
+  && CONGRUENCES_AND_RESIDUES.concepts.findIndex(c => c.id === 'chinese-remainder') === 2
+  && CONGRUENCES_AND_RESIDUES.concepts.slice(0, 3).map(c => c.id).join(',')
     === 'modular-arithmetic,linear-congruences,chinese-remainder',
   `${areaOf(MATHEMATICS, 'chinese-remainder')}, node here: `
   + `${P70_AREA.nodes.some(n => n.id === 'chinese-remainder')}`)
@@ -21903,16 +21957,16 @@ t('it is an authored concept of the congruences subject and no longer a node any
 t('it stranded nothing, and the two edges INTO its dependents were never its to file',
   CONGRUENCES_AND_RESIDUES.edges.some(e => e.from === 'linear-congruences'
     && e.to === 'chinese-remainder' && e.kind === 'prerequisite' && !!e.rationale)
-  // THE LIVE ONTOLOGY EDGE COUNT, moved here from the sixty-second's group where
-  // `length === 1` was the strongest claim available at the time.
-  && CONGRUENCES_AND_RESIDUES.edges.length === 2
+  // THE LIVE ONTOLOGY EDGE COUNT AND THE LIVE `links` LENGTH were both owned
+  // here and have both moved to the seventy-first's group, which added a third
+  // edge and a fourth link. What this group keeps is the containment property,
+  // which is a claim about every edge and so survives an arrival.
   && CONGRUENCES_AND_RESIDUES.edges.every(e =>
     CONGRUENCES_AND_RESIDUES.concepts.some(c => c.id === e.from)
     && CONGRUENCES_AND_RESIDUES.concepts.some(c => c.id === e.to))
-  // No area filed it, this one included, and the `links` list did not grow —
-  // three since the sixty-first, untouched by two promotions now.
+  // No area filed it, this one included — the claim this departure owns, as
+  // against the length of a list a later one grew.
   && AREAS.filter(a => (a.links ?? []).some(l => l.to === 'chinese-remainder')).length === 0
-  && (P70_AREA.links ?? []).length === 3
   // Exactly one composed prerequisite edge into it, so it is not declared twice.
   && MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
     && e.to === 'chinese-remainder').length === 1
@@ -21922,9 +21976,16 @@ t('it stranded nothing, and the two edges INTO its dependents were never its to 
   && MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
     && e.from === 'chinese-remainder').map(e => e.to).slice().sort().join(',')
     === 'diophantine-equations,fermat-euler'
+  // READ OFF THE COMPOSED GRAPH AND NOT OFF THE NODES, which is the repair this
+  // conjunct needed rather than a rephrasing. It was
+  // `(AREAS.flatMap(a => a.nodes).find(n => n.id === id)?.needs ?? [])
+  // .includes(...)`, and the moment the seventy-first authored `fermat-euler` the
+  // `find` returned undefined, `?? []` produced an empty array and `.every` went
+  // false — reddening over an edge nobody had touched. `prerequisitesOf` answers
+  // the question that was actually being asked, which is about the edge and not
+  // about where its declarer happens to live now.
   && ['fermat-euler', 'diophantine-equations'].every(id =>
-    (AREAS.flatMap(a => a.nodes).find(n => n.id === id)?.needs ?? [])
-      .includes('chinese-remainder')),
+    prerequisitesOf(MATHEMATICS, id).includes('chinese-remainder')),
   `${CONGRUENCES_AND_RESIDUES.edges.length} ontology edge(s), `
   + `${(P70_AREA.links ?? []).length} links`)
 
@@ -21978,24 +22039,34 @@ t('no interference or credit edge was destroyed, the node having declared none',
  * four, and it is asserted by name here as well, since a set that happened to be
  * the right size with the wrong members is exactly what named membership is for.
  */
-t('the root set GREW to three, asserted by name on every member',
-  roots(areaOntology(P70_AREA)).slice().sort().join(',')
-    === 'diophantine-equations,fermat-euler,prime-distribution'
-  && !roots(areaOntology(P70_AREA)).includes('chinese-remainder')
-  && roots(areaOntology(P70_AREA)).every(id => P70_AREA.nodes.some(n => n.id === id))
-  // The mechanism, so the growth is a consequence rather than the claim: both
-  // arrivals are roots because their only in-area prerequisite departed, and
-  // each has a second `needs` pointing OUT of the area, which is why neither was
-  // a root before.
-  && ['fermat-euler', 'diophantine-equations'].every(id =>
+t('the root set GREW, by the mechanism rather than by a membership it no longer has',
+  // THE LIVE MEMBERSHIP WAS ASSERTED HERE BY NAME AND HAS MOVED to the
+  // seventy-first's group, which authored one of the two arrivals and so turned
+  // the set over again. This is exactly the case the named-membership rule exists
+  // for and it has now bitten in both directions: a `length === 3` check written
+  // here would still pass, because the successor promotion held the size while
+  // replacing a member.
+  //
+  // What this group keeps is the MECHANISM, which is what made the growth a
+  // consequence rather than a coincidence and which no later promotion can
+  // falsify: both arrivals became roots because their only in-area prerequisite
+  // was the departing node, and each had a second `needs` pointing OUT of the
+  // area, which is why neither was a root before.
+  ['fermat-euler', 'diophantine-equations'].every(id =>
     prerequisitesOf(MATHEMATICS, id).includes('chinese-remainder'))
   && prerequisitesOf(MATHEMATICS, 'fermat-euler').slice().sort().join(',')
     === 'chinese-remainder,exponent-rules'
   && prerequisitesOf(MATHEMATICS, 'diophantine-equations').slice().sort().join(',')
     === 'chinese-remainder,pythagoras'
-  // And the size is three rather than two, stated after the membership so that a
-  // reader cannot mistake the count for the assertion.
-  && roots(areaOntology(P70_AREA)).length === 3,
+  // And the departing node is not a root of the area it left, which stays true
+  // forever once it is true.
+  && !roots(areaOntology(P70_AREA)).includes('chinese-remainder')
+  // The one member that had never moved across the four departures up to this
+  // one, by name — still a root, and the reason a turnover is visible at all.
+  && roots(areaOntology(P70_AREA)).includes('prime-distribution')
+  // Every root is a node of the area, which is a property of the function rather
+  // than a figure about this promotion.
+  && roots(areaOntology(P70_AREA)).every(id => P70_AREA.nodes.some(n => n.id === id)),
   roots(areaOntology(P70_AREA)).join(', '))
 
 /*
@@ -22013,39 +22084,62 @@ t('the root set GREW to three, asserted by name on every member',
  * person. Both the territory and the clearance are asserted, which is what makes
  * the distinction checkable rather than merely explained.
  */
-t('seven nodes, five departures, and twelve of territory with seven of headroom',
-  P70_AREA.nodes.length === 7
-  && (P70_AREA.departed ?? []).length === 5
-  && (P70_AREA.departed ?? []).slice().sort().join(',')
-    === 'chinese-remainder,division-algorithm,euclidean-algorithm,linear-congruences,'
-      + 'modular-arithmetic'
-  && STUB_FLOOR_TERRITORY(P70_AREA) === 12
-  && STUB_FLOOR_TERRITORY(P70_AREA) - 5 === 7
+t('territory held at twelve across this departure, which is the figure it owns',
+  // THE NODE COUNT, THE DEPARTURE COUNT AND THE CLEARANCE were all asserted here
+  // as 7, 5 and two-more-fit, and all three have moved to the seventy-first's
+  // group, which spent one of the two departures this line said were available.
+  // The figure this promotion OWNS is the one that did not move: territory, which
+  // its departure held at twelve by construction, because territory counts nodes
+  // plus departures and a promotion moves one into the other.
+  STUB_FLOOR_TERRITORY(P70_AREA) === 12
+  // The five this promotion left behind, by name and as a SUBSET of the live list
+  // rather than as the whole of it — a successor appends, so an equality here
+  // would redden on every later departure and claim nothing extra.
+  && ['chinese-remainder', 'division-algorithm', 'euclidean-algorithm',
+    'linear-congruences', 'modular-arithmetic'].every(id =>
+    (P70_AREA.departed ?? []).includes(id))
   && AREAS.filter(a => a.nodes.length + (a.departed?.length ?? 0) < 5).length === 0
-  // The strict node count too, and the clearance stated as the bound it is:
-  // TWO more departures fit and a third would not. Seven minus two is five and
-  // the literal is `< 5`, so the area may sit ON the floor but not below it —
-  // which is the off-by-one worth asserting rather than describing, since the
-  // first draft of this line said three and was wrong.
-  && P70_AREA.nodes.length >= 5
-  && P70_AREA.nodes.length - 2 >= 5
-  && P70_AREA.nodes.length - 3 < 5
   // Every departure is an authored concept and none is also listed as a node,
   // which is the misuse no harness could otherwise catch: an id that was never a
-  // node of this area would buy headroom that was never spent.
+  // node of this area would buy headroom that was never spent. A claim about
+  // every member, so it holds however long the list gets.
   && (P70_AREA.departed ?? []).every(id =>
     isTeachable(MATHEMATICS, id) && !P70_AREA.nodes.some(n => n.id === id)),
   `${P70_AREA.nodes.length} nodes + ${(P70_AREA.departed ?? []).length} departed `
   + `= ${STUB_FLOOR_TERRITORY(P70_AREA)} territory`)
 
-t('the live ready field is SEVENTEEN, by name, and this group is the only one that says so',
-  P70_READY.map(n => n.id).slice().sort().join(',')
-    === ['binary-operations', 'cardinality', 'combinatorial-identities',
-      'complex-numbers', 'constructions', 'diophantine-equations', 'fermat-euler',
-      'graph-algorithms', 'graphs-of-functions', 'jordan-normal-form',
-      'linear-inequalities', 'non-euclidean-geometry', 'quadratic-forms',
-      'sampling-and-bias', 'singular-value-decomposition',
-      'supremum-and-completeness', 'word-problems'].slice().sort().join(','),
+t('the field as it left it, which is the fifteen still ready plus the two since authored',
+  // THE LIVE FIELD WAS ASSERTED HERE BY NAME AND HAS MOVED to the seventy-first's
+  // group, which spent `fermat-euler` out of the list below and gained
+  // `primitive-roots` into it. What this group keeps is the field AS THIS
+  // PROMOTION LEFT IT, which is the accounting shape the sixty-ninth's group
+  // introduced: every name this promotion measured is either still ready or has
+  // since been authored, and nothing has quietly vanished. A name that fell out
+  // of the field without becoming teachable would be a node that stopped being
+  // reachable, which is the one way this can go wrong in silence.
+  ['binary-operations', 'cardinality', 'combinatorial-identities',
+    'complex-numbers', 'constructions', 'diophantine-equations', 'fermat-euler',
+    'graph-algorithms', 'graphs-of-functions', 'jordan-normal-form',
+    'linear-inequalities', 'non-euclidean-geometry', 'quadratic-forms',
+    'sampling-and-bias', 'singular-value-decomposition',
+    'supremum-and-completeness', 'word-problems'].every(id =>
+    P70_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
+  // And the ones of the seventeen that have since left, by name, so the
+  // accounting is a measurement rather than a tautology: a name leaves this list
+  // only by being authored. `fermat-euler` went at the seventy-first and
+  // `diophantine-equations` at the seventy-second, which is BOTH of the two
+  // arrivals this promotion produced spent within two runs — the strongest
+  // possible confirmation of the paragraph below and the reason the second list
+  // shrinks twice rather than being rewritten.
+  && ['fermat-euler', 'diophantine-equations'].every(id =>
+    isTeachable(MATHEMATICS, id) && !P70_READY.some(n => n.id === id))
+  && ['binary-operations', 'cardinality', 'combinatorial-identities',
+    'complex-numbers', 'constructions',
+    'graph-algorithms', 'graphs-of-functions', 'jordan-normal-form',
+    'linear-inequalities', 'non-euclidean-geometry', 'quadratic-forms',
+    'sampling-and-bias', 'singular-value-decomposition',
+    'supremum-and-completeness', 'word-problems'].every(id =>
+    P70_READY.some(n => n.id === id)),
   `${P70_READY.length} ready: ${P70_READY.map(n => n.id).slice().sort().join(' ')}`)
 t('the node it spent left the field and BOTH its dependents arrived, a second time',
   !P70_READY.some(n => n.id === 'chinese-remainder')
@@ -22053,17 +22147,31 @@ t('the node it spent left the field and BOTH its dependents arrived, a second ti
   && isTeachable(MATHEMATICS, 'chinese-remainder')
   && dependentsOf(MATHEMATICS, 'chinese-remainder').slice().sort().join(',')
     === 'diophantine-equations,fermat-euler'
-  && ['fermat-euler', 'diophantine-equations'].every(id => P70_READY.some(n => n.id === id))
-  // The bound and the realisation coincide — two dependents, two arrivals — so
-  // the yield could not have been luck, and the field is one UP on sixteen. That
-  // is two consecutive promotions whose yield was two, which is the first such
-  // run and the reason the field has grown rather than merely held.
-  && P70_READY.length === 17
-  // BOTH arrivals are in the departing node's own area, unlike the sixty-ninth's
-  // pair, so this promotion lengthened one region rather than opening another —
-  // and both become roots of it, which is the growth the group above asserts.
+  // BOTH ARRIVED, AND BOTH HAVE SINCE BEEN SPENT, so neither half is
+  // demonstrable as a membership any more and both are asserted as what they
+  // became. The conjunct here was `.every(id => P70_READY.some(...))` over both
+  // names; the seventy-first authored `fermat-euler` and the seventy-second
+  // authored `diophantine-equations`, so each arrival became a departure in
+  // turn. The repair is the same both times and is the only one that does not go
+  // stale again: an arrival this promotion produced is now AUTHORED, which is
+  // the only way out of the field, and the claim "it arrived" survives as "it
+  // was reachable and somebody reached it".
   && ['fermat-euler', 'diophantine-equations'].every(id =>
-    P70_AREA.nodes.some(n => n.id === id)),
+    isTeachable(MATHEMATICS, id) && !P70_READY.some(n => n.id === id))
+  // The bound and the realisation coincide — two dependents, two arrivals — so
+  // the yield could not have been luck. The FIELD SIZE is not asserted here: it
+  // was 17 and still reads 17, and the seventy-first held it while turning a
+  // member over, so a length here would be a stale claim that happens to pass.
+  // It lives in that promotion's group with the membership it describes.
+  //
+  // BOTH arrivals were in the departing node's own area, unlike the
+  // sixty-ninth's pair, so this promotion lengthened one region rather than
+  // opening another. Asserted now of both having left THROUGH that area, which
+  // `departed` is the record of and which is the durable form of the claim —
+  // neither is a node here any more.
+  && ['fermat-euler', 'diophantine-equations'].every(id =>
+    (P70_AREA.departed ?? []).includes(id)
+    && !P70_AREA.nodes.some(n => n.id === id)),
   `${P70_READY.length} ready; dependents: `
   + `${dependentsOf(MATHEMATICS, 'chinese-remainder').join(' ')}`)
 
@@ -22100,10 +22208,15 @@ t('the vacated slot is refilled by the only node at the shallowest unanchored de
   && (regionBy('hasspab').anchors ?? []).every(id =>
     P70_AREA.nodes.some(n => n.id === id))
   // The precondition, twice: Krull's rule named both dependents, this promotion
-  // made both ready, and neither got the slot.
+  // made both ready, and neither got the slot. The half that survives unchanged
+  // is "neither got the slot", which is a claim about this region's anchors and
+  // nobody else's business. The "both ready" half is now one ready and one
+  // authored — the seventy-first took `fermat-euler` — so it is asserted as the
+  // disjunction the sixty-ninth's group uses for a consumed field entry rather
+  // than dropped, since dropping it would leave the comment above unchecked.
   && dependentsOf(MATHEMATICS, 'chinese-remainder').length === 2
   && dependentsOf(MATHEMATICS, 'chinese-remainder').every(id =>
-    P70_READY.some(n => n.id === id)
+    (P70_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
     && !(regionBy('hasspab').anchors ?? []).includes(id))
   // The criterion, as the thing that forced the choice: the refill's one
   // unwritten prerequisite is ready, and no other unanchored node of this area
@@ -22111,8 +22224,19 @@ t('the vacated slot is refilled by the only node at the shallowest unanchored de
   && prerequisitesOf(MATHEMATICS, 'primitive-roots').slice().sort().join(',')
     === 'fermat-euler,logarithm-definition'
   && isTeachable(MATHEMATICS, 'logarithm-definition')
-  && !isTeachable(MATHEMATICS, 'fermat-euler')
-  && P70_READY.some(n => n.id === 'fermat-euler')
+  // THE CRITERION'S OWN JUSTIFICATION HAS BEEN SPENT, and the two conjuncts that
+  // stated it are inverted here rather than deleted. They read
+  // `!isTeachable(MATHEMATICS, 'fermat-euler')` and
+  // `P70_READY.some(n => n.id === 'fermat-euler')` — "the refill's one unwritten
+  // prerequisite is ready" — and the seventy-first wrote it. So this anchor now
+  // sits one step above authored material with nothing unwritten under it, which
+  // is the durability loss armature.ts records beside the slot and does NOT
+  // re-pick for. Asserting the inversion is what keeps the spend visible: a
+  // deleted conjunct would leave the comment above claiming a justification that
+  // no longer holds, with nothing red.
+  && isTeachable(MATHEMATICS, 'fermat-euler')
+  && !P70_READY.some(n => n.id === 'fermat-euler')
+  && P70_READY.some(n => n.id === 'primitive-roots')
   // And the region's `authored` claim did not change, the subject having been
   // claimed at the sixty-first: still one entry, still claimed exactly once.
   && (regionBy('hasspab').authored ?? []).join(',') === 'congruences-and-residues'
@@ -22187,14 +22311,874 @@ t('the area stopped claiming the departed layer, and the host describes what it 
   && /ONE CONGRUENCE IN DISGUISE/.test(CONGRUENCES_AND_RESIDUES.subject.covers)
   && /WITHOUT COPRIMALITY WHAT FAILS IS A COUNT/.test(CONGRUENCES_AND_RESIDUES.subject.covers)
   && /SPLITS INTO COPRIME PARTS/.test(CONGRUENCES_AND_RESIDUES.subject.covers)
-  // Including the boundary it does NOT cross, which is the clause a later
-  // promotion will want to read: the multiplicativity of φ is the one corollary
-  // of the fourth point that cannot be stated without naming φ, and it is left
-  // where φ is.
-  && /left where φ is/.test(CONGRUENCES_AND_RESIDUES.subject.covers)
-  && /`diophantine-equations`, also now directly above/
+  // THE BOUNDARY IT DID NOT CROSS HAS SINCE BEEN CROSSED, which is why this
+  // conjunct is an absence rather than the presence it was. It read
+  // `/left where φ is/`, asserting the clause that deferred the multiplicativity
+  // of φ — "the one corollary of the fourth point that cannot be stated without
+  // naming φ" — to wherever φ got written. The seventy-first wrote φ into this
+  // same subject and discharged the deferral, so the clause is gone and the
+  // identity is the third knowledge point of `fermat-euler`.
+  //
+  // This is the second time a prose LOCATOR asserted by one promotion has been
+  // falsified by the next in this subject, and the repair is the same both times:
+  // assert that the deferral is DISCHARGED rather than deleting the conjunct. A
+  // deleted one leaves the comment above describing a boundary the file no longer
+  // draws, with nothing red to say so.
+  && !/left where φ is/.test(CONGRUENCES_AND_RESIDUES.subject.covers)
+  && /φ\(m₁m₂\) = φ\(m₁\)φ\(m₂\) for coprime parts/
+    .test(CONGRUENCES_AND_RESIDUES.subject.covers)
+  // AND SO HAS A SECOND ONE, FOR THE THIRD TIME IN THIS SUBJECT AND THE SECOND
+  // TIME IN THIS ONE ASSERTION. The conjunct here read
+  // /`diophantine-equations`, also now directly above/, which was the OTHER
+  // deferral in this `covers` — whole-number solutions handed to the node beside
+  // `fermat-euler` — and the seventy-second authored it, so the sentence was
+  // rewritten as its own discharge. Asserted the same way as the φ one above:
+  // the deferring clause is GONE and the material it deferred is present. That
+  // repair has now been applied three times without being changed, which is as
+  // close to a settled rule as this file has: a prose locator is a claim about
+  // another file's contents, so assert the discharge and never delete the
+  // conjunct.
+  && !/also now directly above: the pair of/.test(CONGRUENCES_AND_RESIDUES.subject.covers)
+  && /that deferral is DISCHARGED/.test(CONGRUENCES_AND_RESIDUES.subject.covers)
+  && /THE SAME EQUATION ASKED OVER THE INTEGERS/
     .test(CONGRUENCES_AND_RESIDUES.subject.covers),
   `area still claims it: ${/several moduli at once/.test(P70_AREA.covers)}`)
+t('and the composed graph has no structural problems after this one either',
+  shippedAtlasProblems().length === 0,
+  shippedAtlasProblems().join('; '))
+
+/*
+ * `fermat-euler`, THE SEVENTY-FIRST PROMOTION, into `congruences-and-residues` —
+ * the FOURTH consecutive departure from `number-theory` into the same subject.
+ *
+ * THE SELECTION IS ASSERTED AND NOT ONLY DESCRIBED, because the cheaper candidate
+ * on the stranded-edge count was a different node and a later reader is owed the
+ * reason it was passed over. `graph-algorithms` strands ZERO where this node
+ * strands one, so factor two of the established order pointed the other way; what
+ * decided it is that `graph-algorithms`' only available host declines it on KIND,
+ * three times over in ontology-relations.ts. Those three sentences are asserted
+ * below by name. If a later promotion overturns that decline it should have to
+ * argue with this group rather than discover the collision, which is the
+ * sixty-eighth's rule applied to a decline that was READ rather than recorded.
+ *
+ * THE FIELD HELD AT SEVENTEEN WHILE TURNING A MEMBER OVER, and so did the root
+ * set at three — both for the second consecutive promotion and both by a
+ * different mechanism than last time. That is the case the named-membership rule
+ * exists for, and it has now bitten in both directions in this one area: the
+ * seventieth GREW the root set from two to three, and this promotion held it at
+ * three while replacing a member. A `length === 3` check written by either
+ * promotion would pass today and claim nothing true.
+ *
+ * AND THE AREA IS ONE DEPARTURE FROM THE MERGE QUESTION. Six nodes against a
+ * literal floor that trips below five, so exactly one more departure fits. That
+ * is asserted here rather than left in a comment, because the red arrives at the
+ * END of a run that has already authored a concept and the decision
+ * atlas-foundations.ts reserves for a person has to be taken before the writing
+ * starts rather than after.
+ */
+const P71_AREA = AREAS.find(a => a.id === 'number-theory')
+const P71_READY = AREAS.flatMap(a => a.nodes)
+  .filter(n => (n.needs ?? []).every(id => isTeachable(MATHEMATICS, id)))
+
+group('the seventy-first promotion: the exponent a power lives modulo')
+
+t('it is an authored concept of the congruences subject and no longer a node anywhere',
+  isTeachable(MATHEMATICS, 'fermat-euler')
+  && isPractisable(MATHEMATICS, 'fermat-euler')
+  && areaOf(MATHEMATICS, 'fermat-euler') === 'congruences-and-residues'
+  && !AREAS.some(a => a.nodes.some(n => n.id === 'fermat-euler'))
+  && CONGRUENCES_AND_RESIDUES.concepts.some(c => c.id === 'fermat-euler')
+  // `atlasProblems` rejects a node whose id collides with an authored concept, so
+  // exactly one entry for the id is the thing that had to be true.
+  && MATHEMATICS.concepts.filter(c => c.id === 'fermat-euler').length === 1
+  // ITS POSITION, the live total having moved on to the seventy-second's group —
+  // the fourth consecutive handing-on of this figure in this file. The full
+  // `join` was here and reddened on the next promotion, as its own comment said
+  // the three before it had.
+  && CONGRUENCES_AND_RESIDUES.concepts.findIndex(c => c.id === 'fermat-euler') === 3
+  && CONGRUENCES_AND_RESIDUES.concepts.slice(0, 4).map(c => c.id).join(',')
+    === 'modular-arithmetic,linear-congruences,chinese-remainder,fermat-euler',
+  `${areaOf(MATHEMATICS, 'fermat-euler')}, node here: `
+  + `${P71_AREA.nodes.some(n => n.id === 'fermat-euler')}`)
+
+/*
+ * ONE `links` ENTRY, WHICH ENDS A THREE-PROMOTION RUN OF ZERO AND WAS PREDICTED
+ * BY NAME.
+ *
+ * The node declared `needs: ['chinese-remainder', 'exponent-rules']`. The first
+ * is a concept of the host subject, so that edge is an ordinary `prerequisite` in
+ * ontology-congruences.ts; the second is a concept of `exponents-and-logarithms`,
+ * which an authored ontology may not name, so it is the fourth entry in this
+ * area's `links`. Asserted from BOTH sides for the reason the sixty-second's
+ * group gives: an edge "tidied" into the area's `links` as well would be a
+ * duplicate in the composed graph that `composeAtlas` does not notice, and an
+ * edge dropped from the ontology and not filed anywhere reddens nothing either.
+ *
+ * AND BOTH ENDS HAVE MATERIAL, so it GATES immediately and for real — which keeps
+ * this area the only one whose whole `links` list does, a property a fourth entry
+ * was the first chance to break.
+ */
+t('it stranded exactly one edge, filed on the area it left, and that edge gates for real',
+  // The internal half: both ends in the host subject.
+  CONGRUENCES_AND_RESIDUES.edges.some(e => e.from === 'chinese-remainder'
+    && e.to === 'fermat-euler' && e.kind === 'prerequisite' && !!e.rationale)
+  // ITS POSITION IN THE ARRAY, the count having moved on to the
+  // seventy-second's group — which is exactly what this conjunct's own comment
+  // predicted of itself when it took the figure off the seventieth. It read
+  // `edges.length === 3`.
+  && CONGRUENCES_AND_RESIDUES.edges.findIndex(e => e.to === 'fermat-euler') === 2
+  && CONGRUENCES_AND_RESIDUES.edges.every(e =>
+    CONGRUENCES_AND_RESIDUES.concepts.some(c => c.id === e.from)
+    && CONGRUENCES_AND_RESIDUES.concepts.some(c => c.id === e.to))
+  // The stranded half: filed on THIS area, the one the declarer left, and not on
+  // the area holding the other endpoint.
+  && (P71_AREA.links ?? []).some(l => l.from === 'exponent-rules'
+    && l.to === 'fermat-euler' && !!l.because)
+  && AREAS.filter(a => (a.links ?? []).some(l => l.to === 'fermat-euler')).length === 1
+  // ITS POSITION IN THE LIST, the length having moved on to the seventy-second's
+  // group. `length === 4` was here, taken off the two groups that held it at
+  // three, and the seventy-second made it five — so this figure has now been
+  // handed on three times and the index is what each holder can keep.
+  && (P71_AREA.links ?? []).findIndex(l => l.to === 'fermat-euler') === 3
+  // Not also in the ontology, which is the duplication nothing else would catch.
+  && !CONGRUENCES_AND_RESIDUES.edges.some(e => e.from === 'exponent-rules'
+    || e.to === 'exponent-rules')
+  && CONGRUENCES_AND_RESIDUES.concepts.every(c => c.id !== 'exponent-rules')
+  // Exactly one composed prerequisite edge from each end, so neither is declared
+  // twice, and both GATE because both far ends have material.
+  && MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
+    && e.to === 'fermat-euler').length === 2
+  && prerequisitesOf(MATHEMATICS, 'fermat-euler').slice().sort().join(',')
+    === 'chinese-remainder,exponent-rules'
+  && gatingPrerequisitesOf(MATHEMATICS, 'fermat-euler').slice().sort().join(',')
+    === 'chinese-remainder,exponent-rules'
+  && isTeachable(MATHEMATICS, 'exponent-rules')
+  // And every entry in this area's list still gates, which is the property the
+  // sixty-first claimed and a fourth entry could have broken.
+  && (P71_AREA.links ?? []).every(l => isTeachable(MATHEMATICS, l.from)),
+  `${CONGRUENCES_AND_RESIDUES.edges.length} ontology edge(s), `
+  + `${(P71_AREA.links ?? []).length} links`)
+
+/*
+ * NOTHING INTERFERING OR CREDITING WAS DESTROYED, AND THE QUESTION THE SEVENTIETH
+ * HANDED ON IS ANSWERED IN THE NEGATIVE BY ITS OWN RULE.
+ *
+ * That group named `chinese-remainder ~ fermat-euler` as "the pair that is
+ * genuinely tempting", left it absent because the far end was unwritten, and
+ * asked whoever authored this node to decide it. Two sentences earlier the same
+ * comment supplies the answer: "a PREREQUISITE pair is not an interference pair".
+ * Authoring this node is what MAKES the pair a prerequisite pair, so the question
+ * dissolves rather than needing a judgement — and that is asserted here, as the
+ * edge that exists plus the edge that therefore must not.
+ *
+ * THE GENERAL FORM IS WORTH ASSERTING TOO, because it settles the question for
+ * every future pair in this subject rather than this one: the subject is a CHAIN
+ * of four, every pair in it is ordered by gating, and an `interferes_with`
+ * constrains which two concepts may be introduced TOGETHER. So no internal
+ * interference is expressible here at all until the chain forks.
+ *
+ * The departing node declared no `confusedWith`, no `exercises` and no
+ * `encompasses`, checked before the deletion rather than after, for the SEVENTH
+ * departure running.
+ */
+t('no interference or credit edge was destroyed, and the tempting pair is a gating pair',
+  // NO interference edge touched this concept when the promotion ran, and one
+  // does now — declared by the seventy-second, which forked the subject and so
+  // made an internal `interferes_with` expressible for the first time. The claim
+  // this group owns is that nothing was DESTROYED by the deletion, which is a
+  // claim about the departing node's own three fields and is asserted below; the
+  // count of edges of the kind is not that claim and was never meant to be, so
+  // what replaces `length === 0` is "none of them is the one this promotion
+  // could have lost".
+  MATHEMATICS.edges.filter(e => e.kind === 'interferes_with'
+    && (e.from === 'fermat-euler' || e.to === 'fermat-euler'))
+    .every(e => e.from === 'fermat-euler' && e.to === 'diophantine-equations')
+  && MATHEMATICS.edges.filter(e => e.kind === 'encompasses'
+    && (e.from === 'fermat-euler' || e.to === 'fermat-euler')).length === 0
+  && AREAS.flatMap(a => a.nodes).every(n =>
+    !(n.confusedWith ?? []).some(x => (x.id ?? x) === 'fermat-euler')
+    && !(n.exercises ?? []).includes('fermat-euler')
+    && !(n.encompasses ?? []).includes('fermat-euler'))
+  // THE SEVENTIETH'S QUESTION, ANSWERED: the pair it named is a prerequisite pair
+  // now, which its own rule says is not an interference pair.
+  && prerequisitesOf(MATHEMATICS, 'fermat-euler').includes('chinese-remainder')
+  && !MATHEMATICS.edges.some(e => e.kind === 'interferes_with'
+    && ((e.from === 'chinese-remainder' && e.to === 'fermat-euler')
+      || (e.from === 'fermat-euler' && e.to === 'chinese-remainder')))
+  // AND THE GENERAL FORM, WHOSE QUALIFIER IS WHAT SAVED IT. The claim was "a
+  // chain of four, so every pair is gated and no internal interference is
+  // expressible — until it forks", asserted as `concepts.length === 4` plus
+  // `edges.every(kind === 'prerequisite')`. It forked on the very next
+  // promotion, so both of those went red, and the conclusion they supported did
+  // not: the fork is what licensed the edge above, which is the qualifier
+  // behaving exactly as written. What stays assertable here is the PREFIX that
+  // was a chain and the property of that prefix which no later arrival changes —
+  // no concept in it has a second in-subject prerequisite.
+  && CONGRUENCES_AND_RESIDUES.concepts.slice(0, 4).map(c => c.id).join(',')
+    === 'modular-arithmetic,linear-congruences,chinese-remainder,fermat-euler'
+  && CONGRUENCES_AND_RESIDUES.concepts.slice(0, 4).every(c =>
+    prerequisitesOf(CONGRUENCES_AND_RESIDUES, c.id).length <= 1)
+  && CONGRUENCES_AND_RESIDUES.edges.filter(e =>
+    e.to === 'fermat-euler' || e.from === 'fermat-euler')
+    .every(e => e.kind === 'prerequisite' || e.kind === 'interferes_with'),
+  MATHEMATICS.edges.filter(e => e.from === 'fermat-euler' || e.to === 'fermat-euler')
+    .map(e => `${e.from}-${e.kind}->${e.to}`).join(' '))
+
+/*
+ * THE ROOT SET HELD AT THREE WHILE A MEMBER TURNED OVER, which is the other half
+ * of the lesson the seventieth's growth taught and is why this is asserted by
+ * NAME on every member.
+ *
+ * `fermat-euler` out, `primitive-roots` in — because the departing node was that
+ * node's only in-area prerequisite, `logarithm-definition` being a concept of
+ * `exponents-and-logarithms`. So the sequence of sizes across five departures
+ * here is 2, 2, 2, 3, 3: grown once and held twice, with the membership changing
+ * on every one of them. A `length` check written by the seventieth would pass
+ * here and assert nothing that is true.
+ *
+ * `prime-distribution` is still the one member that has never moved across any of
+ * the five, and `diophantine-equations` is the other survivor of the seventieth's
+ * pair.
+ */
+t('the root set HELD at three while a member turned over, asserted by name',
+  // THE MEMBER THIS PROMOTION PUT IN, which is what it owns, plus the one it
+  // took out. The full three-name `join` was here and the seventy-second
+  // departed `diophantine-equations`, so the set fell to two and the list went
+  // red for a member this group's own comment calls "the other survivor of the
+  // seventieth's pair" — a name it was reporting rather than claiming. The
+  // lesson is narrower than "assert by name": assert by name the members YOUR
+  // promotion moved, and the live set belongs to whoever moved it last.
+  roots(areaOntology(P71_AREA)).includes('primitive-roots')
+  && !roots(areaOntology(P71_AREA)).includes('fermat-euler')
+  && roots(areaOntology(P71_AREA)).every(id => P71_AREA.nodes.some(n => n.id === id))
+  // The mechanism, so the turnover is a consequence rather than the claim: the
+  // arrival's only in-area prerequisite departed, and its other one is authored
+  // in another subject, which is why it was not a root before.
+  && prerequisitesOf(MATHEMATICS, 'primitive-roots').slice().sort().join(',')
+    === 'fermat-euler,logarithm-definition'
+  && areaOf(MATHEMATICS, 'logarithm-definition') === 'exponents-and-logarithms'
+  // The size was asserted here as 3 and has moved to the seventy-second's group,
+  // which shrank it to 2 by departing a node with no in-area dependents. So the
+  // sizes across six departures run 2, 2, 2, 3, 3, 2 — grown once, held twice
+  // and shrunk once — and a `length` check written by any one of those three
+  // promotions would have been wrong for the others, which is the whole case for
+  // the named-membership rule in both of its directions.
+  && roots(areaOntology(P71_AREA)).length >= 2,
+  roots(areaOntology(P71_AREA)).join(', '))
+
+/*
+ * THE AREA'S FIGURES, owned here because this promotion moved them — and the
+ * clearance is now ONE, which is the figure that matters most in this group.
+ *
+ * Seven nodes to SIX, a `departed` list of SIX, and territory still TWELVE for
+ * the fourth consecutive departure. One assertion in this file still reads the
+ * raw node count, kept there deliberately because it is a claim about every area
+ * rather than a figure about one, and the check is `< 5` — so an area may sit ON
+ * the floor but not below it. Six minus one is five, which passes; six minus two
+ * is four, which does not. So exactly ONE more departure from this area is
+ * available and the merge question atlas-foundations.ts reserves for a person is
+ * the departure after that.
+ *
+ * THE OFF-BY-ONE IS ASSERTED RATHER THAN DESCRIBED because the first draft of the
+ * seventieth's version of this line got it wrong in the other direction, and a
+ * comment is not checked.
+ */
+t('six nodes, six departures, twelve of territory — and ONE departure of clearance left',
+  // THE NODE AND DEPARTURE COUNTS HAVE MOVED to the seventy-second's group,
+  // which spent the one departure of clearance this group measured. What stays
+  // here is the MEMBERSHIP this promotion put into `departed` and the invariant
+  // that does not move: territory is TWELVE and has been since the fortieth,
+  // because a departure is coverage that moved rather than coverage lost.
+  (P71_AREA.departed ?? []).includes('fermat-euler')
+  && ['chinese-remainder', 'division-algorithm', 'euclidean-algorithm', 'fermat-euler',
+    'linear-congruences', 'modular-arithmetic'].every(id =>
+    (P71_AREA.departed ?? []).includes(id))
+  && STUB_FLOOR_TERRITORY(P71_AREA) === 12
+  && STUB_FLOOR_TERRITORY(P71_AREA) - 5 === 7
+  && AREAS.filter(a => a.nodes.length + (a.departed?.length ?? 0) < 5).length === 0
+  // THE CLEARANCE THIS GROUP MEASURED WAS ONE AND IT HAS BEEN SPENT, which is
+  // the arithmetic below holding rather than failing. It read
+  // `nodes.length - 1 >= 5 && nodes.length - 2 < 5` at six nodes; the
+  // seventy-second took that departure, so the area is ON the literal and the
+  // live form of the same bound is that NO further departure fits. Asserted as
+  // the floor itself, which is the claim both promotions were really making.
+  && P71_AREA.nodes.length >= 5
+  && P71_AREA.nodes.length - 1 < 5
+  // Every departure is an authored concept and none is also listed as a node,
+  // which is the misuse no harness could otherwise catch: an id that was never a
+  // node of this area would buy headroom that was never spent.
+  && (P71_AREA.departed ?? []).every(id =>
+    isTeachable(MATHEMATICS, id) && !P71_AREA.nodes.some(n => n.id === id))
+  // AND THE TWO AREAS THAT WERE ON THE LITERAL WHEN THIS RAN, by name, so the
+  // next run reads the constraint rather than rediscovering it. The seventy-
+  // second joined them, so the live list of areas sitting on five is that
+  // promotion's to assert and these two are what this one found there.
+  && ['algebra-foundations', 'linear-algebra'].every(id =>
+    AREAS.find(a => a.id === id).nodes.length === 5),
+  `${P71_AREA.nodes.length} nodes + ${(P71_AREA.departed ?? []).length} departed `
+  + `= ${STUB_FLOOR_TERRITORY(P71_AREA)} territory`)
+
+t('the field as it left it was seventeen, and the one name since spent is named',
+  // THE LIVE FIELD HAS MOVED to the seventy-second's group, which spent
+  // `diophantine-equations` out of this list and gained nothing — that node had
+  // no dependents at all. What this group keeps is the accounting shape the
+  // sixty-ninth introduced and the seventieth's group above uses: every name
+  // this promotion measured is either still ready or has since been authored,
+  // and nothing has quietly vanished. A name that fell out without becoming
+  // teachable would be a node that stopped being reachable, which is the one way
+  // this can go wrong in silence.
+  ['binary-operations', 'cardinality', 'combinatorial-identities',
+    'complex-numbers', 'constructions', 'diophantine-equations',
+    'graph-algorithms', 'graphs-of-functions', 'jordan-normal-form',
+    'linear-inequalities', 'non-euclidean-geometry', 'primitive-roots',
+    'quadratic-forms', 'sampling-and-bias', 'singular-value-decomposition',
+    'supremum-and-completeness', 'word-problems'].every(id =>
+    P71_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
+  // And the one that has gone, by name, so the accounting is a measurement
+  // rather than a tautology.
+  && isTeachable(MATHEMATICS, 'diophantine-equations')
+  && !P71_READY.some(n => n.id === 'diophantine-equations'),
+  `${P71_READY.length} ready: ${P71_READY.map(n => n.id).slice().sort().join(' ')}`)
+t('the field HELD at seventeen: one spent, one arrived, and the size says neither',
+  !P71_READY.some(n => n.id === 'fermat-euler')
+  // It left by being AUTHORED, which is the only way a node leaves the field.
+  && isTeachable(MATHEMATICS, 'fermat-euler')
+  && dependentsOf(MATHEMATICS, 'fermat-euler').slice().sort().join(',')
+    === 'cryptographic-number-theory,primitive-roots'
+  // ONE of the two dependents arrived and the other did not, which is the yield
+  // being forced rather than lucky: `cryptographic-number-theory` needs
+  // `primitive-roots` as well, and that is still an unwritten node, so authoring
+  // this concept could not have reached it.
+  && P71_READY.some(n => n.id === 'primitive-roots')
+  && !P71_READY.some(n => n.id === 'cryptographic-number-theory')
+  && prerequisitesOf(MATHEMATICS, 'cryptographic-number-theory').slice().sort().join(',')
+    === 'fermat-euler,primitive-roots'
+  && !isTeachable(MATHEMATICS, 'primitive-roots')
+  // The size held at seventeen for the second consecutive promotion while the
+  // membership changed, and the seventy-second then broke the run by departing a
+  // node with NO dependents at all — so the field fell to sixteen and `=== 17`
+  // moved to that promotion's group. The MECHANISM is what this one owns and it
+  // is all above: one spent, one arrived, and a size that says neither. Keeping
+  // the conjunct as a lower bound records that the spend was offset without
+  // claiming a figure a successor controls.
+  && P71_READY.length >= 16,
+  `${P71_READY.length} ready; dependents: `
+  + `${dependentsOf(MATHEMATICS, 'fermat-euler').join(' ')}`)
+
+/*
+ * THE SELECTION, ASSERTED SO THAT AN OVERTURN HAS TO ARGUE RATHER THAN DISCOVER.
+ *
+ * `graph-algorithms` was the cheaper candidate and strands ZERO, so factor two of
+ * the established order favoured it. It was passed over because its only
+ * available host declines it on KIND, and the three sentences that do so are
+ * asserted here by name: traversal and shortest-path algorithms are
+ * "`graph-algorithms` above this subject", "no greedy algorithm is run as an
+ * algorithm", and the "Minimum spanning tree" title is held as "a reservation
+ * this concept is holding rather than claiming on the merits".
+ *
+ * The sixty-eighth's rule is what this is: a decline that was READ rather than
+ * recorded is worth writing into the harness, so the next run argues with a red
+ * instead of finding the collision after it has authored something.
+ */
+t('the cheaper candidate strands nothing and is declined by its only host, on KIND',
+  // It really is cheaper on factor two: its single `needs` is a concept of
+  // `relations-and-orders`, so filing it there would strand nothing at all.
+  (AREAS.flatMap(a => a.nodes).find(n => n.id === 'graph-algorithms')?.needs ?? [])
+    .join(',') === 'trees'
+  && areaOf(MATHEMATICS, 'trees') === 'relations-and-orders'
+  && P71_READY.some(n => n.id === 'graph-algorithms')
+  // And the decline, three times over in that subject's own prose.
+  && /`graph-algorithms` above this subject/.test(RELATIONS_AND_ORDERS.subject.covers)
+  && /no greedy algorithm is run as an algorithm/
+    .test(RELATIONS_AND_ORDERS.subject.covers.replace(/\s+/g, ' '))
+  // The third decline is a RESERVATION and it is measurable rather than quotable.
+  // ontology-relations.ts says in a comment that "Minimum spanning tree" lands on
+  // `trees` and is "a title `graph-algorithms` would own if it were written — a
+  // reservation this concept is holding rather than claiming on the merits". A
+  // comment cannot be asserted, so what is asserted is the fact it describes: the
+  // title really does land there, so authoring `graph-algorithms` would have to
+  // take a title off a concept of the declining subject.
+  && RELATIONS_AND_ORDERS.concepts.find(c => c.id === 'trees')
+    .scope.match.test('Minimum spanning tree')
+  // It is still a node and still unauthored, so the decline has not been
+  // overturned by anybody since.
+  && !isTeachable(MATHEMATICS, 'graph-algorithms')
+  && AREAS.some(a => a.nodes.some(n => n.id === 'graph-algorithms')),
+  `graph-algorithms needs `
+  + `${(AREAS.flatMap(a => a.nodes).find(n => n.id === 'graph-algorithms')?.needs ?? []).join(' ')}`)
+
+/*
+ * THE ARMATURE: A DURABILITY SPENT AND NO SLOT EMPTIED, which is the distinction
+ * the seventieth's note ran together and the reason this is asserted rather than
+ * described.
+ *
+ * That promotion refilled Hasspab's vacated slot with `primitive-roots` on the
+ * distance criterion, whose whole content was that the node's one unwritten
+ * prerequisite was `fermat-euler`. This promotion wrote it. So the durability is
+ * spent after exactly one promotion, as that note predicted — but the slot did
+ * NOT turn over, because the node authored was the anchor's GATE and not the
+ * anchor. A promotion empties a slot only by authoring the anchor itself.
+ *
+ * THE ANCHOR IS LEFT ALONE, which is Burdervruke's eighth-departure precedent and
+ * the second region to reach it. Re-picking on a criterion that has just expired
+ * is how an anchor list starts churning once per promotion.
+ */
+t('the anchor triple is untouched, and the spent durability is asserted as the spend it is',
+  (regionBy('hasspab').anchors ?? []).slice().sort().join(',')
+    === 'prime-distribution,primitive-roots,quadratic-reciprocity'
+  // An anchor must be a node of `area`, which a departure from that area is
+  // exactly the thing that can break — and here the departing node was NOT one,
+  // which is the whole difference from the seventieth.
+  && !(regionBy('hasspab').anchors ?? []).includes('fermat-euler')
+  && (regionBy('hasspab').anchors ?? []).every(id =>
+    P71_AREA.nodes.some(n => n.id === id))
+  // THE SPEND: the anchor is now ready, so the property it was chosen for is
+  // gone. Asserted in both halves — it was chosen because its gate was unwritten,
+  // and its gate is now written.
+  && isTeachable(MATHEMATICS, 'fermat-euler')
+  && P71_READY.some(n => n.id === 'primitive-roots')
+  && (AREAS.flatMap(a => a.nodes).find(n => n.id === 'primitive-roots')?.needs ?? [])
+    .every(id => isTeachable(MATHEMATICS, id))
+  // And no durable node is left to prefer, which is what the block in armature.ts
+  // records: all three anchors are ready or one unwritten prerequisite away.
+  && (regionBy('hasspab').authored ?? []).join(',') === 'congruences-and-residues'
+  && armatureFaults.length === 0
+  && armatureProblems(conceptIdsByArea, authoredSubjectIds).length === 0,
+  `${(regionBy('hasspab').anchors ?? []).join(' ')}; `
+  + `faults: ${armatureFaults.join('; ') || 'none'}`)
+
+/*
+ * THE PATTERN IS THE NODE'S OWN AND THE THREE TITLE ROWS ARE THIS PROMOTION'S,
+ * which is where this differs from the two departures before it.
+ *
+ * The sixty-first and the seventieth each INHERITED a row written against their
+ * map node. Nothing in this file mentioned `fermat-euler` before this promotion,
+ * so the rows for "Fermat's little theorem", "Euler's theorem" and "Euler's
+ * totient function" are new assertions. The recognition figure is unchanged
+ * anyway, because the node already carried the pattern — a promotion that carries
+ * it verbatim moves the written-concept count and nothing else.
+ *
+ * THE TWO MUST_NOT ROWS ARE THE SHARP HALF. "Fermat's Last Theorem" is a claim
+ * about whole-number solutions of a shape, which is `diophantine-equations` — a
+ * SIBLING node of the same area, one step sideways — so a pattern widened to
+ * `\bfermat\b` would hand this concept a page belonging to the node beside it.
+ * And "Euler's formula" is the planarity relation `graph-colouring-planarity`
+ * proves. Both are in the MUST_NOT table above; this asserts the reason, which is
+ * that the live pattern really does reject them.
+ */
+t('its own pattern decides its three titles and rejects the two that belong elsewhere',
+  CONGRUENCES_AND_RESIDUES.concepts.find(c => c.id === 'fermat-euler').fidelity === 'checked'
+  && ["Fermat's little theorem", "Euler's theorem", 'Euler’s totient function'].every(title =>
+    CONGRUENCES_AND_RESIDUES.concepts.find(c => c.id === 'fermat-euler')
+      .scope.match.test(title))
+  // The two it must not take, with the concepts they belong to named so the row
+  // carries its reason.
+  && !CONGRUENCES_AND_RESIDUES.concepts.find(c => c.id === 'fermat-euler')
+    .scope.match.test("Fermat's Last Theorem")
+  && !CONGRUENCES_AND_RESIDUES.concepts.find(c => c.id === 'fermat-euler')
+    .scope.match.test("Euler's formula")
+  && !CONGRUENCES_AND_RESIDUES.concepts.find(c => c.id === 'fermat-euler')
+    .scope.match.test('Euler characteristic')
+  // `diophantine-equations` was a node of the SAME area, which is what makes the
+  // first rejection matter rather than being tidy — and the seventy-second then
+  // AUTHORED it, so the title this pattern refuses now has an owner that
+  // discusses it. The claim is unchanged and its force has gone up: the
+  // rejection kept a page away from the wrong concept for exactly one promotion,
+  // after which the right one arrived to take it. Asserted now as the sibling
+  // relation that survives the authoring — same area of origin, and a concept of
+  // the same subject — rather than as its being a node.
+  && (P71_AREA.departed ?? []).includes('diophantine-equations')
+  && CONGRUENCES_AND_RESIDUES.concepts.some(c => c.id === 'diophantine-equations')
+  && CONGRUENCES_AND_RESIDUES.concepts.find(c => c.id === 'diophantine-equations')
+    .scope.match.test("Fermat's Last Theorem")
+  // THE SHORTFALL, asserted as a shortfall. `modular-arithmetic`'s own scope
+  // comment hands "Modular exponentiation" to this concept by name and the
+  // pattern does not take it — recorded rather than fixed, because widening a
+  // pattern in the same change that adds material moves the recognition figure
+  // and the written-concept count at once.
+  && !CONGRUENCES_AND_RESIDUES.concepts.find(c => c.id === 'fermat-euler')
+    .scope.match.test('Modular exponentiation')
+  && conceptsInOffering(MATHEMATICS, thm('Fermat\'s little theorem'))
+    .some(c => c.id === 'fermat-euler'),
+  `checked: ${CONGRUENCES_AND_RESIDUES.concepts.find(c => c.id === 'fermat-euler').fidelity}`)
+
+/*
+ * THE AREA AND THE HOST BOTH DESCRIBE WHAT THEY NOW HOLD, which is the half of a
+ * promotion a learner actually reads and the half no structural check sees.
+ */
+t('the area stopped claiming the departed layer, and the host describes what it now teaches',
+  /`fermat-euler`, authored into the same subject/.test(P71_AREA.covers)
+  && /REDUCED exponent/.test(P71_AREA.covers)
+  // The layers it still kept are asserted, and ONE of them has since gone: this
+  // read /which equations have whole-number solutions/, which the seventy-second
+  // removed when it departed the node that layer named. A prose claim about what
+  // an area still holds is a live figure, so what stays here is the layer that
+  // is still there plus the discharge of the one that is not — the same repair
+  // the seventieth's group now applies twice.
+  && /how the primes are spread/.test(P71_AREA.covers)
+  && !/which equations have whole-number solutions/.test(P71_AREA.covers)
+  && /`diophantine-equations`, authored into the same subject/.test(P71_AREA.covers)
+  // And the host's own `covers` names what this concept adds, in its own words.
+  && /WHICH EXPONENT SENDS A POWER TO 1 IS A COUNT OF CLASSES/
+    .test(CONGRUENCES_AND_RESIDUES.subject.covers.replace(/\s+/g, ' '))
+  && /φ IS COMPUTABLE BECAUSE IT MULTIPLIES OVER COPRIME/
+    .test(CONGRUENCES_AND_RESIDUES.subject.covers)
+  // Including the two limits the material is careful about, since those are the
+  // clauses a later promotion is most likely to over-read.
+  && /AN exponent that works and not the least/
+    .test(CONGRUENCES_AND_RESIDUES.subject.covers)
+  && /can only ever UNDER-count/.test(CONGRUENCES_AND_RESIDUES.subject.covers)
+  // And the boundary it does NOT cross, which is the clause the next promotion
+  // out of this chain will want: a generator is `primitive-roots`, and the proof
+  // that the least exponent divides φ(m) needs a group.
+  && /is `primitive-roots`, directly\s+above/
+    .test(CONGRUENCES_AND_RESIDUES.subject.covers)
+  && /`cryptographic-number-theory` rather than here/
+    .test(CONGRUENCES_AND_RESIDUES.subject.covers),
+  `area still claims it: ${/which exponent sends a power to 1,/.test(P71_AREA.covers)}`)
+t('and the composed graph has no structural problems after this one either',
+  shippedAtlasProblems().length === 0,
+  shippedAtlasProblems().join('; '))
+
+/*
+ * `diophantine-equations`, THE SEVENTY-SECOND PROMOTION — the FIFTH consecutive
+ * departure from `number-theory` into `congruences-and-residues`, the first that
+ * went SIDEWAYS rather than up, and the one that takes that area to the floor.
+ *
+ * THE AREA IS NOW BLOCKED AND THAT IS THE MOST IMPORTANT THING IN THIS GROUP, so
+ * it is asserted as the bound rather than left in a comment. FIVE nodes against
+ * a literal that trips below five: this departure fits and a sixth does not. The
+ * decision atlas-foundations.ts reserves for a person — merge the remnant into a
+ * neighbour, rather than lower the threshold — is therefore the next promotion's
+ * blocker and not a distant one, and the paragraph in atlas-structures.ts spells
+ * out what a person taking it is looking at. The reason to assert it here is the
+ * seventy-first's: the red would otherwise arrive at the END of a run that has
+ * already authored a concept.
+ *
+ * BLOCKED IS NOT EXHAUSTED, which is the distinction worth keeping. `primitive-
+ * roots` is READY, filing cheaply into this same subject, and cannot be taken.
+ * So what stops the next departure is a check about the learner-facing shape of
+ * the map and not a shortage of material — and two further nodes would become
+ * ready the moment that one were authored, so the block holds back a run rather
+ * than a single node.
+ *
+ * THE FORK IS THE STRUCTURAL NEWS AND IT WAS LICENSED A PROMOTION IN ADVANCE.
+ * The seventy-first asserted that this subject was a chain and that "no internal
+ * `interferes_with` is expressible in it at all until it forks". This promotion
+ * forks it, the edge is declared, and that group's qualifier is what makes the
+ * two consistent. The edge is also the one no suite would miss if it were
+ * dropped — interference constrains SELECTION, not gating — which is exactly why
+ * it is asserted from both ends here.
+ *
+ * THE ROOT SET SHRANK, which completes the set of three behaviours in this one
+ * area across three consecutive departures: the seventieth grew it 2 → 3, the
+ * seventy-first held it at 3 while replacing a member, and this one takes it to
+ * 2 because the departing node had no in-area dependents to inherit its place.
+ * Asserted by name on both survivors.
+ */
+const P72_AREA = AREAS.find(a => a.id === 'number-theory')
+const P72_READY = AREAS.flatMap(a => a.nodes)
+  .filter(n => (n.needs ?? []).every(id => isTeachable(MATHEMATICS, id)))
+const P72 = CONGRUENCES_AND_RESIDUES.concepts.find(c => c.id === 'diophantine-equations')
+
+group('the seventy-second promotion: the same equations asked over the integers')
+
+t('it is an authored concept of the congruences subject and no longer a node anywhere',
+  isTeachable(MATHEMATICS, 'diophantine-equations')
+  && isPractisable(MATHEMATICS, 'diophantine-equations')
+  && areaOf(MATHEMATICS, 'diophantine-equations') === 'congruences-and-residues'
+  && !AREAS.some(a => a.nodes.some(n => n.id === 'diophantine-equations'))
+  && !!P72
+  // `atlasProblems` rejects a node whose id collides with an authored concept, so
+  // exactly one entry for the id is the thing that had to be true.
+  && MATHEMATICS.concepts.filter(c => c.id === 'diophantine-equations').length === 1
+  // THE LIVE SUBJECT TOTAL, owned here because this promotion moved it — the
+  // FOURTH time it has moved, so four earlier groups have handed it on and each
+  // keeps its own position instead.
+  && CONGRUENCES_AND_RESIDUES.concepts.map(c => c.id).join(',')
+    === 'modular-arithmetic,linear-congruences,chinese-remainder,fermat-euler,'
+      + 'diophantine-equations',
+  `${areaOf(MATHEMATICS, 'diophantine-equations')}, node here: `
+  + `${P72_AREA.nodes.some(n => n.id === 'diophantine-equations')}`)
+
+/*
+ * ONE `links` ENTRY, PREDICTED TWO PROMOTIONS IN ADVANCE AND ASSERTED FROM BOTH
+ * SIDES — because an edge "tidied" into the area's `links` as well would be a
+ * duplicate in the composed graph that `composeAtlas` does not notice, and an
+ * edge dropped from the ontology and not filed anywhere reddens nothing either.
+ */
+t('it stranded exactly one edge, filed on the area it left, and that edge gates for real',
+  // The internal half: both ends in the host subject.
+  CONGRUENCES_AND_RESIDUES.edges.some(e => e.from === 'chinese-remainder'
+    && e.to === 'diophantine-equations' && e.kind === 'prerequisite' && !!e.rationale)
+  // THE LIVE ONTOLOGY EDGE COUNT, moved here from the seventy-first's group.
+  && CONGRUENCES_AND_RESIDUES.edges.length === 5
+  && CONGRUENCES_AND_RESIDUES.edges.every(e =>
+    CONGRUENCES_AND_RESIDUES.concepts.some(c => c.id === e.from)
+    && CONGRUENCES_AND_RESIDUES.concepts.some(c => c.id === e.to))
+  // The stranded half: filed on THIS area, the one the declarer left, and not on
+  // `coordinate-geometry`, which is where the other endpoint's concept sits.
+  && (P72_AREA.links ?? []).some(l => l.from === 'pythagoras'
+    && l.to === 'diophantine-equations' && !!l.because)
+  && AREAS.filter(a => (a.links ?? []).some(l => l.to === 'diophantine-equations'))
+    .length === 1
+  // THE LIVE `links` LENGTH, moved here from the seventy-first's group, which
+  // held it at four.
+  && (P72_AREA.links ?? []).length === 5
+  // Not also in the ontology, which is the duplication nothing else would catch.
+  && !CONGRUENCES_AND_RESIDUES.edges.some(e => e.from === 'pythagoras'
+    || e.to === 'pythagoras')
+  && CONGRUENCES_AND_RESIDUES.concepts.every(c => c.id !== 'pythagoras')
+  // Exactly one composed prerequisite edge from each end, so neither is declared
+  // twice, and both GATE because both far ends have material.
+  && MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
+    && e.to === 'diophantine-equations').length === 2
+  && prerequisitesOf(MATHEMATICS, 'diophantine-equations').slice().sort().join(',')
+    === 'chinese-remainder,pythagoras'
+  && gatingPrerequisitesOf(MATHEMATICS, 'diophantine-equations').slice().sort().join(',')
+    === 'chinese-remainder,pythagoras'
+  && isTeachable(MATHEMATICS, 'pythagoras')
+  // And every entry in this area's list still gates, which is the property the
+  // sixty-first claimed and a fifth entry could have broken.
+  && (P72_AREA.links ?? []).every(l => isTeachable(MATHEMATICS, l.from)),
+  `${CONGRUENCES_AND_RESIDUES.edges.length} ontology edge(s), `
+  + `${(P72_AREA.links ?? []).length} links`)
+
+/*
+ * THE INTERFERENCE EDGE, FROM BOTH ENDS — and the three fields checked before the
+ * deletion rather than after, for the EIGHTH departure running.
+ *
+ * This is the edge nothing would have reddened for. `expandEdges` turns a node's
+ * `confusedWith` into an `interferes_with`, so a departing node that declared one
+ * loses it silently; this node declared none, so nothing was lost. What this
+ * promotion GAINED is the mirror case the thirty-ninth named — a promotion can
+ * REVEAL an interference rather than lose one, because writing the material is
+ * what makes the collision concrete — and the collision here was written down by
+ * the seventy-first, as a MUST_NOT row keeping "Fermat's Last Theorem" away from
+ * the sibling concept.
+ */
+t('the fork licensed an interference edge, and nothing was destroyed by the deletion',
+  // The fork, by name on both branches, which is the admitting condition: both
+  // are dependents of one concept and neither gates the other, so `assemble` may
+  // open them together and the gate ordering will not stop it.
+  dependentsOf(MATHEMATICS, 'chinese-remainder').slice().sort().join(',')
+    === 'diophantine-equations,fermat-euler'
+  && !prerequisitesOf(MATHEMATICS, 'diophantine-equations').includes('fermat-euler')
+  && !prerequisitesOf(MATHEMATICS, 'fermat-euler').includes('diophantine-equations')
+  // The edge, with the `rationale` its kind requires.
+  && MATHEMATICS.edges.some(e => e.kind === 'interferes_with'
+    && e.from === 'fermat-euler' && e.to === 'diophantine-equations' && !!e.rationale)
+  // Stated once and read both ways, so it is not also declared in reverse.
+  && MATHEMATICS.edges.filter(e => e.kind === 'interferes_with'
+    && [e.from, e.to].includes('fermat-euler')
+    && [e.from, e.to].includes('diophantine-equations')).length === 1
+  // AND THE GUARD THAT MEASURED THE COLLISION A PROMOTION EARLY: the sibling's
+  // pattern refuses the title and this concept's takes it, which is the row the
+  // seventy-first wrote into MUST_NOT with that reason attached.
+  && !CONGRUENCES_AND_RESIDUES.concepts.find(c => c.id === 'fermat-euler')
+    .scope.match.test("Fermat's Last Theorem")
+  && P72.scope.match.test("Fermat's Last Theorem")
+  // Nothing destroyed: no credit edge touched the id and no surviving node named
+  // it in any of the three fields a deletion silently strands.
+  && MATHEMATICS.edges.filter(e => e.kind === 'encompasses'
+    && [e.from, e.to].includes('diophantine-equations')).length === 0
+  && AREAS.flatMap(a => a.nodes).every(n =>
+    !(n.confusedWith ?? []).some(x => (x.id ?? x) === 'diophantine-equations')
+    && !(n.exercises ?? []).includes('diophantine-equations')
+    && !(n.encompasses ?? []).includes('diophantine-equations')),
+  MATHEMATICS.edges.filter(e =>
+    e.from === 'diophantine-equations' || e.to === 'diophantine-equations')
+    .map(e => `${e.from}-${e.kind}->${e.to}`).join(' '))
+
+t('the root set SHRANK to two, asserted by name on both survivors',
+  roots(areaOntology(P72_AREA)).slice().sort().join(',')
+    === 'prime-distribution,primitive-roots'
+  && !roots(areaOntology(P72_AREA)).includes('diophantine-equations')
+  && roots(areaOntology(P72_AREA)).every(id => P72_AREA.nodes.some(n => n.id === id))
+  // THE MECHANISM, so the shrink is a consequence rather than the claim: the
+  // departing node had no dependents at all, so nothing inherited its place.
+  // That is the opposite of the seventieth, whose node had two.
+  && dependentsOf(MATHEMATICS, 'diophantine-equations').length === 0
+  // THE LIVE SIZE, moved here from the seventy-first's group. Three sizes across
+  // three consecutive departures of one area — 3, 3, 2 — which is why every one
+  // of those groups asserts members and this one asserts the count it moved.
+  && roots(areaOntology(P72_AREA)).length === 2,
+  roots(areaOntology(P72_AREA)).join(', '))
+
+t('five nodes, seven departures, twelve of territory — and NO departure of clearance left',
+  // THE LIVE NODE AND DEPARTURE COUNTS, moved here from the seventy-first's
+  // group.
+  P72_AREA.nodes.length === 5
+  && (P72_AREA.departed ?? []).length === 7
+  && (P72_AREA.departed ?? []).slice().sort().join(',')
+    === 'chinese-remainder,diophantine-equations,division-algorithm,euclidean-algorithm,'
+      + 'fermat-euler,linear-congruences,modular-arithmetic'
+  // Territory is still TWELVE, for the FIFTH consecutive departure, because a
+  // departure is coverage that moved rather than coverage lost.
+  && STUB_FLOOR_TERRITORY(P72_AREA) === 12
+  && AREAS.filter(a => a.nodes.length + (a.departed?.length ?? 0) < 5).length === 0
+  // THE BLOCK, ON THE LITERAL, as the bound it is: this departure fits and a
+  // sixth does not. The check is `< 5`, so an area may sit ON the floor and not
+  // below it.
+  && P72_AREA.nodes.length >= 5
+  && P72_AREA.nodes.length - 1 < 5
+  && AREAS.filter(a => a.nodes.length < 5).length === 0
+  // Every departure is an authored concept and none is also listed as a node.
+  && (P72_AREA.departed ?? []).every(id =>
+    isTeachable(MATHEMATICS, id) && !P72_AREA.nodes.some(n => n.id === id))
+  // THE THREE AREAS NOW ON THE LITERAL, by name, so the next run reads the
+  // constraint rather than rediscovering it. This area has joined the two that
+  // were already there.
+  && AREAS.filter(a => a.nodes.length === 5).map(a => a.id).slice().sort().join(',')
+    === 'algebra-foundations,linear-algebra,number-theory'
+  // AND BLOCKED IS NOT EXHAUSTED: a ready node is sitting in this area and
+  // cannot be taken, which is the whole shape of the decision a person is owed.
+  && P72_READY.some(n => n.id === 'primitive-roots')
+  && P72_AREA.nodes.some(n => n.id === 'primitive-roots'),
+  `${P72_AREA.nodes.length} nodes + ${(P72_AREA.departed ?? []).length} departed `
+  + `= ${STUB_FLOOR_TERRITORY(P72_AREA)} territory`)
+
+t('the live ready field is SIXTEEN, by name, and this group is the only one that says so',
+  P72_READY.map(n => n.id).slice().sort().join(',')
+    === ['binary-operations', 'cardinality', 'combinatorial-identities',
+      'complex-numbers', 'constructions', 'graph-algorithms', 'graphs-of-functions',
+      'jordan-normal-form', 'linear-inequalities', 'non-euclidean-geometry',
+      'primitive-roots', 'quadratic-forms', 'sampling-and-bias',
+      'singular-value-decomposition', 'supremum-and-completeness',
+      'word-problems'].slice().sort().join(','),
+  `${P72_READY.length} ready: ${P72_READY.map(n => n.id).slice().sort().join(' ')}`)
+t('the field FELL to sixteen, because the node spent had no dependents to replace it',
+  !P72_READY.some(n => n.id === 'diophantine-equations')
+  && isTeachable(MATHEMATICS, 'diophantine-equations')
+  // The mechanism: no dependents, so nothing arrived. The two promotions before
+  // this one each had a dependent inherit the place and the field held at
+  // seventeen twice; this is the first spend in three with no yield at all.
+  && dependentsOf(MATHEMATICS, 'diophantine-equations').length === 0
+  && P72_READY.length === 16
+  // AND SIX OF THE SIXTEEN ARE FLOOR-BLOCKED, by name and by area, which is the
+  // figure that matters to whoever selects next: three in `algebra-foundations`,
+  // three in `linear-algebra`, and `primitive-roots` makes a seventh in this
+  // area as of today. A reader who takes the field size for the choosable set
+  // will pick a node nobody can take, which is what the two established guards
+  // exist to prevent.
+  && P72_READY.filter(n => AREAS.find(a => a.nodes.some(m => m.id === n.id))
+    .nodes.length === 5).map(n => n.id).slice().sort().join(',')
+    === 'complex-numbers,jordan-normal-form,linear-inequalities,primitive-roots,'
+      + 'quadratic-forms,singular-value-decomposition,word-problems',
+  `${P72_READY.length} ready; dependents: `
+  + `${dependentsOf(MATHEMATICS, 'diophantine-equations').join(' ') || 'none'}`)
+
+/*
+ * THE ARMATURE: NOTHING SPENT AND NOTHING EMPTIED, for the first time in five
+ * departures from this area — and a durability RESTORED by the floor, which is a
+ * route armature.ts's own note had not considered.
+ *
+ * That note concluded this region "has run out of the property the sixtieth's
+ * note asked for", on the argument that a durable anchor is one whose gate is
+ * unwritten and the gate of such a node is the area's cheapest next filing. The
+ * argument is about an area that can still release nodes. This one cannot, so
+ * every node here is durable while the block holds. Asserted as the block plus
+ * the anchors being untouched, because the conclusion is the same as the note's
+ * and the reason is the opposite.
+ */
+t('no anchor was emptied and none was spent, and the floor is what made them durable',
+  (regionBy('hasspab').anchors ?? []).slice().sort().join(',')
+    === 'prime-distribution,primitive-roots,quadratic-reciprocity'
+  && !(regionBy('hasspab').anchors ?? []).includes('diophantine-equations')
+  && (regionBy('hasspab').anchors ?? []).every(id =>
+    P72_AREA.nodes.some(n => n.id === id))
+  // NOTHING SPENT: the departing node is a prerequisite of none of the three, so
+  // no anchor's readiness moved. `primitive-roots` was already ready before this
+  // promotion — the seventy-first made it so — and the other two are not.
+  && (regionBy('hasspab').anchors ?? []).every(id =>
+    !prerequisitesOf(MATHEMATICS, id).includes('diophantine-equations'))
+  && !P72_READY.some(n => n.id === 'quadratic-reciprocity')
+  && !P72_READY.some(n => n.id === 'prime-distribution')
+  // And the floor is what the durability now rests on, which is the claim worth
+  // asserting because it expires the moment a person frees this area.
+  && P72_AREA.nodes.length === 5
+  && armatureFaults.length === 0
+  && armatureProblems(conceptIdsByArea, authoredSubjectIds).length === 0,
+  `${(regionBy('hasspab').anchors ?? []).join(' ')}; `
+  + `faults: ${armatureFaults.join('; ') || 'none'}`)
+
+/*
+ * THE PATTERN IS THE NODE'S OWN, AND FOR THE FIRST TIME IN THIS SUBJECT THE ROWS
+ * WERE ALREADY WRITTEN AGAINST IT — as a PROHIBITION on the neighbour.
+ *
+ * The seventy-first put ['Fermat's Last Theorem', ['fermat-euler']] into MUST_NOT
+ * with the comment that the title belongs to this node. So the positive rows
+ * added here and that prohibition are the pair that pins the width from both
+ * sides, which is the shape the `sigma-notation` rows are admitted under.
+ *
+ * THE OVER-REACH IS "Fermat's Last Theorem" AND IT IS TAKEN DELIBERATELY. The
+ * material names the theorem, says descent settles the exponent 4, and says the
+ * general statement is out of reach of anything in this build — so it claims the
+ * title and not the theorem. Narrowing the pattern instead would leave a real
+ * and relevant page belonging to nobody, since the prohibition already keeps it
+ * from the only other candidate.
+ *
+ * THE SHORTFALL IS "Pythagorean triple", asserted as a shortfall. The third
+ * knowledge point is entirely about parametrising the integer solutions of
+ * a² + b² = c² and this pattern does not reach that title — `pythagoras` owns the
+ * geometry and the recognition rows reflect it, so the integer reading has no
+ * branch. Recorded rather than fixed: widening a pattern in the same change that
+ * adds material moves the recognition figure and the written-concept count at
+ * once.
+ */
+t('its own pattern decides its three titles, and the prohibition on the sibling still holds',
+  P72.fidelity === 'checked'
+  && ['Diophantine equation', "Fermat's Last Theorem", "Pell's equation"]
+    .every(title => P72.scope.match.test(title))
+  // The sibling's pattern still refuses the shared title, which is what makes
+  // the first row unambiguous rather than merely true.
+  && !CONGRUENCES_AND_RESIDUES.concepts.find(c => c.id === 'fermat-euler')
+    .scope.match.test("Fermat's Last Theorem")
+  // And this pattern does not reach back the other way either.
+  && !P72.scope.match.test("Fermat's little theorem")
+  && !P72.scope.match.test("Euler's totient function")
+  // THE SHORTFALL, asserted as one.
+  && !P72.scope.match.test('Pythagorean triple')
+  && !P72.scope.match.test('Proof by infinite descent')
+  // And the composed atlas agrees, which is the half a pattern test cannot see.
+  && conceptsInOffering(MATHEMATICS, thm('Diophantine equation'))
+    .some(c => c.id === 'diophantine-equations')
+  && conceptsInOffering(MATHEMATICS, thm("Fermat's Last Theorem"))
+    .map(c => c.id).join(',') === 'diophantine-equations',
+  `checked: ${P72.fidelity}`)
+
+/*
+ * THE AREA AND THE HOST BOTH DESCRIBE WHAT THEY NOW HOLD, which is the half of a
+ * promotion a learner actually reads and the half no structural check sees.
+ */
+t('the area stopped claiming the departed layer, and the host discharged its own deferral',
+  /`diophantine-equations`, authored into the same subject/.test(P72_AREA.covers)
+  && !/which equations have whole-number solutions/.test(P72_AREA.covers)
+  && /first of the seven departures to go SIDEWAYS/.test(P72_AREA.covers)
+  // The layers it still keeps are untouched, so the edit was a narrowing.
+  && /how the primes are spread/.test(P72_AREA.covers)
+  && /which classes are squares/.test(P72_AREA.covers)
+  // The host's own `covers` names what this concept adds, in its own words, and
+  // DISCHARGES the deferral that pointed at it — asserted as the discharge
+  // rather than by deleting the conjunct, which is this subject's settled repair
+  // for a prose locator and is now applied for the third time.
+  && /THE SAME EQUATION ASKED OVER THE INTEGERS/
+    .test(CONGRUENCES_AND_RESIDUES.subject.covers)
+  && /WHETHER A SHAPE HAS INFINITELY MANY SOLUTIONS/
+    .test(CONGRUENCES_AND_RESIDUES.subject.covers.replace(/\s+/g, ' '))
+  && /that deferral is DISCHARGED/.test(CONGRUENCES_AND_RESIDUES.subject.covers)
+  && !/also now directly above: the pair of/.test(CONGRUENCES_AND_RESIDUES.subject.covers)
+  // Including the limits the material is careful about, since those are the
+  // clauses a later promotion is most likely to over-read: the obstruction does
+  // not prove existence, the parametrisation's completeness is not established,
+  // and Fermat's Last Theorem is named rather than proved.
+  && /What no modulus ever does is prove a solution EXISTS/
+    .test(CONGRUENCES_AND_RESIDUES.subject.covers)
+  && /catches every primitive triple/.test(CONGRUENCES_AND_RESIDUES.subject.covers)
+  && /claims the title and not the theorem/
+    .test(CONGRUENCES_AND_RESIDUES.subject.covers),
+  `area still claims it: `
+  + `${/which equations have whole-number solutions/.test(P72_AREA.covers)}`)
 t('and the composed graph has no structural problems after this one either',
   shippedAtlasProblems().length === 0,
   shippedAtlasProblems().join('; '))

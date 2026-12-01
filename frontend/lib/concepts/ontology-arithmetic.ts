@@ -1012,6 +1012,17 @@ const CONCEPTS: Concept[] = [
             {
               label: 'Group to the left, as the convention says',
               detail: '(20 − 8) − 5 = 12 − 5 = 7.',
+              socratic:
+                'Neither of the two things you have learned to read with says anything here. The '
+                + 'agreement ranks multiplication above addition, and there is no multiplication in '
+                + '20 − 8 − 5 — just two minus signs of exactly the same kind, with nothing to '
+                + 'separate them by rank; and there is no bracket anywhere, so nothing is '
+                + 'overruling anything. That leaves a second thing you cannot work out and have to '
+                + 'be handed: where two operations of the same rank stand side by side, the left '
+                + 'one goes first. Which subtraction does that make you do first, and what does the '
+                + 'whole thing come to? And what was it about this expression in particular that '
+                + 'left you needing to be told anything at all, when 2 + 3 · 4 needed nothing '
+                + 'beyond the one agreement you already had?',
             },
             {
               label: 'Group to the right, to see what is at stake',
@@ -1019,6 +1030,16 @@ const CONCEPTS: Concept[] = [
                 '20 − (8 − 5) = 20 − 3 = 17. Not the same, so subtraction really is ' +
                 'non-associative and the convention is doing load-bearing work rather than ' +
                 'breaking a tie that does not matter.',
+              socratic:
+                'You have 7, and you reached it by being told which end to start from rather than '
+                + 'by working anything out — which leaves the obvious thing untried. Put the bracket '
+                + 'round the other pair instead and work out 20 − (8 − 5). Now weigh the two numbers '
+                + 'against each other, because a convention can be doing either of two quite '
+                + 'different jobs: breaking a tie between routes that were always going to arrive '
+                + 'at the same place, or deciding which place you arrive at. Which job is this one '
+                + 'doing? And what does that mean has to be supplied, over and above the three '
+                + 'numbers and the two minus signs, before 20 − 8 − 5 is worth any definite number '
+                + 'at all?',
             },
             {
               label: 'The same for division',
@@ -1026,6 +1047,14 @@ const CONCEPTS: Concept[] = [
                 '36 / 6 / 3 is (36 / 6) / 3 = 2, not 36 / (6 / 3) = 18. Addition and ' +
                 'multiplication are associative, which is exactly why nobody ever needs this rule ' +
                 'for them.',
+              socratic:
+                'Now change the operation and keep the shape: read 36 / 6 / 3 both ways round, as '
+                + 'you have just read the subtraction twice, and a 2 and an 18 come out of it — so '
+                + 'whatever is going on here was never about minus signs. The part worth more than '
+                + 'either answer is what happens when you try those same two readings on 4 + 5 + 6, '
+                + 'and on 2 · 3 · 5, where you already settled that which pair you take first is '
+                + 'yours to choose. Why has nobody ever had to teach you a left-to-right rule for '
+                + 'those two, and what does that tell you this rule is really a rule about?',
             },
           ],
           answer: '7',
@@ -1072,6 +1101,16 @@ const CONCEPTS: Concept[] = [
               detail:
                 'It is the number you add to 9 to get 4. Among the whole numbers there is none, ' +
                 'because adding to 9 only ever gets bigger.',
+              socratic:
+                'Checking 137 − 133 = 4 is something you can already do without subtracting '
+                + 'again: add the 4 back onto the 133 and watch 137 appear. That check is a '
+                + 'definition in disguise — it says what the answer to a subtraction is by saying '
+                + 'what it must do when you add it back. So before working anything out, say what '
+                + 'the answer to 4 − 9 has to do when it is added back to the 9. Then go looking '
+                + 'for it among the numbers you have, climbing through 9 + 0, 9 + 1, 9 + 2 and on. '
+                + 'How far do you have to climb before you can say the search will never succeed, '
+                + 'and what is it about adding that lets you say so without trying every number '
+                + 'there is?',
             },
             {
               label: 'Extend the line so there is one',
@@ -1079,6 +1118,17 @@ const CONCEPTS: Concept[] = [
                 'Going five steps below zero gives −5, and 9 + (−5) = 4 as required. The ' +
                 'extension is made so that the answer exists, which is the usual reason a number ' +
                 'system grows.',
+              socratic:
+                'Nothing in that search showed the answer does not exist. It showed only that the '
+                + 'answer is not among the numbers you were counting with — so let the line run on '
+                + 'past zero, and name each new place by how many steps below zero it sits. That '
+                + 'much is handed to you; which of the new places answers 4 − 9 is not. Use the '
+                + 'requirement you just stated to pick it out. Then make that requirement do the '
+                + 'second job a constraint did for the remainder of 137 ÷ 19, where it was what '
+                + 'left one pair of answers standing instead of many: if somebody offered a '
+                + 'different one of the new numbers instead of yours, what single sum would you '
+                + 'work out to refuse it, and why does that leave 4 − 9 worth exactly one number '
+                + 'rather than any of several?',
             },
             {
               label: 'What is kept',
@@ -1086,6 +1136,20 @@ const CONCEPTS: Concept[] = [
                 'Every law of arithmetic — commutativity, associativity, distributivity — is ' +
                 'required to keep holding on the larger line. That requirement is what fixes the ' +
                 'sign rules, as the next point shows; they are consequences, not conventions.',
+              socratic:
+                'You have more numbers than you started with, and an unasked question about the '
+                + 'old ones. Reordering 8 · 7 · 125 into (8 · 125) · 7 was allowed because '
+                + 'multiplication is commutative and associative, and every check ever run on '
+                + 'those two permissions was run on counting numbers — while the line has just '
+                + 'grown underneath them. So take seriously the other possibility: that the new '
+                + 'numbers arrive with rules of their own and the old permissions stop at zero. '
+                + 'What becomes of that reordering the moment one of the three numbers sits below '
+                + 'zero, and what would it cost you across the written methods you have already '
+                + 'built, if every one of them held only until a minus sign turned up? Now suppose '
+                + 'you refuse that cost and insist instead that every law of arithmetic goes on '
+                + 'holding across the whole longer line. Insisting has bought you no new freedom — '
+                + 'so when the next person asks what the new numbers are allowed to do, what is it '
+                + 'that answers them?',
             },
           ],
           answer: '−5',
@@ -1106,18 +1170,56 @@ const CONCEPTS: Concept[] = [
             {
               label: 'Start from something certainly zero',
               detail: '(−3) · 0 = 0, and 0 can be written as 7 + (−7).',
+              socratic:
+                'Multiplying (−3) by 7 is something you can still act out — a loss of three, '
+                + 'taken seven times over. Multiplying it by −7 is not: nothing ever gets done '
+                + 'minus-seven times, so for the first time there is no counting left to do, and '
+                + 'all you carried out of the last point was the insistence that the old laws go '
+                + 'on holding. A law has to be applied to something true, though, and a true '
+                + 'statement about (−3)·(−7) is precisely what you have not got. So look for one '
+                + 'you have got. Of all the products you could write down with a −3 in them, '
+                + 'which single one is settled beyond any argument about what negatives are '
+                + 'allowed to do, and what is it equal to? Notice then that the statement you '
+                + 'just wrote has no −7 anywhere in it, and the −7 is the whole object of the '
+                + 'exercise. Whatever that product came to can itself be written in more than one '
+                + 'way: which way of writing it smuggles a −7 inside a product whose value you '
+                + 'have just called certain, and what has to sit beside that −7 for the two of '
+                + 'them together to still be worth nothing?',
             },
             {
               label: 'Distribute',
               detail:
                 '(−3)·(7 + (−7)) = (−3)·7 + (−3)·(−7). The left side is 0, and (−3)·7 = −21 ' +
                 '(a negative amount taken seven times). So −21 + (−3)·(−7) = 0.',
+              socratic:
+                'What you are holding now is a −3 multiplying a sum of two things, and the last '
+                + 'time one of those came past you — 23 lots of (40 + 7) — you broke it into a '
+                + 'piece for each part of the sum, and you were careful at the time to name the '
+                + 'permission that let you. Nobody has rechecked that permission below zero; what '
+                + 'you did instead, at the end of the last point, was insist that it still holds. '
+                + 'So spend it, and break this product up the same way. Two pieces fall out. One '
+                + 'of them is a loss of three taken seven times, which you can act out and put a '
+                + 'number to; the other is the very thing you set out to find, so it has to be '
+                + 'left standing exactly as it is. What is the whole product worth, by the '
+                + 'certainty you started from — and once the piece you can compute is written in, '
+                + 'what does that leave you holding about the piece you cannot?',
             },
             {
               label: 'Solve for the unknown product',
               detail:
                 '(−3)·(−7) must be whatever adds to −21 to give 0, which is 21. Nothing was ' +
                 'chosen here — the distributive law left exactly one option.',
+              socratic:
+                'The line in front of you has exactly one unknown in it, and you have met its '
+                + 'shape already: 4 − 9 was settled by asking what the answer had to do when it '
+                + 'was added back onto the 9. Ask that of this unknown and you have its value. '
+                + 'Then set it against the sign rule most people half-remember, the one holding '
+                + 'that two minus signs give a minus, which here would make the product −21: add '
+                + 'that rival on to the −21 you already have and see whether the line survives '
+                + 'it. Now look back across the steps that brought you here — at which of them '
+                + 'was there a choice of yours to be made, and what would somebody have to give '
+                + 'up in order to hold that a negative times a negative comes to anything other '
+                + 'than what you got?',
             },
             {
               label: 'Why this is worth knowing as a derivation',
@@ -1125,6 +1227,18 @@ const CONCEPTS: Concept[] = [
                 'A remembered sign rule is forgettable and gets misapplied to addition, where it ' +
                 'is false: (−3) + (−7) is −10, not 10. A derivation does not transfer to the ' +
                 'wrong operation, because the step it rests on is about multiplying.',
+              socratic:
+                'Somebody leaves with the four words "two negatives make a positive" and meets '
+                + '(−3) + (−7). The words fit that line perfectly — there are two negatives in it '
+                + '— so they write 10. Walk the extended line from the first point of this '
+                + 'concept instead, three places below zero and then seven further, and you will '
+                + 'see what the sum is really worth, so the four words have gone wrong somewhere '
+                + 'while staying perfectly grammatical. Now try running what you actually did on '
+                + 'their sum rather than on the product: your opening move was to multiply a −3 by '
+                + 'nothing at all, and your second was to break the result across a sum. Which of '
+                + 'those two has nothing to answer to it when the −3 and the −7 are merely being '
+                + 'added, and what is it that a derivation therefore carries with it that four '
+                + 'remembered words do not?',
             },
           ],
           answer: '21',
@@ -1145,10 +1259,33 @@ const CONCEPTS: Concept[] = [
             {
               label: 'Settle the bracket first',
               detail: '3 − 8 = −5, by the extension in the first point.',
+              socratic:
+                'Everything that is to be taken away from the 5 sits inside the bracket, and read '
+                + 'on its own it is 3 − 8 — the same shape as the 4 − 9 this concept opened with, '
+                + 'a subtraction the counting numbers had no answer to at all. So on the old line '
+                + 'this whole expression could not have been read: the amount to be taken away was '
+                + 'not a number. It is one now, so find it the way 4 − 9 was found, by asking what '
+                + 'has to be added onto the 8 to land on the 3. Then look at the single number the '
+                + 'bracket has turned into, and at what the line asks you to do with it next. In '
+                + 'every subtraction you have carried out before this one, what was true of the '
+                + 'amount being taken away that is not true of this one?',
             },
             {
               label: 'Subtract that',
               detail: '5 − (−5) = 5 + 5 = 10, because subtracting a negative adds its size.',
+              socratic:
+                'Only one thing in this concept has ever settled a subtraction for you, and it has '
+                + 'not been withdrawn: the answer to 5 − (−5) is whatever number, added onto that '
+                + '−5, brings you to 5. Put the two of them on the extended line — one five places '
+                + 'below zero, the other five above — and count what it takes to get from the first '
+                + 'to the second. Then run the same test on the answer somebody reaches by treating '
+                + 'the bracket as simply a five to be taken away, so that their line reads 5 − 5 '
+                + 'and their answer is 0: add that 0 onto the −5 and see where it lands. Which of '
+                + 'the two answers does the requirement allow? And then the thing worth carrying '
+                + 'away: 5 − 5 really does come to 0, and the only difference between that line and '
+                + 'yours is the sign of the five being taken away — so what has taking away a '
+                + 'number from below zero done with the size of that five, to leave the two answers '
+                + 'ten apart?',
             },
             {
               label: 'The other route, and the trap in it',
@@ -1156,6 +1293,18 @@ const CONCEPTS: Concept[] = [
                 'Distributing instead: 5 − 3 + 8 = 10. Same answer — note the sign of the 8 ' +
                 'flipped. Writing 5 − 3 − 8 = −6 is the error, and it comes from applying the ' +
                 'minus to the 3 and forgetting the 8.',
+              socratic:
+                'There is a second route, in which the bracket is never worked out at all and the 3 '
+                + 'and the 8 are each dealt with where they stand. Somebody taking it writes '
+                + '5 − 3 − 8 and gets −6, and you can be certain they are wrong, because you '
+                + 'already have 10 from a route you tested. Their line is not wrong everywhere, '
+                + 'though — one of the two numbers that were inside the bracket has been handled '
+                + 'exactly as it had to be. Which one is that, and what would the line have to do '
+                + 'with the other one instead for it to come out at 10? Once you have that second '
+                + 'piece, set it beside what you did to the −5 a step ago and say why the two are '
+                + 'the same move. Then the part worth keeping: every sum that person actually '
+                + 'carried out is correct — 5 − 3 is 2, and 2 − 8 is −6 — so if none of their '
+                + 'arithmetic is wrong, where does their mistake live?',
             },
           ],
           answer: '10',

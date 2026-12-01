@@ -1,7 +1,77 @@
 /**
  * Congruences and residues — the nineteenth subject, founded on a decline that
- * named what the material IS rather than refusing it, and three concepts deep as
- * of the SEVENTIETH promotion.
+ * named what the material IS rather than refusing it, and FIVE concepts deep as
+ * of the SEVENTY-SECOND promotion.
+ *
+ * That count was wrong before this edit: it said "three concepts deep as of the
+ * SEVENTIETH", and the seventy-first authored a fourth without touching it or
+ * adding a section of its own here. The fix is the count; the lesson is that a
+ * depth stated in a header is a live figure and belongs wherever the file's
+ * other live figures are asserted, which for this file is the `EDGES` comment
+ * and tests/concepts-logic.mjs. A header is the right place for an ARGUMENT and
+ * the wrong place for a number nobody checks.
+ *
+ * ── THE FIFTH CONCEPT, AND THE FIRST FORK IN THIS SUBJECT ─────────────────
+ *
+ * `diophantine-equations` was a node of `number-theory` one step SIDEWAYS from
+ * `fermat-euler` rather than above it, reading "Equations required to have
+ * integer solutions, where existence is the hard question and descent is the
+ * classical tool". That `is` is the specification the material is held to, and
+ * it has two clauses where the four points below have four, so the mapping is
+ * argued rather than applied — the same situation `chinese-remainder` was in and
+ * resolved the same way:
+ *
+ *  - The first clause, "equations required to have integer solutions", splits
+ *    into the case that HAS a criterion and the case that has none. The first
+ *    point is linear: `gcd(a, b)` divides `c` or there are no solutions, and
+ *    then there is a whole family of them. The second point is everything else,
+ *    where the only cheap thing to establish is ABSENCE, by reducing at a
+ *    modulus.
+ *  - "Existence is the hard question" is not a knowledge point; it is why the
+ *    second point exists and why it is the one with no procedure in it. Which
+ *    modulus refutes an equation is a choice and the point says so instead of
+ *    pretending to a method.
+ *  - The second clause, descent, is the fourth point. The third point is the
+ *    one the `is` does not mention at all and the prerequisite demands:
+ *    `pythagoras` hands this concept the one equation of the subject that is
+ *    certain to have solutions, and a concept about existence that never writes
+ *    down an equation with infinitely many of them would be teaching only the
+ *    negative half.
+ *
+ * THE FORK IS THE STRUCTURAL NEWS AND IT ANSWERS A QUESTION THE SEVENTY-FIRST
+ * LEFT OPEN IN THOSE WORDS. That promotion established that this subject was a
+ * CHAIN of four, that every pair in a chain is ordered by gating, and therefore
+ * that "no internal `interferes_with` is expressible in it at all until it
+ * forks". It forks here: `chinese-remainder` now gates `fermat-euler` and this
+ * concept, and neither gates the other, so `assemble` may open both in one
+ * session. And the pair that becomes expressible is the one the build had
+ * already written a guard about — two theorems of Fermat, one an identity that
+ * always holds and one an equation that almost never does. The edge is declared
+ * in `EDGES` below with the argument; what matters here is that the condition
+ * the predecessor named is the condition that fired.
+ *
+ * WHAT THIS CONCEPT IS FOR, PUT IN ONE LINE: the four concepts below ask which
+ * CLASS satisfies something, and this one asks which INTEGERS do. The pivot is a
+ * sentence `linear-congruences` writes and does not follow up — "because ≡ means
+ * m divides ax − b, the congruence is the two-unknown equation ax − my = b
+ * written shorter". That equation has been sitting in this subject since its
+ * second concept with only one of its two readings used.
+ *
+ * THE MATERIAL RE-USES THE PREREQUISITES' OWN ARITHMETIC, which is the
+ * discipline this family states, and the first point is the strongest case of it
+ * in the file: it runs entirely on the Bézout identity `euclidean-algorithm`
+ * computed and `linear-congruences` divided down, with the same 84, 360, 36, 12,
+ * 7, 30, 3 and 9. Reading 1 = 13·7 − 3·30 over the integers rather than as an
+ * inverse produces (39, −9) and then (9, −2), and that 9 is the class the
+ * predecessor stopped at. One identity, four concepts, and no second run of the
+ * algorithm anywhere.
+ *
+ * THE TWO NEW MODULI ARE 4 AND 3 AND EACH IS THE SMALLEST THAT WORKS. The
+ * subject has run on 12, 7, 30, 210 and their parts throughout, and the second
+ * point needs a modulus at which the squares do NOT fill the classes — 4 is the
+ * first — while the fourth needs the modulus the equation already contains,
+ * which is 3. Re-using 12 would have been re-using a modulus chosen for other
+ * reasons, and the point of both is that the modulus is the judgement.
  *
  * ── THE THIRD CONCEPT, AND THE SECOND PREDICTION TO SURVIVE ───────────────
  *
@@ -520,23 +590,104 @@ const subject: Subject = {
     + 'gap 4 − 4 = 0. One modulus over it is gone: 15 = 3 × 5 gives the same four square roots of '
     + '1 (1, 4, 11, 14) against EIGHT reversible classes, a gap of 4, with 2 · 8 ≡ 1 and '
     + '7 · 13 ≡ 1 breaking the pattern. So the third part was right to refuse to call it a rule, '
-    + 'and this is the number that says why. What is NOT here is a boundary rather than a '
-    + 'backlog. Which exponent sends a power to 1 in general is `fermat-euler`, now directly '
-    + 'above — the 7¹⁰⁰ above is one square and a split exponent, not a theorem; φ(m) is never '
-    + 'used to find an inverse because Bézout also handles the case g is not 1; and the reversible '
-    + 'classes above are counted by LISTING them at two small moduli, so no multiplicative '
-    + 'counting function is introduced and the identity φ(n₁n₂) = φ(n₁)φ(n₂) — the one corollary '
-    + 'of the ninth part that cannot be stated without naming φ — is left where φ is. Which '
-    + 'classes are squares is `quadratic-reciprocity`; the ninth part asks only which classes '
-    + 'square to 1, settled by enumerating three or four of them. Equations required to have '
-    + 'whole-number solutions are `diophantine-equations`, also now directly above: the pair of '
-    + 'congruences in the seventh part is solved over the integers, but the question asked is '
-    + 'always which CLASS, never which integers satisfy a shape. And the digit-sum test for '
+    + 'and this is the number that says why. Tenth, WHICH EXPONENT SENDS A POWER TO 1 IS A '
+    + 'COUNT OF CLASSES, WHICH IS WHAT MAKES A POWER CHEAP. The argument is the second part '
+    + 'read backwards. Multiplying by a class coprime to m shuffles the reversible classes '
+    + 'among themselves, so the product of all of them is unchanged — and that product is '
+    + 'coprime to m and therefore cancels, which is the third part\'s condition doing the only '
+    + 'step that needs permission. Write φ(m) for how many reversible classes there are; then '
+    + 'a^φ(m) ≡ 1 for every a coprime to m. At a prime every nonzero class is reversible, so '
+    + 'φ(p) = p − 1 and the statement is Fermat\'s little theorem: 3⁶ = 729 = 7·104 + 1. Modulo '
+    + '12, φ(12) = 4 because 1, 5, 7 and 11 are the four the third part found, and 7⁴ = 2401 = '
+    + '12·200 + 1. Two things this does NOT say, both of which the material is careful about. '
+    + 'φ(m) is AN exponent that works and not the least — 7² ≡ 1 (mod 12) already, so the least '
+    + 'is 2, and what is true in general is only that the least DIVIDES φ(m). And the '
+    + 'coprimality is necessary rather than convenient: if a^e ≡ 1 at all then a^(e−1) is a '
+    + 'reverse for a, so the 12 − 4 = 8 classes without one have no exponent whatever, not '
+    + 'merely a larger one. The cash value is the other slot. The second part reduces a BASE '
+    + 'modulo m; this reduces an EXPONENT modulo φ(m), by writing e = qφ(m) + r and splitting '
+    + 'a^e = (a^φ(m))^q · a^r ≡ a^r. So 11¹⁰⁰ modulo 210 is 11⁴, since 100 = 48·2 + 4, and '
+    + '11⁴ = 14641 = 210·69 + 151 — four multiplications instead of a hundred, and the error to '
+    + 'avoid is reducing the exponent modulo 210 instead, which leaves 100 untouched and so '
+    + 'announces itself nowhere. Eleventh, φ IS COMPUTABLE BECAUSE IT MULTIPLIES OVER COPRIME '
+    + 'PARTS, AND THAT IS THE NINTH PART\'S BIJECTION RESTRICTED. A class is coprime to m₁m₂ '
+    + 'exactly when it is coprime to each part, so the bijection between classes modulo m₁m₂ '
+    + 'and pairs of residues carries reversible classes to pairs of reversible ones: '
+    + 'φ(m₁m₂) = φ(m₁)φ(m₂) for coprime parts. φ(210) = φ(7)·φ(30) = 6 × 8 = 48 on the same '
+    + 'coprime pair the seventh part solved a congruence at, and the full factorisation agrees: '
+    + '210 = 2·3·5·7 gives 1 × 2 × 4 × 6 = 48. A prime power is direct — φ(p^k) = p^k − p^(k−1), '
+    + 'the multiples of p being the only classes sharing a factor — so the two together compute '
+    + 'φ of anything factored. THE COPRIMALITY IS NOT DECORATION AND THE FAILURE IS A COUNT '
+    + 'AGAIN: 12 = 2 × 6 would give φ(2)φ(6) = 1 × 2 = 2 against a true 4, and a non-coprime '
+    + 'split can only ever UNDER-count, since φ(m) ≥ φ(d)φ(m/d) with equality exactly when '
+    + 'gcd(d, m/d) = 1. So the shortfall 4 − 2 = 2 is a verdict on the SPLIT, and it closes the '
+    + 'loop: the ninth part measured unreachable residue pairs at moduli sharing a factor, and '
+    + 'these are the classes those missing pairs were counting. Twelfth, THE SAME EQUATION ASKED '
+    + 'OVER THE INTEGERS INSTEAD OF OVER THE CLASSES, WHICH IS A DIFFERENT QUESTION WITH THE SAME '
+    + 'CRITERION. The fifth part says a congruence IS the two-unknown equation ax − my = b '
+    + 'written shorter and then answers with a class; asked for the INTEGERS, ax + by = c is '
+    + 'solvable exactly when g = gcd(a, b) divides c, because the values ax + by takes are '
+    + 'precisely the multiples of g — and then there is a whole family, (x₀ + (b ÷ g)t, '
+    + 'y₀ − (a ÷ g)t), since a(b ÷ g) − b(a ÷ g) = 0 makes the two changes cancel. 84x + 360y = '
+    + '36 divides by 12 into 7x + 30y = 3, which is the fifth part\'s own reduction, and '
+    + '1 = 13·7 − 3·30 scaled by 3 gives (39, −9); one step of the family lands on (9, −2), where '
+    + 'the 9 is the class that part stopped at. 84x + 360y = 30 has NO solutions and the proof is '
+    + 'one division: 30 = 12·2 + 6, and every value of the left-hand side is a multiple of 12. '
+    + 'BEYOND LINEAR THERE IS NO SUCH CRITERION AND THE CHEAP WORK IS REFUTATION. Because the '
+    + 'second part makes congruence respect + and ×, an integer solution is a solution at EVERY '
+    + 'modulus, so one modulus at which the reduced equation fails is a proof the original has no '
+    + 'solutions at all: squares are 0 or 1 mod 4, so x² + y² is 0, 1 or 2 and never 3, and '
+    + 'x² + y² = 2027 dies on 2027 = 4·506 + 3 after four squarings and one division. The test is '
+    + 'incomplete and specifically so — 21 = 4·5 + 1 survives it and is still no sum of two '
+    + 'squares, while squares mod 9 are {0, 1, 4, 7}, their pairwise sums reach seven of the nine '
+    + 'classes and miss 3 and 6, and 21 = 9·2 + 3. The ninth part makes those two tests ONE test: '
+    + 'a class mod 36 IS a pair of classes mod 4 and mod 9 and the parts may be chosen '
+    + 'independently, so the reachable counts multiply to 3 × 7 = 21 of the 36, leaving 15 '
+    + 'refutations. What no modulus ever does is prove a solution EXISTS. Thirteenth, WHETHER A '
+    + 'SHAPE HAS INFINITELY MANY SOLUTIONS OR ONLY THE ZERO ONE IS DECIDED BY THE SAME KIND OF '
+    + 'COUNT. `pythagoras`\' equation a² + b² = c² has infinitely many and they are generated '
+    + 'rather than searched for: m² − n², 2mn, m² + n² is a triple for every m > n > 0, since '
+    + 'the squares expand to (m² + n²)², and it is PRIMITIVE exactly when gcd(m, n) = 1 with the '
+    + 'parameters of opposite parity — m = 5, n = 2 gives 21, 20, 29 with 441 + 400 = 841, and '
+    + 'm = 5, n = 3 gives the genuine but doubled 16, 30, 34, which is 2·(8, 15, 17). That the '
+    + 'formula catches EVERY primitive triple is not established here; that exactly one leg is '
+    + 'even is, and by the twelfth part\'s own list, since two odd squares sum to 2 mod 4 and no '
+    + 'square is 2 there. Change one coefficient and the answer inverts: x² + y² = 3z² has only '
+    + '(0, 0, 0), because squares are 0 or 1 mod 3 and 0 + 0 is the only way to reach 0, so 3 '
+    + 'divides x and y; then z² = 3(u² + v²) puts 3 into z as well, and dividing the whole triple '
+    + 'by 3 returns the same equation in smaller unknowns — a DESCENT, which the positive '
+    + 'integers have no room for. And x² − 2y² = 1 is the third behaviour, infinitely many '
+    + 'generated from one: (3, 2) since 9 − 8 = 1, composed with itself into (17, 12) since '
+    + '(3 + 2√2)² = 17 + 12√2 and 289 − 288 = 1. What is NOT here is a boundary '
+    + 'rather than a backlog. Which classes are SQUARES is `quadratic-reciprocity`; the ninth '
+    + 'part asks only which classes square to 1, settled by enumerating three or four of them, '
+    + 'and the tenth asks which powers are 1 without ever asking which classes are reached. '
+    + 'When the reversible classes are all powers of a SINGLE one is `primitive-roots`, directly '
+    + 'above: the tenth part is explicit that the least exponent can be smaller than φ(m) and '
+    + 'that the least divides φ(m), and it stops there — a class whose least exponent IS φ(m) is '
+    + 'a generator, which is that concept\'s whole subject, and the proof that the least divides '
+    + 'φ(m) needs the group structure `binary-operations` is a node for. Nor is the asymmetry '
+    + 'that makes the discrete logarithm hard, which is the same concept and the reason RSA '
+    + 'belongs with `cryptographic-number-theory` rather than here, although the tenth part is '
+    + 'what makes the arithmetic cheap enough for it. Equations required to have '
+    + 'whole-number solutions were deferred from here to `diophantine-equations`, and that '
+    + 'deferral is DISCHARGED: the twelfth and thirteenth parts are it. The boundary the deferral '
+    + 'drew — "the question asked is always which CLASS, never which integers satisfy a shape" — '
+    + 'is now the hinge between the fifth part and the twelfth rather than the edge of the '
+    + 'subject. What is still outside it is the COMPLETENESS of those two accounts: that '
+    + 'm² − n², 2mn, m² + n² catches every primitive triple, and that a number is a sum of two '
+    + 'squares exactly when each of its prime factors congruent to 3 mod 4 occurs to an even '
+    + 'power, are both theorems about factorisation over the integers, and the twelfth part gives '
+    + 'an obstruction while saying in terms that the absence of one proves nothing. Fermat\'s '
+    + 'Last Theorem is named for the same reason and is further out again: descent settles the '
+    + 'exponent 4 and the general statement needs machinery nothing in this build touches, so the '
+    + 'material claims the title and not the theorem. And the digit-sum test for '
     + '9 is NOT here although 10 ≡ 1 (mod 9) is its reason: `divisibility`, two layers down, '
     + 'already proves it from the places and proves it for every number, so it is cited rather '
     + 'than given a second proof. No task below asks for a class, for a set or for a yes: the '
-    + 'engine grades an expression, so every question asks for a residue, a coefficient or a '
-    + 'count, and the worked examples are where every class is written out.',
+    + 'engine grades an expression, so every question asks for a residue, a coefficient, a count, '
+    + 'a side or a shortfall against one, and the worked examples are where every class is '
+    + 'written out.',
   medium: 'theorem',
   facetName: 'Concept',
   facetDoes: 'Which concept the statement has to be about.',
@@ -2064,9 +2215,1211 @@ const CONCEPTS: Concept[] = [
       },
     ],
   },
+  {
+    id: 'fermat-euler',
+    name: 'Fermat and Euler theorems',
+    subjectId: subject.id,
+    scope: {
+      id: 'fermat-euler',
+      label: 'Fermat and Euler theorems',
+      hint: 'fermat little theorem euler totient theorem phi function',
+      /*
+       * Carried verbatim from the map node, as every promotion since the fourth
+       * has carried its own, and for the reason they state: widening a pattern
+       * in the same change that adds material moves the recognition figure in
+       * tests/atlas.mjs and the written-concept count at once, and afterwards
+       * there is no way to say which edit moved which.
+       *
+       * THREE TITLE ROWS, ALL THREE THIS PROMOTION'S, which is where this
+       * differs from the two departures before it. The sixty-first and the
+       * seventieth each INHERITED a row written against the map node; nothing
+       * in tests/atlas.mjs mentioned this id before today, so the rows for
+       * "Fermat's little theorem", "Euler's theorem" and "Euler's totient
+       * function" are new assertions rather than rows that kept their meaning.
+       * All three are real articles and the pattern was measured against them
+       * before the rows were written, which is what `fidelity: 'checked'` has
+       * to mean here.
+       *
+       * THE OVER-REACH IS "Euler's theorem" AND IT IS TAKEN DELIBERATELY. There
+       * are a dozen theorems of Euler and the bare possessive claims the
+       * disambiguation page as well as the one about φ. It is left wide for the
+       * reason the previous concept left its own branch wide: the article under
+       * that exact title IS the totient theorem, and narrowing to
+       * /euler's theorem \(number theory\)/i would kill a live branch to avoid
+       * an offering that is at worst adjacent.
+       *
+       * THE SHORTFALL IS SHARPER THAN USUAL BECAUSE THE HOST NAMED IT.
+       * `modular-arithmetic`'s own scope comment hands "Modular exponentiation"
+       * to this concept by name — and this pattern does not take it, because the
+       * title says what is computed rather than whose theorem makes it cheap.
+       * The fourth point below is exactly that article's subject. It is a
+       * genuine miss recorded rather than fixed, and the repair is a row and a
+       * widening in some later authoring pass, not here. "Carmichael number" is
+       * the other one: the converse of the first point fails there, and no node
+       * of this area carries it.
+       *
+       * WIDENING TO /\bfermat\b/i IS NOT THE REPAIR and is the reason this is
+       * worth writing down rather than noting. "Fermat's Last Theorem" is a
+       * statement about whole-number solutions of a shape, which is
+       * `diophantine-equations` — still a node of this area, one step sideways —
+       * so the widening would hand this concept a page belonging to its own
+       * sibling. tests/atlas.mjs forbids it by name, and forbids "Euler's
+       * formula" the same way: that one is the planarity relation
+       * `graph-colouring-planarity` proves and the complex identity, neither of
+       * which is about φ.
+       */
+      match: /\b(fermat('|’)?s little theorem|euler('|’)?s (theorem|totient))\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'produce-the-power-of-a-class-that-returns-to-1-at-a-prime-modulus',
+        statement:
+          'Produce the value of a^(p − 1) reduced modulo a prime p, and produce the product of '
+          + 'the p − 1 nonzero classes that the argument cancels. The first is 1 whenever p does '
+          + 'not divide a, which is the theorem; the second is the factor the cancellation acts '
+          + 'on, and a learner who has produced it has produced the step that needs '
+          + '`modular-arithmetic`\'s coprimality condition rather than the one that needs '
+          + 'nothing.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-phi-of-a-modulus-and-the-count-of-classes-it-leaves-out',
+        statement:
+          'Produce φ(n) — the number of classes modulo n with a reverse — from a coprime '
+          + 'splitting and from the prime-power formula, and check the two against each other. '
+          + 'And produce n − φ(n), the count of classes for which NO exponent whatever sends the '
+          + 'power to 1: the theorem\'s hypothesis as a number, which is this subject\'s way of '
+          + 'answering a question about every integer with a value the engine can grade.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'reduce-an-exponent-modulo-phi-and-produce-the-power-it-leaves',
+        statement:
+          'Produce the remainder an exponent leaves on division by φ(n), and then produce the '
+          + 'power itself reduced modulo n. Both halves are needed and they are reduced at '
+          + 'DIFFERENT moduli — the exponent at φ(n) and the base at n — so a learner who can '
+          + 'produce the two numbers separately has the one distinction this concept exists to '
+          + 'make, and an answer that reduced the exponent modulo n would have left it '
+          + 'untouched.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'multiplying-by-a-coprime-class-permutes-the-others-so-the-product-cancels',
+        conceptId: 'fermat-euler',
+        statement:
+          'Fermat\'s little theorem says that for a prime p and any a the prime does not divide, '
+          + 'a^(p − 1) ≡ 1 (mod p). The proof needs no new machinery at all, which is worth '
+          + 'saying before it starts: it is `modular-arithmetic`\'s class count used once and its '
+          + 'cancellation rule used once. MULTIPLYING BY a IS A PERMUTATION OF THE NONZERO '
+          + 'CLASSES. That concept counts the classes multiplying by c reaches as p ÷ gcd(c, p), '
+          + 'and gcd(a, p) = 1 because p is prime and does not divide a — so multiplication by a '
+          + 'reaches all p classes, which for a map from a finite set to itself means it hits '
+          + 'each exactly once. It sends 0 to 0, so the other p − 1 are shuffled among '
+          + 'themselves. NOW MULTIPLY THEM ALL TOGETHER, TWICE. The product of a·1, a·2, …, '
+          + 'a·(p − 1) is a^(p − 1) · (p − 1)!, because the a comes out of each of the p − 1 '
+          + 'factors; and those same p − 1 products ARE the classes 1 to p − 1 in some order, so '
+          + 'their product is (p − 1)! again. Hence a^(p − 1) · (p − 1)! ≡ (p − 1)! (mod p). '
+          + 'CANCELLING IS THE ONE STEP THAT NEEDS PERMISSION, and the permission is the '
+          + 'prerequisite\'s: (p − 1)! is a product of numbers all smaller than the prime p, so p '
+          + 'divides none of them and gcd((p − 1)!, p) = 1, which is exactly the condition under '
+          + 'which a factor may be cancelled from a congruence. Cancel it and a^(p − 1) ≡ 1 '
+          + 'remains. What the theorem does NOT say is that p − 1 is the first exponent to work; '
+          + 'that is the next point\'s business.',
+        position: 1,
+        workedExample: {
+          problem:
+            'Show that 3⁶ ≡ 1 (mod 7) by the argument rather than by computing 3⁶, then compute '
+            + '3⁶ and check the two agree. Keep track of which step uses a hypothesis: one of '
+            + 'the five below is the only place "7 is prime" and "7 does not divide 3" are '
+            + 'needed, and the point of the exercise is to be able to name it.',
+          subgoals: [
+            {
+              label: 'Multiply each nonzero class by 3 and list what comes back',
+              detail:
+                '3·1 = 3, 3·2 = 6, 3·3 = 9 ≡ 2, 3·4 = 12 ≡ 5, 3·5 = 15 ≡ 1 and 3·6 = 18 ≡ 4. '
+                + 'The six answers are 3, 6, 2, 5, 1, 4 — which is 1, 2, 3, 4, 5, 6 in a '
+                + 'different order, every class once and none twice. Nothing has been proved yet: '
+                + 'this is one pair of numbers and the next subgoal is what makes it inevitable. '
+                + 'But it establishes the shape the whole argument turns on, which is that the '
+                + 'multiplication SHUFFLES the nonzero classes instead of collapsing any of them '
+                + 'together.',
+              socratic:
+                'Work out 3·1 through 3·6 modulo 7 and lay the six answers beside the classes 1 '
+                + 'to 6. Is any class missing from your list, and is any there twice?',
+            },
+            {
+              label: 'Name the rule that makes the shuffle inevitable rather than a coincidence of 3 and 7',
+              detail:
+                '`modular-arithmetic` counts the classes multiplying by c lands on: there are '
+                + 'm ÷ gcd(c, m) of them. Here gcd(3, 7) = 1, so multiplying by 3 lands on all '
+                + '7 ÷ 1 = 7 classes. A map from the seven classes to the seven classes that '
+                + 'reaches all seven can repeat nothing, so it is a permutation — and since '
+                + '3·0 = 0 stays put, the remaining six are permuted among themselves. THIS is '
+                + 'where primality enters: p prime and p not dividing a is what forces '
+                + 'gcd(a, p) = 1. The alternative is not a near miss but a total collapse: at a '
+                + 'prime the only other possible gcd is p itself, so if 7 HAD divided a the '
+                + 'count would be 7 ÷ 7 = 1 and multiplication by a would send all seven classes '
+                + 'to 0.',
+              socratic:
+                'The prerequisite says multiplying by c reaches m ÷ gcd(c, m) of the m classes. '
+                + 'What does that evaluate to for c = 3 and m = 7, and why does reaching every '
+                + 'class rule out two different classes being sent to the same place?',
+            },
+            {
+              label: 'Multiply all six products together, and then the same six classes in their own order',
+              detail:
+                'Take the product of 3·1, 3·2, 3·3, 3·4, 3·5 and 3·6. Pulling one 3 out of each '
+                + 'of the six factors gives 3⁶ · (1·2·3·4·5·6) = 3⁶ · 720. But the previous '
+                + 'subgoal says those six products are the classes 1 to 6 rearranged, and a '
+                + 'product does not care about order, so the same quantity is congruent to '
+                + '1·2·3·4·5·6 = 720. Two readings of one product, so 3⁶ · 720 ≡ 720 (mod 7). '
+                + 'This is the whole of the argument; everything after it is bookkeeping.',
+              socratic:
+                'Write the product of the six numbers 3·1 up to 3·6 in two ways — once by '
+                + 'taking every 3 out in front, and once by using the fact that those six '
+                + 'products are the classes 1 to 6 in some order. What congruence do the two '
+                + 'readings give you?',
+            },
+            {
+              label: 'Cancel the factorial, and check you are allowed to',
+              detail:
+                '720 is 6! and reduces to 6 modulo 7, since 720 = 7·102 + 6. Cancelling it from '
+                + '3⁶ · 720 ≡ 720 is NOT free — `modular-arithmetic`\'s third point exhibits '
+                + '2·2 ≡ 2·8 (mod 12) with 2 and 8 in different classes, so a factor may be '
+                + 'cancelled only when it is coprime to the modulus. Here it is: 6! = 1·2·3·4·5·6 '
+                + 'is a product of numbers every one of which is smaller than the prime 7, so 7 '
+                + 'divides none of them and divides no product of them. So gcd(720, 7) = 1, the '
+                + 'cancellation is licensed, and 3⁶ ≡ 1 (mod 7).',
+              socratic:
+                '720 ≡ 6 (mod 7), and you want to cancel it from 3⁶ · 720 ≡ 720. The '
+                + 'prerequisite says a factor cancels only when it is coprime to the modulus — '
+                + 'so what is gcd(720, 7), and what is it about 7 being PRIME that settles that '
+                + 'without your dividing anything out?',
+            },
+            {
+              label: 'Compute the power directly, which is the check the argument never needed',
+              detail:
+                '3⁶ = 729, and 729 = 7·104 + 1, so 3⁶ ≡ 1 (mod 7) — the same answer the argument '
+                + 'gave. The direct computation is a check and not a proof: it settles this one '
+                + 'pair and says nothing about 5¹⁰ modulo 11, whereas the argument above used '
+                + 'nothing about 3 or 7 beyond gcd(3, 7) = 1 and 7 being prime. That is the '
+                + 'trade the point exists to make visible, and it is also why the next point can '
+                + 'replace "p prime" by something weaker without starting again.',
+              socratic:
+                '3⁶ = 729 and 7·104 = 728. What is 729 − 728, and which of the two routes you '
+                + 'have now taken to that answer would still work if the question had been 5¹⁰ '
+                + 'modulo 11?',
+            },
+          ],
+          answer:
+            'Multiplying by 3 sends the classes 1…6 to 3, 6, 2, 5, 1, 4 — a permutation, because '
+            + 'gcd(3, 7) = 1 makes the count of classes reached 7 ÷ 1 = 7. So '
+            + '3⁶ · 6! ≡ 6! (mod 7), and 6! = 720 is coprime to 7 because every one of its '
+            + 'factors is smaller than the prime, so it cancels and 3⁶ ≡ 1 (mod 7). Directly: '
+            + '3⁶ = 729 = 7·104 + 1.',
+        },
+      },
+      {
+        id: 'the-exponent-that-works-at-any-modulus-is-the-count-of-reversible-classes',
+        conceptId: 'fermat-euler',
+        statement:
+          'Drop the primality and the argument survives, but p − 1 does not — and the step that '
+          + 'breaks is NOT the one a reader expects. The permutation is fine: gcd(7, 12) = 1, so '
+          + '`modular-arithmetic`\'s count says multiplying by 7 reaches 12 ÷ 1 = 12 classes and '
+          + 'therefore shuffles all twelve, exactly as at a prime. WHAT FAILS IS THE '
+          + 'CANCELLATION. The prime argument finishes by cancelling the product of the classes '
+          + 'it permuted, and modulo 12 that product is 1·2·3·…·11 = 39916800, which contains 2, '
+          + '3, 4, 6, 8, 9 and 10 among its factors and is divisible by 12 — it is the class 0, '
+          + 'the one class with no reverse at all, so there is nothing to cancel and the '
+          + 'congruence 7¹¹ · 0 ≡ 0 says nothing whatever. THE REPAIR IS TO PERMUTE A SMALLER '
+          + 'SET whose product can be cancelled: the REVERSIBLE classes, the ones coprime to n. '
+          + 'Multiplying by a coprime a maps those into themselves, because a product of two '
+          + 'numbers coprime to n is coprime to n, and it repeats nothing because a has a '
+          + 'reverse to undo it with — so it permutes them. Their product is a product of classes '
+          + 'each coprime to n and so is itself coprime to n, which is precisely the condition '
+          + 'the cancellation needs. Write φ(n) for how many there are. Then the same '
+          + 'two-readings-of-one-product argument gives EULER\'S '
+          + 'THEOREM: if gcd(a, n) = 1 then a^φ(n) ≡ 1 (mod n). Fermat is the case n = p, where '
+          + 'every one of 1, …, p − 1 is coprime to p and so φ(p) = p − 1. TWO HONEST LIMITS '
+          + 'COME WITH IT. First, φ(n) is AN exponent that works and need not be the smallest: '
+          + 'mod 12 the four reversible classes give φ(12) = 4, and yet 7² = 49 ≡ 1 already, so '
+          + 'the least exponent for 7 is 2. Second, the coprimality is NECESSARY and not merely '
+          + 'convenient — if a^e ≡ 1 (mod n) for any e at all then a·a^(e − 1) ≡ 1, so a^(e − 1) '
+          + 'IS a reverse for a and gcd(a, n) = 1 follows. So the other n − φ(n) classes are not '
+          + 'waiting for a bigger exponent; no exponent exists for them.',
+        position: 2,
+        workedExample: {
+          problem:
+            'Modulo 12, work out φ(12) from the classes themselves, verify 7^φ(12) ≡ 1 by the '
+            + 'permutation argument, and then find the least exponent that sends 7 to 1. Finish '
+            + 'by settling what happens to 2, which is a class the theorem says nothing about — '
+            + 'and say which of the two is the stronger claim about it.',
+          subgoals: [
+            {
+              label: 'Count the reversible classes, which is what φ is defined to be',
+              detail:
+                'A class is reversible modulo 12 exactly when it is coprime to 12, which '
+                + '`modular-arithmetic`\'s third point already settled by squaring: 1, 5, 7 and '
+                + '11 are the four with a reverse, and it found each to be its own. So φ(12) = 4, '
+                + 'and the four are not a new object — they are the classes that concept '
+                + 'identified and the same four `chinese-remainder`\'s fourth point counted as '
+                + '2 × 2 after splitting 12 into 4 × 3. Note what φ is counting: not the classes '
+                + 'that are prime, and not the odd ones, but the ones sharing no factor with the '
+                + 'modulus.',
+              socratic:
+                'Which classes modulo 12 share no factor with 12, and how many are there? The '
+                + 'prerequisite found the same set by asking which multipliers can be cancelled '
+                + '— should the two sets agree, and do they?',
+            },
+            {
+              label: 'Multiply the four by 7 and watch the four come back, which is the permutation the proof needs',
+              detail:
+                '7·1 = 7, 7·5 = 35 ≡ 11, 7·7 = 49 ≡ 1 and 7·11 = 77 ≡ 5. The four answers are '
+                + '7, 11, 1, 5 — the same set {1, 5, 7, 11} in a different order. The count '
+                + 'm ÷ gcd(c, m) is not what is needed here, because it already says more than '
+                + 'this: it says multiplying by 7 permutes all TWELVE classes. The extra fact is '
+                + 'a closure one — a product of two classes coprime to 12 is coprime to 12, so '
+                + 'the four are mapped among themselves rather than out into the other eight — '
+                + 'and that is what makes the product of the four, rather than the product of all '
+                + 'eleven nonzero ones, the thing being permuted.',
+              socratic:
+                'Multiply each of 1, 5, 7 and 11 by 7 modulo 12 and you get the same four back. '
+                + 'Multiplying by 7 shuffles all twelve classes, so what is the extra thing you '
+                + 'need to know to be sure these four never leave the set of four?',
+            },
+            {
+              label: 'Take the product both ways and cancel, exactly as at a prime',
+              detail:
+                'The product of 7·1, 7·5, 7·7 and 7·11 is 7⁴ · (1·5·7·11) by pulling a 7 out of '
+                + 'each of the four factors; and it is 1·5·7·11 again because those four products '
+                + 'are the same four classes rearranged. So 7⁴ · 385 ≡ 385 (mod 12). The factor '
+                + '385 is a product of classes each coprime to 12, so it is coprime to 12 and '
+                + 'cancels — 385 = 12·32 + 1, so it is the class 1 and the cancellation is easy '
+                + 'to see here. Hence 7⁴ ≡ 1 (mod 12), and directly 7⁴ = 2401 = 12·200 + 1.',
+              socratic:
+                'The four products 7·1, 7·5, 7·7, 7·11 are the four classes 1, 5, 7, 11 '
+                + 'rearranged. Pull a 7 out of each factor and write the resulting congruence — '
+                + 'what is left once you cancel the product of the four?',
+            },
+            {
+              label: 'Find the LEAST exponent, and notice φ(12) is not it',
+              detail:
+                '7¹ = 7, which is not 1. 7² = 49 = 12·4 + 1, which IS. So the least exponent '
+                + 'sending 7 to 1 modulo 12 is 2, while φ(12) = 4 — and 2 divides 4, which is no '
+                + 'accident but is not proved here. This is why the theorem is stated as "a^φ(n) '
+                + 'is 1" and never as "φ(n) is the first time it is 1": `modular-arithmetic` '
+                + 'already used 7² ≡ 1 to collapse 7¹⁰⁰ without knowing any of this, and it was '
+                + 'right to. What φ adds is an exponent that works for EVERY coprime class at '
+                + 'once, which no single observation about 7 supplies.',
+              socratic:
+                'Work out 7¹ and 7² modulo 12. You have just shown an exponent smaller than '
+                + 'φ(12) = 4 that already sends 7 to 1 — so is the theorem wrong, or is it '
+                + 'claiming something weaker than you read it as claiming?',
+            },
+            {
+              label: 'Settle the class the theorem excludes, and say which claim about it is the stronger one',
+              detail:
+                'gcd(2, 12) = 2, so 2 is outside the theorem. Its powers modulo 12 are 2, 4, 8, '
+                + '4, 8, 4, …, which never reaches 1 — but a list is only ever a list. The strong '
+                + 'claim is a proof and it is one line: if 2^e ≡ 1 (mod 12) for any e, then '
+                + '2·2^(e − 1) ≡ 1, so 2^(e − 1) is a reverse for 2, and `modular-arithmetic` '
+                + 'showed 2 has none. So no exponent exists, and the same argument runs for every '
+                + 'class sharing a factor with 12. That is 12 − 4 = 8 of the twelve classes shut '
+                + 'out permanently, which is the figure worth carrying away: coprimality is the '
+                + 'hypothesis AND the conclusion of its own converse.',
+              socratic:
+                'The powers of 2 modulo 12 run 2, 4, 8, 4, 8, … and never hit 1. Suppose instead '
+                + 'that 2^e ≡ 1 did hold for some e — what would that make 2^(e − 1), and why is '
+                + 'that a stronger refutation than the list you just wrote?',
+            },
+          ],
+          answer:
+            'The reversible classes modulo 12 are 1, 5, 7, 11, so φ(12) = 4. Multiplying them by '
+            + '7 gives 7, 11, 1, 5 — the same four — so 7⁴ · (1·5·7·11) ≡ 1·5·7·11 and the '
+            + 'coprime factor cancels: 7⁴ ≡ 1 (mod 12), confirmed by 7⁴ = 2401 = 12·200 + 1. The '
+            + 'least exponent is 2, not 4, since 7² = 49 ≡ 1. And 2 has no exponent at all: '
+            + '2^e ≡ 1 would make 2^(e − 1) a reverse for 2, which gcd(2, 12) = 2 forbids — one '
+            + 'of 12 − 4 = 8 classes shut out.',
+        },
+      },
+      {
+        id: 'phi-multiplies-over-coprime-parts-because-the-residue-map-is-a-bijection',
+        conceptId: 'fermat-euler',
+        statement:
+          'φ(n) is now the exponent everything depends on, so it has to be computable without '
+          + 'listing n classes. Two facts do it, and the first is the previous concept read once '
+          + 'more rather than anything new. φ IS MULTIPLICATIVE OVER COPRIME PARTS: '
+          + 'φ(n₁n₂) = φ(n₁)φ(n₂) whenever gcd(n₁, n₂) = 1. `chinese-remainder`\'s second point '
+          + 'established that the map sending a class modulo n₁n₂ to its pair of residues is a '
+          + 'bijection onto the n₁ × n₂ pairs. All that is needed is that it carries reversible '
+          + 'classes to pairs of reversible classes and nothing else: x is coprime to n₁n₂ '
+          + 'exactly when it is coprime to n₁ and to n₂, because a common factor with the product '
+          + 'of coprime parts has to sit inside one of them. So the bijection restricts to a '
+          + 'bijection between the φ(n₁n₂) reversible classes and the φ(n₁) × φ(n₂) pairs of '
+          + 'them, and counting both sides is the identity. THE COPRIMALITY IS NOT DECORATION: '
+          + 'φ(12) = 4, and the split 12 = 2 × 6 would give φ(2)φ(6) = 1 × 2 = 2, which is wrong '
+          + 'because 2 and 6 share a factor and the residue map for them is not a bijection — the '
+          + 'same failure that concept\'s third point counts. AND A PRIME POWER IS DIRECT: '
+          + 'φ(p^k) = p^k − p^(k−1), since the classes modulo p^k sharing a factor with it are '
+          + 'exactly the multiples of p, and there are p^(k−1) of those below p^k. Together with '
+          + 'multiplicativity and a prime factorisation, that computes φ of anything — and '
+          + '`prime-factorisation` is the concept that supplies the coprime parts to split on.',
+        position: 3,
+        workedExample: {
+          problem:
+            'Compute φ(210) by splitting on 7 × 30, which is the coprime pair the previous '
+            + 'concept already used, and φ(12) two different ways. Then check what the '
+            + 'multiplicative rule gives for the split 12 = 2 × 6 and say why that answer is the '
+            + 'rule being misused rather than the rule being wrong.',
+          subgoals: [
+            {
+              label: 'Split on a pair you already know to be coprime',
+              detail:
+                '210 = 7 × 30, and gcd(7, 30) = 1 — which is not a new computation: '
+                + '`linear-congruences` produced it by dividing gcd(360, 84) = 12 out of a pair, '
+                + 'and `chinese-remainder` used the resulting Bézout identity 1 = (−3)·30 + 13·7 '
+                + 'to solve a pair of congruences at exactly these two moduli. So the hypothesis '
+                + 'of the multiplicative rule is already on the page, and the 210 the answer will '
+                + 'be stated at is the same 210 that was the modulus of that solution class.',
+              socratic:
+                '210 factors as 7 × 30. Before you may multiply two φ values together you owe '
+                + 'one check on that split — what is it, and where in the previous two concepts '
+                + 'was it already carried out?',
+            },
+            {
+              label: 'Count each part separately, by the prime rule and by listing',
+              detail:
+                'φ(7) = 6, because 7 is prime and every one of 1, …, 6 is coprime to it — the '
+                + 'first point\'s p − 1. φ(30) has to be worked out: the classes coprime to '
+                + '30 = 2·3·5 are 1, 7, 11, 13, 17, 19, 23 and 29, so φ(30) = 8. Listing is '
+                + 'honest at this size and is worth doing once, because it is what the rule '
+                + 'replaces. The rule applied to 30 agrees: 30 = 2 × 3 × 5 is a product of '
+                + 'pairwise coprime parts, so φ(30) = 1 × 2 × 4 = 8.',
+              socratic:
+                'Write out every class from 1 to 30 that shares no factor with 30, and count '
+                + 'them. Now compute φ(2)φ(3)φ(5) using the prime rule — do the two numbers '
+                + 'agree?',
+            },
+            {
+              label: 'Multiply, and name the theorem that licenses the multiplication',
+              detail:
+                'φ(210) = φ(7)·φ(30) = 6 × 8 = 48. The licence is the previous concept\'s '
+                + 'bijection and nothing else: each of the 48 reversible classes modulo 210 '
+                + 'corresponds to one pair (a reversible class mod 7, a reversible class mod 30), '
+                + 'and there are 6 × 8 = 48 such pairs. Checking against the four prime factors '
+                + 'the other way gives the same number: 210 = 2·3·5·7 and '
+                + '1 × 2 × 4 × 6 = 48. Two groupings of one factorisation, one answer, which is '
+                + 'what "multiplicative" buys.',
+              socratic:
+                'φ(7) = 6 and φ(30) = 8, so φ(210) is their product. Which theorem from the '
+                + 'previous concept is doing the work — and what exactly is it putting in '
+                + 'one-to-one correspondence with what?',
+            },
+            {
+              label: 'Do a modulus you can also list, so the rule is checked rather than trusted',
+              detail:
+                'φ(12) by the rule: 12 = 4 × 3 with gcd(4, 3) = 1, φ(4) = 4 − 2 = 2 by the '
+                + 'prime-power formula, φ(3) = 2 by the prime rule, so φ(12) = 2 × 2 = 4. φ(12) '
+                + 'by listing: 1, 5, 7, 11 — four of them, which is what the previous point '
+                + 'counted. The two agree, and the split 4 × 3 is the same one '
+                + '`chinese-remainder`\'s fourth point used to count the square roots of 1 as '
+                + '2 × 2. That it is the same split is the point: one decomposition of 12 is '
+                + 'answering two different counting questions.',
+              socratic:
+                'Compute φ(12) as φ(4)·φ(3), with φ(4) from the prime-power formula. Then list '
+                + 'the classes coprime to 12 and count them — and if the two had disagreed, '
+                + 'which of them would you have trusted?',
+            },
+            {
+              label: 'Misuse the rule on purpose, and locate the hypothesis that failed',
+              detail:
+                'Split 12 as 2 × 6 instead. φ(2) = 1 and φ(6) = 2 (the classes 1 and 5), so the '
+                + 'rule would give 1 × 2 = 2 — and the true answer is 4, so it is wrong by a '
+                + 'factor of two. The hypothesis that failed is named exactly: gcd(2, 6) = 2, not '
+                + '1, so there is no bijection between classes modulo 12 and pairs of residues '
+                + 'at 2 and 6. `chinese-remainder`\'s third point measured that failure at the '
+                + 'moduli 4 and 6, where 12 of the 24 residue pairs are unreachable; here the '
+                + 'unreachable pairs are what the missing classes were counted by. So the error '
+                + 'is not in φ and not in the rule — it is in the splitting, and the check is one '
+                + 'gcd.',
+              socratic:
+                'Apply the multiplicative rule to the split 12 = 2 × 6 and compare the answer '
+                + 'with the four classes you listed. The rule has given the wrong number — so '
+                + 'which of its hypotheses does this split fail?',
+            },
+          ],
+          answer:
+            'gcd(7, 30) = 1, so φ(210) = φ(7)·φ(30) = 6 × 8 = 48, which the full factorisation '
+            + '210 = 2·3·5·7 confirms as 1 × 2 × 4 × 6 = 48. φ(12) = φ(4)·φ(3) = '
+            + '(4 − 2) × 2 = 4, matching the list 1, 5, 7, 11. The split 12 = 2 × 6 gives '
+            + 'φ(2)φ(6) = 1 × 2 = 2, which is wrong because gcd(2, 6) = 2 — the rule needs '
+            + 'coprime parts, and the residue map is not a bijection without them.',
+        },
+      },
+      {
+        id: 'an-exponent-reduces-modulo-phi-while-the-base-reduces-modulo-n',
+        conceptId: 'fermat-euler',
+        statement:
+          'This is what the two theorems are FOR. `modular-arithmetic` established that a base '
+          + 'may be reduced modulo n before multiplying — 2026 ≡ −2 (mod 12) and the answer is '
+          + 'unaffected. Euler\'s theorem adds the other slot: for gcd(a, n) = 1 an EXPONENT may '
+          + 'be reduced modulo φ(n). Write e = qφ(n) + r by the division algorithm; then '
+          + '`exponent-rules`\' law a^(m+k) = a^m · a^k, applied q times, gives '
+          + 'a^e = (a^φ(n))^q · a^r ≡ 1^q · a^r = a^r (mod n). So a^e ≡ a^(e mod φ(n)), and a '
+          + 'hundred multiplications become at most φ(n) of them. THE TWO MODULI ARE DIFFERENT '
+          + 'AND THAT IS THE WHOLE CONTENT OF THE POINT. The base lives modulo n and the exponent '
+          + 'lives modulo φ(n), and the error this point exists to prevent is reducing the '
+          + 'exponent modulo n — which for 11¹⁰⁰ modulo 210 leaves the exponent at 100 untouched, '
+          + 'so the mistake is silent rather than loud. The hypothesis is the previous point\'s '
+          + 'and must be checked first: without gcd(a, n) = 1 there is no exponent sending a to '
+          + '1, so there is nothing to reduce by and the whole move is unavailable.',
+        position: 4,
+        workedExample: {
+          problem:
+            'Compute 11¹⁰⁰ modulo 210 without ever forming 11¹⁰⁰. Then check the answer by '
+            + 'splitting 210 the way the previous concept splits a modulus, which is an '
+            + 'independent route to the same number rather than a repetition of this one.',
+          subgoals: [
+            {
+              label: 'Check the hypothesis before reaching for the theorem',
+              detail:
+                '210 = 2·3·5·7, and 11 is a prime that is none of those four, so gcd(11, 210) = 1 '
+                + 'and 11 is a reversible class. This is the step a learner skips, and the '
+                + 'previous point says what skipping it costs: for a class sharing a factor with '
+                + '210 there is no exponent at all sending it to 1, so the reduction below would '
+                + 'not be a shortcut but a false statement. One gcd, before anything else.',
+              socratic:
+                '210 factors as 2·3·5·7. What is gcd(11, 210), and what would go wrong with '
+                + 'everything that follows if the base had been 14 instead?',
+            },
+            {
+              label: 'Get φ(210) from the previous point, not by listing 210 classes',
+              detail:
+                'φ(210) = 48, computed in the previous point as φ(7)·φ(30) = 6 × 8 on the coprime '
+                + 'split 7 × 30, and equally as 1 × 2 × 4 × 6 over the four prime factors. This '
+                + 'is the number the exponent will be reduced by, and it is worth being clear '
+                + 'that it is not 210 and has no particular relation to 210 — it is a count of '
+                + 'classes, which happens to be 48 of the 210.',
+              socratic:
+                'You need φ(210) before you can touch the exponent. What is it, and is it the '
+                + 'modulus 210 or a count of something smaller?',
+            },
+            {
+              label: 'Divide the exponent by φ(n) — and notice which division would have been the wrong one',
+              detail:
+                '100 = 48·2 + 4, so the remainder is 4 and 11¹⁰⁰ ≡ 11⁴ (mod 210). Written out: '
+                + '11¹⁰⁰ = (11⁴⁸)² · 11⁴, and 11⁴⁸ ≡ 1 by Euler\'s theorem, so the first factor '
+                + 'contributes 1. Now the error worth naming: dividing the exponent by the '
+                + 'MODULUS gives 100 = 210·0 + 100 and leaves the exponent exactly as it was. '
+                + 'Nothing about that announces itself as a mistake — no step fails, no number '
+                + 'looks wrong — which is why the two moduli have to be held apart deliberately '
+                + 'rather than remembered.',
+              socratic:
+                'Divide 100 by φ(210) = 48 and keep the remainder. Now divide 100 by 210 instead '
+                + '— what remainder does that leave, and would anything in your working have '
+                + 'told you that you had used the wrong divisor?',
+            },
+            {
+              label: 'Evaluate the small power and reduce the base, which is the other modulus doing its job',
+              detail:
+                '11² = 121 and 11⁴ = 121² = 14641. Now reduce modulo 210: 210·69 = 14490, and '
+                + '14641 − 14490 = 151. So 11¹⁰⁰ ≡ 151 (mod 210). Both reductions have now been '
+                + 'used and at their own moduli — the exponent came down from 100 to 4 modulo 48, '
+                + 'and the value came down from 14641 to 151 modulo 210. Four multiplications '
+                + 'have replaced a hundred, and the largest number written down is 14641 rather '
+                + 'than a 105-digit one.',
+              socratic:
+                '11⁴ = 14641 and 210·69 = 14490. What does that leave, and which of the two '
+                + 'moduli in this problem did you just reduce by?',
+            },
+            {
+              label: 'Check the answer through a coprime split, which is a route this point did not use',
+              detail:
+                'Split 210 = 7 × 30 and ask what 11⁴ is at each part. Modulo 7: 11 ≡ 4, and '
+                + '4⁴ = 256 = 7·36 + 4, so 11⁴ ≡ 4 (mod 7). Modulo 30: 11² = 121 = 30·4 + 1, so '
+                + '11² ≡ 1 and 11⁴ ≡ 1 (mod 30). Now check 151 against both: 151 = 7·21 + 4 gives '
+                + '151 ≡ 4 (mod 7), and 151 = 30·5 + 1 gives 151 ≡ 1 (mod 30). Both agree, and '
+                + 'the previous concept\'s uniqueness says the pair (4 mod 7, 1 mod 30) belongs '
+                + 'to exactly one class modulo 210 — so 151 is not merely consistent, it is '
+                + 'forced. The check is independent because it never used φ or the exponent '
+                + 'reduction.',
+              socratic:
+                'Work out 11⁴ modulo 7 and modulo 30 separately, then reduce 151 at those two '
+                + 'moduli. Do both pairs match — and what does the previous concept\'s '
+                + 'uniqueness claim let you conclude from the fact that they do?',
+            },
+          ],
+          answer:
+            'gcd(11, 210) = 1, and φ(210) = 48 from the previous point. 100 = 48·2 + 4, so '
+            + '11¹⁰⁰ = (11⁴⁸)² · 11⁴ ≡ 11⁴ (mod 210). Then 11⁴ = 14641 = 210·69 + 151, so '
+            + '11¹⁰⁰ ≡ 151 (mod 210). Check through 210 = 7 × 30: 11⁴ ≡ 4⁴ = 256 ≡ 4 (mod 7) and '
+            + '11⁴ ≡ 1 (mod 30) since 11² ≡ 1; and 151 = 7·21 + 4 = 30·5 + 1 presents exactly '
+            + 'that pair, which by uniqueness pins the class.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'diophantine-equations',
+    name: 'Diophantine equations',
+    subjectId: subject.id,
+    scope: {
+      id: 'diophantine-equations',
+      label: 'Diophantine equations',
+      hint: 'diophantine equation integer solutions pythagorean triple infinite descent pell',
+      /*
+       * Carried verbatim from the map node, as every promotion since the fourth
+       * has carried its own, and for the reason they state: widening a pattern
+       * in the same change that adds material moves the recognition figure in
+       * tests/atlas.mjs and the written-concept count at once, and afterwards
+       * there is no way to say which edit moved which.
+       *
+       * THIS IS THE FIRST PATTERN IN THE SUBJECT WHOSE TITLE ROWS WERE ALREADY
+       * WRITTEN AGAINST IT — AS A PROHIBITION. tests/atlas.mjs has carried
+       * ['Fermat\'s Last Theorem', ['fermat-euler']] in its MUST_NOT table since
+       * the seventy-first promotion, and that row's comment says why in exactly
+       * the right words: the title "is a claim about whole-number solutions of a
+       * shape, which is `diophantine-equations` — a SIBLING node of the same
+       * area, one step sideways from the concept just authored". So a row
+       * forbidding the title to the neighbour has been pinned against this
+       * pattern for one promotion, and authoring the concept is what gives the
+       * title somewhere to land. The positive rows are added in the same change
+       * and the prohibition is left exactly as it was, which is the pair that
+       * pins the width from both sides.
+       *
+       * THREE TITLE ROWS, AND THE MATERIAL EARNS TWO OF THEM OUTRIGHT.
+       * "Diophantine equation" is the first and second points. "Pell's equation"
+       * is the fourth point, which solves it at its least nontrivial pair and
+       * composes that pair with itself — two of the concept's twelve tasks are
+       * on it.
+       *
+       * THE OVER-REACH IS "Fermat's Last Theorem" AND IT IS TAKEN DELIBERATELY.
+       * The fourth point NAMES it, says descent settles the exponent 4, and says
+       * the general statement is out of reach of everything in this build — so
+       * the concept claims the title without claiming the theorem. The
+       * alternative is narrowing the pattern, and that is worse in a way worth
+       * being specific about: the article under that exact title IS about whole
+       * number solutions of a shape, which is this concept's whole subject, so
+       * narrowing would leave a real and relevant page belonging to NOBODY while
+       * the seventy-first's prohibition kept it away from the only other
+       * candidate. A title with no owner is a dead branch; a title whose owner
+       * discusses it honestly and stops is a short one.
+       *
+       * THE SHORTFALL, named here so the next author does not have to find it.
+       * "Pythagorean triple" is the third point's entire subject and this pattern
+       * does not take it — `pythagoras` in `plane-geometry` owns the geometry of
+       * a² + b² = c² and the recognition rows reflect that, so the parametrising
+       * of its INTEGER solutions has no branch of its own. It is a genuine miss
+       * recorded rather than fixed, because the repair is a judgement about which
+       * of two concepts an article about triples belongs to and that is a wider
+       * question than this promotion. "Infinite descent" is the other: the node's
+       * `terms` names it, the fourth point is it, and the pattern does not reach
+       * the article.
+       */
+      match: /\b(diophantine|fermat('|’)?s last theorem|pell('|’)?s equation)\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'produce-the-gcd-remainder-that-decides-a-linear-equation-and-a-member-of-its-family',
+        statement:
+          'Produce the remainder the right-hand side leaves on division by gcd(a, b), which is '
+          + 'the whole of the solvability test for ax + by = c, and then produce a member of the '
+          + 'solution family together with the value the left-hand side takes there. "Has an '
+          + 'integer solution" is a verdict and the engine grades an expression, so what is '
+          + 'asked for is the remainder — 0 exactly on a solvable equation — and a learner who '
+          + 'produces anything else has produced the refutation rather than a report of one.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-the-residue-that-refutes-an-equation-and-count-the-classes-it-cannot-reach',
+        statement:
+          'Produce the class the right-hand side sits in at a chosen modulus, and produce the '
+          + 'count of classes the left-hand side can reach there. The pair is what turns "this '
+          + 'equation has no solutions whatever" into a number: a right-hand side outside the '
+          + 'reachable set refutes every pair of integers at once, and the count of unreachable '
+          + 'classes says how much of the modulus the test can actually see — which is the '
+          + 'honest measure of a method whose failure to fire proves nothing.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-a-triple-from-its-parameters-and-the-shortfall-a-failed-candidate-leaves',
+        statement:
+          'Produce m² − n², 2mn and m² + n² from a pair of parameters, check the sum of squares '
+          + 'against the hypotenuse, and produce the factor an equal-parity pair introduces. '
+          + 'Then produce the shortfall a candidate leaves in an equation descent rules out, and '
+          + 'the coordinates Pell\'s equation generates from its own smallest solution — one '
+          + 'shape with infinitely many solutions, one with none, and one with infinitely many '
+          + 'reached by composition, each settled by arithmetic a learner can carry out '
+          + 'unaided.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'the-criterion-is-bezouts-and-the-solutions-are-a-whole-family',
+        conceptId: 'diophantine-equations',
+        statement:
+          '`linear-congruences` already wrote this concept\'s object down and asked the other '
+          + 'question about it: "because ≡ means m divides ax − b, the congruence is the '
+          + 'two-unknown equation ax − my = b written shorter". That concept asks which CLASS of '
+          + 'x works; a Diophantine equation asks which INTEGERS do. Same equation, same '
+          + 'criterion, different answer. THE CRITERION IS BÉZOUT\'S AND IT IS ONE DIVISION. The '
+          + 'values ax + by takes as x and y run over the integers are exactly the multiples of '
+          + 'g = gcd(a, b): `euclidean-algorithm` produces one combination equal to g, scaling it '
+          + 'reaches every multiple of g, and nothing outside them is reachable because g divides '
+          + 'both terms of every combination. So ax + by = c has a solution exactly when g '
+          + 'divides c, and the test is to divide and look at the remainder. THEN DIVIDE THE '
+          + 'WHOLE EQUATION BY g, which is `modular-arithmetic`\'s cancellation read forwards: '
+          + '84x + 360y = 36 becomes 7x + 30y = 3, the coefficients are now coprime, and the '
+          + 'criterion cannot refuse a second time because 1 divides everything. Bézout then '
+          + 'hands over a particular solution instead of leaving one to be spotted. AND THE '
+          + 'ANSWER IS NEVER ONE PAIR. If (x₀, y₀) works then so does '
+          + '(x₀ + (b ÷ g)t, y₀ − (a ÷ g)t) for every integer t, because a(b ÷ g) − b(a ÷ g) = 0 '
+          + 'makes the two changes cancel; and any two solutions differ by such a step, since '
+          + 'a(x₁ − x₂) = −b(y₁ − y₂) divided by g gives (a ÷ g)(x₁ − x₂) = −(b ÷ g)(y₁ − y₂) '
+          + 'with the two coefficients now coprime, so b ÷ g divides x₁ − x₂. The solutions are '
+          + 'one family indexed by t, which makes "the" solution the wrong thing to ask for and '
+          + 'the smallest positive member the right one.',
+        position: 1,
+        workedExample: {
+          problem:
+            'Solve 84x + 360y = 36 over the integers: decide whether it can be solved, reduce '
+            + 'it, produce one solution from the Bézout identity this subject computed three '
+            + 'concepts ago, and step along the family to the solution with the smallest '
+            + 'positive x. Then decide 84x + 360y = 30, which differs in one number and gets a '
+            + 'different KIND of answer.',
+          subgoals: [
+            {
+              label: 'Take the gcd of the two coefficients, because it is the only thing the criterion reads',
+              detail:
+                'Euclid on the pair: 360 = 84·4 + 24, then 84 = 24·3 + 12, then 24 = 12·2 + 0, '
+                + 'so gcd(84, 360) = 12. Notice that the right-hand side has not been used yet, '
+                + 'and that is the shape of the test — the two coefficients fix which right-hand '
+                + 'sides are reachable at all, and c only decides whether it is one of them. '
+                + 'These are `euclidean-algorithm`\'s own numbers: its first worked example runs '
+                + 'this division chain and ends on 12 = (−3)·360 + 13·84.',
+              socratic:
+                'Run the Euclidean algorithm on 84 and 360. What gcd do the three divisions '
+                + 'leave, and have you had to look at the 36 yet?',
+            },
+            {
+              label: 'Divide the right-hand side by the gcd and read the verdict off the remainder',
+              detail:
+                '36 = 12·3 + 0. The remainder is 0, so 12 divides 36 and there are solutions. '
+                + 'The companion equation is where that number earns its keep: 30 = 12·2 + 6, '
+                + 'and the 6 is not a near miss but a proof. Every value 84x + 360y can take is '
+                + 'a multiple of 12, because 12 divides both coefficients, so no pair of '
+                + 'integers whatever produces 30 — one division has settled a question about '
+                + 'infinitely many pairs.',
+              socratic:
+                'Divide 36 by 12, and then divide 30 by 12. One remainder is 0 and the other is '
+                + '6, so which of the two equations has just been ruled out, and for how many '
+                + 'pairs (x, y) at once?',
+            },
+            {
+              label: 'Divide the whole equation through by the gcd, which makes the coefficients coprime',
+              detail:
+                'Dividing 84x + 360y = 36 by 12 gives 7x + 30y = 3, and nothing has been lost: a '
+                + 'pair solves one exactly when it solves the other, 12 being a nonzero factor '
+                + 'of every term. This is `linear-congruences`\' own reduction — that concept '
+                + 'turns 84x ≡ 36 (mod 360) into 7x ≡ 3 (mod 30) by this same division and the '
+                + 'same pair 7 and 30 comes out. Now gcd(7, 30) = 1, so the criterion cannot '
+                + 'refuse again: 1 divides every right-hand side there is.',
+              socratic:
+                'Divide every term of 84x + 360y = 36 by 12. What equation is left, what is the '
+                + 'gcd of its two coefficients now, and can the criterion ever refuse an equation '
+                + 'whose coefficients are coprime?',
+            },
+            {
+              label: 'Scale the Bézout identity the subject already has, instead of searching for a solution',
+              detail:
+                'The identity is 1 = 13·7 − 3·30, which `linear-congruences` obtained by '
+                + 'dividing `euclidean-algorithm`\'s 12 = (−3)·360 + 13·84 through by 12. '
+                + 'Multiply it by the right-hand side 3: 3 = 39·7 − 9·30, so x₀ = 39 and '
+                + 'y₀ = −9. Check it — 7·39 = 273, 30·(−9) = −270, and 273 − 270 = 3. The '
+                + 'negative coordinate is not a defect: a Diophantine equation asks for integers '
+                + 'and not for positive ones, and the family below contains both signs. What the '
+                + 'predecessor did with this identity was read 13 as 7⁻¹ modulo 30; the same '
+                + 'identity read over the integers is a solution pair.',
+              socratic:
+                'The identity 1 = 13·7 − 3·30 is already on the page. What do you get by '
+                + 'multiplying every term of it by 3, and which pair (x, y) does that read as?',
+            },
+            {
+              label: 'Step along the family to the smallest positive x, and check it in the ORIGINAL equation',
+              detail:
+                'The step is (x, y) → (x + 30, y − 7), because b ÷ g = 360 ÷ 12 = 30 and '
+                + 'a ÷ g = 84 ÷ 12 = 7, and 7·30 − 30·7 = 0 is why it leaves the value alone. '
+                + 'From (39, −9) one step backwards gives (9, −2): 7·9 + 30·(−2) = 63 − 60 = 3, '
+                + 'and in the original equation 84·9 + 360·(−2) = 756 − 720 = 36. So 9 is the '
+                + 'smallest positive x, and it is the same 9 `linear-congruences` produced as the '
+                + 'solution class of 7x ≡ 3 (mod 30) — the class there and the integer here are '
+                + 'one fact asked two ways, which is the whole difference this concept is about.',
+              socratic:
+                'The family steps x by 30 and y by −7 at a time. Starting from (39, −9), which '
+                + 'single step brings x into the range 0 to 29, and does the pair you land on '
+                + 'still satisfy the original 84x + 360y = 36?',
+            },
+          ],
+          answer:
+            'gcd(84, 360) = 12 and 36 = 12·3 + 0, so there are solutions; 30 = 12·2 + 6, so '
+            + '84x + 360y = 30 has none at all. Dividing through gives 7x + 30y = 3, and '
+            + '1 = 13·7 − 3·30 scaled by 3 gives (x₀, y₀) = (39, −9). The family is '
+            + '(39 + 30t, −9 − 7t); at t = −1 it is (9, −2), which checks as '
+            + '84·9 + 360·(−2) = 36 and is the smallest positive x.',
+        },
+      },
+      {
+        id: 'one-modulus-can-refute-an-equation-and-choosing-it-is-the-whole-art',
+        conceptId: 'diophantine-equations',
+        statement:
+          'The previous point\'s criterion is a COMPLETE answer for a linear equation and there '
+          + 'is no such answer in general, so the first real question is how to show an equation '
+          + 'has no solutions without searching for them. The move is to stop asking about '
+          + 'integers and ask about classes. `modular-arithmetic` established that congruence '
+          + 'respects + and ×, so any integer solution of an equation is also a solution of the '
+          + 'same equation read modulo m, for every m at once. CONTRAPOSITIVE: if the reduced '
+          + 'equation has no solution among the m classes — a FINITE check — the original has '
+          + 'none among the integers. A SQUARE IS 0 OR 1 MODULO 4, found by squaring the four '
+          + 'classes, so a sum of two squares is 0, 1 or 2 and never 3. Hence x² + y² = 2027 is '
+          + 'impossible, since 2027 = 4·506 + 3: four squarings and one division have refuted '
+          + 'infinitely many pairs, and 2027 is prime so no factorisation argument was available. '
+          + 'THE TEST IS NOT COMPLETE, AND THE INCOMPLETENESS IS SPECIFIC RATHER THAN A '
+          + 'DISCLAIMER. 21 = 4·5 + 1 lies in the reachable set, so the modulus 4 passes it; and '
+          + '21 is still not a sum of two squares, because 21 − 0, 21 − 1, 21 − 4, 21 − 9 and '
+          + '21 − 16 are 21, 20, 17, 12 and 5 and none is a square. A different modulus does '
+          + 'refute it: squares modulo 9 are 0, 1, 4 and 7, their pairwise sums reach seven of '
+          + 'the nine classes, the two they miss are 3 and 6, and 21 = 9·2 + 3. So the method '
+          + 'never changes and the MODULUS is the judgement, which is why this is the point in '
+          + 'the concept with no procedure in it. AND THE TWO TESTS ARE ONE TEST AT A SPLIT '
+          + 'MODULUS, which is `chinese-remainder`\'s ninth-part reading applied to an equation '
+          + 'rather than to a count: a class modulo 36 IS a pair of classes modulo 4 and modulo '
+          + '9, and the parts may be prescribed independently, so x² + y² reaches a class modulo '
+          + '36 exactly when it reaches both parts. The counts multiply — 3 × 7 = 21 of the 36 '
+          + 'classes are reachable and 15 are not. WHAT NO MODULUS DOES IS PROVE A SOLUTION '
+          + 'EXISTS. A right-hand side that survives every test has not been shown to be a sum '
+          + 'of two squares; the complete criterion for that is a statement about its prime '
+          + 'factorisation and is not proved here. An obstruction is a proof of absence, and the '
+          + 'failure of one to appear is not a proof of presence.',
+        position: 2,
+        workedExample: {
+          problem:
+            'Prove that x² + y² = 2027 has no integer solutions, using one modulus and four '
+            + 'squarings. Then take 21, which survives that modulus, and find a modulus that '
+            + 'refutes it instead. Finish by counting how much of a split modulus the two tests '
+            + 'see between them, and by saying what the surviving classes do NOT establish.',
+          subgoals: [
+            {
+              label: 'Square the classes of the modulus, which is the only input the test needs',
+              detail:
+                'Modulo 4 there are four classes and squaring them gives 0² = 0, 1² = 1, '
+                + '2² = 4 ≡ 0 and 3² = 9 ≡ 1. So a square is 0 or 1 modulo 4 and no third value '
+                + 'is available — and that is a claim about every integer rather than about four '
+                + 'of them, because `modular-arithmetic` licenses replacing any number by its '
+                + 'class before multiplying. 4 is worth trying first for a reason: it is the '
+                + 'smallest modulus at which the squares do not fill all the classes.',
+              socratic:
+                'Square each of the four classes 0, 1, 2 and 3 modulo 4. How many distinct '
+                + 'answers are there, and why does checking four numbers settle the question for '
+                + 'every integer?',
+            },
+            {
+              label: 'Add the list to itself to get the classes the left-hand side can reach',
+              detail:
+                'The available sums are 0 + 0 = 0, 0 + 1 = 1 and 1 + 1 = 2, so x² + y² lies in '
+                + '{0, 1, 2} modulo 4 for every pair of integers. Three of the four classes are '
+                + 'reachable and the one that is not is 3. That single missing class is the '
+                + 'whole content of the test: a hole the left-hand side can never occupy, '
+                + 'whatever is put into it.',
+              socratic:
+                'A square is 0 or 1 modulo 4, so what values can a sum of two of them take? '
+                + 'Which one of the four classes is left over?',
+            },
+            {
+              label: 'Reduce the right-hand side and compare it against the reachable set',
+              detail:
+                '2027 = 4·506 + 3, so 2027 sits in the class 3 — the one class a sum of two '
+                + 'squares cannot reach. Therefore x² + y² = 2027 has no solutions in integers. '
+                + 'Notice what has not been done: no pair was tried, and nothing has been said '
+                + 'about which pairs come close. 2027 is prime, so there is no factorisation to '
+                + 'exploit either; one division and four squarings did all of it.',
+              socratic:
+                '2027 = 4·506 + 3 puts it in the class 3 modulo 4, and a sum of two squares is '
+                + '0, 1 or 2 there. What does that settle, and how many pairs (x, y) did you '
+                + 'have to test to settle it?',
+            },
+            {
+              label: 'Find the case this modulus cannot see, and change the modulus rather than the method',
+              detail:
+                '21 = 4·5 + 1 is in the reachable set, so the test passes and says nothing. But '
+                + '21 is not a sum of two squares: subtracting the squares 0, 1, 4, 9 and 16 '
+                + 'leaves 21, 20, 17, 12 and 5, and none of those is a square. The refutation '
+                + 'lives at 9 instead. Squaring the nine classes gives {0, 1, 4, 7}, their '
+                + 'pairwise sums reach {0, 1, 2, 4, 5, 7, 8} — seven of the nine — and the two '
+                + 'missing are 3 and 6. Since 21 = 9·2 + 3, the modulus 9 refutes what the '
+                + 'modulus 4 waved through. The method is identical in both and only the choice '
+                + 'of modulus differs, which is the judgement this point exists to name.',
+              socratic:
+                '21 passes the test at the modulus 4 and is nevertheless not a sum of two '
+                + 'squares. Squares modulo 9 are 0, 1, 4 and 7, so which classes can their '
+                + 'pairwise sums NOT reach, and is 21 in that set?',
+            },
+            {
+              label: 'Count the two tests as one test at a split modulus, and say what no modulus can do',
+              detail:
+                '36 = 4 × 9 with gcd(4, 9) = 1, so `chinese-remainder` says a class modulo 36 is '
+                + 'exactly a pair of classes modulo 4 and modulo 9 and that the two may be '
+                + 'prescribed independently. So x² + y² reaches a class modulo 36 precisely when '
+                + 'it reaches both parts, and the counts multiply: 3 × 7 = 21 reachable classes, '
+                + 'with 36 − 21 = 15 unreachable. Testing at 4 and at 9 is therefore not two '
+                + 'methods but one method at a modulus taken apart. The limit belongs with the '
+                + 'figure: those 15 classes are refutations and the other 21 are not '
+                + 'endorsements — a right-hand side in a reachable class has survived the test '
+                + 'and nothing more has been shown about it.',
+              socratic:
+                'A class modulo 36 is a pair of classes modulo 4 and modulo 9, and 3 of the '
+                + 'first and 7 of the second are reachable. How many of the 36 classes does that '
+                + 'make reachable, and does a right-hand side landing in one of them mean the '
+                + 'equation HAS a solution?',
+            },
+          ],
+          answer:
+            'Squares are 0 or 1 modulo 4, so x² + y² is 0, 1 or 2 there; 2027 = 4·506 + 3 lies '
+            + 'in the missing class, so the equation has no integer solutions. 21 = 4·5 + 1 '
+            + 'survives that test and is still no sum of two squares, and the modulus 9 is what '
+            + 'refutes it: squares are {0, 1, 4, 7} modulo 9, their pairwise sums miss 3 and 6, '
+            + 'and 21 = 9·2 + 3. Across the split 36 = 4 × 9 the reachable classes number '
+            + '3 × 7 = 21 of 36, leaving 15 refutations — and no modulus ever proves that a '
+            + 'solution exists.',
+        },
+      },
+      {
+        id: 'the-shape-with-infinitely-many-solutions-is-parametrised-and-the-parity-is-forced',
+        conceptId: 'diophantine-equations',
+        statement:
+          '`pythagoras` supplies the one equation in this concept that is certain to have '
+          + 'solutions: a² + b² = c², with 3² + 4² = 5² already in front of the learner. There '
+          + 'are infinitely many and they are not found by searching. EVERY PRIMITIVE TRIPLE IS '
+          + 'a = m² − n², b = 2mn, c = m² + n² for some m > n > 0 with gcd(m, n) = 1 and m, n of '
+          + 'opposite parity — primitive meaning the three share no common factor. That the '
+          + 'formula PRODUCES triples is one line of algebra: '
+          + '(m² − n²)² + (2mn)² = m⁴ − 2m²n² + n⁴ + 4m²n², the middle terms combine into '
+          + '+2m²n², and that is (m² + n²)². That it produces ALL of them is NOT proved here — '
+          + 'it needs a factorisation argument over the integers that sits a level above this '
+          + 'subject, and saying so is better than implying a derivation the point does not '
+          + 'give. WHAT IS PROVED HERE IS THE PARITY, AND THE PREVIOUS POINT PROVES IT. In a '
+          + 'primitive triple exactly one leg is even. Both even is impossible outright, since '
+          + 'then 4 divides a² + b² = c², so c is even too and 2 is a common factor. Both ODD is '
+          + 'the interesting case and the modulus 4 kills it: two odd squares are 1 + 1 = 2 '
+          + 'modulo 4, while c² is 0 or 1 — the same two-element list that refuted 2027, used '
+          + 'here to constrain a shape instead of to kill an equation. So the obstruction of the '
+          + 'previous point is not only a way of saying no; it is also what explains the 2mn in '
+          + 'the parametrisation. AND THE PARAMETER CONDITIONS ARE EXACTLY WHAT PRIMITIVITY '
+          + 'NEEDS, which is checkable by breaking one: m = 5 with n = 3 are both odd, the '
+          + 'formula still returns a genuine triple in 16² + 30² = 34², and its three members '
+          + 'share the factor 2 — it is twice the primitive triple (8, 15, 17). So the parity '
+          + 'condition does not decide whether the output is a triple. It decides whether the '
+          + 'triple is counted once or is a multiple of a smaller one.',
+        position: 3,
+        workedExample: {
+          problem:
+            'Produce the triple with parameters m = 5 and n = 2, check it, and check that it is '
+            + 'primitive. Then break the parity condition by taking n = 3 and say exactly what '
+            + 'goes wrong, which is not that the formula stops working. Finish by proving that '
+            + 'no triple at all has two odd legs.',
+          subgoals: [
+            {
+              label: 'Put the parameters through the three formulas',
+              detail:
+                'With m = 5 and n = 2: a = m² − n² = 25 − 4 = 21, b = 2mn = 2·5·2 = 20, and '
+                + 'c = m² + n² = 25 + 4 = 29. Two parameters have produced three sides, which is '
+                + 'what makes the family searchable — running m and n over the integers LISTS '
+                + 'triples instead of testing candidates. The 21 here is the same 21 the previous '
+                + 'point could not write as a sum of two squares, which is a coincidence of the '
+                + 'numbers rather than of the mathematics and is worth noticing only so that it '
+                + 'is not mistaken for one.',
+              socratic:
+                'Work out m² − n², 2mn and m² + n² at m = 5 and n = 2. Which of the three '
+                + 'numbers is the hypotenuse, and how did you know that before checking '
+                + 'anything?',
+            },
+            {
+              label: 'Check the sum of squares, which is the only thing that makes it a triple',
+              detail:
+                '21² = 441 and 20² = 400, so a² + b² = 841; and 29² = 841. They agree. The '
+                + 'identity behind the agreement is worth seeing once rather than trusting: '
+                + '(m² − n²)² + (2mn)² expands to m⁴ − 2m²n² + n⁴ + 4m²n², the middle terms '
+                + 'combine to +2m²n², and the result is (m² + n²)². So the check cannot fail for '
+                + 'any m and n, and this binding is an instance of an identity rather than '
+                + 'evidence for a pattern.',
+              socratic:
+                'Add 21² and 20², then square 29. Do the two numbers agree, and is the agreement '
+                + 'a fact about 5 and 2 or a fact about m and n?',
+            },
+            {
+              label: 'Check that the triple is primitive, and name which condition on the parameters did it',
+              detail:
+                'gcd(21, 20) = 1 already, so the three share nothing and the triple is '
+                + 'primitive. The two facts that bought it are about the PARAMETERS and not '
+                + 'about the sides: gcd(5, 2) = 1, and 5 is odd while 2 is even. Primitive is '
+                + 'the property worth having because a non-primitive triple carries no new '
+                + 'information — (42, 40, 58) is a triple too, and it is this one doubled.',
+              socratic:
+                'What is gcd(21, 20), and which two facts about the parameters 5 and 2, rather '
+                + 'than about 21 and 20, are what guarantee it?',
+            },
+            {
+              label: 'Break the parity condition and watch the triple survive while primitivity does not',
+              detail:
+                'Take m = 5 and n = 3, both odd. The formulas give a = 25 − 9 = 16, '
+                + 'b = 2·5·3 = 30 and c = 25 + 9 = 34, and that IS a genuine triple: '
+                + '256 + 900 = 1156 = 34². So the formula did not break. What broke is '
+                + 'primitivity — gcd(16, 30) = 2 and 34 is even as well, so the triple is '
+                + '2·(8, 15, 17), and 8² + 15² = 64 + 225 = 289 = 17² is the primitive one '
+                + 'underneath. The condition is about counting each triple once, not about '
+                + 'producing triples at all.',
+              socratic:
+                'Run m = 5 and n = 3 through the formulas and check the sum of squares. Is the '
+                + 'output a triple, and if it is, what exactly has the equal parity of 5 and 3 '
+                + 'cost you?',
+            },
+            {
+              label: 'Prove both legs cannot be odd, by the modulus the previous point already set up',
+              detail:
+                'Suppose a and b are both odd. An odd number is 1 or 3 modulo 4 and both square '
+                + 'to 1, so a² + b² ≡ 1 + 1 = 2 (mod 4). But c² is a square, and the previous '
+                + 'point established that a square is 0 or 1 modulo 4 and never 2. So no triple '
+                + 'has two odd legs — primitive or not, which is more than was asked for. Both '
+                + 'even is ruled out separately and more cheaply: 2 would then divide a, b and '
+                + 'c, which is exactly what primitive forbids. So one leg is even and one is '
+                + 'odd, and that is why 2mn is the formula\'s even slot rather than an accident '
+                + 'of how it was written down.',
+              socratic:
+                'If a and b are both odd then a² + b² is 2 modulo 4. The previous point listed '
+                + 'every class a square can occupy modulo 4 — is 2 one of them, and what does '
+                + 'that rule out for every triple rather than only for this one?',
+            },
+          ],
+          answer:
+            'm = 5 and n = 2 give (21, 20, 29), and 441 + 400 = 841 = 29². It is primitive, '
+            + 'because gcd(5, 2) = 1 and the parameters have opposite parity; gcd(21, 20) = 1 '
+            + 'confirms it. Breaking the parity with n = 3 gives (16, 30, 34), still a triple '
+            + 'since 256 + 900 = 1156 = 34², but its gcd is 2 and it is 2·(8, 15, 17). And no '
+            + 'triple has two odd legs: two odd squares sum to 2 modulo 4, which the previous '
+            + 'point\'s list says no square ever is.',
+        },
+      },
+      {
+        id: 'descent-shrinks-a-solution-until-there-is-nowhere-left-to-go',
+        conceptId: 'diophantine-equations',
+        statement:
+          'The `is` of this concept names descent as the classical tool, and descent answers the '
+          + 'question the obstruction point cannot: not "is there a modulus that refutes this" '
+          + 'but "is the only solution the obvious one". x² + y² = 3z² is the example to carry, '
+          + 'because it is the previous point\'s shape with one coefficient changed and the '
+          + 'answer is the opposite. SQUARES ARE 0 OR 1 MODULO 3, by squaring the three classes, '
+          + 'and the only way to make 0 out of two of them is 0 + 0. So 3 dividing x² + y² '
+          + 'forces 3 to divide BOTH x and y — which is a stronger use of a modulus than the '
+          + 'second point makes, because there a missing class refutes and here the only '
+          + 'available class dictates. Write x = 3u and y = 3v; then 9u² + 9v² = 3z² gives '
+          + 'z² = 3(u² + v²), so 3 divides z² — and 3 is prime, so it divides z, because a prime '
+          + 'dividing a product divides one of its factors. Put z = 3w and the equation becomes '
+          + 'u² + v² = 3w²: THE '
+          + 'SAME EQUATION, with every unknown a third of what it was. THAT IS THE '
+          + 'CONTRADICTION, AND WHAT IT RESTS ON IS THAT THE POSITIVE INTEGERS HAVE NO INFINITE '
+          + 'DESCENT. Take a solution with z > 0 and z as small as possible; the step above '
+          + 'produces one with z ÷ 3 > 0, which is smaller. No such least solution can exist, so '
+          + 'there is no solution with z ≠ 0 at all, and z = 0 forces x² + y² = 0 and hence '
+          + 'x = y = 0. The whole solution set is (0, 0, 0). The least-element principle is '
+          + 'CITED rather than proved and is deliberately not a prerequisite of this concept: a '
+          + 'learner does not need to have met induction to see that a positive integer cannot '
+          + 'be divided by 3 forever, and making it a gate would claim otherwise. WHAT THE '
+          + 'CONTRAST IS FOR. a² + b² = c² has infinitely many solutions and a² + b² = 3c² has '
+          + 'one, and what decides between them is a count of classes at a single modulus. TWO '
+          + 'BOUNDARIES, BOTH NAMED AND NEITHER PROVED HERE. Pell\'s equation x² − 2y² = 1 is a '
+          + 'third behaviour: its smallest solution beyond (1, 0) is (3, 2), since 9 − 8 = 1, '
+          + 'and (3, 2) generates further ones by composition — (3 + 2√2)² = 17 + 12√2 gives '
+          + '(17, 12), and 289 − 288 = 1. That EVERY solution arises that way is a theorem this '
+          + 'material states and does not establish. And Fermat\'s Last Theorem, xⁿ + yⁿ = zⁿ '
+          + 'with n ≥ 3, is where the tool stops: descent settles n = 4 and the general '
+          + 'statement needs machinery nothing in this build touches. Naming it is the honest '
+          + 'thing to do with a pattern that claims its title.',
+        position: 4,
+        workedExample: {
+          problem:
+            'Show that x² + y² = 3z² has no solution in integers apart from (0, 0, 0). Use the '
+            + 'modulus 3 to find what it forces, descend once, and name what the descent '
+            + 'contradicts. Then check the first three values of z by hand, so that the argument '
+            + 'stands beside a search rather than instead of one.',
+          subgoals: [
+            {
+              label: 'Square the three classes, which is the second point\'s move at a new modulus',
+              detail:
+                '0² = 0, 1² = 1 and 2² = 4 ≡ 1 modulo 3, so a square is 0 or 1 there — the same '
+                + 'two-element shape as modulo 4, at a modulus chosen because 3 is the '
+                + 'coefficient standing on the right-hand side. The choice is again the only '
+                + 'judgement in the step, and here it is forced rather than inspired: the '
+                + 'equation already contains the modulus to try.',
+              socratic:
+                'Square 0, 1 and 2 modulo 3. What two values do you get, and which number in '
+                + 'x² + y² = 3z² is what suggested trying this modulus rather than another?',
+            },
+            {
+              label: 'Read off what the right-hand side forces, and notice that it forces BOTH unknowns',
+              detail:
+                '3z² is 0 modulo 3 whatever z is, so x² + y² ≡ 0 (mod 3). The available sums are '
+                + '0 + 0 = 0, 0 + 1 = 1 and 1 + 1 = 2, and only the first is 0 — so x² ≡ 0 and '
+                + 'y² ≡ 0, which means 3 divides x and 3 divides y. This is the step that '
+                + 'separates this point from the second one. There a MISSING class said the '
+                + 'equation was impossible; here the only AVAILABLE class says what any solution '
+                + 'has to look like, and that is what gives descent something to divide.',
+              socratic:
+                'x² + y² has to be 0 modulo 3, and the sums available are 0, 1 and 2 from the '
+                + 'pairs 0+0, 0+1 and 1+1. Which pair is the only one that reaches 0, and what '
+                + 'does that force about x and y separately?',
+            },
+            {
+              label: 'Substitute the forced multiples back in and find that z has to go as well',
+              detail:
+                'Put x = 3u and y = 3v. The left-hand side becomes 9u² + 9v², so '
+                + '9(u² + v²) = 3z² and z² = 3(u² + v²). So 3 divides z², and because 3 is prime '
+                + 'it divides z — `prime-factorisation` is what licenses that step, a prime '
+                + 'dividing a product dividing one of its factors. Write z = 3w. All three '
+                + 'unknowns have now been shown to be multiples of 3, and no hypothesis put any '
+                + 'of them there.',
+              socratic:
+                'With x = 3u and y = 3v the equation becomes 9(u² + v²) = 3z². What does that '
+                + 'make z², and why does 3 dividing z² mean that 3 divides z?',
+            },
+            {
+              label: 'Divide the whole triple by 3 and name what the smaller solution contradicts',
+              detail:
+                'Substituting z = 3w gives 9u² + 9v² = 27w², and dividing by 9 leaves '
+                + 'u² + v² = 3w² — the equation it started as. So from any solution (x, y, z) '
+                + 'with z > 0 there is another, (x ÷ 3, y ÷ 3, z ÷ 3), with a strictly smaller '
+                + 'positive z. Now suppose the solution taken at the start had the SMALLEST '
+                + 'positive z of any; this step has produced a smaller one, which is impossible. '
+                + 'So no solution with z ≠ 0 exists; and z = 0 makes x² + y² = 0, which for '
+                + 'integers forces x = y = 0. The solution set is exactly (0, 0, 0).',
+              socratic:
+                'Dividing 9u² + 9v² = 27w² by 9 returns the original equation in smaller '
+                + 'unknowns. If you had started from the solution with the smallest positive z, '
+                + 'what has this step just produced, and why can that not happen?',
+            },
+            {
+              label: 'Check the smallest cases by hand, and say where the tool stops',
+              detail:
+                'z = 1 needs x² + y² = 3, and 3 − 0 = 3 and 3 − 1 = 2 are not squares. z = 2 '
+                + 'needs 12, and 12, 11, 8 and 3 are not squares. z = 3 needs 27, and 27, 26, '
+                + '23, 18, 11 and 2 are not squares. The search agrees with the argument and is '
+                + 'worth nothing like as much: it has settled three values of z where the '
+                + 'descent settled all of them, which is the same trade the second point makes '
+                + 'between a pair and a modulus. Where the tool stops is Fermat\'s Last Theorem '
+                + '— descent settles the exponent 4 and the general case does not yield to it, '
+                + 'which is why this concept claims that title while the theorem stays outside '
+                + 'the material.',
+              socratic:
+                'Test z = 1, 2 and 3 by subtracting squares from 3, 12 and 27. Does the search '
+                + 'find anything, and how many values of z has it settled against the number the '
+                + 'descent settled?',
+            },
+          ],
+          answer:
+            'Squares are 0 or 1 modulo 3 and 3z² ≡ 0, so x² + y² ≡ 0 forces the pair 0 + 0, '
+            + 'which is 3 dividing x and 3 dividing y. Then x = 3u and y = 3v give '
+            + 'z² = 3(u² + v²), so 3 divides z; writing z = 3w and dividing out leaves '
+            + 'u² + v² = 3w². A solution with the smallest positive z therefore produces a '
+            + 'smaller one, which is impossible, so (0, 0, 0) is the only solution. By hand: 3, '
+            + '12 and 27 are not sums of two squares, which checks z = 1, 2 and 3.',
+        },
+      },
+    ],
+  },
 ]
 
 /*
+ * FIVE ENTRIES, AND FOR THE FIRST TIME ONE OF THEM IS NOT A PREREQUISITE.
+ *
+ * The seventy-second promotion added two: `chinese-remainder->diophantine-equations`,
+ * which is the stranded half of that node's `needs` landing where the
+ * containment test allows it, and `fermat-euler~diophantine-equations`, which is
+ * an `interferes_with` and is the news.
+ *
+ * THE PREDICTION UNDER THE HEADING BELOW SURVIVED A FOURTH TIME, AT THE PRICE IT
+ * NAMED. Its argument was that both remaining ready nodes in `number-theory` had
+ * a second `needs` pointing out of this subject, so whichever was taken would
+ * strand one edge into `NUMBER_THEORY.links`; `diophantine-equations` declared
+ * `['chinese-remainder', 'pythagoras']`, the second lives in `plane-geometry`,
+ * and that list is now FIVE. The qualifier the seventy-first had to add is still
+ * doing its work: what is measured is a filing at no `links` cost, and the
+ * answer to THAT is still nothing, because the area has no ready node left that
+ * this subject could take for free. It now has no releasable node at all, which
+ * is a different and stronger reason — see atlas-structures.ts.
+ *
+ * THE INTERFERENCE IS THE SEVENTY-FIRST'S OWN CONDITION FIRING, NOT A NEW
+ * JUDGEMENT. That promotion established the subject was a CHAIN of four, that
+ * every pair in a chain is ordered by gating, and therefore that "no internal
+ * `interferes_with` is expressible in it at all until it forks". This promotion
+ * forks it: `chinese-remainder` gates `fermat-euler` and `diophantine-equations`
+ * and neither gates the other, so `assemble` may open both in one session and
+ * the gate ordering will not stop it. That is the admitting condition
+ * `division-algorithm ~ fraction-arithmetic` is stated under, and it is met
+ * exactly.
+ *
+ * AND THE COLLISION WAS ALREADY WRITTEN DOWN, ONE PROMOTION BEFORE THE EDGE
+ * COULD EXIST. tests/atlas.mjs carries ['Fermat\'s Last Theorem',
+ * ['fermat-euler']] in its MUST_NOT table, added by the seventy-first with the
+ * comment that the title "is a claim about whole-number solutions of a shape,
+ * which is `diophantine-equations` — a SIBLING node of the same area", and that
+ * handing it to the neighbour "is a worse failure than claiming a stranger's".
+ * That is a measured statement that these two concepts are confusable in the
+ * provider's own title space, which is better evidence than a reading of a
+ * learner's head. The specific collision is the QUANTIFIER: one concept's
+ * headline is an identity that holds for every coprime base, and the other's
+ * most famous instance is an equation with no solutions at all, and both wear
+ * the same surname over the same notation. A learner who has merged them states
+ * Fermat's little theorem as a non-existence claim or Fermat's Last Theorem as
+ * an identity, and each concept is where the other's wrong version comes from.
+ *
+ * Stated once, from `fermat-euler`, and read both ways.
+ *
+ * ── THE SEVENTY-FIRST'S NOTE, WHICH IS WHAT THE ABOVE IS ANSWERING ────────
+ *
+ * THREE ENTRIES, AND THE THIRD IS THE ONE THE NOTE BELOW PREDICTED — SO THE
+ * PREDICTION HAS NOW SURVIVED THREE TIMES RUNNING, AND THIS IS THE FIRST OF THEM
+ * THAT NEEDED A CORRECTION.
+ *
+ * The seventieth's half of this comment is headed "WHAT WOULD GIVE THIS SUBJECT A
+ * THIRD EDGE IS NOTHING". Read literally that is FALSE and this promotion is what
+ * falsifies it: `fermat-euler` declares `needs: ['chinese-remainder',
+ * 'exponent-rules']`, the first of those is a concept this subject holds, so that
+ * edge passes the containment test and is the third ordinary entry below.
+ *
+ * The ARGUMENT under the heading is right, and the gap between the two is the
+ * thing worth carrying. Its two sentences say that both ready nodes have a second
+ * `needs` pointing out of this subject and that whichever is taken strands one
+ * edge into `NUMBER_THEORY.links`. Both held exactly — `exponent-rules` lives in
+ * `exponents-and-logarithms`, that list is now FOUR, and the three-entry run has
+ * ended as predicted. What the heading dropped was the qualifier the two
+ * predictions before it carried implicitly: the question those were answering is
+ * "which node would give this subject another edge AT NO `links` COST", and the
+ * answer to THAT is still nothing. A heading that states the measurement without
+ * the cost it was measuring reads as a stronger claim than the paragraph it
+ * introduces, and a reader checking only the heading would have concluded this
+ * promotion owed no edge here at all.
+ *
+ * So the discipline the three notes share is intact and has been sharpened rather
+ * than refuted: name the cheapest filing as a MEASUREMENT with its own
+ * recomputation instruction attached — and state what is being measured IN the
+ * sentence, because the instruction to recompute is what caught this and a reader
+ * who recomputed the wrong quantity would have agreed with the heading.
+ *
+ * ── THE SEVENTIETH'S NOTE, WHICH IS WHAT THE ABOVE IS ANSWERING ───────────
+ *
  * TWO ENTRIES, AND THE SECOND IS THE ONE THE COMMENT BELOW PREDICTED — SO THE
  * PREDICTION HAS NOW SURVIVED TWICE IN A ROW, ON THE SAME CHAIN.
  *
@@ -2183,6 +3536,73 @@ const EDGES: ConceptEdge[] = [
       + 'an existence theorem whose proof is a method they have not met, and the honest form of '
       + 'that is a formula to be trusted — which is exactly what the concept below exists to '
       + 'stop being necessary for an inverse.',
+  },
+  {
+    id: 'chinese-remainder->fermat-euler',
+    from: 'chinese-remainder',
+    to: 'fermat-euler',
+    kind: 'prerequisite',
+    promotedBy: 'author:congruences-and-residues',
+    rationale:
+      'The dependence is on the theorem and not on the topic, which is what makes it sharper '
+      + 'than "it comes earlier". The concept above is unusable without a φ that can be '
+      + 'COMPUTED — its fourth point reduces an exponent modulo φ(210), and listing the 210 '
+      + 'classes to find that 48 of them are reversible is not something anybody does — and the '
+      + 'only reason φ can be computed is that it multiplies over coprime parts. That identity '
+      + 'is not proved above; it is the concept below\'s residue bijection with one extra '
+      + 'observation. A class is coprime to a product of coprime parts exactly when it is '
+      + 'coprime to each, so the bijection between classes modulo m₁m₂ and pairs of residues '
+      + 'RESTRICTS to the reversible ones, and counting the two sides is φ(m₁m₂) = φ(m₁)φ(m₂). '
+      + 'A learner who has not got that bijection has to take the identity on trust, and the '
+      + 'identity is the whole of the arithmetic. The failure case is needed too and for the '
+      + 'same reason: φ(12) = 4 while the split 12 = 2 × 6 gives 1 × 2 = 2, and the only thing '
+      + 'that explains the discrepancy is the concept below\'s count of how many residue pairs '
+      + 'go unreached when the parts share a factor. Taken the other way round a learner meets '
+      + 'the exponent that collapses a power before they can work out what that exponent is, '
+      + 'which leaves the one computable route to it looking like a formula rather than a '
+      + 'corollary of something they proved.',
+  },
+  {
+    id: 'chinese-remainder->diophantine-equations',
+    from: 'chinese-remainder',
+    to: 'diophantine-equations',
+    kind: 'prerequisite',
+    promotedBy: 'author:congruences-and-residues',
+    rationale:
+      'The dependence is on the theorem rather than on the topic, which is what makes it sharper '
+      + 'than "it comes earlier" — and it is load-bearing in exactly one place, which is worth '
+      + 'saying rather than overstating. The obstruction point tests an equation at 4 and then '
+      + 'at 9 and then claims those are ONE test at the modulus 36: a class modulo 36 is a pair '
+      + 'of classes modulo 4 and modulo 9, the parts may be prescribed independently, and '
+      + 'therefore x² + y² reaches a class modulo 36 exactly when it reaches both parts, so the '
+      + 'reachable counts multiply to 3 × 7 = 21 of 36. Every clause of that is the concept '
+      + 'below\'s residue bijection and nothing else supplies it — without the bijection a '
+      + 'learner has two unrelated tests and no reason to think their results combine, and the '
+      + 'independence of the parts is precisely what coprimality buys. The failure case is '
+      + 'needed too: at moduli sharing a factor the bijection misses pairs, so the product rule '
+      + 'would be wrong and the concept below is where that count lives. Taken the other way '
+      + 'round a learner is handed a multiplication of two counts as an arithmetic convenience, '
+      + 'which is the shape this family refuses: the product is a theorem about a split modulus '
+      + 'and it has already been proved one concept down.',
+  },
+  {
+    id: 'fermat-euler~diophantine-equations',
+    from: 'fermat-euler',
+    to: 'diophantine-equations',
+    kind: 'interferes_with',
+    promotedBy: 'author:congruences-and-residues',
+    rationale:
+      'Two theorems of Fermat about powers of integers, and each is the other\'s most plausible '
+      + 'wrong version. One is an identity that holds for every base coprime to the modulus; the '
+      + 'other\'s famous instance is an equation with no solutions at all for any exponent above '
+      + '2. The notation is powers in both and the surname is the same, so a learner who meets '
+      + 'them in one set has one circle of ideas rather than two and states the little theorem '
+      + 'as a non-existence claim or the last theorem as an identity. The build had already '
+      + 'measured the collision: tests/atlas.mjs forbids the title "Fermat\'s Last Theorem" to '
+      + 'the first of them by name, because a widened pattern would have handed it there. They '
+      + 'are genuinely introducible together — both are dependents of `chinese-remainder` and '
+      + 'neither gates the other — so the gate ordering does not separate them and only this '
+      + 'edge does.',
   },
 ]
 

@@ -325,6 +325,64 @@ export const REGIONS: Region[] = [
     // this area is the one most likely to empty the slot a fourth time. It is
     // chosen on distance and on the `because`, and the durability is noted as a
     // consequence rather than offered as a reason.
+    //
+    // THE SEVENTY-FIRST SPENT THAT DURABILITY IMMEDIATELY AND DID NOT EMPTY THE
+    // SLOT, WHICH IS THE HALF THE NOTE ABOVE GOT WRONG. It authored
+    // `fermat-euler` — one of the two fillings that note names — so
+    // `primitive-roots` is now READY and the single property it was chosen for is
+    // gone, after exactly one promotion as predicted. But the slot did not turn
+    // over: the node that left was the anchor's GATE, not the anchor, so
+    // `primitive-roots` is still a node of `number-theory` and
+    // `armatureProblems` has nothing to say. "Empties the slot" and "spends the
+    // durability" are different events and the note above ran them together; a
+    // promotion empties a slot only by authoring the anchor ITSELF.
+    //
+    // THE ANCHOR IS LEFT ALONE ANYWAY, which is Burdervruke's eighth-departure
+    // precedent applied rather than cited — the same situation, the second region
+    // to reach it. Two tenses in the block above are now in the past for that
+    // reason and the fit argument is not: a primitive root is still the thing you
+    // can only find by looking, the `because` still reads right, and nothing
+    // about the choice has been shown wrong. The durability criterion is marked
+    // spent rather than quietly re-applied to a different node, because
+    // re-picking on a criterion that has just expired is how an anchor list
+    // starts churning once per promotion.
+    //
+    // WHAT THE NEXT PROMOTION OUT OF THIS AREA INHERITS is a region whose three
+    // anchors are `quadratic-reciprocity` (two unwritten prerequisites away,
+    // behind `primitive-roots`), `primitive-roots` (ready) and
+    // `prime-distribution` (one away, behind `asymptotic-comparison`). So no
+    // durable node is available to prefer and the honest reading is that this
+    // region has run out of the property the sixtieth's note asked for. The
+    // further fact that settles it: SIX nodes are left here and the literal floor
+    // in tests/atlas.mjs trips at four, so this area has exactly one departure
+    // left before a human has to answer the merge question atlas-foundations.ts
+    // reserves. Churning the anchor list is not the problem worth solving here.
+    //
+    // THE SEVENTY-SECOND TOOK THAT LAST DEPARTURE AND COST THIS REGION NOTHING,
+    // which is the first time in five departures from `number-theory` that an
+    // anchor was neither emptied nor spent. `diophantine-equations` was not an
+    // anchor, and — unlike the sixty-second's and the seventy-first's departures,
+    // each of which authored some anchor's gate — it is not a prerequisite of
+    // any of the three. `quadratic-reciprocity` still waits on `primitive-roots`,
+    // `prime-distribution` still waits on `asymptotic-comparison`, and
+    // `primitive-roots` was already ready when that promotion began. All three
+    // anchors are exactly as the paragraph above left them.
+    //
+    // AND THE DURABILITY THE PARAGRAPH ABOVE SAYS THIS REGION HAS RUN OUT OF IS
+    // BACK, BY A ROUTE THAT NOTE DID NOT CONSIDER. Its argument was that on a
+    // live chain no anchor can be durable, because a durable node is one whose
+    // gate is unwritten and the gate of such a node is the area's own cheapest
+    // next filing — so choosing for durability selects the node most likely to
+    // have its gate written next. That argument is about an area that can still
+    // release nodes. This one cannot: FIVE nodes are left and the literal floor
+    // trips at four, so no promotion may depart from here at all until a person
+    // answers the merge question. While that holds, every node here is durable
+    // and the criterion cannot discriminate between them — which is the same
+    // conclusion as "no durable node is available to prefer" reached from the
+    // opposite direction, and is a second reason not to re-pick. Durability has
+    // stopped being a property of the node and become one of the area, and if
+    // the merge question is ever answered in a way that frees this area again,
+    // this paragraph expires with it.
     authored: ['congruences-and-residues'],
     anchors: ['quadratic-reciprocity', 'primitive-roots', 'prime-distribution'],
     because: 'Mage-priests read divine law off a sepulcher of basalt and desert glass cut down into bedrock. Number theory is the mathematics that feels found rather than built, inscribed rather than invented — which is how Hasspab treats its law.',

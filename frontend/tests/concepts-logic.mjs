@@ -21998,12 +21998,14 @@ t('the third concept is real, named, and the subject has no structural faults',
   CR.id === 'chinese-remainder'
   && CR.subjectId === 'congruences-and-residues'
   && CR.name === 'The Chinese remainder theorem'
-  // THE LIVE TOTAL, owned here because this is the promotion that moved it — and
-  // it has moved twice, so both earlier groups had to hand it over. The founding
-  // promotion's group claims the opening position and the sixty-second's claims
-  // the second; neither can hold a length.
-  && MA.concepts.length === 3
-  && MA.concepts.map(c => c.id).join(',')
+  // THE LIVE TOTAL WAS OWNED HERE AND HAS MOVED ON to the seventy-first's group,
+  // which is the third promotion to hold it. What stays is the claim this group
+  // can keep whatever arrives later: the POSITION. This concept is third in order
+  // and the three ids in order are a PREFIX of the list, which is what the
+  // founding promotion's group and the sixty-second's each say about their own
+  // position and what a length can never say.
+  && MA.concepts.findIndex(c => c.id === 'chinese-remainder') === 2
+  && MA.concepts.slice(0, 3).map(c => c.id).join(',')
     === 'modular-arithmetic,linear-congruences,chinese-remainder'
   && ontologyProblems(MA).length === 0
   && fidelityMismatches(MA).length === 0
@@ -22372,24 +22374,48 @@ t('every knowledge point has a task, so no chain of this concept is unrulable',
  * say is that no AREA also filed one, because it reads one ontology and has no
  * composed atlas. That half is in the seventieth's group in tests/atlas.mjs.
  *
- * The COUNT lives here rather than in the sixty-second's group, which is where it
- * was: `edges.length === 1` there was the strongest claim available while the
+ * The COUNT DID live here rather than in the sixty-second's group, which is where
+ * it was: `edges.length === 1` there was the strongest claim available while the
  * array held one entry and became a positional claim the moment this promotion
- * added a legitimate second. Both edges are therefore found by their endpoints
- * and the length is asserted once, by the promotion that last moved it.
+ * added a legitimate second. The seventy-first added a third, so it has moved on
+ * again — to that promotion's group, by the same rule. What stays here is what
+ * this promotion owns and no later one can move: ITS edge, found by its endpoints,
+ * and the fact that this concept is the end of the chain NO LONGER HOLDS and is
+ * asserted in its negation below, which is the honest form of a claim a successor
+ * has overtaken.
  */
-t('the edge it owes is this file\'s second, and the chain is now three concepts long',
-  MA.edges.length === 2
-  && MA.edges.some(e => e.from === 'linear-congruences' && e.to === 'chinese-remainder'
+t('the edge it owes is found by its endpoints, and it is no longer the end of the chain',
+  MA.edges.some(e => e.from === 'linear-congruences' && e.to === 'chinese-remainder'
     && e.kind === 'prerequisite' && !!e.promotedBy && !!e.rationale)
   && MA.edges.every(e => conceptById(MA, e.from) !== null && conceptById(MA, e.to) !== null)
   // The direction, which is the thing that is silent when wrong: solving one
   // congruence must be strong before a pair of them is introduced.
   && prerequisitesOf(MA, 'chinese-remainder').join(',') === 'linear-congruences'
-  && dependentsOf(MA, 'chinese-remainder').length === 0
-  // And the subject is a CHAIN rather than a fork, asserted as the teaching order
-  // rather than as a shape, since that is what a learner walks.
-  && teachingOrder(MA).join(',')
+  // `dependentsOf(...) === 0` was asserted here and is now FALSE: the
+  // seventy-first authored `fermat-euler` on top of this concept. The repair is
+  // not to delete the claim but to invert it, because "this was the top of the
+  // chain when it was written" is the fact worth keeping and a silently removed
+  // conjunct reads as though nothing had changed.
+  //
+  // AND THE INVERSION HAD TO BE WEAKENED ONE PROMOTION LATER, which is the
+  // lesson rather than the edit. It read `join(',') === 'fermat-euler'` — a full
+  // list, written by the promotion that added the only member, and therefore a
+  // claim about every FUTURE member too. The seventy-second hung
+  // `diophantine-equations` off this same concept, so the list grew and the
+  // assertion went red for a node it says nothing about. What this group owns is
+  // the FIRST dependent and that it has at least one; the live list belongs to
+  // whichever promotion last moved it. The same rule the count above followed,
+  // applied to a list instead of a length.
+  && dependentsOf(MA, 'chinese-remainder')[0] === 'fermat-euler'
+  && dependentsOf(MA, 'chinese-remainder').length >= 1
+  // And the order this promotion left is a PREFIX of the live one, asserted as
+  // the teaching order rather than as a shape, since that is what a learner
+  // walks. A prefix is the strongest thing a superseded group can say about an
+  // order, and it survived the fifth concept arriving — which is just as well,
+  // because the sentence that used to introduce it ("the subject is still a
+  // CHAIN rather than a fork") did not: the seventy-second made this concept
+  // gate two others.
+  && teachingOrder(MA).slice(0, 3).join(',')
     === 'modular-arithmetic,linear-congruences,chinese-remainder'
   && roots(MA).join(',') === 'modular-arithmetic',
   `${MA.edges.map(e => `${e.from}->${e.to}`).join(' ')}`)
@@ -22771,6 +22797,941 @@ t('the edge it owes is an ordinary entry here, hung off the inverse concept spec
   && roots(FI).length === 1 && roots(FI)[0] === 'function-concept'
   && cycles(FI).length === 0 && teachingOrder(FI) !== null,
   `needs ${prerequisitesOf(FI, 'functions-formally').join('/')}, roots ${roots(FI).join('/')}`)
+
+/**
+ * `fermat-euler`, the seventy-first promotion, into `congruences-and-residues`.
+ *
+ * EVERY NUMBER IS DECIDED BY SEARCH AND NONE IS READ OFF THE MATERIAL, which is
+ * the discipline the three groups above it share and the reason this one is worth
+ * its length. φ is recomputed by counting gcds, the permutations are rebuilt by
+ * multiplying out, the orders are found by looking, and the powers are taken with
+ * a square-and-multiply that never mentions φ. So the material's whole content —
+ * 3⁶ ≡ 1, φ(12) = 4, φ(210) = 48, the order of 7 being 2, 11¹⁰⁰ ≡ 151 — is a
+ * result here rather than a reading, and a drift in any of them reddens rather
+ * than shipping.
+ *
+ * THE ONE PLACE A TEST COULD HAVE CHECKED THE MATERIAL AGAINST ITSELF IS THE
+ * EXPONENT REDUCTION, AND IT DELIBERATELY DOES NOT. The concept computes 11¹⁰⁰
+ * modulo 210 by reducing 100 modulo φ(210) = 48. A test that did the same would
+ * reproduce a wrong φ as a wrong answer and agree with itself, so `feModPow`
+ * below squares and multiplies the full exponent and never looks at φ at all.
+ * That is what makes "151 is right" an independent claim. The same separation is
+ * why `fePhi` counts coprime classes rather than multiplying over a split: the
+ * multiplicative rule is the third point's CLAIM and cannot also be the method
+ * that checks it.
+ *
+ * AND THE TWO CLAIMS MOST LIKELY TO BE PLAUSIBLE-BUT-FALSE ARE CHECKED AS RULES
+ * RATHER THAN AT ONE BINDING. "φ(n) is an exponent that works but not
+ * necessarily the least" and "a non-coprime split under-counts" are both easy to
+ * state as something stronger than the truth. The first is checked over every
+ * modulus to 60 and every class coprime to it, and the second over every divisor
+ * of every modulus to 60 — which is where the inequality's DIRECTION gets pinned,
+ * since φ(n) ≥ φ(d)·φ(n/d) with equality exactly on a coprime split is the fact
+ * the tenth task's answer depends on and the plausible mis-statement is an
+ * equality everywhere.
+ */
+group('the seventy-first promotion: the exponent a power lives modulo, and φ computed')
+
+const FE = MA.concepts.find(c => c.id === 'fermat-euler')
+const FE_POINTS = FE.knowledgePoints
+const FE_SUBGOALS = FE_POINTS.flatMap(p => p.workedExample.subgoals)
+const FE_TASKS = FE_POINTS.flatMap(p => tasksForPoint(p.id))
+const feTask = id => FE_TASKS.find(x => x.id === id)
+
+// Everything below is built from these. `fePhi` COUNTS — it does not multiply
+// over a split, because that identity is the third point's claim. `feModPow`
+// squares and multiplies the whole exponent and never mentions φ, so it is an
+// independent route to the fourth point's answer.
+const fePhi = n => [...Array(n).keys()].filter(x => maGcd(n, x) === 1).length
+const feUnits = n => [...Array(n).keys()].filter(x => maGcd(n, x) === 1)
+const feModPow = (a, e, n) => {
+  let r = 1
+  for (let i = 0; i < e; i++) r = (r * a) % n
+  return r
+}
+const feOrder = (a, n) => {
+  for (let d = 1; d <= n; d++) if (feModPow(a, d, n) === 1) return d
+  return null
+}
+
+t('the fourth concept is real, named, and the subject has no structural faults',
+  FE.id === 'fermat-euler'
+  && FE.subjectId === 'congruences-and-residues'
+  && FE.name === 'Fermat and Euler theorems'
+  // THE POSITION, WHICH IS WHAT THIS GROUP OWNS — and the live total has moved
+  // on again, to the seventy-second's group below. This read
+  // `concepts.length === 4` plus the full id list, which is exactly the shape
+  // the three groups above it had each had to hand on in turn, and it went red
+  // on the next promotion for the fourth consecutive time. The prefix is the
+  // claim no later arrival can falsify.
+  && MA.concepts.findIndex(c => c.id === 'fermat-euler') === 3
+  && MA.concepts.slice(0, 4).map(c => c.id).join(',')
+    === 'modular-arithmetic,linear-congruences,chinese-remainder,fermat-euler'
+  && ontologyProblems(MA).length === 0
+  && fidelityMismatches(MA).length === 0
+  && cycles(MA).length === 0
+  && isTeachable(MA, 'fermat-euler'),
+  `${MA.concepts.length} concept(s); ${ontologyProblems(MA).join('; ') || 'no faults'}`)
+t('four knowledge points numbered from 1, each with a subgoal-labelled worked example',
+  FE_POINTS.map(p => p.position).join(',') === '1,2,3,4'
+  && FE_POINTS.length === 4
+  && FE_POINTS.every(p => p.conceptId === 'fermat-euler')
+  && FE_POINTS.every(p => p.workedExample.subgoals.length === 5)
+  && FE_POINTS.every(p => !!p.workedExample.problem && !!p.workedExample.answer)
+  // The subject held 4, 4, 4, 4 when this was written — the first concept here
+  // of the same length as all three before it, which is what `position`
+  // restarting per concept means and is worth asserting because an off-by-one in
+  // a successor would otherwise show up as a numbering that merely looked
+  // plausible. Asserted as a PREFIX now, because the full `join` went red on the
+  // seventy-second for a concept it makes no claim about; that promotion's group
+  // owns the live list, and this one owns the four that were here.
+  && MA.concepts.slice(0, 4).map(c => c.knowledgePoints.length).join(',') === '4,4,4,4',
+  FE_POINTS.map(p => `${p.position}:${p.workedExample.subgoals.length}`).join(' '))
+
+/*
+ * FERMAT'S LITTLE THEOREM, WITH THE PERMUTATION REBUILT AND THE FACTORIAL
+ * MULTIPLIED OUT — so every number in the first point is a search result.
+ *
+ * The material's claim is that multiplying by 3 sends the six nonzero classes
+ * modulo 7 to 3, 6, 2, 5, 1, 4 and that this is a permutation. That is rebuilt
+ * here from the DEFINITION of multiplication modulo 7 rather than copied, and the
+ * permutation property is then checked as the thing it has to be: a set equality,
+ * not a count, since six answers with a repeat would also number six.
+ *
+ * AND THE CLAIM IS CHECKED AS A RULE, NOT AT ONE PRIME. The theorem is asserted
+ * over every prime to 60 and every base coprime to it, because "3⁶ ≡ 1 (mod 7)"
+ * is one arithmetic fact and the point is a general one. The composite case is
+ * asserted too, in the one form that makes the restriction visible: a^(n−1) ≡ 1
+ * FAILS for some coprime a at every composite n to 60 except the Carmichael
+ * numbers, and 561 is the smallest of those — which is why the concept's second
+ * point replaces n − 1 by φ(n) rather than keeping it and adding a hypothesis.
+ */
+t('multiplying by 3 permutes the six nonzero classes modulo 7, rebuilt from the definition',
+  [1, 2, 3, 4, 5, 6].map(c => (3 * c) % 7).join(',') === '3,6,2,5,1,4'
+  // A permutation, as a SET equality rather than a count: six images with a
+  // repeat would still number six, and the repeat is exactly what the gcd
+  // condition rules out.
+  && new Set([1, 2, 3, 4, 5, 6].map(c => (3 * c) % 7)).size === 6
+  && [...new Set([1, 2, 3, 4, 5, 6].map(c => (3 * c) % 7))].slice().sort((x, y) => x - y)
+    .join(',') === '1,2,3,4,5,6'
+  // The count the prerequisite supplies, which is what makes it inevitable:
+  // multiplying by 3 reaches 7 ÷ gcd(3, 7) = 7 of the seven classes.
+  && new Set([...Array(7).keys()].map(c => (3 * c) % 7)).size === 7 / maGcd(3, 7)
+  // And the collapse the material names as the alternative: if the prime DID
+  // divide the multiplier the count would be 1 and everything would go to 0.
+  && new Set([...Array(7).keys()].map(c => (7 * c) % 7)).size === 7 / maGcd(7, 7),
+  [1, 2, 3, 4, 5, 6].map(c => (3 * c) % 7).join(','))
+t('the factorial is 720, sits in the class 6, and is coprime to 7 so it cancels',
+  [1, 2, 3, 4, 5, 6].reduce((a, b) => a * b, 1) === 720
+  && 720 % 7 === 6
+  && 7 * 102 + 6 === 720
+  && maGcd(720, 7) === 1
+  // The licence, stated as the prerequisite states it: every factor is smaller
+  // than the prime, so the prime divides none of them and the product is coprime
+  // to it. Both halves, because "every factor is coprime" is the reason and
+  // "the product is coprime" is what the cancellation needs.
+  && [1, 2, 3, 4, 5, 6].every(f => f < 7 && maGcd(f, 7) === 1)
+  // AND THE COMPOSITE CONTRAST, which is the whole reason the second point
+  // exists and is the half a reader is most likely to assume rather than check:
+  // modulo 12 the product of all eleven nonzero classes is the class 0, so there
+  // the same step cancels nothing at all.
+  && [...Array(11).keys()].map(i => i + 1).reduce((a, b) => (a * b) % 12, 1) === 0
+  && feUnits(12).reduce((a, b) => (a * b) % 12, 1) === 1,
+  `720 ≡ ${720 % 7} (mod 7); mod 12 the full product is `
+  + `${[...Array(11).keys()].map(i => i + 1).reduce((a, b) => (a * b) % 12, 1)}`)
+t('3⁶ is 729 and one more than a multiple of 7, and the theorem holds at every prime to 60',
+  3 ** 6 === 729
+  && 729 - 7 * 104 === 1
+  && feModPow(3, 6, 7) === 1
+  // The rule rather than the binding: every prime to 60, every base coprime to
+  // it. One arithmetic fact is not a theorem.
+  && [...Array(61).keys()].filter(p => p > 1
+    && [...Array(p).keys()].slice(2).every(d => d * d > p || p % d !== 0))
+    .every(p => [...Array(p).keys()].slice(1)
+      .every(a => feModPow(a, p - 1, p) === 1))
+  // And the restriction is real: at a composite n some class coprime to n fails
+  // a^(n−1) ≡ 1, for every composite to 60 — so n − 1 is not the exponent and the
+  // next point's φ is not a generalisation for its own sake.
+  && [...Array(61).keys()].slice(4).filter(n =>
+    [...Array(n).keys()].slice(2).some(d => d * d <= n && n % d === 0))
+    .every(n => feUnits(n).some(a => a > 0 && feModPow(a, n - 1, n) !== 1)),
+  `3⁶ = ${3 ** 6}, 3⁶ mod 7 = ${feModPow(3, 6, 7)}`)
+
+/*
+ * EULER'S THEOREM, AND THE TWO LIMITS THE MATERIAL IS CAREFUL ABOUT — both of
+ * which are checked as RULES, because both are easy to state as something
+ * stronger than the truth.
+ *
+ * φ(12) = 4 and the four classes are 1, 5, 7, 11, which `modular-arithmetic`
+ * found by squaring and which `fePhi` finds by counting gcds — two routes, and
+ * the group for that concept asserts the other one. Multiplying them by 7 gives
+ * the same four back, rebuilt here rather than copied.
+ *
+ * THE FIRST LIMIT IS THE ONE A READER WILL OVER-STATE. "φ(n) is not the least
+ * exponent" is true of 7 modulo 12 and FALSE in general — plenty of classes have
+ * order exactly φ(n), which is what `primitive-roots` is about one node up. So
+ * the assertion here is the precise claim: the order DIVIDES φ(n) always, it is
+ * strictly smaller for this binding, and both halves are checked over every
+ * modulus to 60.
+ *
+ * THE SECOND IS THE NECESSITY, AND IT IS A CLAIM ABOUT EVERY EXPONENT. The
+ * material argues that a class without a reverse has no exponent sending it to 1,
+ * from a^e ≡ 1 making a^(e−1) a reverse. Checked by brute force over every
+ * modulus to 60, every non-coprime class and every exponent up to the modulus,
+ * which is enough: the powers cycle within n steps, so a 1 that has not appeared
+ * by then never will.
+ */
+t('φ(12) is 4 and its four classes are the ones the predecessor found by squaring',
+  fePhi(12) === 4
+  && feUnits(12).join(',') === '1,5,7,11'
+  // The predecessor's route, so the two agree: each of the four is its own
+  // reverse modulo 12, which is what that concept exhibited.
+  && feUnits(12).every(u => (u * u) % 12 === 1)
+  // Multiplying them by 7 returns the same four, as a set.
+  && feUnits(12).map(u => (7 * u) % 12).join(',') === '7,11,1,5'
+  && [...new Set(feUnits(12).map(u => (7 * u) % 12))].slice().sort((x, y) => x - y)
+    .join(',') === '1,5,7,11'
+  // The product of the four is 385, which is the class 1 and so cancels.
+  && feUnits(12).reduce((a, b) => a * b, 1) === 385
+  && 385 - 12 * 32 === 1
+  && maGcd(385, 12) === 1,
+  `φ(12) = ${fePhi(12)}, units ${feUnits(12).join(' ')}`)
+t('7⁴ is 2401 and one more than a multiple of 12, and Euler holds at every modulus to 60',
+  7 ** 4 === 2401
+  && 2401 - 12 * 200 === 1
+  && feModPow(7, 4, 12) === 1
+  // The rule: every modulus to 60, every class coprime to it.
+  && [...Array(61).keys()].slice(2).every(n =>
+    feUnits(n).filter(a => a > 0).every(a => feModPow(a, fePhi(n), n) === 1))
+  // And Fermat as the special case, which is the relation between the two points
+  // stated as an identity rather than as prose: at a prime φ(p) is p − 1.
+  && [...Array(61).keys()].filter(p => p > 1
+    && [...Array(p).keys()].slice(2).every(d => d * d > p || p % d !== 0))
+    .every(p => fePhi(p) === p - 1),
+  `7⁴ = ${7 ** 4}, 7⁴ mod 12 = ${feModPow(7, 4, 12)}`)
+t('the order of 7 modulo 12 is 2, and an order always DIVIDES φ(n) without always being it',
+  feOrder(7, 12) === 2
+  && feModPow(7, 2, 12) === 1
+  && feModPow(7, 1, 12) !== 1
+  && 49 - 12 * 4 === 1
+  // Strictly smaller HERE, which is the material's claim about this binding.
+  && feOrder(7, 12) < fePhi(12)
+  && fePhi(12) / feOrder(7, 12) === 2
+  // THE RULE, AND IT IS THE WEAKER OF THE TWO PLAUSIBLE STATEMENTS. The order
+  // divides φ(n) for every modulus and every coprime class — that is universal —
+  // but it is NOT always strictly smaller: a class of order exactly φ(n) is a
+  // primitive root and 2 modulo 5 is one. Asserting strict smallness as a rule
+  // would be asserting that primitive roots do not exist, which is the node
+  // directly above this concept.
+  && [...Array(61).keys()].slice(2).every(n =>
+    feUnits(n).filter(a => a > 0).every(a => fePhi(n) % feOrder(a, n) === 0))
+  && feOrder(2, 5) === fePhi(5),
+  `order ${feOrder(7, 12)}, φ(12) = ${fePhi(12)}`)
+t('a class with no reverse has no exponent at all, checked over every modulus to 60',
+  // The material's instance: the powers of 2 modulo 12 run 2, 4, 8, 4, 8, …
+  [1, 2, 3, 4, 5].map(e => feModPow(2, e, 12)).join(',') === '2,4,8,4,8'
+  && feOrder(2, 12) === null
+  // The count the task asks for, and it is a SIZE rather than a refutation
+  // count — 12 − 4 = 8, and it is never 0 anywhere, since 0 itself never has a
+  // reverse.
+  && 12 - fePhi(12) === 8
+  && [...Array(61).keys()].slice(2).every(n => n - fePhi(n) >= 1)
+  // THE RULE, by exhaustion over the exponents as well as the classes. Powers
+  // cycle within n steps, so a 1 absent by then is absent forever.
+  && [...Array(61).keys()].slice(2).every(n =>
+    [...Array(n).keys()].filter(a => maGcd(n, a) !== 1)
+      .every(a => [...Array(n).keys()].slice(1)
+        .every(e => feModPow(a, e, n) !== 1))),
+  `powers of 2 mod 12: ${[1, 2, 3, 4, 5].map(e => feModPow(2, e, 12)).join(' ')}`)
+
+/*
+ * φ MULTIPLICATIVE, AND THE INEQUALITY THAT MAKES THE TENTH TASK'S ANSWER MEAN
+ * SOMETHING — which is the claim in this concept most worth deciding rather than
+ * believing.
+ *
+ * `fePhi` counts, so φ(210) = 48 and φ(12) = 4 are search results and the
+ * identity φ(7)·φ(30) = 48 is a comparison between a count and a product rather
+ * than a restatement. The failure case is the same: φ(2)·φ(6) = 2 against a true
+ * 4, with the 2 that the careless split produces computed and not quoted.
+ *
+ * AND THE DIRECTION IS PINNED, BECAUSE THE PLAUSIBLE CLAIM IS THE WRONG ONE. A
+ * reader may take "the split has to be coprime" to mean a non-coprime split can
+ * err either way. It cannot: φ(n) ≥ φ(d)·φ(n/d) for every divisor, with equality
+ * exactly when gcd(d, n/d) = 1. That is asserted over every divisor of every
+ * modulus to 60, in both halves — the inequality always, and the equality
+ * precisely on the coprime splits — because the tenth task's answer is a
+ * SHORTFALL and a task whose answer could be negative would be asking for
+ * something else.
+ */
+t('φ(210) is 48 by counting, and the coprime split 7 × 30 reaches the same number',
+  fePhi(210) === 48
+  && fePhi(7) === 6
+  && fePhi(30) === 8
+  && maGcd(7, 30) === 1
+  && fePhi(7) * fePhi(30) === fePhi(210)
+  && 6 * 8 === 48
+  // The four prime factors as the other grouping, which must agree: one
+  // factorisation, two ways of bracketing it, one answer.
+  && [2, 3, 5, 7].reduce((acc, p) => acc * fePhi(p), 1) === fePhi(210)
+  && 1 * 2 * 4 * 6 === 48
+  && 2 * 3 * 5 * 7 === 210
+  // And φ(30) by listing, which is what the worked example does.
+  && feUnits(30).join(',') === '1,7,11,13,17,19,23,29',
+  `φ(210) = ${fePhi(210)}, φ(7)·φ(30) = ${fePhi(7) * fePhi(30)}`)
+t('φ(12) agrees across all three routes the concept gives, and the bad split does not',
+  // The split 4 × 3, which is the same one `chinese-remainder` used.
+  fePhi(4) * fePhi(3) === fePhi(12)
+  && fePhi(4) === 2 && fePhi(3) === 2 && fePhi(12) === 4
+  && maGcd(4, 3) === 1
+  // The prime-power formula, which is the base case the rule stands on.
+  && 2 ** 2 - 2 ** 1 === fePhi(4)
+  && feUnits(4).join(',') === '1,3'
+  // Inclusion-exclusion, the third route and the one the ninth task asks for.
+  && 12 - 12 / 2 - 12 / 3 + 12 / 6 === fePhi(12)
+  // THE BAD SPLIT, with its answer computed rather than quoted, and the gcd that
+  // explains it.
+  && maGcd(2, 6) === 2
+  && fePhi(2) * fePhi(6) === 2
+  && fePhi(12) - fePhi(2) * fePhi(6) === 2
+  // The prime-power formula as a rule, so the base case is not one example.
+  && [2, 3, 5, 7].every(p => [1, 2, 3].every(k =>
+    fePhi(p ** k) === p ** k - p ** (k - 1))),
+  `φ(12) = ${fePhi(12)}, bad split gives ${fePhi(2) * fePhi(6)}`)
+t('a non-coprime split can only UNDER-count, with equality exactly on a coprime one',
+  [...Array(61).keys()].slice(2).every(n =>
+    [...Array(n).keys()].slice(1).filter(d => n % d === 0).every((d) => {
+      const product = fePhi(d) * fePhi(n / d)
+      // Never an over-count, which is what makes the shortfall a shortfall.
+      if (product > fePhi(n)) return false
+      // And equal exactly on a coprime split — both directions, so neither a
+      // coprime split that lost anything nor a shared-factor split that happened
+      // to come out right could pass.
+      return (product === fePhi(n)) === (maGcd(d, n / d) === 1)
+    }))
+  // The two bindings the tenth task and its prompt use, as instances of that
+  // rule: 2 at the careless split of 12 and 0 at the coprime one.
+  && fePhi(12) - fePhi(2) * fePhi(6) === 2
+  && fePhi(12) - fePhi(4) * fePhi(3) === 0,
+  `12: coprime split gap ${fePhi(12) - fePhi(4) * fePhi(3)}, `
+  + `shared-factor split gap ${fePhi(12) - fePhi(2) * fePhi(6)}`)
+
+/*
+ * THE EXPONENT REDUCTION, AND THE ANSWER REACHED BY A ROUTE THE CONCEPT DOES NOT
+ * USE — which is the separation this group exists to maintain.
+ *
+ * `feModPow` multiplies the exponent out one step at a time. It never divides by
+ * φ, so "11¹⁰⁰ ≡ 151 (mod 210)" is an independent result and a wrong φ(210) would
+ * show up as a disagreement rather than as two matching wrong numbers. The split
+ * check is independent again, and the uniqueness the material appeals to is
+ * asserted as the thing it is: exactly one class modulo 210 presents the pair
+ * (4 mod 7, 1 mod 30).
+ */
+t('11¹⁰⁰ is 151 modulo 210, by multiplying the exponent out rather than reducing it',
+  feModPow(11, 100, 210) === 151
+  && maGcd(11, 210) === 1
+  // The reduction the material actually performs, checked against that answer
+  // rather than used to produce it.
+  && 100 - 48 * 2 === 4
+  && fePhi(210) === 48
+  && feModPow(11, 4, 210) === 151
+  && 11 ** 4 === 14641
+  && 14641 - 210 * 69 === 151
+  // The wrong divisor, which is the error the point exists to prevent and is
+  // silent precisely because it changes nothing: 100 reduced modulo 210 is 100.
+  && 100 % 210 === 100
+  && feModPow(11, 100 % 210, 210) === feModPow(11, 100, 210),
+  `11¹⁰⁰ mod 210 = ${feModPow(11, 100, 210)}, 11⁴ mod 210 = ${feModPow(11, 4, 210)}`)
+t('the split check agrees, and exactly one class modulo 210 presents that pair',
+  151 % 7 === 4
+  && 151 % 30 === 1
+  && 151 - 7 * 21 === 4
+  && 151 - 30 * 5 === 1
+  // The same two residues reached from the power rather than from the answer,
+  // which is what makes this a check and not a restatement.
+  && feModPow(11, 4, 7) === 4
+  && feModPow(11, 4, 30) === 1
+  && 4 ** 4 === 256 && 256 - 7 * 36 === 4
+  && 121 - 30 * 4 === 1
+  // Uniqueness, by search over all 210 classes — the previous concept's claim
+  // used here as the thing that makes agreement conclusive rather than
+  // reassuring.
+  && [...Array(210).keys()].filter(x => x % 7 === 4 && x % 30 === 1).join(',') === '151',
+  `151 ≡ ${151 % 7} (mod 7), ${151 % 30} (mod 30)`)
+
+t('it is a concept of the subject, teachable AND practisable',
+  conceptById(MA, 'fermat-euler') !== null
+  && isTeachable(MA, 'fermat-euler')
+  && isPractisable(MA, 'fermat-euler')
+  && ontologyProblems(MA).length === 0,
+  ontologyProblems(MA).join('; '))
+t('every one of its points has a task, so no chain is left unable to become evidence',
+  FE_POINTS.every(p => tasksForPoint(p.id).length > 0)
+  && FE_TASKS.length === 13
+  // Three, three, four and three, which is a shape rather than an accident: the
+  // third point carries four because it is the one with three independent routes
+  // to a single number plus the shortfall that measures a wrong split.
+  && FE_POINTS.map(p => tasksForPoint(p.id).length).join(',') === '3,3,4,3'
+  // And the subject's whole list is still single-kind and still rulable, so this
+  // concept did not raise the figure the coverage line prints.
+  && questionCoverage(MA).chainsWithNoRuling === 0,
+  FE_POINTS.map(p => `${p.position}:${tasksForPoint(p.id).length}`).join(' '))
+t('all thirteen are evaluate, with no form and no unit, as every task in this subject is',
+  FE_TASKS.every(x => x.kind === 'evaluate' && !x.form && !x.unit)
+  && MA.concepts.flatMap(c => c.knowledgePoints).flatMap(p => tasksForPoint(p.id))
+    .every(x => x.kind === 'evaluate'),
+  FE_TASKS.map(x => x.kind).join(' '))
+t('every task answer moves when any one of its inputs moves',
+  FE_TASKS.every(x => Object.keys(x.at ?? {}).length > 0
+    && Object.keys(x.at).every(k => new RegExp(`\\b${k}\\b`).test(x.given))),
+  FE_TASKS.map(x => `${x.given}@${JSON.stringify(x.at)}`).join(' '))
+t('the shortfall task is 0 exactly on a coprime split, so its mark carries the verdict',
+  feTask('the-damage-a-shared-factor-does-to-the-split-1') !== undefined
+  && feTask('the-damage-a-shared-factor-does-to-the-split-1').given === 'r*s - u*v'
+  && feTask('the-damage-a-shared-factor-does-to-the-split-1').reference === '2'
+  // Both sides reachable as BINDINGS, which is the limit the seventieth had to
+  // record for its own refutation task and the reason this one is worth
+  // asserting: at (2, 2, 1, 2) it is 2 — φ(4)φ(3) against φ(2)φ(6) — and at
+  // (2, 2, 2, 2) it is 0, which is 12 split as 4 × 3 against 3 × 4, two coprime
+  // splits of one modulus. So the coprime case is a task rather than only prose.
+  && 2 * 2 - 1 * 2 === 2
+  && 2 * 2 - 2 * 2 === 0
+  // And it is not identically zero in any symbol, which is what disqualified the
+  // seventieth's second binding.
+  && 3 * 2 - 1 * 2 !== 2 * 2 - 1 * 2,
+  `${feTask('the-damage-a-shared-factor-does-to-the-split-1').given} = `
+  + `${feTask('the-damage-a-shared-factor-does-to-the-split-1').reference}`)
+t('all its subgoals ship a written question, each ending in a question mark',
+  FE_SUBGOALS.length === 20
+  && FE_SUBGOALS.every(s => typeof s.socratic === 'string' && s.socratic.trim().endsWith('?'))
+  // THE SHAPE THE SEVENTIETH LOST SEVEN OF NINETEEN TO, mechanised as precisely
+  // as it can be. That promotion's failure was a multi-clause ask whose LAST
+  // clause is an imperative: the interrogative has to land on the final clause
+  // and a trailing "and say why…" never does, so the whole socratic ships with a
+  // full stop and `isInterrogative` — which is only `endsWith('?')` — scores it a
+  // silent zero. The conjunct above catches the punctuation; this one catches the
+  // STRUCTURE, by requiring an interrogative word in the text after the last em
+  // dash, which is where a multi-clause ask puts its final clause.
+  //
+  // The first draft of this check was a regex forbidding "and say", "and state"
+  // and four more openers anywhere before the question mark. It is not in the
+  // file because it was WRONG: it fired on "Pull a 7 out of each factor and write
+  // the resulting congruence — what is left once you cancel the product of the
+  // four?", where the imperative is a middle clause and the final clause is a
+  // perfectly good question. A guard that forbids a word rather than a position
+  // cannot tell those apart, and the position is the whole of the defect.
+  && FE_SUBGOALS.every((s) => {
+    const parts = s.socratic.trim().split('—')
+    const last = parts[parts.length - 1]
+    return /\b(what|which|why|how|is|are|was|does|do|did|can|could|would|should|has|have)\b/i
+      .test(last)
+  })
+  // And a label and a detail each, since an unlabelled worked example is a
+  // solution rather than an example.
+  && FE_SUBGOALS.every(s => !!s.label && !!s.detail),
+  `${FE_SUBGOALS.filter(s => s.socratic && s.socratic.trim().endsWith('?')).length} of `
+  + `${FE_SUBGOALS.length} written`)
+t('no point claims a figure and none is timed',
+  FE_POINTS.every(p => p.visualRef === undefined && p.automaticityTarget === undefined))
+t('all three objectives name a kind this concept really serves',
+  FE.objectives.length === 3
+  && FE.objectives.every(o => o.taskKinds.length > 0)
+  && FE.objectives.every(o => o.taskKinds.every(k => FE_TASKS.some(x => x.kind === k)))
+  // And none names `justify`, which ships nowhere in this build.
+  && FE.objectives.every(o => !o.taskKinds.includes('justify')),
+  FE.objectives.map(o => o.taskKinds.join('/')).join(' '))
+/*
+ * THE EDGE, BY NAME AND BY PARENT, AND THE SUBJECT IS STILL A CHAIN — which is
+ * the fact that settled the interference question the seventieth handed on.
+ *
+ * Hung off `modular-arithmetic` instead, which is where a reader who thinks of
+ * this as "more arithmetic on classes" would put it, the edge count and
+ * `ontologyProblems` would both be unmoved while the material rested on a
+ * bijection the learner had never met.
+ */
+t('the edge it owes is this file\'s third, hung off the Chinese remainder theorem specifically',
+  // ITS POSITION IN THE ARRAY, not the array's length. `edges.length === 3` was
+  // here and the seventy-second added two, so the count has moved to that
+  // promotion's group and what stays is the index — the fourth consecutive group
+  // in this file to make that exchange.
+  MA.edges.findIndex(e => e.to === 'fermat-euler') === 2
+  && MA.edges.some(e => e.from === 'chinese-remainder' && e.to === 'fermat-euler'
+    && e.kind === 'prerequisite' && !!e.promotedBy && !!e.rationale)
+  && MA.edges.every(e => conceptById(MA, e.from) !== null && conceptById(MA, e.to) !== null)
+  && prerequisitesOf(MA, 'fermat-euler').join(',') === 'chinese-remainder'
+  // And the other prerequisite is NOT here, which is why it had to be a links
+  // entry on the area the node left rather than an edge in this file.
+  && conceptById(MA, 'exponent-rules') === null
+  && !MA.edges.some(e => e.from === 'exponent-rules' || e.to === 'exponent-rules')
+  // A CHAIN WHEN THIS WAS WRITTEN, AND THAT IS WHY NO INTERFERENCE EDGE WAS
+  // OWED. The seventieth named `chinese-remainder ~ fermat-euler` as the
+  // tempting pair and asked whoever authored this node to decide it. Its own
+  // rule decided it: a prerequisite pair is not an interference pair, and
+  // authoring this concept is what made the pair one. The group then generalised
+  // — every pair in a chain is ordered by gating, so no internal
+  // `interferes_with` is expressible here at all "until it forks" — and asserted
+  // it as `edges.every(kind === 'prerequisite')` plus the full teaching order.
+  //
+  // IT FORKED ON THE VERY NEXT PROMOTION, so both of those went red, and the
+  // qualifier is what makes this a confirmation rather than a correction: the
+  // seventy-second authored `diophantine-equations` beside this concept under
+  // the same prerequisite, and ontology-congruences.ts declares the
+  // `interferes_with` that the fork licensed. What survives here is the PREFIX
+  // of the order and the fact that this concept still has no second
+  // prerequisite; the live shape is the seventy-second's to assert.
+  && teachingOrder(MA).slice(0, 4).join(',')
+    === 'modular-arithmetic,linear-congruences,chinese-remainder,fermat-euler'
+  && roots(MA).join(',') === 'modular-arithmetic'
+  && prerequisitesOf(MA, 'fermat-euler').length === 1
+  // The seventieth's question, answered and still answered: the pair it named is
+  // gated, so it is not an interference pair — asserted as the absence of that
+  // ONE edge rather than of every edge of the kind, which is what went stale.
+  && !MA.edges.some(e => e.kind === 'interferes_with'
+    && [e.from, e.to].includes('chinese-remainder')
+    && [e.from, e.to].includes('fermat-euler')),
+  `${MA.edges.map(e => `${e.from}->${e.to}`).join(' ')}`)
+
+/*
+ * `diophantine-equations`, THE SEVENTY-SECOND PROMOTION — the fifth concept of
+ * this subject and the one that turns it from a chain into a fork.
+ *
+ * EVERY NUMBER IS DECIDED BY SEARCH OR BY CONSTRUCTION AND NONE IS READ OFF THE
+ * MATERIAL, which is the discipline the four groups above share. The solution
+ * family is rebuilt by solving 7x + 30y = 3 over a range and checking that every
+ * x really is 39 modulo 30; the reachable residue sets are computed by squaring
+ * and adding rather than quoted; "21 is not a sum of two squares" and "2027 is
+ * not" are settled by subtracting squares; the triples are generated from the
+ * parameters; and x² + y² = 3z² is searched exhaustively to a bound. So the
+ * material's whole content — the pair (9, −2), the missing class 3 modulo 4, the
+ * two missing classes modulo 9, 21 of 36, (21, 20, 29), 2·(8, 15, 17) and the
+ * emptiness of the descent equation — is a result here rather than a reading.
+ *
+ * THE THREE CLAIMS MOST LIKELY TO BE PLAUSIBLE-BUT-FALSE ARE CHECKED AS RULES
+ * RATHER THAN AT ONE BINDING, which is the lesson the seventy-first paid for
+ * with a wrong explanation of a right theorem.
+ *
+ *  - "A modulus refutes" is only sound if an integer solution really is a
+ *    solution at every modulus, so the reachable-set computation is checked
+ *    against a direct search over a range at BOTH moduli rather than trusted.
+ *  - "The test is incomplete" is the claim with a quantifier in it, and the
+ *    honest form is specific: there EXISTS a number the modulus 4 passes which
+ *    is not a sum of two squares. 21 is exhibited, and the assertion also checks
+ *    that the modulus 9 does refute it — because "4 is silent" and "nothing
+ *    refutes it" are different statements and the material makes only the first.
+ *  - "The parametrisation gives triples" is checked over every parameter pair to
+ *    40, and the parity claim is checked as the rule it is — no pair of odd legs
+ *    anywhere, which is stronger than the primitive case the material states and
+ *    is what makes the modulo-4 argument the right one.
+ *
+ * AND THE CRT PRODUCT IS CHECKED AGAINST AN ENUMERATION, NOT AGAINST ITSELF.
+ * The second point claims the classes a sum of two squares reaches modulo 36 are
+ * 3 × 7 = 21, by the independence of the parts. A test that multiplied the two
+ * counts would be restating the claim, so this one enumerates all 1296 pairs
+ * modulo 36 and counts the distinct values — which is what makes 21 an
+ * independent result and the product a theorem rather than an arithmetic
+ * coincidence.
+ */
+group('the seventy-second promotion: the same equations asked over the integers')
+
+const DE = MA.concepts.find(c => c.id === 'diophantine-equations')
+const DE_POINTS = DE.knowledgePoints
+const DE_SUBGOALS = DE_POINTS.flatMap(p => p.workedExample.subgoals)
+const DE_TASKS = DE_POINTS.flatMap(p => tasksForPoint(p.id))
+const deTask = id => DE_TASKS.find(x => x.id === id)
+
+// Built from these. `deSquares` and `deSums` compute the reachable sets rather
+// than quoting them; `deIsSumOfTwoSquares` decides membership by subtracting
+// squares, which never mentions a modulus and so is an independent route to
+// every refutation the concept makes.
+const deSquares = m => [...new Set([...Array(m).keys()].map(x => (x * x) % m))]
+  .sort((a, b) => a - b)
+const deSums = (m) => {
+  const sq = deSquares(m)
+  return [...new Set(sq.flatMap(a => sq.map(b => (a + b) % m)))].sort((a, b) => a - b)
+}
+const deIsSumOfTwoSquares = (n) => {
+  for (let x = 0; x * x <= n; x++) {
+    const r = n - x * x
+    const y = Math.round(Math.sqrt(r))
+    if (y * y === r) return true
+  }
+  return false
+}
+const deTriple = (m, n) => [m * m - n * n, 2 * m * n, m * m + n * n]
+
+t('the fifth concept is real, named, and the subject has no structural faults',
+  DE.id === 'diophantine-equations'
+  && DE.subjectId === 'congruences-and-residues'
+  && DE.name === 'Diophantine equations'
+  // THE LIVE SUBJECT TOTAL, owned here because this is the promotion that moved
+  // it — and it has now moved four times, so four earlier groups have handed it
+  // on and each keeps its own POSITION instead.
+  && MA.concepts.length === 5
+  && MA.concepts.map(c => c.id).join(',')
+    === 'modular-arithmetic,linear-congruences,chinese-remainder,fermat-euler,'
+      + 'diophantine-equations'
+  && ontologyProblems(MA).length === 0
+  && fidelityMismatches(MA).length === 0
+  && cycles(MA).length === 0
+  && isTeachable(MA, 'diophantine-equations')
+  && isPractisable(MA, 'diophantine-equations'),
+  `${MA.concepts.length} concept(s); ${ontologyProblems(MA).join('; ') || 'no faults'}`)
+t('four knowledge points numbered from 1, each with five labelled subgoals',
+  DE_POINTS.map(p => p.position).join(',') === '1,2,3,4'
+  && DE_POINTS.length === 4
+  && DE_POINTS.every(p => p.conceptId === 'diophantine-equations')
+  && DE_POINTS.every(p => p.workedExample.subgoals.length === 5)
+  && DE_POINTS.every(p => !!p.workedExample.problem && !!p.workedExample.answer)
+  // THE LIVE PER-CONCEPT LENGTHS, moved here from the seventy-first's group,
+  // which held them as a full `join` and had to be cut to a prefix. The subject
+  // is five fours.
+  && MA.concepts.map(c => c.knowledgePoints.length).join(',') === '4,4,4,4,4',
+  DE_POINTS.map(p => `${p.position}:${p.workedExample.subgoals.length}`).join(' '))
+
+/*
+ * THE LINEAR CRITERION AND THE WHOLE FAMILY, with the family REBUILT rather than
+ * checked at the two members the material writes down.
+ *
+ * The first point's claims are that gcd(84, 360) = 12 decides the equation, that
+ * 36 passes and 30 does not, that 1 = 13·7 − 3·30 scaled by 3 gives (39, −9),
+ * and that one step of the family lands on (9, −2) which satisfies the ORIGINAL
+ * equation. The last is the one worth rebuilding: the step is b ÷ g and a
+ * learner who used b would still land on solutions, just twelve times as
+ * sparsely, so the assertion below solves the reduced equation by search over a
+ * range and checks that EVERY solution has x ≡ 39 (mod 30). That is the claim
+ * "the solutions are one family" rather than "these two are solutions".
+ */
+t('the gcd decides both equations, and every solution of the reduced one is 39 modulo 30',
+  maGcd(84, 360) === 12
+  && 36 % 12 === 0
+  && 30 % 12 === 6
+  // The refutation as the material states it: every value of the left-hand side
+  // is a multiple of 12, checked over a range rather than argued.
+  && [...Array(41).keys()].flatMap(i => [...Array(41).keys()]
+    .map(j => 84 * (i - 20) + 360 * (j - 20))).every(v => v % 12 === 0)
+  && 13 * 7 - 3 * 30 === 1
+  && 7 * 39 + 30 * -9 === 3
+  && 84 * 9 + 360 * -2 === 36
+  // THE FAMILY, REBUILT: solve 7x + 30y = 3 by search and check the x values are
+  // exactly one class modulo 30, which is what makes the step 30 and not 360.
+  && (() => {
+    const xs = []
+    for (let x = -300; x <= 300; x++) if ((3 - 7 * x) % 30 === 0) xs.push(x)
+    return xs.length > 0 && xs.every(x => ((x - 39) % 30 + 30) % 30 === 0)
+      && xs.includes(9) && xs.includes(39)
+  })()
+  // And the smallest non-negative member is the 9 `linear-congruences` produced
+  // as a class, which is the whole point of the concept being a second reading
+  // rather than a second lap.
+  && ((39 + 30 * -1) === 9),
+  `gcd ${maGcd(84, 360)}; 36 mod 12 = ${36 % 12}, 30 mod 12 = ${30 % 12}`)
+
+/*
+ * THE OBSTRUCTION, AND THE INCOMPLETENESS AS AN EXISTENCE CLAIM.
+ *
+ * Squares and their pairwise sums are computed at both moduli; 2027 and 21 are
+ * decided by subtracting squares, which never mentions a modulus. The 36 count
+ * is enumerated rather than multiplied, for the reason the group header gives.
+ */
+t('squares reach two classes modulo 4 and four modulo 9, and the sums miss exactly one and two',
+  deSquares(4).join(',') === '0,1'
+  && deSums(4).join(',') === '0,1,2'
+  && 4 - deSums(4).length === 1
+  && deSquares(9).join(',') === '0,1,4,7'
+  && deSums(9).join(',') === '0,1,2,4,5,7,8'
+  && 9 - deSums(9).length === 2
+  && [...Array(9).keys()].filter(c => !deSums(9).includes(c)).join(',') === '3,6',
+  `mod 4 sums ${deSums(4).join(',')}; mod 9 sums ${deSums(9).join(',')}`)
+t('2027 is refuted by the modulus 4, is prime, and really is no sum of two squares',
+  2027 % 4 === 3
+  && !deSums(4).includes(2027 % 4)
+  && !deIsSumOfTwoSquares(2027)
+  // Prime, which the material claims in order to say no factorisation argument
+  // was available.
+  && [...Array(46).keys()].slice(2).every(d => 2027 % d !== 0),
+  `2027 mod 4 = ${2027 % 4}`)
+t('21 passes the modulus 4, is refuted by the modulus 9, and is no sum of two squares either',
+  // The incompleteness, in the only honest form: there EXISTS a number the
+  // modulus 4 waves through that is not a sum of two squares.
+  21 % 4 === 1
+  && deSums(4).includes(21 % 4)
+  && !deIsSumOfTwoSquares(21)
+  // And the material's second half, which is a different claim from the first:
+  // the modulus 9 does refute it. "4 is silent" and "nothing refutes it" are not
+  // the same sentence and only the first is written.
+  && 21 % 9 === 3
+  && !deSums(9).includes(21 % 9)
+  // The five subtractions the worked example writes out, rebuilt.
+  && [0, 1, 4, 9, 16].map(s => 21 - s).join(',') === '21,20,17,12,5'
+  && [0, 1, 4, 9, 16].every(s => Math.round(Math.sqrt(21 - s)) ** 2 !== 21 - s),
+  `21 mod 4 = ${21 % 4}, 21 mod 9 = ${21 % 9}`)
+t('the 36 count is 21 by enumeration, which the product 3 × 7 then agrees with',
+  // ENUMERATED over all 1296 pairs, so the product is checked rather than
+  // restated. A test that multiplied the parts would reproduce the claim.
+  (() => {
+    const reached = new Set()
+    for (let x = 0; x < 36; x++) for (let y = 0; y < 36; y++) reached.add((x * x + y * y) % 36)
+    return reached.size === 21 && 36 - reached.size === 15
+      && deSums(4).length * deSums(9).length === reached.size
+      // And the independence itself: a class modulo 36 is reachable exactly when
+      // both of its parts are, which is the prerequisite's bijection doing the
+      // work and is a stronger statement than the counts agreeing.
+      && [...Array(36).keys()].every(c =>
+        reached.has(c) === (deSums(4).includes(c % 4) && deSums(9).includes(c % 9)))
+  })()
+  && maGcd(4, 9) === 1,
+  `3 × 7 = ${deSums(4).length * deSums(9).length}`)
+
+/*
+ * THE TRIPLES, GENERATED AND THEN CHECKED AS A RULE.
+ *
+ * The parametrisation is run over every pair to 40 rather than at the two the
+ * material writes, and the parity claim is asserted in the stronger form the
+ * modulo-4 argument actually proves: NO triple anywhere has two odd legs, not
+ * merely no primitive one.
+ */
+t('the parametrisation gives a triple for every pair to 40, and (5, 2) gives 21, 20, 29',
+  deTriple(5, 2).join(',') === '21,20,29'
+  && 21 * 21 + 20 * 20 === 29 * 29
+  && maGcd(maGcd(21, 20), 29) === 1
+  // The rule, over 780 parameter pairs.
+  && (() => {
+    for (let m = 2; m <= 40; m++) {
+      for (let n = 1; n < m; n++) {
+        const [a, b, c] = deTriple(m, n)
+        if (a * a + b * b !== c * c) return false
+      }
+    }
+    return true
+  })()
+  // And the primitivity condition as an equivalence, which is what the material
+  // claims and is more than "this pair worked": coprime and opposite parity iff
+  // the triple's gcd is 1.
+  && (() => {
+    for (let m = 2; m <= 40; m++) {
+      for (let n = 1; n < m; n++) {
+        const [a, b, c] = deTriple(m, n)
+        const primitive = maGcd(maGcd(a, b), c) === 1
+        const conditions = maGcd(m, n) === 1 && (m + n) % 2 === 1
+        if (primitive !== conditions) return false
+      }
+    }
+    return true
+  })(),
+  `${deTriple(5, 2).join(',')}`)
+t('equal parity still gives a triple, doubled, and no triple at all has two odd legs',
+  deTriple(5, 3).join(',') === '16,30,34'
+  && 16 * 16 + 30 * 30 === 34 * 34
+  && maGcd(maGcd(16, 30), 34) === 2
+  && [16 / 2, 30 / 2, 34 / 2].join(',') === '8,15,17'
+  && 8 * 8 + 15 * 15 === 17 * 17
+  // THE PARITY, AS THE RULE THE MODULUS PROVES rather than as the primitive case
+  // the material states. Two odd legs are impossible outright: 1 + 1 = 2 modulo
+  // 4 and no square is 2 there, which is the second point's own list.
+  && !deSquares(4).includes(2)
+  && (() => {
+    for (let a = 1; a <= 199; a += 2) {
+      for (let b = 1; b <= 199; b += 2) {
+        const s = a * a + b * b
+        if (Math.round(Math.sqrt(s)) ** 2 === s) return false
+      }
+    }
+    return true
+  })()
+  // And exactly one leg of a PRIMITIVE triple is even, checked over the same
+  // parameter range and restricted to the primitive pairs — which is the
+  // restriction the material states and which the first draft of this assertion
+  // dropped. At m = 5, n = 3 both legs are even, since equal parity makes
+  // m² − n² even as well as 2mn; so "exactly one leg is even" is false of the
+  // doubled triples this very assertion is about, and the claim has to carry its
+  // hypothesis. The unrestricted claim that IS true is the one above: no triple
+  // anywhere has two ODD legs.
+  && (() => {
+    for (let m = 2; m <= 40; m++) {
+      for (let n = 1; n < m; n++) {
+        if (maGcd(m, n) !== 1 || (m + n) % 2 === 0) continue
+        const [a, b] = deTriple(m, n)
+        if ((a % 2 === 0) === (b % 2 === 0)) return false
+      }
+    }
+    return true
+  })(),
+  `${deTriple(5, 3).join(',')} is 2 × ${[16 / 2, 30 / 2, 34 / 2].join(',')}`)
+
+/*
+ * THE DESCENT, SEARCHED EXHAUSTIVELY TO A BOUND AND THEN CHECKED AS A MECHANISM.
+ *
+ * "x² + y² = 3z² has only (0, 0, 0)" is a claim about an infinite set, so a test
+ * can only do two things and this does both: search a bound, and check that the
+ * STEP the argument turns on is sound. The step is that 3 dividing x² + y²
+ * forces 3 to divide both, which is a statement about the nine residue pairs and
+ * is finite — so it is asserted exactly rather than sampled.
+ */
+t('three divides a sum of two squares only when it divides both, and the search to 400 is empty',
+  deSquares(3).join(',') === '0,1'
+  // THE MECHANISM, over all nine residue pairs: the sum is 0 modulo 3 exactly on
+  // the pair (0, 0). This is the conjunct that makes the descent sound, and it
+  // is a finite claim so there is no sampling in it.
+  && [...Array(3).keys()].flatMap(x => [...Array(3).keys()].map(y => [x, y]))
+    .filter(([x, y]) => (x * x + y * y) % 3 === 0)
+    .map(([x, y]) => `${x}${y}`).join(',') === '00'
+  // The search, which settles nothing in general and is what the material says
+  // it is worth.
+  && (() => {
+    for (let z = 1; z <= 230; z++) {
+      const t3 = 3 * z * z
+      for (let x = 0; x * x <= t3; x++) {
+        const r = t3 - x * x
+        const y = Math.round(Math.sqrt(r))
+        if (y * y === r) return false
+      }
+    }
+    return true
+  })()
+  // The three values of z the worked example does by hand, and the shortfall the
+  // first task asks for.
+  && [3, 12, 27].every(n => !deIsSumOfTwoSquares(n))
+  && 3 * 2 * 2 - 3 * 3 - 1 * 1 === 2,
+  `squares mod 3: ${deSquares(3).join(',')}`)
+t('Pell has solutions where the descent equation has none, and composition produces the next',
+  3 * 3 - 2 * 2 * 2 === 1
+  && 17 * 17 - 2 * 12 * 12 === 1
+  // The composition rule, checked as the multiplication it is rather than as the
+  // two numbers: (3 + 2√2)² = 17 + 12√2.
+  && 3 * 3 + 2 * 2 * 2 === 17
+  && 3 * 2 + 2 * 3 === 12
+  // AND (3, 2) REALLY IS THE SMALLEST beyond the trivial one, by search — the
+  // material says "smallest" and that is a claim a reader cannot check by eye.
+  && (() => {
+    const sols = []
+    for (let y = 1; y <= 12; y++) {
+      for (let x = 1; x <= 20; x++) if (x * x - 2 * y * y === 1) sols.push(`${x},${y}`)
+    }
+    return sols.join(' ') === '3,2 17,12'
+  })()
+  // And the contrast the point is for: the same bound finds nothing at all for
+  // the descent equation, which is asserted above.
+  && 1 * 1 - 2 * 0 * 0 === 1,
+  `(3,2) and (17,12)`)
+
+t('every one of its points has a task, so no chain is left unable to become evidence',
+  DE_POINTS.every(p => tasksForPoint(p.id).length > 0)
+  && DE_TASKS.length === 12
+  && DE_POINTS.map(p => tasksForPoint(p.id).length).join(',') === '3,3,3,3'
+  // And the subject's whole list is still single-kind and still rulable, so this
+  // concept did not raise the figure the coverage line prints.
+  && questionCoverage(MA).chainsWithNoRuling === 0,
+  DE_POINTS.map(p => `${p.position}:${tasksForPoint(p.id).length}`).join(' '))
+t('all twelve are evaluate, with no form and no unit, as every task in this subject is',
+  DE_TASKS.every(x => x.kind === 'evaluate' && !x.form && !x.unit)
+  && MA.concepts.flatMap(c => c.knowledgePoints).flatMap(p => tasksForPoint(p.id))
+    .every(x => x.kind === 'evaluate'),
+  DE_TASKS.map(x => x.kind).join(' '))
+t('every task answer moves when any one of its inputs moves',
+  DE_TASKS.every(x => Object.keys(x.at ?? {}).length > 0
+    && Object.keys(x.at).every(k => new RegExp(`\\b${k}\\b`).test(x.given))),
+  DE_TASKS.map(x => `${x.given}@${JSON.stringify(x.at)}`).join(' '))
+/*
+ * TWO TASKS CARRY A VERDICT IN THEIR MARK AND THEY POINT IN OPPOSITE
+ * DIRECTIONS, which is new. Every refutation device this subject has shipped
+ * since `division-algorithm` has had nonzero as the refutation; the triple check
+ * has ZERO as the confirmation. Both are asserted here together, because the
+ * pair is the fact and either alone reads as an ordinary reference.
+ */
+t('one task is nonzero exactly when an equation is unsolvable and one is zero exactly on a triple',
+  deTask('the-gcd-remainder-that-refutes-a-linear-equation-1').reference === '6'
+  && deTask('the-gcd-remainder-that-refutes-a-linear-equation-1').given === 'c - g*q'
+  && 30 - 12 * 2 === 6
+  && 36 - 12 * 3 === 0
+  && deTask('the-triple-checked-against-its-hypotenuse-1').reference === '0'
+  && deTask('the-triple-checked-against-its-hypotenuse-1').given === 'a^2 + b^2 - c^2'
+  // Neither is a structural constant, which is what disqualified the
+  // seventieth's attempt at this shape: move any input of either and the answer
+  // moves.
+  && 30 - 12 * 3 !== 6
+  && 22 * 22 + 20 * 20 - 29 * 29 !== 0
+  && 21 * 21 + 21 * 21 - 29 * 29 !== 0
+  && 21 * 21 + 20 * 20 - 30 * 30 !== 0,
+  `${deTask('the-gcd-remainder-that-refutes-a-linear-equation-1').reference} and `
+  + `${deTask('the-triple-checked-against-its-hypotenuse-1').reference}`)
+t('all its subgoals ship a written question, each ending in a question mark',
+  DE_SUBGOALS.length === 20
+  && DE_SUBGOALS.every(s => typeof s.socratic === 'string' && s.socratic.trim().endsWith('?'))
+  // THE SEVENTY-FIRST'S POSITIONAL GUARD, reused rather than restated: the
+  // interrogative has to land in the text after the LAST em dash, which is where
+  // a multi-clause ask puts its final clause. A socratic whose last clause is an
+  // imperative ships with a full stop and scores a silent zero.
+  && DE_SUBGOALS.every((s) => {
+    const parts = s.socratic.trim().split('—')
+    const last = parts[parts.length - 1]
+    return /\b(what|which|why|how|is|are|was|does|do|did|can|could|would|should|has|have)\b/i
+      .test(last)
+  })
+  && DE_SUBGOALS.every(s => !!s.label && !!s.detail)
+  // And no LABEL reads as a question, since the map draws the derivation by its
+  // moves and the tutor asks the better sentence.
+  && DE_SUBGOALS.every(s => !isInterrogative(s.label)),
+  `${DE_SUBGOALS.filter(s => s.socratic && s.socratic.trim().endsWith('?')).length} of `
+  + `${DE_SUBGOALS.length} written`)
+t('no point claims a figure and none is timed',
+  DE_POINTS.every(p => p.visualRef === undefined && p.automaticityTarget === undefined))
+t('all three objectives name a kind this concept really serves',
+  DE.objectives.length === 3
+  && DE.objectives.every(o => o.taskKinds.length > 0)
+  && DE.objectives.every(o => o.taskKinds.every(k => DE_TASKS.some(x => x.kind === k)))
+  && DE.objectives.every(o => !o.taskKinds.includes('justify')),
+  DE.objectives.map(o => o.taskKinds.join('/')).join(' '))
+
+/*
+ * THE TWO EDGES, AND THE SUBJECT IS A FORK — which is the structural fact this
+ * promotion owns and the condition the seventy-first wrote down one run early.
+ *
+ * That group asserted "no internal `interferes_with` is expressible here at all
+ * until it forks". This forks it, so the edge is expressible and is declared.
+ * Both halves are asserted: the prerequisite, hung off `chinese-remainder`
+ * rather than off `fermat-euler` — a reader who thinks of this as "more Fermat"
+ * would put it there and the material would then rest on an exponent theorem it
+ * never uses — and the interference, which gates nothing and so would redden
+ * nothing if it were dropped.
+ */
+t('the prerequisite is hung off the Chinese remainder theorem and not off the sibling',
+  // THE LIVE ONTOLOGY EDGE COUNT, moved here from the seventy-first's group.
+  MA.edges.length === 5
+  && MA.edges.some(e => e.from === 'chinese-remainder' && e.to === 'diophantine-equations'
+    && e.kind === 'prerequisite' && !!e.promotedBy && !!e.rationale)
+  && MA.edges.every(e => conceptById(MA, e.from) !== null && conceptById(MA, e.to) !== null)
+  && prerequisitesOf(MA, 'diophantine-equations').join(',') === 'chinese-remainder'
+  // NOT off the sibling, which is the plausible wrong parent. The material uses
+  // the residue bijection and never uses φ or an exponent reduction.
+  && !MA.edges.some(e => e.kind === 'prerequisite'
+    && e.from === 'fermat-euler' && e.to === 'diophantine-equations')
+  // And the other prerequisite is NOT here, which is why it had to be a `links`
+  // entry on the area the node left rather than an edge in this file.
+  && conceptById(MA, 'pythagoras') === null
+  && !MA.edges.some(e => e.from === 'pythagoras' || e.to === 'pythagoras'),
+  `${MA.edges.map(e => `${e.from}-${e.kind}->${e.to}`).join(' ')}`)
+t('the subject is a FORK and that is what makes the interference expressible',
+  // The fork itself, by name on both branches.
+  dependentsOf(MA, 'chinese-remainder').slice().sort().join(',')
+    === 'diophantine-equations,fermat-euler'
+  // Neither gates the other, which is the admitting condition: the gate ordering
+  // does not separate them, so only the edge does.
+  && !prerequisitesOf(MA, 'diophantine-equations').includes('fermat-euler')
+  && !prerequisitesOf(MA, 'fermat-euler').includes('diophantine-equations')
+  // THE EDGE, with the `rationale` the schema requires of its kind.
+  && MA.edges.some(e => e.kind === 'interferes_with'
+    && e.from === 'fermat-euler' && e.to === 'diophantine-equations'
+    && !!e.rationale && !!e.promotedBy)
+  // Exactly one, stated once and read both ways.
+  && MA.edges.filter(e => e.kind === 'interferes_with').length === 1
+  // And it is the first non-prerequisite edge this subject has held, which is
+  // the figure the seventy-first's group had as `every(kind === 'prerequisite')`.
+  && MA.edges.filter(e => e.kind === 'prerequisite').length === 4
+  && teachingOrder(MA).slice(0, 4).join(',')
+    === 'modular-arithmetic,linear-congruences,chinese-remainder,fermat-euler'
+  && roots(MA).join(',') === 'modular-arithmetic'
+  && cycles(MA).length === 0,
+  `${MA.edges.filter(e => e.kind === 'interferes_with')
+    .map(e => `${e.from}~${e.to}`).join(' ') || 'none'}`)
 
 console.log(`\n${questionCoverageLine(EXPONENTS_AND_LOGARITHMS)}`)
 console.log(
