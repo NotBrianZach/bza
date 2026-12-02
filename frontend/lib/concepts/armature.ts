@@ -1383,8 +1383,56 @@ export const REGIONS: Region[] = [
     // the first anchor rather than the third. Fourteen nodes is nine clear of
     // the stub floor, so unlike the three areas sitting ON it this region cannot
     // borrow the floor's accidental durability either.
+    //
+    // THE SEVENTY-FIFTH SPENT IT ONE PROMOTION LATER AND THE SLOT HAD TO BE
+    // REFILLED — the first refill this region has ever owed. It authored `groups`
+    // into the SAME subject, so `authored` is unchanged at one, which is the
+    // seventh departure's shape from Burdervruke: a departure costing the refill
+    // and nothing else. The cost was forced rather than weighed, an anchor being
+    // required to be a node of `area`; what had to be argued is which node.
+    //
+    // THE SLOT IS THE STRUCTURE SLOT SPECIFICALLY, by the forty-fourth's
+    // arithmetic: `because` ends in three clauses and the three anchors are one
+    // each, so `groups` served "structure", `subgroups-and-cosets` serves
+    // "nesting" and `group-homomorphisms` serves "what is preserved when you map
+    // one hierarchy onto another". A refill has to name a structure.
+    //
+    // ON FIT, `rings` IS THE CLOSEST AND IT LOSES, which is the thirty-seventh's
+    // lesson applied for the third time rather than cited. "Two operations
+    // instead of one, which admits the integers, polynomials and matrices as the
+    // same kind of object" is a structure outright, and it is READY as of this
+    // same promotion — one step above the departure, which that note calls the
+    // likeliest next departure there is. Anchoring there would empty this slot
+    // again at the next promotion out of here, which is what the thirty-fifth and
+    // thirty-seventh each did and each regretted.
+    //
+    // `fields` IS THE REFILL AND THE FIT IS BETTER THAN TOLERATED, which is the
+    // condition the fifty-ninth set for preferring durability. It needs
+    // `ideals-and-quotient-rings`, which needs `rings`, so it is at least two
+    // promotions out of this area from being a candidate — and no later anchor
+    // can borrow that, since both of the other two slots hold nodes one step
+    // above authored material now. The fit: its `is` reads "Every nonzero element
+    // invertible", and THE INVERSE DEMAND FAILING IS WHAT BOTH DEPARTED CONCEPTS
+    // LEAVE OPEN. `binary-operations` ends on an operation whose identity stands
+    // while its inverses go; `groups` finds multiplication on the integers
+    // meeting every demand but that one, for all but two of infinitely many
+    // members. A field is where the demand finally holds for everything but zero.
+    // So the structure clause is served by the structure that closes the thread
+    // the two departures opened, where `groups` served it by opening the thread.
+    //
+    // WHAT THE NEXT RUN OUT OF HERE INHERITS, said plainly because this region
+    // has no history to read and the one above has too much. Both arrivals of
+    // this promotion are nodes of this area, and ONE OF THEM IS THE SECOND
+    // ANCHOR: `subgroups-and-cosets` is ready now. So the next departure from
+    // here empties the nesting slot unless it takes `rings`, and the nesting
+    // clause can only be refilled from this area's own nodes — `quotient-groups`
+    // and `group-actions` are the candidates and both sit behind
+    // `group-homomorphisms`, the third anchor. Two slots deep in a chain of
+    // anchors is the shape the tenth-turnover note above says to re-read a
+    // `because` at rather than patch again; this region is at its first turnover,
+    // so the note is a warning here and not yet an instruction.
     authored: ['operations-and-axioms'],
-    anchors: ['groups', 'subgroups-and-cosets', 'group-homomorphisms'],
+    anchors: ['fields', 'subgroups-and-cosets', 'group-homomorphisms'],
     because: 'The Choir rules by the collective respect of the other kulns, and Morrenian philosophy holds a society together through "local cohesion and understood hierarchical responsibilities". Structure, nesting, and what is preserved when you map one hierarchy onto another.',
   },
   {

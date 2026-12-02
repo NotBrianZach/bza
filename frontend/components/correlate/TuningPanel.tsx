@@ -14,7 +14,9 @@ import {
 import { facetsFor, scopableMedia, selectedOptions, type Scopes } from '@/lib/correlate/scope'
 import { djHomeLabel, type Dj } from '@/lib/correlate/djs'
 import { allDjs, removeCustomDj, saveCustomDj } from '@/lib/djStore'
-import { VOICE_CHOICES, getVoice } from '@/lib/correlate/voices'
+import {
+  FOLLOW_PARTNER, VOICE_CHOICES, followsPartner, getVoice, speakingVoice,
+} from '@/lib/correlate/voices'
 import { personaSpeak } from '@/lib/persona'
 import type { MediumId } from '@/lib/correlate/types'
 import PresetPicker from './PresetPicker'
@@ -44,6 +46,7 @@ export default function TuningPanel({
   onChange,
   accentText,
   disabled,
+  onDuty,
 }: {
   media: MediumId[]
   /**
@@ -60,6 +63,20 @@ export default function TuningPanel({
   onChange: (next: Tuning) => void
   accentText: string
   disabled?: boolean
+  /**
+   * The DJ actually on duty, for the voice row — which is not the same thing as
+   * `tuning.dj` and cannot be derived from it here.
+   *
+   * `CorrelationBoard` resolves it from three sources and the last is a
+   * deterministic pick off the session id, so the commonest case is a partner
+   * with `tuning.dj` empty. The panel knows the roster but not the session, so
+   * it has to be told; a panel that read `tuning.dj` would show "whoever's on
+   * duty" with no name attached in exactly the case where a name exists.
+   *
+   * Optional because the voice row degrades to the generic label without it,
+   * which is the right behaviour for any other caller rather than a bug.
+   */
+  onDuty?: Dj | null
 }) {
   const [open, setOpen] = useState(false)
   /**
@@ -650,6 +667,15 @@ export default function TuningPanel({
                 aria-label="The partner’s voice"
                 className="text-xs px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 disabled:opacity-50"
               >
+                {/* FIRST and the default, because every DJ declares the voice it
+                    is read in and deferring to that is the answer that matches
+                    whoever is actually answering. The seven below it are the
+                    override — a player who wants the Steelworker read warmly.
+                    Not from `VOICE_CHOICES`: it is not a voice, it is the rule
+                    for picking one. See `FOLLOW_PARTNER`. */}
+                <option value={FOLLOW_PARTNER}>
+                  {onDuty ? `${onDuty.name}’s own` : 'Whoever’s on duty'}
+                </option>
                 {VOICE_CHOICES.map(v => (
                   <option key={v.id} value={v.id}>{v.name}</option>
                 ))}
@@ -659,16 +685,23 @@ export default function TuningPanel({
                   what any of them sound like — and the only way to find out
                   otherwise is to start a radio run. Speaks the chosen voice
                   directly rather than through the game's own speaker, so it
-                  works with hands-free off. */}
+                  works with hands-free off.
+
+                  Through `speakingVoice` like the game's own speaker is, and
+                  that is the point of a preview: with "whoever's on duty"
+                  selected it has to play the partner's actual voice, not the
+                  fallback. A preview that resolved differently from the thing
+                  it previews is worse than no preview. */}
               <button
                 onClick={() => {
                   cancelPreview.current?.()
+                  const heard = speakingVoice(tuning.voice.persona, onDuty?.voice)
                   cancelPreview.current = personaSpeak(
-                    `${getVoice(tuning.voice.persona)?.name ?? 'This'} is how your partner will read the chain.`,
+                    `${getVoice(heard)?.name ?? 'This'} is how your partner will read the chain.`,
                     undefined,
                     () => { cancelPreview.current = null },
                     {
-                      personaId: tuning.voice.persona,
+                      personaId: heard,
                       engine: tuning.voice.engine === 'ai' ? 'elevenlabs' : 'browser',
                     },
                   )
@@ -702,7 +735,16 @@ export default function TuningPanel({
               </button>
             </div>
             <p className="text-[11px] text-gray-400 dark:text-gray-500 leading-relaxed mt-1.5">
-              {getVoice(tuning.voice.persona)?.is ?? 'No character at all.'}
+              {/* Describes what will be HEARD, so it resolves the sentinel too —
+                  and names the voice when it came from the partner, because
+                  "whoever's on duty" on its own does not tell you what that
+                  sounds like. */}
+              {getVoice(speakingVoice(tuning.voice.persona, onDuty?.voice))?.is
+                ?? 'No character at all.'}
+              {followsPartner(tuning.voice.persona) && onDuty && (
+                <> ({getVoice(speakingVoice(tuning.voice.persona, onDuty.voice))?.name}, because
+                  that is how {onDuty.name} is read.)</>
+              )}
               {' '}This is presentation only — your partner is never told how it is being read.
             </p>
           </div>

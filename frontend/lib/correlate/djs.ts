@@ -37,8 +37,14 @@
  * as dialect, catchphrase or performance. A persona that reproduces how people
  * somewhere are imagined to *talk* is a costume, and it would also be the one
  * thing here that could embarrass somebody who is actually from there. What a DJ
- * knows is the argument; what they sound like is the player's voice setting,
- * which is a different control in a different file.
+ * knows is the argument.
+ *
+ * What they *sound* like is `voice`, one field down — a rate and a pitch out of
+ * a cast of seven, and still not an accent, because none of the seven is tied to
+ * a place and a number cannot carry a dialect. It is also only a default: the
+ * player's own setting in `tuning.voice` overrides it, and the brief never
+ * mentions it, so nothing about how a persona is read out reaches the
+ * interpreter. The rule above is about the brief, and the brief is unchanged.
  *
  * ── THE LIST IS NOT THE LIMIT ───────────────────────────────────────────────
  *
@@ -73,6 +79,7 @@
  */
 
 import { ALL_MEDIUM_IDS, getMedium } from './media'
+import { FOLLOW_PARTNER, VOICE_IDS } from './voices'
 import type { MediumId } from './types'
 
 export interface Dj {
@@ -105,6 +112,38 @@ export interface Dj {
    * a different answer every time while still sounding like the same person.
    */
   brief: string
+  /**
+   * The voice this persona is read aloud in — a `VOICE_CHOICES` id.
+   *
+   * ── This is prosody, and it is still not an accent ──────────────────────────
+   *
+   * "Not an accent" above forbids a particular thing: a brief that performs how
+   * people somewhere are imagined to TALK. That rule is about the brief, and it
+   * stands — nothing here is written into one, and the voice never reaches the
+   * interpreter at all (see `TuningVoice`, which is excluded from
+   * `describeTuning` for a sharper version of the same reason).
+   *
+   * What this is instead is a rate and a pitch out of a cast of seven, chosen
+   * off the disposition rather than off the place. The Steelworker is read flat
+   * because being suspicious of warmth is what the brief says, not because
+   * Sheffield is imagined to sound like anything; the Slow Walker is read slowly
+   * because a step takes a minute. None of the seven is tied to a region, which
+   * is what keeps the one failure "not an accent" was written to prevent off the
+   * table: there is no way to express a dialect in a number.
+   *
+   * ── Why every one of them has one ───────────────────────────────────────────
+   *
+   * Because the alternative was what shipped: 26 personas, each with a distinct
+   * written voice reaching the interpreter on every turn, and one shared
+   * read-out voice for all of them. A player could be answered by the Lecturer
+   * and hear a flirty librarian, which makes the character half-present —
+   * audible in the prose and contradicted by the sound.
+   *
+   * It is a default, not a fixture: `tuning.voice.persona` overrides it, and a
+   * player who wants the Steelworker read warmly says so in the panel. The
+   * default merely stops being "librarian regardless".
+   */
+  voice: string
   /** True for a DJ the player wrote. Set by the browser layer, never here. */
   custom?: boolean
 }
@@ -112,6 +151,7 @@ export interface Dj {
 export const DJS: Dj[] = [
   {
     id: 'kingston',
+    voice: 'rival',
     name: 'The Selector',
     from: 'Kingston, 1976',
     knows: ['music'],
@@ -126,6 +166,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'lagos',
+    voice: 'coach',
     name: 'The Bandleader',
     from: 'Lagos, 1973',
     knows: ['music'],
@@ -140,6 +181,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'detroit',
+    voice: 'professor',
     name: 'The Engineer',
     from: 'Detroit, 1988',
     knows: ['music'],
@@ -154,6 +196,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'sheffield',
+    voice: 'rival',
     name: 'The Steelworker',
     from: 'Sheffield, 1981',
     knows: ['music'],
@@ -168,6 +211,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'saopaulo',
+    voice: 'librarian',
     name: 'The Smuggler',
     from: 'São Paulo, 1972',
     knows: ['music'],
@@ -182,6 +226,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'istanbul',
+    voice: 'librarian',
     name: 'The Hinge',
     from: 'Istanbul, 1974',
     knows: ['music'],
@@ -195,6 +240,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'addis',
+    voice: 'sensei',
     name: 'The Swing',
     from: 'Addis Ababa, 1969',
     knows: ['music'],
@@ -208,6 +254,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'mexicocity',
+    voice: 'professor',
     name: 'The Sonidero',
     from: 'Mexico City, 1995',
     knows: ['music'],
@@ -222,6 +269,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'bristol',
+    voice: 'rival',
     name: 'The Dub Plate',
     from: 'Bristol, 1994',
     knows: ['music'],
@@ -235,6 +283,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'osaka',
+    voice: 'tsundere',
     name: 'The Extremist',
     from: 'Osaka, 1998',
     knows: ['music'],
@@ -263,6 +312,7 @@ export const DJS: Dj[] = [
    */
   {
     id: 'dusseldorf',
+    voice: 'professor',
     name: 'The Typologist',
     from: 'Düsseldorf, 1969',
     knows: ['artwork'],
@@ -277,6 +327,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'florence',
+    voice: 'professor',
     name: 'The Restorer',
     from: 'Florence, 1967',
     knows: ['artwork'],
@@ -291,6 +342,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'paris',
+    voice: 'tsundere',
     name: 'The Compositor',
     from: 'Paris, 1922',
     knows: ['passage'],
@@ -305,6 +357,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'oxford',
+    voice: 'librarian',
     name: 'The Lexicographer',
     from: 'Oxford, 1884',
     knows: ['passage'],
@@ -319,6 +372,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'rome',
+    voice: 'sensei',
     name: 'The Second Unit',
     from: 'Rome, 1962',
     knows: ['scene'],
@@ -333,6 +387,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'bombay',
+    voice: 'coach',
     name: 'The Projectionist',
     from: 'Bombay, 1975',
     knows: ['scene'],
@@ -347,6 +402,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'gottingen',
+    voice: 'professor',
     name: 'The Lecturer',
     from: 'Göttingen, 1925',
     knows: ['theorem', 'phenomenon'],
@@ -361,6 +417,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'kew',
+    voice: 'librarian',
     name: 'The Collector',
     from: 'Kew, 1861',
     knows: ['organism', 'place'],
@@ -375,6 +432,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'judson',
+    voice: 'buddy',
     name: 'The Rehearsal Director',
     from: 'New York, 1964',
     knows: ['gesture', 'movement'],
@@ -389,6 +447,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'helsinki',
+    voice: 'coach',
     name: 'The Coach',
     from: 'Helsinki, 1952',
     knows: ['stretch', 'exercise'],
@@ -403,6 +462,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'cambridge',
+    voice: 'rival',
     name: 'The Calculator',
     from: 'Cambridge, 1937',
     knows: ['theorem', 'phenomenon'],
@@ -417,6 +477,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'olduvai',
+    voice: 'sensei',
     name: 'The Tracker',
     from: 'Olduvai, 1959',
     knows: ['organism', 'place'],
@@ -431,6 +492,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'tokyo',
+    voice: 'sensei',
     name: 'The Slow Walker',
     from: 'Tokyo, 1959',
     knows: ['gesture', 'movement'],
@@ -445,6 +507,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'stokemandeville',
+    voice: 'sensei',
     name: 'The Rehabilitator',
     from: 'Stoke Mandeville, 1948',
     knows: ['stretch', 'exercise'],
@@ -474,6 +537,7 @@ export const DJS: Dj[] = [
    */
   {
     id: 'ipanema',
+    voice: 'buddy',
     name: 'The Loosener',
     from: 'Ipanema, 1983',
     knows: ['stretch'],
@@ -488,6 +552,7 @@ export const DJS: Dj[] = [
   },
   {
     id: 'bondi',
+    voice: 'coach',
     name: 'The Lifesaver',
     from: 'Bondi, 1938',
     knows: ['exercise'],
@@ -711,6 +776,8 @@ export function normalizeDj(input: {
   brief?: unknown
   /** Optional, and the empty case is meaningful: at home with anything. */
   knows?: unknown
+  /** Optional, and the empty case is meaningful too: no voice of its own. */
+  voice?: unknown
 }): Dj | null {
   const text = (v: unknown, max: number): string =>
     typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''
@@ -749,6 +816,24 @@ export function normalizeDj(input: {
       : [],
     is: text(input.is, DJ_IS_MAX) || 'Yours.',
     brief,
+    /*
+     * Validated against the registry, and the empty answer is a real one.
+     *
+     * A built-in's voice is editorial — somebody read the brief and picked the
+     * prosody that matches it. Nobody can do that for a persona written thirty
+     * seconds ago in somebody else's browser, so the form may ask and may also
+     * get nothing, and nothing means "no voice of its own": `speakingVoice`
+     * falls through to `FALLBACK_VOICE_ID` rather than to the plain voice.
+     *
+     * `FOLLOW_PARTNER` is rejected here even though it is a legal stored
+     * tuning value. It means "use the partner's voice", and a partner whose own
+     * voice said that would be circular — it would resolve through itself and
+     * land on the fallback by accident rather than by decision.
+     */
+    voice: typeof input.voice === 'string' && input.voice !== FOLLOW_PARTNER
+      && VOICE_IDS.includes(input.voice)
+      ? input.voice
+      : '',
     custom: true,
   }
 }

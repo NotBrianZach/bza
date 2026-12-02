@@ -1,12 +1,22 @@
 /**
- * Operations and axioms — the twentieth subject, and one concept.
+ * Operations and axioms — the twentieth subject, and two concepts.
  *
- * `binary-operations` was a node of `abstract-algebra` in atlas-structures.ts
- * and is the whole of this subject. `atlasProblems` rejects a map node whose id
- * collides with an authored concept — the composed list would hold two entries
- * for the id and the shadowing copy has no knowledge points, so a fully authored
- * concept would read as unteachable — so promoting is a MOVE out of that array
- * rather than a fill-in, and the node had to go.
+ * `binary-operations` and `groups` were both nodes of `abstract-algebra` in
+ * atlas-structures.ts, promoted out of it at the seventy-fourth and the
+ * seventy-fifth. `atlasProblems` rejects a map node whose id collides with an
+ * authored concept — the composed list would hold two entries for the id and the
+ * shadowing copy has no knowledge points, so a fully authored concept would read
+ * as unteachable — so promoting is a MOVE out of that array rather than a
+ * fill-in, and both nodes had to go.
+ *
+ * READ THE SEVENTY-FIFTH'S SECTION AT THE BOTTOM OF THIS HEADER BEFORE THE REST
+ * OF IT. Everything between here and there was written when this subject held
+ * one concept and declined, in terms, to name the structure its one concept's
+ * demands add up to. That decline is spent: the structure is the second concept
+ * below. The sections are kept rather than rewritten because each is an argument
+ * about the promotion that made it, and the final section discharges every
+ * sentence of them that has since gone false — which is nine, four of them in
+ * learner-facing prose.
  *
  * ── WHY THIS CONCEPT, WHICH WAS THE ONLY LIVE CANDIDATE ───────────────────
  *
@@ -112,7 +122,7 @@
  * out of. `areaOf` answers with a subject id for an authored concept and an area
  * id for a map node, so a collision would put two different things behind one
  * string and `getOntology(id)` and `conceptById(M, id)` would answer about
- * different objects. The area keeps its id and its remaining fourteen nodes.
+ * different objects. The area keeps its id and the nodes it still holds.
  *
  * Not `binary-operations` either, which is the id of the one concept this subject
  * contains — the same hazard by a worse route, because nothing looks wrong: the
@@ -121,10 +131,15 @@
  * And not `group-theory`, which would make this subject's `covers` a promise
  * about cosets, quotients and the classification of finite simple groups, none of
  * which is here and all of which is `abstract-algebra`'s. The word GROUP does not
- * appear in the material at all, deliberately, for the reason in the boundary
- * section. Naming the subject for the four demands rather than for the structure
- * they add up to is the discipline `data-summaries` applied when it declined to
- * call itself `statistics`.
+ * appear in THIS CONCEPT'S material at all, deliberately, for the reason in the
+ * boundary section — a clause that read "in the material" until the
+ * seventy-fifth, which put the structure in the subject beside the demands and
+ * left this concept untouched. Naming the subject for the four demands rather
+ * than for the structure they add up to is the discipline `data-summaries`
+ * applied when it declined to call itself `statistics`, and it is why the name
+ * still fits a subject holding both layers: `operations-and-axioms` promises the
+ * demands and the first structure they name, where `group-theory` would promise
+ * the cosets, quotients and classification `abstract-algebra` still holds.
  *
  * ── FIDELITY IS `checked`, AND THE SHORTFALL IS RECALL ────────────────────
  *
@@ -188,6 +203,15 @@
  * this concept does not reach because it never has more than one operation in
  * play at a time.
  *
+ * (THE SEVENTY-FIFTH AUTHORED `groups` INTO THIS SUBJECT AND LEFT THIS CONCEPT
+ * EXACTLY AS IT WAS. The paragraph above is still true of `binary-operations` —
+ * the word appears in none of its statements, subgoals, tasks or answers, and
+ * tests/concepts-logic.mjs asserts that over this concept rather than over the
+ * subject — but "the node directly above this concept" and "the sole root of
+ * `abstract-algebra`" are both false now. No subgroups, no cosets, no Lagrange,
+ * no homomorphisms and no rings is still the subject's boundary and not only
+ * this concept's.)
+ *
  * THE SYMMETRY GROUP OF A FIGURE IS NOT BUILT, although composing symmetries is
  * where the demands come from and the second point's last subgoal cites that
  * composition for the one law a formula shows less clearly. Counting a figure's
@@ -196,6 +220,14 @@
  * isometries as given. There are no coordinates anywhere below, for the reason
  * that concept gives for having none: `plane-transformations` is where the same
  * motions are written on numbers and it is not in this concept's gate.
+ *
+ * (THE SEVENTY-FIFTH BUILT IT, in `groups`' second knowledge point, and the half
+ * of this paragraph that survives is the half that matters: the COUNT of six and
+ * the composition of two reflections are still taken as given from
+ * `isometries-and-symmetry` and still not re-derived, and there are still no
+ * coordinates anywhere in this file. What `groups` adds is that the six satisfy
+ * the three demands — which is the abstraction `plane-geometry` declines in its
+ * own `covers` — and not the geometry they are made of.)
  *
  * THE TWO REARRANGING LAWS AS PERMISSIONS ARE NOT RE-PROVED. `integer-arithmetic`
  * already teaches commutativity and associativity as permission to reorder a
@@ -216,6 +248,17 @@
  * talking about. The same goes for the uniqueness of an inverse, which needs
  * associativity and is the first result that is about the demands jointly rather
  * than one at a time.
+ *
+ * (THAT PARAGRAPH GAVE TWO REASONS AND THE SEVENTY-FIFTH SPENT EXACTLY ONE OF
+ * THEM, which is the most useful kind of discharge there is. The concept with the
+ * word for what it is talking about now exists and is in this file — so the
+ * second reason is gone, and the uniqueness arguments are STILL not written,
+ * because the first reason never depended on the second. No task kind can observe
+ * "e and f are the same object", and `groups`' objectives name only `evaluate`.
+ * They earn a place the moment something can rule an argument, and the natural
+ * home is wherever `subgroups-and-cosets` lands, that being the first concept
+ * above here whose own content is a proof. A two-reason refusal where one reason
+ * expires is not a refusal that expires.)
  *
  * ── WHY EVERY TASK IS `evaluate`, AND WHAT THAT COSTS ─────────────────────
  *
@@ -333,6 +376,171 @@
  * forty-third and seventy-third promotions each had to correct a predecessor's
  * forecast of the field, and the only input worth acting on is a fresh
  * measurement.
+ *
+ * ══ THE SEVENTY-FIFTH: `groups`, AND THE GUARD THAT WAS NEVER A BLOCK ═══════
+ *
+ * `groups` is the second concept below. The field was recomputed from the tree
+ * before anything was written, as every run since the fortieth has had to:
+ * 196 map nodes, 114 authored, 19 areas, 20 subjects, FIFTEEN ready.
+ *
+ * THE ARITHMETIC CAME OUT EXACTLY AS THE SEVENTY-FOURTH'S GROUP LEFT IT, AND THE
+ * CONCLUSION DRAWN FROM IT WAS WRONG. Seven floor-blocked, by the raw literal
+ * `AREAS.every(a => a.nodes.length >= 5)` in tests/atlas.mjs, which is the one of
+ * the four enforcement sites that never migrated to counting `departed`:
+ * `algebra-foundations`, `linear-algebra` and `number-theory` all sit ON five, so
+ * a departure from any of them IS the area-merge decision atlas-foundations.ts
+ * reserves for a person. SIX of the remaining eight are armature anchors. Of the
+ * two clear of both, both are refused in writing. So the field reads EMPTY — and
+ * that is the claim the sixty-third, sixty-fourth, sixty-sixth, sixty-seventh,
+ * seventy-second and seventy-fourth each made and the first five of them were
+ * each falsified by a successor.
+ *
+ * WHAT FALSIFIED THIS ONE IS THE SECOND GUARD ITSELF. An armature anchor is a
+ * COST and has never been a block. `armatureProblems` requires an anchor to be a
+ * node of its region's area, so authoring one forces a refill — and the
+ * fourteenth, fifteenth, sixteenth, twentieth, thirty-ninth, forty-sixth,
+ * forty-seventh, forty-ninth, fiftieth, fifty-ninth and sixty-first promotions
+ * each paid that and went ahead. Writing "the guards cut the field to two" put a
+ * cost and a block in one sentence, and a successor reading the sentence rather
+ * than the mechanism finds no candidates at all. The correct reading is that six
+ * of the eight cost a refill argument and the two clear of both cost nothing, and
+ * an argument is not a refusal.
+ *
+ * SO THE SELECTION IS: of the eight not floor-blocked, SEVEN are refused in
+ * writing — `graphs-of-functions`, `constructions` and `supremum-and-completeness`
+ * in ontology-sets.ts's header; `non-euclidean-geometry` in ontology-proof.ts;
+ * `combinatorial-identities` in ontology-chance.ts on a rulability ground that
+ * cannot expire by authoring; `graph-algorithms` three ways on KIND in
+ * ontology-relations.ts; `sampling-and-bias` at the forty-sixth, on rulability.
+ * `groups` is the eighth and is refused nowhere. It was not a close call and no
+ * ranking was needed.
+ *
+ * AND IT WAS SPECIFIED HERE RATHER THAN CHOSEN, which is the first time a
+ * promotion has been able to say that. The note on `EDGES` below was written by
+ * the seventy-fourth and says what filing this node here would do, in the terms a
+ * cost rule uses: an ordinary `needs` in that array, the first edge this file
+ * could hold, and NOTHING stranded. That is the cheapest shape a promotion can
+ * have and no promotion since the forty-second has had it. A shipped hand-off
+ * naming a node, a file and a cost is a specification; it was read as one.
+ *
+ * ── WHY THIS SUBJECT AND NOT A TWENTY-FIRST ───────────────────────────────
+ *
+ * The question had to be asked, because this subject was founded on an argument
+ * about its own name: not `group-theory`, and the word GROUP withheld from the
+ * material deliberately. Three things decide it, and the first is the weakest.
+ *
+ * THE COST RULE SCORES ZERO HERE AND ONE EVERYWHERE ELSE. The node's only `needs`
+ * is `binary-operations`, a concept of this subject, so filed here the edge is an
+ * ordinary `prerequisite` in `EDGES` and nothing is stranded. Filed into a new
+ * twenty-first subject it would be an `ABSTRACT_ALGEBRA.links` entry, and the
+ * armature would need a second `authored` claim besides. Cheapest is not
+ * authorable, as the forty-fifth and forty-sixth both recorded, so this ranks
+ * last of the three.
+ *
+ * THE SEVENTY-FOURTH'S DECIDING ARGUMENT WAS ABOUT THIS PROMOTION. It filed an
+ * area's ROOT into a subject of its own specifically so that "the second concept
+ * out of that area is an ordinary `needs` in the array below and so is the
+ * third", against the alternative of fourteen `links` entries paid one at a time.
+ * Founding a twenty-first subject for the second departure would spend that
+ * argument on nothing: the extra entry would be paid again, and the next twelve
+ * departures would face the same question with one more boundary in the way. A
+ * promotion that discards the reasoning that justified its own prerequisite is
+ * doing the thing that reasoning was for.
+ *
+ * AND THE BOUNDARY THE SEVENTY-FOURTH PROTECTED IS ABOUT CONTENT, NOT ABOUT
+ * VOCABULARY. The word was withheld from `binary-operations` so that the four
+ * demands could be met as separable things before anything was abstracted — the
+ * pedagogical order, and it is untouched: that concept's statements, subgoals,
+ * tasks, problems and answers are byte-for-byte what they were, and
+ * tests/concepts-logic.mjs asserts the absence over that concept rather than over
+ * the subject, which is the scope it always had. What the subject now contains is
+ * the layer above as well, which is what a subject is: `operations-and-axioms`
+ * promises the demands and the first structure they name. `group-theory` would
+ * have promised cosets, quotients and the classification, and those are still
+ * `abstract-algebra`'s, so the name the seventy-fourth argued for still fits and
+ * is not renamed. Renaming an id that `areaOf`, `getOntology` and the armature's
+ * `authored` list all key on, to gain a word, would be churn.
+ *
+ * ── WHAT `groups` ADDS THAT THE LAYER BELOW AND THE LAYER BESIDE CANNOT ────
+ *
+ * Both boundaries are against ALREADY-AUTHORED material, which is the test the
+ * fiftieth's note says to settle before rulability, and here there are two of
+ * them rather than one.
+ *
+ * AGAINST `binary-operations`, directly below: that concept presents five demands
+ * as separable and never says what they add up to. This one says it, and the
+ * first point's work is the fold — closure and totality are not two more items on
+ * the list, they are what "an operation on S" already means, so a definition
+ * naming three demands has dropped nothing. The four candidates in that point are
+ * deliberately the layer below's own: two of its verdicts are READ rather than
+ * recomputed, which is what citing material in your gate looks like when it is
+ * done honestly, and the one genuinely new check is multiplication on ℤ — four
+ * demands holding and the fifth failing for all but two of infinitely many
+ * members.
+ *
+ * AGAINST `isometries-and-symmetry`, beside: that concept COUNTS a figure's
+ * symmetries (2n for a regular n-gon, the identity among them) and composes two
+ * reflections into a rotation through twice the mirror angle, including that the
+ * two orders give opposite rotations. So the SIX and the fact that order matters
+ * are both given, and neither is re-derived. What this concept adds is that the
+ * six with composition satisfy the three demands and are therefore a group, and
+ * that the failure of commutativity is a property of the OPERATION rather than a
+ * fact about mirrors — which is precisely the abstraction `plane-geometry`
+ * declines in its own `covers`. Geometry hands the example over and this subject
+ * now holds both layers of it.
+ *
+ * AND THE THIRD POINT IS WHERE A FORMULA FROM BELOW STOPS WORKING, which is the
+ * strongest boundary of the three because the learner arrives holding it.
+ * `isometries-and-symmetry` says that if the smallest returning turn is r° the
+ * rotations number 360/r. The ORDER of a given rotation is a different question
+ * and the same-looking division answers it wrongly: the 240° rotation of an
+ * equilateral triangle has order 3, and 360 ÷ 240 is not even a whole number. The
+ * order is reached by counting copies past the first full turn — 240, 480, 720,
+ * and 720° is two whole turns. A division the learner already trusts, failing on
+ * a question one layer up, is worth a point on its own.
+ *
+ * ── RULABILITY, AND WHERE THESE THREE TASKS ARE WEAKER THAN THE LAST THREE ─
+ *
+ * Three tasks, one per point, all `evaluate`, all settled by exact integer
+ * arithmetic with no worker — the worker-free property this subject set at its
+ * founding and the reason it matters is unchanged. The test is the seventy-third's
+ * and the full argument is in tasks.ts beside the tasks; the honest summary is
+ * that the second is as strong as the seventy-fourth's second and the first and
+ * third are weaker, because what a group HAS is mostly verdicts and what it
+ * CONTAINS is mostly not a number. `a*a` is the condition for a member being its
+ * own inverse rather than a quantity standing near it; `-2*c` is the failure of
+ * commutativity itself and not evidence about it; `t*k` holds the two numbers the
+ * count produces and is the expression a division cannot be substituted into.
+ *
+ * NO `counterexample`, NO `justify`, NO `state`, NO `transform_to_form` and no
+ * `domainConditions`, for the reasons the seventy-fourth gives — every one of
+ * which applies here unchanged, the demands being the same demands. `visualRef`
+ * is omitted although the second and third points are about a figure, and that is
+ * a real loss rather than a tidy absence: a labelled triangle would carry the
+ * composition better than three sentences do. No such figure exists, and a
+ * placeholder would be worse than the sentences.
+ *
+ * ── WHAT IT COST, AND WHAT IT HANDS ON ────────────────────────────────────
+ *
+ * ONE ANCHOR SLOT EMPTIED, Tellgrad's first, and the refill is argued in
+ * armature.ts rather than here. It is the first slot that region has ever had to
+ * refill.
+ *
+ * TWO NODES BECAME READY and both are dependents of this concept:
+ * `subgroups-and-cosets` and `rings`. So the field goes fifteen to SIXTEEN —
+ * spent one, made two — which only the forty-fifth and forty-seventh have done.
+ * BOTH are now roots of `abstract-algebra`, so that area's root set GREW from one
+ * to two while the seventy-fourth's grew from nothing to one: three consecutive
+ * sizes and no `length` check could have survived them. `subgroups-and-cosets` is
+ * Tellgrad's second anchor and is ready, so the next run out of that area faces
+ * the same emptying again, from the next slot along.
+ *
+ * NINE SENTENCES OF THE SECTIONS ABOVE WENT FALSE AND ARE DISCHARGED IN PLACE,
+ * never deleted, which is the seventy-fourth's own discipline applied to the
+ * seventy-fourth: the opening line and the node count, the GROUP-vocabulary
+ * clause, the two boundary paragraphs, the uniqueness paragraph's second reason,
+ * the `EDGES` note, and the three in `covers` and in the registry group that the
+ * suites name. FOUR of them are learner-facing, all four in `covers`.
  */
 
 import type { Concept, ConceptEdge, ConceptOntology, Subject } from './types'
@@ -341,8 +549,9 @@ const subject: Subject = {
   id: 'operations-and-axioms',
   name: 'Operations and axioms',
   covers:
-    'What a RULE has to satisfy before anything can be proved about it, and nothing about the '
-    + 'named structures the demands add up to. An OPERATION on a set S is a function taking an '
+    'What a RULE has to satisfy before anything can be proved about it, and the FIRST structure '
+    + 'the satisfied demands name — but none of the structures built on top of that one. An '
+    + 'OPERATION on a set S is a function taking an '
     + 'ORDERED pair of members of S to a member of S, and "on S" is two demands run together: '
     + 'every pair gets an answer, and every answer lands back in S. Those two come first because '
     + 'the others are statements about members of S and cannot be posed until they hold. '
@@ -366,22 +575,46 @@ const subject: Subject = {
     + 'inverse of a is 14 − a, so 3 inverts to 11. Keep that rule and shrink the set to the '
     + 'integers from 7 upward: it is still closed, still associative, 7 is still the identity, '
     + 'and 7 is the only member left with an inverse. That is what makes those two separate '
-    + 'demands rather than one. What is NOT here is a boundary rather than a backlog. The word '
-    + 'GROUP is never used: a set with an operation meeting all four demands is `groups`, '
-    + 'directly above, and naming the structure here would describe an abstraction before '
-    + 'anything had been abstracted — so no subgroups, no cosets, no homomorphisms, and no RINGS, '
-    + 'which need a second operation and a law relating the two. SYMMETRY GROUPS are not built '
-    + 'either, though composing symmetries is where these demands come from and the material '
-    + 'cites that composition for the one law a formula shows less clearly; counting a figure\'s '
-    + 'symmetries and composing two reflections are `isometries-and-symmetry`, taken as given. '
+    + 'demands rather than one. Then what the satisfied demands ADD UP TO, which is where the '
+    + 'word GROUP arrives and which this subject declined to hold until `groups` was authored '
+    + 'into it: a GROUP is a set with an operation on it that is associative, has an identity, '
+    + 'and gives EVERY member an inverse. Three demands and not five, because closure and '
+    + 'totality are what "an operation on the set" already means — nothing has been dropped. '
+    + 'Addition on the integers is a group and so is a + b − 7; multiplication on the integers '
+    + 'is not, and what stops it is one demand failing for all but two of infinitely many '
+    + 'members, since a · b = 1 forces a and b to be 1 or −1. COMMUTATIVITY IS NOT ONE OF THE '
+    + 'DEMANDS, and the reason is the example the definition was written for: the symmetries of '
+    + 'a figure, under "do one and then the other", are a group — composing two symmetries gives '
+    + 'a symmetry, composition of maps is associative whatever the maps, doing nothing is an '
+    + 'identity, and every symmetry is undone by one of them — and they do not commute. For an '
+    + 'equilateral triangle with vertices 1, 2, 3, the 120° rotation followed by the reflection '
+    + 'fixing vertex 1 sends vertex 1 to 3, where the same two the other way round send it to 2; '
+    + 'only three of the six commute with that rotation. Requiring commutativity would have '
+    + 'thrown the motivating example out of the definition, so it is left off and a group that '
+    + 'has it anyway is called ABELIAN. Then the ORDER of a member: write aⁿ for doing a n times, '
+    + 'and the order is the smallest n above 0 with aⁿ the identity. Every member of a FINITE '
+    + 'group has one; in the integers under addition only 0 does, since the copies of 3 are '
+    + '3, 6, 9, … and never 0. The six symmetries of an equilateral triangle have three '
+    + 'different orders among them — 1 for doing nothing, 3 for each rotation, 2 for each '
+    + 'reflection — so an order is a fact about the member and not about the group. And it is '
+    + 'counted rather than divided: the 240° rotation has order 3, because 240, 480 and 720 are '
+    + 'the totals and 720° is two whole turns, while 360 ÷ 240 is not even a whole number. What '
+    + 'is NOT here is a boundary rather than a backlog. No subgroups, no cosets, no Lagrange and '
+    + 'no homomorphisms, which are `abstract-algebra`\'s; and no RINGS, which need a second '
+    + 'operation and a law relating the two, a layer nothing here reaches because no more than '
+    + 'one operation is ever in play at a time. SYMMETRIES ARE NOT COUNTED HERE and neither is '
+    + 'the composition of two reflections worked out: counting a figure\'s symmetries and '
+    + 'composing two reflections are `isometries-and-symmetry`, taken as given, and what is '
+    + 'added is that the result of composing them satisfies the demands. '
     + 'The two rearranging laws as PERMISSION to reorder an ordinary calculation are '
     + '`integer-arithmetic`, and the non-associativity of subtraction and division is '
     + '`order-of-operations`; both are cited and neither is re-proved, and what this concept adds '
     + 'is that the two laws come apart. UNIQUENESS of an identity or an inverse is left out: both '
-    + 'are equations between objects assumed to exist, which no task kind here can ask for. And '
+    + 'are equations between objects assumed to exist, which no task kind here can ask for — and '
+    + 'that stays true now that there is a word for what they are about. And '
     + 'no task below asks for a verdict or for a table: the engine grades an expression, so every '
-    + 'question asks for a count, a gap or an element, and the tables are written out in the '
-    + 'worked examples.',
+    + 'question asks for a count, a gap, an element or a total turn, and the tables are written '
+    + 'out in the worked examples.',
   medium: 'theorem',
   facetName: 'Concept',
   facetDoes: 'Which concept the statement has to be about.',
@@ -708,32 +941,428 @@ const CONCEPTS: Concept[] = [
       },
     ],
   },
+  {
+    id: 'groups',
+    name: 'Groups',
+    subjectId: subject.id,
+    scope: {
+      id: 'groups',
+      label: 'Groups',
+      /*
+       * The map node's `terms` as the hint and its pattern unchanged, like every
+       * promotion since the fourth and for the reason the concept above gives:
+       * widening a pattern while writing the material moves the recognition
+       * figure in tests/atlas.mjs and the written-concept count at once, and
+       * afterwards there is no way to say which edit moved which.
+       *
+       * THE FIRST BRANCH IS ANCHORED AND HAS NO TRAILING BOUNDARY, which is why
+       * it does not share the fault the concept above it carries. `^group
+       * \(algebra\)`-shaped branches die on a trailing `\b` after a `)` — the
+       * boundary needs a word character on the other side and a title ends there
+       * — and this pattern's parenthesised branch sits OUTSIDE the alternation
+       * that the `\b` closes, so "Group (mathematics)" matches. Asserted in
+       * tests/concepts-logic.mjs beside the assertion that the other one is dead,
+       * so the two sit together and the difference is visible.
+       *
+       * THE RECALL SHORTFALL IS "Order (group theory)" AND "Group theory"
+       * ITSELF, and it is smaller than the concept above's five. Neither matches:
+       * the alternation takes a group with an adjective in front of it, and those
+       * two have the word with nothing or with a parenthetical that is not
+       * `(mathematics)`. "Order (group theory)" is this concept's third point
+       * exactly, so that one is a genuine miss rather than a near thing. It is
+       * NOT widened here, for the reason the concept above records at length —
+       * `conceptsInOffering` sorts matched concepts by pattern source length, so
+       * lengthening a pattern reorders collisions silently — and because
+       * `isometries-and-symmetry` deliberately does not take "Dihedral group"
+       * while this does, which is a division of titles already thought about
+       * once. Changing either half of it is a recognition decision of its own.
+       */
+      hint: 'group abelian order of element symmetric group dihedral',
+      match: /^group \(mathematics\)|\b(abelian group|cyclic group|symmetric group|dihedral group)\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'apply-the-definition-one-demand-at-a-time-to-a-familiar-rule',
+        statement:
+          'Produce the product that shows a member to be its own inverse, and so read the '
+          + 'definition of a GROUP as three demands on an operation rather than as a name — '
+          + 'associative, an identity, and an inverse for EVERY member, with closure and '
+          + 'totality already inside the word operation. And so decide of a familiar rule '
+          + 'whether it makes a group of the set it is given with, having found that the '
+          + 'inverse demand is the one such a rule fails and that it can fail for all but two '
+          + 'of infinitely many members.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'read-the-failure-of-commutativity-as-a-quantity',
+        statement:
+          'Produce the gap between the two orders of doing a shift and a flip, and so settle '
+          + 'commutativity by a value rather than by appearance — a non-zero gap being the '
+          + 'failure itself and not merely consistent with one. Produce that gap again at the '
+          + 'one shift on which the two orders agree, and so say why commutativity is left out '
+          + 'of the definition rather than assumed into it: the motivating example fails it, '
+          + 'and a group that has it anyway is ABELIAN.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'find-the-order-of-a-member-by-counting-copies-rather-than-dividing',
+        statement:
+          'Produce the total turn made by the number of copies of a rotation that returns it to '
+          + 'the identity, and so treat the ORDER of a member as a count located by trying the '
+          + 'copies rather than as a quotient read off the member. Produce the same total for a '
+          + 'count that falls short, and so distinguish a return from a near miss — and so find '
+          + 'that members of one group need not share an order, and that the division which '
+          + 'counts a figure\'s rotations does not answer this question.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'a-group-is-an-operation-with-three-more-demands-and-commutativity-is-not-one',
+        conceptId: 'groups',
+        statement:
+          'A GROUP is a set together with an operation on it that is ASSOCIATIVE, has an '
+          + 'IDENTITY, and gives EVERY member an INVERSE. That is three demands where the layer '
+          + 'below separated five, and the two that are missing have not been dropped: closure '
+          + 'and totality are what "an operation on the set" already means, so a candidate has '
+          + 'to be an operation before the three are worth asking. Commutativity is not '
+          + 'required. A group that is commutative as well is called ABELIAN.',
+        position: 1,
+        workedExample: {
+          problem:
+            'Four rules, each on a stated set: ordinary addition on the integers, ordinary '
+            + 'multiplication on the integers, a ∗ b = a + b − 7 on the integers, and that same '
+            + 'rule on T = {7, 8, 9, …}. Which of the four make a group?',
+          subgoals: [
+            {
+              label: 'Fold the first two demands into the word operation',
+              detail:
+                'The definition names three demands. The layer below met five of them one at a '
+                + 'time — every pair answered, every answer inside the set, associativity, an '
+                + 'identity, an inverse — so two are unaccounted for, and they are not missing: '
+                + '"an operation on S" is already the demand that every ordered pair of members '
+                + 'gets an answer and that every answer is a member of S. So each candidate '
+                + 'still has to clear those two, as the thing it is called, before associativity '
+                + 'and the other two are worth asking about.',
+              socratic:
+                'The definition names three demands and the layer below separated five, so two '
+                + 'of them have either gone missing or been folded in somewhere. Look at the '
+                + 'phrase the definition opens with rather than at the list after it: what does '
+                + '"an operation ON a set" already require of every pair, and of every answer? '
+                + 'Which two of the five are those, and so how many does a candidate actually '
+                + 'have to pass?',
+            },
+            {
+              label: 'Check the three on the rule where every one of them holds',
+              detail:
+                'Addition on the integers is an operation on ℤ: every pair of integers has a sum '
+                + 'and the sum is an integer. It is associative. 0 is an identity, since '
+                + '0 + a = a and a + 0 = a for every a. Every a has an inverse, namely −a, which '
+                + 'is an integer. So (ℤ, +) is a group. It also happens to be commutative, which '
+                + 'the definition never asked for.',
+              socratic:
+                'Start where nothing can go wrong, so that a failure later reads as a failure '
+                + 'rather than as unfamiliarity. Take ordinary addition on the integers and go '
+                + 'through the three in order: is it associative; is there one integer that '
+                + 'leaves every integer alone; and for each a, is there an integer bringing a '
+                + 'back to that one? Which two integers do your last two answers turn on, and '
+                + 'which property does this rule have that you were never asked to check?',
+            },
+            {
+              label: 'Find the rule that passes everything except the inverse demand',
+              detail:
+                'Multiplication on the integers is also an operation on ℤ, is associative, and '
+                + 'has 1 as an identity, so three of the demands checked so far hold. But an '
+                + 'inverse of a is a b with a · b = 1, and the size of a product is the product '
+                + 'of the sizes — so the size of a times the size of b has to come to 1, and two '
+                + 'whole numbers multiply to 1 only when both of them are 1. That leaves a and b '
+                + 'each 1 or −1, with the signs agreeing: 1 · 1 = 1 and (−1) · (−1) = 1. Two '
+                + 'integers out of infinitely many have an inverse. So (ℤ, ×) is not a group, '
+                + 'and what stops it is a single demand.',
+              socratic:
+                'Now change nothing but the operation: ordinary multiplication, still on the '
+                + 'integers. Associativity and the identity are quickly settled — say what the '
+                + 'identity is. Then ask the inverse question at a = 2: you need an integer b '
+                + 'with 2b equal to that identity, and every multiple of 2 is even. Which '
+                + 'integers DO have an inverse here, and what does the size of a product say '
+                + 'about all the rest?',
+            },
+            {
+              label: 'Read the last two off the layer below, and name what was never required',
+              detail:
+                'The shift rule a ∗ b = a + b − 7 was checked demand by demand one layer down: '
+                + 'an operation on ℤ, associative, identity 7, and the inverse of a is 14 − a, '
+                + 'which is an integer. So it is a group. On T = {7, 8, 9, …} it is still an '
+                + 'operation and still associative, and 7 is still an identity and still a '
+                + 'member — but 14 − a lands in T only when a is 7, so every other member is '
+                + 'without an inverse and (T, ∗) is not a group. Two of the four candidates are '
+                + 'groups, and the two failures are the same demand twice. All four rules are '
+                + 'commutative, and not one of them was asked to be.',
+              socratic:
+                'Two candidates are left and the layer below did every check on both, so this is '
+                + 'reading its answers against the definition rather than repeating them. For '
+                + 'the shift rule on the integers: what is the identity, and what is the inverse '
+                + 'of a? Then for the same rule on T: which of those two answers stops being '
+                + 'available, and for how many members? Finally look back over all four '
+                + 'verdicts — which demand did every one of the four satisfy without ever having '
+                + 'been asked to, and which demand accounts for both failures?',
+            },
+          ],
+          answer:
+            'Two of the four: (ℤ, +) and the integers under a ∗ b = a + b − 7. Multiplication on '
+            + 'ℤ gives an inverse to 1 and −1 only, and on T only 7 keeps one — the same demand '
+            + 'failing both times',
+        },
+      },
+      {
+        id: 'commutativity-is-left-out-because-the-motivating-example-fails-it',
+        conceptId: 'groups',
+        statement:
+          'The symmetries of a figure, under "do one and then the other", are a group: '
+          + 'composing two symmetries gives a symmetry, composition of maps is associative '
+          + 'whatever the maps are, doing nothing is an identity, and every symmetry is undone '
+          + 'by one of them — a reflection by itself, each rotation by the other. They are not '
+          + 'commutative. That is why commutativity is not a demand — '
+          + 'requiring it would have thrown out the example the definition was written for — and '
+          + 'ABELIAN is the name for a group that has it anyway.',
+        position: 2,
+        workedExample: {
+          problem:
+            'Take the symmetries of an equilateral triangle, vertices labelled 1, 2 and 3, '
+            + 'under "do one and then the other". Let r be the rotation sending 1 to 2, 2 to 3 '
+            + 'and 3 to 1, and let s be the reflection fixing vertex 1. Are these a group, and '
+            + 'do r and s commute?',
+          subgoals: [
+            {
+              label: 'Take the six from the layer that counts them, and fix what the operation is',
+              detail:
+                'That an equilateral triangle has exactly six symmetries — doing nothing, two '
+                + 'rotations and three reflections, one axis through each vertex — is '
+                + '`isometries-and-symmetry`\'s count and is taken as given. What is new is the '
+                + 'operation: a ∗ b means do a, then b. Recording each symmetry by where it '
+                + 'sends the three vertices turns every composition into following a vertex '
+                + 'through twice. r sends 1→2, 2→3, 3→1; s sends 1→1, 2→3, 3→2.',
+              socratic:
+                'The set is handed to you — six symmetries of the triangle, counted elsewhere. '
+                + 'What is not handed to you is the rule that has to be an operation on them. '
+                + 'Composing two symmetries means doing one and then the other, so to make that '
+                + 'into something you can compute with: what do you need to write down about '
+                + 'each symmetry, and which of the two gets applied first?',
+            },
+            {
+              label: 'Settle the two demands hidden inside "operation on this set"',
+              detail:
+                'Doing a symmetry and then a symmetry leaves the triangle looking the same, so '
+                + 'the result is again one of the six: the rule is closed. Every ordered pair '
+                + 'has an answer, since you can always do one and then the other. Checking one: '
+                + 'r then s sends 1 to 2 and then 2 to 3, so 1 to 3; 2 to 3 and then 3 to 2, so '
+                + '2 to 2; 3 to 1 and then 1 to 1, so 3 to 1. That is the reflection fixing '
+                + 'vertex 2 — one of the six.',
+              socratic:
+                'Before the three demands, this has to be an operation on the six. Ask why the '
+                + 'result could not possibly be something outside the set: if the triangle looks '
+                + 'the same after the first move and the same again after the second, how does '
+                + 'it look after both? Then compute r then s by following each vertex through in '
+                + 'turn: which of the six have you landed on?',
+            },
+            {
+              label: 'Take associativity from the operation rather than from the figure',
+              detail:
+                'Composition of maps is associative for every three of them, whatever they are: '
+                + 'both groupings of a, b and c amount to doing a, then b, then c in that order, '
+                + 'so the brackets record nothing. That is the fact the layer below cited for '
+                + 'this very set, and it is the one demand here that needs no cases. Nothing '
+                + 'about the triangle was used.',
+              socratic:
+                'Associativity usually costs an expansion or a hunt for a bad triple, and here '
+                + 'it costs nothing. Ask what (a then b) then c actually instructs you to do, '
+                + 'step by step, and then what a then (b then c) instructs you to do. Compare '
+                + 'the two lists of instructions rather than the two expressions: do they come '
+                + 'apart anywhere, and what — if anything — in that argument mentioned a '
+                + 'triangle?',
+            },
+            {
+              label: 'Find the identity and undo each of the six',
+              detail:
+                'Doing nothing is an identity: it moves no vertex, so it leaves every symmetry '
+                + 'alone from either side. Each of the three reflections undoes itself, since '
+                + 'reflecting twice in the same axis returns every vertex. The two rotations '
+                + 'undo each other: 120° followed by 240° is a whole turn and changes nothing. '
+                + 'So every one of the six has an inverse, all three demands hold, and the six '
+                + 'symmetries are a group.',
+              socratic:
+                'Two demands left. For the identity, ask which of the six moves no vertex at '
+                + 'all — and check it from both sides, the demand being two-sided. Then take the '
+                + 'reflections and the rotations separately: what happens if you do one '
+                + 'reflection twice, and which rotation do you need after the 120° one so that '
+                + 'the total turn is a whole one? Does that leave every member with an inverse?',
+            },
+            {
+              label: 'Do the two moves the other way round, and read what the definition left out',
+              detail:
+                's then r sends 1 to 1 and then 1 to 2, so 1 to 2 — where r then s sent 1 to 3. '
+                + 'One is the reflection fixing vertex 3 and the other the reflection fixing '
+                + 'vertex 2, so they are different symmetries and r and s do not commute. That '
+                + 'the order matters is `isometries-and-symmetry`\'s own fact, recorded there as '
+                + 'two reflections composing to opposite rotations; what is read off it here is '
+                + 'that the failure belongs to the OPERATION. Only three of the six commute with '
+                + 'r: doing nothing, and the two rotations. So this group is not abelian, and '
+                + 'had commutativity been a demand the first example anybody reaches for would '
+                + 'not have been a group at all.',
+              socratic:
+                'You have r then s. Now do them the other way round, following vertex 1 through '
+                + 'both moves, and compare the two answers at that one vertex. One vertex is '
+                + 'enough — why? And how many of the six DO commute with r, and what would '
+                + 'insisting on commutativity have cost the definition, given which example it '
+                + 'was written for?',
+            },
+          ],
+          answer:
+            'The six symmetries are a group. r and s do not commute — r then s sends vertex 1 to '
+            + '3 and s then r sends it to 2 — so the group is not abelian, and only three of the '
+            + 'six commute with r',
+        },
+      },
+      {
+        id: 'the-order-of-a-member-is-a-count-of-copies-and-not-a-quotient',
+        conceptId: 'groups',
+        statement:
+          'Write aⁿ for doing a n times over. The ORDER of a member is the smallest n above 0 '
+          + 'for which aⁿ is the identity. In a FINITE group every member has one, because the '
+          + 'copies cannot all be different and the inverse demand turns an agreement between '
+          + 'two of them into a copy that is the identity; in an infinite group a member may '
+          + 'have none. Members of one group need not share an order, so an order is a fact '
+          + 'about the member.',
+        position: 3,
+        workedExample: {
+          problem:
+            'Find the order of each of the six symmetries of an equilateral triangle, and then '
+            + 'of each member of the integers under addition.',
+          subgoals: [
+            {
+              label: 'Count copies of a rotation until the turn is a whole one',
+              detail:
+                'The 120° rotation: two copies turn through 240° and three through 360°, which '
+                + 'is a whole turn and so the identity, while neither 120° nor 240° is. Its '
+                + 'order is 3. The 240° rotation takes three copies as well — 240, 480, 720, and '
+                + '720° is two whole turns while 240° and 480° are neither — so its order is 3 '
+                + 'and NOT 360 ÷ 240, which is not a whole number at all. The division that '
+                + 'counts a figure\'s rotations does not answer this question.',
+              socratic:
+                'The order of a rotation is how many copies of it you need before the figure is '
+                + 'back where it started. Take the 120° rotation and add up the turn one copy at '
+                + 'a time until the total is a whole number of full turns — how many copies? Now '
+                + 'do the same for the 240° rotation, and keep going past the first full turn if '
+                + 'you have to. Set that second answer beside 360 ÷ 240: what does the '
+                + 'comparison say about reaching for the division you used to count a figure\'s '
+                + 'rotations?',
+            },
+            {
+              label: 'Do the reflections, where the count is the same for every figure',
+              detail:
+                'A reflection done twice returns every vertex, so its second copy is the '
+                + 'identity and its first is not — a reflection moves two of the three vertices. '
+                + 'Its order is 2. All three reflections have order 2, and so does a reflection '
+                + 'of any figure whatever, which is why no counting is needed for them. Doing '
+                + 'nothing has order 1, being the identity already.',
+              socratic:
+                'Reflections need no arithmetic at all. Ask what happens to a vertex if you '
+                + 'reflect in the same axis twice, and so what the second copy has to be. Then '
+                + 'check that the first copy is not already the identity — does a reflection '
+                + 'leave all three vertices where they were? What order does that give every '
+                + 'reflection of every figure, and what order does doing nothing have?',
+            },
+            {
+              label: 'Collect the six orders and read off what varies',
+              detail:
+                'Doing nothing has order 1, the two rotations have order 3, and the three '
+                + 'reflections have order 2. Six members of one group and three different orders '
+                + 'among them, so an order is not a property of the group: it belongs to the '
+                + 'member. Nothing in the counting used the group being a triangle\'s — the same '
+                + 'count works in any group once its identity is known.',
+              socratic:
+                'Put the six orders side by side. How many different values are there among six '
+                + 'members of the same group? So when somebody asks "what is the order here", '
+                + 'what do they have to name first before the question means anything — and what '
+                + 'single piece of information about a group do you need before you can count '
+                + 'copies in it at all?',
+            },
+            {
+              label: 'Try the same count in a group that is not finite',
+              detail:
+                'In the integers under addition the identity is 0 and aⁿ means a added to itself '
+                + 'n times, which is na. For a = 3 the copies are 3, 6, 9, … and 0 is never '
+                + 'among them, so 3 has no order at all; the same holds for every a except 0, '
+                + 'which has order 1. So "every member has an order" needs the group to be '
+                + 'FINITE. With only six symmetries the copies cannot all be different, and two '
+                + 'copies agreeing can be undone against each other — which is the inverse '
+                + 'demand doing the work — to leave a copy that is the identity. That step is '
+                + 'stated here and not proved.',
+              socratic:
+                'Change the group and keep the question. In the integers under addition, what is '
+                + 'the identity, and what does the nth copy of a come to? Run the copies of 3 '
+                + 'and say whether the identity is ever among them. Now ask why the triangle '
+                + 'could not behave like this: there are only six symmetries, so what must '
+                + 'eventually happen to the copies, and which of the three demands lets you turn '
+                + 'that into a copy equal to the identity?',
+            },
+          ],
+          answer:
+            'Doing nothing has order 1, both rotations order 3 and all three reflections order '
+            + '2. In the integers under addition only 0 has an order at all, so it is finiteness '
+            + 'that guarantees one',
+        },
+      },
+    ],
+  },
 ]
 
 /**
- * Empty, and that is a fact about the promotion rather than about the subject.
+ * One edge, and the seventy-fourth wrote down what it would be.
  *
- * Both of the departing node's `needs` are stranded — `functions-formally` and
- * `isometries-and-symmetry` are concepts of other subjects and an authored
- * ontology may only name concepts it contains — so neither can live here. They
- * are `ABSTRACT_ALGEBRA.links` entries instead, filed with the area that owned
- * the node. See this file's header for the accounting.
+ * This array was empty, and the note on it said: "WHAT WOULD FILL IT IS THE ONE
+ * NODE THIS PROMOTION MAKES READY. `groups` sits directly above this concept and
+ * its only `needs` is this concept … Authored HERE it would make
+ * `binary-operations → groups` an ordinary `needs` in this array, the first edge
+ * this file could hold, and would strand NOTHING at all — the cheapest shape a
+ * promotion can have." The seventy-fifth did exactly that, and the two things the
+ * note said it would cost were both real: Tellgrad's first anchor slot emptied,
+ * and the `covers` sentence declining the word GROUP owed an answer and has been
+ * rewritten to give one.
  *
- * WHAT WOULD FILL IT IS THE ONE NODE THIS PROMOTION MAKES READY. `groups` sits
- * directly above this concept and its only `needs` is this concept, so it is
- * READY the moment this file ships and it was not before. Authored HERE it would
- * make `binary-operations → groups` an ordinary `needs` in this array, the first
- * edge this file could hold, and would strand NOTHING at all — the cheapest shape
- * a promotion can have. That is recorded as a measurement and not as a
- * recommendation: it is an armature anchor, so taking it vacates Tellgrad's first
- * slot, and the subject would then owe the `covers` sentence above about the word
- * GROUP an answer rather than a boundary.
+ * SO THE EDGE IS DECLARED HERE AND NOTHING WAS STRANDED. `groups` declared one
+ * `needs` and it points at the concept above, in this subject — the only
+ * promotion since the forty-second to strand zero. An authored ontology may name
+ * only concepts it contains, which is what makes the stranding question matter at
+ * all, and here the question does not arise.
  *
- * Declared as an empty array rather than left off, because `ConceptOntology`
- * requires it and because an explicit empty list is the difference between "there
- * are none" and "somebody forgot".
+ * THE OTHER TWO EDGES OF THIS SUBJECT'S GATE ARE STILL NOT HERE, and that has
+ * not changed: `functions-formally` and `isometries-and-symmetry` are concepts of
+ * other subjects, so `binary-operations`' own two prerequisites remain
+ * `ABSTRACT_ALGEBRA.links` entries, filed with the area that owned the node. A
+ * reader counting this subject's gate finds three edges across two files; only
+ * the one below is ours.
  */
-const EDGES: ConceptEdge[] = []
+const EDGES: ConceptEdge[] = [
+  {
+    id: 'binary-operations->groups',
+    from: 'binary-operations',
+    to: 'groups',
+    kind: 'prerequisite',
+    promotedBy: 'author:operations-and-axioms',
+    rationale:
+      'The definition of a group is three demands on an OPERATION, and that word carries the '
+      + 'other two: the concept below is where "an operation on S" is established as totality '
+      + 'and closure run together, which is why the definition can name three and have dropped '
+      + 'nothing. Every verdict in the first point above is either read off that concept — the '
+      + 'shift rule being a group on ℤ and failing on T — or checked by its method, and the one '
+      + 'genuinely new case, multiplication on the integers, is the same four demands with the '
+      + 'fifth failing. The order of a member in the third point is the only content that does '
+      + 'not rest on it directly, and it rests on the identity being located rather than '
+      + 'recognised, which is that concept\'s third point.',
+  },
+]
 
 export const OPERATIONS_AND_AXIOMS: ConceptOntology = {
   subject,

@@ -24127,13 +24127,27 @@ const boLeft = a => a                            // the associative, non-commuta
 const boShift = (a, b) => a + b - 7              // the one with all four demands on Z
 const BO_T = [...Array(40).keys()].map(i => i + 7) // {7, 8, …, 46}, a window on T
 
-t('the twentieth subject holds one real concept and reports no structural faults',
+/*
+ * THE SUBJECT'S OWN FIGURES WENT TO THE SEVENTY-FIFTH, which authored `groups`
+ * into it. `OA.concepts.length === 1` and `allKnowledgePoints(OA).length === 3`
+ * are counts of live arrays and belong to whichever change last moved them —
+ * the rule the ontology.ts groups above state and the rule this group was
+ * written under. They are reasserted at the live values in that promotion's
+ * group at the end of this file.
+ *
+ * What this group keeps is the claim it owns and which no successor can move:
+ * this concept is the FIRST of the subject, with the identity, name and subject
+ * id the founding gave it, and it is teachable and practisable. `concepts[0]`
+ * rather than a length, because a position is what "the founding concept" means
+ * and appending does not touch it.
+ */
+t('the twentieth subject\'s founding concept, and no structural faults',
   BO.id === 'binary-operations'
   && BO.subjectId === 'operations-and-axioms'
   && BO.name === 'Binary operations and axioms'
   && OA.subject.id === 'operations-and-axioms'
-  && OA.concepts.length === 1
-  && allKnowledgePoints(OA).length === 3
+  && OA.concepts[0] === BO
+  && BO.knowledgePoints.length === 3
   && ontologyProblems(OA).length === 0
   && fidelityMismatches(OA).length === 0
   && cycles(OA).length === 0
@@ -24162,15 +24176,22 @@ t('it is registered TWENTIETH, and sits behind both subjects holding its prerequ
   && oaAt('data-summaries') === 14,
   `functions at ${oaAt('functions-and-inverses')}, geometry at ${oaAt('plane-geometry')}, `
   + `this at ${oaAt('operations-and-axioms')}`)
+/*
+ * AND THE SUBJECT-WIDE COVERAGE FIGURES WENT TO THE SEVENTY-FIFTH for the same
+ * reason. `questionCoverage(OA)` reads every concept of the subject, so the three
+ * chains became six and the thirteen questions twenty-six the moment a second
+ * concept arrived. The figures scoped to THIS CONCEPT are what this group can
+ * hold, and they are the same claim: three points, each with one task, every
+ * subgoal of each carrying a written question.
+ */
 t('three points numbering from 1, each with a task, and no chain left unable to be evidence',
   BO_POINTS.map(p => p.position).join(',') === '1,2,3'
   && BO_POINTS.every(p => p.conceptId === 'binary-operations')
   && BO_POINTS.every(p => tasksForPoint(p.id).length === 1)
   && BO_TASKS.length === 3
   && BO_POINTS.map(p => p.workedExample.subgoals.length).join(',') === '4,5,4'
-  && questionCoverage(OA).chains === 3
-  && questionCoverage(OA).questions === 13
-  && questionCoverage(OA).authoredAsQuestions === 13,
+  && BO_SUBGOALS.length === 13
+  && BO_SUBGOALS.every(s => !!s.socratic?.trim().endsWith('?')),
   `${BO_TASKS.length} tasks, `
   + `${questionCoverage(OA).authoredAsQuestions}/${questionCoverage(OA).questions} authored`)
 /*
@@ -24368,11 +24389,24 @@ t('no task carries a domain condition, a form or a unit, there being nothing und
   // be an authoring fault in a task.
   && BO_TASKS.every(x => !x.given.includes('/')),
   BO_TASKS.map(x => x.given).join(' | '))
-t('it declares no edges, so the single concept is its own root, and both needs are outside',
-  OA.edges.length === 0
-  && roots(OA).length === 1
+/*
+ * AND THE EMPTY EDGE LIST WAS A FACT ABOUT THE PROMOTION, WHICH IS WHAT ITS OWN
+ * COMMENT SAID. `OA.edges.length === 0` reddened at the seventy-fifth, which put
+ * `binary-operations -> groups` there — the edge the seventy-fourth's note on
+ * that array had already named, along with the file and the cost. So this is not
+ * an assertion going stale, it is an assertion whose own prose predicted what
+ * would move it.
+ *
+ * What survives unchanged is the half with teeth: this concept is STILL the
+ * subject's root, and its two prerequisites are STILL outside it, so they are
+ * still `links` entries and not a tidy-up away from living here. The edge added
+ * runs AWAY from this concept, which is why the root did not move.
+ */
+t('it is still the subject root, and both of its needs are still outside',
+  roots(OA).length === 1
   && roots(OA)[0] === 'binary-operations'
   && prerequisitesOf(OA, 'binary-operations').length === 0
+  && OA.edges.every(e => e.to !== 'binary-operations')
   // The two prerequisites are real, authored, and in two OTHER subjects — which
   // is why the edges are `links` entries rather than a tidy-up away from living
   // here. tests/atlas.mjs asserts where they do live.
@@ -24404,15 +24438,33 @@ t('the subject holding its nearer prerequisite declined the abstraction in shipp
   && /The GROUP is absent, and deliberately/.test(getOntology('plane-geometry').subject.covers)
   && /`binary-operations`/.test(getOntology('plane-geometry').subject.covers),
   getOntology('plane-geometry').subject.covers.match(/The GROUP is absent[^.]*\./)?.[0] ?? 'absent')
-t('and this subject honours it: the word the decline turns on appears in no point or task',
+/*
+ * THE THIRD PART IS THE ONE WITH TEETH AND IT WAS SCOPED RIGHT, which is worth
+ * saying because the seventy-fifth tested it. That promotion authored `groups`
+ * into this subject, so the word now appears all over the SUBJECT — and the five
+ * conjuncts below are scoped to this CONCEPT's points, subgoals, tasks, problems
+ * and answers, every one of which is byte-for-byte what the founding shipped. So
+ * the pedagogical order the decline rests on is intact and measured: the four
+ * demands are still met as separable things before anything is abstracted.
+ *
+ * WHAT DID GO FALSE IS THE `covers` CONJUNCT, and the half-sentence it tested was
+ * the subject declining the word rather than this concept declining it. The
+ * subject holds the abstraction now and says so. The decline that matters is the
+ * one printed in `plane-geometry`'s own `covers`, asserted above, and it still
+ * stands — the comment in tests/atlas.mjs's seventy-fourth group had named "the
+ * new subject using the word" as what would falsify it, and that turns out not to
+ * be a falsifier at all: a subject that abstracts geometry's composition facts
+ * going on to name the structure they add up to is the division of labour
+ * working. What would falsify it is `plane-geometry` abstracting.
+ */
+t('and this concept honours it: the word the decline turns on appears in none of its material',
   BO_POINTS.every(p => !/\bgroup\b/i.test(p.statement))
   && BO_SUBGOALS.every(s => !/\bgroup\b/i.test(s.detail) && !/\bgroup\b/i.test(s.socratic))
   && BO_TASKS.every(x => !/\bgroup\b/i.test(x.prompt))
   && BO_POINTS.every(p => !/\bgroup\b/i.test(p.workedExample.problem)
     && !/\bgroup\b/i.test(p.workedExample.answer))
-  // The `covers` DOES use it, once, to say the word is not used — which is the
-  // boundary being stated rather than broken, so the test distinguishes the two.
-  && /The word GROUP is never used/.test(OA.subject.covers)
+  // And the subject still names where the abstraction sits, which is the half of
+  // the old `covers` conjunct that was ever load-bearing.
   && /`groups`/.test(OA.subject.covers),
   BO_SUBGOALS.filter(s => /\bgroup\b/i.test(s.detail)).map(s => s.label).join('; ') || 'none')
 /*
@@ -24505,6 +24557,398 @@ t('its fourth branch is dead on the title it was written for, which is asserted 
   && ['Binary operation', 'Monoid', 'Semigroup'].every(s => BO.scope.match.test(s)),
   `magma: ${BO.scope.match.test('Magma (algebra)')}, without \\b: `
   + `${/\b(binary operation|magma \(algebra\)|monoid|semigroup)/i.test('Magma (algebra)')}`)
+
+group('the seventy-fifth promotion: what the four demands add up to, and what it is not')
+
+const GRP = OA.concepts.find(c => c.id === 'groups')
+const GRP_POINTS = GRP.knowledgePoints
+const GRP_SUBGOALS = GRP_POINTS.flatMap(p => p.workedExample.subgoals)
+const GRP_TASKS = GRP_POINTS.flatMap(p => tasksForPoint(p.id))
+const grpTask = id => GRP_TASKS.find(x => x.id === id)
+
+/*
+ * EVERY CLAIM BELOW IS RECOMPUTED RATHER THAN TRANSCRIBED, which is what the
+ * groups since the sixty-first do and is load-bearing here for a reason the
+ * earlier ones did not have: the second knowledge point is a PERMUTATION GROUP,
+ * and a composition written out by hand in prose is exactly the kind of thing
+ * that is wrong in a way no reader checks. So the six symmetries are built as
+ * permutations of {1, 2, 3} and composed by the engine below, and the worked
+ * example's every claim about them — which symmetry a composition lands on, that
+ * the two orders differ, how many commute with r, each member's order — is read
+ * off that rather than off the text.
+ *
+ * `grpThen(a, b)` IS "DO a, THEN b", which is the convention the material states
+ * and the one that has to be fixed before any of this means anything. The other
+ * convention gives the other reflection at every mixed composition, so a group
+ * asserting these numbers under the wrong one would pass while teaching the
+ * mirror image.
+ */
+const GRP_PERMS = [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
+const grpThen = (a, b) => [1, 2, 3].map(i => b[a[i - 1] - 1])
+const grpKey = p => p.join('')
+const GRP_E = [1, 2, 3]            // doing nothing
+const GRP_R = [2, 3, 1]            // 1->2, 2->3, 3->1: the 120 degree rotation
+const GRP_S1 = [1, 3, 2]           // the reflection fixing vertex 1
+const GRP_S2 = [3, 2, 1]           // fixing vertex 2
+const GRP_S3 = [2, 1, 3]           // fixing vertex 3
+const grpOrder = (a) => { let x = a; let k = 1; while (grpKey(x) !== grpKey(GRP_E)) { x = grpThen(x, a); k += 1 } return k }
+// The rotation order by counting copies of a turn, which is the third point's
+// method and NOT 360/t — see the assertion on the two disagreeing.
+const grpTurnOrder = (t) => { let k = 1; while ((t * k) % 360 !== 0) k += 1; return k }
+
+t('the twenty-first concept of this subject is the twentieth subject\'s second',
+  GRP.id === 'groups'
+  && GRP.subjectId === 'operations-and-axioms'
+  && GRP.name === 'Groups'
+  && OA.concepts.length === 2
+  && OA.concepts[1] === GRP
+  && allKnowledgePoints(OA).length === 6
+  && ontologyProblems(OA).length === 0
+  && fidelityMismatches(OA).length === 0
+  && cycles(OA).length === 0
+  && isTeachable(OA, 'groups')
+  && isPractisable(OA, 'groups')
+  // And the subject was NOT renamed to take it, which the seventy-fourth's
+  // header argued about at length and which this promotion had to decide again
+  // now that the subject holds the structure it was named for not holding.
+  && OA.subject.id === 'operations-and-axioms'
+  && OA.subject.name === 'Operations and axioms',
+  `${OA.concepts.length} concepts, ${allKnowledgePoints(OA).length} knowledge points`)
+/*
+ * THE EDGE THE SEVENTY-FOURTH WROTE DOWN, AND IT IS THIS SUBJECT'S FIRST. That
+ * promotion's note on the empty `EDGES` array named the node, the file and the
+ * cost — "Authored HERE it would make `binary-operations -> groups` an ordinary
+ * `needs` in this array, the first edge this file could hold, and would strand
+ * NOTHING at all". So the assertion is that the prediction was executed exactly:
+ * one edge, that direction, a rationale on it, and no `links` entry anywhere
+ * naming this concept.
+ */
+t('one edge, the first this subject has held, and it strands nothing',
+  OA.edges.length === 1
+  && OA.edges[0].from === 'binary-operations'
+  && OA.edges[0].to === 'groups'
+  && OA.edges[0].kind === 'prerequisite'
+  && !!OA.edges[0].rationale
+  && !!OA.edges[0].promotedBy
+  // Both endpoints are concepts of THIS subject, which is the condition that
+  // makes the edge expressible here at all — `ontologyProblems` reports an
+  // unknown endpoint otherwise, and that is why the other two edges of this
+  // subject's gate are `links` entries on the area instead.
+  && OA.concepts.some(c => c.id === OA.edges[0].from)
+  && OA.concepts.some(c => c.id === OA.edges[0].to)
+  && prerequisitesOf(OA, 'groups').join(',') === 'binary-operations'
+  && roots(OA).join(',') === 'binary-operations',
+  `${OA.edges.length} edge: ${OA.edges.map(e => `${e.from}->${e.to}`).join(' ')}`)
+t('three points numbering from 1, each with one task, and no chain unable to be evidence',
+  GRP_POINTS.map(p => p.position).join(',') === '1,2,3'
+  && GRP_POINTS.every(p => p.conceptId === 'groups')
+  && GRP_POINTS.every(p => tasksForPoint(p.id).length === 1)
+  && GRP_TASKS.length === 3
+  && GRP_POINTS.map(p => p.workedExample.subgoals.length).join(',') === '4,5,4'
+  // Position restarts at 1 per CONCEPT and not per subject, so the subject now
+  // holds two points numbered 1 — which is correct and is the thing a reader
+  // counting a subject's points will reasonably doubt.
+  && allKnowledgePoints(OA).filter(p => p.position === 1).length === 2
+  && questionCoverage(OA).chains === 6
+  && questionCoverage(OA).questions === 26
+  && questionCoverage(OA).authoredAsQuestions === 26,
+  `${GRP_TASKS.length} tasks, `
+  + `${questionCoverage(OA).authoredAsQuestions}/${questionCoverage(OA).questions} authored`)
+/*
+ * THE FIRST POINT: THE FOLD, AND THE ONE DEMAND A FAMILIAR RULE FAILS.
+ *
+ * The claim about multiplication on the integers is a count and it is brute
+ * forced rather than argued: over a window of the integers, a * b = 1 has
+ * exactly two solutions and both are the diagonal, so exactly two integers are
+ * their own inverse and no integer has any other inverse. That is the whole of
+ * why (Z, x) is not a group, and the window is wide enough that a wrong claim
+ * about some larger integer would have to be a claim about the arithmetic.
+ */
+const GRP_WINDOW = Array.from({ length: 121 }, (_, i) => i - 60)
+t('exactly two integers invert under multiplication, and both are their own inverse',
+  GRP_WINDOW.flatMap(a => GRP_WINDOW.map(b => [a, b])).filter(([a, b]) => a * b === 1)
+    .map(([a, b]) => `${a},${b}`).join(' ') === '-1,-1 1,1'
+  && GRP_WINDOW.filter(a => a * a === 1).join(',') === '-1,1'
+  // The other three demands DO hold, which is what makes it one demand failing
+  // rather than an unpromising rule: 1 is a two-sided identity on the window,
+  // and associativity holds across it.
+  && GRP_WINDOW.every(a => a * 1 === a && 1 * a === a)
+  && GRP_WINDOW.slice(0, 20).every(a => GRP_WINDOW.slice(0, 20).every(b =>
+    GRP_WINDOW.slice(0, 20).every(c => (a * b) * c === a * (b * c)))),
+  `${GRP_WINDOW.flatMap(a => GRP_WINDOW.map(b => [a, b])).filter(([a, b]) => a * b === 1).length} `
+  + 'pairs multiply to 1')
+t('and the two rules read off the layer below still behave as that concept left them',
+  // The shift rule is a group on Z: identity 7, inverse 14 - a, both checked
+  // through the rule rather than quoted.
+  GRP_WINDOW.every(a => (a + 7) - 7 === a)
+  && GRP_WINDOW.every(a => (a + (14 - a)) - 7 === 7)
+  // And on T it keeps the identity and loses every inverse but one. T is taken
+  // as a window from 7 upward; 14 - a is at least 7 only when a is at most 7.
+  && Array.from({ length: 60 }, (_, i) => i + 7)
+    .filter(a => 14 - a >= 7).join(',') === '7'
+  // Which is the same demand failing in both cases, and the point says so.
+  && /same demand\s+failing both times|same demand failing both times/
+    .test(GRP_POINTS[0].workedExample.answer),
+  `members of T from 7 up keeping an inverse: `
+  + `${Array.from({ length: 60 }, (_, i) => i + 7).filter(a => 14 - a >= 7).join(' ')}`)
+/*
+ * THE SECOND POINT: THE SIX SYMMETRIES, COMPOSED BY MACHINE.
+ *
+ * Six permutations, all nine hundred and some compositions run, and the three
+ * demands checked over the whole set rather than at the pairs the prose
+ * mentions. The two that are hidden inside "an operation on this set" are
+ * checked too, since the point's second subgoal argues them separately.
+ */
+t('the six symmetries are closed, total, associative, and every one of them inverts',
+  GRP_PERMS.length === 6
+  && new Set(GRP_PERMS.map(grpKey)).size === 6
+  && GRP_PERMS.every(a => GRP_PERMS.every(b =>
+    GRP_PERMS.some(c => grpKey(c) === grpKey(grpThen(a, b)))))
+  && GRP_PERMS.every(a => GRP_PERMS.every(b => GRP_PERMS.every(c =>
+    grpKey(grpThen(grpThen(a, b), c)) === grpKey(grpThen(a, grpThen(b, c))))))
+  && GRP_PERMS.every(a => grpKey(grpThen(a, GRP_E)) === grpKey(a)
+    && grpKey(grpThen(GRP_E, a)) === grpKey(a))
+  && GRP_PERMS.every(a => GRP_PERMS.some(b =>
+    grpKey(grpThen(a, b)) === grpKey(GRP_E) && grpKey(grpThen(b, a)) === grpKey(GRP_E))),
+  `${GRP_PERMS.length} symmetries, all nine times nine compositions inside the set`)
+t('the two orders of r and s land on DIFFERENT reflections, which is the whole point',
+  grpKey(grpThen(GRP_R, GRP_S1)) === grpKey(GRP_S2)
+  && grpKey(grpThen(GRP_S1, GRP_R)) === grpKey(GRP_S3)
+  && grpKey(grpThen(GRP_R, GRP_S1)) !== grpKey(grpThen(GRP_S1, GRP_R))
+  // The two vertex images the material prints and the task's claim rest on: r
+  // then s sends vertex 1 to 3, and s then r sends it to 2. One vertex is
+  // enough, which is the subgoal's own question.
+  && grpThen(GRP_R, GRP_S1)[0] === 3
+  && grpThen(GRP_S1, GRP_R)[0] === 2
+  && /sends vertex 1 to\s*3/.test(GRP_POINTS[1].workedExample.answer)
+  // Both results are reflections rather than rotations, which is why the prose
+  // names them by the vertex each fixes.
+  && grpThen(GRP_R, GRP_S1)[1] === 2
+  && grpThen(GRP_S1, GRP_R)[2] === 3,
+  `r then s = ${grpKey(grpThen(GRP_R, GRP_S1))}, s then r = ${grpKey(grpThen(GRP_S1, GRP_R))}`)
+t('and exactly three of the six commute with r, so the figure for it is not a guess',
+  GRP_PERMS.filter(a => grpKey(grpThen(a, GRP_R)) === grpKey(grpThen(GRP_R, a)))
+    .map(grpKey).join(' ')
+    === [GRP_E, GRP_R, grpThen(GRP_R, GRP_R)].map(grpKey).join(' ')
+  && GRP_PERMS.filter(a => grpKey(grpThen(a, GRP_R)) === grpKey(grpThen(GRP_R, a))).length === 3
+  // The three are exactly the rotations, so no reflection commutes with r — and
+  // that is asserted rather than inferred from the count.
+  && [GRP_S1, GRP_S2, GRP_S3].every(s =>
+    grpKey(grpThen(s, GRP_R)) !== grpKey(grpThen(GRP_R, s)))
+  && /only three of the\s+six commute with r|only three of the six commute with r/
+    .test(GRP_POINTS[1].workedExample.answer),
+  `${GRP_PERMS.filter(a => grpKey(grpThen(a, GRP_R)) === grpKey(grpThen(GRP_R, a))).length} commute with r`)
+/*
+ * THE THIRD POINT: THE ORDERS, AND THE DIVISION THAT STOPS WORKING.
+ *
+ * The six orders are computed by iterating the composition until the identity
+ * comes back — the point's own method — and the claim that matters most is the
+ * disagreement with 360/t. `isometries-and-symmetry` is in this concept's gate
+ * and counts a figure's rotations as 360/r, so a learner arrives holding a
+ * division that looks like it answers this and does not. Asserted as a
+ * disagreement at a named angle rather than as prose.
+ */
+t('three distinct orders among six members, computed by iterating and not by reading',
+  GRP_PERMS.map(p => grpOrder(p)).join(',') === '1,2,2,3,3,2'
+  && grpOrder(GRP_E) === 1
+  && grpOrder(GRP_R) === 3
+  && grpOrder(grpThen(GRP_R, GRP_R)) === 3
+  && [GRP_S1, GRP_S2, GRP_S3].every(s => grpOrder(s) === 2)
+  && new Set(GRP_PERMS.map(p => grpOrder(p))).size === 3
+  // Which is the claim the point exists for: an order belongs to the member.
+  && /order is a fact\s+about the member|order is a fact about the member/
+    .test(GRP_POINTS[2].statement),
+  `orders: ${GRP_PERMS.map(p => `${grpKey(p)}:${grpOrder(p)}`).join(' ')}`)
+t('the counting method and the division DISAGREE at 240 degrees, which earns the point',
+  grpTurnOrder(240) === 3
+  && 360 / 240 !== grpTurnOrder(240)
+  && !Number.isInteger(360 / 240)
+  // The count is reached past the first full turn, which is the only reason the
+  // division fails: 240 and 480 are not whole turns and 720 is two of them.
+  && 240 * 1 % 360 !== 0
+  && 240 * 2 % 360 !== 0
+  && 240 * 3 % 360 === 0
+  && 240 * 3 === 720
+  && 720 / 360 === 2
+  // And they AGREE at 120, which is why the task binds 240 and the worked
+  // example does both: at 120 the wrong method gives the right answer.
+  && grpTurnOrder(120) === 3
+  && 360 / 120 === grpTurnOrder(120)
+  // The same disagreement is not an accident of 240: it recurs wherever the
+  // angle does not divide 360, and it never arises for a reflection.
+  && grpTurnOrder(270) === 4 && 360 / 270 !== 4
+  && grpTurnOrder(90) === 4 && grpTurnOrder(180) === 2,
+  `order of a 240 degree turn: counted ${grpTurnOrder(240)}, divided ${360 / 240}`)
+t('and the infinite case, where the demands hold and no member has an order but the identity',
+  // In (Z, +) the nth copy of a is n*a, and 0 is never among the copies of a
+  // non-zero a. Checked over a window of copies rather than asserted.
+  Array.from({ length: 200 }, (_, n) => (n + 1) * 3).every(x => x !== 0)
+  && Array.from({ length: 200 }, (_, n) => (n + 1) * 0).every(x => x === 0)
+  && GRP_WINDOW.filter(a => a !== 0)
+    .every(a => Array.from({ length: 200 }, (_, n) => (n + 1) * a).every(x => x !== 0))
+  // So finiteness is what guarantees an order, which the point says in terms and
+  // marks as stated rather than proved — the uniqueness-style step the layer
+  // below refused for the same reason and which is still refused here.
+  && /stated here and not proved/.test(GRP_POINTS[2].workedExample.subgoals[3].detail)
+  && /needs the group to be\s*FINITE|needs the group to be FINITE/
+    .test(GRP_POINTS[2].workedExample.subgoals[3].detail),
+  'no non-zero integer has a finite order under addition')
+/*
+ * THE TASKS, AND THE REFERENCES RECOMPUTED THROUGH THE ENGINE RATHER THAN
+ * TRANSCRIBED. `exactValue(substitute(...))` is the same path the verify route
+ * takes, so a reference that disagrees with its own `given` — an authoring fault
+ * the harness rules inconclusive at run time — fails here instead.
+ */
+const grpRef = (task) => showExact(exactValue(substitute(
+  parseExpression(task.given, task.variables.map(v => v.name)),
+  Object.fromEntries(Object.entries(task.at).map(([k, v]) => [k, parseExpression(v, [])])),
+)))
+t('all three references agree with their own given, at the binding each declares',
+  grpRef(grpTask('whether-a-member-is-its-own-inverse-1')) === '1'
+  && grpRef(grpTask('the-gap-between-the-two-orders-of-doing-1')) === '-6'
+  && grpRef(grpTask('the-total-turn-at-the-order-of-a-rotation-1')) === '720'
+  && GRP_TASKS.every(x => grpRef(x) === x.reference),
+  GRP_TASKS.map(x => `${x.given} = ${grpRef(x)}`).join(' | '))
+t('and none of the three is constant, which a single-variable expression risks being',
+  // The second binding each prompt names, evaluated the same way. A `given` that
+  // returned the same value at both bindings would be grading nothing.
+  showExact(exactValue(substitute(parseExpression('a*a', ['a']),
+    { a: parseExpression('2', []) }))) === '4'
+  && showExact(exactValue(substitute(parseExpression('-2*c', ['c']),
+    { c: parseExpression('0', []) }))) === '0'
+  && showExact(exactValue(substitute(parseExpression('t*k', ['t', 'k']),
+    { t: parseExpression('240', []), k: parseExpression('2', []) }))) === '480'
+  // And the zero is a second binding and never a reference, which is the rule
+  // the seventy-fourth's gap task states.
+  && GRP_TASKS.every(x => x.reference !== '0'),
+  'a*a: 1 then 4; -2*c: -6 then 0; t*k: 720 then 480')
+t('every objective names a kind this concept really serves, and it is only evaluate',
+  GRP.objectives.length === 3
+  && GRP.objectives.every(o => o.taskKinds.length > 0)
+  && GRP.objectives.every(o => o.taskKinds.every(k => GRP_TASKS.some(x => x.kind === k)))
+  && GRP.objectives.every(o => o.taskKinds.join(',') === 'evaluate')
+  // The four refusals, asserted as refusals. `counterexample` is the live loss
+  // and the argument is in tasks.ts: three demands are universally quantified,
+  // so each is refuted by one pair or triple, and the kind cannot carry an
+  // operation as a declared symbol.
+  && GRP.objectives.every(o => !o.taskKinds.includes('counterexample')
+    && !o.taskKinds.includes('justify') && !o.taskKinds.includes('state')
+    && !o.taskKinds.includes('transform_to_form')),
+  GRP.objectives.map(o => o.taskKinds.join('/')).join(' '))
+t('no task carries a domain condition, a form or a unit, and no point a figure or a timer',
+  GRP_TASKS.every(x => x.kind === 'evaluate')
+  && GRP_TASKS.every(x => x.domainConditions === undefined)
+  && GRP_TASKS.every(x => x.form === undefined)
+  && GRP_TASKS.every(x => x.unit === undefined)
+  && GRP_TASKS.every(x => x.acceptsUnevaluated === undefined)
+  // No division in any of the three, which is deliberate twice over: nothing in
+  // the material is undefined anywhere, and the third point's whole subject is a
+  // division that gives the wrong answer.
+  && GRP_TASKS.every(x => !x.given.includes('/'))
+  && GRP_POINTS.every(p => p.visualRef === undefined)
+  && GRP_POINTS.every(p => p.automaticityTarget === undefined),
+  GRP_TASKS.map(x => x.given).join(' | '))
+/*
+ * THE TWO BOUNDARIES AGAINST ALREADY-AUTHORED MATERIAL, which is the test the
+ * fiftieth's note says to settle before rulability and which this concept has
+ * two of rather than one. Both halves are asserted: this concept must not
+ * re-derive what is below it, and what is below it must still hold what is being
+ * cited — a later edit removing either would leave this concept resting on a
+ * citation to nothing.
+ */
+t('the layer below is cited and not re-derived, and it still holds what is cited',
+  // `binary-operations` still establishes the fold this point opens on.
+  BO_POINTS.some(p => /An operation ON a set S is a function/.test(p.statement))
+  && BO_POINTS.some(p => /the a cancels/.test(p.workedExample.subgoals[1].socratic)
+    || /e = 7/.test(p.workedExample.subgoals[1].detail))
+  // And this concept names it rather than re-checking it: the shift rule's own
+  // verdicts are read off, which the fourth subgoal says in terms.
+  && /the layer below did every check on both/
+    .test(GRP_POINTS[0].workedExample.subgoals[3].socratic)
+  && /checked demand by demand one layer down/
+    .test(GRP_POINTS[0].workedExample.subgoals[3].detail),
+  'the fold and the located identity are both still below')
+t('and the geometry beside it is cited and not re-derived, which is what the host declined',
+  // `isometries-and-symmetry` still counts a figure's symmetries, which this
+  // concept takes as given rather than computing.
+  isTeachable(getOntology('plane-geometry'), 'isometries-and-symmetry')
+  && allKnowledgePoints(getOntology('plane-geometry'))
+    .some(p => p.id === 'a-figures-symmetries-are-counted-with-the-identity-among-them'
+      && /the rotations number 360\/r/.test(p.statement))
+  // And it still composes two reflections into twice the mirror angle, which is
+  // where "the order matters" comes from.
+  && allKnowledgePoints(getOntology('plane-geometry'))
+    .some(p => p.id === 'two-reflections-compose-to-twice-the-angle-between-the-mirrors')
+  // This concept names that concept as the source of both and claims neither.
+  && GRP_SUBGOALS.some(s => /`isometries-and-symmetry`'s count and is taken as given/
+    .test(s.detail))
+  && GRP_SUBGOALS.some(s => /`isometries-and-symmetry`'s own fact/.test(s.detail))
+  // THE DECLINE IT RESTS ON is still printed in that subject's `covers`, and the
+  // seventy-fifth did not falsify it by using the word: the decline is about what
+  // geometry will not DO, and a subject that abstracts geometry's composition
+  // facts naming the structure they add up to is that division working. What
+  // would falsify it is `plane-geometry` abstracting, which these two check.
+  && /The GROUP is absent, and deliberately/
+    .test(getOntology('plane-geometry').subject.covers)
+  && !getOntology('plane-geometry').concepts.some(c => c.id === 'groups')
+  && !/\babelian\b/i.test(getOntology('plane-geometry').subject.covers),
+  'both cited facts present below; the decline still printed and still true')
+t('its pattern is the map node\'s unchanged, and its parenthesised branch is NOT dead',
+  String(GRP.scope.match)
+    === String(/^group \(mathematics\)|\b(abelian group|cyclic group|symmetric group|dihedral group)\b/i)
+  && GRP.fidelity === 'checked'
+  && GRP.caveat === undefined
+  && GRP.scope.hint === 'group abelian order of element symmetric group dihedral'
+  // THE DIFFERENCE FROM THE CONCEPT ABOVE, which carries a branch that can never
+  // match the title it was written for. That one's `magma \(algebra\)` sits
+  // INSIDE an alternation closed by a trailing `\b`, and a word boundary after a
+  // `)` needs a word character on the other side. This pattern's parenthesised
+  // branch is the FIRST alternative, anchored at `^` and outside the group the
+  // `\b` closes — so it matches, and the two sit side by side here so the cause
+  // is visible rather than mysterious.
+  && GRP.scope.match.test('Group (mathematics)')
+  && !BO.scope.match.test('Magma (algebra)')
+  && ['Abelian group', 'Cyclic group', 'Symmetric group', 'Dihedral group']
+    .every(s => GRP.scope.match.test(s)),
+  `Group (mathematics): ${GRP.scope.match.test('Group (mathematics)')}, `
+  + `Magma (algebra): ${BO.scope.match.test('Magma (algebra)')}`)
+t('and its recall shortfall is named rather than quietly widened',
+  // The two titles that ARE this concept's content and match nothing. "Order
+  // (group theory)" is the third point exactly, so it is a real miss.
+  !GRP.scope.match.test('Order (group theory)')
+  && !GRP.scope.match.test('Group theory')
+  // What it does not CLAIM either, which is the division of titles
+  // `isometries-and-symmetry` already thought about: that concept deliberately
+  // does not take "Dihedral group" and this one does, so the two patterns do not
+  // collide on it and neither was widened to make them.
+  && GRP.scope.match.test('Dihedral group')
+  && !conceptById(getOntology('plane-geometry'), 'isometries-and-symmetry')
+    .scope.match.test('Dihedral group')
+  // And it does not steal the titles the concept below holds, so the subject's
+  // two patterns do not compete.
+  && !GRP.scope.match.test('Binary operation')
+  && !GRP.scope.match.test('Monoid'),
+  `order (group theory): ${GRP.scope.match.test('Order (group theory)')}, `
+  + `dihedral: ${GRP.scope.match.test('Dihedral group')}`)
+t('the word RING appears nowhere, which is this subject\'s remaining boundary',
+  // The seventy-fourth withheld "group" from its concept and the seventy-fifth
+  // spent that boundary. The one that is left is rings, and it is the subject's
+  // rather than a concept's: a second operation and a law relating the two is a
+  // layer nothing here reaches. Asserted over BOTH concepts, so a later pass
+  // cannot drift into it from either.
+  allKnowledgePoints(OA).every(p => !/\bring\b/i.test(p.statement))
+  && allKnowledgePoints(OA).flatMap(p => p.workedExample.subgoals)
+    .every(s => !/\bring\b/i.test(s.detail) && !/\bring\b/i.test(s.socratic))
+  && [...BO_TASKS, ...GRP_TASKS].every(x => !/\bring\b/i.test(x.prompt))
+  // Nor subgroups, cosets, Lagrange or homomorphisms, which are the four the
+  // `covers` hands to `abstract-algebra` by name.
+  && allKnowledgePoints(OA).every(p =>
+    !/\b(subgroup|coset|lagrange|homomorphism)\b/i.test(p.statement))
+  && /No subgroups, no cosets, no Lagrange and\s*no homomorphisms/.test(OA.subject.covers)
+  // And the area still holds all of them, so the hand-off points somewhere.
+  && ['subgroups-and-cosets', 'group-homomorphisms', 'rings'].every(id =>
+    !OA.concepts.some(c => c.id === id)),
+  'no ring, subgroup, coset, Lagrange or homomorphism in either concept')
 
 console.log(`\n${questionCoverageLine(EXPONENTS_AND_LOGARITHMS)}`)
 console.log(

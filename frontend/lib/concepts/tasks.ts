@@ -22092,6 +22092,191 @@ export const TASKS: PracticeTask[] = [
     reference: '11',
     at: { e: '7', a: '3' },
   },
+  /*
+   * ── `groups`, THE SEVENTY-FIFTH PROMOTION ─────────────────────────────────
+   *
+   * THREE TASKS, ONE PER KNOWLEDGE POINT, ALL `evaluate`, all settled by exact
+   * integer arithmetic with no worker — the property the group above set when
+   * this subject was founded, and load-bearing for the same reason: a subject
+   * sitting this low must not be walled off by a worker outage.
+   *
+   * THE RULABILITY ARGUMENT IS HARDER HERE THAN IT WAS ABOVE AND TWO OF THE
+   * THREE TASKS ARE WEAKER, which is worth saying first because the easy move is
+   * to assert the opposite. What a group HAS is four verdicts, and what a group
+   * IS is an object rather than a number. The seventy-third's test — a rulability
+   * refusal survives only where the number a task would ask for is one the
+   * learner could produce WITHOUT the concept — is passed by all three, but the
+   * margin differs:
+   *
+   *  - The first asks for a*a, which is not a quantity NEAR the inverse demand:
+   *    it is the demand's own condition at b = a. "a is its own inverse" means
+   *    exactly "a ∗ a is the identity", so a learner who has written a*a and
+   *    compared it to 1 has stated the demand. It is weaker than the group
+   *    above's n^(n*n), where the expression's two POSITIONS were the two
+   *    demands; here the comparison with the identity does work the expression
+   *    cannot show, and the prompt has to carry it.
+   *  - The second is as strong as the gap task above and by the same mechanism.
+   *    −2c is not evidence about commutativity, it IS the failure: "these two
+   *    orders of doing are different functions" is the whole content, and the
+   *    expression is that content at every x rather than at a sampled one. The
+   *    second binding is what earns it — at c = 0 the gap vanishes, and that is
+   *    the one shift the flip commutes with, so the learner sees the test
+   *    returning nothing on the only member where nothing is wrong.
+   *  - The third asks for t*k, and its claim to rulability is the inverse of the
+   *    usual one: THE EXPRESSION IS THE ONE A DIVISION CANNOT BE SUBSTITUTED
+   *    INTO. `isometries-and-symmetry`, in this concept's gate, counts a figure's
+   *    rotations as 360/r — so the learner arrives holding a division that looks
+   *    like it answers "what is the order of this rotation" and does not. At
+   *    t = 240 it returns 1.5 and the order is 3. The task makes the count
+   *    instead: k must be found by trying copies, 720 is two whole turns, and the
+   *    second binding at k = 2 returns 480, a near miss. The answer is not
+   *    producible from the rule by inspection, because k is what the concept
+   *    supplies.
+   *
+   * WHY THE ORDER ITSELF IS NOT THE ANSWER, which was the obvious third task.
+   * `given: 'k'` is a bare variable, which the group above refuses as an identity,
+   * and `360/t` is WRONG — at t = 240 it is not even a whole number, and the
+   * honest closed form needs a greatest common divisor, which is not in this
+   * concept's gate. So the askable quantity is the TOTAL TURN at the count, which
+   * holds both numbers and is a multiple of 360 exactly when the count returns.
+   *
+   * WHY NOT A COUNT OF SYMMETRIES, which would have been the easiest number in
+   * the concept. A regular n-gon has 2n of them and that count is
+   * `isometries-and-symmetry`'s, stated in its third point. A task asking for it
+   * would observe that concept and credit this one.
+   *
+   * NO `counterexample`, and the loss is the same one and as large. Three of the
+   * demands are universally quantified, so each is refuted by one pair or one
+   * triple, and the kind is machine-rulable when the claim is a parsed identity —
+   * but the operation would have to be a declared symbol and `parseExpression`
+   * cannot carry one. "Composing two symmetries" is further out of reach than
+   * "a ∗ b" was. So the demand is met from the other side again, by the second
+   * task's gap.
+   *
+   * NO `justify` AND NO `state`. The two best unrulable questions here are why
+   * one vertex is enough to refute commutativity and why finiteness is what
+   * guarantees an order, and both are `socratic` fields on the subgoals that raise
+   * them, which is where types.ts puts a question nothing can rule.
+   *
+   * NO `domainConditions`, NO `form`, NO `unit` AND NO `automaticityTarget`. The
+   * three expressions are a square, a doubling and a product; no value of a
+   * declared variable makes any of them undefined, and no division appears in any
+   * of the three. On timing: each point is a decision in front of trivial
+   * arithmetic — which demand a rule fails, which order of doing you are in,
+   * whether a total is a whole turn — and on the third a speed target would
+   * reward exactly the habit the point exists to refuse, which is reaching for
+   * 360 ÷ t.
+   *
+   * AND NONE OF THE THREE IS CONSTANT. `a*a` gives 1 and 4 at its two bindings,
+   * `-2*c` gives −6 and 0, `t*k` gives 720 and 480. The zero is a second binding
+   * and never a reference, which is the rule the gap task above states.
+   */
+  {
+    id: 'whether-a-member-is-its-own-inverse-1',
+    knowledgePointId: 'a-group-is-an-operation-with-three-more-demands-and-commutativity-is-not-one',
+    kind: 'evaluate',
+    prompt:
+      'Ordinary multiplication on the integers is an operation on ℤ, is associative, and has 1 '
+      + 'as an identity — so of the three demands a group makes, only the inverse one is in '
+      + 'doubt. An inverse of a is a b with a · b equal to that identity, so a is its OWN '
+      + 'inverse exactly when multiplying it by itself gives 1. Evaluate a*a at a = −1. Your '
+      + 'answer is the identity, so −1 is its own inverse. Now evaluate the same expression at '
+      + 'a = 2: the answer is 4, and no other integer does better either, since the size of a '
+      + 'product is the product of the sizes and 2 · b is at least 2 in size whenever b is not '
+      + '0. Only 1 and −1 have an inverse here — two integers out of infinitely many — so '
+      + 'multiplication on ℤ fails to be a group on that single demand, with everything else in '
+      + 'place.',
+    given: 'a*a',
+    variables: [
+      { name: 'a', assumptions: { integer: true } },
+    ],
+    // (−1)·(−1) = 1 and 2·2 = 4, brute-forced over a, b in [−50, 50]: a·b = 1
+    // has exactly the two solutions (1, 1) and (−1, −1), so the prompt's claim
+    // that two integers out of infinitely many invert is a count and not a
+    // flourish.
+    //
+    // THE IDENTITY IS NOT BOUND, unlike the third task of the group above, and
+    // that is the one place this task is thinner. 1 IS printed in the prompt, so
+    // a learner who has not understood the demand can still square −1. What the
+    // task observes is the BINDING: a = −1 is the answer to "which integers
+    // invert", and the second binding at a = 2 is where the demand visibly
+    // fails. `a*b` with b bound separately was the alternative and is worse — it
+    // grades a multiplication and hides that the two arguments are the same
+    // member, which is the whole of "its own inverse".
+    reference: '1',
+    at: { a: '-1' },
+  },
+  {
+    id: 'the-gap-between-the-two-orders-of-doing-1',
+    knowledgePointId: 'commutativity-is-left-out-because-the-motivating-example-fails-it',
+    kind: 'evaluate',
+    prompt:
+      'On the integers let f(x) = x + c, a shift, and let g(x) = −x, the flip. Composition of '
+      + 'functions is associative whatever the functions, doing nothing is an identity, and each '
+      + 'of these is undone by a map of the same two kinds — so they sit inside a group. Doing f '
+      + 'and then g sends x to −(x + c), which is −x − c. Doing g and then f sends x to −x + c. '
+      + 'Subtracting, the two differ by (−x − c) − (−x + c), and the x cancels: the gap is −2c at '
+      + 'every x at once. Evaluate -2*c at c = 3. Your answer is the gap between the two orders '
+      + 'of doing, and a gap that is not 0 is itself the refutation — commutativity asks for '
+      + 'every pair, so one pair where the two orders differ settles it. Now evaluate the same '
+      + 'expression at c = 0, where the gap is 0: that is the shift that shifts by nothing, and '
+      + 'it is the ONLY shift the flip commutes with. So the failure is not an awkward case, it '
+      + 'is every shift that does anything.',
+    given: '-2*c',
+    variables: [
+      { name: 'c', assumptions: { integer: true } },
+    ],
+    // −2·3 = −6 and −2·0 = 0. Both compositions recomputed from the functions
+    // rather than from the formula: at c = 3, (f then g) sends 0, 1, 2, 3 to
+    // −3, −4, −5, −6 and (g then f) sends them to 3, 2, 1, 0, so the gap is −6
+    // at each — which agrees with −2c and makes the two methods a check on each
+    // other. The claim that c = 0 is the only commuting shift was brute-forced
+    // over c in [−10, 10] and returns exactly {0}.
+    //
+    // THE GAP IS SIGNED AND THE SIGN IS KEPT, which is a choice. `2*c` would
+    // grade a positive 6 and read as a distance; the subtraction was performed
+    // in the order the prompt states, and an authored reference that quietly
+    // reverses it would teach that the order of doing has no direction. A
+    // negative reference is ordinary here — eight tasks in this file carry one.
+    reference: '-6',
+    at: { c: '3' },
+  },
+  {
+    id: 'the-total-turn-at-the-order-of-a-rotation-1',
+    knowledgePointId: 'the-order-of-a-member-is-a-count-of-copies-and-not-a-quotient',
+    kind: 'evaluate',
+    prompt:
+      'A rotation through t degrees, done k times, turns through tk degrees, and it is the '
+      + 'identity exactly when that total is a whole number of full turns — a multiple of 360. '
+      + 'The ORDER of the rotation is the smallest k above 0 for which that happens, and it has '
+      + 'to be counted rather than divided. Take the 240° rotation of an equilateral triangle. '
+      + 'Evaluate t*k at t = 240, k = 3: your answer is 720, which is two full turns, so three '
+      + 'copies return and the order is 3. Now evaluate the same expression at t = 240, k = 2: '
+      + 'the answer is 480, which is not a multiple of 360, so two copies do not return — and '
+      + 'one copy gives 240, which does not either. Set that against the division: 360 ÷ 240 is '
+      + 'not a whole number at all, while the order is 3. Counting a figure\'s rotations is what '
+      + '360 ÷ t answers; the order of one rotation is a different question, and past the first '
+      + 'full turn the division stops tracking it.',
+    given: 't*k',
+    variables: [
+      { name: 't', assumptions: { integer: true, positive: true } },
+      { name: 'k', assumptions: { integer: true, positive: true } },
+    ],
+    // 240·3 = 720 = 2 · 360, and 240·2 = 480, which 360 does not divide. The
+    // orders were recomputed by counting copies for t = 90, 120, 180, 240 and
+    // 270, giving 4, 3, 2, 3 and 4 — so 240 and 120 agree while 360/t does not,
+    // which is the pair the prompt turns on.
+    //
+    // WHY t = 240 AND NOT t = 120. At 120 the division happens to be right
+    // (360/120 = 3), so a learner could reach the order by the method this point
+    // exists to refuse and be correct. 240 is the smallest rotation of a
+    // polygon's symmetries at which the division is not even a whole number, so
+    // it is the binding where the two methods visibly disagree. The 120° case is
+    // in the worked example, where the agreement can be pointed out rather than
+    // rewarded.
+    reference: '720',
+    at: { t: '240', k: '3' },
+  },
 ]
 
 /**

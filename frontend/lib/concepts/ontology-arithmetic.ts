@@ -1728,16 +1728,53 @@ const CONCEPTS: Concept[] = [
               detail:
                 '12 divides 84 (84 = 12·7) and 12 divides 36 (36 = 12·3). Nothing larger divides ' +
                 'both: the next candidates, 24 and 36, fail on 84.',
+              socratic:
+                'A factor they share is cheap to come by. 36 is six sixes and 84 is six '
+                + 'fourteens, so 6 divides both of them, and the label on this step has been '
+                + 'satisfied. The problem has not: it asked for the LARGEST factor the two of '
+                + 'them share, and nothing about 6 suggests it is that one. Nor would trying '
+                + 'numbers upwards and stopping when you tire of it ever tell you, because what '
+                + 'you need to be sure of concerns the numbers you did not try. So come at it '
+                + 'from the other end, using on each candidate the test you used on 1274 and 7 — '
+                + 'does it divide with nothing left over. How large could a factor shared by 84 '
+                + 'and 36 possibly be, which of the two numbers does that answer make you draw '
+                + 'your candidates from, and once you have walked that list downwards as far as '
+                + 'the first one that divides 84 exactly, what has the direction you walked in '
+                + 'already settled about every candidate you passed on the way?',
             },
             {
               label: 'Pull it out',
               detail:
                 '84 + 36 = 12·7 + 12·3 = 12·(7 + 3). The step is the distributive law used ' +
                 'right-to-left, which is the only direction it ever gets used in when factoring.',
+              socratic:
+                'Knowing the factor has changed nothing on the page: 84 + 36 is still a sum of '
+                + 'two numbers, and you were asked to take something out of it. What the testing '
+                + 'handed you, though, was a second way of writing each term — each one is your '
+                + 'factor times a count — so put both terms into that form and read the line you '
+                + 'then have. Now set it beside the one place you have used this law before. '
+                + 'Multiplying 23 by 47, you turned (20 + 3)(40 + 7) into 20·40 + 20·7 + 3·40 + '
+                + '3·7: a product of sums went in and a sum of products came out, and nobody had '
+                + 'to be told it was allowed. What you are holding now is a sum of products, and '
+                + 'what the problem wants is a product. So which direction are you running that '
+                + 'same law in, what single line does 84 + 36 become, and why does the bracket '
+                + 'end up holding counts rather than either of the two numbers you started with?',
             },
             {
               label: 'Check',
               detail: '12·(7 + 3) = 12·10 = 120, and 84 + 36 = 120.',
+              socratic:
+                'The two sides come to the same number, and the question worth asking is how much '
+                + 'that buys you, because it is less than it appears. Suppose you had settled for '
+                + 'the 6 from earlier and written 6·(14 + 6) instead. Multiply that out and it '
+                + 'agrees with 84 + 36 exactly as faithfully as your own line does, so whatever '
+                + 'this check is testing, it is not testing that the factor you took out was the '
+                + 'largest available — it would have nodded at the smaller one just the same. A '
+                + 'different slip it would have caught at once: had either count inside your '
+                + 'bracket come out one too many, the two sides would have parted company. So of '
+                + 'the two things the problem asked of you, which one does multiplying out '
+                + 'confirm, which one does it leave completely unexamined, and what earlier piece '
+                + 'of work is the only thing standing behind that second one?',
             },
             {
               label: 'Where this reappears',
@@ -1745,6 +1782,18 @@ const CONCEPTS: Concept[] = [
                 'Identical to taking x out of x² + 3x to get x(x + 3). The authored ' +
                 'rational-expressions syllabus opens with that move; this is the numerical case ' +
                 'of it, which is why this concept sits beneath it on the map.',
+              socratic:
+                'The same move is waiting for you in a place the numbers have left. Somebody '
+                + 'writes x² + 3x and takes the x outside to leave x(x + 3); x² is x times x and '
+                + '3x is 3 lots of x, so both of those terms are x times something, just as both '
+                + 'of yours were your factor times something. Do not try to compute anything '
+                + 'there — the letters belong to a subject you have not been taught, and they are '
+                + 'here only to be looked at. What is worth looking at is which half of your work '
+                + 'crossed over and which half did not. On 84 + 36 you had two jobs: the shared '
+                + 'factor had to be hunted down, and only then could it be brought outside. '
+                + 'Looking at x² + 3x, how much hunting is left once you have read what the two '
+                + 'terms are written as, and which of your two jobs has therefore survived into '
+                + 'the letters while the other has gone missing?',
             },
           ],
           answer: '12 · (7 + 3)',
@@ -2307,16 +2356,46 @@ const CONCEPTS: Concept[] = [
               detail:
                 'Thirds and quarters are different sizes, so neither count can be added to the '
                 + 'other. Twelfths work, because 12 is a multiple of both 3 and 4.',
+              socratic:
+                'A first attempt at this comes back as 3/7 often enough to be worth looking at '
+                + 'before deciding what to do instead, because of how badly it fails. Three of '
+                + 'seven pieces is fewer than half of them and two of three is more than half, '
+                + 'so 3/7 is smaller than the 2/3 you began with — and putting a quarter of '
+                + 'something alongside an amount cannot leave you holding less than you started '
+                + 'with. The 2 and the 1 were added as though they counted the same thing, and '
+                + 'they do not: one counts thirds and the other counts quarters. So what has to '
+                + 'be true of the pieces before two counts of them can be added at all, and into '
+                + 'how many equal pieces can a whole be cut so that a third of it and a quarter '
+                + 'of it both come out as a whole number of them?',
             },
             {
               label: 'Rewrite each part over that size',
               detail:
                 '2/3 = 8/12, because each third is four twelfths. 1/4 = 3/12, because each '
                 + 'quarter is three twelfths. Nothing has changed value — only the unit.',
+              socratic:
+                'Twelfths are settled, and the quickest-looking way to put 2/3 over 12 is to '
+                + 'write 2/12 — leave the count alone and change only the number underneath. But '
+                + 'a twelfth is a smaller piece than a third, so 2/12 names a smaller amount '
+                + 'than 2/3; that line has not re-expressed the fraction, it has replaced it '
+                + 'with a different one. What you do know is how the pieces themselves relate: it '
+                + 'takes four twelfths to make one third, since three fours make the twelve. So '
+                + 'when the piece being counted is made four times smaller, what has to happen '
+                + 'to the count if the amount is to survive; what do 2/3 and 1/4 each become '
+                + 'over twelve; and what is the one thing true of both rewrites that lets you '
+                + 'say neither of them has changed value?',
             },
             {
               label: 'Now the counts are comparable, so add them',
               detail: '8 twelfths and 3 twelfths is 11 twelfths. The denominator does not add.',
+              socratic:
+                'Both parts are now counts of one and the same piece: eight twelfths and three '
+                + 'twelfths. Notice that the only sum left for anybody to actually perform is '
+                + '8 + 3, whole-number arithmetic you had long before you met a fraction. The '
+                + '3/7 from the start got there by adding too — 2 + 1 along the top and 3 + 4 '
+                + 'underneath. Set the two lines beside each other: what is it that the first '
+                + 'two steps here bought you, and what is wrong with each of those two additions '
+                + 'in 3/7, given that the two faults are not the same fault?',
             },
           ],
           answer: '11/12',

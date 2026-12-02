@@ -147,7 +147,10 @@ const {
 const {
   autoTitleFor, isDefaultTitle, MAX_AUTO_TITLE, announcementFor, shouldIdent, IDENT_EVERY,
 } = M.naming
-const { VOICE_CHOICES, getVoice } = M.voices
+const {
+  VOICE_CHOICES, VOICE_IDS, getVoice,
+  FOLLOW_PARTNER, FALLBACK_VOICE_ID, followsPartner, speakingVoice,
+} = M.voices
 const {
   TUNING_AXES, AXIS_LIST, ALL_AXIS_IDS, AXIS_STOPS, DEFAULT_WEIGHT, WEIGHT_LABELS, WEIGHT_HINTS,
   DEFAULT_TUNING, DEFAULT_VOICE, normalizeTuning, isNeutral, isUntouched, isProportioned, axisValue, mutedMedia,
@@ -4688,13 +4691,152 @@ t('each one reads differently from the others',
  * NOT AN ACCENT. Every brief is taste and scene knowledge, never dialect,
  * catchphrase or performance. A persona that reproduces how people somewhere
  * are imagined to TALK is a costume, and it is the one thing here that could
- * embarrass somebody actually from there. What a DJ knows is the argument;
- * what they sound like is the voice setting, which is a different control in
- * a different file.
+ * embarrass somebody actually from there. What a DJ knows is the argument.
+ *
+ * What they SOUND like is `Dj.voice` — a rate and a pitch out of a cast of
+ * seven, none of which is tied to a place, so a dialect cannot be expressed in
+ * it. That rule is about the brief, and the group below asserts the brief is
+ * still where it was: the voice is not written into one and cannot reach the
+ * interpreter through one.
  */
 t('no brief tells the interpreter how to talk',
   DJS.every(d => !/\b(accent|dialect|patois|slang|catchphrase|say things like|sound like you)\b/i.test(d.brief)),
   DJS.filter(d => /\b(accent|dialect|patois|slang|catchphrase|say things like|sound like you)\b/i.test(d.brief)).map(d => d.id).join(','))
+
+group('a persona declares the voice it is read in')
+/*
+ * WHY THIS EXISTS. 26 personas each had a distinct WRITTEN voice reaching the
+ * interpreter on every turn — `djBrief` goes in above the rules — and one
+ * read-out voice between all of them, a fixed `librarian`. So a player answered
+ * by the Lecturer heard a flirty librarian: the character was half-present,
+ * audible in the prose and contradicted by the sound.
+ *
+ * `Dj.voice` closes that. It is a DEFAULT and not a fixture — `tuning.voice`
+ * overrides it — and it is prosody rather than performance, which is what keeps
+ * it clear of the accent rule tested just above.
+ */
+t('every built-in declares one',
+  DJS.every(d => !!d.voice),
+  DJS.filter(d => !d.voice).map(d => d.id).join(','))
+t('and declares a real one, or PERSONA_VOICES would fall back to plain silently',
+  DJS.every(d => VOICE_IDS.includes(d.voice)),
+  DJS.filter(d => !VOICE_IDS.includes(d.voice)).map(d => `${d.id}:${d.voice}`).join(','))
+/*
+ * NOT the plain voice. `custom` is "no character at all", which is the sound
+ * this field exists to stop a persona being read in — a DJ pointing at it would
+ * be a DJ that declared a voice and changed nothing, the same lie `normalizeDj`
+ * refuses an empty brief to avoid.
+ */
+t('and never the plain one',
+  DJS.every(d => d.voice !== 'custom'),
+  DJS.filter(d => d.voice === 'custom').map(d => d.id).join(','))
+t('nor the "ask the partner" sentinel, which would resolve through itself',
+  DJS.every(d => d.voice !== FOLLOW_PARTNER),
+  DJS.filter(d => d.voice === FOLLOW_PARTNER).map(d => d.id).join(','))
+/*
+ * The cast is used, not nominally available. Seven voices and 26 personas means
+ * reuse is expected, but a voice no persona claims is a voice the player can
+ * only reach by overriding — and the reason there are seven rather than two is
+ * that the roster is supposed to span them.
+ */
+t('every character voice is claimed by somebody',
+  VOICE_CHOICES.filter(v => v.id !== 'custom').every(v => DJS.some(d => d.voice === v.id)),
+  VOICE_CHOICES.filter(v => v.id !== 'custom' && !DJS.some(d => d.voice === v.id))
+    .map(v => v.id).join(','))
+t('and no single voice swallows the roster',
+  Math.max(...VOICE_IDS.map(id => DJS.filter(d => d.voice === id).length)) <= DJS.length / 3)
+/*
+ * THE LOAD-BEARING ONE, and the reason this is safe to add at all: the voice is
+ * presentation, so it must not reach the interpreter by ANY path. Asserted
+ * structurally rather than by searching the prompt for voice names, because
+ * several of those names occur innocently — Helsinki's persona is literally
+ * called The Coach, so a substring search would fail on a prompt that leaks
+ * nothing. Changing only the voice must change nothing that is sent.
+ */
+t('the brief does not carry it', (() => {
+  const dj = getDj('sheffield')
+  return djBrief({ ...dj, voice: 'coach' }) === djBrief({ ...dj, voice: 'rival' })
+})())
+t('and neither does the whole system prompt', (() => {
+  const of = (voice) => buildSystemPrompt(
+    GAMES.tag, ALL_MEDIA, ALL_RELATIONS, DEFAULT_TUNING, undefined, [],
+    { ...getDj('gottingen'), voice },
+  )
+  return of('professor') === of('tsundere')
+})())
+
+group('what the partner is actually read in')
+/*
+ * `speakingVoice` is the single place the sentinel becomes a real id, so no
+ * caller can hand `PERSONA_VOICES` something it will silently answer with the
+ * plain voice.
+ */
+t('a chosen voice wins over the partner’s own',
+  speakingVoice('tsundere', 'professor') === 'tsundere')
+t('the sentinel defers to the partner',
+  speakingVoice(FOLLOW_PARTNER, 'professor') === 'professor')
+t('and the partner it defers to is the one on duty',
+  speakingVoice(FOLLOW_PARTNER, getDj('tokyo').voice) === 'sensei')
+/*
+ * null is a CHOICE — "no character at all" — and the one state that must not be
+ * read as absence. It was the obvious candidate for "unset" and taking it would
+ * have made the plain voice unreachable.
+ */
+t('an explicit plain voice is not treated as unset',
+  speakingVoice(null, 'professor') === null)
+t('no partner falls back rather than going plain',
+  speakingVoice(FOLLOW_PARTNER, null) === FALLBACK_VOICE_ID)
+/*
+ * The empty string is what `normalizeDj` produces for a custom persona whose
+ * author was never asked for a voice. `??` would pass it through and index
+ * PERSONA_VOICES with '' — the plain voice, which is the silent failure.
+ */
+t('a custom partner with no voice of its own falls back too',
+  speakingVoice(FOLLOW_PARTNER, '') === FALLBACK_VOICE_ID)
+t('and the fallback is a real voice',
+  VOICE_IDS.includes(FALLBACK_VOICE_ID) && FALLBACK_VOICE_ID !== 'custom')
+t('the sentinel is NOT in the registry, or it would appear in the picker',
+  !VOICE_IDS.includes(FOLLOW_PARTNER))
+t('followsPartner is true only of the sentinel',
+  followsPartner(FOLLOW_PARTNER) && !followsPartner('librarian')
+  && !followsPartner(null) && !followsPartner(undefined))
+
+group('a game follows its partner’s voice by default')
+t('the default is the sentinel, not a named voice',
+  DEFAULT_VOICE.persona === FOLLOW_PARTNER)
+t('and a new game is born following',
+  startingTuning(ALL_MEDIA).voice.persona === FOLLOW_PARTNER)
+/*
+ * It has to survive a round-trip, or the default would be rewritten to the
+ * fallback the first time a stored game was read back — which is the bug this
+ * whole field replaced, arriving by a different door.
+ */
+t('the sentinel survives normalizeTuning',
+  normalizeTuning({ voice: { persona: FOLLOW_PARTNER } }, ALL_MEDIA).voice.persona
+    === FOLLOW_PARTNER)
+/*
+ * CONSERVATIVE ON PURPOSE. `normalizeTuning` always emits a `voice` object and
+ * the board sends the whole canonical tuning on every edit, so every game whose
+ * player ever touched a slider has an explicit `librarian` stored whether they
+ * chose it or not. There is no way to tell those from a real choice, so a stored
+ * voice is kept and the player switches in one click.
+ */
+t('a stored named voice is still honoured',
+  normalizeTuning({ voice: { persona: 'rival' } }, ALL_MEDIA).voice.persona === 'rival')
+
+group('a custom persona may have a voice, and may not')
+t('an author may choose one',
+  normalizeDj({ name: 'Mine', brief: 'x', voice: 'coach' }).voice === 'coach')
+t('but not invent one',
+  normalizeDj({ name: 'Mine', brief: 'x', voice: 'morgan-freeman' }).voice === '')
+t('nor point at the partner, which would be itself',
+  normalizeDj({ name: 'Mine', brief: 'x', voice: FOLLOW_PARTNER }).voice === '')
+t('and saying nothing is a real answer, not a broken one',
+  normalizeDj({ name: 'Mine', brief: 'x' }).voice === ''
+  && speakingVoice(FOLLOW_PARTNER, normalizeDj({ name: 'Mine', brief: 'x' }).voice)
+    === FALLBACK_VOICE_ID)
+t('a non-string is the same as saying nothing',
+  normalizeDj({ name: 'Mine', brief: 'x', voice: 7 }).voice === '')
 
 group('a persona has a medium, and the medium tabs can offer the switch')
 /*

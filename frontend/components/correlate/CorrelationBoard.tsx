@@ -26,6 +26,7 @@ import {
   RADIO_HINT, RADIO_LABEL,
 } from '@/lib/correlate/continuation'
 import { djForSession, djsKnowingAny, type Dj } from '@/lib/correlate/djs'
+import { speakingVoice } from '@/lib/correlate/voices'
 import { allDjs, getChosenDjId, saveCustomDj, setChosenDjId } from '@/lib/djStore'
 import {
   isStationTurn, stationRefusal, STATION_BASIS, STATION_HINT, STATION_LABEL,
@@ -689,6 +690,14 @@ export default function CorrelationBoard({
    */
   const customDjRef = useRef<{ name: string; from: string; is: string; brief: string } | null>(null)
   /**
+   * The voice the DJ on duty is read in, for the speaker — see `Dj.voice`.
+   *
+   * A ref beside the brief above and for the same reason, and null when there
+   * is no partner or when a custom one declared no voice. `speakingVoice` is
+   * what decides what null means; nothing here should.
+   */
+  const djVoiceRef = useRef<string | null>(null)
+  /**
     * How many tracks this run has announced, for the ident cadence.
     *
     * Distinct from `announcedRef` further down, which holds the last-announced
@@ -744,6 +753,18 @@ export default function CorrelationBoard({
     customDjRef.current = dj?.custom
       ? { name: dj.name, from: dj.from, is: dj.is, brief: dj.brief }
       : null
+    /*
+     * The on-duty voice, for the speaker. A ref for the same reason the brief
+     * above is one: the `useVoiceControl` options are built once and read their
+     * inputs at call time, so a memo captured in that closure would speak in
+     * whoever was on duty when the hook first ran.
+     *
+     * Updated in this effect rather than beside the `dj` memo so the two stay in
+     * step by construction — both are "what the partner currently is", and a DJ
+     * restored from storage on a reload has to carry its voice as well as its
+     * brief.
+     */
+    djVoiceRef.current = dj?.voice || null
   }, [dj])
 
 
@@ -2093,8 +2114,16 @@ export default function CorrelationBoard({
     // The partner's own voice, from this game's tuning rather than from the two
     // localStorage keys the reader uses. `'ai'` maps to the Cloud Run voice,
     // which is the one that does not sound like a station announcement.
+    //
+    // Through `speakingVoice` because the stored value may be the "whoever is on
+    // duty" sentinel, which is the default — it is resolved against the DJ here,
+    // at the moment something speaks, rather than written into the tuning when a
+    // partner is picked. A game can have a partner and an empty `tuning.dj` (the
+    // third branch of the `dj` memo above), so there is no earlier moment that
+    // would catch every case, and resolving late means a mid-game DJ switch is
+    // audible.
     voice: () => ({
-      personaId: tuningRef.current.voice.persona,
+      personaId: speakingVoice(tuningRef.current.voice.persona, djVoiceRef.current),
       engine: tuningRef.current.voice.engine === 'ai' ? 'elevenlabs' : 'browser',
     }),
   })
@@ -3370,6 +3399,10 @@ export default function CorrelationBoard({
               onChange={changeTuning}
               accentText={accent.text}
               disabled={pending}
+              // The resolved partner rather than `tuning.dj`, so the voice row
+              // can name whoever is actually answering — including the
+              // deterministic pick, which is the case `tuning.dj` is silent on.
+              onDuty={dj}
             />
           )}
 

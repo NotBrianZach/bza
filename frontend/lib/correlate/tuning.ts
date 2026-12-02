@@ -64,7 +64,7 @@ import {
 import {
   describeScopes, isUnscoped, normalizeScopes, scopeSummary, type Scopes,
 } from './scope'
-import { VOICE_IDS } from './voices'
+import { FOLLOW_PARTNER, VOICE_IDS } from './voices'
 
 // ---------------------------------------------------------------------------
 // Medium shares
@@ -475,7 +475,16 @@ export function getAxis(id: string): TuningAxis | null {
  * rewrite the content. `isNeutral` therefore ignores it too.
  */
 export interface TuningVoice {
-  /** A `VOICE_CHOICES` id from lib/persona.ts, or null for the plain voice. */
+  /**
+   * `FOLLOW_PARTNER` for whoever is on duty, a `VOICE_CHOICES` id to override
+   * them, or null for the plain voice.
+   *
+   * Three states and not two, because "I have not chosen" and "I chose to have
+   * no character" are different answers and null was already the second one.
+   * `speakingVoice` is the only thing that turns the first into a real id — see
+   * voices.ts, where the reason this could not be done by seeding at game
+   * creation is written down.
+   */
   persona: string | null
   /**
    * 'ai' is the Cloud Run voice, 'browser' the Web Speech one.
@@ -626,16 +635,33 @@ export const NOTES_MAX = 600
 /**
  * The voice a game is born with.
  *
- * A named persona rather than null, because the point of the setting is that
- * the partner should not sound like a station announcement — and `custom`,
- * which is the plain one, is what it sounded like before. Picking the librarian
- * is an editorial default and reversible in one click; picking "plain" would
- * have shipped the complaint as the default.
+ * Not null, because the point of the setting is that the partner should not
+ * sound like a station announcement — and `custom`, which is the plain one, is
+ * what it sounded like before. Picking "plain" as the default would have
+ * shipped the complaint as the default.
  *
- * `'ai'` for the same reason: the Cloud Run voice is the one that does not sound
- * robotic, and `persona.ts`'s own default of `'browser'` predates it existing.
+ * It WAS `'librarian'`, and the reasoning then was that whatever speaks has to
+ * speak as something, so the default had to name somebody. That premise stopped
+ * holding once every DJ declared a voice: there is always somebody on duty —
+ * the third branch of the DJ resolution in `CorrelationBoard` is deterministic
+ * and never empty — so "whoever is on duty" names somebody too, and names the
+ * somebody the player is actually talking to. A fixed librarian meant 26
+ * personas with 26 written voices and one read-out voice between them, which is
+ * the mismatch `Dj.voice` exists to close. `FALLBACK_VOICE_ID` keeps the old
+ * answer for the one case that has no partner at all.
+ *
+ * Only the DEFAULT changed. A game that has a stored persona keeps it, which is
+ * deliberate and slightly conservative: because `normalizeTuning` always emits
+ * a `voice` object, every game whose player has ever touched any control has an
+ * explicit `'librarian'` in it, and there is no way to tell those from a real
+ * choice. Overruling them would be guessing; they can switch to "whoever's on
+ * duty" in one click.
+ *
+ * `'ai'` for the same reason it always was: the Cloud Run voice is the one that
+ * does not sound robotic, and `persona.ts`'s own default of `'browser'` predates
+ * it existing.
  */
-export const DEFAULT_VOICE: TuningVoice = { persona: 'librarian', engine: 'ai' }
+export const DEFAULT_VOICE: TuningVoice = { persona: FOLLOW_PARTNER, engine: 'ai' }
 
 export const DEFAULT_TUNING: Tuning = {
   shares: {}, axes: {}, scopes: {}, continuation: CONTINUATION_OFF, radio: false, station: false, notes: '',
@@ -869,6 +895,14 @@ export function normalizeTuning(raw: unknown, media: MediumId[]): Tuning {
   if (src.voice && typeof src.voice === 'object') {
     const v = src.voice as { persona?: unknown; engine?: unknown }
     if (v.persona === null) out.voice.persona = null
+    /*
+     * The sentinel passes alongside the registry rather than being added to it.
+     * `VOICE_IDS` is the list of things that can be SPOKEN, and this is not one
+     * — it is the instruction to go and ask who is on duty. Putting it in the
+     * registry would put it in the picker and, worse, make it reachable by
+     * `PERSONA_VOICES`, whose unknown-key fallback is the plain voice.
+     */
+    else if (v.persona === FOLLOW_PARTNER) out.voice.persona = FOLLOW_PARTNER
     else if (typeof v.persona === 'string' && VOICE_IDS.includes(v.persona)) {
       out.voice.persona = v.persona
     }

@@ -4024,11 +4024,15 @@ const ABSTRACT_ALGEBRA: MapArea = {
   id: 'abstract-algebra',
   name: 'Abstract algebra',
   covers:
-    'Groups, rings and fields: what follows from the axioms alone, up to the Galois correspondence ' +
-    'and why the quintic has no formula. The axioms THEMSELVES — closure, associativity, an ' +
-    'identity and inverses, as four separable demands on a rule — are the one layer this area no ' +
-    'longer holds: they are `operations-and-axioms`, authored out of here at the seventy-fourth ' +
-    'promotion, and everything below still rests on them.',
+    'Rings and fields, and what a group does once it has subgroups: what follows from the axioms ' +
+    'alone, up to the Galois correspondence and why the quintic has no formula. TWO layers are ' +
+    'the ones this area no longer holds, both of them `operations-and-axioms`. The axioms ' +
+    'themselves — closure, associativity, an identity and inverses, as four separable demands on ' +
+    'a rule — went at the seventy-fourth promotion. The GROUP they add up to went at the ' +
+    'seventy-fifth, along with the symmetries of a figure read as one and the order of a member. ' +
+    'What begins here is what a group does when you look INSIDE it — subgroups, cosets and ' +
+    'Lagrange — and what happens when a second operation arrives. Everything below still rests ' +
+    'on both departed layers.',
   /*
    * ── THE FIRST DEPARTURE FROM THIS AREA, AND IT TOOK THE ROOT ─────────────
    *
@@ -4105,6 +4109,82 @@ const ABSTRACT_ALGEBRA: MapArea = {
    * material, which armature.ts's note on Hasspab says is exactly when an anchor
    * stops being durable. Same shape as the seventy-first and seventy-second:
    * a durability spent with no slot emptied.
+   *
+   * ── THE SECOND DEPARTURE, AND IT TOOK THE NEW ROOT ───────────────────────
+   *
+   * `groups` was the root the paragraphs above left behind, and is now the SECOND
+   * concept of `operations-and-axioms` in lib/concepts/ontology-structure.ts.
+   * FOURTEEN NODES BECOME THIRTEEN. The rule in the first paragraph above is the
+   * same rule and needs no restating: `atlasProblems` rejects a map node whose id
+   * collides with an authored concept, so this was a MOVE out of this array.
+   *
+   * WHY IT WENT TO THE SAME SUBJECT RATHER THAN A TWENTY-FIRST, which is the
+   * question the first departure's own filing argument makes unavoidable. That
+   * promotion founded `operations-and-axioms` for a node whose `needs` pointed at
+   * two OTHER subjects, paying two `links` entries rather than one, on the
+   * explicit ground that "the second concept out of that area is an ordinary
+   * `needs` in the array below and so is the third" — against fourteen entries
+   * paid one at a time. This is that second concept. Filing it anywhere else
+   * would spend an argument made one promotion ago and make the next twelve
+   * departures face the same question with one more boundary in the way. So the
+   * edge `binary-operations → groups` is an ordinary `prerequisite` in that
+   * file's `EDGES`, the first edge it has ever held, and NOTHING was stranded.
+   * The full argument, including why the subject is not renamed now that it holds
+   * the structure it was named for not holding, is in that file's header.
+   *
+   * THE ROOT SET GREW FROM ONE TO TWO, and read beside the departure before it
+   * this area has now produced three different sizes in three consecutive
+   * promotions — nothing, one, two. The departing node was the only in-area
+   * prerequisite of TWO nodes, so both inherit its place: `subgroups-and-cosets`
+   * (whose other `needs`, `relations`, is a concept of `relations-and-orders`)
+   * and `rings` (whose other `needs`, `polynomial-arithmetic`, is authored too).
+   * One left and two arrived. A `length === 1` check written by the seventy-fourth
+   * would have been wrong here, and a `length === 2` check written here will be
+   * wrong at the next departure; tests/atlas.mjs names the members.
+   *
+   * AND BOTH ARRIVALS ARE READY, which is why this is the cheapest departure this
+   * area will offer for a while and also the one that most constrains the next
+   * run. Both of those nodes' remaining prerequisites are already authored
+   * elsewhere, so the ready field goes fifteen to SIXTEEN — spent one, made two,
+   * which only the forty-fifth and forty-seventh have managed.
+   *
+   * NOTHING STRANDED, NOTHING HANDED BACK, AND NO SILENT LOSS. The departing node
+   * declared exactly one `needs` and it pointed at a concept of the subject it
+   * joined, so there is no new `links` entry and the two below are unchanged. No
+   * `links` entry of this area or of any other named `groups` at either end, so
+   * nothing had to be DELETED — the case where a promotion hands an edge back and
+   * `composeAtlas` would emit the same edge twice in silence. And no
+   * `confusedWith`, no `exercises` and no `encompasses` on the node, checked on it
+   * before the deletion rather than inferred from the suites passing afterwards,
+   * and checked in the other direction as well: no node anywhere named it in any
+   * of the three. Those are the strandings `expandEdges` turns into
+   * `interferes_with` and `encompasses` edges, which constrain selection and
+   * credit rather than gating, so losing one leaves every suite green.
+   *
+   * THE THREE EDGES POINTING IN ALL SURVIVED, and one of them leaves this area
+   * entirely. `subgroups-and-cosets`, `rings` and `homotopy-and-fundamental-group`
+   * — the last a node of `topology` — each name the departing node in their OWN
+   * `needs`, and a node's `needs` is owned where it is declared, so all three
+   * resolve across the file boundary in `composeAtlas` untouched. What moved is
+   * the gate at each far end: it used to stop at an empty node and now stops at a
+   * concept with material. A gate SUBSTITUTES rather than lengthening, for the
+   * second departure running.
+   *
+   * THIRTEEN NODES AND EIGHT OF HEADROOM, AND STILL NO `departed` ARRAY, for the
+   * reading the first departure recorded: the floor counts
+   * `nodes.length + (departed?.length ?? 0)`, absence reads as zero, and an area
+   * eight clear of the literal has no use for the field. The deadline is
+   * unchanged and is worth repeating because it is now two departures nearer:
+   * declare one when this area reaches SIX.
+   *
+   * WHAT IT COST THE ARMATURE IS ONE SLOT, THE FIRST THIS REGION HAS EVER HAD TO
+   * REFILL. The departing node WAS Tellgrad's first anchor — the durability the
+   * paragraph above recorded as spent, spent — so an anchor had to be chosen, and
+   * `armatureProblems` would have failed loudly otherwise, an anchor being
+   * required to be a node of its region's area. The refill is argued in
+   * armature.ts. Worth reading before the next departure from here, because
+   * `subgroups-and-cosets` is the second anchor and is one of this promotion's
+   * two arrivals: the next run out of this area empties the slot along.
    */
   links: [
     {
@@ -4130,14 +4210,6 @@ const ABSTRACT_ALGEBRA: MapArea = {
     },
   ],
   nodes: [
-    {
-      id: 'groups',
-      match: /^group \(mathematics\)|\b(abelian group|cyclic group|symmetric group|dihedral group)\b/i,
-      name: 'Groups',
-      is: 'The four axioms, with the symmetries of an object as the motivating example rather than an afterthought.',
-      needs: ['binary-operations'],
-      terms: 'group abelian order of element symmetric group dihedral',
-    },
     {
       id: 'subgroups-and-cosets',
       match: /\b(subgroup|coset|lagrange('|’)?s theorem \(group theory\))\b/i,
