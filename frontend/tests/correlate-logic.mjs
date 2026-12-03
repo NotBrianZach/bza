@@ -5021,6 +5021,29 @@ t('the specialist roster itself stays built-in', (() => {
   const mine = normalizeDj({ name: 'Mine', brief: 'You open quietly.', knows: ['artwork'] })
   return djsFor('artwork').every(d => !d.custom)
 })())
+/*
+ * WHICH PREDICATE THE PICKER'S MEDIUM FILTER USES, and it is the other one.
+ *
+ * `djsFor` is the suitability LIST — "who is the right one for Art" — and it
+ * excludes an untagged custom persona because nobody but its author knows what
+ * it is about. The panel's filter is a player narrowing a picker by hand, which
+ * is a different question with a different right answer: an untagged persona is
+ * at home with whatever is on the table, so hiding it from a filter the player
+ * drove would be the interface overruling the field it invited them to leave
+ * blank. Hence `djKnows`, whose empty-`knows` case answers yes to everything.
+ */
+t('a filter the player drove keeps their untagged persona, and the roster list does not', (() => {
+  const mine = normalizeDj({ name: 'Mine', brief: 'You open quietly.' })
+  const roster = [...DJS, mine]
+  return roster.filter(d => djKnows(d, 'artwork')).some(d => d.id === mine.id)
+    && !djsFor('artwork', [mine]).some(d => d.id === mine.id)
+})())
+// But a custom one that DID name its media is filtered like any specialist —
+// tagging places it, which is the whole point of the chips on the write form.
+t('and a tagged one is placed by what it claimed', (() => {
+  const painter = normalizeDj({ name: 'My Painter', brief: 'You look slowly.', knows: ['artwork'] })
+  return djKnows(painter, 'artwork') && !djKnows(painter, 'music')
+})())
 
 group('a medium the partner knows is a medium the partner may answer in')
 /*

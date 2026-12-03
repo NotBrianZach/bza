@@ -12,7 +12,7 @@ import {
   CONTINUATION_HINTS, CONTINUATION_LABELS, CONTINUATION_OFF, CONTINUATION_STOPS,
 } from '@/lib/correlate/continuation'
 import { facetsFor, scopableMedia, selectedOptions, type Scopes } from '@/lib/correlate/scope'
-import { djHomeLabel, type Dj } from '@/lib/correlate/djs'
+import { djHomeLabel, djKnows, type Dj } from '@/lib/correlate/djs'
 import { allDjs, removeCustomDj, saveCustomDj } from '@/lib/djStore'
 import {
   FOLLOW_PARTNER, VOICE_CHOICES, followsPartner, getVoice, speakingVoice,
@@ -88,7 +88,17 @@ export default function TuningPanel({
    * which is why the row below renders nothing rather than an empty select.
    */
   const [djs, setDjs] = useState<Dj[]>([])
-  useEffect(() => { setDjs(allDjs()) }, [open])
+  /**
+   * Narrow the picker to personas at home in one medium, or null for all of them.
+   *
+   * Reset whenever the panel is opened, in the same effect that reloads the
+   * roster. A filter left over from last time would make the picker look like a
+   * roster of three — and the player who set it has long since closed the panel
+   * and forgotten, so the short list reads as personas having gone missing
+   * rather than as a control still being on.
+   */
+  const [djFilter, setDjFilter] = useState<MediumId | null>(null)
+  useEffect(() => { setDjs(allDjs()); setDjFilter(null) }, [open])
   /** Whether the write-or-edit form is showing, and what is in it. */
   const [writing, setWriting] = useState(false)
   const [draft, setDraft] = useState<{
@@ -108,8 +118,28 @@ export default function TuningPanel({
    * the thing they are actually looking for.
    */
   const djGroups = useMemo(() => {
+    /*
+     * Narrowed to one medium when the player has asked for that, which is the
+     * question the headings answer slowly: "who is good for the medium I keep
+     * playing in" against a roster of forty-one is nine optgroups of scrolling.
+     *
+     * `djKnows` rather than `djsFor`, and the difference is the whole reason the
+     * two exist. `djsFor` is the suitability LIST and stays built-in, because
+     * nobody but an author knows what their own untagged persona is about. This
+     * is a player narrowing a picker by hand, and an untagged custom one is at
+     * home with whatever is on the table — so hiding it from a filter the player
+     * drove would be the interface overruling the field it told them to leave
+     * blank.
+     *
+     * The selected persona survives the filter unconditionally. A `<select>`
+     * whose `value` matches no option renders blank, so filtering the current
+     * partner out would silently make the control claim nobody is answering.
+     */
+    const shown = djFilter
+      ? djs.filter(d => djKnows(d, djFilter) || d.id === tuning.dj)
+      : djs
     const groups: { label: string; djs: Dj[] }[] = []
-    for (const d of djs) {
+    for (const d of shown) {
       const label = d.custom ? 'Yours' : djHomeLabel(d)
       const found = groups.find(g => g.label === label)
       if (found) found.djs.push(d)
@@ -120,7 +150,7 @@ export default function TuningPanel({
        headings of built-ins — the opposite of the ordering the composer's switch
        row already uses, and the complaint that prompted moving this here. */
     return groups.sort((a, b) => Number(b.label === 'Yours') - Number(a.label === 'Yours'))
-  }, [djs])
+  }, [djs, djFilter, tuning.dj])
   /**
    * The persona the select is pointing at, and whether it is one of theirs.
    *
@@ -255,6 +285,58 @@ export default function TuningPanel({
               <p className="text-[10px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-1">
                 Who is answering
               </p>
+              {/* ── NARROW THE LIST BY MEDIUM ──────────────────────────────
+                  The headings already answer "who is good for Art", and they
+                  answer it by scrolling: forty-one personas across nine
+                  optgroups in a control that shows about six rows at a time.
+                  These chips answer it in one tap.
+
+                  Finding only — this writes no tuning and changes no data,
+                  which is why it is local state and not a stored field. It is
+                  the third of three things "change the selected persona's
+                  medium" could have meant and the only one that is purely a
+                  shortcut to something already reachable.
+
+                  Same twelve chips, same order and same labels as the draft
+                  form's `knows` row below, because they are the same question
+                  about the same objects and two vocabularies for that is how an
+                  interface teaches somebody it has two different things in it.
+                  The count goes in the title rather than the label: it is the
+                  answer to "is there anybody for Dance at all", which is worth
+                  having and not worth the width. */}
+              <div className="flex flex-wrap gap-1 mb-1.5">
+                <button
+                  onClick={() => setDjFilter(null)}
+                  disabled={disabled}
+                  className={`text-[10px] px-1.5 py-0.5 rounded-full border transition-colors disabled:opacity-50 ${
+                    djFilter === null
+                      ? 'border-gray-400 dark:border-gray-400 text-gray-800 dark:text-gray-100 font-medium'
+                      : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-gray-400'
+                  }`}
+                >
+                  Anyone
+                </button>
+                {media.map(id => {
+                  const m = getMedium(id)
+                  if (!m) return null
+                  const n = djs.filter(d => djKnows(d, id)).length
+                  return (
+                    <button
+                      key={id}
+                      onClick={() => setDjFilter(f => (f === id ? null : id))}
+                      disabled={disabled}
+                      title={`${n} at home in ${m.plural}`}
+                      className={`text-[10px] px-1.5 py-0.5 rounded-full border transition-colors disabled:opacity-50 ${
+                        djFilter === id
+                          ? 'border-gray-400 dark:border-gray-400 text-gray-800 dark:text-gray-100 font-medium'
+                          : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-gray-400'
+                      }`}
+                    >
+                      {m.plural}
+                    </button>
+                  )
+                })}
+              </div>
               <select
                 value={tuning.dj ?? ''}
                 disabled={disabled}
@@ -288,6 +370,16 @@ export default function TuningPanel({
                   </optgroup>
                 ))}
               </select>
+              {/* Why a heading the filter should have hidden is still showing.
+                  The selected persona is kept unconditionally — a `<select>`
+                  whose value matches no option renders blank — so filtering to
+                  Art under a mathematics partner leaves one Mathematics row in
+                  the list, and an unexplained row reads as a broken filter. */}
+              {djFilter && selectedDj && !djKnows(selectedDj, djFilter) && (
+                <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1">
+                  {selectedDj.name} is still listed because they are the one answering.
+                </p>
+              )}
               {/* ── YOUR OWN PARTNERS, WRITTEN AND EDITED HERE ─────────────
                   This used to live on the empty table and nowhere else, which
                   meant the one surface for making a partner was one you stop
