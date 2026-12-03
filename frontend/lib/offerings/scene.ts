@@ -15,6 +15,7 @@
 
 import type { Offering } from '@/lib/correlate/types'
 import { OfferingError, getJson, makeCache } from './shared'
+import { mentionsQuery } from './commons'
 
 const API = 'https://api.themoviedb.org/3'
 const IMG = 'https://image.tmdb.org/t/p'
@@ -110,7 +111,25 @@ export async function resolveScene(query: string, exclude: string[] = []): Promi
       if (e instanceof OfferingError && e.status === 429) throw e
       continue
     }
-    const found = results.find(o => !excluded.has(o.id))
+    /*
+     * Relevance-checked like every other catalogued medium, so a title search
+     * that drifts cannot be handed back as a reply. `mentionsQuery` is the loose
+     * rule rather than `answersQuery`'s strict one, and that is forced rather
+     * than chosen: `mapResult` sets `attribution: null` for every scene, so
+     * there is no artist half of a record to check an "Artist — Title" query
+     * against, and the strict rule would reject everything.
+     *
+     * UNVERIFIED AGAINST THE LIVE PROVIDER, unlike the music and knowledge
+     * guards, and this is the honest state of it: TMDB needs a credential, no
+     * TMDB_API_KEY exists in this project's env or secrets, `availableMedia()`
+     * therefore hides the medium, and `listen_turns` holds zero scene replies in
+     * the engine's whole history. So this closes a hole by inspection — the same
+     * take-rank-0-and-return shape that produced a worship song for a John Cage
+     * query — rather than one that has been seen to open. TMDB's title search is
+     * far more precise than Deezer's, so the guard should almost never fire; if
+     * the key is ever added, that assumption is the thing to measure first.
+     */
+    const found = results.find(o => !excluded.has(o.id) && mentionsQuery(o, raw))
     if (found) return found
   }
   return null

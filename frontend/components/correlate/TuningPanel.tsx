@@ -5,8 +5,8 @@ import { ChevronDown, Info, Plus, RotateCcw, SlidersHorizontal, Trash2, Volume2 
 import { getMedium } from '@/lib/correlate/media'
 import {
   AXIS_LIST, DEFAULT_SHARE, MUTED_SHARE, NOTES_MAX, SHARE_MAX, allShares, axisValue,
-  continuationOf, isProportioned, isStarting, isUntouched, radioOf, shareLabel,
-  startingTuning, tuningSummary, type Tuning, type TuningAxisId,
+  choosePartner, continuationOf, isProportioned, isStarting, isUntouched, partnerMutedMedia,
+  radioOf, shareLabel, startingTuning, tuningSummary, type Tuning, type TuningAxisId,
 } from '@/lib/correlate/tuning'
 import {
   CONTINUATION_HINTS, CONTINUATION_LABELS, CONTINUATION_OFF, CONTINUATION_STOPS,
@@ -248,7 +248,15 @@ export default function TuningPanel({
               <select
                 value={tuning.dj ?? ''}
                 disabled={disabled}
-                onChange={e => onChange({ ...tuning, dj: e.target.value || null })}
+                /* `choosePartner`, not a spread. It also lifts the mute off the
+                   media the chosen persona is at home in, because `dj` and
+                   `shares` are independent fields and nothing used to join them:
+                   on the default `music: 100` tuning, choosing the Calculator
+                   left mathematics and science at zero and the reply enum holding
+                   music alone. See `partnerMutedMedia`. */
+                onChange={e => onChange(choosePartner(
+                  tuning, djs.find(d => d.id === e.target.value), media,
+                ))}
                 className="w-full text-[11px] px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 focus:outline-none disabled:opacity-50"
               >
                 <option value="">The game&rsquo;s own — no character added</option>
@@ -274,7 +282,7 @@ export default function TuningPanel({
                   This used to live on the empty table and nowhere else, which
                   meant the one surface for making a partner was one you stop
                   seeing after the first move. So a player mid-game had a picker
-                  listing twenty-six characters and no way to add a twenty-seventh
+                  listing every built-in character and no way to add one of their own
                   — and anybody who had written one had no way back in to fix a
                   brief that was not landing. A partner you can create once and
                   never modify is the same bug as one you can choose once and
@@ -316,7 +324,10 @@ export default function TuningPanel({
                          that no longer resolves: `normalizeTuning` would drop it
                          server-side anyway, so leaving it set would mean the
                          panel and the prompt disagreed until the next reload. */
-                      onChange({ ...tuning, dj: null })
+                      /* Clears the partner and leaves every share where it is.
+                         Removing somebody is not a reason to re-mute media the
+                         game has been answering in. */
+                      onChange(choosePartner(tuning, null, media))
                       setWriting(false)
                     }}
                     disabled={disabled}
@@ -394,7 +405,12 @@ export default function TuningPanel({
                           return
                         }
                         setDjs(allDjs())
-                        onChange({ ...tuning, dj: saved.id })
+                        /* Through `choosePartner` like every other door, though
+                           this is the one where it usually does nothing: a
+                           persona whose author tapped no media has an empty
+                           `knows`, which claims nothing and so is contradicted by
+                           nothing. It matters for the author who DID tap some. */
+                        onChange(choosePartner(tuning, saved, media))
                         setWriting(false)
                         setSaveMiss('')
                       }}
@@ -420,6 +436,63 @@ export default function TuningPanel({
                   overrules them.
                 </p>
               )}
+
+              {/* ── WHEN THE CHOSEN PARTNER CANNOT USE WHAT IT KNOWS ────────
+                  The standing version of the mute bug, for the games
+                  `choosePartner` cannot reach.
+
+                  That function lifts the mute as part of the write, so a partner
+                  picked from here or from either of the other two doors arrives
+                  able to answer. Two cases are left over and both are real: a
+                  game stored BEFORE this existed, which is every game anybody has
+                  already played with a partner set, and a player who picked
+                  somebody and then muted their media by hand further down this
+                  same panel. In both the paragraph above is flatly untrue —
+                  "their taste chooses between the answers these settings allow"
+                  when these settings allow no answer their taste is about.
+
+                  Stated rather than silently repaired, which is the distinction
+                  `partnerMutedMedia` exists to hold. The second case is somebody
+                  having moved a slider deliberately, after choosing the partner,
+                  and a panel that undid that write the moment it rendered would
+                  be arguing with the person using it. So: a sentence and a
+                  button. It is also the one place in /play where a mute is ever
+                  named out loud, and a mute that answers with a perfectly good
+                  song instead of an error is the single failure in this engine
+                  nobody has ever been able to see.
+
+                  Keyed on `tuning.dj` and NOT on `onDuty`, which is the opposite
+                  of the voice row directly below and deliberate. A partner nobody
+                  picked leaves `tuning.dj` empty, and the turn route reads the
+                  partner from that field alone — so an unpicked persona shapes no
+                  reply, is contradicted by no mute, and warning about it would be
+                  inventing a problem while the select above still correctly reads
+                  "the game's own". */}
+              {!writing && (() => {
+                const chosen = djs.find(d => d.id === tuning.dj)
+                const stranded = partnerMutedMedia(tuning, chosen, media)
+                if (stranded.length === 0) return null
+                const names = stranded.map(m => getMedium(m)?.plural ?? m)
+                const list = names.length === 1
+                  ? names[0]
+                  : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+                return (
+                  <div className="mt-1.5 rounded-lg border border-amber-300/60 dark:border-amber-500/30 bg-amber-50/60 dark:bg-amber-500/5 px-2 py-1.5">
+                    <p className="text-[10px] text-amber-700 dark:text-amber-400 leading-relaxed">
+                      {chosen?.name} is at home in {djHomeLabel(chosen)}, and {list}{' '}
+                      {names.length === 1 ? 'is' : 'are'} muted below — so nothing they know
+                      can come back as a reply.
+                    </p>
+                    <button
+                      onClick={() => onChange(choosePartner(tuning, chosen, media))}
+                      disabled={disabled}
+                      className="mt-1 text-[10px] font-medium text-amber-800 dark:text-amber-300 underline decoration-dotted underline-offset-2 hover:decoration-solid disabled:opacity-50"
+                    >
+                      Let them answer in {list.toLowerCase()}
+                    </button>
+                  </div>
+                )
+              })()}
             </div>
           )}
 

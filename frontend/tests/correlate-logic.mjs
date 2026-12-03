@@ -58,6 +58,7 @@ function build() {
     join('lib', 'offerings', 'shared.ts'),
     join('lib', 'offerings', 'knowledge.ts'),
     join('lib', 'offerings', 'commons.ts'),
+    join('lib', 'offerings', 'music.ts'),
     // Not a correlate module, but the preset picker and the /play game search
     // are both correlate surfaces and it had no tests anywhere. Its contract is
     // what both of them rest on.
@@ -99,6 +100,7 @@ function build() {
     composed:  require(join(outDir, 'offerings', 'composed.js')),
     knowledge: require(join(outDir, 'offerings', 'knowledge.js')),
     commons:   require(join(outDir, 'offerings', 'commons.js')),
+    music:     require(join(outDir, 'offerings', 'music.js')),
   }
 }
 
@@ -160,6 +162,7 @@ const {
   owedMedia, allShares, gatesLegality,
   STARTING_SHARES, STARTING_AXES, startingTuning, isStarting,
   NOTES_MAX, readingLengths, restateTuning, CORE_MEDIUM_SHARE,
+  choosePartner, partnerMutedMedia, PARTNER_MEDIUM_SHARE,
 } = M.tuning
 const {
   stationRefusal, stationSeed, isStationTurn, STATION_LOOKAHEAD, STATION_BASIS,
@@ -4734,8 +4737,8 @@ t('nor the "ask the partner" sentinel, which would resolve through itself',
   DJS.every(d => d.voice !== FOLLOW_PARTNER),
   DJS.filter(d => d.voice === FOLLOW_PARTNER).map(d => d.id).join(','))
 /*
- * The cast is used, not nominally available. Seven voices and 26 personas means
- * reuse is expected, but a voice no persona claims is a voice the player can
+ * The cast is used, not nominally available. Seven voices and a roster several
+ * times that size means reuse is expected, but a voice no persona claims is one
  * only reach by overriding — and the reason there are seven rather than two is
  * that the roster is supposed to span them.
  */
@@ -4888,6 +4891,49 @@ t('stretch and exercise each have a persona at home there alone',
 t('so the picker gets a heading named for each',
   djFamilies().some(g => g.media.join() === 'stretch')
   && djFamilies().some(g => g.media.join() === 'exercise'))
+/*
+ * AND NOW ALL TWELVE, which is the generalisation the comment above declined to
+ * commit to and which was then asked for directly. Mathematics, Science, Life and
+ * Places were each covered by a shared pair and by nothing else, so the picker
+ * showed a heading reading "Mathematics and Science" and none for either alone —
+ * the same two-names-in-adjacent-rows problem, four more times.
+ *
+ * Stated as a property of every medium rather than as a list of the four, because
+ * a list is a thing somebody has to remember to extend when a thirteenth medium
+ * arrives, and the gap is invisible until somebody goes looking for a persona on
+ * that tab.
+ */
+t('every medium has somebody at home in it alone',
+  ALL_MEDIUM_IDS.every(m => djsFor(m).some(d => d.knows.length === 1 && d.knows[0] === m)),
+  ALL_MEDIUM_IDS.filter(m => !djsFor(m).some(d => d.knows.length === 1 && d.knows[0] === m)).join(','))
+t('and therefore a picker heading of its own',
+  ALL_MEDIUM_IDS.every(m => djFamilies().some(g => g.media.join() === m)),
+  ALL_MEDIUM_IDS.filter(m => !djFamilies().some(g => g.media.join() === m)).join(','))
+/*
+ * NOT A MUSEUM. Every non-music persona in the first roster was pre-1970 and the
+ * music ten stopped at 1998, which was not a decision but the year the file was
+ * written from — and it meant the way most people now meet a theorem, an animal or
+ * an exercise (somebody explaining it to a camera) had no persona built out of it.
+ *
+ * A SPREAD rather than a count, in the shape the continent test above already
+ * uses. "At least four since 2010" would be a number somebody has to bump; this
+ * says the thing actually wanted, which is that the roster is not parked in one
+ * era, and it fails in both directions.
+ */
+const djYear = d => Number(d.from.match(/\b(?:1[89]|20)\d{2}\b/)[0])
+t('the roster is not confined to one era',
+  [d => djYear(d) < 1950, d => djYear(d) >= 1950 && djYear(d) < 2000, d => djYear(d) >= 2000]
+    .every(band => DJS.some(band)),
+  DJS.map(djYear).sort((a, b) => a - b).join(','))
+/*
+ * And the spread is per MEDIUM, not just per roster — the failure was that the
+ * eleven non-music tabs were uniformly historical, which a roster-wide assertion
+ * would have passed on the strength of the music ten alone.
+ */
+t('no medium is covered by the distant past alone',
+  ALL_MEDIUM_IDS.every(m => djsFor(m).some(d => djYear(d) >= 1975)),
+  ALL_MEDIUM_IDS.filter(m => !djsFor(m).some(d => djYear(d) >= 1975))
+    .map(m => `${m}:${Math.max(...djsFor(m).map(djYear))}`).join(','))
 // And the pair that used to be their only cover is still there, so the count
 // went up rather than sideways.
 t('without displacing the pair that already covered them',
@@ -4937,13 +4983,117 @@ t('a non-array is the same as saying nothing',
  * A custom persona is not a BUILT-IN specialist — `djsFor` is the roster list and
  * stays built-ins — but it IS offered, which is what `suggestDjsFor` does and
  * what the group below tests. Holding somebody's own persona back in favour of
- * one of twenty-four built-ins is a judgement about authorship this interface
+ * one of the built-ins is a judgement about authorship this interface
  * has no standing to make.
  */
 t('the specialist roster itself stays built-in', (() => {
   const mine = normalizeDj({ name: 'Mine', brief: 'You open quietly.', knows: ['artwork'] })
   return djsFor('artwork').every(d => !d.custom)
 })())
+
+group('a medium the partner knows is a medium the partner may answer in')
+/*
+ * THE BUG, as reported: a game of Tag opened on a scientific concept with the
+ * Calculator picked as the partner, and a song came back.
+ *
+ * `dj` and `shares` are independent fields and nothing joined them up, so the two
+ * halves of "who is answering" and "what they may answer with" could contradict
+ * each other outright — and the DEFAULT tuning is that contradiction. `music: 100`
+ * puts all eleven other media at MUTED_SHARE, `owedMedia` drops a muted medium
+ * from the reply enum, and the Calculator's whole home is `theorem` and
+ * `phenomenon`. Music was not preferred over science; it was the one thing left in
+ * the enum to pick.
+ *
+ * Asserted against the real `startingTuning` rather than a hand-built fixture,
+ * because the defect was a property of what a new game is created with — a fixture
+ * would prove something about arithmetic instead.
+ */
+const TAG_START = startingTuning(ALL_MEDIA)
+const TAG_REPLYABLE = replyMediaFor(ALL_MEDIA)
+t('the default tuning leaves a science partner nothing to answer with',
+  owedMedia(TAG_START, TAG_REPLYABLE, []).join() === 'music',
+  owedMedia(TAG_START, TAG_REPLYABLE, []).join())
+t('which partnerMutedMedia names rather than leaving to be deduced',
+  partnerMutedMedia(TAG_START, getDj('cambridge'), ALL_MEDIA).join() === 'theorem,phenomenon',
+  partnerMutedMedia(TAG_START, getDj('cambridge'), ALL_MEDIA).join())
+t('so picking one brings its media into the enum', (() => {
+  const can = owedMedia(choosePartner(TAG_START, getDj('cambridge'), ALL_MEDIA), TAG_REPLYABLE, [])
+  return can.includes('theorem') && can.includes('phenomenon')
+})())
+t('and the partner is set in the same write, so neither half can be forgotten',
+  choosePartner(TAG_START, getDj('cambridge'), ALL_MEDIA).dj === 'cambridge')
+/*
+ * A FLOOR, NOT A NEW DEFAULT. Choosing the Calculator should not turn the game
+ * into a mathematics game — music stays the heaviest share. It should stop
+ * mathematics being the one thing the Calculator cannot answer with.
+ */
+t('lifted to a floor rather than to parity with music', (() => {
+  const t2 = choosePartner(TAG_START, getDj('cambridge'), ALL_MEDIA)
+  return shareOf(t2, 'theorem') === PARTNER_MEDIUM_SHARE && shareOf(t2, 'music') === 100
+})())
+t('the floor is the same number a game\'s own core media get', PARTNER_MEDIUM_SHARE === CORE_MEDIUM_SHARE)
+// Only ever lifts, and only ever off zero: a share the player set is a statement
+// about proportion, and this has nothing to say about proportion.
+t('a share the player already set is left alone', (() => {
+  const set = { ...TAG_START, shares: { ...TAG_START.shares, theorem: 80 } }
+  return shareOf(choosePartner(set, getDj('cambridge'), ALL_MEDIA), 'theorem') === 80
+})())
+t('and a medium outside the partner\'s home stays muted', (() => {
+  const t2 = choosePartner(TAG_START, getDj('cambridge'), ALL_MEDIA)
+  return shareOf(t2, 'artwork') === MUTED_SHARE && shareOf(t2, 'gesture') === MUTED_SHARE
+})())
+// Nothing but `dj` and the muted home media. A partner picker that also moved an
+// axis or cleared the notes would be a settings screen pretending to be a choice.
+t('nothing else in the tuning moves', (() => {
+  const a = { ...TAG_START, notes: 'keep this', continuation: 2 }
+  const b = choosePartner(a, getDj('cambridge'), ALL_MEDIA)
+  return b.notes === 'keep this' && continuationOf(b) === 2
+    && JSON.stringify(b.axes) === JSON.stringify(a.axes)
+    && JSON.stringify(b.scopes) === JSON.stringify(a.scopes)
+    && JSON.stringify(b.voice) === JSON.stringify(a.voice)
+})())
+t('a partner already at home changes the shares not at all', (() => {
+  const b = choosePartner(TAG_START, getDj('kingston'), ALL_MEDIA)
+  return JSON.stringify(b.shares) === JSON.stringify(TAG_START.shares) && b.dj === 'kingston'
+})())
+// Idempotent, which is what makes the panel's one-click offer safe to show: once
+// taken, the thing it was offering to fix is no longer reported.
+t('and once lifted there is nothing left to report', (() => {
+  const b = choosePartner(TAG_START, getDj('cambridge'), ALL_MEDIA)
+  return partnerMutedMedia(b, getDj('cambridge'), ALL_MEDIA).length === 0
+})())
+/*
+ * A persona with no declared home claims no medium, so there is no medium it can
+ * be contradicted BY — the same reading of an empty `knows` that makes `djKnows`
+ * answer yes to everything. A custom persona is the usual holder of one, and
+ * lifting eleven mutes off the back of somebody's thirty-second write-up would be
+ * the loudest thing in this feature.
+ */
+t('a persona with no home strands nothing and lifts nothing', (() => {
+  const mine = normalizeDj({ name: 'Mine', brief: 'You open quietly.' })
+  const b = choosePartner(TAG_START, mine, ALL_MEDIA)
+  return partnerMutedMedia(TAG_START, mine, ALL_MEDIA).length === 0
+    && JSON.stringify(b.shares) === JSON.stringify(TAG_START.shares)
+})())
+t('but a custom persona that DID name its media is honoured like any other', (() => {
+  const mine = normalizeDj({ name: 'Mine', brief: 'You look slowly.', knows: ['artwork'] })
+  return shareOf(choosePartner(TAG_START, mine, ALL_MEDIA), 'artwork') === PARTNER_MEDIUM_SHARE
+})())
+// Removing somebody is not a reason to re-mute media the game has been answering
+// in, so clearing the partner clears the partner and stops there.
+t('clearing the partner leaves every share where it is', (() => {
+  const picked = choosePartner(TAG_START, getDj('cambridge'), ALL_MEDIA)
+  const cleared = choosePartner(picked, null, ALL_MEDIA)
+  return cleared.dj === null
+    && JSON.stringify(cleared.shares) === JSON.stringify(picked.shares)
+})())
+t('no partner at all is nothing to report either',
+  partnerMutedMedia(TAG_START, null, ALL_MEDIA).length === 0
+  && partnerMutedMedia(TAG_START, undefined, ALL_MEDIA).length === 0)
+// Intersected with the session's media, so a medium this deployment cannot serve
+// is never reported as something a slider could fix.
+t('a medium the session does not play is not reported as mutable',
+  partnerMutedMedia(startingTuning(['music']), getDj('cambridge'), ['music']).length === 0)
 
 group('the switch is offered where the medium was chosen, and stays quiet otherwise')
 /*
@@ -4981,7 +5131,7 @@ const MINE = normalizeDj({ name: 'Mine', brief: 'You open quietly.' })
 const MY_PAINTER = normalizeDj({ name: 'My Painter', brief: 'You look slowly.', knows: ['artwork'] })
 /*
  * They wrote them. An interface that holds somebody's own persona back in favour
- * of one of twenty-four built-ins is making a judgement about authorship it has
+ * of one of the built-ins is making a judgement about authorship it has
  * no standing to make.
  */
 /*
@@ -5254,7 +5404,140 @@ t('it idents roughly once every five tracks', (() => {
 t('a nonsense count idents nothing rather than throwing',
   !shouldIdent(-1) && !shouldIdent(NaN))
 
+/**
+ * WHETHER A RESOLVED TRACK ANSWERS THE QUERY THAT WAS ASKED.
+ *
+ * This exists because of a real game. On 2026-12-01 a `tag` turn named
+ * `John Cage — Music of Changes` and the engine played "Goodness of God (Live)"
+ * by Bethel Music — a worship song — and recorded the turn legal. Deezer
+ * degrades to loose token matching on an em-dash, "Music" matched the artist's
+ * NAME, and `resolveMusic` took rank 0 without checking it against anything.
+ *
+ * The network half of the fix cannot be asserted here: these tests make no
+ * requests, and a provider's ranking is not ours to pin. What IS assertable is
+ * the predicate, so that is what is covered — in both directions, because a
+ * verifier that rejects everything would also have "fixed" the bug.
+ *
+ * The one case to keep in mind when editing: `music` is treated as a noise word
+ * precisely because it was the word that broke this, and that must not cost a
+ * query whose title really is about music.
+ */
+group('a resolved track has to resemble the query it answers')
 
+const { resemblesQuery } = M.music
+const candidateTrack = (title, attribution) => ({ medium: 'music', title, attribution })
+
+t('the reported failure is refused',
+  !resemblesQuery('John Cage — Music of Changes', candidateTrack('Goodness of God (Live)', 'Bethel Music')))
+t('and refused because "music" is not evidence, not because the artist differs',
+  !resemblesQuery('John Cage — Music of Changes', candidateTrack('The Music of the Spheres', 'Johnny Flynn')))
+t('one shared forename is not a match either',
+  !resemblesQuery('John Cage — Music of Changes', candidateTrack('The Maze Runner', 'John Paesano')))
+
+/*
+ * The other direction. Each of these is a real resolution that must survive, and
+ * each survives for a different reason — which is why the predicate accepts a
+ * match on EITHER side rather than requiring both.
+ */
+t('the title alone carries it when the performer is not the composer',
+  resemblesQuery('John Cage — Music of Changes', candidateTrack('Music of Changes: I', 'David Tudor')))
+t('the artist alone carries it when the title is all short words',
+  resemblesQuery('Terry Riley — In C', candidateTrack('In C (2009 Remastered)', 'Terry Riley')))
+t('a title that really is about music still matches',
+  resemblesQuery('Steve Reich — Music for 18 Musicians',
+    candidateTrack('Music for 18 Musicians part I & II', 'Steve Reich')))
+t('a remaster suffix does not break a match',
+  resemblesQuery('Nick Cave and the Bad Seeds — Red Right Hand',
+    candidateTrack('Red Right Hand (Remastered 2011)', 'Nick Cave & The Bad Seeds')))
+
+/*
+ * Accents, which the catalogue and the interpreter disagree about: Deezer files
+ * Neşet Ertaş as "Neset Ertas". Comparing those as different words would turn a
+ * correct hit into a miss, so the comparison folds diacritics — including the
+ * Latin letters NFD leaves alone, which is what the explicit map is for.
+ */
+t('diacritics are folded, so the catalogue spelling still matches',
+  resemblesQuery('Neşet Ertaş — Gönül Dağı', candidateTrack('Gönül Dağı', 'Neset Ertas')))
+t('and folded on a letter that NFD does not decompose',
+  resemblesQuery('Björk — Jóga', candidateTrack('Joga', 'Björk')))
+t('a non-Latin script is not stripped away to nothing',
+  resemblesQuery('Сигма Бой', candidateTrack('Сигма Бой', 'BETSY')))
+t('two different non-Latin records do not match each other',
+  !resemblesQuery('Yarmak — Сигма Бой', candidateTrack('ЕСЛИ В ВОДУ ПУКНУЛ ТЫ', 'КАПИБАРА')))
+
+/*
+ * The abstention. A query with no word long enough to be evidence cannot be
+ * verified, and refusing every candidate would be worse than not checking — it
+ * would make those queries unanswerable. So it abstains, deliberately.
+ */
+t('a query with nothing substantial in it abstains rather than refusing',
+  resemblesQuery('In C', candidateTrack('Anything At All', 'Somebody Else')))
+t('an empty query abstains too', resemblesQuery('', candidateTrack('X', 'Y')))
+
+/**
+ * THE SAME HOLE, IN THE KNOWLEDGE MEDIA.
+ *
+ * knowledge.ts's header says its scope gates are "curation, not honesty" — a
+ * page `pattern` rejects "is still a real page, it is just not a theorem" — and
+ * nothing checked that an in-scope page was the one ASKED FOR. Every title
+ * below was rank 0 for its query against live Wikipedia on 2026-12-02, and
+ * every one of them clears `pattern`, `rejects` and the member tests, because
+ * every one is a real theorem, creature or place.
+ *
+ * Wikipedia does NOT have Deezer's other failure: it misses cleanly on nonsense
+ * (0 pages for "Hhjkllmnb Vvccxz"), so the network half is only reachable with a
+ * plausible query whose page does not exist. That is what these fixtures stand
+ * in for.
+ */
+group('an in-scope page still has to be the page that was asked for')
+
+const { answersKnowledgeQuery } = M.knowledge
+const wikiPage = (title) => ({ title })
+
+t('an unrelated theorem is refused',
+  !answersKnowledgeQuery(wikiPage('Borromean rings'), 'the fundamental theorem of knitting'))
+t('and a different lemma is not the lemma that was named',
+  !answersKnowledgeQuery(wikiPage('Schwarz lemma'), 'Riemann rearrangement lemma'))
+t('a bird is not a beetle',
+  !answersKnowledgeQuery(wikiPage('Alpine chough'), 'the azure cliff beetle'))
+t('an unrelated effect is refused even though both are phenomena',
+  !answersKnowledgeQuery(wikiPage('Pathological science'), 'the Kowalski effect'))
+
+/*
+ * The case that killed the first draft of this guard. That version struck out a
+ * per-scope list of generic nouns and then asked for ONE surviving word; once
+ * "valley" and "rivers" were struck out of this query, the lone word "nine" was
+ * the whole of the evidence and an Ontario river cleared the bar. Counting every
+ * distinctive word and requiring half of them needs no list and refuses it.
+ */
+t('a single weak shared word is not a match',
+  !answersKnowledgeQuery(wikiPage('Nine Mile River (Ontario)'), 'the Valley of Nine Rivers'))
+
+/*
+ * The other direction, which is why the generic words are deliberately LEFT in
+ * the count: they are what carries a near-identical title over the bar when one
+ * distinctive word differs.
+ */
+t('a page answers itself', answersKnowledgeQuery(wikiPage("Noether's theorem"), "Noether's theorem"))
+t('a spelling difference does not break a match',
+  answersKnowledgeQuery(wikiPage('Four color theorem'), 'the four colour theorem'))
+t('a named page that does not exist may resolve to the nearest true thing',
+  answersKnowledgeQuery(wikiPage("Noether's theorem"), "Noether's third theorem"))
+t('and a word stem still counts, which is how Euler reaches his own theorem',
+  answersKnowledgeQuery(wikiPage('Pentagonal number theorem'), "Euler's pentagon theorem"))
+t('a one-word query matches itself', answersKnowledgeQuery(wikiPage('Axolotl'), 'the axolotl'))
+/*
+ * Abstention, for the reason the sibling guards abstain: a query with no word
+ * long enough to be evidence cannot be checked, and refusing every candidate
+ * would make those queries unanswerable rather than merely unverified.
+ *
+ * Note what counts as "nothing distinctive": `distinctiveTokens` keeps any word
+ * of four characters or more that is not in its stopword list, and that list is
+ * shorter than it looks — "them" is four letters and is not in it, so a query
+ * containing it is checkable. Every word here is three letters or fewer.
+ */
+t('a query with nothing distinctive in it abstains',
+  answersKnowledgeQuery(wikiPage('Anything At All'), 'the one of it'))
 
 rmSync(outDir, { recursive: true, force: true })
 

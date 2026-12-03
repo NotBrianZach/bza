@@ -30,6 +30,7 @@
 
 import type { MediumId, Offering, Perceptible } from '@/lib/correlate/types'
 import { OfferingError, getJson, makeCache } from './shared'
+import { hasMostTokens } from './commons'
 
 const API = 'https://en.wikipedia.org/w/api.php'
 
@@ -329,6 +330,62 @@ export function isKnowledge(medium: string): boolean {
   return medium in SCOPES
 }
 
+/**
+ * Does this page answer the thing that was NAMED, as opposed to merely being in
+ * scope?
+ *
+ * ── The hole this closes, measured against live Wikipedia on 2026-12-02 ───
+ *
+ * This file's header says the scope gates are "curation, not honesty" — that a
+ * page `pattern` rejects "is still a real page, it is just not a theorem". The
+ * honesty half was missing: nothing checked that an in-scope page was the one
+ * asked for. Each of these was rank 0 for a plausible query, and each passes
+ * `pattern`, `rejects` and the member tests, because each is a real theorem,
+ * creature or place:
+ *
+ *   "Euler's pentagon theorem"            ->  Four color theorem
+ *   "the fundamental theorem of knitting" ->  Borromean rings
+ *   "Riemann rearrangement lemma"         ->  Schwarz lemma
+ *   "the azure cliff beetle"              ->  Alpine chough
+ *   "the Valley of Nine Rivers"           ->  Shenandoah Valley
+ *   "the Kowalski effect"                 ->  Pathological science
+ *
+ * ── Why MOST of the words and not one of them ─────────────────────────────
+ *
+ * `hasMostTokens`, the rule commons.ts already applies to the title half of an
+ * "Artist — Title" query, reused rather than reinvented. A first attempt here
+ * demanded one surviving word after subtracting a per-scope list of generic
+ * nouns, and it was worse in both directions: it still admitted *Nine Mile
+ * River (Ontario)* for "the Valley of Nine Rivers" — once "valley" and "rivers"
+ * were struck out as generic, the lone word "nine" was the whole of the
+ * evidence — while the list itself had to be maintained per scope forever.
+ *
+ * Counting every distinctive word and requiring half of them is both simpler and
+ * stricter, and it needs no list: the generic words stay in the count, where
+ * they help a near-identical title clear the bar and cannot carry an unrelated
+ * one over it on their own. It is what lets "the four colour theorem" reach
+ * *Four color theorem* across the spelling, and "Noether's third theorem" reach
+ * *Noether's theorem* — a page that does not exist resolving to the nearest true
+ * thing, which is a recovery worth keeping.
+ *
+ * The haystack is the TITLE and not the extract, deliberately. A Wikipedia title
+ * is the page's identity; an intro paragraph names a dozen neighbouring subjects,
+ * and the Four color theorem's can be expected to mention Euler.
+ *
+ * ── What it costs, said plainly ───────────────────────────────────────────
+ *
+ * A DESCRIPTIVE query will now miss more often: "the theorem that every
+ * polynomial has a root" shares only the word "theorem" with *Fundamental
+ * theorem of algebra* and is refused. That is the intended direction — this
+ * file's own header says a query matching nothing is a miss "exactly like a song
+ * that does not exist, and nothing is asserted into being" — and the turn
+ * route's salvage stage re-queries from the move when an interpreter's naming
+ * fails. A wrong page handed back as a reply has no such recovery.
+ */
+export function answersKnowledgeQuery(o: { title: string }, query: string): boolean {
+  return hasMostTokens(query, o.title)
+}
+
 const cache = makeCache<Offering[]>(30 * 60 * 1000)
 
 /**
@@ -563,7 +620,15 @@ export async function resolveKnowledge(
       if (e instanceof OfferingError && e.status === 429) throw e
       continue
     }
-    const found = results.find(o => !excluded.has(o.id))
+    /*
+     * Checked against the query the interpreter wrote, not the attempt, because
+     * the attempt may have been shortened to its first half and the dropped
+     * words are still evidence. See `answersKnowledgeQuery`: the scope gates
+     * above prove this page is a theorem, and nothing before this proved it was
+     * the one that was asked for. "Euler's pentagon theorem" resolved, live, to
+     * the Four color theorem.
+     */
+    const found = results.find(o => !excluded.has(o.id) && answersKnowledgeQuery(o, raw))
     if (found) return found
   }
   return null

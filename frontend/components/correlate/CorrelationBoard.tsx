@@ -17,7 +17,7 @@ import {
   subtreeSize, worldFor, type TurnGraph,
 } from '@/lib/correlate/graph'
 import {
-  continuationOf, isStarting, mutedMedia, normalizeTuning, radioOf, stationOf,
+  choosePartner, continuationOf, isStarting, mutedMedia, normalizeTuning, radioOf, stationOf,
   startingTuning, DEFAULT_TUNING,
   type Tuning,
 } from '@/lib/correlate/tuning'
@@ -2587,8 +2587,14 @@ export default function CorrelationBoard({
                         /* Also the PARTNER for this game, not only whoever
                            opens it. Picking a DJ to choose the first record and
                            then being answered by somebody else would be the
-                           stranger of the two behaviours. */
-                        changeTuning({ ...tuning, dj: id })
+                           stranger of the two behaviours.
+
+                           Through `choosePartner`, which also lifts the mute off
+                           the media this persona knows. Picking the Calculator on
+                           a default tuning used to leave mathematics and science
+                           at zero, so the one medium the reply enum still held
+                           was music — see `partnerMutedMedia`. */
+                        changeTuning(choosePartner(tuning, djs.find(d => d.id === id), media))
                         track('correlate_dj_chosen', { dj: id })
                       }}
                       className="text-[11px] bg-transparent text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600 rounded-full px-2 py-1 focus:outline-none"
@@ -3200,7 +3206,11 @@ export default function CorrelationBoard({
                 customDjs={djs.filter(d => d.custom)}
                 onSwitchDj={id => {
                   setChosenDj(id); setChosenDjId(id)
-                  changeTuning({ ...tuning, dj: id })
+                  /* `choosePartner`, not a spread: this row is offered BECAUSE
+                     the player chose a medium the current partner is not at home
+                     in, so it is the one door where the new partner's media are
+                     guaranteed to be the ones the default tuning muted. */
+                  changeTuning(choosePartner(tuning, djs.find(d => d.id === id), media))
                   track('correlate_dj_switched', { dj: id, at: 'composer' })
                 }}
                 disabled={pending}

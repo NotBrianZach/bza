@@ -110,7 +110,7 @@ export default function OfferingPicker({
    * on every tab when the partner is one the player wrote.
    *
    * The player's own come first, so a dozen personas of theirs do not get
-   * crowded out of a three-slot row by twenty-four built-ins.
+   * crowded out of a three-slot row by the built-in roster.
    */
   const candidates = useMemo(
     () => suggestDjsFor(medium, dj ?? null, customDjs),
@@ -237,7 +237,7 @@ export default function OfferingPicker({
           The medium tabs are the loudest choice on this form, and until now the
           partner was deaf to them: choose artworks and a sound-system selector
           whose entire disposition is about what a bass line does would answer,
-          because the ten built-in personas were all record people.
+          because the built-in personas were all record people.
 
           This is the switch, offered where the choice was made. It is NOT a
           correction — `DJ_REACH` means any persona may reach into any medium and

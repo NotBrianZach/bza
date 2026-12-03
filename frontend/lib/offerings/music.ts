@@ -313,6 +313,109 @@ export async function lookupMusic(id: string): Promise<Offering | null> {
 }
 
 /**
+ * An en- or em-dash flattened to a space, for the provider only.
+ *
+ * ── Why this exists, measured rather than guessed ─────────────────────────
+ *
+ * Deezer degrades to loose token matching when a query contains U+2013 or
+ * U+2014, and the result is not a near miss — it is an unrelated record. On
+ * 2026-12-01 `John Cage — Music of Changes` resolved, in a live game, to
+ * "Goodness of God (Live)" by **Bethel Music**: a worship song, because "Music"
+ * matched the artist's *name* once the dash had wrecked the rest of the query.
+ * The same words with a plain hyphen, with no dash, or in the swapped order all
+ * return the canonical David Tudor recording.
+ *
+ * So the ASCII hyphen is deliberately left alone. It is handled correctly, and
+ * stripping it would damage the titles and names that legitimately contain one.
+ * Only the typographic dashes an interpreter writes are flattened.
+ *
+ * `salvageQueries` in lib/correlate/prompt.ts had already found half of this —
+ * it strips a `"Name — gloss"` tail as "the half a catalogue chokes on" — but
+ * only on the path taken after two interpreter attempts have already failed.
+ * The first attempt, which is the one that resolves almost every turn, sent the
+ * dash straight through.
+ */
+const DASHES = /[‐‑‒–—―−]+/g
+const forProvider = (s: string) => s.replace(DASHES, ' ').replace(/\s+/g, ' ').trim()
+
+/**
+ * Words that carry no evidence that two records are the same record.
+ *
+ * `music` is on this list because of the failure above: it is the single most
+ * common word in both track titles and label names, so counting it as a match
+ * is what let a query about John Cage be answered by Bethel Music. The rest are
+ * ordinary catalogue furniture — pressing, edit and format noise that appears in
+ * titles regardless of what the record is.
+ */
+const NOISE = new Set([
+  'the', 'and', 'for', 'with', 'from', 'feat', 'featuring', 'version', 'remaster',
+  'remastered', 'remix', 'mix', 'edit', 'original', 'album', 'single', 'part',
+  'live', 'instrumental', 'radio', 'extended', 'bonus', 'track', 'song', 'songs',
+  'music', 'deluxe', 'mono', 'stereo', 'anniversary', 'soundtrack', 'theme',
+  'volume', 'vol', 'pts', 'movement', 'opus',
+])
+
+/**
+ * Accents folded away, because the catalogue and the query disagree about them.
+ *
+ * Deezer files Neşet Ertaş as "Neset Ertas" while an interpreter writes the
+ * diacritics, and comparing those as different words would turn a correct hit
+ * into a miss. NFD splits a letter from its marks so the marks can be dropped;
+ * the short map after it covers the Latin letters that have no decomposition
+ * and so survive NFD untouched.
+ */
+const UNDECOMPOSED: Record<string, string> = {
+  ı: 'i', ł: 'l', ø: 'o', đ: 'd', ħ: 'h', ß: 'ss', æ: 'ae', œ: 'oe',
+}
+// Built from the map's own keys, so the two cannot drift apart.
+const UNDECOMPOSED_RE = new RegExp(`[${Object.keys(UNDECOMPOSED).join('')}]`, 'g')
+const fold = (s: string) => s
+  .toLowerCase()
+  .normalize('NFD')
+  .replace(/\p{M}+/gu, '')
+  .replace(UNDECOMPOSED_RE, c => UNDECOMPOSED[c])
+
+/** Unicode-aware, because the catalogue is not anglophone and neither are the queries. */
+const significant = (s: string): Set<string> => new Set(
+  fold(s || '')
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(w => w.length > 3 && !NOISE.has(w)),
+)
+
+/**
+ * Does this track plausibly answer the query that was asked for?
+ *
+ * Deliberately weak, and the weakness is the design. It is not trying to decide
+ * whether a record is the *right* record — it cannot, and a knock-off upload
+ * titled identically to the real thing will pass. What it refuses is the case
+ * that was actually happening: a hit with no word in common with what was named,
+ * which a fuzzy provider will hand back for almost any string.
+ *
+ * Either side may carry the match, and both halves of that matter:
+ *
+ *  - TITLE alone is enough, because the performer is usually not the person
+ *    named. `John Cage — Music of Changes` is answered by David Tudor, who is
+ *    the correct answer; demanding the artist would reject it.
+ *  - ARTIST alone is enough, because a catalogue's title for a piece is often
+ *    not the one an interpreter writes. `Terry Riley — In C` has a title made
+ *    entirely of words too short to count, so the artist is all there is.
+ *
+ * One shared word is not enough on its own — "john" would have admitted
+ * `The Maze Runner` by John Paesano to the Cage query. So a match needs either
+ * two shared words or one substantial one.
+ */
+export function resemblesQuery(query: string, offering: Offering): boolean {
+  const want = significant(query)
+  // Nothing to check against — a query made entirely of short or noise words.
+  // Verifying would reject every candidate, so this abstains rather than refuse.
+  if (want.size === 0) return true
+
+  const have = significant(`${offering.title} ${offering.attribution ?? ''}`)
+  const shared = [...want].filter(w => have.has(w))
+  return shared.length >= 2 || shared.some(w => w.length >= 5)
+}
+
+/**
  * Turn an interpreter's song *query* into a real track.
  *
  * Tries the query as given, then a swapped "Title Artist" reading when it parses as
@@ -320,6 +423,23 @@ export async function lookupMusic(id: string): Promise<Offering | null> {
  * neither catalogue has field filters, so both orderings are the same words; the
  * bare title goes last because it is loosest and most likely to match something
  * irrelevant.
+ *
+ * ── A hit that resembles nothing is a MISS, not a reply ───────────────────
+ *
+ * Every candidate is checked with `resemblesQuery`, and the scan runs across the
+ * whole result page rather than stopping at rank 0. Without that, this function
+ * could not miss at all: a fuzzy provider returns *something* for nearly any
+ * string, the first row was taken whatever it was, and the turn was recorded
+ * legal. That contradicted the premise stated at the top of ./index.ts — a reply
+ * has to be real, and the failure has to be ordinary and visible.
+ *
+ * Returning null is what makes it visible. The turn route's retry and salvage
+ * stages already know what to do with a miss, and stage 3b there re-asks for the
+ * prose against the record that actually landed — which is the repair this needs,
+ * because the caller overwrites a resolved offering's `framing` with the
+ * interpreter's. Grafting a framing written for one record onto another is how a
+ * wrong hit stopped looking wrong: the card read as a coherent account of the
+ * Cage piece with a worship song underneath it.
  */
 export async function resolveMusic(query: string, exclude: string[] = []): Promise<Offering | null> {
   const raw = query.trim()
@@ -336,14 +456,17 @@ export async function resolveMusic(query: string, exclude: string[] = []): Promi
   for (const attempt of attempts) {
     let results: Offering[]
     try {
-      results = await searchMusic(attempt, 10)
+      results = await searchMusic(forProvider(attempt), 10)
     } catch (e) {
       // A rate limit is worth propagating — the caller turns it into a visible
       // outage rather than a silent miss. Anything else: try the next reading.
       if (e instanceof OfferingError && e.status === 429) throw e
       continue
     }
-    const found = results.find(o => !excluded.has(o.id))
+    // Checked against the query as the interpreter wrote it, not the flattened
+    // form: the dash is noise to a search engine but the words around it are the
+    // evidence, and flattening does not remove any of them.
+    const found = results.find(o => !excluded.has(o.id) && resemblesQuery(raw, o))
     // Enrich with the release year, which search does not return. One extra call
     // per turn, on the one track that is about to be shown and described.
     if (found) {

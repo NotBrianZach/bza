@@ -2417,16 +2417,55 @@ const CONCEPTS: Concept[] = [
               detail:
                 '4/9 of 3/8 asks for a part of a part. Nothing is being counted together, so '
                 + 'there is nothing to make the same size.',
+              socratic:
+                'Nothing stops you beginning the way you began the last one: 9 and 8 both divide '
+                + '72, so 4/9 and 3/8 could each be rewritten over 72 before anything else '
+                + 'happens. Before doing a stroke of that arithmetic, say what it would be '
+                + 'fixing. In 2/3 + 1/4 there were two amounts on the table and the job was to '
+                + 'put them into one pile, and a count of thirds could not join a count of '
+                + 'quarters while the pieces were different sizes — that is the fault the '
+                + 'twelfths repaired, and it was a real one. Now count the amounts in 4/9 · 3/8. '
+                + 'There is one amount in play, and the other fraction is telling you how much '
+                + 'of it to take. So how many piles are being combined here, which part of the '
+                + 'addition was the recutting there to make possible, and is that part of the '
+                + 'work anywhere in this problem?',
             },
             {
               label: 'Cancel across the product first',
               detail:
                 '4 and 8 share a factor of 4, leaving 1 and 2. 3 and 9 share a factor of 3, '
                 + 'leaving 1 and 3. This is legal because a product may be reordered.',
+              socratic:
+                'The move this step makes ought to look alarming, because you have watched the '
+                + 'same move wreck an answer. In 2/3 + 1/4 the 2 on top of the first fraction '
+                + 'and the 4 underneath the second share a factor of 2, and anyone who strikes '
+                + 'them out to get 1/3 + 1/2 ends up with 5/6 where the answer was 11/12 — near '
+                + 'enough to be believed, and wrong. Here the same diagonal is used on 4/9 · 3/8 '
+                + 'and it is sound. What you have permission to do is divide the top and the '
+                + 'bottom of one fraction by a number that goes into both, which is how 25/60 '
+                + 'came down to 5/12. So the question is what has to be true of 4/9 · 3/8 before '
+                + 'that permission can reach across to a 4 in one fraction and an 8 in another: '
+                + 'what single fraction is this whole line another way of writing, what stands '
+                + 'on top of it and what underneath, and what is it about a sum that stops '
+                + '2/3 + 1/4 ever amounting to one in the same way?',
             },
             {
               label: 'Multiply what is left, straight across',
               detail: '(1 · 1)/(3 · 2) = 1/6. Cancelling after would have meant 12/72.',
+              socratic:
+                'What is left to multiply is a 1 and a 1 on top and a 3 and a 2 underneath, so '
+                + 'the arithmetic is over almost before it starts. The part worth arguing about '
+                + 'is what the cancelling actually bought, and it is less than the tidiness '
+                + 'suggests. Multiply 4/9 · 3/8 out with nothing cancelled and you are holding '
+                + '12/72, which is not a wrong answer and not far from a finished one: you '
+                + 'already know that dividing top and bottom by the greatest number going into '
+                + 'both settles a reduction in a single division, and here that number is 12. So '
+                + 'the saving is not a shorter route. Look instead at what became of the 4 and '
+                + 'the 8, and of the 3 and the 9, once those two multiplications had been '
+                + 'carried out: what did you have to find out about 12 and 72 in order to reduce '
+                + 'them, where was that same fact already written on the page a moment earlier, '
+                + 'and what has multiplying first cost you that counting the steps will never '
+                + 'show?',
             },
           ],
           answer: '1/6',
@@ -2446,16 +2485,57 @@ const CONCEPTS: Concept[] = [
             {
               label: 'Say what the question asks',
               detail: 'How many four-fifths fit into two-thirds? Less than one, since 4/5 > 2/3.',
+              socratic:
+                'Before any machinery, there is something about the answer you can settle just by '
+                + 'reading the question properly, and it is worth having in your pocket because it '
+                + 'will catch a mistake later. A division asks how many of one amount fit inside '
+                + 'another: 20 ÷ 5 asks how many fives fit into twenty. Ask that here, with 4/5 '
+                + 'as the amount being fitted and 2/3 as the thing it is being fitted into, and '
+                + 'begin by settling which of those two is the larger — over fifteenths they are '
+                + '12 and 10. Then hold the answer up against the thing people say about '
+                + 'division, that it makes a number smaller: that would have this answer come out '
+                + 'below the 2/3 you started with. So how many whole four-fifths will fit into '
+                + 'two-thirds, what does that alone tell you the answer must be less than, and is '
+                + 'it the same claim as the answer being less than 2/3 or a different one you '
+                + 'cannot yet decide?',
             },
             {
               label: 'Turn it into a multiplication',
               detail:
                 'Dividing by 4/5 undoes multiplying by 4/5, and what undoes that is multiplying '
                 + 'by 5/4. So (2/3) ÷ (4/5) = (2/3) · (5/4).',
+              socratic:
+                'Half-remembered, this step comes out as "flip it and multiply", and the trouble '
+                + 'is how much that leaves unsaid. Somebody flips the fraction on the left '
+                + 'instead and writes (3/2) · (4/5), which multiplies out to 12/10, or 6/5 — and '
+                + 'you do not need to know the real answer to throw that away, because the last '
+                + 'step told you nothing like a whole four-fifths fits into two-thirds and 6/5 is '
+                + 'more than one of them. So the flip has to be argued for rather than recalled. '
+                + 'What you are hunting for is a number you can MULTIPLY by that leaves you where '
+                + 'dividing by 4/5 would have, and multiplying by 4/5 and then by your candidate '
+                + 'must therefore get you back exactly where you began. You can now test a '
+                + 'candidate in one line, by cancelling across the product the way you just did. '
+                + 'So which number has to come out of multiplying 4/5 by the right candidate, '
+                + 'which fraction passes that test, and which of the two fractions in the problem '
+                + 'was it the whole time?',
             },
             {
               label: 'Cancel, then multiply',
               detail: '2 and 4 share a factor of 2: (1/3) · (5/2) = 5/6.',
+              socratic:
+                'The product (2/3) · (5/4) is the same kind of thing you were multiplying a '
+                + 'moment ago, and the 2 and the 4 are sitting on the diagonal waiting for you, '
+                + 'so the arithmetic will cost you one line and comes to 5/6. What is worth your '
+                + 'attention is the promise left hanging at the first step. Fewer than one '
+                + 'four-fifths fits into two-thirds, and 5/6 is indeed below 1, so that much '
+                + 'holds. But set 5/6 against the 2/3 you started with — over sixths they are 5 '
+                + 'and 4 — and dividing has made the number BIGGER, which is exactly what you '
+                + 'were told division does not do. Both things are true at once and nothing has '
+                + 'gone wrong, and the way out is to ask what each number is counting: the 2/3 '
+                + 'counts wholes, while the 5/6 counts something else. So what is the 5/6 a count '
+                + 'of, why does that make "division makes things smaller" a claim about the '
+                + 'divisor rather than about division, and what single multiplication would you '
+                + 'do to check that 5/6 of a four-fifths really is two-thirds?',
             },
           ],
           answer: '5/6',

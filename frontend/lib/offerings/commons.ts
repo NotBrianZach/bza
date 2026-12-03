@@ -288,7 +288,13 @@ function hasAnyToken(part: string, hay: string): boolean {
   return tokens.some(w => folded.includes(w))
 }
 
-function hasMostTokens(part: string, hay: string): boolean {
+/**
+ * Exported because knowledge.ts's guard is exactly this rule applied to a whole
+ * query rather than to the title half of one. A second copy would have to agree
+ * with `distinctiveTokens` and `fold` forever; artwork.ts already reaches here
+ * for `answersQuery`, so the direction is established.
+ */
+export function hasMostTokens(part: string, hay: string): boolean {
   const tokens = distinctiveTokens(part)
   if (tokens.length === 0) return true
   const folded = fold(hay)

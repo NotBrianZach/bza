@@ -1431,8 +1431,83 @@ export const REGIONS: Region[] = [
     // anchors is the shape the tenth-turnover note above says to re-read a
     // `because` at rather than patch again; this region is at its first turnover,
     // so the note is a warning here and not yet an instruction.
+    // THE SEVENTY-SIXTH SPENT THE NESTING SLOT EXACTLY AS THE PARAGRAPH ABOVE
+    // SAID IT WOULD, one promotion later. `subgroups-and-cosets` went into the
+    // same subject, so `authored` is unchanged at one for the second time, and
+    // the refill was forced rather than weighed — an anchor is required to be a
+    // node of `area`. This region's second turnover.
+    //
+    // THE SLOT IS THE NESTING SLOT, by the forty-fourth's arithmetic again, and
+    // the candidates are the two this region's previous note named:
+    // `quotient-groups` and `group-actions`, both behind `group-homomorphisms`.
+    //
+    // `quotient-groups` IS THE REFILL AND THE FIT IS THE BETTER OF THE TWO, not
+    // merely the nearer. "When the cosets form a group themselves" is nesting
+    // stated outright — a level of structure made out of the blocks the departed
+    // concept cut, which is the same office asking the same question one step
+    // further on, the shape Burdervruke's seventh-departure refill was chosen on.
+    // `group-actions` is more durable, being a step further back, and it is about
+    // a group acting on something ELSE; orbits and stabilisers are a group's
+    // effect outward, where this clause is about what sits within. Durability
+    // loses to a real fit here because the gap is one promotion, not several.
+    //
+    // AND THE DURABILITY IS THIN, WHICH IS SAID RATHER THAN HIDDEN.
+    // `quotient-groups` needs `group-homomorphisms`, which is the THIRD anchor
+    // and is ready as of this promotion — so one departure from here can make the
+    // refill ready, and a second would empty two slots at once. That is worse
+    // than the fifty-ninth's standard and there is no node that meets it: every
+    // remaining node of this area is behind one of the two anchors, so no choice
+    // of refill can sit clear of them both.
+    //
+    // SO THE NEXT RUN OUT OF HERE INHERITS THE INSTRUCTION AND NOT THE WARNING.
+    // The tenth-turnover note above Burdervruke says that two slots deep in a
+    // chain of anchors is where a region's `area` and `because` get re-read
+    // together rather than patched again. The seventy-fifth called that a warning
+    // here because this region was at its first turnover; it is at its second
+    // now, and both of the other two slots hold nodes one step above authored
+    // material. That is the condition, met. It is a judgement about what this
+    // region IS, so this promotion records the cost and changes nothing else —
+    // the `because` is untouched and the durability criterion is marked thin
+    // rather than quietly redefined to fit the only candidate left.
+    //
+    // THE SEVENTY-SEVENTH SPENT THE THIRD SLOT, which the paragraph above said
+    // was one departure from being spendable. `group-homomorphisms` went into the
+    // same subject, so `authored` is unchanged at one for the THIRD time, and the
+    // refill was again forced rather than weighed. This region's third turnover
+    // in three promotions.
+    //
+    // THE SLOT IS THE MAPPING SLOT — "what is preserved when you map one
+    // hierarchy onto another" — and that is the clause the departed anchor served
+    // most directly of the three, a homomorphism being that sentence with the
+    // word group in it. Two nodes of this area can serve it: `galois-theory`,
+    // whose CORRESPONDENCE matches subfields of an extension to subgroups of a
+    // group, and `representation-theory`, which maps a group onto matrices.
+    //
+    // `galois-theory` IS THE REFILL AND IT IS THE FIRST REFILL THIS REGION HAS
+    // MADE ON DURABILITY RATHER THAN DESPITE IT. The fit is the better of the two
+    // on the clause's own words: a correspondence between two HIERARCHIES is what
+    // Galois is, where a representation maps a group onto something that is not a
+    // hierarchy at all. And the durability is genuine rather than thin for the
+    // first time in three turnovers — it sits behind `field-extensions`,
+    // `polynomial-rings`, `fields`, `ideals-and-quotient-rings` and `rings`, so
+    // no single promotion can make it ready and several would have to land in a
+    // particular order to threaten the slot. The two previous refills were one
+    // step above material and said so; this one is five.
+    //
+    // SO THE INSTRUCTION THE SEVENTY-SIXTH LEFT IS DISCHARGED WITHOUT THE `area`
+    // OR THE `because` BEING TOUCHED, and the reason is worth recording because
+    // the previous note expected otherwise. It said no node of this area could
+    // sit clear of the two live anchors, which was measured when `fields` and
+    // `quotient-groups` held two slots and every candidate stood behind one of
+    // them. That is still literally true — `galois-theory` needs
+    // `quotient-groups` — but "behind an anchor" and "one step above material"
+    // are different conditions, and the tenth-turnover note is about the second.
+    // A node five layers up is not made ready by the promotion that frees its
+    // anchor. So the condition that called for a person is no longer met, and
+    // the honest move is to say which measurement changed rather than to re-read
+    // a `because` that is still accurate.
     authored: ['operations-and-axioms'],
-    anchors: ['fields', 'subgroups-and-cosets', 'group-homomorphisms'],
+    anchors: ['fields', 'quotient-groups', 'galois-theory'],
     because: 'The Choir rules by the collective respect of the other kulns, and Morrenian philosophy holds a society together through "local cohesion and understood hierarchical responsibilities". Structure, nesting, and what is preserved when you map one hierarchy onto another.',
   },
   {

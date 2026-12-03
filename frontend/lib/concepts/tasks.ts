@@ -22277,6 +22277,393 @@ export const TASKS: PracticeTask[] = [
     reference: '720',
     at: { t: '240', k: '3' },
   },
+  /**
+   * Three tasks for `subgroups-and-cosets`, one per knowledge point, all `evaluate`
+   * and all settled by exact integer arithmetic with no worker — the worker-free
+   * property this subject set at its founding and holds for the third concept
+   * running. A subject whose prerequisites are a formal account of functions, a
+   * count of a figure's symmetries and a partition must not be walled off by a
+   * worker outage.
+   *
+   * THE RULABILITY ARGUMENT IS EASIER HERE THAN IT WAS FOR EITHER CONCEPT BELOW,
+   * and it is worth saying why rather than just claiming it. What a group HAS is
+   * verdicts; what a group's SUBGROUPS have is counts. A subgroup's size, the
+   * number of cosets and the order of a member are all whole numbers that the
+   * material produces, so the seventy-third's test — a rulability refusal survives
+   * only where the number a task would ask for is one the learner could produce
+   * WITHOUT the concept — is passed with a wider margin than `groups` managed:
+   *
+   *  - The first asks for n-1, the copy that inverts a member of order n. A
+   *    learner can subtract; what they cannot do without this point is know that
+   *    the inverse is a COPY at all, still less which one. The answer is an
+   *    EXPONENT, and the prompt's two bindings are the two cases that matter: at
+   *    n = 3 the inverting copy is a different member, at n = 2 it is the member
+   *    itself. It is stronger than `groups`' `a*a`, where the comparison with the
+   *    identity had to be carried by the prompt, because here the value IS the
+   *    answer to "which copy".
+   *  - The second asks for g/h and is the strongest of the three, because the
+   *    DIVISION is the content. Blocks can only be counted by dividing when they
+   *    are all the same size, and `relations` — in this concept's gate — states in
+   *    terms that an equivalence relation's classes may be uneven, cutting twelve
+   *    members into 5, 4 and 3. So the learner arrives holding a partition for
+   *    which this division is WRONG, and the point is the extra fact that makes it
+   *    right. That is the same shape as `groups`' third task, where a division from
+   *    the layer below stopped working; here a division the layer below forbids
+   *    starts working, which is the mirror of it.
+   *  - The third asks for n*c and its claim is the NEGATIVE one. Lagrange is used
+   *    by ruling things out, and the product form is what does the ruling: at
+   *    n = 4, c would have to be 1.5 for a group of 6, and a count of blocks cannot
+   *    be 1.5. The expression holds both numbers the theorem relates, and the
+   *    second binding is a DIFFERENT GROUP rather than a near miss — the square's
+   *    eight symmetries, whose quarter-turn has order 4 — so the two bindings show
+   *    the identity holding at two sizes instead of failing at one.
+   *
+   * WHY NOT THE SUBGROUP'S SIZE ITSELF for the first point, which is the obvious
+   * number. `given: 'n'` is a bare variable, which this subject refuses as an
+   * identity, and the size of a cyclic subgroup IS the order — a quantity `groups`
+   * already owns and whose task is already written there. Asking for it here would
+   * observe that concept and credit this one. The exponent that inverts is the part
+   * this point adds, and it is what makes closure sufficient.
+   *
+   * WHY THE SECOND AND THIRD ARE NOT THE SAME TASK, since both relate |G|, |H| and
+   * a block count. They are two different readings and the variables say so: g/h
+   * ASKS FOR the block count from two sizes, which is the second point's claim that
+   * blocks can be counted at all; n*c ASKS FOR the group's size from an order and a
+   * block count, which is the third point's claim that the order has to divide.
+   * One is a count being produced, the other is a product being recognised, and the
+   * forbidding only shows up in the second direction.
+   *
+   * ONE `domainConditions` ENTRY, ON THE DIVISION, and it is vacuous under both
+   * bindings — h is a subgroup's size and so at least 1. It is declared anyway, for
+   * the reason `modular-arithmetic`'s single entry gives: this is the only
+   * expression in the subject that divides by a SYMBOL, and a ruling that discarded
+   * the condition would be claiming the quotient is defined everywhere.
+   *
+   * NO `counterexample`, NO `justify`, NO `state`, NO `transform_to_form` and no
+   * `form`, `unit` or `automaticityTarget`. The reasons the two concepts below give
+   * all apply unchanged, and two are sharper here. `counterexample` looks like a
+   * fit for {e, s₁, s₂} — one escaping product refutes closure — and fails for the
+   * same reason as before: the operation would have to be a declared symbol and
+   * `parseExpression` cannot carry one, and "compose two reflections" is further
+   * out of reach than "a ∗ b" was. The loss is met from the other side by the third
+   * point's task, where a non-whole block count is the refutation as a number. And
+   * a timing target would be wrong on all three: each is a decision in front of
+   * trivial arithmetic, and on the second a speed target rewards dividing without
+   * asking whether the blocks are equal, which is the one habit the point exists to
+   * make conditional.
+   *
+   * NONE OF THE THREE IS CONSTANT: n-1 gives 2 and 1, g/h gives 3 and 2, n*c gives
+   * 6 and 8. No binding returns 0 and no reference is 0, which is the rule the gap
+   * task in `binary-operations` states.
+   */
+  {
+    id: 'the-copy-of-a-member-that-inverts-it-1',
+    knowledgePointId: 'in-a-finite-group-closure-is-the-whole-subgroup-test',
+    kind: 'evaluate',
+    prompt:
+      'In a finite group let a be a member of ORDER n, so aⁿ is the identity and no smaller '
+      + 'count of copies is. A subset that is closed and holds a therefore holds a², a³, …, aⁿ '
+      + '— and one of those copies is a\'s inverse, because composing a with one more copy each '
+      + 'time reaches aⁿ. Evaluate n-1 at n = 3. Your answer is WHICH copy inverts a member of '
+      + 'order 3: in {e, r, r²}, the two rotations of an equilateral triangle with doing '
+      + 'nothing, r has order 3 and r² is what undoes it — and r² is already in the set. Now '
+      + 'evaluate the same expression at n = 2: the answer is 1, so a member of order 2 is '
+      + 'inverted by its FIRST copy, which is itself, and a reflection undoing itself is that '
+      + 'case. Either way the inverse is a copy, so a closed subset has nothing left to add, '
+      + 'and that is why closure alone is the whole subgroup test here.',
+    given: 'n-1',
+    variables: [
+      { name: 'n', assumptions: { integer: true, positive: true } },
+    ],
+    // Recomputed in the triangle rather than taken from the formula: r's copies
+    // are r, r² and r³ = e, so the order is 3 and r ∗ r² = e makes r² the
+    // inverse — the (n−1)th copy, 2. s₁'s copies are s₁ and s₁² = e, so the
+    // order is 2 and the inverse is the 1st copy, s₁ itself. Both agree with
+    // n−1, which makes the two methods a check on each other.
+    //
+    // THE ANSWER IS AN EXPONENT AND NOT A MEMBER, which is the one place this
+    // task is thin: a learner is told the answer names a copy and has to accept
+    // that the engine grades the index. The alternative was to ask for the
+    // subgroup's SIZE, which is the order itself — a number `groups` already
+    // owns and already sets a task on, so asking it here would credit this
+    // concept for observing that one.
+    reference: '2',
+    at: { n: '3' },
+  },
+  {
+    id: 'the-number-of-cosets-a-subgroup-cuts-1',
+    knowledgePointId: 'cosets-are-blocks-of-equal-size-which-is-what-licenses-dividing',
+    kind: 'evaluate',
+    prompt:
+      'The cosets of a subgroup H cover a group without overlapping, and every one of them has '
+      + 'exactly as many members as H — that second fact is what a group adds, an ordinary '
+      + 'partition being free to cut unevenly. So the number of blocks is the group\'s size '
+      + 'divided by the subgroup\'s, and the division is legitimate only because the blocks are '
+      + 'equal. Take the six symmetries of an equilateral triangle. Evaluate g/h at g = 6, '
+      + 'h = 2: your answer is the number of cosets of {e, s₁}, which are {e, s₁}, {r, s₂} and '
+      + '{r², s₃}. Now evaluate the same expression at g = 6, h = 3: the answer is 2, the '
+      + 'cosets of {e, r, r²} being the rotations and the reflections. The group did not change, '
+      + 'so a larger subgroup gives fewer blocks and the two numbers multiply to the same six. '
+      + 'Set that against a partition of twelve members into classes of 5, 4 and 3: three '
+      + 'classes, and 12 ÷ 5 answers nothing.',
+    given: 'g/h',
+    variables: [
+      { name: 'g', assumptions: { integer: true, positive: true } },
+      { name: 'h', assumptions: { integer: true, positive: true } },
+    ],
+    // `h != 0` is vacuous under both bindings — h is the size of a subgroup and
+    // every subgroup holds the identity, so it is at least 1. Declared because
+    // this is the only expression in the subject that divides by a symbol.
+    domainConditions: ['h != 0'],
+    // 6/2 = 3 and 6/3 = 2, and both coset lists were built member by member in
+    // the worked example rather than inferred from the quotient: {e, s₁},
+    // {r, r ∗ s₁} = {r, s₂}, {r², r² ∗ s₁} = {r², s₃} for the first, and
+    // {e, r, r²} with {s₁, s₁ ∗ r, s₁ ∗ r²} = {s₁, s₃, s₂} for the second. So
+    // the division is checked against an enumeration both times, which is the
+    // only honest way to assert that a count can be divided for.
+    reference: '3',
+    at: { g: '6', h: '2' },
+  },
+  {
+    id: 'the-group-order-an-order-and-a-block-count-force-1',
+    knowledgePointId: 'lagrange-divides-and-the-use-of-it-is-the-negative-one',
+    kind: 'evaluate',
+    prompt:
+      'The copies of a member of order n form a subgroup with n members, and its cosets are c '
+      + 'blocks of n covering the group exactly once — so the group has nc members, and n '
+      + 'divides that total. Evaluate n*c at n = 3, c = 2: your answer is 6, the size of a group '
+      + 'in which a member of order 3 generates a subgroup with two cosets, and the symmetries '
+      + 'of an equilateral triangle are such a group. Now evaluate the same expression at n = 4, '
+      + 'c = 2: the answer is 8, and the symmetries of a SQUARE are such a group — its '
+      + 'quarter-turn has order 4 and its copies are four of the eight. Now read it backwards, '
+      + 'which is how the theorem is actually used: for a member of order 4 to sit in a group of '
+      + '6 you would need 4c = 6, so c = 1.5 — and a count of blocks cannot be 1.5. No such '
+      + 'member exists, and not one of the six had to be examined to say so.',
+    given: 'n*c',
+    variables: [
+      { name: 'n', assumptions: { integer: true, positive: true } },
+      { name: 'c', assumptions: { integer: true, positive: true } },
+    ],
+    // 3·2 = 6 and 4·2 = 8, both recomputed from the figures rather than from the
+    // identity. The triangle: {e, r, r²} has 3 members and two cosets, itself
+    // and the three reflections, so 3 · 2 = 6 and the triangle has six
+    // symmetries. The square: `isometries-and-symmetry` counts 2n for a regular
+    // n-gon, so eight; the quarter-turn's copies are 90°, 180°, 270° and 360°,
+    // giving order 4 and a subgroup of 4, whose two cosets are the four
+    // rotations and the four reflections, so 4 · 2 = 8.
+    //
+    // WHY THE SECOND BINDING CHANGES GROUP RATHER THAN FAILING. Every other
+    // second binding in this subject is a near miss in the same situation. Here
+    // the forbidding is in the prompt as 4c = 6 with no whole c, which is not a
+    // substitution the expression can take — so the second binding does the
+    // other available job and shows the identity holding at a second size. A
+    // binding returning 1.5 would have been the obvious choice and is worse: it
+    // asks the learner to produce a number the point says cannot exist.
+    reference: '6',
+    at: { n: '3', c: '2' },
+  },
+  /*
+   * Three tasks for `group-homomorphisms`, one per knowledge point, all `evaluate`
+   * and all settled by exact integer arithmetic with no worker — the worker-free
+   * property this subject set at its founding and holds for the fourth concept
+   * running.
+   *
+   * THE RULABILITY ARGUMENT IS THE EASIEST OF THE FOUR, and it is the MIRROR of
+   * the concept below's rather than a repetition. That one said: what a group HAS
+   * is verdicts, what a group's SUBGROUPS have is counts. This one says: what a
+   * MAP BETWEEN TWO GROUPS has is counts the layer below cannot produce at all,
+   * because the kernel and the image are objects only a homomorphism defines. The
+   * seventy-third's test — a rulability refusal survives only where the number a
+   * task would ask for is one the learner could produce WITHOUT the concept — is
+   * therefore passed by construction here, and the trap to avoid was the opposite
+   * one: asking for a number this concept merely RE-DERIVES.
+   *
+   *  - The first asks for p*q, the sign of a composition got from the two signs.
+   *    The arithmetic is a single multiplication, and that is deliberate — what
+   *    the concept supplies is not the product but that the product is LEGITIMATE,
+   *    that composing in the triangle and multiplying in {1, −1} agree at all.
+   *    Without the equation a learner must compose the two symmetries and look at
+   *    what they landed on; with it they multiply two signs and never touch the
+   *    group. The two bindings are the two cases that matter: (−1)(−1) = 1 is two
+   *    reflections composing to a ROTATION, which is the one case nobody guesses,
+   *    and (−1)(1) = −1 is the mixed case. Both were recomputed in the triangle —
+   *    s₁ ∗ s₂ = r² and s₁ ∗ r = s₃ — rather than read off the signs, so the two
+   *    methods check each other.
+   *  - The second asks for i*k and is the strongest of the three, because the
+   *    PRODUCT is the content and neither factor exists one layer down. |G| =
+   *    |image| × |kernel| looks like the coset division rearranged and is not: a
+   *    learner holding only `subgroups-and-cosets` has no kernel to divide by and
+   *    no image to divide into. The two bindings change FIGURE rather than fail —
+   *    the triangle's sign map at (2, 3) and the square's at (2, 4) — which is the
+   *    choice the concept below made for its third task and for the same reason.
+   *  - The third asks for h-i and its claim is the NEGATIVE one, now on two
+   *    orders. It counts what a map MISSES, which is the onto half of isomorphism
+   *    given a number of its own so that the two halves can be seen to fail
+   *    separately. The bindings are exactly that contrast: at (6, 2) the map to
+   *    {e, s₁} misses 4 and fails both halves, at (6, 3) the inclusion of
+   *    {e, r, r²} misses 3 and fails ONLY this one, being one-to-one. The
+   *    refusal that needs no map at all — an image dividing both 6 and 4, so no
+   *    one-to-one homomorphism between a group of 6 and a group of 4 — is in the
+   *    prompt, for the reason the concept below gives: a binding returning a
+   *    quantity the point says cannot exist asks the learner to produce it.
+   *
+   * WHY THE SECOND AND THIRD ARE NOT THE SAME TASK, since both are about the
+   * image. They are two different readings and the variables say so: i*k ASKS FOR
+   * the group's size from the two parts a map cuts it into, which is the second
+   * point's claim that the parts multiply; h-i ASKS FOR what the TARGET has left
+   * over, which is the third point's claim that being onto is a separate demand
+   * from being one-to-one. One is a source being accounted for, the other is a
+   * target being audited, and no substitution turns either into the other.
+   *
+   * WHY NOT THE KERNEL'S SIZE AS A DIVISION, which is the obvious fourth number
+   * and was rejected. `g/k` would be |G| ÷ |kernel|, and that is `g/h` from the
+   * concept below with one letter changed — the same expression, the same two
+   * bindings available, and a learner told the kernel has 3 members can produce
+   * 6 ÷ 3 with no homomorphism anywhere in view. It would observe that concept
+   * and credit this one, which is the fault its own notes warn about when they
+   * decline to ask for a cyclic subgroup's size.
+   *
+   * NO `domainConditions` ON ANY OF THE THREE, and that is a change from the
+   * concept below rather than an oversight: not one of these expressions divides,
+   * so there is no symbol in a denominator to be defended. The concept below
+   * declared its single entry because `g/h` was the only division in the subject;
+   * this concept adds no second one.
+   *
+   * NO `counterexample`, NO `justify`, NO `state`, NO `transform_to_form` and no
+   * `form`, `unit` or `automaticityTarget`. The reasons the three concepts below
+   * give all apply unchanged, and one is sharper here. `counterexample` looks like
+   * a very good fit for the first point — f(n) = n + 1 is refuted by n = 1 and
+   * f(n) = n² by n = 1 as well — and fails because the refutation is an inequality
+   * between two SIDES of a functional equation, which would need f itself as a
+   * declared symbol and `parseExpression` cannot carry one. The loss is met from
+   * the other side inside the worked example, where both refutations are computed
+   * out in full. And a timing target would be wrong on all three: each is a
+   * decision in front of trivial arithmetic, and on the first a speed target
+   * rewards multiplying two signs without asking whether the map earns it, which
+   * is the one habit that point exists to make conditional.
+   *
+   * NONE OF THE THREE IS CONSTANT: p*q gives 1 and −1, i*k gives 6 and 8, h-i
+   * gives 4 and 3. No binding returns 0 and no reference is 0, which is the rule
+   * the gap task in `binary-operations` states.
+   */
+  {
+    id: 'the-sign-of-a-composition-from-the-two-signs-1',
+    knowledgePointId: 'a-homomorphism-is-one-equation-and-the-identity-comes-free',
+    kind: 'evaluate',
+    prompt:
+      'A HOMOMORPHISM satisfies f(a ∗ b) = f(a) ∘ f(b) for every pair, and read left to right '
+      + 'that gives the image of a composition from the images of the two things composed. Send '
+      + 'each symmetry of an equilateral triangle to 1 if it is a rotation and to −1 if it is a '
+      + 'reflection, with ordinary multiplication on {1, −1}: that is a homomorphism. Evaluate '
+      + 'p*q at p = -1, q = -1. Your answer is the sign of a reflection followed by a '
+      + 'reflection, so it says that composition is a ROTATION — and composing s₁ and s₂ in the '
+      + 'triangle does give r², which is the case nobody guesses. Now evaluate the same '
+      + 'expression at p = -1, q = 1: the answer is −1, so a reflection followed by a rotation '
+      + 'is a reflection, and s₁ ∗ r is indeed s₃. The multiplication is trivial; what the '
+      + 'equation buys is that it is allowed at all — without it you would have to compose the '
+      + 'two symmetries and look at where the vertices went.',
+    given: 'p*q',
+    variables: [
+      { name: 'p', assumptions: { integer: true } },
+      { name: 'q', assumptions: { integer: true } },
+    ],
+    // Both answers recomputed in the triangle as permutations of {1, 2, 3} rather
+    // than read off the signs, so the two methods are a check on each other.
+    // s₁ sends 1→1, 2→3, 3→2 and s₂ sends 1→3, 2→2, 3→1, so s₁ then s₂ sends
+    // 1→3, 2→1, 3→2, which is r² — a rotation, sign 1, and (−1)(−1) = 1. s₁ then
+    // r sends 1→2, 2→1, 3→3, which is s₃ — a reflection, sign −1, and
+    // (−1)(1) = −1. The sign map was checked at all thirty-six pairs this way,
+    // not at these two.
+    //
+    // THE ASSUMPTIONS SAY `integer` AND NOT `positive`, which is forced: the
+    // whole point of the target group is that it has a member below zero, and
+    // `positive` would make the first binding inadmissible.
+    reference: '1',
+    at: { p: '-1', q: '-1' },
+  },
+  {
+    id: 'the-group-size-an-image-and-a-kernel-account-for-1',
+    knowledgePointId: 'the-kernel-measures-what-is-lost-and-the-blocks-are-its-cosets',
+    kind: 'evaluate',
+    prompt:
+      'The KERNEL of a homomorphism is what it sends to the identity and the IMAGE is what it '
+      + 'reaches. The members sharing one image value are a coset of the kernel, so they are '
+      + 'blocks all of the kernel\'s size, one block per value reached — and counting the group '
+      + 'that way gives |G| = |image| × |kernel|. Evaluate i*k at i = 2, k = 3: your answer is '
+      + 'the number of symmetries of an equilateral triangle, accounted for by the sign map, '
+      + 'whose image is {1, −1} and whose kernel is the three rotations {e, r, r²} — and those '
+      + 'two blocks are the rotations and the reflections, which are exactly that subgroup\'s '
+      + 'two cosets. Now evaluate the same expression at i = 2, k = 4: the answer is 8, and the '
+      + 'symmetries of a SQUARE are such a group — the same sign map, whose kernel is the four '
+      + 'rotations. Neither factor exists one layer down: without a homomorphism there is no '
+      + 'kernel to divide by. And the kernel being 1 is what one-to-one MEANS, since that is '
+      + 'when every block holds a single member.',
+    given: 'i*k',
+    variables: [
+      { name: 'i', assumptions: { integer: true, positive: true } },
+      { name: 'k', assumptions: { integer: true, positive: true } },
+    ],
+    // 2·3 = 6 and 2·4 = 8, both recomputed from the figures rather than from the
+    // identity. The triangle: the sign map reaches 1 and −1, so the image is 2;
+    // the symmetries sent to 1 are e, r and r², so the kernel is 3; and the two
+    // blocks are {e, r, r²} and {s₁, s₂, s₃}, which `subgroups-and-cosets` listed
+    // as that subgroup's cosets. 2 · 3 = 6 and the triangle has six symmetries.
+    // The square: `isometries-and-symmetry` counts 2n for a regular n-gon, so
+    // eight, of which four are rotations — the sign map's kernel — and the image
+    // is again 2, so 2 · 4 = 8.
+    //
+    // WHY THE SECOND BINDING CHANGES FIGURE RATHER THAN FAILING. There is no near
+    // miss available: the identity holds for every homomorphism, so a binding
+    // that broke it would have to name quantities that are not an image and a
+    // kernel. Showing it at a second size is the other available job and is the
+    // choice the concept below made for the same reason.
+    reference: '6',
+    at: { i: '2', k: '3' },
+  },
+  {
+    id: 'the-members-of-a-target-a-map-never-reaches-1',
+    knowledgePointId: 'isomorphism-is-two-halves-and-the-two-orders-alone-refuse-maps',
+    kind: 'evaluate',
+    prompt:
+      'An ISOMORPHISM is a homomorphism that is both ONE-TO-ONE and ONTO, and the two halves '
+      + 'fail separately. One-to-one is the kernel being the identity alone; ONTO is every '
+      + 'member of the target reached, and its failure is counted by |H| − |image|. Evaluate '
+      + 'h-i at h = 6, i = 2: your answer is how many of the triangle\'s six symmetries are '
+      + 'never reached by the map sending every rotation to e and every reflection to s₁, whose '
+      + 'image is {e, s₁}. That map fails BOTH halves — its kernel has three members. Now '
+      + 'evaluate the same expression at h = 6, i = 3: the answer is 3, and the map is the '
+      + 'inclusion of {e, r, r²} into the six, sending each rotation to itself. Its kernel is '
+      + '{e}, so it IS one-to-one and fails only this half — which is why an isomorphism has to '
+      + 'ask for both. Then read it with no map at all: an image divides |G| by the block count '
+      + 'and divides |H| by Lagrange, so between a group of 6 and a group of 4 every image is 1 '
+      + 'or 2, a one-to-one map would need 6, and there is no such map and no isomorphism.',
+    given: 'h-i',
+    variables: [
+      { name: 'h', assumptions: { integer: true, positive: true } },
+      { name: 'i', assumptions: { integer: true, positive: true } },
+    ],
+    // 6 − 2 = 4 and 6 − 3 = 3, both images recomputed rather than asserted. The
+    // first map is the sign map followed by sending 1 to e and −1 to s₁, so it is
+    // a homomorphism by composition; it reaches e and s₁ and nothing else, so the
+    // image is 2 and four symmetries are missed. The second is an inclusion,
+    // which satisfies the equation because the operation on the subgroup IS the
+    // operation on the group; it reaches e, r and r², so the image is 3 and the
+    // three reflections are missed.
+    //
+    // WHY THE SECOND BINDING IS A DIFFERENT MAP RATHER THAN A DIFFERENT GROUP,
+    // which is the opposite of the task above. The content here is that the two
+    // halves of isomorphism are independent, and that cannot be shown by changing
+    // the figure — it needs two maps on ONE group, one failing both halves and
+    // one failing exactly this one. The target is the same six symmetries in both
+    // bindings for precisely that reason.
+    //
+    // AND NO BINDING RETURNS 0, which took care. An onto map is the case h − i =
+    // 0, so the obvious third binding is the one the rule in `binary-operations`
+    // forbids; the onto case is carried in the prompt and in the worked example's
+    // first subgoal instead.
+    reference: '4',
+    at: { h: '6', i: '2' },
+  },
 ]
 
 /**

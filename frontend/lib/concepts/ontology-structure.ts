@@ -1,5 +1,13 @@
 /**
- * Operations and axioms — the twentieth subject, and two concepts.
+ * Operations and axioms — the twentieth subject, and four concepts.
+ *
+ * READ THE SEVENTY-SEVENTH'S SECTION AT THE FOOT OF THIS HEADER FIRST. It is the
+ * promotion that took `group-homomorphisms`, and it overturned a sentence of
+ * `covers` that the SEVENTY-SIXTH wrote and that three assertions in two suites
+ * named by hand. The argument it used is the seventy-sixth's own, applied to the
+ * clause beside the one that promotion overturned — so the section to read is
+ * about how a refusal written by the previous run is to be classified, not about
+ * homomorphisms.
  *
  * `binary-operations` and `groups` were both nodes of `abstract-algebra` in
  * atlas-structures.ts, promoted out of it at the seventy-fourth and the
@@ -212,6 +220,18 @@
  * no homomorphisms and no rings is still the subject's boundary and not only
  * this concept's.)
  *
+ * (AND THE SEVENTY-SIXTH SPENT THREE QUARTERS OF THAT LAST SENTENCE, which is the
+ * most a single promotion has taken out of one refusal. Subgroups, cosets and
+ * Lagrange are now the third concept below. What survives is "no homomorphisms"
+ * and "no rings", and the two survive for DIFFERENT reasons — see the
+ * seventy-sixth's section at the foot of this header, which is where the
+ * distinction is argued. The claim about `binary-operations` itself is untouched
+ * for the second promotion running: that concept's statements, subgoals, tasks
+ * and answers are byte-for-byte what they were, and the suite still scopes the
+ * no-"group" assertion to it. A four-part refusal is four claims, and a
+ * successor overturning one of them must not be read as having overturned the
+ * list.)
+ *
  * THE SYMMETRY GROUP OF A FIGURE IS NOT BUILT, although composing symmetries is
  * where the demands come from and the second point's last subgoal cites that
  * composition for the one law a formula shows less clearly. Counting a figure's
@@ -259,6 +279,21 @@
  * home is wherever `subgroups-and-cosets` lands, that being the first concept
  * above here whose own content is a proof. A two-reason refusal where one reason
  * expires is not a refusal that expires.)
+ *
+ * (AND THE PREDICTED HOME ARRIVED WITHOUT THE REFUSAL EXPIRING, which is the
+ * cleanest confirmation of the sentence above that the file could have got.
+ * `subgroups-and-cosets` landed HERE at the seventy-sixth, so the "natural home"
+ * clause came true — and the uniqueness arguments are still not written, because
+ * the reason that binds was never about where they would go. That concept's
+ * objectives name only `evaluate` as well, so nothing in this subject can yet
+ * rule an argument, and "e = e ∗ f = f" remains an unobservable conclusion. What
+ * the arrival DID change is that the honest home is now a specific file rather
+ * than a hypothetical one: it is this one, as soon as a kind exists that can
+ * grade a step. Lagrange's own proof is in the same position and is handled the
+ * same way — the third concept below states the theorem and asks for its
+ * arithmetic, and the argument that the blocks are equal is carried in a
+ * `socratic` rather than in a task, which is where types.ts puts a question
+ * nothing can rule.)
  *
  * ── WHY EVERY TASK IS `evaluate`, AND WHAT THAT COSTS ─────────────────────
  *
@@ -541,6 +576,446 @@
  * clause, the two boundary paragraphs, the uniqueness paragraph's second reason,
  * the `EDGES` note, and the three in `covers` and in the registry group that the
  * suites name. FOUR of them are learner-facing, all four in `covers`.
+ *
+ * ══ THE SEVENTY-SIXTH: `subgroups-and-cosets`, AND A REFUSAL IN THE HOST ════
+ *
+ * `subgroups-and-cosets` is the third concept below. The field was recomputed
+ * from the tree before anything was written, as every run since the fortieth has
+ * had to: 195 map nodes, 115 authored, 19 areas, 20 subjects, SIXTEEN ready.
+ *
+ * THE ARITHMETIC CAME OUT EXACTLY AS THE SEVENTY-FIFTH LEFT IT. Seven
+ * floor-blocked, by the raw literal `AREAS.every(a => a.nodes.length >= 5)` in
+ * tests/atlas.mjs, which is the one of the four enforcement sites that never
+ * migrated to counting `departed`: `algebra-foundations`, `linear-algebra` and
+ * `number-theory` all sit ON five, so a departure from any of them IS the
+ * area-merge decision atlas-foundations.ts reserves for a person. Of the nine
+ * left, SIX are armature anchors — a COST and not a block, which is the
+ * seventy-fifth's finding and is unchanged. THREE are clear of both:
+ * `combinatorial-identities`, `non-euclidean-geometry` and `rings`.
+ *
+ * AND THE SEVENTY-FIFTH'S READING OF THOSE THREE WAS WRONG ABOUT ONE NAME, which
+ * is this run's finding and the reason it authored a different concept from the
+ * one it was handed. That group concluded `rings` was "refused NOWHERE" and named
+ * it as this run's concept. `rings` is in neither canonical refusal list, which
+ * is true and is what the claim was checked against. But THE SAME COMMIT wrote a
+ * refusal of it into this subject's shipped `covers`:
+ *
+ *   "and no RINGS, which need a second operation and a law relating the two, a
+ *    layer nothing here reaches because no more than one operation is ever in
+ *    play at a time."
+ *
+ * ── WHY THAT SENTENCE BINDS AND THE ONE BESIDE IT DID NOT ─────────────────
+ *
+ * Both sentences sat in the same `covers` list of "what is NOT here", and they
+ * had completely different standings. Promotion 68 is what separates them, and
+ * its test is the KIND of exclusion rather than the fact of one:
+ *
+ *  - a decline of KIND argues a layering, and FORECLOSES. `functions-formally`
+ *    was declined that way — a uniqueness condition is a restriction ON a
+ *    relation, so it belongs one layer up.
+ *  - a deferral of RESTRAINT reserves something by name with a specification,
+ *    and asks to be completed. `trees` was declined that way and promotion 60
+ *    took it.
+ *  - plain SCOPE only LOCATES — "a boundary nobody wanted to cross" — and is
+ *    revisable on the merits. `graph-colouring-planarity` was declined that way
+ *    and promotion 68 took it.
+ *
+ * The ring clause argues a LAYER: two operations and a law relating them, where
+ * nothing here ever has more than one operation in play. That is the first kind
+ * and it forecloses — not forever, but until somebody argues the layering wrong,
+ * which an authoring pass should not do on its own initiative.
+ *
+ * The clause beside it — "No subgroups, no cosets, no Lagrange and no
+ * homomorphisms, which are `abstract-algebra`'s" — only LOCATES. It gives no
+ * layering argument, reserves nothing, and names no condition it owes. It is the
+ * third kind, and "which are `abstract-algebra`'s" was in any case true of
+ * `groups` itself until the seventy-fifth took it, so read as a refusal it would
+ * have refused that promotion too. So this is the sentence that was revisable,
+ * and it is the one this promotion overturned.
+ *
+ * THE TRANSFERABLE FINDING: a prospective HOST's own `covers` is a refusal list,
+ * and checking the two canonical lists is not sufficient. The seventy-fifth
+ * checked them, checked its own note, and still missed a sentence it had written
+ * itself three paragraphs earlier in the same file. tests/atlas.mjs now asserts
+ * that sentence by name in this promotion's group, so the next run to consider
+ * `rings` meets a red line rather than finding the collision after authoring.
+ *
+ * ── WHY THIS SUBJECT, WHICH HAD TO BE RE-ARGUED FROM SCRATCH ──────────────
+ *
+ * The seventy-fifth's answer does not carry. That promotion had two arguments: a
+ * cost of ZERO here against one everywhere else, and the seventy-fourth's
+ * fourteen-departures reasoning. THE FIRST IS GONE. This node's `needs` are
+ * `groups` and `relations`, which sit in two different subjects, so ONE edge is
+ * stranded wherever it is filed — here, in `relations-and-orders`, or in a
+ * twenty-first subject. Cost ranks nothing, for the first time in three
+ * departures from this area.
+ *
+ * SO IT WAS SETTLED ON CONTENT, and the content is decisive. Every verdict in the
+ * material below rests on `groups`: its three demands are what a subset is tested
+ * against, its ORDER of a member is what makes closure sufficient, its INVERSE
+ * demand is what forces the cosets to equal size, and its six symmetries with
+ * their six orders are the worked examples. A subject boundary between a group and
+ * the first look inside one would put a file wall through the middle of a single
+ * argument. `relations-and-orders` would have taken the other half — it supplies
+ * the partition — but a subject about what a SET carries cannot host a concept
+ * whose every claim is about an OPERATION.
+ *
+ * AND A TWENTY-FIRST SUBJECT WOULD HAVE COST MORE FOR LESS. It pays the same one
+ * stranded edge, plus a second `authored` claim in armature.ts, plus a boundary
+ * between `groups` and this concept that the material would have to be written
+ * around. The seventy-fourth founded this subject so that the second and third
+ * departures would be cheap; the second was free and the third is one entry, which
+ * is that argument working rather than failing.
+ *
+ * THE SUBJECT IS NOT RENAMED, for the third time of asking. "Operations and
+ * axioms" now promises the demands, the first structure they name, and the first
+ * thing that structure lets you do inside itself. What `group-theory` would have
+ * promised — quotients, homomorphisms, the classification — is still
+ * `abstract-algebra`'s and is still declined in `covers` by name. `areaOf`,
+ * `getOntology` and the armature's `authored` list all key on the id.
+ *
+ * ── WHAT IT ADDS THAT THE LAYER BELOW AND THE LAYER BESIDE CANNOT ─────────
+ *
+ * Two boundaries against ALREADY-AUTHORED material, which is the test the
+ * fiftieth's note says to settle before rulability.
+ *
+ * AGAINST `groups`, directly below: that concept tests a whole set against three
+ * demands. This one tests a SUBSET, and the content is that three of the four
+ * checks are free — associativity inherited, and the identity and the inverses
+ * arriving among the copies because the layer below established that the copies
+ * return. So the first point is a REDUCTION of the layer below rather than an
+ * extension of it, which is a shape this build has not had before. The
+ * non-example is what earns it: {e, s₁, s₂} contains the identity and inverts
+ * every member it holds, and is still not a subgroup, because s₁ then s₂ is a
+ * rotation. A subset can pass both checks a reader reaches for and fail.
+ *
+ * AGAINST `relations`, beside: THIS IS THE STRONGER OF THE TWO AND IT IS A
+ * PREREQUISITE'S OWN DISCLAIMER TURNED INTO A POINT. `relations` gives that an
+ * equivalence relation's classes cover the set and do not overlap — the partition,
+ * taken as given here and re-derived nowhere. It also says, in terms, that the
+ * classes may be UNEVEN: it sets a cut of twelve members into classes of 5, 4 and
+ * 3 beside three classes of 4 and makes the difference the content of its own
+ * point. So the learner arrives holding a partition for which 12 ÷ 5 answers
+ * nothing. What a group adds is that its blocks are FORCED equal, and that is the
+ * entire licence for counting them by dividing. A prerequisite that explicitly
+ * permits what this concept rules out is the cleanest boundary available, and it
+ * is the mirror of the seventy-fifth's third point: there a division from below
+ * stopped working, here a division from below starts working.
+ *
+ * THE THIRD POINT IS THE THEOREM READ BACKWARDS, which is how it is used and not
+ * how it is stated. |G| = c × |H| with c a count of blocks gives that |H| divides
+ * |G|; the usable half is that 4 does not divide 6, so a group of six has no
+ * subgroup of four and no member of order four, and all fifteen 4-member subsets
+ * are disposed of without composing a pair. The converse is REFUSED explicitly:
+ * the triangle does carry a subgroup of each divisor, that is checked by hand in
+ * the last subgoal, and the subgoal says plainly that finding them proves nothing
+ * beyond the triangle. An `is` calling a theorem "one of the great cheap theorems"
+ * never says which direction it runs in, and that is where the third point came
+ * from — the clause count is a FLOOR on the points, which is the seventieth's rule.
+ *
+ * ── RULABILITY, AND WHERE THESE THREE ARE STRONGER THAN THE LAST THREE ────
+ *
+ * Three tasks, one per point, all `evaluate`, all settled by exact integer
+ * arithmetic with no worker — the worker-free property this subject set at its
+ * founding, held for the third concept running. The full argument is in tasks.ts
+ * beside the tasks; the honest summary is that this concept is EASIER to rule than
+ * either below it, because what a group HAS is verdicts and what its SUBGROUPS
+ * have is counts. `n-1` is the exponent that inverts, which is the whole reason
+ * closure suffices; `g/h` is the block count and the division IS the content, the
+ * prerequisite having forbidden exactly that division; `n*c` is Lagrange's product
+ * and the forbidding is visible in it, 4c = 6 having no whole solution.
+ *
+ * NO `counterexample`, NO `justify`, NO `state`, NO `transform_to_form`, no
+ * `domainConditions` except one, and no `form`, `unit` or `automaticityTarget`.
+ * The reasons the two concepts below give apply unchanged. `counterexample` looks
+ * like a fit here — one escaping product refutes closure — and fails for the same
+ * reason: the operation would have to be a declared symbol and `parseExpression`
+ * cannot carry one. The one `domainConditions` entry is on the division and is
+ * vacuous under both bindings, declared for the reason `modular-arithmetic`'s
+ * single entry is declared. `visualRef` is omitted although all three points are
+ * about a figure, and that is a real loss rather than a tidy absence — a labelled
+ * triangle with its three mirrors would carry the cosets better than prose does.
+ * No such figure exists and a placeholder would be worse.
+ *
+ * ── WHAT IT COST, AND WHAT IT HANDS ON ────────────────────────────────────
+ *
+ * ONE `links` ENTRY, the area's third, and it GATES from the moment it exists
+ * because both of its ends are authored — unusual for a stranded edge, most of
+ * which point at an unwritten node and constrain nothing.
+ *
+ * ONE ANCHOR SLOT, Tellgrad's second in two promotions, and the seventy-fifth
+ * predicted it in terms. The nesting slot is refilled with `quotient-groups` on
+ * FIT where the seventy-fifth chose on durability, and the durability here is
+ * THIN and is recorded as thin: the refill stands directly behind
+ * `group-homomorphisms`, which is the third anchor and is ready now. No node of
+ * that area meets the fifty-ninth's standard, because every remaining one sits
+ * behind one of the two live anchors. The argument is in armature.ts, and so is
+ * the conclusion that this region has now MET the tenth-turnover condition — two
+ * slots one step above material — which is a judgement about what the region IS
+ * and is left for a person.
+ *
+ * THE FIELD HELD AT SIXTEEN: spent one, made one. `group-homomorphisms` arrived
+ * and is itself the third anchor, so the exchange that held the anchor count at
+ * six happened for the second consecutive promotion and in the same region.
+ *
+ * SIX HISTORICAL ASSERTIONS REDDENED AND ONE SHAPE IS WORTH CARRYING. Four were
+ * ORDINALS ASSERTED AS LENGTHS — `concepts.length === 2` for "the second
+ * concept", `edges.length === 1` for "the first edge", `links.length === 2` for
+ * "both stranded needs", each of which says "and never any more" about a subject
+ * founded on the promise of more. An ordinal asserted as an ordinal survives an
+ * append and still fails a reorder, which is the pair of properties those claims
+ * actually needed. The other two were arrivals lists, which only ever GROW and so
+ * are the term a successor must extend by hand; the three-term field identity
+ * goes wrong in silence otherwise. And one conjunct of this promotion's OWN new
+ * group was over-scoped on its first run: a duplicate-`links` check written as
+ * `filter(l => l.from === 'relations').length === 1` failed on two unrelated
+ * edges that already had `relations` as a source, because a duplicate is a
+ * repeated PAIR and an absence scoped to one endpoint is the same fault as one
+ * scoped to an id rather than to a direction.
+ *
+ * WHAT THE NEXT RUN INHERITS, said plainly. The three clear of both guards are
+ * `combinatorial-identities` (refused in ontology-chance.ts on a rulability
+ * ground that cannot expire by authoring), `non-euclidean-geometry` (refused in
+ * ontology-proof.ts) and `rings` — whose only cheap host declines it on KIND, as
+ * argued above. So the field is, on this arithmetic, EMPTY, and that claim has
+ * been made six times before and falsified five. The honest openings are: argue
+ * the ring layering wrong and take it here; find it another host; or overturn one
+ * of the two canonical refusals on the SHAPE-vs-MOVE test. What a run must NOT do
+ * is lower the stub floor, delete the floor assertion, or merge two areas — the
+ * decision atlas-foundations.ts reserves for a person, and the only thing between
+ * this field and seven more candidates.
+ *
+ * ── THE SEVENTY-SEVENTH: THE FIELD WAS NOT EMPTY, AND THE ARITHMETIC ABOVE ──
+ * ── IS WHERE IT WENT WRONG ────────────────────────────────────────────────
+ *
+ * The section above says the field is empty and names its own three survivors.
+ * It was recomputed from the tree here, and the 194 nodes, 116 authored, 19
+ * areas, 20 subjects and SIXTEEN ready all reproduced exactly. The membership
+ * reproduced too. So the disagreement is not about the measurement — it is about
+ * ONE GUARD, and this is the sixth time that guard has produced an "empty" that
+ * was not.
+ *
+ * THE ANCHOR GUARD IS A COST, NOT A BLOCK, and the section above uses it as a
+ * block. Sixteen ready, seven floor-blocked, and then SIX of the remaining nine
+ * subtracted for being armature anchors — which leaves three, all refused. But
+ * promoting an anchor does not fail anything. It empties a region slot in
+ * armature.ts and makes the refill a judgement, which is a bill the author pays
+ * in the same run; twelve promotions have now paid it, the seventy-fifth and the
+ * seventy-sixth among them, and the seventy-sixth's own notes say so in those
+ * words. The FLOOR is the only hard guard in the arithmetic, because the floor
+ * is a decision about the learner-facing map reserved for a person. Reading the
+ * anchors as a second hard guard is how the sixty-third, sixty-fourth,
+ * sixty-sixth, sixty-seventh, seventy-second and seventy-fourth headers all
+ * reached "empty" — and five of those six were falsified by the run that read
+ * them. Correcting it here leaves NINE candidates, not three.
+ *
+ * TWO OF THE NINE ARE DECLINED ONLY BY PLAIN SCOPE, which is the revisable kind
+ * by the sixty-eighth's test, and both strand ZERO edges: this node, and
+ * `graph-algorithms`. Everything else in the nine is refused on mathematics, on
+ * rulability, or on KIND.
+ *
+ * `graph-algorithms` WAS REJECTED ON THE SEVENTY-THIRD'S RULABILITY TEST, and
+ * the reason is worth keeping because it is the cleanest instance of that test
+ * anybody has had. A rulability refusal survives only where the number a task
+ * would ask for is one the learner could produce WITHOUT the concept. The
+ * numbers that concept offers are a shortest-path length and a traversal
+ * position — and `relations-and-orders`, which would be its host, ALREADY READS
+ * A SHORTEST PATH OFF A FIVE-VERTEX GRAPH BY EYE in its own `covers`: "3 and 4
+ * share no factor so no edge joins them, but 3 — 6 — 4 does in two steps". So an
+ * `evaluate` on a path length there grades inspection and credits Dijkstra for
+ * it. The concept's content is a PROCEDURE and the number is a by-product that
+ * the layer below already produces by hand, which is `word-problems`' shape at
+ * the forty-third rather than a shape refusal that expires.
+ *
+ * SO THE SENTENCE THIS PROMOTION HAD TO OVERTURN IS ONE THE SEVENTY-SIXTH WROTE,
+ * and its own method is what settles it. That promotion's transferable finding
+ * was that a prospective HOST's `covers` is a refusal list too, and it separated
+ * two sentences sitting side by side in this subject's list: the ring clause,
+ * which argues a LAYER and forecloses, and "no subgroups, no cosets, no Lagrange
+ * and no homomorphisms, which are `abstract-algebra`'s", which only LOCATES and
+ * is therefore revisable. It then overturned three quarters of the second
+ * sentence and replaced it with "No normal subgroups, no quotients and no
+ * homomorphisms, which are `abstract-algebra`'s" — the SAME construction, the
+ * same locating phrase, carrying the surviving quarter forward.
+ *
+ * A REPLACEMENT CLAUSE INHERITS THE KIND OF THE CLAUSE IT REPLACES. "which are
+ * `abstract-algebra`'s" gives no layering argument, reserves nothing and names no
+ * condition it owes; it says where a thing is currently filed. The
+ * seventy-sixth's own diagnostic settles it conclusively: read as a refusal, that
+ * phrase was equally true of `groups` until the seventy-fifth took it and of
+ * `subgroups-and-cosets` until the seventy-sixth took it, so the reading would
+ * have refused both of its own two predecessors. A sentence that refuses the
+ * promotion that wrote it is locating, not declining.
+ *
+ * THE RING CLAUSE IS UNTOUCHED AND STILL FORECLOSES. It is left in `covers`
+ * word for word, and the assertions naming it are left exactly as they are. A
+ * four-part refusal is four claims; this promotion spent one of them and must
+ * not be read as having spent the list.
+ *
+ * AND ONE PART OF THE SURVIVING CLAUSE WAS UPGRADED RATHER THAN CARRIED. The new
+ * `covers` declines the FIRST ISOMORPHISM THEOREM by KIND and says why: the
+ * counting below reaches |G| = |image| × |kernel| and stops, where the theorem
+ * says the blocks themselves FORM A GROUP isomorphic to the image, which cannot
+ * be stated without a normal subgroup. That is a layering argument, so the next
+ * run meets a decline of the foreclosing kind there rather than a locating one —
+ * which is the shape the seventy-sixth asked future declines to be written in.
+ *
+ * ── WHY THIS SUBJECT, WHICH THIS TIME COSTS NOTHING TO ARGUE ──────────────
+ *
+ * The node declared `needs: ['subgroups-and-cosets']` and nothing else, and that
+ * endpoint is the concept directly below. So filing it here strands ZERO edges,
+ * the cheapest shape available, and the seventy-sixth's complaint that cost
+ * "ranks nothing" does not recur — cost ranks this decisively. The fourth
+ * departure into this subject in four promotions, and NO twenty-first subject:
+ * a wall between a group's subgroups and a map that preserves them would cut
+ * through the middle of one argument, since the kernel IS a subgroup and the
+ * blocks over an image value ARE its cosets.
+ *
+ * RULABILITY IS THE EASIEST OF THE FOUR SO FAR, and the reason is the mirror of
+ * the seventy-sixth's. What a group HAS is verdicts and what its subgroups have
+ * is counts; what a map between two groups has is counts the layer below cannot
+ * produce at all, because the kernel and the image are objects only a
+ * homomorphism defines. |G| = |image| × |kernel| is not the coset division
+ * rewritten — a learner holding only the concept below has no kernel to divide
+ * by. The three tasks are argued one at a time in tasks.ts.
+ *
+ * ── ARMATURE: THE REFILL BILL, PAID THE THIRTEENTH TIME ───────────────────
+ *
+ * Tellgrad's "nesting" slot again — its third emptying in three promotions, and
+ * the seventy-sixth recorded its own refill as THIN for exactly this reason. The
+ * refill is argued in armature.ts.
+ *
+ * WHAT THE NEXT RUN INHERITS. Recompute, and do not subtract the anchors. The
+ * live reading is in tests/atlas.mjs in this promotion's group, by name. The
+ * standing refusals are unchanged: `combinatorial-identities` and
+ * `non-euclidean-geometry` on their canonical grounds, `rings` on the ring
+ * clause's layering, `graph-algorithms` on the rulability ground argued above
+ * and now written into ontology-relations.ts' own header so the next run finds
+ * it where it looks. SEVEN remain floor-blocked, and the thing a run must NOT do
+ * is lower the stub floor, delete its assertion, or merge two areas.
+ *
+ * ── THE SEVENTY-EIGHTH AUTHORED NOTHING, AND THE REASON IS THE PARAGRAPH
+ *    ABOVE READ ONE COLUMN SHORT ─────────────────────────────────────────────
+ *
+ * That paragraph is where the next run looks, which is why the correction goes
+ * here rather than in a note of its own. Everything it computes is right and
+ * the seventy-eighth reproduced all of it exactly: sixteen ready, seven
+ * floor-blocked, NINE past the hard guard. What it then said — in its own
+ * record, and matching its group in tests/atlas.mjs — is that the honest
+ * openings are "the six remaining anchors, each costing a refill argument
+ * twelve promotions have paid".
+ *
+ * ALL SIX OF THOSE ANCHORS ARE REFUSED. `constructions`,
+ * `graphs-of-functions` and `supremum-and-completeness` are three of the four
+ * on the canonical list the paragraph above names only two of —
+ * ontology-quantifiers.ts states all four, restated in ontology-proof.ts,
+ * ontology-sets.ts, ontology-logic.ts and ontology-arithmetic.ts.
+ * `sampling-and-bias` is refused at length in ontology-chance.ts on the same
+ * ground. `quotient-groups` is foreclosed by THIS subject's own `covers`, by
+ * the first-isomorphism-theorem clause the seventy-seventh deliberately wrote
+ * as a decline of kind. And `graph-algorithms` is refused by the
+ * seventy-seventh ITSELF, thirty lines below the conjunct that lists it as an
+ * anchor, in the same test group.
+ *
+ * SO THE THIRD INSTANCE OF ONE FAULT, EACH TIGHTER THAN THE LAST. The
+ * seventy-sixth read an anchor as a block and called the field empty; the
+ * seventy-seventh found that one FILE held both readings with nothing
+ * comparing them; here one GROUP holds both, and the contradicting conjuncts
+ * are thirty lines apart. The guards do not compose into two columns but
+ * THREE, and only the first two can refuse anything:
+ *
+ *   1. THE FLOOR — hard. Relieving it merges two learner-facing areas, which
+ *      atlas-foundations.ts reserves for a person.
+ *   2. THE CONTENT REFUSAL — hard until re-read on the merits. Six promotions
+ *      have overturned one; the tests for doing so honestly are the
+ *      shape-versus-move reading, the seventy-third's "the number must not be
+ *      producible WITHOUT the concept", and the sixty-eighth's three kinds.
+ *   3. THE ARMATURE ANCHOR — a COST, never a block, and it ranks nothing. A
+ *      factor that only ever adds work to one side of a choice must not decide
+ *      one, which is the rule ontology-chance.ts states and which cuts both
+ *      ways: it may not block a candidate, and it may not nominate one either.
+ *
+ * Subtracting column 3 is how five runs reached "empty". Subtracting only
+ * column 1 and stopping, which is the repair the seventy-seventh asserted, is
+ * how this one would have reached "nine openings". The candidate set is
+ * (ready) minus (1) minus (2), and today it is EMPTY — nine past the floor,
+ * nine refused, named one-for-one in this promotion's group in tests/atlas.mjs
+ * so that the comparison nothing performed is now performed on every run.
+ *
+ * AND ONE REFUSAL GAINED A SECOND, STRONGER GROUND WORTH RECORDING, because
+ * the one it already had is of the expiring kind. `supremum-and-completeness`
+ * is canonically declined on rulability — "a claim about a set whose bound is
+ * not attained" — which names an answer's SHAPE, and five of the six overturns
+ * in this build were shape refusals. It does not matter here: atlas-analysis.ts
+ * declines the whole AREA on kind, in its file header and again in
+ * `real-analysis`' `covers`, holding that "real-analysis comes AFTER the
+ * calculus it re-proves rather than before it... a reader with no prior belief
+ * about the derivative has nothing for the rigour to be rigorous about". Not
+ * one node of `limits-and-continuity`, `differential-calculus`,
+ * `integral-calculus` or `real-analysis` has been authored — all four carry no
+ * `departed` list at all — so that concept cannot be the first written
+ * material in analysis however its shape refusal is read later.
+ *
+ * WHAT A RUN ARRIVING HERE SHOULD DO. Recompute; subtract the floor; then read
+ * the nine refusals rather than counting the anchors. If the arithmetic still
+ * comes out at nine-and-nine, the authoring work is not here — socratic
+ * coverage and the floor decision are, and the second belongs to a person.
+ *
+ * ── THE SEVENTY-NINTH ALSO AUTHORED NOTHING, AND SPENT THE RUN CLOSING THE
+ *    ONE OPENING THAT WAS STILL OPEN ─────────────────────────────────────────
+ *
+ * The arithmetic reproduced a third time — 193 nodes, 117 authored, 19 areas,
+ * 20 subjects, SIXTEEN ready, SEVEN floor-blocked, nine past the hard guard,
+ * nine refused. Nothing above needs correcting. But the seventy-seventh listed
+ * THREE honest openings for `rings` and the seventy-eighth answered only two of
+ * them: it argued that the ring clause forecloses (which is the first opening,
+ * declined) and it left the canonical refusals standing (the third). The
+ * SECOND — "find it another host" — it did not run. It recorded `rings` in a
+ * refusal table with `OPERATIONS_AND_AXIOMS.covers` as the ground, which reads
+ * as a content refusal, and a host's decline is not one.
+ *
+ * THAT DISTINCTION IS NOT A QUIBBLE; IT IS THE SIXTY-NINTH'S WHOLE RESULT.
+ * `functions-formally` sat in two runs' refusal tables on the strength of
+ * `relations-and-orders` declining it on KIND — "a restriction ON a relation,
+ * so it belongs one layer up" — and the sixty-ninth took it into
+ * `functions-and-inverses` WITHOUT overturning that decline, because a refusal
+ * is a sentence a subject writes about its OWN syllabus. The ring clause has
+ * exactly that shape, down to the word: "a layer nothing HERE reaches".
+ *
+ * SO THE SWEEP WAS RUN, AND IT COMES BACK EMPTY. That is the finding, and it is
+ * a different fact from "the clause forecloses":
+ *
+ *  - `operations-and-axioms` holds BOTH `groups` and `binary-operations` and is
+ *    the only authored subject that holds either, so it is the only subject
+ *    whose shipped prose already states the four demands a ring is DEFINED by.
+ *    It declines the concept on kind.
+ *  - `rational-expressions` holds the other `needs`, `polynomial-arithmetic`,
+ *    and is the only other eligible host by the sixty-ninth's test. Its own
+ *    `covers` writes the concept out, not by naming rings but by SCOPE: "Real
+ *    coefficients, one variable." A ring's examples are the integers, the
+ *    residues mod 6 and the 2×2 matrices, and not one of the three is a real
+ *    polynomial in one variable. A scope sentence is the revisable kind of
+ *    decline, but revising THIS one does not help — widening that subject to
+ *    carry Z/6 and matrices is not a boundary adjustment, it is a different
+ *    subject wearing the name.
+ *  - Every other authored subject holds neither endpoint, so it pays the
+ *    maximum stranding cost AND has to import the axioms in prose.
+ *  - A twenty-first subject at the layer the ring clause itself names — two
+ *    operations and a law relating them — is the one remaining filing, and it
+ *    is a learner-facing map decision of the same kind as the area merge. The
+ *    seventy-eighth has already put the neighbouring half of it to a person as
+ *    an open question: whether this subject's ceiling is FIXED or MOVING, given
+ *    four consecutive departures each raising it a layer and then declining the
+ *    next one.
+ *
+ * WHAT THIS CHANGES FOR THE NEXT RUN. The openings are now TWO, not three, and
+ * both are a person's: overturn the ring layering, or rule on a twenty-first
+ * subject. tests/atlas.mjs asserts the sweep rather than the conclusion — the
+ * holder of `groups`, the holder of `polynomial-arithmetic`, and that subject's
+ * scope sentence — so a run that moves any of the three is told, and a run that
+ * authors `rings` turns the check off rather than reddening it. The thing a run
+ * must NOT do is still the same: do not lower the stub floor, do not delete its
+ * assertion, and do not merge two areas.
  */
 
 import type { Concept, ConceptEdge, ConceptOntology, Subject } from './types'
@@ -549,8 +1024,9 @@ const subject: Subject = {
   id: 'operations-and-axioms',
   name: 'Operations and axioms',
   covers:
-    'What a RULE has to satisfy before anything can be proved about it, and the FIRST structure '
-    + 'the satisfied demands name — but none of the structures built on top of that one. An '
+    'What a RULE has to satisfy before anything can be proved about it, the FIRST structure '
+    + 'the satisfied demands name, and the first thing that structure lets you do INSIDE itself '
+    + '— but none of the structures built on top of it. An '
     + 'OPERATION on a set S is a function taking an '
     + 'ORDERED pair of members of S to a member of S, and "on S" is two demands run together: '
     + 'every pair gets an answer, and every answer lands back in S. Those two come first because '
@@ -598,9 +1074,56 @@ const subject: Subject = {
     + 'different orders among them — 1 for doing nothing, 3 for each rotation, 2 for each '
     + 'reflection — so an order is a fact about the member and not about the group. And it is '
     + 'counted rather than divided: the 240° rotation has order 3, because 240, 480 and 720 are '
-    + 'the totals and 720° is two whole turns, while 360 ÷ 240 is not even a whole number. What '
-    + 'is NOT here is a boundary rather than a backlog. No subgroups, no cosets, no Lagrange and '
-    + 'no homomorphisms, which are `abstract-algebra`\'s; and no RINGS, which need a second '
+    + 'the totals and 720° is two whole turns, while 360 ÷ 240 is not even a whole number. '
+    + 'Then what a group lets you do INSIDE itself, which is the one layer up this subject also '
+    + 'holds: a SUBGROUP is a subset that is a group under the SAME operation, and in a finite '
+    + 'group CLOSURE is the whole test — associativity is inherited, and the copies of a member '
+    + 'return to the identity, so the identity and every inverse arrive among them rather than '
+    + 'having to be added. {e, r, r²} and {e, s₁} are subgroups of the triangle\'s six and their '
+    + 'sizes are the orders of r and s₁; {e, s₁, s₂} holds the identity and inverts every member '
+    + 'it has and is still not one, because s₁ then s₂ is a rotation. Closure stops being '
+    + 'sufficient the moment the group is infinite: the positive integers under addition are '
+    + 'closed and have no identity. The COSET g ∗ H is the set of g ∗ h over H, every coset has '
+    + 'exactly as many members as H because g can be cancelled, and "lies in the same coset" is '
+    + 'an equivalence relation — so the cosets partition the group. What a group adds to an '
+    + 'ordinary partition is that the blocks are all the SAME SIZE, which is what makes their '
+    + 'number a DIVISION; an equivalence relation on twelve members is free to cut them 5, 4 and '
+    + '3, and that cannot be counted by dividing. {e, s₁} cuts the six into three blocks of two '
+    + 'and {e, r, r²} into two of three, and a block is named by every member of it, not by the '
+    + 'one it was built from. Counting the group block by block gives |G| = c × |H| with c a '
+    + 'count, so a subgroup\'s order DIVIDES the group\'s — LAGRANGE\'S THEOREM — and since the '
+    + 'copies of a member form a subgroup, so does every member\'s order. The use of it is the '
+    + 'negative one: a group of 6 can have no subgroup of 4 and no member of order 4, which '
+    + 'disposes of all fifteen 4-member subsets without composing a pair. It does not run '
+    + 'backwards, and that every divisor is some subgroup\'s size is a different question left '
+    + 'open here. Then what happens when two groups are put side by side, which is the second '
+    + 'layer up this subject also holds: a HOMOMORPHISM is a map with f(a ∗ b) = f(a) ∘ f(b), '
+    + 'one equation and nothing else, and it FORCES the identity to the identity and each '
+    + 'inverse to the inverse of the image rather than demanding them. So sending a rotation of '
+    + 'the triangle to 1 and a reflection to −1 is a homomorphism onto {1, −1} under '
+    + 'multiplication, checked in three cases because a sign depends only on the kind of the '
+    + 'symmetry; f(n) = n + 1 on the integers is refused in one line for sending 0 to 1; and '
+    + 'f(n) = n² is the instructive refusal, passing that test and failing the equation at '
+    + 'f(1 + 1) = 4 against 2, the two sides differing by 2ab and so agreeing only on the pair '
+    + 'anybody tries first. The KERNEL is what goes to the identity and the IMAGE is what is '
+    + 'reached; both are subgroups, the members sharing an image value are a COSET of the '
+    + 'kernel, so |G| = |image| × |kernel| — 2 × 3 = 6 for the sign map, whose kernel is the '
+    + 'three rotations and whose two blocks are the cosets already listed above. One-to-one is '
+    + 'therefore the kernel being the identity alone, decided with no pair compared. An '
+    + 'ISOMORPHISM is one-to-one AND onto, and the two halves fail separately: the map sending '
+    + 'rotations to e and reflections to s₁ fails both, where including {e, r, r²} into the six '
+    + 'is one-to-one and misses 6 − 3 = 3. The use is again the negative one, now on two orders '
+    + 'rather than one: an image divides |G| by the block count and |H| by Lagrange, so between '
+    + 'a group of 6 and a group of 4 every image is 1 or 2 and no one-to-one map exists at all. '
+    + 'Equal orders grant nothing in return — an isomorphism preserves every member\'s order, so '
+    + 'a group matching the triangle must have three members of order 2 — and whether some other '
+    + 'group of 6 fails that is left open here exactly as Lagrange\'s converse is. '
+    + 'What is NOT here is a boundary rather than a backlog. No normal subgroups and no '
+    + 'quotients, which are `abstract-algebra`\'s, and with them the FIRST ISOMORPHISM THEOREM: '
+    + 'the counting above says |G| = |image| × |kernel| and stops there, where the theorem says '
+    + 'the blocks THEMSELVES form a group isomorphic to the image, which needs a normal subgroup '
+    + 'to state and is a decline of kind rather than of scope. And no RINGS, which need '
+    + 'a second '
     + 'operation and a law relating the two, a layer nothing here reaches because no more than '
     + 'one operation is ever in play at a time. SYMMETRIES ARE NOT COUNTED HERE and neither is '
     + 'the composition of two reflections worked out: counting a figure\'s symmetries and '
@@ -1316,10 +1839,783 @@ const CONCEPTS: Concept[] = [
       },
     ],
   },
+  {
+    id: 'subgroups-and-cosets',
+    name: 'Subgroups, cosets and Lagrange',
+    subjectId: subject.id,
+    scope: {
+      id: 'subgroups-and-cosets',
+      label: 'Subgroups, cosets and Lagrange',
+      /*
+       * The map node's `terms` as the hint and its pattern unchanged, for the
+       * reason both concepts above give: widening a pattern while writing the
+       * material moves the recognition figure in tests/atlas.mjs and the
+       * written-concept count in the same edit, and afterwards there is no way to
+       * say which change moved which.
+       *
+       * ITS THIRD BRANCH IS DEAD, AND IT IS THE THIRD INSTANCE OF THE SAME FAULT
+       * IN THIS SUBJECT'S NEIGHBOURHOOD. `lagrange('|’)?s theorem \(group
+       * theory\)` sits INSIDE an alternation closed by a trailing `\b`, and a
+       * word boundary after a `)` needs a word character on the other side —
+       * which the end of a title does not supply. So "Lagrange's theorem (group
+       * theory)" matches NOTHING, exactly as `binary-operations`' `magma
+       * \(algebra\)` does not, and unlike `groups`' first branch, which is
+       * anchored at `^` and sits outside the group the `\b` closes. Tested rather
+       * than reasoned about, and asserted in tests/concepts-logic.mjs beside the
+       * other two so the three sit together.
+       *
+       * IT IS NOT FIXED HERE, and that is the established discipline rather than
+       * laziness. `conceptsInOffering` sorts matched concepts by pattern SOURCE
+       * LENGTH, so lengthening or re-bracketing a pattern silently reorders every
+       * collision it takes part in. The two live branches carry the concept:
+       * "Subgroup", "Coset" and "Index of a subgroup" all match, which is the
+       * content of the first two points and of the third's arithmetic.
+       *
+       * THE RECALL SHORTFALL IS "Lagrange's theorem (group theory)" AND "Cyclic
+       * group". The first is the dead branch above, so the miss is the fault and
+       * not a second thing. The second is deliberate: `groups` takes "Cyclic
+       * group" and the first point below is where a cyclic subgroup is built, so
+       * the two concepts genuinely disagree about that title. It is left with
+       * `groups` because that pattern already shipped and a recognition decision
+       * is worth a change of its own.
+       *
+       * AND IT CLAIMS ONE TITLE THAT IS NOT ITS OWN: "Normal subgroup" matches
+       * the first branch, and a normal subgroup is `quotient-groups`, whose node
+       * pattern matches it too. That collision is PRE-EXISTING and unchanged by
+       * this promotion — both patterns are the map's, and `composeAtlas` expands
+       * every node into a `Concept`, so two entries already came back for that
+       * title before this material existed. Recorded rather than repaired, for
+       * the sorting reason above; whoever authors `quotient-groups` inherits it
+       * and should settle it then, when both ends are material.
+       */
+      hint: 'subgroup coset lagrange theorem index cyclic subgroup',
+      match: /\b(subgroup|coset|lagrange('|’)?s theorem \(group theory\))\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'reduce-the-subgroup-test-to-closure-and-say-why-the-rest-is-free',
+        statement:
+          'Produce the copy of a member that inverts it, and so read the subgroup test as '
+          + 'CLOSURE alone in a finite group — associativity inherited, and the identity and '
+          + 'the inverses arriving among the copies rather than having to be found. And so '
+          + 'decide of a subset whether it is a subgroup, having met one that contains the '
+          + 'identity and inverts every member it holds and is still not one.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'count-the-blocks-a-subgroup-cuts-a-group-into',
+        statement:
+          'Produce the number of cosets a subgroup cuts a group into, and so count blocks by '
+          + 'DIVIDING — which is legitimate only because a group forces its blocks to be the '
+          + 'same size, where an equivalence relation in general is free to cut unevenly. '
+          + 'Produce that count again for a larger subgroup of the same group, and so find that '
+          + 'the number of blocks and the size of each move against one another.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'read-lagrange-backwards-to-rule-a-size-out-without-searching',
+        statement:
+          'Produce the order of a group from a member\'s order and the number of blocks its '
+          + 'copies cut, and so state LAGRANGE — a subgroup\'s order, and therefore a member\'s '
+          + 'order, divides the group\'s. And so rule out a subgroup size or a member order '
+          + 'that does not divide, without examining a single subset — the direction the '
+          + 'theorem is actually used in, and one the converse does not run in.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'in-a-finite-group-closure-is-the-whole-subgroup-test',
+        conceptId: 'subgroups-and-cosets',
+        statement:
+          'A SUBGROUP is a subset of a group that is a group under the SAME operation. Three of '
+          + 'the demands come free: associativity holds for every triple of the whole group, so '
+          + 'it holds for every triple of a subset, and in a FINITE group the copies of a '
+          + 'member run out and return to the identity — so a non-empty closed subset already '
+          + 'contains the identity and an inverse for each member it holds. CLOSURE is the '
+          + 'whole test. The subgroup a single member generates is the set of its copies, and '
+          + 'it has exactly as many members as that member\'s ORDER.',
+        position: 1,
+        workedExample: {
+          problem:
+            'Take the six symmetries of an equilateral triangle under "do one and then the '
+            + 'other": e for doing nothing, r for the rotation sending 1 to 2, 2 to 3 and 3 to '
+            + '1, r² for the other rotation, and s₁, s₂, s₃ for the reflections fixing vertices '
+            + '1, 2 and 3. Which of {e, r, r²}, {e, s₁} and {e, s₁, s₂} are subgroups?',
+          subgoals: [
+            {
+              label: 'Cut the four demands down to one, using the order the layer below counted',
+              detail:
+                'A subgroup has to meet everything a group does, and three of those are already '
+                + 'settled. Associativity is a statement about every triple, and restricting to '
+                + 'fewer members puts no triple at risk. For the other two, `groups` establishes '
+                + 'that in a finite group every member a has an ORDER n — the smallest count of '
+                + 'copies with aⁿ the identity. So a closed subset holding a holds a², a³, …, '
+                + 'aⁿ; the last of those IS the identity, and a^(n−1) composed with one more a '
+                + 'is aⁿ, so a^(n−1) is a\'s inverse and is in the subset too. Nothing has to be '
+                + 'added from outside, and closure is all that is left to check.',
+              socratic:
+                'You are about to test a subset against three demands, and it is worth asking '
+                + 'first how many of them can actually fail. Associativity is a claim about '
+                + 'every triple — can taking fewer members break a claim like that? Now suppose '
+                + 'the subset is closed and holds a member a, and bring in what the order of a '
+                + 'tells you about its copies: which copy is the identity, and which one undoes '
+                + 'a? So which single demand is the test?',
+            },
+            {
+              label: 'Test the two that pass, and read their sizes off the orders',
+              detail:
+                '{e, r, r²}: r ∗ r = r², r ∗ r² = e, r² ∗ r² = r, and e composed with anything '
+                + 'is that thing — closed, so a subgroup. It has 3 members, and r\'s order is 3. '
+                + '{e, s₁}: the only product not immediate is s₁ ∗ s₁, and a reflection done '
+                + 'twice returns every vertex, so that is e — closed, so a subgroup. It has 2 '
+                + 'members, and s₁\'s order is 2. Each of these is the full set of copies of one '
+                + 'member, which is why its size is that member\'s order rather than a '
+                + 'coincidence.',
+              socratic:
+                'Take {e, r, r²} and do the only work left: compose each pair and ask whether '
+                + 'the answer is in the set. Then do {e, s₁}, where one product needs thinking '
+                + 'about and the rest are immediate. Each set turns out to be all the copies of '
+                + 'a single member — so put the size of each beside the ORDER of that member. '
+                + 'What is that agreement telling you about where a subgroup can be got from?',
+            },
+            {
+              label: 'Break the subset that looks safest, and name which demand it fails',
+              detail:
+                '{e, s₁, s₂} passes both checks a reader reaches for first: it contains the '
+                + 'identity, and every member is its own inverse, each reflection undoing '
+                + 'itself. But s₁ ∗ s₂ escapes it. s₁ sends 1→1, 2→3, 3→2 and s₂ sends 1→3, '
+                + '2→2, 3→1, so doing s₁ and then s₂ sends 1 to 1 and then to 3, 2 to 3 and '
+                + 'then to 1, and 3 to 2 and then to 2 — that is 1→3, 2→1, 3→2, which is r². '
+                + 'Closure fails and that is enough. A subset can hold the identity and invert '
+                + 'every member it has and still not be a subgroup.',
+              socratic:
+                'Here is a subset that survives the two checks you would reach for: {e, s₁, s₂} '
+                + 'has the identity, and each of its reflections undoes itself. Follow vertex 1 '
+                + 'through s₁ and then s₂, then vertex 2, then vertex 3, and name the symmetry '
+                + 'you land on. Is it in the set? So what does finding an identity and finding '
+                + 'inverses actually settle, and what does it not?',
+            },
+            {
+              label: 'Change the group to an infinite one, where closure stops being enough',
+              detail:
+                'The argument in the first step leaned on every member having an order, and '
+                + '`groups` says only a FINITE group guarantees that. So the rule is about '
+                + 'finite groups and the integers under addition show why. The positive '
+                + 'integers are closed — a sum of two of them is one of them — and they are not '
+                + 'a subgroup: 0 is not among them and no member has an inverse there. The '
+                + 'multiples of 4 are the infinite case done properly, closed and holding 0 and '
+                + 'holding −4k beside every 4k. Closure is the whole test only where the copies '
+                + 'come back round.',
+              socratic:
+                'Your argument used the fact that every member has an order, and the layer below '
+                + 'says that needs the group to be finite — so go looking for the failure. In '
+                + 'the integers under addition, take the positive integers: are they closed? Now '
+                + 'look for the identity. Which demand have you lost, and what would you have to '
+                + 'add to the set to get it back?',
+            },
+          ],
+          answer:
+            '{e, r, r²} and {e, s₁} are subgroups, with 3 and 2 members — the orders of r and '
+            + 'of s₁. {e, s₁, s₂} is not: s₁ ∗ s₂ is r², which lies outside it, so closure '
+            + 'fails even though the identity and every inverse are present',
+        },
+      },
+      {
+        id: 'cosets-are-blocks-of-equal-size-which-is-what-licenses-dividing',
+        conceptId: 'subgroups-and-cosets',
+        statement:
+          'For a subgroup H and a member g, the COSET g ∗ H is the set of g ∗ h as h runs '
+          + 'through H. Every coset has exactly as many members as H, because g ∗ h₁ = g ∗ h₂ '
+          + 'forces h₁ = h₂ once both sides are composed with g\'s inverse. "Lies in the same '
+          + 'coset" is an equivalence relation, so its classes cover the group and do not '
+          + 'overlap. What a group adds to an ordinary partition is that the blocks are all the '
+          + 'SAME SIZE — and that is what makes the number of blocks a DIVISION. Different '
+          + 'members name the same coset.',
+        position: 2,
+        workedExample: {
+          problem:
+            'With the same six symmetries, list the cosets of H = {e, s₁}, and then the cosets '
+            + 'of the larger subgroup K = {e, r, r²}.',
+          subgoals: [
+            {
+              label: 'Build the blocks from H, one representative at a time',
+              detail:
+                'e ∗ H = {e, s₁}. For r ∗ H, the second member is r ∗ s₁: r sends 1→2 and s₁ '
+                + 'sends 2→3, so 1→3; r sends 2→3 and s₁ sends 3→2, so 2→2; r sends 3→1 and s₁ '
+                + 'fixes 1, so 3→1. That is the reflection fixing vertex 2, so r ∗ H = {r, s₂}. '
+                + 'The same way, r² ∗ s₁ sends 1→2, 2→1 and 3→3, which is s₃, so r² ∗ H = '
+                + '{r², s₃}. Three blocks of 2, and 3 × 2 = 6 accounts for every symmetry once.',
+              socratic:
+                'A coset is built by composing one fixed member with everything in the subgroup, '
+                + 'so each one costs you |H| compositions and no more. Start from e, then from '
+                + 'r, then from r². For each, follow all three vertices through the two '
+                + 'symmetries in turn and name what you land on. When you have the blocks, count '
+                + 'them and count their members — does anything appear twice, and is anything '
+                + 'left out?',
+            },
+            {
+              label: 'Rebuild one block from a different member of it',
+              detail:
+                's₂ lies in r ∗ H, so building from s₂ instead ought to return the same block. '
+                + 's₂ ∗ H = {s₂, s₂ ∗ s₁}, and s₂ ∗ s₁ sends 1 to 3 and then to 2, 2 to 2 and '
+                + 'then to 3, and 3 to 1 and then to 1 — that is 1→2, 2→3, 3→1, which is r. So '
+                + 's₂ ∗ H = {s₂, r}, the same two members as r ∗ H. A coset is a BLOCK, and '
+                + 'every member of it names it; the member you happened to start from is not '
+                + 'part of the answer.',
+              socratic:
+                'You built {r, s₂} starting from r. Now start from s₂ instead and compose it '
+                + 'with each member of H. Before computing, say what you expect and why. Then '
+                + 'compute, and if the block comes back the same, say what that means about the '
+                + 'representative — is it a property of the coset at all?',
+            },
+            {
+              label: 'Settle why every block has the same size, which is what the division needs',
+              detail:
+                'Sending h to g ∗ h sends different members of H to different members of g ∗ H: '
+                + 'if g ∗ h₁ and g ∗ h₂ agree, compose each with g\'s inverse and h₁ = h₂. So '
+                + 'g ∗ H has exactly |H| members whatever g is. `relations` already gives the '
+                + 'partition — the classes of an equivalence relation cover and do not overlap '
+                + '— but it pointedly does NOT give equal classes: it cuts {1, 2, 3, 6} by '
+                + 'parity into two classes of 2, and sets a cut into classes of 5, 4 and 3 '
+                + 'beside it as an equally good partition of twelve members. An uneven cut '
+                + 'cannot be counted by dividing. The group structure is what rules uneven out.',
+              socratic:
+                'Two blocks, both built the same way from the same subgroup — why could they not '
+                + 'come out different sizes? Suppose two of the products g ∗ h came out equal: '
+                + 'what can you compose both sides with, and what does that force about the two '
+                + 'h? Now set that against the partitions `relations` allows, where classes of '
+                + '5, 4 and 3 are as legitimate as three classes of 4: if you only knew you had '
+                + 'a partition, could you get the number of blocks by dividing?',
+            },
+            {
+              label: 'Do it again with the larger subgroup and watch the two counts trade',
+              detail:
+                'K = {e, r, r²} has 3 members. e ∗ K is K itself. s₁ ∗ K = {s₁, s₁ ∗ r, '
+                + 's₁ ∗ r²}: s₁ ∗ r sends 1→2, 2→1, 3→3, which is s₃, and s₁ ∗ r² sends 1→3, '
+                + '2→2, 3→1, which is s₂ — so s₁ ∗ K is the three reflections. Two blocks of 3, '
+                + 'and 2 × 3 = 6 again. The group has not changed, so a bigger subgroup means '
+                + 'fewer blocks and the product comes to the same six either way.',
+              socratic:
+                'Swap H for the larger K = {e, r, r²} and do the same work: start from e, then '
+                + 'from s₁, and name the members of each block. Before you count the blocks, '
+                + 'predict how many there will be from the size of K alone. Of the two numbers '
+                + '— how many blocks, how big each is — which changed when you enlarged the '
+                + 'subgroup, and what happened to their product?',
+            },
+          ],
+          answer:
+            'H = {e, s₁} has three cosets — {e, s₁}, {r, s₂} and {r², s₃} — each of 2 members. '
+            + 'K = {e, r, r²} has two, the rotations and the reflections, each of 3. Both times '
+            + 'the blocks are equal and cover the six exactly once, so the number of them is 6 '
+            + 'divided by the size of the subgroup',
+        },
+      },
+      {
+        id: 'lagrange-divides-and-the-use-of-it-is-the-negative-one',
+        conceptId: 'subgroups-and-cosets',
+        statement:
+          'The cosets of H are blocks of |H| members each and they cover G exactly once, so |G| '
+          + 'is the number of blocks times |H| — and therefore the order of a subgroup DIVIDES '
+          + 'the order of the group. That is LAGRANGE\'S THEOREM. Since the copies of a member '
+          + 'form a subgroup, the ORDER of every member divides |G| as well. The use of it is '
+          + 'the negative one: a number that does not divide rules a subgroup or a member out '
+          + 'with nothing examined. It does not run backwards — that every divisor is the size '
+          + 'of some subgroup is a different question, and not one settled here.',
+        position: 3,
+        workedExample: {
+          problem:
+            'A group has 6 members. Which subgroup sizes and which member orders are possible, '
+            + 'and which are ruled out? Then check the verdict against the six symmetries of an '
+            + 'equilateral triangle.',
+          subgoals: [
+            {
+              label: 'Count the group block by block, and read the product as divisibility',
+              detail:
+                'Every coset of H has |H| members and every member of G lies in exactly one of '
+                + 'them, so counting G one block at a time gives |G| = c × |H|, where c is the '
+                + 'number of blocks. c counts blocks, so it is a whole number — and that is the '
+                + 'entire content of the theorem: |H| divides |G|. Nothing about which group it '
+                + 'was got used, only that the blocks are equal and that they cover.',
+              socratic:
+                'You have blocks all of one size, covering the group with no overlap. Count the '
+                + 'group by counting blocks: write |G| using the number of blocks and the size '
+                + 'of each. What kind of number does a count of blocks have to be, and what '
+                + 'does that force about |H| and |G|?',
+            },
+            {
+              label: 'List the divisors, and say what the theorem forbids',
+              detail:
+                'The divisors of 6 are 1, 2, 3 and 6, so those are the only possible subgroup '
+                + 'sizes. A subgroup of 4 members is impossible: it would need 6 = c × 4, and '
+                + 'c = 1.5 is not a count of blocks. Notice what was avoided — a 6-member group '
+                + 'has 15 subsets of size 4, and the theorem rules out all fifteen at once '
+                + 'without composing a single pair.',
+              socratic:
+                'Write down the divisors of 6; those are your candidate subgroup sizes. Now take '
+                + 'a size that is not among them, say 4, and put it into |G| = c × |H|: what '
+                + 'value would c have to take, and why is that impossible? Then count the '
+                + '4-member subsets a 6-member group has — how many of them have you just '
+                + 'disposed of in one line?',
+            },
+            {
+              label: 'Carry it over to members, through the subgroup a member generates',
+              detail:
+                'The copies of a member form a subgroup with exactly as many members as the '
+                + 'member\'s order, by the first point. So a member\'s order IS a subgroup size, '
+                + 'and divides |G| for the same reason. In a group of 6 no member can have order '
+                + '4 or 5. Against the triangle: `groups` found the six orders to be 1 for doing '
+                + 'nothing, 3 for each rotation and 2 for each reflection — all of 1, 2 and 3 '
+                + 'divide 6, and no 4 or 5 appears anywhere.',
+              socratic:
+                'The theorem is about subgroups, and you want it to say something about '
+                + 'individual members. The first point gives you the bridge — what do the copies '
+                + 'of a member form, and how many members does it have? So what does Lagrange '
+                + 'now say about the order of any member? Check it against the six orders the '
+                + 'layer below counted for the triangle: could any one of them have been 4?',
+            },
+            {
+              label: 'Refuse the converse, which is the over-reading this point invites',
+              detail:
+                'Lagrange runs one way. It does not promise a subgroup of every divisor. The '
+                + 'triangle happens to have one of each — {e} of size 1, {e, s₁} of size 2, '
+                + '{e, r, r²} of size 3, and all six of size 6 — but that was checked by hand '
+                + 'here, not deduced. The converse is a separate question and nothing above has '
+                + 'any bearing on it, so finding the four does not license the general claim.',
+              socratic:
+                'You have ruled out a subgroup of size 4 in a group of 6. Try the opposite '
+                + 'direction: does |G| = c × |H| hand you a subgroup of size 3? Say exactly what '
+                + 'the equation claims and what it is silent about. Then go and find a subgroup '
+                + 'of each divisor of 6 inside the triangle — and once you have all four, does '
+                + 'finding them prove anything at all beyond this one triangle?',
+            },
+          ],
+          answer:
+            'Only 1, 2, 3 and 6 are possible, those being the divisors of 6; sizes 4 and 5 are '
+            + 'ruled out, and so are member orders 4 and 5. The triangle agrees — its orders '
+            + 'are 1, 3, 3, 2, 2, 2 — and it does carry a subgroup of each of the four sizes, '
+            + 'which is a fact about the triangle and not something Lagrange promises',
+        },
+      },
+    ],
+  },
+  {
+    id: 'group-homomorphisms',
+    name: 'Homomorphisms and isomorphism',
+    subjectId: subject.id,
+    scope: {
+      id: 'group-homomorphisms',
+      label: 'Homomorphisms and isomorphism',
+      /*
+       * The map node's `terms` as the hint and its pattern unchanged, like every
+       * promotion since the fourth and for the reason all three concepts above
+       * give: widening a pattern while writing the material moves the
+       * recognition figure in tests/atlas.mjs and the written-concept count in
+       * one edit, and afterwards there is no way to say which change moved
+       * which.
+       *
+       * ALL THREE BRANCHES ARE LIVE, which makes this the first concept of the
+       * subject with no dead alternative in its pattern — and the reason is
+       * structural rather than lucky. The fault the other two carry is a
+       * parenthesised branch closed by a trailing `\b`: a word boundary after a
+       * `)` needs a word character on the other side, and the end of a title
+       * does not supply one, so `binary-operations`' `magma \(algebra\)` and
+       * `subgroups-and-cosets`' `lagrange('|’)?s theorem \(group theory\)` both
+       * match nothing. This pattern has no parentheses inside the alternation at
+       * all. "Group homomorphism", "Group isomorphism" and "Isomorphism theorem"
+       * each end in a word character, so each matches. Tested rather than
+       * reasoned about, beside the two assertions that the others are dead.
+       *
+       * THE RECALL SHORTFALL IS "Kernel (algebra)" AND "Image (mathematics)",
+       * and both are genuine misses rather than near things — the kernel and the
+       * image are the whole of the second knowledge point. Neither matches,
+       * because the alternation takes "isomorphism" or a group with a noun after
+       * it and those two titles have neither. NOT widened here, for the sorting
+       * reason the concept below records at length: `conceptsInOffering` orders
+       * matched concepts by pattern SOURCE LENGTH, so lengthening a pattern
+       * silently reorders every collision it takes part in.
+       *
+       * AND IT CLAIMS ONE TITLE THAT IS ARGUABLY NOT ITS OWN, which is the
+       * MIRROR of the collision the concept below inherited rather than a second
+       * instance of it. "First isomorphism theorem" matches the third branch
+       * here, and `quotient-groups` — still a map node — names that theorem in
+       * its own `is` as the statement its material would be built on. So the
+       * title is contested between an authored concept and a node, where the
+       * concept below has "Normal subgroup" contested between two NODES. This
+       * one is therefore half repairable and half not, and it is left alone for
+       * now on the same ground: whoever authors `quotient-groups` meets both
+       * collisions at once, with material on both ends, and can settle them
+       * together.
+       */
+      hint: 'homomorphism isomorphism kernel image structure preserving',
+      match: /\b(group homomorphism|group isomorphism|isomorphism theorem)\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'read-a-homomorphism-as-one-equation-and-get-the-rest-free',
+        statement:
+          'Produce the image of a composition from the images of the two symmetries composed, '
+          + 'and so read a HOMOMORPHISM as the single equation f(a ∗ b) = f(a) ∘ f(b) — which '
+          + 'settles what KIND of thing a composition is without the composition being '
+          + 'performed. And so find that the identity and the inverses are not further demands '
+          + 'but consequences of that equation: a map sending the identity elsewhere is refused '
+          + 'in one line, while a map that sends it correctly can still fail, so the free facts '
+          + 'are necessary and never sufficient.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'measure-what-a-homomorphism-loses-with-the-kernel',
+        statement:
+          'Produce a group\'s size from the size of a KERNEL and the size of an IMAGE, and so '
+          + 'read the kernel as the measure of what the map LOSES — the members sharing one '
+          + 'image value being a coset of it, so blocks of one size, which is the layer below\'s '
+          + 'counting applied to a new subgroup rather than a new argument. And so decide '
+          + 'whether a homomorphism is ONE-TO-ONE from the kernel alone, with no pair of members '
+          + 'compared.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'separate-the-two-halves-of-isomorphism-and-refuse-a-map-by-size',
+        statement:
+          'Produce the number of members of the target that the map does not reach, and so hold '
+          + 'the two halves of ISOMORPHISM apart — nothing collapsed, measured by the kernel, '
+          + 'and nothing missed, measured by this shortfall — having met a map that fails one '
+          + 'half and passes the other. And so refuse a map from the two ORDERS alone, the image '
+          + 'having to divide both of them, before any rule has been proposed.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'a-homomorphism-is-one-equation-and-the-identity-comes-free',
+        conceptId: 'group-homomorphisms',
+        statement:
+          'A HOMOMORPHISM from a group G to a group H is a map f satisfying '
+          + 'f(a ∗ b) = f(a) ∘ f(b) for every pair, where ∗ is G\'s operation and ∘ is H\'s. '
+          + 'That one equation is the whole definition, and nothing more needs demanding: it '
+          + 'FORCES f to send G\'s identity to H\'s, and to send each inverse to the inverse of '
+          + 'the image. Read left to right it gives the image of a PRODUCT from the images of '
+          + 'the factors, which is how the kind of a composition is settled without composing. '
+          + 'So f(e) = e is a one-line refusal when it fails — and establishes nothing when it '
+          + 'holds.',
+        position: 1,
+        workedExample: {
+          problem:
+            'Three candidate maps. First, send each symmetry of the equilateral triangle to 1 '
+            + 'if it is a rotation and to −1 if it is a reflection, with ordinary '
+            + 'multiplication on {1, −1}. Second, f(n) = n + 1 on the integers under addition. '
+            + 'Third, f(n) = n² on the integers under addition. Which of the three are '
+            + 'homomorphisms?',
+          subgoals: [
+            {
+              label: 'Check the equation on the sign map by the KIND of each product, not the product',
+              detail:
+                'The target is a group and the layer below says so without being asked: '
+                + '`groups` found that multiplication on the integers gives an inverse to 1 and '
+                + '−1 only, so those two are exactly the members that survive, 1 is the '
+                + 'identity and each is its own inverse. Now the equation needs the sign of a '
+                + 'composition to agree with the product of two signs, and the sign depends '
+                + 'only on whether a symmetry is a rotation or a reflection — so three cases '
+                + 'cover all thirty-six pairs. Rotation then rotation is a rotation: r ∗ r = r², '
+                + 'and 1 × 1 = 1. Reflection then rotation is a reflection: s₁ ∗ r = s₃, and '
+                + '(−1) × 1 = −1. Reflection then reflection is a ROTATION: s₁ ∗ s₂ = r², and '
+                + '(−1) × (−1) = 1. All three agree, so it is a homomorphism.',
+              socratic:
+                'This map sends a symmetry to a sign, so its equation compares the sign of a '
+                + 'composition with the product of two signs. Thirty-six pairs is more work '
+                + 'than you need — what is the only thing about a composition that its sign can '
+                + 'depend on? Compose two reflections of the triangle and name what you land '
+                + 'on, then a reflection and a rotation, taking both from the layer below. For '
+                + 'each, put the sign of your answer beside the product of the two signs you '
+                + 'started with. How many cases did that leave, and do they agree?',
+            },
+            {
+              label: 'Refuse the second map in one line, using the identity the equation forces',
+              detail:
+                'Before testing pairs, test the identity — and the equation hands it over. '
+                + 'Putting b = a = e gives f(e) ∘ f(e) = f(e ∗ e) = f(e), and composing both '
+                + 'sides with the inverse of f(e) leaves f(e) equal to H\'s identity. The '
+                + 'inverse exists because H is a group, which is the only thing being used. So '
+                + 'f must send 0 to 0 here, and f(n) = n + 1 sends 0 to 1. That settles it, and '
+                + 'a pair confirms: f(1 + 1) = 3 while f(1) + f(1) = 4. The identity was never '
+                + 'demanded of f; it was derived, and that is exactly why its failure is a '
+                + 'refusal rather than a missing condition.',
+              socratic:
+                'This map is on the integers, so testing pairs will not finish. Look for a '
+                + 'cheaper refusal: put b = a = e into the equation and read what it says about '
+                + 'f(e) by itself — what can you compose both sides with, and what lets you? '
+                + 'Now apply the result to f(n) = n + 1: where does 0 go, and where did it have '
+                + 'to go? Then check one pair anyway — what does each side of the equation give '
+                + 'you at a = b = 1?',
+            },
+            {
+              label: 'Find the map that passes the cheap test and fails anyway',
+              detail:
+                'f(n) = n² sends 0 to 0, so the test just used is passed and says nothing. The '
+                + 'equation still fails: f(1 + 1) = 4 while f(1) + f(1) = 2. And the near miss '
+                + 'is computable rather than anecdotal — (a + b)² and a² + b² differ by 2ab, so '
+                + 'they agree exactly when one of the two is 0, which is the pair anybody '
+                + 'reaches for first. That is the same trap this subject already met in '
+                + 'associativity, where the two groupings of 2(a + b) differ by 2a − 2c and so '
+                + 'agree on every triple whose ends match. The forced facts are NECESSARY and '
+                + 'not sufficient: cheap when they fail, silent when they hold.',
+              socratic:
+                'Here is a map that survives the test you just used: n ↦ n², and 0 ↦ 0. Does '
+                + 'surviving it make the map a homomorphism? Take a = b = 1 and give both sides '
+                + 'of the equation. Then expand (a + b)² and a² + b² and subtract one from the '
+                + 'other: on exactly which pairs do they agree, and is the pair you would have '
+                + 'tested first among them?',
+            },
+            {
+              label: 'Read the inverse off the same equation, and watch an order DROP',
+              detail:
+                'One more substitution gives the other free fact. Putting b = a\'s inverse '
+                + 'gives f(a) ∘ f(a⁻¹) = f(a ∗ a⁻¹) = f(e), which the step above says is H\'s '
+                + 'identity — so f(a⁻¹) is the inverse of f(a), and the map carries undoing to '
+                + 'undoing without being asked to. On the sign map: r⁻¹ is r², both rotations, '
+                + 'both sent to 1, and 1 inverts itself; s₁⁻¹ is s₁, and −1 inverts itself. One '
+                + 'step further and the ORDER follows: if aⁿ is the identity then '
+                + 'f(a)ⁿ = f(aⁿ) is too, so the order of f(a) DIVIDES the order of a. It need '
+                + 'not equal it, and the triangle shows the gap — each rotation has order 3 and '
+                + 'its image has order 1, while each reflection has order 2 and its image order '
+                + '2. Divides, not matches.',
+              socratic:
+                'You got f(e) by putting b = a = e. Now put b = a⁻¹ instead and say what the '
+                + 'equation tells you about f(a⁻¹). Check it on the sign map for r, then for '
+                + 's₁. Then push one step further: if aⁿ is the identity, what is f(a)ⁿ? So '
+                + 'what must the order of f(a) have to do with the order of a — equal, or '
+                + 'something weaker? A rotation has order 3 and its image has order 1: which of '
+                + 'those two does that case rule out?',
+            },
+          ],
+          answer:
+            'The sign map is a homomorphism, checked at every pair through three cases because '
+            + 'a sign depends only on the kind of the symmetry. f(n) = n + 1 is not, refused in '
+            + 'one line because it sends 0 to 1 where the equation forces 0 ↦ 0, and confirmed '
+            + 'by f(1 + 1) = 3 against f(1) + f(1) = 4. f(n) = n² is not either, and it is the '
+            + 'instructive one: it does send 0 to 0, so the cheap test passes, and '
+            + 'f(1 + 1) = 4 against f(1) + f(1) = 2 fails the equation anyway',
+        },
+      },
+      {
+        id: 'the-kernel-measures-what-is-lost-and-the-blocks-are-its-cosets',
+        conceptId: 'group-homomorphisms',
+        statement:
+          'The KERNEL of f is the set of members G sends to H\'s identity; the IMAGE is the set '
+          + 'of members of H that f reaches. Both are subgroups — the kernel inside G, the image '
+          + 'inside H — so Lagrange applies to each. The members sharing one image value are a '
+          + 'COSET of the kernel, so they are blocks all of the kernel\'s size, and counting G '
+          + 'one block per image value gives |G| = |image| × |kernel|. So the kernel measures '
+          + 'precisely what is LOST, and f is ONE-TO-ONE exactly when the kernel is the identity '
+          + 'alone — the case where every block holds one member.',
+        position: 2,
+        workedExample: {
+          problem:
+            'Find the kernel and the image of the sign map on the triangle\'s six symmetries '
+            + 'and check the product. Then do the same for the map sending every rotation to e '
+            + 'and every reflection to s₁, from those six symmetries to themselves.',
+          subgoals: [
+            {
+              label: 'Collect the kernel, and argue it is a subgroup instead of checking it',
+              detail:
+                'The symmetries the sign map sends to 1 are e, r and r² — the three rotations, '
+                + 'which is {e, r, r²}, a set the layer below already built and tested for '
+                + 'closure. Three members. Its being a subgroup is not a coincidence of this '
+                + 'map: if f(a) and f(b) are both H\'s identity then f(a ∗ b) is the identity '
+                + 'composed with itself, which is the identity, so a ∗ b is in the kernel too. '
+                + 'That is closure, and closure is the whole subgroup test in a finite group by '
+                + 'the first point of the concept below. The kernel of any homomorphism is a '
+                + 'subgroup for that one reason.',
+              socratic:
+                'Go through the six symmetries and keep the ones the sign map sends to 1. Which '
+                + 'set is that, and where have you seen it before? Now get the general fact '
+                + 'rather than checking this case: if two members are both sent to the '
+                + 'identity, what does the one equation say about the image of their '
+                + 'composition? Which of the four subgroup demands does that settle, and why is '
+                + 'settling just that one enough here?',
+            },
+            {
+              label: 'Collect the image, and find that it indexes blocks you have already seen',
+              detail:
+                'Both 1 and −1 are reached, so the image is {1, −1} and has 2 members. Now '
+                + 'collect the symmetries over each: the three rotations go to 1 and the three '
+                + 'reflections go to −1. Those two sets are exactly the two cosets of '
+                + '{e, r, r²} that the concept below listed — the rotations and the '
+                + 'reflections. So the image counts the BLOCKS, one per value reached, and the '
+                + 'kernel gives their common size: |image| = 2, |kernel| = 3, and 2 × 3 = 6, '
+                + 'which is the group.',
+              socratic:
+                'Which members of {1, −1} does the map actually reach? For each one, collect '
+                + 'every symmetry sent to it. Put those two collections beside the cosets of '
+                + '{e, r, r²} that the layer below worked out — are they the same two sets? So '
+                + 'what is the image counting, and what do its size and the kernel\'s size '
+                + 'multiply to?',
+            },
+            {
+              label: 'Settle why the blocks are all one size, and notice the argument is borrowed',
+              detail:
+                'Suppose f(a) = f(b). Composing with the inverse of f(a) gives '
+                + 'f(a⁻¹ ∗ b) = H\'s identity, using the free facts from the first point — so '
+                + 'a⁻¹ ∗ b lies in the kernel and b lies in a ∗ kernel. Conversely every member '
+                + 'of a ∗ kernel has image f(a), since f(a ∗ k) = f(a) ∘ f(k) = f(a). So the '
+                + 'block over an image value IS a coset of the kernel. And `subgroups-and-cosets` '
+                + 'has already settled that every coset of a subgroup has that subgroup\'s size. '
+                + 'The equal blocks are not a new fact needing a new argument; they are the '
+                + 'layer below\'s fact applied to a subgroup this concept supplies.',
+              socratic:
+                'Take two members with the same image. Compose one with the inverse of the '
+                + 'other and ask what the equation gives you about the result — where does it '
+                + 'live? So which set is the block of members sitting over a single image '
+                + 'value? The layer below already knows how big a coset of a subgroup is: do '
+                + 'these blocks need a fresh argument about their sizes, or do they already '
+                + 'have one?',
+            },
+            {
+              label: 'Do the second map, and read one-to-one off the kernel with no pair compared',
+              detail:
+                'Rotations to e, reflections to s₁, from the six to the six. It is a '
+                + 'homomorphism because it is the sign map followed by sending 1 to e and −1 to '
+                + 's₁, and each step satisfies the equation. Kernel {e, r, r²} again, image '
+                + '{e, s₁}, so 2 × 3 = 6 a second time. Its kernel has 3 members, so three '
+                + 'symmetries sit over each image value and the map is not one-to-one — read '
+                + 'off the kernel, with no pair of symmetries put side by side. That is the '
+                + 'general rule: one-to-one needs blocks of one member, and the blocks are the '
+                + 'kernel\'s size. Feed the SAME rule only the subgroup {e, s₁} and the kernel '
+                + 'shrinks to {e}, so the blocks hold one member each and that restriction is '
+                + 'one-to-one.',
+              socratic:
+                'Take the map sending every rotation to e and every reflection to s₁. Find its '
+                + 'kernel and its image and multiply them. Now settle one-to-one WITHOUT '
+                + 'comparing any two members: how many sit in each block, and what would the '
+                + 'kernel\'s size have to be for that number to be one? Then keep the same rule '
+                + 'but give it only {e, s₁} to work on — what happens to the kernel, and is '
+                + 'this one one-to-one?',
+            },
+          ],
+          answer:
+            'The sign map has kernel {e, r, r²} and image {1, −1}, and 2 × 3 = 6. The map to '
+            + '{e, s₁} has the same kernel and image {e, s₁}, so 2 × 3 = 6 again. Neither is '
+            + 'one-to-one and the kernel says so with no pair compared — three members sit over '
+            + 'each image value. The same rule restricted to {e, s₁} has kernel {e} and is '
+            + 'one-to-one',
+        },
+      },
+      {
+        id: 'isomorphism-is-two-halves-and-the-two-orders-alone-refuse-maps',
+        conceptId: 'group-homomorphisms',
+        statement:
+          'An ISOMORPHISM is a homomorphism that is both ONE-TO-ONE and ONTO — nothing '
+          + 'collapsed and nothing missed — and two groups with one between them are the same '
+          + 'group relabelled. The two halves are measured separately and separately failable: '
+          + 'the kernel being the identity alone is the first, and the count of members of H the '
+          + 'map does not reach being none is the second. Both constrain SIZES. The image '
+          + 'divides |G| by the block count and divides |H| by Lagrange, so the two orders alone '
+          + 'refuse maps before any rule is proposed.',
+        position: 3,
+        workedExample: {
+          problem:
+            'Take the map sending every rotation of the triangle to e and every reflection to '
+            + 's₁, and then the map including {e, r, r²} into the six symmetries. For each, say '
+            + 'which half of isomorphism fails and count what is missed. Then settle whether a '
+            + 'group of 6 and a group of 4 can be isomorphic.',
+          subgoals: [
+            {
+              label: 'Give each half of the definition its own number, and fail both at once',
+              detail:
+                'One-to-one is the kernel being {e} alone, from the point before. Onto is every '
+                + 'member of H reached, and the way it fails is countable: |H| − |image| is how '
+                + 'many members nothing is sent to. So an isomorphism is a kernel of 1 together '
+                + 'with a shortfall of 0. The map sending rotations to e and reflections to s₁ '
+                + 'fails on both counts: its kernel has 3 members, so the first half goes, and '
+                + 'its image is {e, s₁} with 2 members, so 6 − 2 = 4 of the six are never '
+                + 'reached and the second half goes too.',
+              socratic:
+                'Isomorphism asks for two things at once, so give each of them a number you '
+                + 'could compute. For one-to-one the previous point already supplies it — which '
+                + 'number, and what value does it take when the map is one-to-one? For onto, '
+                + 'what subtraction counts the members that nothing lands on? Now work out both '
+                + 'numbers for the map sending rotations to e and reflections to s₁ — how many '
+                + 'of the two halves survive?',
+            },
+            {
+              label: 'Fail only ONE half, which is what shows the two are independent',
+              detail:
+                'Include {e, r, r²} into the six, sending each rotation to itself. It satisfies '
+                + 'the equation trivially, because the operation on the subgroup is the '
+                + 'operation on the group — a ∗ b computed either side is the same symmetry. '
+                + 'Its kernel is {e}, so it IS one-to-one; its image is the three rotations, so '
+                + '6 − 3 = 3 members are missed and it is NOT onto. Put beside the map above, '
+                + 'which failed both, this shows the two halves come apart — and that is why an '
+                + 'isomorphism has to ask for both rather than for either.',
+              socratic:
+                'Now take the map that sends each member of {e, r, r²} to itself, viewed as a '
+                + 'map into all six symmetries. Why does the equation hold without any '
+                + 'computation? Work out its kernel, and say what that settles. Then work out '
+                + 'its shortfall. Compared with the previous map, how many of the two halves '
+                + 'has each one failed — and what does that tell you about asking for just one '
+                + 'of them?',
+            },
+            {
+              label: 'Refuse a map from the two orders alone, before writing any rule down',
+              detail:
+                'The image divides |G|, because |G| = |image| × |kernel| from the point before. '
+                + 'The image also divides |H|, because the image is a SUBGROUP of H and that is '
+                + 'Lagrange. So for a group of 6 and a group of 4 the image must divide both 6 '
+                + 'and 4, leaving only 1 and 2. A one-to-one map would need an image of 6, so '
+                + 'there is no one-to-one homomorphism between them and certainly no '
+                + 'isomorphism — settled from two orders, with no map examined and none even '
+                + 'proposed. The concept below used Lagrange to dispose of fifteen 4-member '
+                + 'subsets at once; the same theorem one layer up disposes of every map there '
+                + 'could be.',
+              socratic:
+                'You have two facts about the size of an image: one from the product that '
+                + 'counts G in blocks, and one from the image being a subgroup of H. Write down '
+                + 'what each says a group of 6 and a group of 4 allow. Which sizes survive '
+                + 'both? Now ask what size the image would need for the map to be one-to-one — '
+                + 'is it among the survivors, and how many maps did you have to look at to '
+                + 'answer?',
+            },
+            {
+              label: 'Refuse the over-reading: equal orders would not have been enough either',
+              detail:
+                'Sizes refusing a map is not sizes granting one. An isomorphism preserves every '
+                + 'member\'s ORDER exactly, which is more than the first point\'s divides: '
+                + 'aⁿ = e gives f(a)ⁿ = e as before, and in the other direction f(a)ᵏ = e gives '
+                + 'f(aᵏ) = e, so aᵏ lies in the kernel — which is {e} alone — so aᵏ = e. Each '
+                + 'order divides the other, so they are equal. The count of members at each '
+                + 'order therefore has to agree on both sides, and the triangle\'s counts are '
+                + 'one of order 1, three of order 2 and two of order 3. A group of 6 with any '
+                + 'other spread is not isomorphic to it however exactly the sizes match. '
+                + 'Whether such a group of 6 exists is a separate question and is not settled '
+                + 'here, exactly as the concept below left Lagrange\'s converse open.',
+              socratic:
+                'You have ruled out an isomorphism between a group of 6 and a group of 4. Try '
+                + 'the other direction: if two groups do have the same order, does anything '
+                + 'above hand you an isomorphism? Then sharpen the first point\'s "the order of '
+                + 'f(a) divides the order of a" — when the kernel is {e}, run the argument the '
+                + 'other way and see what you can say instead. So what has to agree between two '
+                + 'isomorphic groups besides their size, and does the triangle\'s spread of '
+                + 'orders settle whether some other group of 6 fails it?',
+            },
+          ],
+          answer:
+            'The map to {e, s₁} fails both halves — kernel of 3, and 6 − 2 = 4 members missed. '
+            + 'The inclusion of {e, r, r²} fails only the second: its kernel is {e} so it is '
+            + 'one-to-one, and 6 − 3 = 3 members are missed. A group of 6 and a group of 4 '
+            + 'cannot be isomorphic, and more than that — every homomorphism between them has '
+            + 'an image dividing both 6 and 4, so an image of 1 or 2 and never a one-to-one '
+            + 'map. Equal orders would not have sufficed either, since an isomorphism preserves '
+            + 'every order, so a group matching the triangle must have three members of order 2',
+        },
+      },
+    ],
+  },
 ]
 
 /**
- * One edge, and the seventy-fourth wrote down what it would be.
+ * TWO edges now, and the seventy-fourth wrote down what the first would be.
  *
  * This array was empty, and the note on it said: "WHAT WOULD FILL IT IS THE ONE
  * NODE THIS PROMOTION MAKES READY. `groups` sits directly above this concept and
@@ -1340,9 +2636,54 @@ const CONCEPTS: Concept[] = [
  * THE OTHER TWO EDGES OF THIS SUBJECT'S GATE ARE STILL NOT HERE, and that has
  * not changed: `functions-formally` and `isometries-and-symmetry` are concepts of
  * other subjects, so `binary-operations`' own two prerequisites remain
- * `ABSTRACT_ALGEBRA.links` entries, filed with the area that owned the node. A
- * reader counting this subject's gate finds three edges across two files; only
- * the one below is ours.
+ * `ABSTRACT_ALGEBRA.links` entries, filed with the area that owned the node.
+ *
+ * ── THE SEVENTY-SIXTH ADDED THE SECOND, AND PAID ONE ENTRY FOR IT ─────────
+ *
+ * `groups → subgroups-and-cosets` is the second, and it is here for the same
+ * reason the first is: both endpoints are concepts of this subject, which is the
+ * only condition under which an edge may live in an authored ontology at all.
+ *
+ * BUT THIS PROMOTION STRANDED ONE, WHERE THE LAST STRANDED NOTHING, and the
+ * difference is a fact about the node rather than about the filing. The node
+ * declared `needs: ['groups', 'relations']`. The first is ours; `relations` is a
+ * concept of `relations-and-orders`, and naming it here is exactly what
+ * `ontologyProblems` reports as an unknown endpoint. So that edge is the THIRD
+ * `ABSTRACT_ALGEBRA.links` entry, filed with the area that owned the departing
+ * node rather than with the subject holding the far end — the rule every
+ * promotion since the thirtieth has filed by. Both of its ends are authored, so
+ * it gates from the moment it exists.
+ *
+ * A reader counting this subject's gate now finds four edges across two files;
+ * the two below are ours.
+ *
+ * ── THE SEVENTY-SEVENTH ADDED THE THIRD, AND STRANDED NOTHING AGAIN ───────
+ *
+ * `subgroups-and-cosets → group-homomorphisms` is the third, and it is the
+ * CHEAPEST shape a promotion can have for the second time in three departures:
+ * the node declared `needs: ['subgroups-and-cosets']` and nothing else, and that
+ * one endpoint is a concept of this subject. So the edge lives here, no `links`
+ * entry was needed, and `ABSTRACT_ALGEBRA.links` is untouched at three.
+ *
+ * NOTHING WAS HANDED BACK EITHER, which is the other direction a promotion can
+ * move an edge and the one it is easy to forget to check. A `links` entry exists
+ * because its area owned NEITHER end; if the promoted node lands in the same
+ * ontology as the far end, that entry becomes an ordinary `needs` here and the
+ * old one must be deleted, and two identical edges in the composed graph is not
+ * a duplicate `composeAtlas` notices. All three `ABSTRACT_ALGEBRA.links` entries
+ * were re-read against this concept: `functions-formally` and
+ * `isometries-and-symmetry` point at `binary-operations` and `relations` points
+ * at `subgroups-and-cosets`, so no far end is this node and none of the three
+ * moves.
+ *
+ * AND THE EDGE OUT OF THE DEPARTING NODE RESOLVES UNTOUCHED. `quotient-groups`
+ * declares `needs: ['group-homomorphisms']` at its own end, and an edge is owned
+ * by the node that DECLARES it — so `composeAtlas` resolves that one across the
+ * file boundary with nothing moved, and the gate it imposes is SUBSTITUTED
+ * rather than lost. Promoting strands only the `needs` written ON the node.
+ *
+ * A reader counting this subject's gate now finds five edges across two files;
+ * the three below are ours.
  */
 const EDGES: ConceptEdge[] = [
   {
@@ -1361,6 +2702,45 @@ const EDGES: ConceptEdge[] = [
       + 'fifth failing. The order of a member in the third point is the only content that does '
       + 'not rest on it directly, and it rests on the identity being located rather than '
       + 'recognised, which is that concept\'s third point.',
+  },
+  {
+    id: 'groups->subgroups-and-cosets',
+    from: 'groups',
+    to: 'subgroups-and-cosets',
+    kind: 'prerequisite',
+    promotedBy: 'author:operations-and-axioms',
+    rationale:
+      'A subgroup is a subset that is a group under the same operation, so the demands being '
+      + 'tested are that concept\'s three and the question is only which of them can fail. Two '
+      + 'specific pieces of it are load-bearing rather than merely assumed. The ORDER of a '
+      + 'member — the smallest count of copies returning to the identity, and the one thing '
+      + 'guaranteed only in a finite group — is what makes closure the whole test: the copies '
+      + 'reach the identity, and the copy before it is the inverse, so neither has to be added. '
+      + 'And the INVERSE demand is what forces every coset to the same size, since cancelling g '
+      + 'from g ∗ h₁ = g ∗ h₂ is the only step in that argument. The triangle, its six '
+      + 'symmetries and all six of their orders are read off that concept and recomputed '
+      + 'nowhere.',
+  },
+  {
+    id: 'subgroups-and-cosets->group-homomorphisms',
+    from: 'subgroups-and-cosets',
+    to: 'group-homomorphisms',
+    kind: 'prerequisite',
+    promotedBy: 'author:operations-and-axioms',
+    rationale:
+      'The kernel and the image are SUBGROUPS, and every count this concept makes is that '
+      + 'concept\'s counting applied to them rather than a fresh argument. Three pieces are '
+      + 'load-bearing and not merely cited. CLOSURE BEING THE WHOLE TEST is what makes the '
+      + 'kernel a subgroup in one line — two members sent to the identity compose to one sent '
+      + 'to the identity, and in a finite group there is nothing further to check. THE COSET '
+      + 'IS WHAT A BLOCK OF MEMBERS SHARING AN IMAGE ACTUALLY IS: the second point derives '
+      + 'that the block over f(a) is a ∗ kernel and then stops, because that concept has '
+      + 'already established every coset of a subgroup to have the subgroup\'s size, which is '
+      + 'the entire reason |G| = |image| × |kernel|. And LAGRANGE supplies the second of the '
+      + 'two divisibilities the third point refuses a map with — the image dividing |H| is '
+      + 'Lagrange applied in the target, where the image dividing |G| is the block count '
+      + 'applied in the source. The triangle, its six symmetries, their orders, the subgroup '
+      + '{e, r, r²} and both of its cosets are read off that concept and recomputed nowhere.',
   },
 ]
 

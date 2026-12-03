@@ -55,7 +55,7 @@
  * only which tuning a session is born holding.
  */
 
-import { DJ_IDS } from './djs'
+import { DJ_IDS, type Dj } from './djs'
 import type { MediumId } from './types'
 import { getMedium } from './media'
 import {
@@ -831,6 +831,95 @@ export function startingTuning(media: MediumId[], coreMedia: MediumId[] = []): T
       ?? (coreMedia.includes(m) ? CORE_MEDIUM_SHARE : MUTED_SHARE)
   }
   return tuning
+}
+
+/**
+ * What a chosen partner's own media are worth when the tuning has them muted.
+ *
+ * The same number as `CORE_MEDIUM_SHARE` and for the same reason, which is why it
+ * is defined as that rather than beside it: this is a FLOOR, not a new default.
+ * Choosing the Calculator should not turn a game into a mathematics game — it
+ * should stop mathematics being the one thing the Calculator cannot answer with.
+ */
+export const PARTNER_MEDIUM_SHARE = CORE_MEDIUM_SHARE
+
+/**
+ * Which of a partner's home media this tuning currently forbids.
+ *
+ * ── THE BUG THIS EXISTS TO NAME ─────────────────────────────────────────────
+ *
+ * `dj` and `shares` are independent fields and nothing joined them up, so the two
+ * halves of "who is answering" and "what they may answer with" could contradict
+ * each other outright. The default tuning is `music: 100` — every other medium at
+ * `MUTED_SHARE` — and the turn route's reply enum is `owedMedia`, which drops a
+ * muted medium. So a player who opened a game of Tag on a scientific concept and
+ * picked the Calculator, whose entire home is `theorem` and `phenomenon`, was
+ * answered with a song: the only medium left in the enum.
+ *
+ * It failed the way a mute always fails here — silently, with a perfectly good
+ * record. No error, no warning, no log line, and the only symptom is a player
+ * concluding the persona picker does nothing. Which it did not, for them.
+ *
+ * ── WHY THIS IS A QUERY AND NOT ONLY A FIX ──────────────────────────────────
+ *
+ * Returned rather than quietly repaired everywhere, because there are two cases
+ * and only one of them is the interface's to decide. A partner the player just
+ * PICKED is a later and more specific act than whatever muted the medium, so
+ * `choosePartner` lifts it as part of the same write. A partner nobody picked —
+ * `djForSession`'s deterministic fallback, which is the commonest case of all and
+ * leaves `tuning.dj` empty — was not an act at all, and silently rewriting a
+ * stored tuning off the back of it would be the engine editing a game nobody
+ * touched. That one is shown and offered instead.
+ *
+ * Intersected with `media`, so a medium this deployment cannot serve is never
+ * reported as something a slider could fix.
+ */
+export function partnerMutedMedia(
+  tuning: Tuning,
+  dj: Dj | null | undefined,
+  media: MediumId[],
+): MediumId[] {
+  // An empty `knows` is "at home with whatever is on the table" — see `djKnows`.
+  // It claims no medium, so there is no medium it is contradicted by, and a custom
+  // persona is the usual holder of one. Nothing to report.
+  if (!dj || dj.knows.length === 0) return []
+  return dj.knows.filter(m => media.includes(m) && shareOf(tuning, m) === MUTED_SHARE)
+}
+
+/**
+ * Make this persona the game's partner — and let the media it knows answer.
+ *
+ * One function rather than a `{ ...tuning, dj: id }` spread at each call site,
+ * because `tuning.dj` has four doors to it (the empty-table chooser, the
+ * composer's medium-tab switch row, and the panel's picker and save-your-own) and
+ * a fix applied at three of them is a bug report from whichever one was missed.
+ * The id is derived from the persona rather than passed beside it for the same
+ * reason: it makes "set the partner but not its media" unexpressible.
+ *
+ * Only ever lifts, and only ever off zero. A medium the player has set to 40 is
+ * left at 40 — the floor is a statement about not being silenced, not about
+ * proportion — and nothing else in the tuning is touched. Passing null clears the
+ * partner and leaves the shares exactly as they are, since removing somebody is
+ * not a reason to re-mute media the game has been playing in.
+ *
+ * It CAN overrule a mute the player set by hand, and that is deliberate rather
+ * than overlooked: `startingTuning` writes explicit zeroes for eleven media at
+ * creation, so a deliberate mute and a default one are the same stored value and
+ * no amount of inspection can separate them. Lifting to a floor of 15 and saying
+ * so in the panel is the honest version; refusing to lift would preserve a
+ * distinction that does not exist in the data at the cost of the feature.
+ */
+export function choosePartner(
+  tuning: Tuning,
+  dj: Dj | null | undefined,
+  media: MediumId[],
+): Tuning {
+  const next: Tuning = { ...tuning, dj: dj?.id ?? null }
+  const lift = partnerMutedMedia(tuning, dj, media)
+  if (lift.length === 0) return next
+  next.shares = { ...tuning.shares }
+  for (const m of lift) next.shares[m] = PARTNER_MEDIUM_SHARE
+  return next
 }
 
 const clampInt = (v: unknown, lo: number, hi: number): number | null => {

@@ -368,6 +368,43 @@
  * the kind in an objective would promise an observation nothing in this build
  * can make. The shortfall is what replaces it, and the replacement is partial
  * and stated as partial.
+ *
+ * ── `graph-algorithms` IS DECLINED ON RULABILITY, AND THIS FILE IS WHY ────
+ *
+ * The sentence above says the traversal and shortest-path algorithms "remain
+ * nodes of `discrete-mathematics` above this subject", which only LOCATES them
+ * and is therefore the revisable kind of boundary by the sixty-eighth's test.
+ * The SEVENTY-SEVENTH considered that node, found it the second-cheapest
+ * candidate on the whole map — one `needs`, pointing at `trees` in this subject,
+ * so filing it here would strand nothing — and rejected it anyway. The ground is
+ * recorded here rather than in that promotion's own file, because this is where
+ * the next run will look.
+ *
+ * THE SEVENTY-THIRD'S TEST IS WHAT REFUSES IT: a rulability refusal survives only
+ * where the number a task would ask for is one the learner could produce WITHOUT
+ * the concept. The numbers that node offers are a shortest-path length and a
+ * position in a traversal — and the `covers` of THIS SUBJECT already reads a
+ * shortest path off a five-vertex graph by eye: "3 and 4 share no factor so no
+ * edge joins them, but 3 — 6 — 4 does in two steps". It also walks connectedness
+ * by collecting reachable sets by hand. So an `evaluate` asking for a path length
+ * in a graph small enough to draw grades INSPECTION, and credits Dijkstra for it.
+ *
+ * AND THE REFUSAL IS OF THE KIND THAT DOES NOT EXPIRE BY AUTHORING, which is the
+ * distinction worth keeping. The node's content is a PROCEDURE — the order
+ * vertices are visited in, the relaxation of a tentative distance — and no
+ * `TaskKind` here observes a procedure; what gets graded is the procedure's
+ * output, which this subject produces by looking. That is `word-problems`' shape
+ * at the forty-third, where the content was the translation and the gradable
+ * number was the arithmetic afterwards. It is NOT a shape refusal of the kind
+ * that has expired six times: nothing is being declined because the answer is a
+ * set, a matrix or a cosine. Making it authorable needs a task kind that can
+ * observe a sequence of steps, which is a decision about what counts as evidence
+ * and belongs to a person.
+ *
+ * THE HONEST OPENING, if a later pass wants to argue it: find a number the
+ * algorithm produces that inspection does NOT, which means a graph too large to
+ * draw — and then the worked example cannot show the graph, which is the
+ * constraint that makes this hard rather than merely undecided.
  */
 
 import type { Concept, ConceptEdge, ConceptOntology, Subject } from './types'

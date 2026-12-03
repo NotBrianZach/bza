@@ -4024,15 +4024,21 @@ const ABSTRACT_ALGEBRA: MapArea = {
   id: 'abstract-algebra',
   name: 'Abstract algebra',
   covers:
-    'Rings and fields, and what a group does once it has subgroups: what follows from the axioms ' +
-    'alone, up to the Galois correspondence and why the quintic has no formula. TWO layers are ' +
-    'the ones this area no longer holds, both of them `operations-and-axioms`. The axioms ' +
+    'Rings and fields, and what a group does once its subgroups are allowed to be special: what ' +
+    'follows from the axioms ' +
+    'alone, up to the Galois correspondence and why the quintic has no formula. FOUR layers are ' +
+    'the ones this area no longer holds, all four of them `operations-and-axioms`. The axioms ' +
     'themselves — closure, associativity, an identity and inverses, as four separable demands on ' +
     'a rule — went at the seventy-fourth promotion. The GROUP they add up to went at the ' +
     'seventy-fifth, along with the symmetries of a figure read as one and the order of a member. ' +
-    'What begins here is what a group does when you look INSIDE it — subgroups, cosets and ' +
-    'Lagrange — and what happens when a second operation arrives. Everything below still rests ' +
-    'on both departed layers.',
+    'Looking INSIDE a group for the first time — subgroups, cosets and Lagrange\'s theorem — ' +
+    'went at the seventy-sixth. And putting two groups SIDE BY SIDE — a homomorphism as the one ' +
+    'equation that respects an operation, the kernel as the measure of what it loses, and ' +
+    'isomorphism as nothing lost and nothing missed — went at the seventy-seventh. ' +
+    'What begins here is the point at which which subgroup you have starts to matter: normal ' +
+    'subgroups, the quotients they make and the first isomorphism theorem that identifies the ' +
+    'two, group actions, and what happens when a second operation arrives. Everything below ' +
+    'still rests on all four departed layers.',
   /*
    * ── THE FIRST DEPARTURE FROM THIS AREA, AND IT TOOK THE ROOT ─────────────
    *
@@ -4185,6 +4191,137 @@ const ABSTRACT_ALGEBRA: MapArea = {
    * armature.ts. Worth reading before the next departure from here, because
    * `subgroups-and-cosets` is the second anchor and is one of this promotion's
    * two arrivals: the next run out of this area empties the slot along.
+   *
+   * ── `subgroups-and-cosets` WENT THIRD, TO THAT SAME SUBJECT AGAIN ────────
+   *
+   * THE THIRD DEPARTURE, by the SEVENTY-SIXTH promotion, and the third
+   * consecutive one into `operations-and-axioms`. THIRTEEN NODES BECOME TWELVE.
+   * It read "Cosets partition a group into equal blocks, so a subgroup's order
+   * divides the group's — one of the great cheap theorems", and that `is` was the
+   * specification the material was held to: two clauses, three knowledge points,
+   * the third being the question the `is` leaves open. A clause count is a FLOOR
+   * on the points, which is the seventieth's rule and still holds — the extra
+   * point here is "and what does the theorem NOT say", because an `is` calling a
+   * theorem cheap never says which direction it runs in.
+   *
+   * WHY IT WENT TO THE SAME SUBJECT AND NOT TO A TWENTY-FIRST, since the second
+   * departure's answer does not automatically carry. That one could point at the
+   * fourteen-departures argument and at a zero cost; this one costs a `links`
+   * entry either way, so the cheapness argument is gone and the question had to
+   * be re-answered on content. It is answered by what the material actually
+   * needs: every verdict below rests on `groups`' three demands, its order of a
+   * member and its six symmetries, and a subject boundary between a group and its
+   * subgroups would put a file wall through the middle of one argument. The
+   * subject's own `covers` said "no subgroups, no cosets, no Lagrange" and that
+   * sentence is DISCHARGED rather than ignored — see that file's header for why a
+   * decline that only LOCATES is revisable where one that argues a LAYER is not.
+   *
+   * ONE EDGE STRANDED, AND THIS AREA'S `links` GOES TO THREE. The node declared
+   * `needs: ['groups', 'relations']`. `groups` is a concept of the host subject,
+   * so that edge is an ordinary `prerequisite` there — the second that file holds.
+   * `relations` is a concept of `relations-and-orders`, so it is the third entry
+   * above, with the accounting on it. No filing could have avoided this: the two
+   * `needs` sit in two different subjects, so one of them is stranded wherever the
+   * node goes.
+   *
+   * THE ROOT SET HELD AT TWO WHILE A MEMBER TURNED OVER — a FOURTH distinct
+   * behaviour in four consecutive promotions out of this area, after nothing, one
+   * and two. The departing node was the only prerequisite of `group-homomorphisms`
+   * anywhere, so that node inherits its place exactly; `rings` is untouched and
+   * stays. One out, one in. A `length === 2` check written by the seventy-fifth
+   * would have passed here while both its claims were half wrong, which is why
+   * tests/atlas.mjs names the members and never the size.
+   *
+   * NOTHING ELSE IN THIS AREA NEEDED EDITING, and the check found one edge
+   * pointing in. `group-homomorphisms` declares the departing node among its own
+   * `needs`, so `composeAtlas` resolves it untouched — an edge is owned by the
+   * node that DECLARES it. What moved is the gate at that end: it used to stop at
+   * an empty node and now stops at a concept with material, which is a gate
+   * SUBSTITUTING rather than lengthening, for the third departure running.
+   *
+   * NOTHING HANDED BACK AND NO SILENT LOSS. No `links` entry of this area or of
+   * any other named `subgroups-and-cosets` or `relations` at either end before
+   * this, so there was no duplicate to delete — the case where a promotion hands
+   * an edge back and `composeAtlas` emits the same edge twice in silence. And no
+   * `confusedWith`, no `exercises` and no `encompasses` on the departing node,
+   * checked ON IT before the deletion rather than inferred from the suites passing
+   * afterwards, and checked in the other direction too: no node and no concept
+   * anywhere named it in any of the three. Those are the strandings `expandEdges`
+   * turns into `interferes_with` and `encompasses` edges, which constrain
+   * selection and credit rather than gating, so losing one leaves every suite
+   * green.
+   *
+   * TWELVE NODES AND SEVEN OF HEADROOM, AND STILL NO `departed` ARRAY, for the
+   * reading the first departure recorded: the floor counts
+   * `nodes.length + (departed?.length ?? 0)`, absence reads as zero, and an area
+   * seven clear of the literal has no use for the field. The deadline is
+   * unchanged and is now three departures nearer: declare one when this area
+   * reaches SIX.
+   *
+   * WHAT IT COST THE ARMATURE IS ONE SLOT, THE SECOND IN TWO PROMOTIONS, and the
+   * seventy-fifth said in terms that it would be. The departing node WAS
+   * Tellgrad's second anchor — the nesting slot — so a refill was forced rather
+   * than weighed, and the third anchor's durability went with it, since
+   * `group-homomorphisms` is this promotion's own arrival and now sits one step
+   * above authored material. `authored` is unchanged at one, the concept having
+   * joined a subject this region already claims. The refill is argued in
+   * armature.ts, and so is the thing the next run inherits: two of the three slots
+   * are now one step above material, which is the condition that file says to
+   * re-read a `because` at rather than patch again.
+   *
+   * ── THE FOURTH DEPARTURE, AND IT IS THE FIRST TO COST THIS AREA NOTHING ──
+   *
+   * `group-homomorphisms` went at the seventy-seventh and is the fourth concept
+   * of `operations-and-axioms`. TWELVE NODES BECOME ELEVEN. The rule the first
+   * departure above states is unchanged and is why this is a deletion from the
+   * array rather than a fill-in: `atlasProblems` rejects a map node whose id
+   * collides with an authored concept, so the composed list would carry two
+   * entries for the id, the shadowing copy would have no knowledge points, and
+   * `isTeachable` would report a fully authored concept as unwritten.
+   *
+   * NO `links` ENTRY WAS OWED, which no previous departure from this area has
+   * managed. The first owed two and the third owed one. The departing node
+   * declared `needs: ['subgroups-and-cosets']` and that single endpoint is a
+   * concept of the subject it joined — so the edge is an ordinary `prerequisite`
+   * in `OPERATIONS_AND_AXIOMS.edges` and this array stays at THREE entries. An
+   * authored ontology may name only concepts it contains, which is the whole
+   * reason stranding is a question, and here the question does not arise.
+   *
+   * NOTHING WAS HANDED BACK, checked rather than assumed. A promotion can DELETE
+   * a `links` entry as well as add one: an entry exists because its area owned
+   * neither end, and if the promoted node lands in the same ontology as the far
+   * end, that edge becomes an ordinary `needs` there and the entry must go, two
+   * identical edges in the composed graph being something `composeAtlas` does not
+   * notice. All three entries here were re-read against this node —
+   * `functions-formally` and `isometries-and-symmetry` point at
+   * `binary-operations`, `relations` points at `subgroups-and-cosets` — so no far
+   * end is the departing node and none of the three moves.
+   *
+   * AND NO `confusedWith`, NO `exercises`, NO `encompasses` ON THE NODE, checked
+   * ON IT before the deletion and in the other direction as well: nothing on the
+   * map and nothing authored named it in any of the three. That check is the one
+   * no suite performs. `expandEdges` turns `confusedWith` into an
+   * `interferes_with` edge, which constrains SELECTION rather than gating, so
+   * deleting a node with one silently frees the scheduler to introduce the two
+   * most confusable concepts of a subject together while every suite stays green.
+   *
+   * ONE EDGE OUT OF THE DEPARTING NODE, AND IT RESOLVES UNTOUCHED.
+   * `quotient-groups` — still a node, directly below in this array — declares
+   * `needs: ['group-homomorphisms']` at its OWN end, and an edge is owned by the
+   * node that declares it. So `composeAtlas` resolves it across the file boundary
+   * with nothing moved, and the gate is SUBSTITUTED rather than lost.
+   *
+   * ELEVEN NODES AND SIX OF HEADROOM, AND STILL NO `departed` ARRAY. The floor
+   * counts `nodes.length + (departed?.length ?? 0)` and absence reads as zero, so
+   * the field is only for areas drained near the literal of five. The deadline the
+   * seventy-sixth restated is now ONE departure away rather than three: declare
+   * one when this area reaches SIX. A run taking two more nodes out of here
+   * without writing it is the next way this area goes wrong.
+   *
+   * WHAT IT COST THE ARMATURE IS ONE SLOT, THE THIRD IN THREE PROMOTIONS, and the
+   * seventy-sixth recorded its own refill as THIN precisely because this node was
+   * one step from material and would take the slot straight back out. `authored`
+   * is unchanged at one. The refill is argued in armature.ts.
    */
   links: [
     {
@@ -4208,24 +4345,44 @@ const ABSTRACT_ALGEBRA: MapArea = {
         + 'associative for every three, and two reflections in mirrors at 60° compose one way '
         + 'to one rotation and the other way to its opposite.',
     },
+    /*
+     * THE THIRD ENTRY, AND THE FIRST THIS AREA HAS OWED FOR A NODE OTHER THAN
+     * `binary-operations`. The seventy-sixth authored `subgroups-and-cosets`,
+     * which declared `needs: ['groups', 'relations']`. `groups` is a concept of
+     * the subject it joined, so that edge is an ordinary `prerequisite` in
+     * `OPERATIONS_AND_AXIOMS.edges`; `relations` is a concept of
+     * `relations-and-orders`, and an authored ontology may name only concepts it
+     * contains, so naming it there is what `ontologyProblems` reports as an
+     * unknown endpoint. Hence this entry, filed with the area that OWNED the
+     * departing node rather than with the subject holding the far end.
+     *
+     * BOTH ENDS ARE AUTHORED, SO IT GATES. That is worth stating because it is
+     * not the usual case for a stranded edge: most point at a node still on the
+     * map and constrain nothing until it is written, which is exactly why they
+     * are easy to drop. This one is live from the moment it exists.
+     *
+     * THE SEVENTY-FIFTH'S RUN OF FREE DEPARTURES THEREFORE ENDED HERE, and it
+     * predicted that too — "whichever is taken next strands one edge" is the
+     * shape `number-theory` recorded twice above, arriving in this area. The cost
+     * is a fact about where the node's prerequisites live and not about the
+     * filing: there is no subject that could have taken this node and stranded
+     * nothing, since its two `needs` sit in two different ones.
+     */
+    {
+      from: 'relations',
+      to: 'subgroups-and-cosets',
+      because:
+        'A coset is a CLASS. "Lies in the same coset" is an equivalence relation, and the '
+        + 'authored concept takes from this prerequisite exactly what an equivalence relation '
+        + 'gives — that its classes cover the set and do not overlap, which is what a partition '
+        + 'is — and re-derives none of it. The prerequisite also supplies the contrast the '
+        + 'second point turns on: it states in terms that classes may be UNEVEN, setting a cut '
+        + 'of twelve members into 5, 4 and 3 beside three classes of 4 as an equally good '
+        + 'partition. So the thing a group adds is that its blocks are forced equal, and that '
+        + 'is the whole reason the number of them can be got by dividing.',
+    },
   ],
   nodes: [
-    {
-      id: 'subgroups-and-cosets',
-      match: /\b(subgroup|coset|lagrange('|’)?s theorem \(group theory\))\b/i,
-      name: 'Subgroups, cosets and Lagrange',
-      is: 'Cosets partition a group into equal blocks, so a subgroup\'s order divides the group\'s — one of the great cheap theorems.',
-      needs: ['groups', 'relations'],
-      terms: 'subgroup coset lagrange theorem index cyclic subgroup',
-    },
-    {
-      id: 'group-homomorphisms',
-      match: /\b(group homomorphism|group isomorphism|isomorphism theorem)\b/i,
-      name: 'Homomorphisms and isomorphism',
-      is: 'Maps that respect the operation, with the kernel measuring what is lost and isomorphism meaning "the same group".',
-      needs: ['subgroups-and-cosets'],
-      terms: 'homomorphism isomorphism kernel image structure preserving',
-    },
     {
       id: 'quotient-groups',
       match: /\b(normal subgroup|quotient group)\b/i,
