@@ -121,6 +121,16 @@ export default function TuningPanel({
        row already uses, and the complaint that prompted moving this here. */
     return groups.sort((a, b) => Number(b.label === 'Yours') - Number(a.label === 'Yours'))
   }, [djs])
+  /**
+   * The persona the select is pointing at, and whether it is one of theirs.
+   *
+   * Derived once rather than re-found at each of the five places that asked, which
+   * is also what makes the three-way button below readable: "mine", "a built-in"
+   * and "nothing selected" are three different offers and they were previously
+   * two `djs.find(...)` calls apart.
+   */
+  const selectedDj = djs.find(d => d.id === tuning.dj) ?? null
+  const myDj = selectedDj?.custom ? selectedDj : null
   /** Which medium's facets are expanded. One at a time — twelve open at once is a wall. */
   const [openScope, setOpenScope] = useState<MediumId | null>(null)
   const summary = useMemo(() => tuningSummary(tuning, media), [tuning, media])
@@ -294,11 +304,34 @@ export default function TuningPanel({
                   your mind later. Both write `tuning.dj` through this same
                   `onChange`, so neither is the privileged one. */}
               <div className="mt-1.5 flex items-center gap-2 flex-wrap">
+                {/* ── AND A BUILT-IN CAN BE FORKED ────────────────────────
+                    "From the persona list I should be able to change the
+                    selected one to support a different medium" — asked for
+                    directly, and this is it, because the form this opens already
+                    has the twelve medium chips in it.
+
+                    A built-in is not edited in place. `DJS` is a module constant
+                    compiled into the bundle and shared by every game in every
+                    browser, so "The Calculator also does Art" could only mean one
+                    of two things: a per-game override threaded through `knows`
+                    everywhere it is read (`djHomeLabel`, `djFamilies`,
+                    `suggestDjsFor`, `choosePartner`), or a copy. The copy is the
+                    one that needs no new concept — a custom persona ALREADY has
+                    editable media, localStorage storage, `normalizeDj`
+                    validation, first position in the composer's switch row, and
+                    an author who may also rewrite the brief while they are there.
+
+                    `saveCustomDj` derives the id from the name, so a fork keeping
+                    the name becomes `custom:the-calculator` and cannot shadow
+                    `cambridge` — which is the guarantee `normalizeDj` was written
+                    for, arrived at from the other direction. */}
                 <button
                   onClick={() => {
-                    const mine = djs.find(d => d.id === tuning.dj && d.custom)
-                    setDraft(mine
-                      ? { name: mine.name, from: mine.from, is: mine.is, brief: mine.brief, knows: mine.knows }
+                    setDraft(selectedDj
+                      ? {
+                        name: selectedDj.name, from: selectedDj.from, is: selectedDj.is,
+                        brief: selectedDj.brief, knows: selectedDj.knows,
+                      }
                       : { name: '', from: '', is: '', brief: '', knows: [] })
                     setWriting(w => !w)
                     setSaveMiss('')
@@ -307,15 +340,19 @@ export default function TuningPanel({
                   className="inline-flex items-center gap-1 text-[10px] text-gray-600 dark:text-gray-300 underline decoration-dotted underline-offset-2 hover:decoration-solid disabled:opacity-50"
                 >
                   <Plus size={10} />
-                  {/* Named for what it will do, because the same button is both
-                      "new" and "edit" depending on whose partner is selected, and
+                  {/* Named for what it will do, because one button is three
+                      different offers depending on whose partner is selected, and
                       a button that silently changes meaning is one somebody
-                      presses expecting the other thing. */}
-                  {djs.find(d => d.id === tuning.dj && d.custom)
-                    ? `Edit ${djs.find(d => d.id === tuning.dj)?.name}`
-                    : 'Write your own partner'}
+                      presses expecting another of them. "A copy" rather than
+                      "Edit", because editing the Calculator for everybody is what
+                      it is NOT doing. */}
+                  {myDj
+                    ? `Edit ${myDj.name}`
+                    : selectedDj
+                      ? `Edit a copy of ${selectedDj.name}`
+                      : 'Write your own partner'}
                 </button>
-                {djs.find(d => d.id === tuning.dj && d.custom) && (
+                {myDj && (
                   <button
                     onClick={() => {
                       removeCustomDj(tuning.dj!)
@@ -341,6 +378,20 @@ export default function TuningPanel({
 
               {writing && (
                 <div className="mt-2 space-y-2 rounded-lg border border-gray-200 dark:border-gray-700 p-2">
+                  {/* Said once, at the top, when the form was opened off a
+                      built-in. Everything below is prefilled from somebody who is
+                      still in the picker unchanged, and a form full of the
+                      Calculator's own words with a Save button under it reads as
+                      editing the Calculator — which is the one thing it does not
+                      do. The medium chips are the row most people opened this for,
+                      so the sentence names them. */}
+                  {!myDj && selectedDj && (
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400 leading-relaxed">
+                      A copy of {selectedDj.name}, saved under <em>Yours</em> — the original
+                      stays as it is. Change the media below to have them answer somewhere
+                      else, and the brief too if you like.
+                    </p>
+                  )}
                   <div className="flex gap-2">
                     <input
                       value={draft.name}
@@ -431,7 +482,7 @@ export default function TuningPanel({
 
               {tuning.dj && !writing && (
                 <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1 leading-relaxed">
-                  {djs.find(d => d.id === tuning.dj)?.is}
+                  {selectedDj?.is}
                   {' '}Their taste chooses between the answers these settings allow; it never
                   overrules them.
                 </p>
@@ -469,8 +520,7 @@ export default function TuningPanel({
                   inventing a problem while the select above still correctly reads
                   "the game's own". */}
               {!writing && (() => {
-                const chosen = djs.find(d => d.id === tuning.dj)
-                const stranded = partnerMutedMedia(tuning, chosen, media)
+                const stranded = partnerMutedMedia(tuning, selectedDj, media)
                 if (stranded.length === 0) return null
                 const names = stranded.map(m => getMedium(m)?.plural ?? m)
                 const list = names.length === 1
@@ -479,12 +529,12 @@ export default function TuningPanel({
                 return (
                   <div className="mt-1.5 rounded-lg border border-amber-300/60 dark:border-amber-500/30 bg-amber-50/60 dark:bg-amber-500/5 px-2 py-1.5">
                     <p className="text-[10px] text-amber-700 dark:text-amber-400 leading-relaxed">
-                      {chosen?.name} is at home in {djHomeLabel(chosen)}, and {list}{' '}
+                      {selectedDj?.name} is at home in {djHomeLabel(selectedDj)}, and {list}{' '}
                       {names.length === 1 ? 'is' : 'are'} muted below — so nothing they know
                       can come back as a reply.
                     </p>
                     <button
-                      onClick={() => onChange(choosePartner(tuning, chosen, media))}
+                      onClick={() => onChange(choosePartner(tuning, selectedDj, media))}
                       disabled={disabled}
                       className="mt-1 text-[10px] font-medium text-amber-800 dark:text-amber-300 underline decoration-dotted underline-offset-2 hover:decoration-solid disabled:opacity-50"
                     >

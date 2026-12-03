@@ -4980,6 +4980,37 @@ t('and duplicates collapse rather than stacking',
 t('a non-array is the same as saying nothing',
   normalizeDj({ name: 'Mine', brief: 'x', knows: 'artwork' }).knows.length === 0)
 /*
+ * FORKING A BUILT-IN, which is how "change the selected persona to support a
+ * different medium" is answered. `DJS` is a module constant shared by every game
+ * in every browser, so a built-in cannot be edited in place — the panel prefills
+ * the write-your-own form from it instead, and what comes out is an ordinary
+ * custom persona with everything a custom persona already has: editable media,
+ * localStorage, and first position in the composer's switch row.
+ *
+ * The guarantee that makes it safe is one `normalizeDj` already had, arrived at
+ * from the other direction: the id is DERIVED from the name rather than accepted,
+ * so a fork that keeps the name cannot take the original's id and shadow it.
+ */
+t('a built-in forks into a persona of the player\'s own', (() => {
+  const fork = normalizeDj({ ...getDj('cambridge'), knows: ['artwork'] })
+  return fork.custom === true && fork.name === 'The Calculator' && fork.brief === getDj('cambridge').brief
+})())
+t('and cannot take the id it was forked from', (() => {
+  const fork = normalizeDj(getDj('cambridge'))
+  return fork.id !== 'cambridge' && fork.id === 'custom:the-calculator'
+    && getDj('cambridge').custom !== true
+})())
+t('so the original is still in the roster, unchanged',
+  DJS.find(d => d.id === 'cambridge').knows.join() === 'theorem,phenomenon')
+// The point of the whole exercise: the fork answers somewhere the original does
+// not, and `choosePartner` unmutes it on save like any other pick.
+t('the fork is at home where it was retagged, and the original is not', (() => {
+  const fork = normalizeDj({ ...getDj('cambridge'), knows: ['artwork'] })
+  return djKnows(fork, 'artwork') && !djKnows(getDj('cambridge'), 'artwork')
+    && shareOf(choosePartner(startingTuning(ALL_MEDIA), fork, ALL_MEDIA), 'artwork')
+      === PARTNER_MEDIUM_SHARE
+})())
+/*
  * A custom persona is not a BUILT-IN specialist — `djsFor` is the roster list and
  * stays built-ins — but it IS offered, which is what `suggestDjsFor` does and
  * what the group below tests. Holding somebody's own persona back in favour of
