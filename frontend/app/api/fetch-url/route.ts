@@ -224,6 +224,29 @@ function cdata(s: string): string {
   return s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').trim()
 }
 
+/**
+ * A feed item's body is HTML, but feeds disagree on how they wrap it: CDATA
+ * keeps the tags literal, while a bare <description> has to entity-encode
+ * them, so the same markup arrives as `&lt;p&gt;` instead of `<p>`.
+ *
+ * htmlToMarkdown strips tags and only *then* decodes entities, so the encoded
+ * form walked straight through it untouched — nothing matched its tag regexes,
+ * and the final decode handed back the markup as visible text. Google News'
+ * <description> is an entity-encoded <ol> of related links, which is why every
+ * item on the home page previewed as the literal string
+ * `<ol><li><a href="https://news.google.com/rss/articles/C...`.
+ *
+ * Decode first only when the body carries no real tags of its own. A CDATA
+ * body already has them, and decoding it again would unwrap a second layer
+ * (`&amp;lt;` → `<`) in feeds that render correctly today.
+ */
+function feedBodyToMarkdown(raw: string): string {
+  const body = cdata(raw)
+  const hasRealTags = /<[a-z!/][^>]*>/i.test(body)
+  const hasEncodedTags = /&lt;[a-z!/]/i.test(body)
+  return htmlToMarkdown(hasRealTags || !hasEncodedTags ? body : decodeEntities(body))
+}
+
 function parseRSSFeed(xml: string): { feedTitle: string; items: FeedItem[] } {
   const isAtom = /<feed/i.test(xml)
   if (isAtom) {
@@ -237,11 +260,11 @@ function parseRSSFeed(xml: string): { feedTitle: string; items: FeedItem[] } {
         // neither <content> nor <summary>, so without this every entry came
         // back with an empty body. The description is inside <media:group>,
         // which is Media RSS rather than Atom proper.
-        content: htmlToMarkdown(cdata(
+        content: feedBodyToMarkdown(
           e[1].match(/<content[^>]*>([\s\S]*?)<\/content>/)?.[1] ??
           e[1].match(/<summary[^>]*>([\s\S]*?)<\/summary>/)?.[1] ??
           e[1].match(/<media:description[^>]*>([\s\S]*?)<\/media:description>/)?.[1] ?? ''
-        )),
+        ),
         url: e[1].match(/<link[^>]+href="([^"]+)"/)?.[1] ?? cdata(e[1].match(/<link>([\s\S]*?)<\/link>/)?.[1] ?? ''),
         date: cdata(e[1].match(/<published>([\s\S]*?)<\/published>/)?.[1] ?? e[1].match(/<updated>([\s\S]*?)<\/updated>/)?.[1] ?? ''),
       }))
@@ -253,10 +276,10 @@ function parseRSSFeed(xml: string): { feedTitle: string; items: FeedItem[] } {
       feedTitle,
       items: items.slice(0, 30).map(item => ({
         title: decodeEntities(cdata(item[1].match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '')),
-        content: htmlToMarkdown(cdata(
+        content: feedBodyToMarkdown(
           item[1].match(/<content:encoded>([\s\S]*?)<\/content:encoded>/)?.[1] ??
           item[1].match(/<description>([\s\S]*?)<\/description>/)?.[1] ?? ''
-        )),
+        ),
         url: cdata(item[1].match(/<link>([\s\S]*?)<\/link>/)?.[1] ?? item[1].match(/<guid[^>]*>([\s\S]*?)<\/guid>/)?.[1] ?? ''),
         date: cdata(item[1].match(/<pubDate>([\s\S]*?)<\/pubDate>/)?.[1] ?? ''),
       }))
@@ -638,8 +661,23 @@ export async function POST(req: NextRequest) {
     let { url, method } = await req.json() as { url: string; method?: string }
     if (!url || typeof url !== 'string') return NextResponse.json({ error: 'url required' }, { status: 400 })
 
-    // Google News — resolve redirect to real article URL first
-    if (/news\.google\.com/.test(url)) {
+    /*
+     * Google News — resolve redirect to real article URL first.
+     *
+     * Scoped to *article* paths. The old test was the bare host, which also
+     * claimed Google News' own feed endpoints — `/rss?hl=…` (the pinned home
+     * page default) and `/rss/search?q=…`. Those are feeds, not redirects, so
+     * `resolveGoogleNews` downloaded 130KB of XML, threw it away, and when
+     * Google answered the datacenter IP with a redirect to an HTML page it
+     * handed that page's URL back as `url`. The feed then parsed as
+     * `type: 'webpage'` and the client's "URL did not return an RSS feed"
+     * surfaced on the landing page.
+     *
+     * It presented as flaky rather than broken because the redirect is not
+     * deterministic: when Google served the feed with no redirect, `res.url`
+     * equalled `url`, the resolver was a no-op, and the feed loaded.
+     */
+    if (/news\.google\.com\/(?:rss\/)?(?:articles?|read)\//i.test(url)) {
       try { url = await resolveGoogleNews(url) } catch { /* use original */ }
     }
 

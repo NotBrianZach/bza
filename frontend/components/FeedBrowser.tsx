@@ -16,6 +16,25 @@ interface Preset {
   group: string
 }
 
+/*
+ * No `feed://reddit/…` presets. Reddit stopped serving feeds anonymously, so
+ * every one of them answered with a 503 from /api/feed — six chips that could
+ * only disappoint. They were r/programming and r/MachineLearning under Tech,
+ * r/poetry and r/haiku under Poetry, r/shortstories and r/WritingPrompts
+ * under Fiction.
+ *
+ * Reddit is not gone from the codebase: /api/feed, fetchRedditDiscussion and
+ * the `source === 'reddit'` add-path all still work, and setting
+ * REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET revives them for anyone who still
+ * has a Reddit feed pinned. What is gone is offering them from a menu.
+ *
+ * Poetry would have been left with no presets at all, and GROUPS renders its
+ * label unconditionally, so the group would have shown an empty row. The two
+ * replacements are the only poetry feeds that survived a live check through
+ * the deployed /api/fetch-url — Poetry Foundation and poets.org sit behind a
+ * Cloudflare challenge, Button Poetry's items carry empty <title> elements,
+ * and poems.com serves a feed with zero <item>s.
+ */
 const PRESETS: Preset[] = [
   // News
   { id: 'gn-top',   label: 'Google News',       url: 'https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en',                              color: 'text-blue-500',   group: 'News' },
@@ -25,8 +44,6 @@ const PRESETS: Preset[] = [
   // Tech
   { id: 'hn',       label: 'Hacker News',        url: 'feed://hn/top',                                                                      color: 'text-orange-600', group: 'Tech' },
   { id: 'ars',      label: 'Ars Technica',       url: 'https://feeds.arstechnica.com/arstechnica/index',                                   color: 'text-red-500',    group: 'Tech' },
-  { id: 'r-prog',   label: 'r/programming',      url: 'feed://reddit/programming',                                                          color: 'text-red-500',    group: 'Tech' },
-  { id: 'r-ml',     label: 'r/MachineLearning',  url: 'feed://reddit/MachineLearning',                                                      color: 'text-red-500',    group: 'Tech' },
   // Science / Ideas
   { id: 'arxiv-cs', label: 'arXiv CS.AI',        url: 'https://rss.arxiv.org/rss/cs.AI',                                                   color: 'text-amber-600',  group: 'Ideas' },
   { id: 'arxiv-ml', label: 'arXiv stat.ML',      url: 'https://rss.arxiv.org/rss/stat.ML',                                                 color: 'text-amber-600',  group: 'Ideas' },
@@ -38,14 +55,12 @@ const PRESETS: Preset[] = [
   { id: '4lit',     label: '/lit/',              url: 'feed://4chan/lit',                                                                    color: 'text-green-600',  group: 'Boards' },
   { id: '4his',     label: '/his/',              url: 'feed://4chan/his',                                                                    color: 'text-green-600',  group: 'Boards' },
   // Poetry
-  { id: 'r-poetry', label: 'r/poetry',           url: 'feed://reddit/poetry',                                                              color: 'text-red-500',    group: 'Poetry' },
-  { id: 'r-haiku',  label: 'r/haiku',            url: 'feed://reddit/haiku',                                                               color: 'text-rose-400',   group: 'Poetry' },
+  { id: 'poetrysoc', label: 'Poetry Society',    url: 'https://poetrysociety.org.uk/feed/',                                                color: 'text-rose-500',   group: 'Poetry' },
+  { id: 'parisrev', label: 'The Paris Review',   url: 'https://www.theparisreview.org/blog/feed/',                                         color: 'text-rose-400',   group: 'Poetry' },
   // Fiction
   { id: 'tor',      label: 'Tor.com',            url: 'https://www.tor.com/feed/',                                                         color: 'text-violet-500', group: 'Fiction' },
   { id: 'clarkesw', label: 'Clarkesworld',       url: 'https://clarkesworldmagazine.com/feed/',                                           color: 'text-violet-600', group: 'Fiction' },
   { id: 'dsf',      label: 'Daily Sci-Fi',       url: 'https://dailysciencefiction.com/rss',                                              color: 'text-violet-400', group: 'Fiction' },
-  { id: 'r-ss',     label: 'r/shortstories',     url: 'feed://reddit/shortstories',                                                        color: 'text-red-500',    group: 'Fiction' },
-  { id: 'r-wp',     label: 'r/WritingPrompts',   url: 'feed://reddit/WritingPrompts',                                                      color: 'text-red-500',    group: 'Fiction' },
 ]
 
 const GROUPS = ['News', 'Tech', 'Ideas', 'Boards', 'Poetry', 'Fiction']

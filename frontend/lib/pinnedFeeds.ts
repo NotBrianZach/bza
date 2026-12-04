@@ -7,19 +7,41 @@ export interface PinnedFeed {
 
 const KEY = 'bza-pinned-feeds'
 
+/*
+ * No Reddit here. Reddit stopped serving feeds anonymously, so
+ * `feed://reddit/programming` is a guaranteed 503 from /api/feed until
+ * REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET are set — a first-time visitor's
+ * home page opened with one panel already in an error state. Reddit is still
+ * in FeedBrowser's presets, where picking it is a choice and the 503 carries
+ * the remedy; what it cannot be is a default.
+ */
 const DEFAULT_FEEDS: PinnedFeed[] = [
   { id: 'hn-default', label: 'Hacker News', url: 'feed://hn' },
   { id: 'gnews-default', label: 'Google News', url: 'https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en' },
-  { id: 'reddit-programming', label: 'r/programming', url: 'feed://reddit/programming' },
   { id: '4chan-g', label: '/g/ — Technology', url: 'feed://4chan/g' },
 ]
+
+/**
+ * Drop defaults we have since retired from feeds that were seeded before the
+ * retirement. Dropping the default out of DEFAULT_FEEDS only helps a browser
+ * with no stored key; everyone who has ever loaded the home page has the dead
+ * Reddit panel written to localStorage and would keep it forever.
+ *
+ * Matched on the seeded id, not the url, so a Reddit feed the reader pinned
+ * themselves (id is a `Date.now()` string) is left alone.
+ */
+const RETIRED_DEFAULT_IDS = ['reddit-programming']
 
 export function getPinnedFeeds(): PinnedFeed[] {
   if (typeof window === 'undefined') return DEFAULT_FEEDS
   try {
     const stored = localStorage.getItem(KEY)
     if (stored === null) return DEFAULT_FEEDS
-    return JSON.parse(stored)
+    const feeds: PinnedFeed[] = JSON.parse(stored)
+    if (!Array.isArray(feeds)) return DEFAULT_FEEDS
+    const kept = feeds.filter(f => !RETIRED_DEFAULT_IDS.includes(f?.id))
+    if (kept.length !== feeds.length) localStorage.setItem(KEY, JSON.stringify(kept))
+    return kept
   } catch { return DEFAULT_FEEDS }
 }
 

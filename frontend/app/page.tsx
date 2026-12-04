@@ -1197,36 +1197,38 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
       {/* Hero section for non-authenticated users */}
       {isAuthenticated === false && books.length === 0 && (
         <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 text-white">
-          <div className="container mx-auto px-4 py-16 text-center max-w-3xl">
-            <h1 className="text-4xl sm:text-5xl font-black mb-4">Read smarter with AI</h1>
-            <p className="text-lg text-white/80 mb-8 max-w-xl mx-auto">
-              Upload any book, article, or PDF. Get AI-powered explanations, problem sets, character analysis, flashcards, and audiobook narration — all in one place.
+          <div className="container mx-auto px-4 py-7 text-center max-w-3xl">
+            <h1 className="text-2xl sm:text-3xl font-bold mb-1.5">Read smarter with AI</h1>
+            <p className="text-sm text-white/80 mb-4 max-w-lg mx-auto">
+              Upload any book, article, or PDF — explanations, problem sets, flashcards, and audiobook narration in one place.
             </p>
-            <div className="flex flex-wrap justify-center gap-4 mb-10">
+            <div className="flex flex-wrap justify-center gap-2.5 mb-4">
               <a
                 href="/auth/signup"
                 onClick={() => track('upgrade_clicked', { source: 'hero-signup' })}
-                className="px-6 py-3 bg-white text-indigo-700 rounded-full font-semibold text-lg hover:bg-gray-100 transition-colors shadow-lg"
+                className="px-4 py-1.5 bg-white text-indigo-700 rounded-full font-semibold text-sm hover:bg-gray-100 transition-colors shadow"
               >
                 Get Started Free
               </a>
-              <a href="/auth/login" className="px-6 py-3 bg-white/10 text-white rounded-full font-semibold text-lg hover:bg-white/20 transition-colors border border-white/20">
+              <a href="/auth/login" className="px-4 py-1.5 bg-white/10 text-white rounded-full font-semibold text-sm hover:bg-white/20 transition-colors border border-white/20">
                 Sign In
               </a>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-left max-w-lg mx-auto">
+            {/* One wrapping row of chips, not a 2×3 grid: the grid was the bulk
+                of the banner's height and the copy above already says it. */}
+            <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-white/85">
               {[
-                { icon: '📖', label: 'AI Chat for any book' },
-                { icon: '📝', label: 'Problem sets + hints' },
+                { icon: '📖', label: 'AI chat' },
+                { icon: '📝', label: 'Problem sets' },
                 { icon: '🎭', label: 'Persona librarians' },
-                { icon: '🔊', label: 'AI audiobook narration' },
-                { icon: '🌐', label: 'Translate entire books' },
-                { icon: '🧠', label: 'Flashcards + spaced repetition' },
+                { icon: '🔊', label: 'Narration' },
+                { icon: '🌐', label: 'Translation' },
+                { icon: '🧠', label: 'Flashcards' },
               ].map(f => (
-                <div key={f.label} className="flex items-center gap-2 text-sm">
-                  <span className="text-xl">{f.icon}</span>
-                  <span className="text-white/90">{f.label}</span>
-                </div>
+                <span key={f.label} className="flex items-center gap-1">
+                  <span>{f.icon}</span>
+                  <span>{f.label}</span>
+                </span>
               ))}
             </div>
           </div>
