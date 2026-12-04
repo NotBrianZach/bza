@@ -34,6 +34,13 @@ interface Preset {
  * the deployed /api/fetch-url — Poetry Foundation and poets.org sit behind a
  * Cloudflare challenge, Button Poetry's items carry empty <title> elements,
  * and poems.com serves a feed with zero <item>s.
+ *
+ * Daily Sci-Fi went the same way and for the same reason, just not via
+ * Reddit: Daily Science Fiction stopped publishing, dailysciencefiction.com
+ * /rss is a 404, and the domain now answers with a GoDaddy parking page.
+ * Strange Horizons replaces it. Every other preset in this list was checked
+ * against the deployed /api/fetch-url on 2026-12-04 and returned a parsed
+ * feed with same-week items.
  */
 const PRESETS: Preset[] = [
   // News
@@ -60,7 +67,7 @@ const PRESETS: Preset[] = [
   // Fiction
   { id: 'tor',      label: 'Tor.com',            url: 'https://www.tor.com/feed/',                                                         color: 'text-violet-500', group: 'Fiction' },
   { id: 'clarkesw', label: 'Clarkesworld',       url: 'https://clarkesworldmagazine.com/feed/',                                           color: 'text-violet-600', group: 'Fiction' },
-  { id: 'dsf',      label: 'Daily Sci-Fi',       url: 'https://dailysciencefiction.com/rss',                                              color: 'text-violet-400', group: 'Fiction' },
+  { id: 'strangeh', label: 'Strange Horizons',   url: 'http://strangehorizons.com/feed/',                                                 color: 'text-violet-400', group: 'Fiction' },
 ]
 
 const GROUPS = ['News', 'Tech', 'Ideas', 'Boards', 'Poetry', 'Fiction']

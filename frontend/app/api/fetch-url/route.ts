@@ -734,6 +734,57 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ type: 'webpage', title: jina.title, description: '', markdown: jina.markdown })
     }
 
+    /*
+     * A feed URL gets more than one attempt before the fallbacks see it.
+     *
+     * Google answers the shared Cloudflare egress IP with an intermittent
+     * failure for its own feed — measured at 3 of 8 against production even
+     * after the resolver stopped mangling the URL. Nothing is wrong with the
+     * request; the next one usually works. With a single attempt the catch
+     * below handed it to Jina, which *succeeded* and returned a rendering of
+     * the feed as `type: 'webpage'` — so the client reported "URL did not
+     * return an RSS feed" and the landing page showed an error while the feed
+     * was perfectly healthy.
+     *
+     * That fallback can never be right for a feed: Jina returns prose, so
+     * even a successful one is unparseable as RSS. Retrying is the only thing
+     * that helps, and it is cheap because it is scoped to URLs that look like
+     * feeds and did not produce one. A 200 that simply is not a feed still
+     * costs the extra attempts — the price of not being able to tell that
+     * apart from a rate-limit page — and then falls through to the HTML path
+     * below, which re-fetches and does autodiscovery as before.
+     */
+    if (looksLikeFeed) {
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const controller = new AbortController()
+          const t = setTimeout(() => controller.abort(), 15000)
+          const res = await fetch(url, {
+            signal: controller.signal,
+            headers: {
+              'User-Agent': UA,
+              'Accept': 'application/rss+xml,application/atom+xml,application/xml;q=0.9,text/xml;q=0.9,*/*;q=0.8',
+              'Accept-Language': 'en-US,en;q=0.9',
+            },
+          }).finally(() => clearTimeout(t))
+          if (res.ok) {
+            const body = await res.text()
+            const contentType = res.headers.get('content-type') ?? ''
+            const looksXml = /^\s*(<\?xml|<rss|<feed)/i.test(body)
+            if (
+              contentType.includes('rss') || contentType.includes('atom') ||
+              (contentType.includes('xml') && looksXml) ||
+              (looksXml && /<rss|<feed/i.test(body.slice(0, 1000)))
+            ) {
+              const { feedTitle, items } = parseRSSFeed(body)
+              return NextResponse.json({ type: 'rss', feedTitle, items })
+            }
+          }
+        } catch { /* fall through to the next attempt */ }
+        if (attempt < 3) await new Promise(r => setTimeout(r, 500 * attempt))
+      }
+    }
+
     // Try direct fetch first
     let title = 'Article'
     let description = ''
