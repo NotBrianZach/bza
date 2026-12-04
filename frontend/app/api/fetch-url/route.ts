@@ -220,6 +220,11 @@ export interface FeedItem {
   date: string
 }
 
+/** How long a cached feed is served without re-asking the upstream. */
+const FEED_FRESH_MS = 5 * 60 * 1000
+/** How long a cached feed survives to be served when the upstream refuses. */
+const FEED_STALE_S = 6 * 60 * 60
+
 function cdata(s: string): string {
   return s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').trim()
 }
@@ -735,53 +740,90 @@ export async function POST(req: NextRequest) {
     }
 
     /*
-     * A feed URL gets more than one attempt before the fallbacks see it.
+     * A feed is fetched at most once per FEED_FRESH_MS per colo, and the last
+     * good copy outlives the upstream.
      *
-     * Google answers the shared Cloudflare egress IP with an intermittent
-     * failure for its own feed — measured at 3 of 8 against production even
-     * after the resolver stopped mangling the URL. Nothing is wrong with the
-     * request; the next one usually works. With a single attempt the catch
-     * below handed it to Jina, which *succeeded* and returned a rendering of
-     * the feed as `type: 'webpage'` — so the client reported "URL did not
-     * return an RSS feed" and the landing page showed an error while the feed
-     * was perfectly healthy.
+     * Retrying was tried here first and made things measurably worse: three
+     * attempts per request turned a 3-in-8 failure rate into 8-in-12, and
+     * after ~36 requests in a burst Google refused the Cloudflare egress IP
+     * outright (0 of 6, even spaced 25s apart, and unaffected by a
+     * cache-busting query param — while the same URL served this host a 200
+     * throughout). The upstream is rate-limiting a shared datacenter IP, so
+     * *more* requests is the one lever guaranteed to hurt. Retries are gone.
      *
-     * That fallback can never be right for a feed: Jina returns prose, so
-     * even a successful one is unparseable as RSS. Retrying is the only thing
-     * that helps, and it is cheap because it is scoped to URLs that look like
-     * feeds and did not produce one. A 200 that simply is not a feed still
-     * costs the extra attempts — the price of not being able to tell that
-     * apart from a rate-limit page — and then falls through to the HTML path
-     * below, which re-fetches and does autodiscovery as before.
+     * Two things actually help, and both are about asking less:
+     *
+     *   1. Dedup. Every reader loading the home page triggered a fresh fetch
+     *      of a feed whose contents are identical for all of them. One fetch
+     *      per five minutes per colo is a large constant-factor cut.
+     *   2. Serve stale on failure. A feed that answered ten minutes ago is
+     *      overwhelmingly better than the error the reader gets today, and it
+     *      is what every real feed reader does.
+     *
+     * caches.default needs no binding, but it is a Workers global and is
+     * absent under `next dev` on Node — hence the feature test. When it is
+     * missing this degrades to exactly the old single-fetch behaviour.
      */
     if (looksLikeFeed) {
-      for (let attempt = 1; attempt <= 3; attempt++) {
+      const cache = typeof caches !== 'undefined' ? await caches.open('feeds').catch(() => null) : null
+      /*
+       * Keyed on this worker's own origin. The Cache API will not store a
+       * response for a URL outside the zone, so a synthetic key like
+       * `https://feed-cache.invalid/…` silently never persists — the reads
+       * all miss and the cache looks like it is simply not working.
+       */
+      const cacheKey = new Request(`${new URL(req.url).origin}/__feed-cache/${encodeURIComponent(url)}`)
+
+      let stale: { feedTitle: string; items: FeedItem[]; at: number } | null = null
+      if (cache) {
         try {
-          const controller = new AbortController()
-          const t = setTimeout(() => controller.abort(), 15000)
-          const res = await fetch(url, {
-            signal: controller.signal,
-            headers: {
-              'User-Agent': UA,
-              'Accept': 'application/rss+xml,application/atom+xml,application/xml;q=0.9,text/xml;q=0.9,*/*;q=0.8',
-              'Accept-Language': 'en-US,en;q=0.9',
-            },
-          }).finally(() => clearTimeout(t))
-          if (res.ok) {
-            const body = await res.text()
-            const contentType = res.headers.get('content-type') ?? ''
-            const looksXml = /^\s*(<\?xml|<rss|<feed)/i.test(body)
-            if (
-              contentType.includes('rss') || contentType.includes('atom') ||
-              (contentType.includes('xml') && looksXml) ||
-              (looksXml && /<rss|<feed/i.test(body.slice(0, 1000)))
-            ) {
-              const { feedTitle, items } = parseRSSFeed(body)
-              return NextResponse.json({ type: 'rss', feedTitle, items })
+          const hit = await cache.match(cacheKey)
+          if (hit) {
+            const cached = await hit.json() as { feedTitle: string; items: FeedItem[]; at: number }
+            if (Date.now() - cached.at < FEED_FRESH_MS) {
+              return NextResponse.json({ type: 'rss', feedTitle: cached.feedTitle, items: cached.items })
             }
+            stale = cached
           }
-        } catch { /* fall through to the next attempt */ }
-        if (attempt < 3) await new Promise(r => setTimeout(r, 500 * attempt))
+        } catch { /* a corrupt entry is just a miss */ }
+      }
+
+      try {
+        const controller = new AbortController()
+        const t = setTimeout(() => controller.abort(), 15000)
+        const res = await fetch(url, {
+          signal: controller.signal,
+          headers: {
+            'User-Agent': UA,
+            'Accept': 'application/rss+xml,application/atom+xml,application/xml;q=0.9,text/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language': 'en-US,en;q=0.9',
+          },
+        }).finally(() => clearTimeout(t))
+        if (res.ok) {
+          const body = await res.text()
+          const contentType = res.headers.get('content-type') ?? ''
+          const looksXml = /^\s*(<\?xml|<rss|<feed)/i.test(body)
+          if (
+            contentType.includes('rss') || contentType.includes('atom') ||
+            (contentType.includes('xml') && looksXml) ||
+            (looksXml && /<rss|<feed/i.test(body.slice(0, 1000)))
+          ) {
+            const { feedTitle, items } = parseRSSFeed(body)
+            if (cache && items.length) {
+              await cache.put(cacheKey, new Response(
+                JSON.stringify({ feedTitle, items, at: Date.now() }),
+                { headers: { 'Content-Type': 'application/json', 'Cache-Control': `max-age=${FEED_STALE_S}` } },
+              )).catch(() => {})
+            }
+            return NextResponse.json({ type: 'rss', feedTitle, items })
+          }
+        }
+      } catch { /* fall through to stale, then to the HTML path */ }
+
+      // Upstream refused or returned something that is not a feed. A copy from
+      // within FEED_STALE_S beats the "URL did not return an RSS feed" error.
+      if (stale) {
+        return NextResponse.json({ type: 'rss', feedTitle: stale.feedTitle, items: stale.items, stale: true })
       }
     }
 
