@@ -103,15 +103,68 @@ test('Content fingerprint deduplication', () => {
 
 console.log('\n--- Persona System ---')
 
+/**
+ * `VOICE_CHOICES` comes from the shipped module, built the same way the
+ * textPipeline section at the bottom of this file builds its subject: a bare
+ * tsc, which is enough because lib/correlate/voices.ts has no imports either.
+ *
+ * Built HERE rather than beside that section because the assertions below run
+ * at module evaluation time, so a const declared further down is still in its
+ * temporal dead zone when they need it. Reading the real map was the whole
+ * point of de-vacuuming this section; a local literal would have put it back.
+ */
+const VOICE_CHOICES = (() => {
+  // `createRequire` and the node builtins are imported at the foot of this
+  // file; ESM hoists those bindings, so they are live here even though the
+  // textPipeline consts beside them are not yet initialised.
+  const req = createRequire(import.meta.url)
+  const { execFileSync } = req('node:child_process')
+  const { mkdtempSync, writeFileSync } = req('node:fs')
+  const { tmpdir } = req('node:os')
+  const { join: j, resolve: r } = req('node:path')
+  const { fileURLToPath: f2p } = req('node:url')
+  const frontend = r(f2p(new URL('.', import.meta.url)), '..')
+  const out = mkdtempSync(j(tmpdir(), 'voices-'))
+  try {
+    execFileSync(process.execPath, [
+      j(frontend, 'node_modules', 'typescript', 'bin', 'tsc'),
+      j('lib', 'correlate', 'voices.ts'),
+      '--outDir', out, '--module', 'commonjs', '--target', 'es2020',
+      '--moduleResolution', 'node', '--esModuleInterop', '--skipLibCheck',
+      '--rootDir', j(frontend, 'lib'),
+    ], { cwd: frontend, stdio: 'pipe' })
+  } catch (e) {
+    const o = `${e.stdout ?? ''}${e.stderr ?? ''}`
+    if (o.trim()) console.error(o.trim())
+  }
+  writeFileSync(j(out, 'package.json'), JSON.stringify({ type: 'commonjs' }))
+  return req(j(out, 'correlate', 'voices.js')).VOICE_CHOICES
+})()
+
+// WAS VACUOUS. This declared `voices` as a local literal and then asserted that
+// literal against itself — three assertions that passed whatever the app did,
+// and that could not have noticed the real map drifting. The map now lives in
+// lib/correlate/voices.ts and this reads it, so the pairing is asserted once
+// against the thing that ships. The expectations below are the values the
+// deployed Cloud Run worker uses, which is what the old literal recorded.
 test('Persona voices mapped correctly', () => {
-  const voices = {
+  const expected = {
     sensei: 'onyx', buddy: 'nova', rival: 'echo',
     professor: 'fable', coach: 'alloy', librarian: 'shimmer',
     tsundere: 'nova', custom: 'nova',
   }
-  assert(voices.sensei === 'onyx', 'Sensei = onyx')
-  assert(voices.librarian === 'shimmer', 'Librarian = shimmer')
-  assert(voices.tsundere === 'nova', 'Tsundere = nova')
+  for (const [persona, voice] of Object.entries(expected)) {
+    const choice = VOICE_CHOICES.find(v => v.id === persona)
+    assert(choice, `${persona} is in the registry`)
+    assert(choice.openai === voice, `${persona} = ${voice} (got ${choice.openai})`)
+  }
+  // The registry must not grow a persona with no voice: that would generate
+  // against `openaiVoiceFor`'s fallback while the picker showed a name.
+  assert(VOICE_CHOICES.every(v => !!v.openai), 'every voice names an OpenAI voice')
+  assert(
+    Object.keys(expected).length === VOICE_CHOICES.length,
+    `registry has ${VOICE_CHOICES.length} voices, this test knows ${Object.keys(expected).length}`,
+  )
 })
 
 test('Browser voice settings per persona', () => {

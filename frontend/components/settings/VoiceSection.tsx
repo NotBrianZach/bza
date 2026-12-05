@@ -11,6 +11,7 @@
 
 import { useEffect, useState } from 'react'
 import { getTtsEngine, setTtsEngine } from '@/lib/persona'
+import { VOICE_CHOICES } from '@/lib/correlate/voices'
 
 type Engine = 'browser' | 'elevenlabs'
 
@@ -61,16 +62,20 @@ export default function VoiceSection() {
         </button>
       </div>
       {engine === 'elevenlabs' && (
+        {/* Rendered from the registry rather than written out.
+            This list was eight hardcoded spans, and it had drifted: it showed
+            seven of the eight personas (Plain was missing) and described
+            Tsundere's Nova as "sharp" and Buddy's identical Nova as "friendly",
+            which reads as two voices and is one. The registry is now the only
+            place the pairing is stated — see `VoiceChoice.openai`. */}
         <div className="mt-3 text-xs text-gray-500 dark:text-gray-400 space-y-1">
           <p><strong>Voice per persona:</strong></p>
           <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-[11px]">
-            <span>🥋 Sensei → Onyx (deep, calm)</span>
-            <span>🤝 Buddy → Nova (friendly)</span>
-            <span>⚔️ Rival → Echo (sharp)</span>
-            <span>🎓 Professor → Fable (British)</span>
-            <span>💪 Coach → Alloy (energetic)</span>
-            <span>📚 Librarian → Shimmer (warm)</span>
-            <span>😤 Tsundere → Nova (sharp)</span>
+            {VOICE_CHOICES.map(v => (
+              <span key={v.id}>
+                {v.name} → {v.openai.charAt(0).toUpperCase() + v.openai.slice(1)}
+              </span>
+            ))}
           </div>
         </div>
       )}

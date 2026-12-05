@@ -26,18 +26,76 @@ export interface VoiceChoice {
   name: string
   /** One line, so a picker can say what it will sound like before you play it. */
   is: string
+  /**
+   * The OpenAI TTS voice this is read in when the engine is `'ai'`.
+   *
+   * ── Why this moved here, and what it replaces ───────────────────────────
+   *
+   * This map used to live ONLY inside the Cloud Run worker, which took a
+   * `persona_id` and chose a voice privately. That made the worker the owner of
+   * an editorial decision — which of eight characters sounds like what — and
+   * the worker is the one component of this system whose source is not
+   * recoverable: the deployed service has eight routes and the only local copies
+   * predate three of them, so it cannot be edited at all without first being
+   * reconstructed. An editorial table behind an unopenable door is a table
+   * nobody can change.
+   *
+   * It was also already duplicated twice, in prose: a hardcoded list of spans in
+   * `settings/VoiceSection.tsx`, and a "test" in `tests/reader.test.mjs` that
+   * declared the map as a local literal and asserted the literal against
+   * itself — documentation wearing a test's clothes, which could not have caught
+   * the worker drifting from it. Both now read from here.
+   *
+   * ── The duplicate is preserved deliberately ─────────────────────────────
+   *
+   * `tsundere` and `custom` are both `nova`, which is what the worker does
+   * today. Moving the map faithfully and changing how existing games sound are
+   * two different changes, and doing them in one commit would make a behaviour
+   * change look like a refactor. Now that the table is visible, pointing either
+   * one somewhere else is a one-line edit — OpenAI has eleven voices and this
+   * uses six.
+   */
+  openai: string
 }
 
+/**
+ * The eight, with the voice each is read in.
+ *
+ * The OpenAI ids are the ones the deployed worker already uses, recovered from
+ * `tests/reader.test.mjs` and corroborated acoustically: generating the same
+ * sentence in all eight and comparing mean spectral centroid puts `sensei`
+ * (onyx) alone at ~1752 Hz, and `buddy`/`custom`/`tsundere` together at
+ * 2684–2738 Hz — which is exactly what three personas sharing `nova` should
+ * look like. Hashing cannot be used for this: OpenAI TTS is not
+ * byte-deterministic, so the same persona twice gives different bytes.
+ */
 export const VOICE_CHOICES: VoiceChoice[] = [
-  { id: 'librarian', name: 'Flirty Librarian', is: 'Warm and a little arch.' },
-  { id: 'sensei', name: 'Sensei', is: 'Slow and deliberate, leaves room after a sentence.' },
-  { id: 'professor', name: 'Professor', is: 'Measured and low, as though reading from notes.' },
-  { id: 'rival', name: 'Rival', is: 'Flat and unimpressed. Good for a Duel.' },
-  { id: 'buddy', name: 'Study Buddy', is: 'Quick and bright, talks like a friend.' },
-  { id: 'coach', name: 'Coach', is: 'Fast and emphatic. Hard to ignore.' },
-  { id: 'tsundere', name: 'Tsundere', is: 'Brisk and high, reluctantly helpful.' },
-  { id: 'custom', name: 'Plain', is: 'No character at all — the browser’s own voice.' },
+  { id: 'librarian', name: 'Flirty Librarian', is: 'Warm and a little arch.', openai: 'shimmer' },
+  { id: 'sensei', name: 'Sensei', is: 'Slow and deliberate, leaves room after a sentence.', openai: 'onyx' },
+  { id: 'professor', name: 'Professor', is: 'Measured and low, as though reading from notes.', openai: 'fable' },
+  { id: 'rival', name: 'Rival', is: 'Flat and unimpressed. Good for a Duel.', openai: 'echo' },
+  { id: 'buddy', name: 'Study Buddy', is: 'Quick and bright, talks like a friend.', openai: 'nova' },
+  { id: 'coach', name: 'Coach', is: 'Fast and emphatic. Hard to ignore.', openai: 'alloy' },
+  { id: 'tsundere', name: 'Tsundere', is: 'Brisk and high, reluctantly helpful.', openai: 'nova' },
+  { id: 'custom', name: 'Plain', is: 'No character at all — the browser’s own voice.', openai: 'nova' },
 ]
+
+/** Every OpenAI voice the registry names, deduplicated. */
+export const OPENAI_VOICE_IDS: string[] =
+  Array.from(new Set(VOICE_CHOICES.map(v => v.openai)))
+
+/**
+ * The OpenAI voice to generate in, for a resolved `VOICE_CHOICES` id.
+ *
+ * Takes what `speakingVoice` returns, so the sentinel is already gone by here.
+ * The fallback is the `FALLBACK_VOICE_ID`'s own voice rather than a literal, so
+ * there is exactly one place that decides what "no character chosen" sounds
+ * like — and null (the plain voice) resolves the same way, because an engine
+ * that has to generate something cannot generate nothing.
+ */
+export function openaiVoiceFor(id: string | null | undefined): string {
+  return (getVoice(id) ?? getVoice(FALLBACK_VOICE_ID))!.openai
+}
 
 export const VOICE_IDS: string[] = VOICE_CHOICES.map(v => v.id)
 

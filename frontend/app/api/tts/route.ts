@@ -1,7 +1,39 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getUserFromToken, checkQuota, logUsage } from '@/lib/apiQuota'
+import { openaiVoiceFor } from '@/lib/correlate/voices'
 
-/** Thin proxy to Cloud Run TTS endpoint — adds worker secret server-side */
+/** What we ask OpenAI for. `tts-1` and not `gpt-4o-mini-tts` because that is
+ *  what the worker has always used and what `logUsage` below is priced against
+ *  — changing the model is a cost change and belongs in its own commit. */
+const TTS_MODEL = 'tts-1'
+
+/**
+ * Text to speech, with the persona→voice decision made HERE.
+ *
+ * ── Why this stopped being a thin proxy ─────────────────────────────────────
+ *
+ * It used to forward `persona_id` to the Cloud Run worker and let the worker
+ * choose the voice. That put an editorial table — which of eight characters
+ * sounds like what — inside the one component whose source is not recoverable:
+ * the deployed worker serves eight routes and the only local copies predate
+ * three of them, so it cannot be edited without being reconstructed first, and
+ * reconstructing it from those copies would delete `/convert` from a live
+ * service. The table is now in `lib/correlate/voices.ts`, where a one-line edit
+ * changes it.
+ *
+ * The worker is still the fallback, and deliberately: it is a working TTS
+ * service and the only path that existed until now. If `OPENAI_API_KEY` is
+ * absent from this environment, forwarding is strictly better than failing, and
+ * it keeps the old behaviour reachable if the direct call turns out to differ in
+ * some way nobody predicted.
+ *
+ * ── The voice is resolved before the request leaves ─────────────────────────
+ *
+ * `openaiVoiceFor` takes what `speakingVoice` already resolved, so the
+ * "whoever's on duty" sentinel never reaches this route — the caller sends a
+ * real `VOICE_CHOICES` id or null, and an unknown id lands on the fallback
+ * voice rather than on silence.
+ */
 export async function POST(req: NextRequest) {
   const userId = await getUserFromToken(req.headers.get('authorization'))
   if (userId) {
@@ -10,25 +42,46 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json()
+  const text = body.text ?? body.input ?? ''
+  const personaId = body.persona_id ?? body.personaId ?? null
 
+  const openaiKey = process.env.OPENAI_API_KEY
   const workerUrl = process.env.WORKER_URL
   const workerSecret = process.env.WORKER_SECRET
 
-  if (!workerUrl || !workerSecret) {
+  if (!openaiKey && !(workerUrl && workerSecret)) {
     return NextResponse.json({ error: 'TTS not configured' }, { status: 501 })
   }
 
-  const res = await fetch(`${workerUrl.replace(/\/$/, '')}/tts`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Worker-Secret': workerSecret,
-    },
-    body: JSON.stringify({
-      text: body.text ?? body.input ?? '',
-      persona_id: body.persona_id ?? body.personaId ?? null,
-    }),
-  })
+  let res: Response
+  if (openaiKey) {
+    res = await fetch('https://api.openai.com/v1/audio/speech', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${openaiKey}`,
+      },
+      body: JSON.stringify({
+        model: TTS_MODEL,
+        input: text,
+        // The whole point of this route changing: the voice is named here, by
+        // the registry, instead of being chosen inside the worker.
+        voice: openaiVoiceFor(personaId),
+        response_format: 'mp3',
+      }),
+    })
+  } else {
+    // Unchanged legacy path. Still sends `persona_id`, because the worker's own
+    // map is what resolves it over there.
+    res = await fetch(`${workerUrl!.replace(/\/$/, '')}/tts`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Worker-Secret': workerSecret!,
+      },
+      body: JSON.stringify({ text, persona_id: personaId }),
+    })
+  }
 
   if (!res.ok) {
     const err = await res.text().catch(() => '')
@@ -36,7 +89,7 @@ export async function POST(req: NextRequest) {
   }
 
   const audioBuffer = await res.arrayBuffer()
-  if (userId) logUsage(userId, 0.015, { model: 'tts-1', endpoint: 'tts' })
+  if (userId) logUsage(userId, 0.015, { model: TTS_MODEL, endpoint: 'tts' })
   return new NextResponse(audioBuffer, {
     headers: {
       'Content-Type': 'audio/mpeg',
