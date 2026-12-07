@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  Accessibility, AlertTriangle, Atom, BookOpen, Clapperboard, Dumbbell, Footprints, Frame,
-  Hand, Leaf, Loader2, Mountain, Music2, Plus, Repeat2, Search, Send, Sigma, Trash2, X,
+  Accessibility, AlertTriangle, Atom, BookOpen, ChevronDown, Clapperboard, Dumbbell, Footprints,
+  Frame, Hand, Leaf, Loader2, Mountain, Music2, Plus, Repeat2, Search, Send, Sigma, Trash2, X,
 } from 'lucide-react'
 import { authedFetch } from '@/lib/authedFetch'
 import { djHomeLabel, suggestDjsFor, SWITCHES_OFFERED, type Dj } from '@/lib/correlate/djs'
@@ -54,6 +54,7 @@ export interface MoveDraft {
  */
 export default function OfferingPicker({
   media,
+  mutedMedia,
   relations,
   declaredRelation,
   spentRelations = [],
@@ -65,6 +66,12 @@ export default function OfferingPicker({
   onSubmit,
 }: {
   media: MediumId[]
+  /**
+   * The media the tuning has silenced, so the tabs can say which of them can
+   * answer back. Undefined means "no tuning to consult" — the row is then one
+   * undivided list, which is the honest rendering for a host that does not know.
+   */
+  mutedMedia?: MediumId[]
   relations: RelationId[]
   declaredRelation: RelationDeclaration
   spentRelations?: RelationId[]
@@ -83,9 +90,40 @@ export default function OfferingPicker({
   disabled?: boolean
   onSubmit: (draft: MoveDraft) => void
 }) {
-  const [medium, setMedium] = useState<MediumId>(media[0] ?? 'music')
+  /**
+   * The two halves of the tab row.
+   *
+   * `silenced` is intersected with `media` rather than trusted whole, so a
+   * tuning carrying a share for a medium this deployment does not serve cannot
+   * put a tab on the row for it. Empty when `mutedMedia` is undefined, which
+   * collapses the two rows back into one.
+   *
+   * `liveMedia` keeps `media`'s order rather than being rebuilt, because that
+   * order is deliberate — `media.ts` sorts the registry so the tabs do not make
+   * you cross a composed medium to get between two catalogues.
+   */
+  const silenced = useMemo(
+    () => (mutedMedia ? media.filter(m => mutedMedia.includes(m)) : []),
+    [media, mutedMedia],
+  )
+  const liveMedia = useMemo(
+    () => media.filter(m => !silenced.includes(m)),
+    [media, silenced],
+  )
+
+  /**
+   * Opens on the first medium that can answer, not on `media[0]`.
+   *
+   * These coincide at the default — music is both first and the only unmuted one
+   * — and come apart for a player who muted music, who would otherwise land on a
+   * one-way tab on arrival. `liveMedia[0]` is computed above from props, so this
+   * initialiser needs nothing from render.
+   */
+  const [medium, setMedium] = useState<MediumId>(liveMedia[0] ?? media[0] ?? 'music')
   const [framing, setFraming] = useState('')
   const [claimed, setClaimed] = useState<RelationId | ''>('')
+  /** Whether the muted media are on the row. See the comment on the tab row. */
+  const [showMuted, setShowMuted] = useState(false)
 
   // Catalogue state
   const [q, setQ] = useState('')
@@ -182,9 +220,44 @@ export default function OfferingPicker({
   const relationRequired = declaredRelation === 'required'
   const relationOffered = declaredRelation !== 'never'
 
+  /**
+   * The framing the provider already supplied for whatever is picked.
+   *
+   * Every catalogued provider writes one — "The whole track", "The whole
+   * picture", "The whole passage" — and `lookupOffering` keeps it unless the
+   * player sends their own, so for those media a blank field is not a missing
+   * answer: it is the player accepting the default. The one catalogued medium
+   * with nothing to inherit is `scene`, whose provider deliberately returns an
+   * empty framing because "there is nothing here to describe until someone does"
+   * — a film is not an offering, a scene in it is.
+   *
+   * READ OFF THE PICKED OFFERING, NOT OFF A LIST OF MEDIA. A `needsFraming` flag
+   * in the media registry would be a second copy of a decision each provider
+   * already makes, and it would go stale the day one of them starts or stops
+   * writing a default. This cannot: the field it tests is the field the server
+   * will fall back to.
+   */
+  const inheritedFraming = isComposed ? '' : (picked?.framing?.trim() ?? '')
+
+  /**
+   * Whether the player has to type a framing before they can offer anything.
+   *
+   * It used to be always, and that made this the only mandatory typed field in a
+   * turn — asking "which part is in play?" of somebody who has not yet seen a
+   * reading and so does not yet know what a framing is for. The 90% case is a
+   * catalogued record whose provider already answered it.
+   *
+   * Composed media keep the requirement, and that is not an inconsistency: there
+   * is no provider to inherit from, `checkPerformability` rejects a composed
+   * offering with `no-framing` server-side, and a player who has just authored a
+   * title and three steps is already composing — one more field is marginal where
+   * the first field is not.
+   */
+  const framingRequired = isComposed || !inheritedFraming
+
   const cleanSteps = steps.map(s => s.trim()).filter(Boolean)
   const ready = !disabled
-    && !!framing.trim()
+    && (!framingRequired || !!framing.trim())
     && (isComposed ? !!title.trim() && cleanSteps.length > 0 : !!picked)
     && (!relationRequired || !!claimed)
 
@@ -201,37 +274,101 @@ export default function OfferingPicker({
     setTitle(''); setSteps(['']); setFraming(''); setClaimed('')
   }
 
+  /**
+   * How many muted media the toggle is actually holding back.
+   *
+   * Not `silenced.length`: the chosen tab is drawn whether or not the row is
+   * expanded, so quoting the raw count would promise one more than a click
+   * produces whenever the player is standing on a muted medium — and the toggle
+   * would still be offered after the last one had been pinned onto the row.
+   *
+   * NOT gated on `showMuted`. Deriving this as "0 while expanded" was the first
+   * version and it made the control one-way: the toggle vanished the moment it
+   * was used, so a player who opened the row could never close it again. The
+   * count is a fact about the pinning, not about the disclosure state.
+   */
+  const stillHidden = silenced.filter(id => id !== medium).length
+
+  const tab = (id: MediumId, muted: boolean) => {
+    const m = getMedium(id)
+    if (!m) return null
+    const Icon = ICONS[m.icon] ?? Music2
+    const active = id === medium
+    const changesMedium = !!previousMedium && id !== previousMedium
+    return (
+      <button
+        key={id}
+        onClick={() => setMedium(id)}
+        disabled={disabled}
+        title={muted
+          ? `${m.provider} — muted in your tuning, so offering one here is a one-way move until you unmute it`
+          : m.provider}
+        className={`flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-full border transition-colors disabled:opacity-50 ${
+          active
+            ? 'border-gray-900 dark:border-gray-100 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900'
+            : muted
+              ? 'border-dashed border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-500 hover:border-gray-400 dark:hover:border-gray-500'
+              : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-gray-400 dark:hover:border-gray-500'
+        }`}
+      >
+        <Icon size={12} />
+        {m.plural}
+        {changesMedium && !active && (
+          <span className="text-[9px] text-gray-400 dark:text-gray-500" title="A different medium than the offering on the table">↗</span>
+        )}
+      </button>
+    )
+  }
+
   return (
     <div className="space-y-3">
-      {/* Medium tabs — the first of the turn's two choices. */}
+      {/* ── Medium tabs — the first of the turn's two choices ───────────────
+          THE ROW USED TO BE EVERY MEDIUM IN THE BUILD, AND THAT WAS A FALSE
+          OFFER OF A CONVERSATION. These tabs are what you may *offer* in, and
+          offering is unrestricted — but the tuning governs what may come *back*,
+          and at the default (`STARTING_SHARES` is `{music: 100}`, `MUTED_SHARE`
+          is 0, which is a prohibition rather than a low weight) that is music
+          plus whatever the game declares as `coreMedia`. So eight or nine of
+          eleven tabs led to an exchange that could only answer in music, and
+          nothing said so: a muted medium does not fail, it answers with a
+          perfectly good track.
+
+          Hence two rows rather than a filter. The live media are the ones that
+          can hold a two-way exchange and they stay where they were; the muted
+          ones are NOT removed — a player is allowed to offer into a medium the
+          partner will not answer in, and a picker that silently dropped
+          `mediaVisited` from reach would be the tuning deciding what you may
+          say as well as what you may hear. They go one click back, drawn dashed,
+          with the mute named in the title.
+
+          `mutedMedia` ABSENT MEANS "DO NOT DRAW THIS DISTINCTION" rather than
+          "nothing is muted", which is why the fallback is one undivided row:
+          the shared-chain view and any future read-only host have no tuning to
+          consult, and a row that silently called every medium live would be
+          making the same false claim in the other direction. */}
       <div className="flex flex-wrap gap-1.5">
-        {media.map(id => {
-          const m = getMedium(id)
-          if (!m) return null
-          const Icon = ICONS[m.icon] ?? Music2
-          const active = id === medium
-          const changesMedium = !!previousMedium && id !== previousMedium
-          return (
-            <button
-              key={id}
-              onClick={() => setMedium(id)}
-              disabled={disabled}
-              title={m.provider}
-              className={`flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-full border transition-colors disabled:opacity-50 ${
-                active
-                  ? 'border-gray-900 dark:border-gray-100 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900'
-                  : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-gray-400 dark:hover:border-gray-500'
-              }`}
-            >
-              <Icon size={12} />
-              {m.plural}
-              {changesMedium && !active && (
-                <span className="text-[9px] text-gray-400 dark:text-gray-500" title="A different medium than the offering on the table">↗</span>
-              )}
-            </button>
-          )
-        })}
+        {liveMedia.map(id => tab(id, false))}
+        {/* The chosen tab survives the collapse unconditionally — the same rule
+            `TuningPanel` applies to a selected persona a filter would hide. A
+            control that can remove the thing it is currently set to leaves the
+            form in a state its own row denies. */}
+        {silenced.filter(id => showMuted || id === medium).map(id => tab(id, true))}
       </div>
+      {stillHidden > 0 && (
+        <button
+          onClick={() => setShowMuted(v => !v)}
+          aria-expanded={showMuted}
+          className="flex items-center gap-1 -mt-1.5 text-[11px] text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+        >
+          <ChevronDown size={11} className={`transition-transform ${showMuted ? 'rotate-180' : ''}`} />
+          {/* Named rather than "show more", for the reason the games list on
+              /play names its own expander: a count a player can act on beats a
+              label that makes them click to find out. */}
+          {showMuted
+            ? 'Hide the muted media'
+            : `${stillHidden} more — muted, so they cannot answer back yet`}
+        </button>
+      )}
 
       {/* ── WHO IS ANSWERING THIS, GIVEN WHAT YOU JUST PICKED ──────────────
           The medium tabs are the loudest choice on this form, and until now the
@@ -447,14 +584,27 @@ export default function OfferingPicker({
         </div>
       )}
 
-      {/* ── Framing: required for every medium ─────────────────────────── */}
+      {/* ── Framing: required only where there is nothing to inherit ───────
+          The placeholder carries the default rather than a prompt, because those
+          are different questions. "Which part is in play?" is the right question
+          when the answer is load-bearing and the player has to supply it; when
+          the provider has already answered it, the useful thing to show is the
+          answer that is about to be used, so leaving the field alone is a visible
+          choice instead of a blank one.
+
+          The hint stays under both, because it is what tells somebody what a
+          framing even is — and the whole reason this field could be dropped from
+          the required set is that it is unanswerable before you know that. */}
       <div>
         <input
           type="text"
           value={framing}
           onChange={e => setFraming(e.target.value)}
           disabled={disabled}
-          placeholder="Which part is in play?"
+          placeholder={framingRequired
+            ? 'Which part is in play?'
+            : `${inheritedFraming} — narrow it, or leave it`}
+          aria-label={framingRequired ? 'Which part is in play?' : 'Narrow what is in play (optional)'}
           className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 disabled:opacity-50"
         />
         {def && <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">{def.framingHint}</p>}

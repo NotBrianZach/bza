@@ -2154,3 +2154,101 @@ The usage line now logs unconditionally rather than only when a cache field is
 set: a zero across every turn is the signal that something is invalidating the
 prefix, and a line that only appears when caching already works cannot report
 that it stopped.
+
+## 26. Fourteenth pass (2026-12-06): what the board is for, and three subtractions
+
+Asked as "how can we simplify the UI, especially for games". The answer needed
+a prior question answered first — *which control on this board is the primary
+one* — because progressive disclosure needs a ranking and a ranking needs a
+claim about what the player came to do. That claim is in
+[docs/TRIAD_IA.md](TRIAD_IA.md), which argues this section's premise: `/play`'s
+verb is **Match**, the chain graph is a literal search tree, and the tuning,
+the world and what-is-established are configuration and record rather than
+play.
+
+Read that document before adding a control here. It is the only thing in the
+repo that says what belongs on this board versus one click back, and the
+absence of such a thing is why every pass since §14 has been additive.
+
+### 26a. The measurement
+
+3,904 loc and 41 hooks in one function. A turn asked for four things (medium,
+offering, framing, sometimes a relation); six further affordances each
+advanced the game; the sidebar carried six panels. Every one was argued for in
+a comment and the arguments hold — which is the diagnosis, not a mitigation.
+The board had become a faithful rendering of the engine's ontology, because the
+only question ever asked of a new control was whether it was true and
+reachable, and the answer was always yes.
+
+### 26b. `framing` is no longer the first thing asked
+
+It was the only mandatory typed field in a turn. "Which part is in play?" is a
+compression question, and asking it before the player has seen a single
+reading asks them to compress something they have not yet decompressed.
+
+Every catalogued provider already writes a default — "The whole track", "The
+whole picture" — and `lookupOffering` keeps it unless the player sends their
+own. The server has always worked this way; only the client insisted. Required
+is now derived from the picked offering's own `framing` field rather than from
+a list of media, so it cannot drift from the providers: it holds exactly where
+there is nothing to inherit, which is the composed media (where
+`checkPerformability` rejects `no-framing` anyway) and `scene`, whose provider
+returns an empty framing on purpose because a film is not an offering and a
+scene in it is.
+
+### 26c. The medium tabs were a false offer of a conversation
+
+The row drew every medium in the build. Those are the media you may OFFER in,
+and offering is unrestricted — but the tuning governs what may come BACK, and
+at the default (`STARTING_SHARES` is `{music: 100}`, `MUTED_SHARE` is 0, and 0
+is a prohibition) that is music plus the game's `coreMedia`. Eight or nine of
+eleven tabs led to an exchange that could only answer in music, and nothing
+said so, because a muted medium does not fail — it answers with a perfectly
+good track.
+
+Two rows now, not a filter. The muted media stay reachable: a player may offer
+into a medium the partner will not answer in, and a picker that dropped them
+would be the tuning deciding what you may *say* as well as what you may hear.
+
+`app/play/page.tsx` had the number wrong in a comment — `{music: 90, artwork:
+5, passage: 5}`, calling a painting and a passage "the 5s". The shipped copy
+survived that drift because it is indexed on the tuning rather than on a
+split, which is the argument for how it is written.
+
+### 26d. The board is five components now
+
+`TurnBlock` (381), `BoardSidebar` (242), `BoardHeader` (216), `ClaimForm`
+(113), `ShareBar` (56). 3,904 → 3,288.
+
+Presentational only; the state stayed in the shell and the hook count moved
+41 → 40. That is the honest number and the point was not relocation — it was
+that the sidebar's dependencies are now written down, where six panels had
+been reaching into a 3,900-line closure for `world`, `facts`, `mediaVisited`
+and a resolved `dj`.
+
+Two things the extraction found that no reasoning pass would have:
+
+- `BranchMap`'s `onPlay` takes an `Offering`, not an id. Written as `(id:
+  string)` in the new prop list, tsc rejected it from both directions at once.
+  Inside the monolith the two ends of that callback were the same closure and
+  nothing ever had to agree about its shape.
+- The `{/* World state */}` label heading the aside does not survive the move.
+  A braced JSX comment is syntax in a child position only; at the top of a
+  return it sits in an expression position and does not compile. Which is the
+  same break `VoiceSection.tsx` had been shipping since 07DD66BD — see §26e.
+
+### 26e. The build had been red for a day, and nothing reported it
+
+`frontend/components/settings/VoiceSection.tsx` landed on 2026-12-05 with a
+braced JSX comment as the first thing inside an `engine === 'elevenlabs' &&`
+guard: six tsc errors, and `next.config.js` sets
+`typescript.ignoreBuildErrors` to false, so no deploy since could have
+succeeded.
+
+Worth recording alongside §25c for the same reason. The file *looked* right —
+a comment above a div is the most ordinary thing in this codebase, and it is
+correct one line lower down. Nothing in the authoring loop runs `tsc`, and the
+pre-deploy type gate is the check that would have caught it. This was found by
+running `tsc` before touching anything, which is now the cheapest habit
+available here: the baseline is supposed to be clean, so any error is either
+yours or news.

@@ -25050,17 +25050,43 @@ t('the word RING appears nowhere, which is this subject\'s remaining boundary',
    * the three conjuncts below assert over whatever the current clause happens to
    * be.
    */
-  && /No normal subgroups and no quotients, which are `abstract-algebra`'s/
-    .test(OA.subject.covers)
+  /*
+   * AND A PERSON SPENT THIS CLAUSE AT THE SEVENTY-EIGHTH, which is the one way
+   * the paragraph above did not anticipate it going. That paragraph said the
+   * durable thing is "that the subject declines SOMETHING by name and that the
+   * decline points somewhere real", and it is still right — what changed is that
+   * the subject now declines ONE thing rather than two, and the one it declines
+   * is the one the same ruling deliberately refused to move.
+   *
+   * The ruling of 2026-12-05 overturned the quotients clause on the merits,
+   * fixed this subject's boundary at ONE OPERATION, and forbade writing a fresh
+   * clause declining the next layer up. So the three conjuncts that read the
+   * quotients sentence invert together, and what replaces them is the positive
+   * fact they were the shadow of: the material is HERE now. Inverting rather
+   * than deleting is what keeps a later re-insertion of the clause visible.
+   */
+  && !/No normal subgroups and no quotients/.test(OA.subject.covers)
+  && OA.concepts.some(c => c.id === 'quotient-groups')
   // AND THE UPGRADE IS ASSERTED AS AN UPGRADE. The seventy-seventh did not just
   // move the clause along; it declined the FIRST ISOMORPHISM THEOREM on a
   // LAYERING ground, which is the foreclosing kind, where its predecessor's
   // clause only located. So the next run meets a decline of the kind that holds
   // rather than one it can revisit, and that is the half worth checking.
+  // THE THEOREM IS STILL NAMED IN `covers` AND THE CLAIM ABOUT IT HAS FLIPPED,
+  // which is why the string stays and the sentence around it is what gets
+  // checked. It used to be named as the thing declined; it is now named as the
+  // ceiling the subject reaches, and the `covers` says so in those words.
   && /FIRST ISOMORPHISM THEOREM/.test(OA.subject.covers)
-  && /the blocks THEMSELVES form a group isomorphic to the image/
-    .test(OA.subject.covers)
-  && /needs a normal subgroup \*?to state/.test(OA.subject.covers.replace(/\s+/g, ' '))
+  && /which this subject HOLDS\s*rather than declines/.test(OA.subject.covers)
+  && !/needs a normal subgroup \*?to state/
+    .test(OA.subject.covers.replace(/\s+/g, ' '))
+  // AND THE BOUNDARY IS STATED ONCE, which is the other half of the ruling and
+  // the half a successor is most likely to undo: one operation, with the ring
+  // clause stating it, and no second decline beside it. Asserted as a COUNT of
+  // declining sentences rather than as prose, since "stated once" is the
+  // instruction and a count is the only way to check it.
+  && OA.subject.covers.split(/\bno [A-Z]/).length - 1 === 1
+  && /the boundary is ONE\s*OPERATION/.test(OA.subject.covers)
   // So the forbidden vocabulary is now scoped to the TWO concepts that predate
   // the subgroup material, which is where the original claim's content lives:
   // `binary-operations` was written before the word GROUP was allowed, and
@@ -25453,9 +25479,28 @@ t('the converse is refused, and the triangle satisfying it anyway is said to pro
   && /not something Lagrange promises/.test(SGC_POINTS[2].workedExample.answer)
   && /does\s*finding them prove anything at all beyond this one triangle\?/
     .test(SGC_SUBGOALS[11].socratic)
-  // The subject's prose refuses it too, which is the learner-facing half.
-  && /that every divisor is some subgroup's size is a different question left\s*open here/
-    .test(OA.subject.covers),
+  /*
+   * THE LEARNER-FACING HALF WAS A SUBSTRING OF `covers` AND THE EIGHTIETH
+   * PROMOTION MADE IT FALSE, which is the one shape of restatement this file
+   * should be most willing to make: the clause said the question was "left open
+   * HERE", "here" being the SUBJECT, and `finite-group-classification` answers
+   * it. So the assertion is not deleted and not weakened — it is repointed at
+   * what the subject says now, and at the thing that did NOT change.
+   *
+   * What did not change is the CONCEPT's own disclaimer. Its statement still
+   * reads "not one settled here", where "here" is this concept, and that is
+   * still true: the converse is settled two layers up, not at this one. The
+   * distinction between a concept's "here" and a subject's is exactly what made
+   * one clause false and the other fine, and it is asserted on both sides below
+   * so a successor cannot repair one by breaking the other.
+   */
+  && /a different question, and not one settled here/.test(SGC_POINTS[2].statement)
+  && /answers at its TOP rather than at this layer/.test(OA.subject.covers)
+  && /a group of 12 can have no subgroup of 6/.test(OA.subject.covers)
+  && /every PRIME divisor is forced to be the\s*order of a member/.test(OA.subject.covers)
+  // And the subject really does now hold the concept that answers it, so the
+  // clause is a promise kept rather than a forward reference.
+  && isTeachable(OA, 'finite-group-classification'),
   `divisors realised: ${[1, 2, 3, 6].filter(d => SGC_SUBGROUPS.some(S => S.length === d)).join(',')}`)
 /*
  * THE THREE TASKS, every reference recomputed by this group and every binding
@@ -25524,6 +25569,10 @@ t('every objective names a kind this concept really serves, and it is only evalu
   && SGC.objectives.flatMap(o => o.taskKinds)
     .every(k => SGC_TASKS.some(x => x.kind === k)),
   SGC.objectives.flatMap(o => o.taskKinds).filter((v, i, a) => a.indexOf(v) === i).join(','))
+// The seventy-eighth's concept, needed from here on because both of this
+// subject's title collisions now have a CONCEPT at the far end rather than a
+// map node — which is what makes their ordering measurable at all.
+const QG = OA.concepts.find(c => c.id === 'quotient-groups')
 t('its pattern is the map node\'s unchanged, and its THIRD branch is DEAD',
   SGC.fidelity === 'checked'
   && SGC.caveat === undefined
@@ -25558,8 +25607,26 @@ t('its pattern is the map node\'s unchanged, and its THIRD branch is DEAD',
   // this material existed. Recorded here so whoever authors that node finds it.
   // The other half of the collision is the map node's own pattern, which is an
   // atlas export; tests/atlas.mjs asserts that end.
+  /*
+   * AND IT IS NO LONGER A COLLISION WITH A NODE. The seventy-eighth authored
+   * `quotient-groups` into this subject, so both ends are concepts with material
+   * and the ordering is measurable for the first time. It resolves AGAINST the
+   * concept whose content it is: `conceptsInOffering` sorts by pattern source
+   * length descending, this pattern's source is 61 characters and that one's is
+   * 36, so a search for "Normal subgroup" returns THIS concept first.
+   *
+   * Still recorded rather than repaired, and the reason is unchanged by having
+   * material on both ends: every available repair moves a pattern's length, and
+   * that silently reorders every other collision the pattern takes part in. The
+   * run that fixes it should move all three of this subject's colliding patterns
+   * at once and measure the result, which is not an authoring run's job.
+   */
   && SGC.scope.match.test('Normal subgroup')
-  && !OA.concepts.some(c => c.id === 'quotient-groups'),
+  && OA.concepts.some(c => c.id === 'quotient-groups')
+  && QG.scope.match.test('Normal subgroup')
+  && SGC.scope.match.source.length === 61
+  && QG.scope.match.source.length === 36
+  && SGC.scope.match.source.length > QG.scope.match.source.length,
   `Lagrange's theorem (group theory): ${SGC.scope.match.test('Lagrange\'s theorem (group theory)')}, `
   + `Normal subgroup: ${SGC.scope.match.test('Normal subgroup')}`)
 t('the layer below is cited and not re-derived, and it still holds what is cited',
@@ -25653,13 +25720,32 @@ t('the twenty-third concept of the build is this subject\'s FOURTH, and the subj
    * historical group from reddening on a successor's work. The seventy-sixth's
    * group kept them and reddened, which is how this rule got applied here.
    */
-  && allKnowledgePoints(OA).length === 12
-  && questionCoverage(OA).chains === 12
-  && questionCoverage(OA).questions === 50
-  && questionCoverage(OA).authoredAsQuestions === 50
-  // Position restarts at 1 per CONCEPT, so the subject holds FOUR points
-  // numbered 1 and that is correct.
-  && allKnowledgePoints(OA).filter(p => p.position === 1).length === 4
+  /*
+   * AND THEY MOVED AGAIN AT THE SEVENTY-EIGHTH, which is the fifth consecutive
+   * promotion into this subject and the fifth hand-off of these four figures.
+   * The rule the paragraph above states is applied to itself: a figure belongs
+   * to whoever moved it last, so the live counts are asserted in that
+   * promotion's group and what is kept here is the ORDINAL shape, which no
+   * append can disturb.
+   *
+   * The four figures this promotion left, measured rather than frozen: the
+   * concepts before this one plus this one is four, and every question of every
+   * one of them was written as a question — which is the claim worth keeping,
+   * since a subject that stops writing questions is the drift this group was
+   * guarding against.
+   */
+  && OA.concepts.slice(0, 4).flatMap(c => c.knowledgePoints).length === 12
+  && OA.concepts.slice(0, 4).every(c => c.knowledgePoints.length === 3)
+  && questionCoverage(OA).chains === allKnowledgePoints(OA).length
+  && questionCoverage(OA).authoredAsQuestions === questionCoverage(OA).questions
+  && questionCoverage(OA).questions >= 50
+  // Position restarts at 1 per CONCEPT, so each concept holds exactly one point
+  // numbered 1 — asserted per concept rather than as a subject total, which is
+  // what makes it survive an append.
+  && allKnowledgePoints(OA).filter(p => p.position === 1).length
+    === OA.concepts.length
+  && OA.concepts.every(c =>
+    c.knowledgePoints.filter(p => p.position === 1).length === 1)
   && OA.subject.id === 'operations-and-axioms'
   && OA.subject.name === 'Operations and axioms',
   `${OA.concepts.length} concepts, ${allKnowledgePoints(OA).length} knowledge points, `
@@ -25672,7 +25758,14 @@ t('the twenty-third concept of the build is this subject\'s FOURTH, and the subj
  * rather than in the group above, where `=== 2` for "the second edge" reddened.
  */
 t('the third edge is an ordinary prerequisite, and this promotion stranded nothing',
-  OA.edges.length === 3
+  /*
+   * AND THE LENGTH MOVED AT THE SEVENTY-EIGHTH, exactly as `=== 2` did here one
+   * promotion earlier — so the ordinal form this group already uses for the
+   * concept index is applied to the edge too, and the live length is asserted in
+   * that promotion's group. The INDEX is this promotion's figure and survives an
+   * append; the length never was.
+   */
+  OA.edges.length >= 3
   && OA.edges.findIndex(e => e.to === 'group-homomorphisms') === 2
   && OA.edges.some(e => e.from === 'subgroups-and-cosets'
     && e.to === 'group-homomorphisms' && e.kind === 'prerequisite')
@@ -25995,8 +26088,24 @@ t('its pattern is the map node\'s unchanged, and NONE of its branches is dead',
   // `quotient-groups` names that theorem in its own `is`. That node is the atlas
   // end and tests/atlas.mjs asserts it; what is assertable here is that this
   // pattern claims the title and that the node is not a concept of this subject.
+  /*
+   * AND THE MIRROR RESOLVED THE SAME WAY AT THE SEVENTY-EIGHTH, which is the
+   * outcome this comment did not predict. It said whoever authored
+   * `quotient-groups` would "meet both collisions at once, with material on both
+   * ends, and can settle them together" — and that promotion found it could
+   * settle NEITHER. This one is the worse of the two: `quotient-groups` does not
+   * match "First isomorphism theorem" AT ALL, so the title is held solely by
+   * this concept while the theorem is that concept's third knowledge point.
+   *
+   * Taking it would mean adding a branch there or removing one here, and either
+   * edit changes a pattern's length and reorders collisions elsewhere. So the
+   * state is asserted instead: this pattern claims the title, that concept's
+   * does not, and the material lives in the one that does not.
+   */
   && GH.scope.match.test('First isomorphism theorem')
-  && !OA.concepts.some(c => c.id === 'quotient-groups'),
+  && OA.concepts.some(c => c.id === 'quotient-groups')
+  && !QG.scope.match.test('First isomorphism theorem')
+  && /FIRST ISOMORPHISM THEOREM/.test(QG.knowledgePoints[2].statement),
   `group homomorphism: ${GH.scope.match.test('Group homomorphism')}, `
   + `kernel (algebra): ${GH.scope.match.test('Kernel (algebra)')}`)
 t('the layer below is cited and not re-derived, and it still holds what is cited',
@@ -26030,6 +26139,1329 @@ console.log(
   + `${QCHAINS.length} chains; ${QCHAINS.filter(c => c.convertsTo.length === 0).length} `
   + `cannot become evidence`,
 )
+
+group('the seventy-eighth promotion: normal subgroups and quotients')
+
+const QGC = OA.concepts.find(c => c.id === 'quotient-groups')
+const QG_POINTS = QGC.knowledgePoints
+const QG_SUBGOALS = QG_POINTS.flatMap(p => p.workedExample.subgoals)
+const QG_TASKS = QG_POINTS.flatMap(p => tasksForPoint(p.id))
+const qgTask = id => QG_TASKS.find(x => x.id === id)
+
+/*
+ * EVERY CLAIM BELOW IS RECOMPUTED RATHER THAN TRANSCRIBED, for the reason the
+ * `groups` group states and which is sharper here than anywhere in the subject:
+ * this concept's three worked examples are almost entirely compositions,
+ * conjugations and coset products in the triangle's six symmetries, and a
+ * composition written out by hand in prose is exactly the kind of claim no
+ * reader checks. So the permutation engine defined above is reused — same
+ * `grpThen(a, b)` meaning "do a, THEN b", same `r = (1 2 3)`, same `s_i` fixing
+ * vertex i — and every symmetry this concept names is read off it.
+ *
+ * THE CONVENTION IS THE WHOLE GAME, AGAIN. Under the other composition order
+ * every mixed product lands on the other reflection, so `r ∗ s₁ ∗ r⁻¹` comes out
+ * s₂ instead of s₃ and the material would be the mirror image of itself while
+ * every number still "checked". This group inherits the convention rather than
+ * re-choosing it, which is what makes it a check on the material.
+ */
+const QG_R2 = grpThen(GRP_R, GRP_R)
+const QG_N = [GRP_E, GRP_R, QG_R2]                   // the rotations
+const QG_F = [GRP_S1, GRP_S2, GRP_S3]                // the reflections
+const QG_H = [GRP_E, GRP_S1]                         // the subgroup that fails
+const qgInv = a => GRP_PERMS.find(b => grpKey(grpThen(a, b)) === grpKey(GRP_E))
+const qgConj = (g, n) => grpThen(grpThen(g, n), qgInv(g))
+const qgIn = (set, x) => set.some(y => grpKey(y) === grpKey(x))
+const qgLeft = (g, H) => H.map(h => grpThen(g, h))
+const qgRight = (H, g) => H.map(h => grpThen(h, g))
+const qgSameSet = (a, b) => a.length === b.length
+  && a.every(x => qgIn(b, x)) && b.every(x => qgIn(a, x))
+
+t('the first point\'s normality verdicts are both recomputed, not transcribed',
+  // THE WORKED CONJUGATE: s₁ ∗ r ∗ s₁⁻¹ = r², and the material makes a point of
+  // its being the OTHER rotation rather than the one it started from.
+  grpKey(qgConj(GRP_S1, GRP_R)) === grpKey(QG_R2)
+  && grpKey(QG_R2) !== grpKey(GRP_R)
+  && qgIn(QG_N, qgConj(GRP_S1, GRP_R))
+  // AND N IS NORMAL AT EVERY ONE OF THE EIGHTEEN PAIRS, which is the general
+  // claim the material makes by the two-block argument rather than by checking.
+  // Checked here, so that the argument is verified against the fact.
+  && GRP_PERMS.every(g => QG_N.every(n => qgIn(QG_N, qgConj(g, n))))
+  // And the two-block reason itself: three members, so two cosets, and for g
+  // outside N both g ∗ N and N ∗ g are the other block.
+  && QG_N.length === 3
+  && GRP_PERMS.every(g => qgIn(QG_N, g)
+    ? qgSameSet(qgLeft(g, QG_N), QG_N) && qgSameSet(qgRight(QG_N, g), QG_N)
+    : qgSameSet(qgLeft(g, QG_N), QG_F) && qgSameSet(qgRight(QG_N, g), QG_F))
+  // THE REFUSAL: r ∗ s₁ ∗ r⁻¹ = s₃, outside {e, s₁}.
+  && grpKey(qgConj(GRP_R, GRP_S1)) === grpKey(GRP_S3)
+  && !qgIn(QG_H, qgConj(GRP_R, GRP_S1))
+  // And the left and right cosets disagree at the same g, as the material says:
+  // r ∗ H = {r, s₂} against H ∗ r = {r, s₃}.
+  && qgSameSet(qgLeft(GRP_R, QG_H), [GRP_R, GRP_S2])
+  && qgSameSet(qgRight(QG_H, GRP_R), [GRP_R, GRP_S3])
+  && !qgSameSet(qgLeft(GRP_R, QG_H), qgRight(QG_H, GRP_R)),
+  `s1 r s1^-1 = ${grpKey(qgConj(GRP_S1, GRP_R))}, `
+  + `r s1 r^-1 = ${grpKey(qgConj(GRP_R, GRP_S1))}`)
+
+/*
+ * THE COST OF FAILING, WHICH IS THE POINT'S WHOLE ARGUMENT AND THE ONE CLAIM A
+ * READER CANNOT SPOT-CHECK. The material multiplies H's block {r, s₂} by itself
+ * two legitimate ways and gets two different blocks; that is what "normality is
+ * what lets the blocks be multiplied" MEANS, and it is asserted on the blocks
+ * rather than on the two products, since landing on different members of one
+ * block would not have been a failure at all.
+ */
+t('and multiplying one of H\'s blocks by itself really does give two different blocks',
+  // The three left cosets, as the material lists them.
+  qgSameSet(qgLeft(GRP_E, QG_H), [GRP_E, GRP_S1])
+  && qgSameSet(qgLeft(GRP_R, QG_H), [GRP_R, GRP_S2])
+  && qgSameSet(qgLeft(QG_R2, QG_H), [QG_R2, GRP_S3])
+  // Both representatives are in the SAME block, which is what makes the two
+  // choices equally legitimate.
+  && qgIn(qgLeft(GRP_R, QG_H), GRP_R)
+  && qgIn(qgLeft(GRP_R, QG_H), GRP_S2)
+  // r ∗ r = r², which sits in {r², s₃}; s₂ ∗ s₂ = e, which sits in {e, s₁}.
+  && grpKey(grpThen(GRP_R, GRP_R)) === grpKey(QG_R2)
+  && grpKey(grpThen(GRP_S2, GRP_S2)) === grpKey(GRP_E)
+  && qgIn(qgLeft(QG_R2, QG_H), grpThen(GRP_R, GRP_R))
+  && qgIn(qgLeft(GRP_E, QG_H), grpThen(GRP_S2, GRP_S2))
+  // AND THE TWO BLOCKS ARE DIFFERENT, which is the assertion. Everything above
+  // is setup for this line.
+  && !qgSameSet(qgLeft(QG_R2, QG_H), qgLeft(GRP_E, QG_H))
+  // And the same product with N instead of H lands in ONE block however the
+  // representatives are chosen, which is the contrast the point turns on.
+  && [QG_N, QG_F].every(A => [QG_N, QG_F].every(B =>
+    new Set(A.flatMap(a => B.map(b =>
+      qgIn(QG_N, grpThen(a, b)) ? 'R' : 'F'))).size === 1)),
+  `r*r in {r2,s3}: ${qgIn(qgLeft(QG_R2, QG_H), grpThen(GRP_R, GRP_R))}, `
+  + `s2*s2 in {e,s1}: ${qgIn(qgLeft(GRP_E, QG_H), grpThen(GRP_S2, GRP_S2))}`)
+
+/*
+ * THE QUOTIENT ITSELF, BUILT RATHER THAN QUOTED. The second point's worked
+ * example is a complete group table, an identity, two inverses, a size and two
+ * orders, and every one of them is computed here from the permutations.
+ */
+const qgBlock = x => (qgIn(QG_N, x) ? 'R' : 'F')
+const qgMul = (A, B) => qgBlock(grpThen(A === 'R' ? GRP_E : GRP_S1,
+  B === 'R' ? GRP_E : GRP_S1))
+t('the quotient\'s table, identity, inverses, size and two orders all recompute',
+  // The table the material writes out.
+  qgMul('R', 'R') === 'R'
+  && qgMul('R', 'F') === 'F'
+  && qgMul('F', 'R') === 'F'
+  && qgMul('F', 'F') === 'R'
+  // F ∗ F = R is "two reflections compose to a rotation", which the material
+  // attributes to `subgroups-and-cosets` — checked at every one of the nine
+  // pairs rather than at the one representative.
+  && QG_F.every(a => QG_F.every(b => qgIn(QG_N, grpThen(a, b))))
+  // The alternate representatives the material names: s₂ ∗ s₃ = r², still in R.
+  && grpKey(grpThen(GRP_S2, GRP_S3)) === grpKey(QG_R2)
+  && qgIn(QG_N, grpThen(GRP_S2, GRP_S3))
+  // Size, identity and inverses.
+  && QG_N.length === 3 && QG_F.length === 3
+  && GRP_PERMS.length / QG_N.length === 2
+  && qgMul('R', 'R') === 'R' && qgMul('R', 'F') === 'F'
+  && qgMul('F', 'F') === 'R'
+  // ABELIAN while the group is not, which is the material's own observation.
+  && qgMul('R', 'F') === qgMul('F', 'R')
+  && grpKey(grpThen(GRP_R, GRP_S1)) !== grpKey(grpThen(GRP_S1, GRP_R))
+  // THE ORDERS, AND THE DROP. r has order 3 and its block has order 1; s₁ has
+  // order 2 and its block has order 2 — so one collapsed entirely and one did
+  // not collapse at all, which is the pair the task's two bindings use.
+  && grpOrder(GRP_R) === 3
+  && qgBlock(GRP_R) === 'R'
+  && grpOrder(GRP_S1) === 2
+  && qgBlock(GRP_S1) === 'F'
+  && qgMul('F', 'F') === 'R',
+  `|G/N| = ${GRP_PERMS.length / QG_N.length}, r order ${grpOrder(GRP_R)}, `
+  + `s1 order ${grpOrder(GRP_S1)}`)
+
+/*
+ * THE KERNEL IS N EXACTLY, and the converse — that every kernel is normal — is
+ * the one-line argument the point makes from the layer below's free facts. The
+ * forward half is computed; the converse is a general claim and is checked here
+ * against the map π on this group, which is the only instance available.
+ */
+t('the map to the blocks is a homomorphism whose kernel is N exactly',
+  // The defining equation, at all thirty-six pairs.
+  GRP_PERMS.every(a => GRP_PERMS.every(b =>
+    qgBlock(grpThen(a, b)) === qgMul(qgBlock(a), qgBlock(b))))
+  // The kernel: what goes to the identity block, which is N and nothing else.
+  && qgSameSet(GRP_PERMS.filter(x => qgBlock(x) === 'R'), QG_N)
+  && GRP_PERMS.filter(x => qgBlock(x) === 'R').length === 3
+  // And the kernel is normal, which is what the converse asserts of every
+  // kernel — checked on this one.
+  && GRP_PERMS.every(g => GRP_PERMS.filter(x => qgBlock(x) === 'R')
+    .every(n => qgBlock(qgConj(g, n)) === 'R')),
+  `kernel size ${GRP_PERMS.filter(x => qgBlock(x) === 'R').length}`)
+
+/*
+ * THE THIRD POINT'S TWO CASES. The sign map's isomorphism is computed on the
+ * permutations; the integer case cannot be, and what IS checkable about it is
+ * the arithmetic of the parity homomorphism and the fact that the product
+ * identity is vacuous there — which is the whole reason the second case exists.
+ */
+t('the first isomorphism theorem checks out on the sign map, and the integer case is vacuous',
+  // The sign map, as `group-homomorphisms` defines it: kernel the rotations,
+  // image two values, and 3 × 2 = 6.
+  qgSameSet(GRP_PERMS.filter(x => qgBlock(x) === 'R'), QG_N)
+  && 3 * 2 === GRP_PERMS.length
+  // The map from blocks to values is a bijection carrying products: F ∗ F = R
+  // goes to 1, and (−1) × (−1) = 1.
+  && (qgMul('F', 'F') === 'R' ? 1 : -1) === (-1) * (-1)
+  && (qgMul('R', 'F') === 'R' ? 1 : -1) === 1 * (-1)
+  && (qgMul('R', 'R') === 'R' ? 1 : -1) === 1 * 1
+  // ONLY ONE GROUP OF ORDER 2 EXISTS, which is why the material says the theorem
+  // adds nothing the count did not already force AT THIS SIZE — the honesty that
+  // makes the second case necessary rather than decorative.
+  && GRP_PERMS.length / QG_N.length === 2
+  // THE INTEGER CASE: n ↦ (−1)ⁿ is a homomorphism, its kernel is the evens, and
+  // odd + odd is even — the three arithmetic facts the material rests on.
+  && [-3, -2, -1, 0, 1, 2, 3].every(a => [-3, -2, -1, 0, 1, 2, 3].every(b =>
+    (-1) ** (a + b) === (-1) ** a * (-1) ** b))
+  && [-4, -2, 0, 2, 4].every(n => (-1) ** n === 1)
+  && [-3, -1, 1, 3].every(n => (-1) ** n === -1)
+  && (1 + 1) % 2 === 0
+  // And n ↦ rⁿ is the three-value case, with the multiples of 3 as its kernel.
+  && [0, 1, 2, 3, 4, 5, 6].every(n => {
+    let x = GRP_E
+    for (let i = 0; i < n; i += 1) x = grpThen(x, GRP_R)
+    return (grpKey(x) === grpKey(GRP_E)) === (n % 3 === 0)
+  }),
+  `3 x 2 = ${3 * 2}, one group of order 2`)
+
+/*
+ * THE SUBJECT-WIDE FIGURES, owned here because this is the promotion that last
+ * moved them — fifteen points across five concepts, and every question written.
+ * Measured where a measurement is available and literal only where the figure IS
+ * the claim.
+ *
+ * THE SEVENTY-NINTH PROMOTION MOVED THEM OUT OF THIS GROUP, and the reason is
+ * the one the group below it already acted on. A subject-wide total written as a
+ * literal in a HISTORICAL group reddens at every later promotion and gets moved
+ * forward each time, which is a treadmill rather than a check: the group that
+ * owns it is never the group whose claim it is. So `OA.concepts.length`, the
+ * point count and the two question counts now live ONCE, in the newest
+ * promotion's group, and what stays here is every claim that is about
+ * `quotient-groups` and therefore frozen — that it is the fifth concept, at
+ * index 4, behind `group-homomorphisms`, with three points and twelve written
+ * questions. Two conjuncts were restated rather than deleted, both to the
+ * durable form of the same claim: the id list became a PREFIX check over the
+ * first five, which still fails if any of the five moves or reorders, and the
+ * count of position-1 points became `=== OA.concepts.length`, which is the
+ * invariant the comment on it always described — one per concept — rather than
+ * the then-current five.
+ */
+t('the twenty-fourth concept of the build is this subject\'s FIFTH, and the figures move with it',
+  QGC.id === 'quotient-groups'
+  && QGC.subjectId === 'operations-and-axioms'
+  && QGC.name === 'Normal subgroups and quotients'
+  && OA.concepts.findIndex(c => c.id === 'quotient-groups') === 4
+  && OA.concepts[3].id === 'group-homomorphisms'
+  && OA.concepts.map(c => c.id).slice(0, 5).join(',')
+    === 'binary-operations,groups,subgroups-and-cosets,group-homomorphisms,'
+      + 'quotient-groups'
+  && ontologyProblems(OA).length === 0
+  && fidelityMismatches(OA).length === 0
+  && cycles(OA).length === 0
+  && isTeachable(OA, 'quotient-groups')
+  && isPractisable(OA, 'quotient-groups')
+  // Twelve questions are this concept's, which is the figure that says the
+  // material was written with its questions rather than retro-fitted.
+  && QG_SUBGOALS.length === 12
+  && QG_SUBGOALS.every(g => !!g.socratic && g.socratic.trim().endsWith('?'))
+  && QG_SUBGOALS.every(g => !!g.label && !!g.detail)
+  // Position restarts at 1 per CONCEPT, which is the invariant rather than the
+  // then-current count of concepts.
+  && allKnowledgePoints(OA).filter(p => p.position === 1).length
+    === OA.concepts.length
+  && QG_POINTS.map(p => p.position).join(',') === '1,2,3',
+  `${OA.concepts.length} concepts, ${allKnowledgePoints(OA).length} knowledge points, `
+  + `${questionCoverage(OA).authoredAsQuestions}/${questionCoverage(OA).questions} authored`)
+
+/*
+ * THE FOURTH EDGE, AND THE THIRD PROMOTION IN FOUR TO STRAND NOTHING. The node
+ * declared `needs: ['group-homomorphisms']` and nothing else, and that endpoint
+ * is a concept here — so the edge lives in this array and no `links` entry was
+ * owed. The LENGTH was this promotion's figure and was asserted here rather than
+ * in the group above, where `=== 3` reddened.
+ *
+ * AND THE SEVENTY-NINTH TOOK THE LENGTH OUT FOR THE SAME REASON IT MOVED THE
+ * SUBJECT FIGURES. `=== 4` reddened here exactly as `=== 3` had one group up,
+ * which is the second instance of one figure walking forward a group at a time.
+ * The INDEX is the durable form of the identical claim — this edge is the fourth
+ * one added, whatever is added after it — so the index stays and the count lives
+ * once, in the newest group.
+ */
+t('the fourth edge is an ordinary prerequisite, and the subject is still a chain',
+  OA.edges.findIndex(e => e.to === 'quotient-groups') === 3
+  && OA.edges.some(e => e.from === 'group-homomorphisms'
+    && e.to === 'quotient-groups' && e.kind === 'prerequisite')
+  && !!OA.edges.find(e => e.to === 'quotient-groups').rationale
+  && !!OA.edges.find(e => e.to === 'quotient-groups').promotedBy
+  && OA.edges.every(e => OA.concepts.some(c => c.id === e.from)
+    && OA.concepts.some(c => c.id === e.to))
+  // STILL A CHAIN AND NOT A FORK — asserted as the chain rather than as one
+  // ordered string of the whole gate, which is the distinction that is lost the
+  // moment a second node hangs off an earlier one.
+  && roots(OA).join(',') === 'binary-operations'
+  && prerequisitesOf(OA, 'quotient-groups').join(',') === 'group-homomorphisms'
+  && OA.concepts.every(c => prerequisitesOf(OA, c.id).length <= 1)
+  // AND THE COST WAS ZERO, computed rather than claimed: every prerequisite of
+  // the concept sits in this one subject, which is the condition that makes a
+  // stranded edge unnecessary.
+  && prerequisitesOf(OA, 'quotient-groups').slice().sort().join(',')
+    === 'group-homomorphisms',
+  `${OA.edges.length} edges: ${OA.edges.map(e => e.id).join(' ')}`)
+
+/*
+ * THREE TASKS, ONE PER POINT, AND THE RULABILITY ARGUMENT CHECKED RATHER THAN
+ * ASSERTED. The trap this concept is unusually exposed to is that its obvious
+ * numbers are the layer below's with a letter changed: |G/N| is |G| ÷ |N|, which
+ * is `g/h` from `subgroups-and-cosets`, and the theorem's |image| is `i*k` from
+ * `group-homomorphisms` rearranged. So the three expressions are asserted to be
+ * DIFFERENT from those, which is the only form that check can take.
+ */
+t('three tasks, one per knowledge point, each asking for a number no layer below can state',
+  QG_TASKS.length === 3
+  && QG_POINTS.every(p => tasksForPoint(p.id).length === 1)
+  && QG_TASKS.every(x => x.kind === 'evaluate')
+  && QG_TASKS.every(x => !!x.prompt && !!x.given && !!x.reference && !!x.at)
+  // The three expressions, and none of them is one the layer below already owns.
+  && QG_TASKS.map(x => x.given).slice().sort().join(',') === '1+c,i-1,n/m'
+  && !QG_TASKS.some(x => ['g/h', 'n*c', 'i*k', 'h-i', 'n-1', 'p*q']
+    .includes(x.given))
+  // NONE IS CONSTANT and no reference or binding is 0, which is the rule the gap
+  // task in `binary-operations` states.
+  && QG_TASKS.every(x => x.reference !== '0')
+  && QG_TASKS.every(x => Object.values(x.at).every(v => v !== '0'))
+  // The arithmetic of all three, recomputed: 1 + 3 = 4, 3 ÷ 1 = 3, 2 − 1 = 1.
+  && qgTask('the-smallest-a-normal-subgroup-holding-a-reflection-could-be-1').reference === '4'
+  && 1 + 3 === 4
+  && qgTask('the-factor-of-an-order-a-quotient-absorbs-1').reference === '3'
+  && 3 / 1 === 3
+  && qgTask('the-blocks-a-kernel-cuts-from-the-image-alone-1').reference === '1'
+  && 2 - 1 === 1
+  // ONE `domainConditions` ENTRY, on the one expression that divides by a symbol.
+  && QG_TASKS.filter(x => (x.domainConditions ?? []).length > 0).length === 1
+  && qgTask('the-factor-of-an-order-a-quotient-absorbs-1').domainConditions
+    .join(',') === 'm != 0'
+  // No timing target on any of the three: each is a decision in front of trivial
+  // arithmetic.
+  && QG_TASKS.every(x => x.automaticityTarget === undefined),
+  `${QG_TASKS.length} tasks: ${QG_TASKS.map(x => x.given).join(' ')}`)
+
+/*
+ * THE FIRST TASK'S NEGATIVE ARGUMENT, RECOMPUTED. It asks for the smallest a
+ * normal subgroup holding a reflection could be, and the point of the number is
+ * that Lagrange then refuses it. Both halves are checked: the conjugacy count,
+ * and the non-division.
+ */
+t('the first task\'s conjugacy count and both non-divisions are computed',
+  // s₁ has exactly three conjugates, and they are the three reflections.
+  new Set(GRP_PERMS.map(g => grpKey(qgConj(g, GRP_S1)))).size === 3
+  && qgSameSet(GRP_PERMS.map(g => qgConj(g, GRP_S1)).filter((x, i, a) =>
+    a.findIndex(y => grpKey(y) === grpKey(x)) === i), QG_F)
+  // So the floor is 1 + 3 = 4, and 4 does not divide 6 — which is the refusal.
+  && 1 + 3 === 4
+  && 6 % 4 !== 0
+  // The square's vertex reflection has 2 conjugates, so 1 + 2 = 3, and 3 does
+  // not divide 8 either. The square is not modelled here, so what is asserted is
+  // the arithmetic the prompt states and the divisor it lands on.
+  && 1 + 2 === 3
+  && 8 % 3 !== 0
+  && 8 % 4 === 0
+  // AND THE ONLY NORMAL SUBGROUPS OF THE TRIANGLE ARE THE THREE THE PROMPT
+  // IMPLIES — the trivial one, the rotations, and the whole group. Computed over
+  // every one of the sixty-four subsets, which is the claim "no normal subgroup
+  // of order 2 or 3 contains a reflection" in its strongest form.
+  && (() => {
+    const subsets = []
+    for (let m = 0; m < 64; m += 1) {
+      subsets.push(GRP_PERMS.filter((_, i) => (m >> i) & 1))
+    }
+    const isSub = S => S.length > 0 && qgIn(S, GRP_E)
+      && S.every(a => S.every(b => qgIn(S, grpThen(a, b))))
+      && S.every(a => qgIn(S, qgInv(a)))
+    const normals = subsets.filter(S => isSub(S)
+      && GRP_PERMS.every(g => S.every(n => qgIn(S, qgConj(g, n)))))
+    return normals.length === 3
+      && normals.map(S => S.length).slice().sort().join(',') === '1,3,6'
+      && !normals.some(S => S.some(x => qgIn(QG_F, x)) && S.length < 6)
+  })(),
+  `s1 conjugates: ${new Set(GRP_PERMS.map(g => grpKey(qgConj(g, GRP_S1)))).size}, `
+  + `6 % 4 = ${6 % 4}`)
+
+/*
+ * THE OBJECTIVES, AND THE CHECK THAT STOPS AN OBJECTIVE PROMISING AN OBSERVATION
+ * THE BUILD CANNOT MAKE. Every kind named is a kind a task of this concept
+ * actually has, which is the condition types.ts states: an objective naming no
+ * kind can never be satisfied, and one naming a kind with no task is the same
+ * failure one step further on.
+ */
+t('every objective names a task kind, and every kind named is one this concept ships',
+  QGC.objectives.length === 3
+  && QGC.objectives.every(o => (o.taskKinds ?? []).length > 0)
+  && QGC.objectives.every(o => o.taskKinds.join(',') === 'evaluate')
+  && QGC.objectives.every(o => !!o.statement && o.statement.length > 80)
+  && QGC.objectives.flatMap(o => o.taskKinds)
+    .every(k => QG_TASKS.some(x => x.kind === k))
+  && QGC.objectives.map(o => o.id).every(id => /^[a-z0-9-]+$/.test(id))
+  // `fidelity` is 'checked', so no `caveat` is owed — and the pattern really
+  // does decide membership against a title rather than against an extract.
+  && QGC.fidelity === 'checked'
+  && QGC.caveat === undefined
+  && QGC.scope.match.test('Normal subgroup')
+  && QGC.scope.match.test('Quotient group')
+  && !QGC.scope.match.test('Subgroup')
+  && !QGC.scope.match.test('Group homomorphism')
+  // No `visualRef` anywhere: no figure exists, and absent is honest.
+  && QG_POINTS.every(p => p.visualRef === undefined)
+  && QG_POINTS.every(p => p.workedExample.subgoals.every(g => g.visualRef === undefined)),
+  `${QGC.objectives.length} objectives, kinds `
+  + `${[...new Set(QGC.objectives.flatMap(o => o.taskKinds))].join(',')}`)
+
+/*
+ * THE LAYER BELOW IS CITED AND NOT RE-DERIVED, asserted against that concept's
+ * LIVE material — the only citation form that fails when the cited thing moves.
+ * This concept's third point is `group-homomorphisms`' counting upgraded, so if
+ * that concept ever stopped establishing |G| = |image| × |kernel| this material
+ * would be resting on nothing.
+ */
+t('the layer below still holds the three things this concept cites',
+  // |G| = |image| × |kernel| is the product the theorem upgrades.
+  /\|G\| = \|image\| × \|kernel\|/.test(GH.knowledgePoints[1].statement)
+  // The free facts, which are what make a kernel normal in one line.
+  && /FORCES f to send G's identity to H's/.test(GH.knowledgePoints[0].statement)
+  && /send each inverse to the inverse of/.test(GH.knowledgePoints[0].statement)
+  // The fibres being cosets of the kernel, which is what π turns around.
+  && /COSET of the kernel/.test(GH.knowledgePoints[1].statement)
+  // And the two halves of isomorphism failing separately, which the third point
+  // tests separately on the map from blocks to values.
+  && /one-to-one AND onto/i.test(GH.knowledgePoints[2].statement)
+  // The cited facts are the OTHER concept's and are not restated as this one's.
+  && QG_POINTS.every(p => !/f\(a ∗ b\) = f\(a\) ∘ f\(b\) for every pair/
+    .test(p.statement)),
+  `cites GH points 1-3: ${GH.knowledgePoints.length} available`)
+
+/* ── the seventy-ninth promotion: what a group does to something else ──────
+ *
+ * `group-actions`, the sixth concept of `operations-and-axioms` and the sixth
+ * layer this subject has taken out of `abstract-algebra`. Its three points are
+ * the action and its orbits, the stabiliser and orbit–stabiliser, and Burnside.
+ *
+ * THE ACTION IS WRITTEN WITH THE GROUP MEMBER ON THE RIGHT, x·g, and that is a
+ * deliberate departure from the usual g·x. This subject composes LEFT TO RIGHT
+ * — `grpThen(a, b)` above applies a first, which is what makes s₁ ∗ r = s₃ —
+ * and under that convention a left action would have to read
+ * (a ∗ b)·x = b·(a·x), with the factors crossing over in the one equation a
+ * learner has to hold. Writing the member on the right makes the demand
+ * (x·a)·b = x·(a ∗ b), which reads in the order it is performed. The material
+ * says so in terms and says that most books do it the other way; the content is
+ * unchanged and so is every count here.
+ *
+ * AND THE CONVENTION IS WHY THE CONJUGATION ACTION IS x·g = g⁻¹ ∗ x ∗ g rather
+ * than g ∗ x ∗ g⁻¹, which is what `qgConj` computes one concept below. Both are
+ * actions and they have the SAME orbits; only the labelling of which member
+ * does what differs, and the right-hand convention is the one that satisfies the
+ * right-hand demand. So the helper below is deliberately not `qgConj`, and the
+ * relation between them is asserted rather than left for a reader to wonder
+ * about: x·g is `qgConj(g⁻¹, x)`.
+ */
+const GAC = OA.concepts.find(c => c.id === 'group-actions')
+const GA_POINTS = GAC.knowledgePoints
+const GA_SUBGOALS = GA_POINTS.flatMap(p => p.workedExample.subgoals)
+const GA_TASKS = GA_POINTS.flatMap(p => tasksForPoint(p.id))
+const gaTask = id => GA_TASKS.find(x => x.id === id)
+const GA_R2 = grpThen(GRP_R, GRP_R)
+// The action of the first point: x·g = g⁻¹ ∗ x ∗ g, composed left to right.
+const gaAct = (x, g) => grpThen(grpThen(qgInv(g), x), g)
+// The action of the second point: a vertex goes to its image under g, and a
+// permutation here is `p[i - 1] = the image of i`.
+const gaVert = (v, g) => g[v - 1]
+const gaName = p => ({
+  [grpKey(GRP_E)]: 'e', [grpKey(GRP_R)]: 'r', [grpKey(GA_R2)]: 'r2',
+  [grpKey(GRP_S1)]: 's1', [grpKey(GRP_S2)]: 's2', [grpKey(GRP_S3)]: 's3',
+}[grpKey(p)])
+// The orbits of an action over a set of points, as arrays of keys.
+const gaOrbits = (points, act, key) => {
+  const out = []
+  for (const x of points) {
+    if (out.some(o => o.includes(key(x)))) continue
+    out.push([...new Set(GRP_PERMS.map(g => key(act(x, g))))])
+  }
+  return out
+}
+
+/*
+ * THE SUBJECT-WIDE FIGURES, which live HERE and in no earlier group — see the
+ * two notes added above, where a count that reddened at every promotion was
+ * walking forward a group at a time. Eighteen points across six concepts, and
+ * every one of the seventy-five questions written.
+ *
+ * AND THEY MOVED AGAIN AT THE EIGHTIETH, so the rule the paragraph above states
+ * is applied to itself for the SECOND time in this file: a figure belongs to
+ * whoever moved it last. The four subject totals — concept count, point count
+ * and both halves of the question fraction — plus the edge-array LENGTH now live
+ * in the eightieth promotion's group at the foot of this file. What is kept here
+ * is everything an append cannot disturb: the ordinal shape, this concept's own
+ * thirteen subgoals, and the two STRUCTURAL claims about the ontology (its root
+ * and its being a chain), which the eightieth checked are still true of it
+ * rather than assumed — `finite-group-classification` hangs off `group-actions`,
+ * so the root is unmoved and every concept still has at most one in-subject
+ * prerequisite. The durable half of the question claim is kept too, in the form
+ * that survives any append: authored EQUALS total, whatever the total is.
+ */
+t('the twenty-fifth concept of the build is this subject\'s SIXTH, and the figures live here',
+  GAC.id === 'group-actions'
+  && GAC.subjectId === 'operations-and-axioms'
+  && GAC.name === 'Group actions'
+  && OA.concepts.findIndex(c => c.id === 'group-actions') === 5
+  && OA.concepts[4].id === 'quotient-groups'
+  && OA.concepts.slice(0, 6).map(c => c.id).join(',')
+    === 'binary-operations,groups,subgroups-and-cosets,group-homomorphisms,'
+      + 'quotient-groups,group-actions'
+  && ontologyProblems(OA).length === 0
+  && fidelityMismatches(OA).length === 0
+  && cycles(OA).length === 0
+  && isTeachable(OA, 'group-actions')
+  && isPractisable(OA, 'group-actions')
+  && OA.concepts.length >= 6
+  && allKnowledgePoints(OA).length >= 18
+  && questionCoverage(OA).chains === allKnowledgePoints(OA).length
+  && questionCoverage(OA).authoredAsQuestions === questionCoverage(OA).questions
+  // Thirteen of the seventy-five are this concept's, written with the material
+  // rather than retro-fitted, and every one of them really is a question. This
+  // is the one count here that is genuinely this concept's own, so it stays.
+  && GA_SUBGOALS.length === 13
+  && GA_SUBGOALS.every(g => !!g.socratic && g.socratic.trim().endsWith('?'))
+  && GA_SUBGOALS.every(g => !!g.label && !!g.detail)
+  && GA_POINTS.map(p => p.workedExample.subgoals.length).join(',') === '4,5,4'
+  && GA_POINTS.map(p => p.position).join(',') === '1,2,3'
+  && GA_POINTS.every(p => p.conceptId === 'group-actions')
+  // THE FIFTH EDGE. The INDEX is this promotion's figure and survives an append;
+  // the LENGTH moved at the eightieth and is asserted in that group.
+  && OA.edges.length >= 5
+  && OA.edges.findIndex(e => e.to === 'group-actions') === 4
+  && OA.edges.some(e => e.from === 'quotient-groups' && e.to === 'group-actions'
+    && e.kind === 'prerequisite')
+  && !!OA.edges.find(e => e.to === 'group-actions').rationale
+  && !!OA.edges.find(e => e.to === 'group-actions').promotedBy
+  && OA.edges.every(e => OA.concepts.some(c => c.id === e.from)
+    && OA.concepts.some(c => c.id === e.to))
+  // STILL A CHAIN INSIDE THIS ONTOLOGY, and that is a narrower claim than it
+  // looks: the node declared TWO `needs` and only one of them is a concept
+  // here, so the composed gate on it has two parents while `OA` sees one. The
+  // other parent is an `ABSTRACT_ALGEBRA.links` entry and is asserted in
+  // tests/atlas.mjs, which is the only file that can see it.
+  && roots(OA).join(',') === 'binary-operations'
+  && prerequisitesOf(OA, 'group-actions').join(',') === 'quotient-groups'
+  && OA.concepts.every(c => prerequisitesOf(OA, c.id).length <= 1),
+  `${OA.concepts.length} concepts, ${allKnowledgePoints(OA).length} knowledge points, `
+  + `${questionCoverage(OA).authoredAsQuestions}/${questionCoverage(OA).questions} authored, `
+  + `${OA.edges.length} edges`)
+
+/*
+ * THE FIRST POINT'S MATHEMATICS, DERIVED AND NOT MATCHED. Both action demands
+ * are checked on all 216 triples rather than on the two the worked example
+ * walks through, and every conjugate the material names is recomputed.
+ */
+t('conjugation is an action on all 216 triples, and its orbits come out 1, 2 and 3',
+  // THE TWO DEMANDS. x·e = x, and (x·a)·b = x·(a ∗ b) for every triple.
+  GRP_PERMS.every(x => grpKey(gaAct(x, GRP_E)) === grpKey(x))
+  && GRP_PERMS.every(x => GRP_PERMS.every(a => GRP_PERMS.every(b =>
+    grpKey(gaAct(gaAct(x, a), b)) === grpKey(gaAct(x, grpThen(a, b))))))
+  // The step the first subgoal turns on, which is what makes that line work.
+  && GRP_PERMS.every(a => GRP_PERMS.every(b =>
+    grpKey(qgInv(grpThen(a, b))) === grpKey(grpThen(qgInv(b), qgInv(a)))))
+  // And the relation to the layer below's conjugation: same orbits, opposite
+  // labelling, so this is a convention and not a different action.
+  && GRP_PERMS.every(x => GRP_PERMS.every(g =>
+    grpKey(gaAct(x, g)) === grpKey(qgConj(qgInv(g), x))))
+  // EVERY CONJUGATE THE MATERIAL NAMES, recomputed.
+  && gaName(gaAct(GRP_S1, GRP_R)) === 's2'
+  && gaName(gaAct(GRP_S1, GA_R2)) === 's3'
+  && gaName(gaAct(GRP_S1, GRP_S2)) === 's3'
+  && gaName(gaAct(GRP_S1, GRP_S3)) === 's2'
+  && gaName(gaAct(GRP_S1, GRP_S1)) === 's1'
+  && gaName(gaAct(GRP_R, GRP_S1)) === 'r2'
+  && gaName(gaAct(GRP_R, GRP_R)) === 'r'
+  && gaName(gaAct(GRP_R, GA_R2)) === 'r'
+  // Every member fixes itself, which is why an orbit is never empty.
+  && GRP_PERMS.every(x => grpKey(gaAct(x, x)) === grpKey(x))
+  // THE ORBITS: three of them, of sizes 1, 2 and 3, partitioning the six.
+  && gaOrbits(GRP_PERMS, gaAct, grpKey).length === 3
+  && gaOrbits(GRP_PERMS, gaAct, grpKey).map(o => o.length).slice().sort()
+    .join(',') === '1,2,3'
+  && gaOrbits(GRP_PERMS, gaAct, grpKey).reduce((s, o) => s + o.length, 0) === 6
+  && new Set(gaOrbits(GRP_PERMS, gaAct, grpKey).flat()).size === 6
+  && gaOrbits(GRP_PERMS, gaAct, grpKey)
+    .map(o => o.map(k => gaName(GRP_PERMS.find(p => grpKey(p) === k))).slice().sort().join(''))
+    .slice().sort().join(' ') === 'e r,r2 s1,s2,s3'.replace(/,/g, '')
+  // THE SIZES ARE UNEQUAL, which is the claim the point exists for.
+  && new Set(gaOrbits(GRP_PERMS, gaAct, grpKey).map(o => o.length)).size === 3
+  /*
+   * AND THE CONTRAST IS COMPUTED RATHER THAN QUOTED, over every one of the
+   * sixty-four subsets: each subgroup of this group cuts it into cosets that are
+   * ALL ONE SIZE, which is the thing an orbit does not do. The comment here used
+   * to claim this was computed while the conjunct above only measured the
+   * orbits — the material's own sentence had the same gap and names the four
+   * subgroups now.
+   */
+  && (() => {
+    const subsets = []
+    for (let m = 0; m < 64; m += 1) {
+      subsets.push(GRP_PERMS.filter((_, i) => (m >> i) & 1))
+    }
+    const isSub = S => S.length > 0 && qgIn(S, GRP_E)
+      && S.every(a => S.every(b => qgIn(S, grpThen(a, b))))
+    const subs = subsets.filter(isSub)
+    const blockSizes = S => {
+      const seen = new Set()
+      const sizes = []
+      for (const g of GRP_PERMS) {
+        if (seen.has(grpKey(g))) continue
+        const coset = S.map(h => grpThen(g, h))
+        coset.forEach(x => seen.add(grpKey(x)))
+        sizes.push(new Set(coset.map(grpKey)).size)
+      }
+      return sizes
+    }
+    // Four subgroups, every one of them cutting the six into equal blocks, and
+    // the four block sizes the material names.
+    return subs.length === 6
+      && subs.every(S => new Set(blockSizes(S)).size === 1)
+      && subs.map(S => S.length).slice().sort((a, b) => a - b).join(',')
+        === '1,2,2,2,3,6'
+      && new Set(subs.map(S => blockSizes(S)[0])).size === 4
+  })()
+  /*
+   * AND THE COUNT IS NOT A DIVISION: 6 ÷ 6 is 1, not 3.
+   *
+   * THE SECOND HALF OF THIS CONJUNCT WAS WRITTEN TO DODGE ITS OWN
+   * COUNTEREXAMPLE, which is recorded because the fix went into the material
+   * too. It read `![1, 2, 3].some(s => 6 / s === 3 && s !== 2)` — "no orbit size
+   * divides the set into three", with the one size that does excluded by hand.
+   * 6 ÷ 2 IS 3, because the set being acted on here is the group itself and so
+   * has |G| members, so dividing by an orbit size gives the right answer in this
+   * example by accident. An `s !== 2` smuggled into a test is the same fault as
+   * an overclaiming sentence in a detail field, and the honest form is to assert
+   * the coincidence and make the material name it: exactly ONE of the three
+   * sizes lands on the orbit count, and the other two do not.
+   */
+  && GRP_PERMS.length / GRP_PERMS.length !== 3
+  && gaOrbits(GRP_PERMS, gaAct, grpKey)
+    .filter(o => GRP_PERMS.length / o.length === 3).length === 1
+  && gaOrbits(GRP_PERMS, gaAct, grpKey).map(o => GRP_PERMS.length / o.length)
+    .slice().sort((x, y) => x - y).join(',') === '2,3,6'
+  && /dividing by an orbit size happens to give the right answer/
+    .test(GA_POINTS[0].workedExample.subgoals[3].detail),
+  `orbits: ${gaOrbits(GRP_PERMS, gaAct, grpKey).map(o => o.length).join('+')}`)
+
+/*
+ * THE SECOND POINT'S MATHEMATICS. Orbit–stabiliser is checked at every point of
+ * both actions rather than at the one the worked example takes, the coset that
+ * lands on a chosen target is computed as a coset, and THE SQUARE IS MODELLED
+ * rather than asserted — which is the one thing `quotient-groups` could not do
+ * for its own second binding, and the binding of the second task below depends
+ * on it.
+ */
+const GA_D4 = [
+  ...[0, 1, 2, 3].map(k => [0, 1, 2, 3].map(i => ((i + k) % 4) + 1)),
+  ...[0, 1, 2, 3].map(k => [0, 1, 2, 3].map(i => (((k - i) % 4) + 4) % 4 + 1)),
+]
+const gaDiag = s => s.slice().sort((a, b) => a - b).join('')
+const gaDiagAct = (d, g) => gaDiag(d.map(v => g[v - 1]))
+t('the stabiliser, the coset landing on one target, and orbit-stabiliser at every point',
+  // STAB(1) IS {e, s₁}, computed from where each symmetry sends vertex 1.
+  GRP_PERMS.filter(g => gaVert(1, g) === 1).map(gaName).slice().sort().join(',')
+    === 'e,s1'
+  // IT IS A SUBGROUP, AND CLOSURE REALLY IS THE WHOLE TEST — asserted as
+  // closure over every pair, which is what the material claims. This conjunct
+  // was first written as `.some(b => ... || true)`, which is the `?? []`-then-
+  // `.every()` shape in another costume: a disjunction with a literal `true` in
+  // it passes whatever the group does.
+  && GRP_PERMS.filter(g => gaVert(1, g) === 1).every(a =>
+    GRP_PERMS.filter(g => gaVert(1, g) === 1).every(b =>
+      gaVert(1, grpThen(a, b)) === 1))
+  && grpKey(grpThen(GRP_S1, GRP_S1)) === grpKey(GRP_E)
+  // THE ORBIT IS ALL THREE VERTICES.
+  && new Set(GRP_PERMS.map(g => gaVert(1, g))).size === 3
+  // EXACTLY TWO CARRY 1 TO 2, they are r and s₃, and that set IS the right
+  // coset Stab(1) ∗ r — computed as a coset, not checked against a list.
+  && GRP_PERMS.filter(g => gaVert(1, g) === 2).length === 2
+  && GRP_PERMS.filter(g => gaVert(1, g) === 2).map(gaName).slice().sort().join(',')
+    === 'r,s3'
+  && GRP_PERMS.filter(g => gaVert(1, g) === 1).map(h => gaName(grpThen(h, GRP_R)))
+    .slice().sort().join(',') === 'r,s3'
+  // And the third block, which the worked example lists.
+  && GRP_PERMS.filter(g => gaVert(1, g) === 3).map(gaName).slice().sort().join(',')
+    === 'r2,s2'
+  // ORBIT × STABILISER = |G| AT EVERY POINT OF BOTH ACTIONS, which is the
+  // theorem rather than the instance.
+  && [1, 2, 3].every(v => new Set(GRP_PERMS.map(g => gaVert(v, g))).size
+    * GRP_PERMS.filter(g => gaVert(v, g) === v).length === 6)
+  && GRP_PERMS.every(x => new Set(GRP_PERMS.map(g => grpKey(gaAct(x, g)))).size
+    * GRP_PERMS.filter(g => grpKey(gaAct(x, g)) === grpKey(x)).length === 6)
+  // THE SQUARE, MODELLED: eight distinct symmetries as permutations of its four
+  // vertices, four rotations and four reflections.
+  && new Set(GA_D4.map(p => p.join(''))).size === 8
+  && GA_D4.every(g => GA_D4.some(h => grpKey([1, 2, 3, 4].map(i => h[g[i - 1] - 1]))
+    === grpKey([1, 2, 3, 4])))
+  // The stabiliser of a diagonal has FOUR members and the orbit has TWO, so
+  // 2 × 4 = 8 — the second task's other binding, and the material's claim that
+  // the half-turn and BOTH diagonal reflections fix each diagonal.
+  && GA_D4.filter(g => gaDiagAct([1, 3], g) === gaDiag([1, 3])).length === 4
+  && GA_D4.filter(g => gaDiagAct([1, 3], g) === gaDiag([2, 4])).length === 4
+  && new Set(GA_D4.map(g => gaDiagAct([1, 3], g))).size === 2
+  && 2 * 4 === GA_D4.length
+  && GA_D4.filter(g => gaDiagAct([1, 3], g) === gaDiag([1, 3]))
+    .some(g => g.join('') === '3412')
+  && GA_D4.filter(g => gaDiagAct([1, 3], g) === gaDiag([1, 3]))
+    .some(g => g.join('') === '1432')
+  && GA_D4.filter(g => gaDiagAct([1, 3], g) === gaDiag([1, 3]))
+    .some(g => g.join('') === '3214')
+  // THE NEGATIVE USE, computed over every action of a six-member group this
+  // file models: no orbit of 4 or of 5, because the size has to divide 6.
+  && ![4, 5].some(n => 6 % n === 0)
+  && gaOrbits(GRP_PERMS, gaAct, grpKey).every(o => 6 % o.length === 0)
+  && [1, 2, 3].every(v => 6 % new Set(GRP_PERMS.map(g => gaVert(v, g))).size === 0)
+  // And what the division does NOT say: 6 is an available size that did not
+  // occur in either action, which is the sentence the material ends on.
+  && !gaOrbits(GRP_PERMS, gaAct, grpKey).some(o => o.length === 6),
+  `stab(1)=${GRP_PERMS.filter(g => gaVert(1, g) === 1).length}, `
+  + `D4 diagonal stab=${GA_D4.filter(g => gaDiagAct([1, 3], g) === gaDiag([1, 3])).length}`)
+
+/*
+ * THE THIRD POINT'S MATHEMATICS, AND THE ONE CHECK THAT MATTERS MOST: the
+ * lemma's answer is compared against a BRUTE-FORCE orbit count over the
+ * colourings, so the material is not resting on the formula it is teaching. Both
+ * colour counts, both totals, and the failure of the obvious division.
+ */
+const gaColourings = k => {
+  const out = []
+  const rec = a => {
+    if (a.length === 3) { out.push(a.slice()); return }
+    for (let c = 0; c < k; c += 1) { a.push(c); rec(a); a.pop() }
+  }
+  rec([])
+  return out
+}
+// A symmetry carries each vertex's colour to that vertex's image, so the colour
+// at i afterwards is the colour that was at the vertex g sends to i.
+const gaColourAct = (col, g) => [1, 2, 3].map(i => col[[1, 2, 3]
+  .findIndex(j => g[j - 1] === i)])
+const gaFixTotal = k => GRP_PERMS.reduce((s, g) => s + gaColourings(k)
+  .filter(c => c.join('') === gaColourAct(c, g).join('')).length, 0)
+const gaBruteOrbits = k => {
+  const seen = new Set()
+  let n = 0
+  for (const c of gaColourings(k)) {
+    if (seen.has(c.join(''))) continue
+    n += 1
+    for (const g of GRP_PERMS) seen.add(gaColourAct(c, g).join(''))
+  }
+  return n
+}
+t('Burnside\'s totals are recomputed and checked against a brute-force orbit count',
+  // THE SET, and the division that fails: 8 colourings, 8 ÷ 6 not whole.
+  gaColourings(2).length === 8
+  && 8 % 6 !== 0
+  && gaColourings(3).length === 27
+  && 27 % 6 !== 0
+  // THE FIXED-POINT COUNTS, cycle by cycle: k³ for the identity, k for each
+  // rotation, k² for each reflection.
+  && [2, 3].every(k => gaColourings(k)
+    .filter(c => c.join('') === gaColourAct(c, GRP_E).join('')).length === k ** 3)
+  && [2, 3].every(k => [GRP_R, GA_R2].every(g => gaColourings(k)
+    .filter(c => c.join('') === gaColourAct(c, g).join('')).length === k))
+  && [2, 3].every(k => [GRP_S1, GRP_S2, GRP_S3].every(g => gaColourings(k)
+    .filter(c => c.join('') === gaColourAct(c, g).join('')).length === k ** 2))
+  // THE TOTALS, and that each divides by |G| exactly where the set did not.
+  && gaFixTotal(2) === 24
+  && gaFixTotal(3) === 60
+  && gaFixTotal(2) % GRP_PERMS.length === 0
+  && gaFixTotal(3) % GRP_PERMS.length === 0
+  && gaFixTotal(2) / GRP_PERMS.length === 4
+  && gaFixTotal(3) / GRP_PERMS.length === 10
+  // AND THE ANSWER IS INDEPENDENTLY TRUE. Counted by walking the orbits, with
+  // no lemma anywhere — the check that stops this material resting on the thing
+  // it is teaching.
+  && gaBruteOrbits(2) === 4
+  && gaBruteOrbits(3) === 10
+  && [2, 3].every(k => gaBruteOrbits(k) === gaFixTotal(k) / GRP_PERMS.length)
+  // The four are told apart by the NUMBER of vertices in one colour and by
+  // nothing else, which is the worked example's listing claim — so the orbit of
+  // a colouring is decided by its multiset of colours.
+  && new Set(gaColourings(2).map(c => c.filter(x => x === 0).length)).size === 4
+  && gaColourings(2).every(a => gaColourings(2).every(b =>
+    (a.filter(x => x === 0).length === b.filter(x => x === 0).length)
+    === GRP_PERMS.some(g => gaColourAct(a, g).join('') === b.join(''))))
+  // AND THE PROOF'S OWN STEP: the fixed pairs counted the other way round are
+  // the stabilisers, one whole copy of the group per orbit.
+  && [2, 3].every(k => gaFixTotal(k) === gaColourings(k)
+    .reduce((s, c) => s + GRP_PERMS
+      .filter(g => gaColourAct(c, g).join('') === c.join('')).length, 0)),
+  `k=2: ${gaFixTotal(2)}/6 = ${gaFixTotal(2) / 6} = brute ${gaBruteOrbits(2)}; `
+  + `k=3: ${gaFixTotal(3)}/6 = ${gaFixTotal(3) / 6} = brute ${gaBruteOrbits(3)}`)
+
+/*
+ * THREE TASKS, ONE PER POINT. The rulability ranking is argued in tasks.ts; what
+ * is asserted here is that the three expressions are not the layers below's with
+ * a letter changed, that every binding's arithmetic is right, and that each
+ * reference agrees with the modelled mathematics above rather than only with
+ * itself.
+ */
+t('three tasks, one per knowledge point, with every binding checked against the model',
+  GA_TASKS.length === 3
+  && GA_POINTS.every(p => tasksForPoint(p.id).length === 1)
+  && GA_TASKS.every(x => x.kind === 'evaluate')
+  && GA_TASKS.every(x => !!x.prompt && !!x.given && !!x.reference && !!x.at)
+  && GA_TASKS.map(x => x.given).slice().sort().join(',') === 'g/o,n-s,t/g'
+  // None is an expression a layer below already owns, which is the trap the
+  // seventy-eighth named — `g/h` and `i*k` are the two it had to dodge.
+  && !GA_TASKS.some(x => ['g/h', 'n/m', '1+c', 'i-1', 'i*k', 'h-i', 'a*a']
+    .includes(x.given))
+  // NONE IS CONSTANT and no reference or binding is 0.
+  && GA_TASKS.every(x => x.reference !== '0')
+  && GA_TASKS.every(x => Object.values(x.at).every(v => v !== '0'))
+  // THE FIRST: 6 − 3 = 3, and the 3 it leaves really does split 1 and 2 — the
+  // orbit sizes above, not the prompt's own word for them.
+  && gaTask('the-points-lying-outside-one-orbit-1').reference === '3'
+  && gaTask('the-points-lying-outside-one-orbit-1').at.n === '6'
+  && gaTask('the-points-lying-outside-one-orbit-1').at.s === '3'
+  && 6 - 3 === 3
+  && gaOrbits(GRP_PERMS, gaAct, grpKey).filter(o => o.length !== 3)
+    .map(o => o.length).slice().sort().join(',') === '1,2'
+  && 6 - 2 === 4
+  && gaOrbits(GRP_PERMS, gaAct, grpKey).filter(o => o.length !== 2)
+    .map(o => o.length).slice().sort().join(',') === '1,3'
+  // THE SECOND: 6 ÷ 3 = 2 is the count that carries vertex 1 to vertex 2, and
+  // 8 ÷ 2 = 4 is the count that swaps the square's diagonals. Both compared
+  // against the models rather than against the prompt.
+  && gaTask('the-members-carrying-one-point-to-one-target-1').reference === '2'
+  && 6 / 3 === GRP_PERMS.filter(g => gaVert(1, g) === 2).length
+  && 8 / 2 === GA_D4.filter(g => gaDiagAct([1, 3], g) === gaDiag([2, 4])).length
+  // THE THIRD: 24 ÷ 6 = 4 and 60 ÷ 6 = 10, both already checked against a
+  // brute-force count above.
+  && gaTask('the-orbit-count-from-the-fixed-point-total-1').reference === '4'
+  && 24 / 6 === gaBruteOrbits(2)
+  && 60 / 6 === gaBruteOrbits(3)
+  // TWO `domainConditions` ENTRIES, on the two expressions that divide by a
+  // symbol, and none on the one that does not.
+  && GA_TASKS.filter(x => (x.domainConditions ?? []).length > 0).length === 2
+  && gaTask('the-members-carrying-one-point-to-one-target-1').domainConditions
+    .join(',') === 'o != 0'
+  && gaTask('the-orbit-count-from-the-fixed-point-total-1').domainConditions
+    .join(',') === 'g != 0'
+  && (gaTask('the-points-lying-outside-one-orbit-1').domainConditions ?? []).length === 0
+  // No timing target on any of the three.
+  && GA_TASKS.every(x => x.automaticityTarget === undefined),
+  `${GA_TASKS.length} tasks: ${GA_TASKS.map(x => x.given).join(' ')}`)
+
+/*
+ * THE OBJECTIVES AND THE SCOPE. Same two checks every promotion since the
+ * seventy-third has owed: an objective naming no kind can never be satisfied,
+ * and one naming a kind this concept does not ship is the same failure a step
+ * on. Then the pattern, where this concept is in an unusually good position.
+ */
+t('every objective names a kind this concept ships, and the pattern claims its three titles',
+  GAC.objectives.length === 3
+  && GAC.objectives.every(o => (o.taskKinds ?? []).length > 0)
+  && GAC.objectives.every(o => o.taskKinds.join(',') === 'evaluate')
+  && GAC.objectives.every(o => !!o.statement && o.statement.length > 80)
+  && GAC.objectives.flatMap(o => o.taskKinds)
+    .every(k => GA_TASKS.some(x => x.kind === k))
+  && GAC.objectives.map(o => o.id).every(id => /^[a-z0-9-]+$/.test(id))
+  // `fidelity` is 'checked', so no `caveat` is owed.
+  && GAC.fidelity === 'checked'
+  && GAC.caveat === undefined
+  // ALL THREE BRANCHES ARE LIVE, which two concepts of this subject cannot say.
+  // The third is the one worth the assertion: a trailing `\b` needs a non-word
+  // character on the other side, and an apostrophe supplies one where a `)`
+  // does not.
+  && GAC.scope.match.test('Group action')
+  && GAC.scope.match.test('Orbit–stabilizer theorem')
+  && GAC.scope.match.test('Orbit-stabiliser theorem')
+  && GAC.scope.match.test('Burnside\'s lemma')
+  // AND THE DEAD BRANCH IT DID NOT INHERIT, asserted against the live pattern
+  // of the concept that has one, so this stays true only while that fault does.
+  && !OA.concepts.find(c => c.id === 'binary-operations').scope.match
+    .test('Magma (algebra)')
+  // None of the three titles is claimed by another concept of this subject,
+  // which is what makes `conceptsInOffering`'s length sort irrelevant here —
+  // the position `quotient-groups` could not reach.
+  && ['Group action', 'Orbit–stabilizer theorem', 'Burnside\'s lemma'].every(title =>
+    OA.concepts.filter(c => c.scope.match.test(title)).length === 1)
+  // And it does not reach down into the layers below it.
+  && !GAC.scope.match.test('Normal subgroup')
+  && !GAC.scope.match.test('Subgroup')
+  && !GAC.scope.match.test('Group homomorphism')
+  // No `visualRef` anywhere: the triangle and the square are described in words
+  // and no figure exists, so absent is the honest value.
+  && GA_POINTS.every(p => p.visualRef === undefined)
+  && GA_POINTS.every(p => p.workedExample.subgoals
+    .every(g => g.visualRef === undefined)),
+  `${GAC.objectives.length} objectives, pattern source ${GAC.scope.match.source.length} chars`)
+
+/*
+ * THE LAYER BELOW IS CITED AND NOT RE-DERIVED, asserted against that concept's
+ * LIVE material, which is the only citation form that fails when the cited thing
+ * moves. This concept's first point is `quotient-groups`' conjugation read as an
+ * action, so if that concept stopped defining normality by conjugation the
+ * material here would be resting on nothing.
+ */
+t('the layer below still holds the two things this concept cites',
+  // Conjugation, which is this concept's first worked example entire.
+  /g ∗ n ∗ g⁻¹/.test(QGC.knowledgePoints[0].statement)
+  // And the equal-blocks claim, which the first point reads in the negative.
+  && /its size is \|G\|\/\|N\|/.test(QGC.knowledgePoints[1].statement)
+  // The conjugate count this concept turns into an orbit size really is the
+  // number that concept's first task asks for.
+  && qgTask('the-smallest-a-normal-subgroup-holding-a-reflection-could-be-1').at.c === '3'
+  && gaOrbits(GRP_PERMS, gaAct, grpKey).some(o => o.length === 3)
+  // And {e, s₁}, which that concept showed is not normal, is the stabiliser
+  // here — the same subgroup doing two jobs, computed both ways.
+  && GRP_PERMS.filter(g => gaVert(1, g) === 1).map(gaName).slice().sort().join(',')
+    === 'e,s1'
+  && !GRP_PERMS.every(g => [GRP_E, GRP_S1]
+    .every(n => qgIn([GRP_E, GRP_S1], qgConj(g, n)))),
+  `cites QG points 1-2: ${QGC.knowledgePoints.length} available`)
+
+/*
+ * ── THE EIGHTIETH PROMOTION: `finite-group-classification` ─────────────────
+ *
+ * The SEVENTH concept of `operations-and-axioms`, and the fifth layer. Every
+ * number the material states is recomputed below from a group built here, not
+ * matched against a quoted figure — which matters more for this concept than
+ * for the six before it, because two of its results are STATED rather than
+ * derived and a test that only read the prose back could not tell a correct
+ * consequence of Sylow from an incorrect one.
+ *
+ * TWO GROUPS ARE BUILT THAT NO EARLIER GROUP IN THIS FILE HAD. `fgcA4` is the
+ * twelve rotations of a regular tetrahedron, as the even permutations of its
+ * four vertices; `fgcD4` is the square's eight symmetries. The triangle's six
+ * are reused from `GRP_PERMS` so that the shift argument is run against the
+ * same object the rest of the subject uses.
+ */
+// Permutations of n points, 0-indexed, p[i] = the image of i. Composition is
+// LEFT TO RIGHT, matching `grpThen` and the subject's own convention: "a then b"
+// sends i to b[a[i]].
+const fgcId = n => [...Array(n).keys()]
+const fgcThen = (a, b) => a.map((_, i) => b[a[i]])
+const fgcKey = p => p.join('')
+const fgcClose = (gens, n) => {
+  const seen = new Map([[fgcKey(fgcId(n)), fgcId(n)]])
+  let frontier = [fgcId(n)]
+  while (frontier.length) {
+    const next = []
+    for (const x of frontier) {
+      for (const g of gens) {
+        const y = fgcThen(x, g)
+        if (!seen.has(fgcKey(y))) { seen.set(fgcKey(y), y); next.push(y) }
+      }
+    }
+    frontier = next
+  }
+  return [...seen.values()]
+}
+const fgcOrd = (p, n) => { let k = 1; let x = p; while (fgcKey(x) !== fgcKey(fgcId(n))) { x = fgcThen(x, p); k++ } return k }
+const fgcInv = (p, G, n) => G.find(q => fgcKey(fgcThen(p, q)) === fgcKey(fgcId(n)))
+// All permutations of four points, then the EVEN ones — which are the rotation
+// group of a regular tetrahedron acting on its vertices.
+const fgcPerms4 = (() => {
+  const out = []
+  const rec = (left, cur) => {
+    if (!left.length) return out.push(cur)
+    left.forEach((v, i) => rec(left.filter((_, j) => j !== i), [...cur, v]))
+  }
+  rec([0, 1, 2, 3], [])
+  return out
+})()
+const fgcSign = p => {
+  let s = 1
+  for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) if (p[i] > p[j]) s = -s
+  return s
+}
+const fgcA4 = fgcPerms4.filter(p => fgcSign(p) === 1)
+// The order of a member of the triangle's six, computed with the subject's own
+// `grpThen` rather than with the 4-point helpers above.
+const fgcGrpOrd = g => { let k = 1; let x = g; while (grpKey(x) !== grpKey(GRP_E)) { x = grpThen(x, g); k++ } return k }
+// The square's eight: a quarter turn on vertices 0,1,2,3 in order, and the
+// reflection in the diagonal through 0 and 2.
+const fgcD4 = fgcClose([[1, 2, 3, 0], [0, 3, 2, 1]], 4)
+// Every subgroup order realised, by closing each one- and two-element generating
+// set. Enough for the claim made: a subgroup of order 6 is cyclic or the
+// triangle's six, and both are generated by at most two members.
+const fgcSubgroupOrders = (G, n) => {
+  const got = new Set([1])
+  for (const a of G) for (const b of G) got.add(fgcClose([a, b], n).length)
+  return [...got].sort((x, y) => x - y)
+}
+// Partitions of a into positive parts, which is what indexes the abelian list.
+const fgcPartitions = a => {
+  const f = (rest, max) => (rest === 0 ? 1
+    : [...Array(Math.min(rest, max)).keys()].reduce((s, i) => s + f(rest - (i + 1), i + 1), 0))
+  return f(a, a)
+}
+// A direct product of cyclic groups, as tuples of residues under componentwise
+// addition — the one operation the third point insists on.
+const fgcProduct = mods => {
+  const els = []
+  const rec = (i, cur) => (i === mods.length ? els.push(cur)
+    : [...Array(mods[i]).keys()].forEach(v => rec(i + 1, [...cur, v])))
+  rec(0, [])
+  const add = (x, y) => x.map((v, i) => (v + y[i]) % mods[i])
+  const ord = x => { let k = 1; let y = x; while (y.some(v => v !== 0)) { y = add(y, x); k++ } return k }
+  return { els, add, ord, order: els.length, orderTwo: els.filter(x => ord(x) === 2).length }
+}
+
+const FGC = OA.concepts.find(c => c.id === 'finite-group-classification')
+const FGC_POINTS = FGC.knowledgePoints
+const FGC_SUBGOALS = FGC_POINTS.flatMap(p => p.workedExample.subgoals)
+const FGC_TASKS = FGC_POINTS.flatMap(p => tasksForPoint(p.id))
+const fgcTask = id => FGC_TASKS.find(x => x.id === id)
+
+/*
+ * THE SUBJECT-WIDE FIGURES, which live HERE now and in no earlier group. The
+ * seventy-ninth's group held them and reddened on this promotion exactly as the
+ * seventy-sixth's did on the seventy-eighth, so the rule that file states — a
+ * figure belongs to whoever moved it last — has now been applied twice and the
+ * earlier groups keep only their ordinals. Twenty-one points across seven
+ * concepts, and every one of the ninety questions written.
+ */
+t('the twenty-sixth concept of the build is this subject\'s SEVENTH, and the figures live here',
+  FGC.id === 'finite-group-classification'
+  && FGC.subjectId === 'operations-and-axioms'
+  && FGC.name === 'Structure of finite groups'
+  && OA.concepts.findIndex(c => c.id === 'finite-group-classification') === 6
+  && OA.concepts[5].id === 'group-actions'
+  && OA.concepts.map(c => c.id).join(',')
+    === 'binary-operations,groups,subgroups-and-cosets,group-homomorphisms,'
+      + 'quotient-groups,group-actions,finite-group-classification'
+  && ontologyProblems(OA).length === 0
+  && fidelityMismatches(OA).length === 0
+  && cycles(OA).length === 0
+  && isTeachable(OA, 'finite-group-classification')
+  && isPractisable(OA, 'finite-group-classification')
+  && OA.concepts.length === 7
+  && allKnowledgePoints(OA).length === 21
+  && questionCoverage(OA).chains === 21
+  && questionCoverage(OA).questions === 90
+  && questionCoverage(OA).authoredAsQuestions === 90
+  // Fifteen of the ninety are this concept's, written with the material rather
+  // than retro-fitted, and every one really is a question. The first draft of
+  // one of them ended in a FULL STOP and the build caught it at 89 of 90 —
+  // recorded because the failure mode is invisible to a reader.
+  && FGC_SUBGOALS.length === 15
+  && FGC_SUBGOALS.every(g => !!g.socratic && g.socratic.trim().endsWith('?'))
+  && FGC_SUBGOALS.every(g => !!g.label && !!g.detail)
+  && FGC_POINTS.map(p => p.workedExample.subgoals.length).join(',') === '5,5,5'
+  && FGC_POINTS.map(p => p.position).join(',') === '1,2,3'
+  && FGC_POINTS.every(p => p.conceptId === 'finite-group-classification')
+  // THE SIXTH EDGE, and the count lives here for the same reason the figures do.
+  && OA.edges.length === 6
+  && OA.edges.findIndex(e => e.to === 'finite-group-classification') === 5
+  && OA.edges.some(e => e.from === 'group-actions'
+    && e.to === 'finite-group-classification' && e.kind === 'prerequisite')
+  && !!OA.edges.find(e => e.to === 'finite-group-classification').rationale
+  && !!OA.edges.find(e => e.to === 'finite-group-classification').promotedBy
+  && OA.edges.every(e => OA.concepts.some(c => c.id === e.from)
+    && OA.concepts.some(c => c.id === e.to))
+  // STILL A CHAIN INSIDE THIS ONTOLOGY, and this time the claim is unqualified:
+  // the node declared ONE `need` and it is a concept here, so the composed gate
+  // and `OA`'s gate agree for the first time since the seventy-fifth. ZERO
+  // `links` entries were owed, which no earlier departure from that area
+  // managed.
+  && roots(OA).join(',') === 'binary-operations'
+  && prerequisitesOf(OA, 'finite-group-classification').join(',') === 'group-actions'
+  && OA.concepts.every(c => prerequisitesOf(OA, c.id).length <= 1),
+  `${OA.concepts.length} concepts, ${allKnowledgePoints(OA).length} knowledge points, `
+  + `${questionCoverage(OA).authoredAsQuestions}/${questionCoverage(OA).questions} authored, `
+  + `${OA.edges.length} edges`)
+
+/*
+ * THE FIRST POINT'S MATHEMATICS: CAUCHY BY THE SHIFT ACTION, run exhaustively on
+ * the triangle's six rather than asserted. Every figure the subgoals state is
+ * recomputed — the 36, the 3 constant triples, the 11 orbits of three — and so
+ * is the step the argument turns on, that a shift keeps a tuple in X.
+ */
+t('the shift action on the triangle\'s six comes out 36 = 3 + 33, and every orbit size divides 3',
+  (() => {
+    // X = the triples (a, b, c) of symmetries with a ∗ b ∗ c = e, built by
+    // choosing a and b freely and FORCING c, which is the first subgoal's claim.
+    const X = []
+    for (const a of GRP_PERMS) {
+      for (const b of GRP_PERMS) {
+        const c = GRP_PERMS.find(z => grpKey(grpThen(grpThen(a, b), z)) === grpKey(GRP_E))
+        X.push([a, b, c])
+      }
+    }
+    const key = t3 => t3.map(grpKey).join('|')
+    // |X| = |G|^(p-1) = 6^2, and every member of it really does multiply to e.
+    const sized = X.length === 36 && X.length === GRP_PERMS.length ** 2
+      && X.every(([a, b, c]) => grpKey(grpThen(grpThen(a, b), c)) === grpKey(GRP_E))
+    // The shift keeps a tuple in X — the step the second subgoal derives from
+    // b ∗ c ∗ a being a conjugate of the identity.
+    const shift = ([a, b, c]) => [b, c, a]
+    const closed = X.every(t3 => grpKey(t3[1] && grpThen(grpThen(shift(t3)[0], shift(t3)[1]), shift(t3)[2]))
+      === grpKey(GRP_E))
+    // Orbit sizes under repeated shifting: 1 or 3, never anything else.
+    const sizes = new Set()
+    for (const t3 of X) {
+      let s = 1; let u = shift(t3)
+      while (key(u) !== key(t3)) { u = shift(u); s++ }
+      sizes.add(s)
+    }
+    const orbitsOk = [...sizes].every(s => 3 % s === 0)
+    // The size-1 orbits are the CONSTANT triples, and those are the members
+    // whose cube is the identity — e, r and r², the reflections having order 2.
+    const constants = X.filter(t3 => key(shift(t3)) === key(t3))
+    const cubeRoots = GRP_PERMS.filter(g =>
+      grpKey(grpThen(grpThen(g, g), g)) === grpKey(GRP_E))
+    const constOk = constants.length === 3
+      && constants.every(([a, b, c]) => grpKey(a) === grpKey(b) && grpKey(b) === grpKey(c))
+      && cubeRoots.length === 3
+      && cubeRoots.map(g => gaName(g)).slice().sort().join(',') === 'e,r,r2'
+    // 36 = 3 + 33 and 33 ÷ 3 = 11, which is the shape the subgoal says to carry
+    // away — and the conclusion: a member of order exactly 3 exists.
+    const arithmetic = X.length - constants.length === 33
+      && (X.length - constants.length) / 3 === 11
+      && constants.length % 3 === 0
+      && constants.length > 1
+      && GRP_PERMS.filter(g => fgcGrpOrd(g) === 3).length === 2
+    return sized && closed && orbitsOk && constOk && arithmetic
+  })(),
+  'the shift action on X')
+
+/*
+ * THE CONVERSE OF LAGRANGE FAILING, computed in the group the material names.
+ * This is the conjunct that would catch a wrong worked example, because the
+ * claim is a NEGATIVE one about a group of twelve and the only honest check is
+ * to enumerate its subgroups.
+ */
+t('the tetrahedron\'s twelve rotations have no subgroup of 6, and the eight of order 3 are all squares',
+  fgcA4.length === 12
+  // The inventory `isometries-and-symmetry` supplies, recomputed: 1 + 8 + 3.
+  && fgcA4.filter(g => fgcOrd(g, 4) === 1).length === 1
+  && fgcA4.filter(g => fgcOrd(g, 4) === 3).length === 8
+  && fgcA4.filter(g => fgcOrd(g, 4) === 2).length === 3
+  // 6 divides 12 and is NOT a subgroup order; 1, 2, 3, 4 and 12 all are. So
+  // five of the six divisors are realised and the sixth is not.
+  && 12 % 6 === 0
+  && fgcSubgroupOrders(fgcA4, 4).join(',') === '1,2,3,4,12'
+  && !fgcSubgroupOrders(fgcA4, 4).includes(6)
+  && [1, 2, 3, 4, 6, 12].filter(d => fgcSubgroupOrders(fgcA4, 4).includes(d)).length === 5
+  // THE STEP THE ARGUMENT TURNS ON: a of order 3 satisfies (a ∗ a) ∗ (a ∗ a) = a,
+  // so every one of the eight is a square — which is what drives all eight into
+  // a hypothetical subgroup of index 2.
+  && fgcA4.filter(g => fgcOrd(g, 4) === 3)
+    .every(a => fgcKey(fgcThen(fgcThen(a, a), fgcThen(a, a))) === fgcKey(a))
+  && fgcA4.filter(g => fgcOrd(g, 4) === 3)
+    .every(a => fgcA4.some(g => fgcKey(fgcThen(g, g)) === fgcKey(a)))
+  // And 8 is more than 6, which is the contradiction stated as arithmetic.
+  && fgcA4.filter(g => fgcOrd(g, 4) === 3).length > 6,
+  `A4 subgroup orders ${fgcSubgroupOrders(fgcA4, 4).join(',')}`)
+
+/*
+ * THE SECOND POINT'S MATHEMATICS: the Sylow candidate lists from the two
+ * conditions, the member count that forces the other number, and the order-15
+ * argument end to end. The candidate lists are DERIVED from the conditions
+ * rather than quoted, so a wrong congruence would redden here.
+ */
+t('the Sylow candidates, the count that forces n_2, and the order-15 conclusion',
+  (() => {
+    const divisors = n => [...Array(n).keys()].map(i => i + 1).filter(d => n % d === 0)
+    const cands = (n, p) => {
+      let a = 0; let m = n
+      while (m % p === 0) { m /= p; a++ }
+      return { pa: p ** a, m, list: divisors(m).filter(d => d % p === 1) }
+    }
+    const c12_3 = cands(12, 3); const c12_2 = cands(12, 2)
+    const c15_3 = cands(15, 3); const c15_5 = cands(15, 5)
+    // ORDER 12: the Sylow orders and the two candidate lists, and the claim that
+    // the congruence removed a candidate for p = 3 and none for p = 2.
+    const twelve = c12_3.pa === 3 && c12_3.m === 4 && c12_3.list.join(',') === '1,4'
+      && divisors(4).join(',') === '1,2,4'
+      && divisors(4).filter(d => d % 3 !== 1).join(',') === '2'
+      && c12_2.pa === 4 && c12_2.m === 3 && c12_2.list.join(',') === '1,3'
+      && divisors(3).filter(d => d % 2 !== 1).length === 0
+    // The counting: 4 subgroups of order 3 give 4 × 2 = 8 members, +1 identity
+    // is 9, leaving 3 — exactly the non-identity members of ONE subgroup of 4.
+    const counting = 4 * (3 - 1) === 8 && 12 - 8 - 1 === 3
+    // And the tetrahedron realises it: n_3 = 4, n_2 = 1, 8 + 3 + 1 = 12, with
+    // the identity and the three half-turns actually CLOSED under composition.
+    const sylow3 = new Set(fgcA4.filter(g => fgcOrd(g, 4) === 3)
+      .map(g => fgcClose([g], 4).map(fgcKey).sort().join('/')))
+    const V = fgcA4.filter(g => fgcOrd(g, 4) <= 2)
+    const realised = sylow3.size === 4
+      && V.length === 4
+      && V.every(a => V.every(b => V.some(c => fgcKey(c) === fgcKey(fgcThen(a, b)))))
+      && 8 + 3 + 1 === 12
+      // 6 is not a prime power, which is why Sylow promised nothing about it.
+      && ![2, 3, 5, 7, 11].some(p => [1, 2, 3, 4].some(a => p ** a === 6))
+    // ORDER 15: both counts forced to 1, by the congruence and not by the
+    // divisibility — 5 and 3 are both divisors that the congruence kills.
+    const fifteen = c15_3.list.join(',') === '1' && divisors(5).join(',') === '1,5'
+      && c15_5.list.join(',') === '1' && divisors(3).join(',') === '1,3'
+      && 5 % 3 !== 1 && 3 % 5 !== 1
+    // And the conclusion, checked in C_3 × C_5: a pair with both slots
+    // non-identity has order 15, so the group is that member's copies.
+    const P = fgcProduct([3, 5])
+    const cyclic = P.order === 15
+      && P.ord([1, 1]) === 15
+      && P.els.filter(x => P.ord(x) === 15).length === 8
+      && P.els.every(x => P.els.every(y => fgcKey(P.add(x, y)) === fgcKey(P.add(y, x))))
+      // h and k commute, which is what the commutator argument delivers.
+      && P.ord([1, 0]) === 3 && P.ord([0, 1]) === 5
+      && fgcPartitions(1) * fgcPartitions(1) === 1
+    return twelve && counting && realised && fifteen && cyclic
+  })(),
+  'Sylow at 12 and 15')
+
+/*
+ * THE THIRD POINT'S MATHEMATICS: the partition counts, the three abelian groups
+ * of order 8, and the count that separates them. The separation is the part
+ * worth computing — the theorem's uniqueness half is TAKEN here, so the material
+ * checks it at this one order instead of leaning on it.
+ */
+t('the partition counts, and 1, 3 and 7 separating the three abelian groups of order 8',
+  fgcPartitions(1) === 1
+  && fgcPartitions(2) === 2
+  && fgcPartitions(3) === 3
+  // Order 8 = 2³ gives three groups; order 72 = 2³ × 3² gives 3 × 2 = 6; order
+  // 15 = 3 · 5 gives 1 × 1 = 1. Every figure the subgoals state.
+  && fgcPartitions(3) === 3
+  && fgcPartitions(3) * fgcPartitions(2) === 6
+  && fgcPartitions(1) * fgcPartitions(1) === 1
+  // THE THREE GROUPS, built and counted. 1, 3 and 7 members of order 2, and
+  // each really has order 8.
+  && [[8], [4, 2], [2, 2, 2]].map(m => fgcProduct(m).order).join(',') === '8,8,8'
+  && [[8], [4, 2], [2, 2, 2]].map(m => fgcProduct(m).orderTwo).join(',') === '1,3,7'
+  // The intermediate the subgoal gives for C_4 × C_2: 2 × 2 = 4 pairs square to
+  // the identity, so 3 have order 2 once the identity is dropped.
+  && fgcProduct([4, 2]).els.filter(x => fgcProduct([4, 2]).ord(x) <= 2).length === 4
+  // 2^k - 1 at k = 1, 2, 3 is the same three numbers, one per partition of 3.
+  && [1, 2, 3].map(k => 2 ** k - 1).join(',') === '1,3,7'
+  // AND THE NON-ABELIAN CONTRAST, computed rather than recalled: the square's
+  // eight is not abelian, has 5 members of order 2, and 5 is none of the three.
+  && fgcD4.length === 8
+  && !fgcD4.every(a => fgcD4.every(b => fgcKey(fgcThen(a, b)) === fgcKey(fgcThen(b, a))))
+  && fgcKey(fgcThen([1, 2, 3, 0], [0, 3, 2, 1])) !== fgcKey(fgcThen([0, 3, 2, 1], [1, 2, 3, 0]))
+  && fgcD4.filter(g => fgcOrd(g, 4) === 2).length === 5
+  && ![1, 3, 7].includes(fgcD4.filter(g => fgcOrd(g, 4) === 2).length),
+  `order-2 counts ${[[8], [4, 2], [2, 2, 2]].map(m => fgcProduct(m).orderTwo).join(',')}, `
+  + `D4 ${fgcD4.filter(g => fgcOrd(g, 4) === 2).length}`)
+
+/*
+ * THE THREE TASKS, every reference recomputed by the groups built above and
+ * every binding checked for the thing its prompt says it shows.
+ */
+t('all three references agree with their own given at the binding each declares, and the second bindings too',
+  fgcTask('the-tuples-whose-product-is-the-identity-1').given === 'n^(p-1)'
+  && fgcTask('the-tuples-whose-product-is-the-identity-1').reference === '36'
+  && 6 ** (3 - 1) === 36
+  && 12 ** (2 - 1) === 12
+  && fgcTask('the-order-p-members-a-sylow-family-uses-up-1').given === 'k*(p-1)'
+  && fgcTask('the-order-p-members-a-sylow-family-uses-up-1').reference === '8'
+  && 4 * (3 - 1) === 8
+  && 1 * (5 - 1) === 4
+  && fgcTask('the-order-two-members-of-a-product-of-two-element-factors-1').given === '2^k-1'
+  && fgcTask('the-order-two-members-of-a-product-of-two-element-factors-1').reference === '3'
+  && 2 ** 2 - 1 === 3
+  && 2 ** 3 - 1 === 7
+  // THE SECOND BINDING OF THE FIRST TASK, checked against the tetrahedron: the
+  // pairs (a, b) with a ∗ b = e number 12, one per member, and the 4 constant
+  // ones are the members with a ∗ a = e.
+  && fgcA4.length === 12
+  && fgcA4.filter(a => fgcKey(fgcThen(a, a)) === fgcKey(fgcId(4))).length === 4
+  && 4 % 2 === 0
+  // THE SECOND BINDING OF THE SECOND, checked against C_3 × C_5: one subgroup of
+  // order 5, contributing 4 members, every one of order 5.
+  && fgcProduct([3, 5]).els.filter(x => fgcProduct([3, 5]).ord(x) === 5).length === 4
+  // NONE OF THE THREE IS CONSTANT and no reference or binding value is 0, which
+  // is the rule `binary-operations`' gap task states.
+  && [36, 12, 8, 4, 3, 7].every(v => v !== 0)
+  && FGC_TASKS.length === 3
+  && FGC_TASKS.every(x => x.kind === 'evaluate')
+  && FGC_TASKS.map(x => x.knowledgePointId).join(',') === FGC_POINTS.map(p => p.id).join(',')
+  // NO division by a symbol, so NO `domainConditions` — which breaks this
+  // subject's run of declaring them, deliberately and for a stated reason.
+  && FGC_TASKS.every(x => x.domainConditions === undefined)
+  && FGC_TASKS.every(x => !/\/[a-z]/.test(x.given))
+  && FGC_TASKS.every(x => x.automaticityTarget === undefined && x.form === undefined
+    && x.unit === undefined),
+  `${FGC_TASKS.length} tasks, givens ${FGC_TASKS.map(x => x.given).join(' ')}`)
+
+/*
+ * THE OBJECTIVES AND THE PATTERN. Every objective names a kind this concept
+ * ships, which is the rule a curriculum looks complete and is unreachable
+ * without, and the pattern's three branches are each exercised against a real
+ * article title — including the two MISSES the material admits to.
+ */
+t('every objective names a kind this concept ships, and all three pattern branches are live',
+  FGC.objectives.length === 3
+  && FGC.objectives.every(o => o.taskKinds.length > 0)
+  && FGC.objectives.every(o => o.taskKinds
+    .every(kind => FGC_TASKS.some(x => x.kind === kind)))
+  && FGC.objectives.every(o => !!o.statement && o.statement.length > 120)
+  && FGC.fidelity === 'checked'
+  && !!FGC.scope.match
+  // ALL THREE BRANCHES MATCH SOMETHING, so none is the dead-parenthesis case.
+  && ['Sylow theorems', 'Classification of finite simple groups', 'Finite group']
+    .every(title => FGC.scope.match.test(title))
+  // AND THE TWO MISSES THE COMMENT ADMITS TO, asserted so the admission cannot
+  // quietly stop being true. The plural is excluded by the trailing `\b`, which
+  // is the same character that correctly keeps the representation-theory page
+  // out — one miss and one right answer from one word boundary.
+  && !FGC.scope.match.test('Classification of finite abelian groups')
+  && !FGC.scope.match.test('Finite groups')
+  && !FGC.scope.match.test('Representation theory of finite groups')
+  && !FGC.scope.match.test('Solvable group')
+  // NO COLLISION with the six patterns already in this subject.
+  && OA.concepts.filter(c => c.id !== 'finite-group-classification')
+    .every(c => !['Sylow theorems', 'Classification of finite simple groups', 'Finite group']
+      .some(title => c.scope.match?.test(title)))
+  // NO `visualRef` and no `automaticityTarget` anywhere: the figures here are a
+  // tetrahedron and a square and none is drawn, so absent is the honest value.
+  && FGC_POINTS.every(p => p.visualRef === undefined)
+  && FGC_SUBGOALS.every(g => g.visualRef === undefined),
+  `${FGC.objectives.length} objectives, pattern source ${FGC.scope.match.source.length} chars`)
+
+/*
+ * THE LAYER BELOW IS CITED AND NOT RE-DERIVED, asserted against that concept's
+ * LIVE material. This concept's whole first point is `group-actions`'
+ * orbit-stabiliser applied to a set of tuples, so if that concept stopped
+ * holding the theorem the material here would be resting on nothing.
+ *
+ * AND THE TWO STATED RESULTS ARE FLAGGED AS STATED, which is the claim a reader
+ * of this concept most needs to be able to trust. Both knowledge points say so
+ * in their own statements and `covers` says so too, so a successor cannot
+ * quietly promote a citation into a derivation.
+ */
+t('the layer below still holds what this concept uses, and the two given results say they are given',
+  // ORBIT-STABILISER, which both of the first two points run on.
+  /\|G\| = \|orbit of x\| × \|Stab\(x\)\|/.test(GAC.knowledgePoints[1].statement)
+  // That conjugation is an action, which the shift argument reuses.
+  && /x·g = g⁻¹ ∗ x ∗ g/.test(GAC.knowledgePoints[0].workedExample.problem)
+  // The inverse-of-a-composite line the shift argument borrows verbatim.
+  && /\(a ∗ b\)⁻¹ = b⁻¹ ∗ a⁻¹/.test(GAC.knowledgePoints[0].workedExample.subgoals[0].detail)
+  // ORDER PRESERVED BY AN ISOMORPHISM, from two layers down, which is the only
+  // thing that makes 1, 3 and 7 an argument rather than three counts.
+  && /ISOMORPHISM preserves every member's order/
+    .test(FGC_POINTS[2].workedExample.subgoals[2].detail)
+  && /group-homomorphisms/.test(FGC_POINTS[2].workedExample.subgoals[2].detail)
+  && /an ISOMORPHISM is one-to-one AND onto|ISOMORPHISM is one-to-one/
+    .test(OA.subject.covers)
+  // THE TWO GIVEN RESULTS, each flagged in its own point.
+  && /TAKEN AS GIVEN HERE/.test(FGC_POINTS[1].statement)
+  && /TAKEN AS\s*GIVEN HERE/.test(FGC_POINTS[2].statement)
+  && /taken as given here/i.test(OA.subject.covers)
+  // AND WHAT IS NOT GIVEN, said in the same breath in the Sylow point: the
+  // divisibility is derived from the action rather than quoted.
+  && /THE DIVISIBILITY IS NOT given/.test(FGC_POINTS[1].statement)
+  && /orbit–stabiliser then makes n_p divide \|G\|/.test(FGC_POINTS[1].statement),
+  `cites GA points 1-2: ${GAC.knowledgePoints.length} available`)
 
 console.log(
   `\npractisable: ${PRACTISABLE_IDS.length} of ${TEACHABLE_IDS.length} teachable `

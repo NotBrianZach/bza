@@ -793,6 +793,33 @@ export const REGIONS: Region[] = [
     // an anchor on an area that is about to be merged is a claim with no
     // referent. That is the point at which this region's `area` and `because`
     // should be re-read together rather than its anchor list patched again.
+    //
+    // RULED ON BY A PERSON, 2026-12-05, on question `46580ab04d72` — which asked
+    // whether this region needs a refill RULE or whether its anchors should move
+    // off nodes that are all promotion candidates. THE ANCHORS STAY, because
+    // moving them is arithmetically impossible: the area has five nodes, three
+    // are these anchors and all three are candidates, so the two that remain
+    // (`numerical-linear-algebra`, `matrix-exponential`) cannot fill three slots.
+    // A question that reads as a choice between two repairs had only one.
+    //
+    // AND AN ANCHOR SITTING ON A CANDIDATE IS NOT A FAULT TO REPAIR, which is
+    // the part worth keeping. It follows from the rule ontology-chance.ts states
+    // and ontology-structure.ts turned into the third guard column: an armature
+    // anchor is a COST, never a block, and it ranks nothing. A factor that only
+    // ever adds work to one side of a choice may not decide one — so it may not
+    // disqualify a refill either, and "every anchor is one promotion from gone"
+    // describes a bill, not a defect.
+    //
+    // THE RULE IS THE ONE THIS NOTE ALREADY COMPUTED, now stated as a rule: the
+    // shallowest unanchored depth. It returns `numerical-linear-algebra` for the
+    // tenth turnover and `matrix-exponential` for the eleventh. An ELEVENTH is
+    // therefore the last one with a refill at all, and the TWELFTH is where
+    // `area` and `because` get re-read together — not the tenth, which is what
+    // the paragraph above expected. The floor half of that paragraph is also
+    // superseded: every AREAS-wide floor site now reads territory, so a
+    // departure from here no longer raises the merge question and an anchor here
+    // is not a claim about to lose its referent. See the forty-third promotion's
+    // group in tests/atlas.mjs.
     anchors: ['jordan-normal-form', 'quadratic-forms', 'singular-value-decomposition'],
     because: 'The Runeforger guild fabricates objects that conduct aether — shields, ignition surfaces, industrial equipment — which is arrays of conducting elements and what they do to what passes through them. A city named The Stalwart Machine keeps its mathematics in matrices.',
   },
@@ -1506,8 +1533,73 @@ export const REGIONS: Region[] = [
     // anchor. So the condition that called for a person is no longer met, and
     // the honest move is to say which measurement changed rather than to re-read
     // a `because` that is still accurate.
+    //
+    // THE SEVENTY-EIGHTH SPENT THE SECOND SLOT, and this region has now turned
+    // over FOUR times in four promotions — every one of its three anchors once,
+    // plus the nesting slot twice. `quotient-groups` went into the same subject,
+    // so `authored` is unchanged at one for the fourth time, and the refill was
+    // forced rather than weighed: an anchor is required to be a node of `area`.
+    //
+    // THE SLOT IS THE NESTING SLOT AGAIN, by the forty-fourth's arithmetic —
+    // `because` ends in three clauses and the three anchors are one each, so
+    // `fields` serves "structure", the departed node served "nesting" and
+    // `galois-theory` serves "what is preserved when you map one hierarchy onto
+    // another". A refill has to name a nesting.
+    //
+    // `ideals-and-quotient-rings` IS THE REFILL AND THE FIT IS THE DEPARTED
+    // ANCHOR'S OWN SENTENCE ONE OPERATION FURTHER ON. Its `is` reads "The ring
+    // analogue of a normal subgroup, and modular arithmetic as the first example
+    // of a quotient" — which is nesting stated outright, and stated in the very
+    // words of the thing that just left. That is the shape Burdervruke's
+    // seventh-departure refill was chosen on: the same office asking the same
+    // question one step further out.
+    //
+    // `group-actions` LOSES AGAIN, AND ON THE SEVENTY-SIXTH'S OWN GROUND rather
+    // than on a fresh argument. That promotion weighed these two for this same
+    // slot and preferred the departed node because a group ACTING is its effect
+    // OUTWARD — orbits and stabilisers are what a group does to something else —
+    // where this clause is about what sits within. Nothing about that has
+    // changed, and `group-actions` is now READY as of this promotion, so
+    // anchoring there would empty this slot a fifth time at the next departure.
+    // The fit argument and the durability argument point the same way for once.
+    //
+    // AND THE DURABILITY IS THE STRONGEST THIS REGION HAS EVER HAD, which is
+    // worth being precise about because the previous three refills were all
+    // described in durability terms and two of them were thin. This node needs
+    // `rings` and `modular-arithmetic`; the second is authored, and the first is
+    // READY — so on the usual measure this would be one promotion from spent,
+    // which is exactly the thin case. It is not, and the reason is not a
+    // measurement: the SAME ruling of 2026-12-05 that released
+    // `quotient-groups` DECLINED to overturn the ring layering clause, fixed
+    // `operations-and-axioms`' boundary at ONE OPERATION, and deferred a
+    // twenty-first subject until a SECOND two-operation node comes ready. So
+    // `rings` cannot be promoted by any authoring run at all — it needs a
+    // person to found a subject — and this anchor sits behind it. A refusal a
+    // promotion may not lift is a stronger brake than five layers of unwritten
+    // material.
+    //
+    // THE COUPLING THAT BUYS, SAID RATHER THAN HIDDEN, because it is the one
+    // thing a successor could undo by accident. ALL THREE of this region's
+    // anchors now stand behind `rings`: this node directly, `fields` through
+    // this node, and `galois-theory` through `field-extensions`,
+    // `polynomial-rings` and `fields`. So the single ruling that founds the
+    // twenty-first subject puts all three slots in play at once, where today no
+    // promotion can touch any of them. That concentration is not an oversight —
+    // the ruling named it itself, observing that keeping `rings` refused is
+    // precisely what makes these slots durable — but it means the region's whole
+    // anchor list is one human decision wide, and whoever makes that decision
+    // should expect to refill three slots rather than one.
+    //
+    // SO THE TENTH-TURNOVER INSTRUCTION IS NOT TRIGGERED, and the reason is the
+    // seventy-seventh's distinction rather than a new one. That note asks for a
+    // region's `area` and `because` to be re-read together when the anchors are
+    // two slots deep in a chain of ANCHORS and each is one step above material.
+    // Here no anchor is one step above material and none can be made ready by a
+    // promotion, so the condition is not met. The `because` is untouched, its
+    // three clauses are each still served, and the cost is recorded rather than
+    // the region redefined to suit the only candidate left.
     authored: ['operations-and-axioms'],
-    anchors: ['fields', 'quotient-groups', 'galois-theory'],
+    anchors: ['fields', 'ideals-and-quotient-rings', 'galois-theory'],
     because: 'The Choir rules by the collective respect of the other kulns, and Morrenian philosophy holds a society together through "local cohesion and understood hierarchical responsibilities". Structure, nesting, and what is preserved when you map one hierarchy onto another.',
   },
   {

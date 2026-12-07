@@ -283,20 +283,28 @@ function PlayPageInner() {
                 THE SECOND SENTENCE IS WHERE THE CARE IS, and it is the comment
                 on the Start playing row restated: naming media here is a claim
                 about what will ARRIVE, and `startingTuning` is what decides
-                that — `STARTING_SHARES` is {music: 90, artwork: 5, passage: 5}
-                and 0 is a prohibition, so nine of the twelve are MUTED in every
-                game that does not declare them as `coreMedia`. So "name a song
-                and get a related one" is the 90% case and safe to lead with; a
-                painting and a passage are the 5s; and a stretch is muted at the
-                default and arrives only once the tuning panel asks for it.
+                that — `STARTING_SHARES` is {music: 100}, `MUTED_SHARE` is 0 and
+                0 is a prohibition, so EVERY medium a game does not declare as
+                `coreMedia` is muted at the default. So "name a song and get a
+                related one" is not merely the common case, it is the whole of
+                what the default will produce; everything else arrives only once
+                the tuning panel or a game's own `coreMedia` asks for it.
 
-                Hence "can answer too, once you ask for them" rather than a flat
-                list of what is possible. A flat list is the exact false claim
-                the Start playing row had to drop — what the BUILD supports read
-                as what the GAME will do. Any edit here that adds a medium has
-                to check `STARTING_SHARES` first, or it promises a reply the
-                default will not produce and nothing will report it: a muted
-                medium does not fail, it answers with a perfectly good track. */}
+                This comment used to read {music: 90, artwork: 5, passage: 5} and
+                describe a painting and a passage as "the 5s", which stopped being
+                true when the shares collapsed to music alone. The copy below
+                survived that change intact, which is the argument for how it is
+                written: "can answer too, once you ask for them" is indexed on the
+                tuning rather than on a particular split, so it stayed honest
+                while the numbers moved underneath it. A flat list of media is the
+                exact false claim the Start playing row had to drop — what the
+                BUILD supports read as what the GAME will do.
+
+                Any edit here that adds a medium has to check `STARTING_SHARES`
+                first, or it promises a reply the default will not produce and
+                nothing will report it: a muted medium does not fail, it answers
+                with a perfectly good track. The composer's tab row now says this
+                too, under its own mute disclosure — see `OfferingPicker`. */}
             <p className="text-gray-500 dark:text-gray-400 mt-1">
               Correlation games — for example, name a song and the AI answers with a
               related one. A painting, a passage, even a stretch can answer too, once

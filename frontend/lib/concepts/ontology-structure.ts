@@ -149,6 +149,22 @@
  * demands and the first structure they name, where `group-theory` would promise
  * the cosets, quotients and classification `abstract-algebra` still holds.
  *
+ * TWO SENTENCES ABOVE HAVE GONE FALSE AND THE ARGUMENT SURVIVES THEM, which is
+ * recorded here rather than rewritten because the list they give is the thing
+ * that moved. "Cosets, quotients and the classification of finite simple
+ * groups, none of which is here" was true when the seventy-fourth wrote it; the
+ * seventy-sixth authored the cosets and the seventy-eighth the quotients, so
+ * only the CLASSIFICATION is still `abstract-algebra`'s, and the seventy-ninth
+ * has now authored the actions as well. Both sentences are in a COMMENT and no
+ * test reads them, which is exactly why they sat false through two promotions.
+ *
+ * THE NAMING ARGUMENT IS UNAFFECTED, and it is worth being clear about why. It
+ * never rested on the list being empty here — it rests on a subject being named
+ * for what it DEMANDS rather than for the structure the demands add up to,
+ * which is the `data-summaries` discipline cited above and does not change when
+ * another layer arrives. What a `group-theory` name would wrongly promise today
+ * is Sylow and the classification, both still nodes of `abstract-algebra`.
+ *
  * ── FIDELITY IS `checked`, AND THE SHORTFALL IS RECALL ────────────────────
  *
  * The map node's pattern is carried verbatim, as every promotion since the fourth
@@ -1016,6 +1032,220 @@
  * authors `rings` turns the check off rather than reddening it. The thing a run
  * must NOT do is still the same: do not lower the stub floor, do not delete its
  * assertion, and do not merge two areas.
+ *
+ * ── BOTH OPENINGS HAVE NOW BEEN RULED ON BY A PERSON, 2026-12-05 ──────────
+ *
+ * Asked after EIGHTEEN consecutive blocked promotions (78 through 95), on the
+ * two questions the seventy-eighth and seventy-ninth filed: `e1243b948f30`
+ * (is this subject's ceiling fixed or moving?) and `dbd162371b46` (overturn the
+ * ring layering, or found a twenty-first subject?).
+ *
+ * THE CEILING IS MOVING, AND THE SUBJECT MAY GO UP ONE MORE LAYER. The
+ * first-isomorphism clause is overturned as a KIND decline. The ground is this
+ * file's own test, applied one layer above where the seventy-seventh applied it:
+ * it declined to found a twenty-first subject because "a wall between a group's
+ * subgroups and a map that preserves them would cut through the middle of one
+ * argument, since the kernel IS a subgroup and the blocks over an image value
+ * ARE its cosets" — and the wall it then wrote fails that same test harder. The
+ * subject already ships every ingredient of the theorem: the kernel as a
+ * subgroup, the cosets over an image value, and |G| = |image| × |kernel|. What
+ * it declines is only the sentence saying those cosets THEMSELVES compose into a
+ * group. Holding all the parts and refusing the conclusion is the cut it refused
+ * to make, not an alternative to it.
+ *
+ * The clause is NOT ill-formed, and that is worth saying because it passes the
+ * seventy-sixth's locating-versus-declining diagnostic — "a sentence that
+ * refuses the promotion that wrote it is locating, not declining" — where its
+ * predecessor ("which are `abstract-algebra`'s") did not. It carries a real
+ * layering argument and does not refuse the seventy-seventh's own node. So this
+ * is an overturn on the merits of a well-formed decline, which is the seventh,
+ * and not the repair of a malformed one.
+ *
+ * AND THE BOUNDARY IS NOW FIXED AT ONE OPERATION, which is the half that stops
+ * the ratchet rather than advancing it a notch. Four consecutive promotions each
+ * raised the ceiling a layer and wrote a fresh clause declining the next, so a
+ * fifth turn of that was the thing to avoid. The RING CLAUSE is the fixed
+ * boundary — "a second operation and a law relating the two" — and it is already
+ * written, already foreclosing, and a genuine difference of kind rather than one
+ * more theorem up. Whoever authors `quotient-groups` must rewrite `covers` to
+ * say so: this subject holds ONE operation and everything it supports, up to and
+ * including quotients and the first isomorphism theorem, and stops where a
+ * second operation arrives.
+ *
+ * SO `rings` STAYS REFUSED, and question (a) of `dbd162371b46` is answered NO.
+ * With one operation as the stated boundary the ring clause is no longer a
+ * ratchet clause; it is the boundary itself. Question (b) — a twenty-first
+ * subject at the two-operation layer — is DEFERRED rather than declined: one
+ * node does not pay the seven-file armature a subject costs, and the honest
+ * trigger is a SECOND two-operation node coming ready. Note the coupling a run
+ * should not undo by accident: `fields` and `galois-theory` are two of
+ * Tellgrad's three current anchors and both stand behind `rings`, so keeping
+ * this refusal is what makes those two slots durable.
+ *
+ * WHAT A RUN ARRIVING HERE SHOULD DO. `quotient-groups` is a candidate again —
+ * it strands ZERO edges, its only `needs` is the concept directly below, and it
+ * has two dependents. Take it, rewrite `covers` to the one-operation boundary
+ * above, and do NOT write a fresh clause declining the next layer up: the
+ * boundary is stated once and the ring clause is where it lies. The things a run
+ * must still not do are unchanged except for the floor, which has been ruled on
+ * separately — see the forty-third promotion's group in tests/atlas.mjs.
+ *
+ * ── THE SEVENTY-NINTH PROMOTION TOOK `group-actions` ──────────────────────
+ *
+ * READ THE ORDINAL CAREFULLY IN THIS FILE, which is a trap it has built for
+ * itself and which nothing above warns about. The two sections before this one
+ * are headed "THE SEVENTY-EIGHTH AUTHORED NOTHING" and "THE SEVENTY-NINTH ALSO
+ * AUTHORED NOTHING" — those are RUN numbers, written by two of the eighteen
+ * blocked runs. The PROMOTION counter is a count of departures, and by it
+ * `quotient-groups` was the seventy-eighth and this concept is the
+ * seventy-ninth, which is how atlas-structures.ts, armature.ts and
+ * tests/atlas.mjs all number them. So one ordinal names two different things in
+ * one file. Everything below, and every sentence this promotion wrote anywhere,
+ * says "the seventy-ninth promotion" in full for that reason.
+ *
+ * WHY THIS NODE: IT WAS THE WHOLE CANDIDATE SET. Recomputed from the tree, not
+ * inherited — 192 map nodes, 118 authored, 19 areas, 20 subjects, SIXTEEN ready.
+ * Seven of the sixteen sit in an area on the stub-floor literal of five. Of the
+ * nine past that guard, eight carry a standing content refusal, and this node
+ * carries none: it became ready at the seventy-eighth as that promotion's own
+ * dependent, it is an armature anchor NOWHERE, and no file names it in a
+ * decline. Its area had TEN nodes, five clear of the floor, which is the
+ * headroom the seventy-eighth said to prefer after the floor migration left a
+ * per-area tripwire in `linear-algebra`.
+ *
+ * THE BOUNDARY CLAUSE IS UNTOUCHED, AND THAT IS THE POINT RATHER THAN AN
+ * OVERSIGHT. The ruling of 2026-12-05 fixed this subject's boundary at ONE
+ * OPERATION and told the seventy-eighth to state it once and write NO fresh
+ * clause declining the next layer. An action adds a second SET, not a second
+ * operation: x·g is a group member acting on a point, and the content of the
+ * first point below is that the whole thing is a HOMOMORPHISM into the
+ * rearrangements of X — this subject's own notion, with one operation in play
+ * throughout. So the fourth layer went in under the existing boundary with the
+ * ring clause unmoved, and this promotion wrote no new decline of anything.
+ *
+ * THE READING THAT WOULD MAKE THIS ONE LAYER TOO FAR, STATED SO A PERSON CAN
+ * RULE ON IT RATHER THAN HAVE TO FIND IT. The ruling's own sentence is "this
+ * subject holds ONE operation and everything it supports, up to and including
+ * quotients and the first isomorphism theorem". Read as a ceiling AT that
+ * theorem, this promotion exceeds it by a layer. Three things point the other
+ * way and none of them is decisive: the governing test in that sentence is the
+ * one-operation one and "everything it supports" is the wider half; the thing
+ * the ruling moved to stop was the RATCHET of four promotions each raising the
+ * ceiling and writing a fresh clause declining the next, and no such clause was
+ * written here; and the shipped `covers` is what binds a host, which names the
+ * one-operation boundary and rings alone. What cannot be claimed is that a
+ * person considered this node — it was not ready when the questions were filed,
+ * so the ruling did not see it. A fresh question is on file: whether the ceiling
+ * should now be pinned at the action layer, or whether "everything one operation
+ * supports" is the standing rule. Until it is answered, a run arriving here
+ * should treat the one-operation boundary as the test and this layer as inside
+ * it.
+ *
+ * WHAT THE NEXT RUN INHERITS. The departure yields TWO arrivals rather than one,
+ * the first time this area has produced two: `finite-group-classification`,
+ * whose only `needs` was this node, and `representation-theory`, whose other
+ * `needs` `spectral-theorem` was already authored. Both are nodes of
+ * `abstract-algebra`, which is at NINE and still four departures from the
+ * `departed`-array deadline of six. The standing refusals are otherwise
+ * unchanged — `combinatorial-identities` and `non-euclidean-geometry` on their
+ * canonical grounds, `rings` on the ring clause the same ruling DECLINED to
+ * overturn, `graph-algorithms` on the rulability ground in
+ * ontology-relations.ts' header — and SEVEN remain floor-blocked. The thing a
+ * run must still not do is unchanged: do not lower the stub floor, do not delete
+ * its assertion, and do not merge two areas.
+ *
+ * ── THE EIGHTIETH PROMOTION: `finite-group-classification` ────────────────
+ *
+ * THE SEVENTH CONCEPT, and the fifth layer. The subject now holds the demands,
+ * the structure they name, what it does inside itself, between two of itself, to
+ * its own blocks, to a set that is not itself, and what its ORDER ALONE forces.
+ * The header's opening line still says "four concepts"; it has been wrong since
+ * the seventy-sixth and is left wrong for the reason the seventy-fifth gives —
+ * each section is an argument about the promotion that made it, and a successor
+ * discharges what has gone false rather than editing the record.
+ *
+ * THE ORDINAL COLLISION THE SEVENTY-NINTH NAMED HAS NOW BITTEN TWICE, so state
+ * it plainly. There was a BLOCKED RUN numbered 80 which authored nothing and
+ * committed nothing. This is the EIGHTIETH PROMOTION, counted in departures, as
+ * atlas-structures.ts, armature.ts and tests/atlas.mjs count them. The two
+ * eighties are unrelated. Every sentence this promotion wrote anywhere says "the
+ * eightieth promotion" in full.
+ *
+ * WHY THIS NODE AND NOT THE OTHER ONE, the candidate set having been TWO for the
+ * first time in this area's history. Recomputed from the tree: 191 map nodes,
+ * 119 authored, 19 areas, 20 subjects, SEVENTEEN ready. Of the ten past the
+ * stub-floor guard, eight carry a standing content refusal and the two arrivals
+ * of the seventy-ninth carry none. They separate on two counts and both point
+ * the same way.
+ *
+ *  - STRANDED EDGES. This node declares `needs: ['group-actions']` and nothing
+ *    else, and that concept is in THIS subject, so the edge becomes an ordinary
+ *    `prerequisite` in `EDGES` below and this area's `links` is untouched. That
+ *    is ZERO stranded, which no departure from `abstract-algebra` has managed
+ *    before. `representation-theory` names `spectral-theorem` as well, which is
+ *    `matrices-and-determinants`', so it would have cost a fifth `links` entry.
+ *  - THE SHIPPED BOUNDARY. `representation-theory`'s own node text reads
+ *    "Realising a group as matrices, so LINEAR ALGEBRA answers questions the
+ *    group axioms alone cannot" — and a vector space is a second operation. The
+ *    one-operation boundary in `covers` therefore refuses it on its own
+ *    self-description, with no new clause needing to be written. So the two
+ *    arrivals are not symmetric and a successor should not read them as a pair:
+ *    one was inside the boundary and one is outside it.
+ *
+ * Taking it also costs the armature NOTHING — it is an anchor nowhere, the
+ * second departure from here in a row to pay no refill.
+ *
+ * THE CEILING QUESTION IS STILL UNANSWERED AND THIS RUN DID NOT DECIDE IT. The
+ * seventy-ninth filed it and left a standing instruction: until a person answers
+ * it, treat the one-operation boundary as the test and a layer inside it as
+ * available. That is what this promotion did. Everything in the argument above
+ * is the shipped `covers` applied, not a fresh ruling, and no clause declining
+ * the next layer was written here either — so the ratchet the 2026-12-05 ruling
+ * moved to stop is still not running. A person reading that question now has a
+ * second data point rather than a changed situation.
+ *
+ * TWO SENTENCES OF LEARNER-FACING `covers` HAD GONE FALSE AND ARE REPAIRED, and
+ * this is the part of the work a successor is most likely to skip. Both were
+ * about LAGRANGE'S CONVERSE being left open, and this concept answers it.
+ *
+ *  - "that every divisor is some subgroup's size is a different question left
+ *    open here" — false the moment this concept shipped, "here" being the
+ *    subject rather than the layer. It now says the question is answered at the
+ *    top of the subject and answered BOTH ways. tests/concepts-logic.mjs pinned
+ *    the old phrasing by hand and was restated rather than deleted: the
+ *    assertion it makes is still the right one, that the prerequisite does not
+ *    let a reader infer the converse from four examples.
+ *  - "whether some other group of 6 fails that is left open here exactly as
+ *    Lagrange's converse is" — the COMPARISON broke, not the claim. The order-6
+ *    question is still open, so the clause now says it stays open at the top as
+ *    well, and says why: the complete list reached here is of ABELIAN groups,
+ *    and a group of 6 with three members of order 2 is not abelian.
+ *
+ * THE KNOWLEDGE POINT in `subgroups-and-cosets` was checked and NOT edited. It
+ * says the converse is "not one settled here", where "here" is that concept —
+ * still true, and the distinction between a concept's "here" and a subject's is
+ * exactly what made one clause false and the other fine.
+ *
+ * THIS CONCEPT STATES TWO RESULTS IT NEITHER PROVES NOR DERIVES, which is a
+ * first for the subject and is flagged in `covers`, in both knowledge points and
+ * here. They are SYLOW's existence and conjugacy halves, and the uniqueness-up-
+ * to-isomorphism of the abelian decomposition. Both proofs need an induction
+ * nothing below reaches. What is NOT taken on trust is made explicit beside
+ * them: the Sylow DIVISIBILITY is derived from the conjugation action, Cauchy is
+ * proved in full by the shift action, the failure of the converse at 6 in 12 is
+ * proved in full, order 15 is settled in full, and the three abelian groups of
+ * order 8 are separated by a count rather than by the theorem's uniqueness half.
+ * A concept whose two cited theorems are doing all the work would have been the
+ * wrong thing to ship; the test of whether that happened is whether the worked
+ * examples compute, and all three do.
+ *
+ * WHAT THE NEXT RUN INHERITS. `representation-theory` is the only dependent of
+ * `group-actions` left and it is OUTSIDE the shipped boundary, so this area
+ * yields no arrival at all — the first departure from here to yield none, and
+ * the area's root set SHRINKS from three to two rather than substituting. The
+ * area is at EIGHT nodes, two departures from the `departed`-array deadline of
+ * six. The thing a run must still not do is unchanged: do not lower the stub
+ * floor, do not delete its assertion, and do not merge two areas.
  */
 
 import type { Concept, ConceptEdge, ConceptOntology, Subject } from './types'
@@ -1025,8 +1255,9 @@ const subject: Subject = {
   name: 'Operations and axioms',
   covers:
     'What a RULE has to satisfy before anything can be proved about it, the FIRST structure '
-    + 'the satisfied demands name, and the first thing that structure lets you do INSIDE itself '
-    + '— but none of the structures built on top of it. An '
+    + 'the satisfied demands name, and what that structure then lets you do — INSIDE itself, '
+    + 'between two of itself, and TO A SET THAT IS NOT ITSELF — but no structure carrying a '
+    + 'SECOND operation. An '
     + 'OPERATION on a set S is a function taking an '
     + 'ORDERED pair of members of S to a member of S, and "on S" is two demands run together: '
     + 'every pair gets an answer, and every answer lands back in S. Those two come first because '
@@ -1095,8 +1326,10 @@ const subject: Subject = {
     + 'copies of a member form a subgroup, so does every member\'s order. The use of it is the '
     + 'negative one: a group of 6 can have no subgroup of 4 and no member of order 4, which '
     + 'disposes of all fifteen 4-member subsets without composing a pair. It does not run '
-    + 'backwards, and that every divisor is some subgroup\'s size is a different question left '
-    + 'open here. Then what happens when two groups are put side by side, which is the second '
+    + 'backwards, and that every divisor is some subgroup\'s size is a different question — one '
+    + 'this subject now answers at its TOP rather than at this layer, and answers both ways: a '
+    + 'group of 12 can have no subgroup of 6, while every PRIME divisor is forced to be the '
+    + 'order of a member after all. Then what happens when two groups are put side by side, which is the second '
     + 'layer up this subject also holds: a HOMOMORPHISM is a map with f(a ∗ b) = f(a) ∘ f(b), '
     + 'one equation and nothing else, and it FORCES the identity to the identity and each '
     + 'inverse to the inverse of the image rather than demanding them. So sending a rotation of '
@@ -1117,15 +1350,108 @@ const subject: Subject = {
     + 'a group of 6 and a group of 4 every image is 1 or 2 and no one-to-one map exists at all. '
     + 'Equal orders grant nothing in return — an isomorphism preserves every member\'s order, so '
     + 'a group matching the triangle must have three members of order 2 — and whether some other '
-    + 'group of 6 fails that is left open here exactly as Lagrange\'s converse is. '
-    + 'What is NOT here is a boundary rather than a backlog. No normal subgroups and no '
-    + 'quotients, which are `abstract-algebra`\'s, and with them the FIRST ISOMORPHISM THEOREM: '
-    + 'the counting above says |G| = |image| × |kernel| and stops there, where the theorem says '
-    + 'the blocks THEMSELVES form a group isomorphic to the image, which needs a normal subgroup '
-    + 'to state and is a decline of kind rather than of scope. And no RINGS, which need '
-    + 'a second '
+    + 'group of 6 fails that is left open here and stays open at the top of this subject, where '
+    + 'the complete list reached is of the ABELIAN groups of an order and of nothing else. '
+    + 'Then what happens when the BLOCKS are made into a group, which is the third layer up '
+    + 'this subject also holds: a subgroup N is NORMAL when g ∗ N = N ∗ g for every g, '
+    + 'equivalently when g ∗ n ∗ g⁻¹ stays inside N, and that is not a decoration on top of '
+    + 'being a subgroup but exactly what lets the blocks be MULTIPLIED. The recipe '
+    + '(a ∗ N)(b ∗ N) = (a ∗ b) ∗ N names a block from one member of each factor, so it is a '
+    + 'fact about the two blocks only when every other pair of members agrees — and normality '
+    + 'is that requirement rewritten. {e, r, r²} passes, and the cheap reason is that it cuts '
+    + 'the six into TWO blocks, which leaves g ∗ N and N ∗ g only one block to be; {e, s₁} '
+    + 'fails, r ∗ s₁ ∗ r⁻¹ = s₃ landing outside it, and r ∗ H = {r, s₂} against '
+    + 'H ∗ r = {r, s₃}. What failing costs is exact rather than abstract: multiplying '
+    + '{r, s₂} by itself gives r ∗ r = r² in one block and s₂ ∗ s₂ = e in another, so the '
+    + 'product of two blocks is not a block at all. Then the QUOTIENT G/N is the blocks under '
+    + 'that multiplication, with N itself as the identity, a⁻¹ ∗ N inverting a ∗ N, and '
+    + '|G|/|N| members — Lagrange\'s block count read as an ORDER. The triangle by its '
+    + 'rotations is a group of two, and it is ABELIAN where the triangle is not, so a quotient '
+    + 'forgets exactly the failure to commute that the subgroup absorbed. The map π sending '
+    + 'each member to its own block is a homomorphism because that multiplication rule IS the '
+    + 'defining equation, and its kernel is N exactly; conversely f(g ∗ n ∗ g⁻¹) collapses to '
+    + 'the identity whenever f(n) does, so every kernel is normal. NORMAL SUBGROUP and KERNEL '
+    + 'are therefore one notion, which is the converse of the layer below, where every kernel '
+    + 'turned out to be a subgroup. An order can DROP on the way up: r has order 3 and its '
+    + 'block has order 1. And then the FIRST ISOMORPHISM THEOREM, which this subject HOLDS '
+    + 'rather than declines: G/ker(f) is ISOMORPHIC to the image, so the blocks the counting '
+    + 'above merely numbered ARE that image as a group. It is strictly stronger than '
+    + '|G| = |image| × |kernel|, and what shows that is a group where the count is vacuous — '
+    + 'n ↦ (−1)ⁿ on the integers has an infinite group and an infinite kernel, so the product '
+    + 'constrains nothing at all, while the theorem still pins the quotient at two blocks, the '
+    + 'evens and the odds, isomorphic to {1, −1}. '
+    + 'Then what a group does to something OTHER than itself, which is the fourth layer up '
+    + 'this subject also holds and the first needing a second SET rather than a second '
+    + 'operation: an ACTION of G on a set X is a rule x·g with x·e = x and '
+    + '(x·a)·b = x·(a ∗ b) — the member written on the right because this subject composes '
+    + 'left to right, so acting by a composite acts by its two factors in that order, where '
+    + 'most books write g·x and compose the other way round. Those two demands say exactly '
+    + 'that sending each g to what it does to X is a HOMOMORPHISM into the rearrangements of '
+    + 'X, so an action is the layer below\'s one equation with permutations as the target. The '
+    + 'ORBIT of x is where it can be sent, and "lies in the same orbit" is an equivalence '
+    + 'relation, so the orbits PARTITION X — but not into equal blocks, which is the one thing '
+    + 'cosets always are. Conjugation x·g = g⁻¹ ∗ x ∗ g makes every group act on itself, and '
+    + 'it cuts the triangle\'s six into {e}, the two rotations and the three reflections: '
+    + 'sizes 1, 2 and 3, all different, adding to 6. So three orbits, and that 3 is neither '
+    + '6 ÷ 6 nor 6 divided by any one of the sizes. The STABILISER {g : x·g = x} is a '
+    + 'subgroup, and the members carrying x to one particular target are a coset of it — so '
+    + 'every target is reached equally often and |G| = |orbit| × |Stab|, the '
+    + 'ORBIT–STABILISER theorem, which is Lagrange with the blocks LABELLED by points of X '
+    + 'instead of merely numbered. On the three vertices Stab(1) = {e, s₁}, the orbit is all '
+    + 'three, 3 × 2 = 6, and exactly two of the six carry vertex 1 to vertex 2. The use is '
+    + 'the negative one again: an orbit\'s size divides the order, so a six-member group has '
+    + 'no orbit of 4 or 5 whatever it acts on. And the count the set itself refuses is got '
+    + 'from another total — BURNSIDE\'S LEMMA, that the number of orbits is Σ|Fix(g)| ÷ |G|. '
+    + 'Colouring the three vertices with two colours gives 8 colourings and 8 ÷ 6 is not a '
+    + 'whole number, while 8 + 2 + 2 + 4 + 4 + 4 = 24 and 24 ÷ 6 = 4, which are the '
+    + 'colourings up to symmetry: all black, two, one, none. Three colours give 60 ÷ 6 = 10. '
+    + 'That total is a multiple of |G| for every action there is, because counting the fixed '
+    + 'pairs the other way round gives one whole copy of the group per orbit. '
+    + 'Then what the ORDER ALONE forces, which is the fifth layer up this subject also holds '
+    + 'and the one that turns the negative use positive: everywhere below, a number that did '
+    + 'not divide REFUSED a subgroup, and here some subgroups are COMPELLED. CAUCHY: if a prime '
+    + 'p divides |G| then some member has order exactly p. The proof is an action and nothing '
+    + 'else — the p shifts of a p-tuple act on the tuples whose product in order is the '
+    + 'identity, of which there are |G| to the power p − 1, the last entry being forced to '
+    + 'invert the others; orbit–stabiliser puts every orbit at 1 or p; an orbit of 1 is a '
+    + 'CONSTANT tuple and so a member with a to the p the identity; so those are counted '
+    + 'modulo p and, being at least one, are at least p. At p = 3 on the triangle\'s six that '
+    + 'reads 36 = 3 + 33, the three constant triples being e, r and r². THE CONVERSE OF '
+    + 'LAGRANGE IN FULL IS FALSE, and the witness is small: the twelve rotations of a regular '
+    + 'tetrahedron have no subgroup of 6, because one would cut the group into two blocks, '
+    + 'hence be normal with a quotient of two, hence contain every square — and all eight '
+    + 'rotations of order 3 are squares, a to the fourth being a. SYLOW, taken as given here '
+    + 'and flagged as such where it is used: writing |G| = p^a · m with p not dividing m, a '
+    + 'subgroup of order p^a exists, any two of them are conjugate, and their number divides m '
+    + 'and leaves 1 on division by p. The divisibility is not taken but derived, conjugation '
+    + 'acting on those subgroups as a single orbit whose stabiliser contains the subgroup '
+    + 'itself. The count constrains the REST of the group: at order 12 the two conditions leave '
+    + 'the number of subgroups of order 3 at 1 or 4, and 4 of them meet only at the identity, '
+    + 'account for 8 members of order 3, and leave just 3 — exactly one subgroup of order 4, so '
+    + 'that count is forced to 1 by counting rather than by either condition. At order 15 both '
+    + 'counts are forced to 1, both subgroups are then normal, h ∗ k ∗ h⁻¹ ∗ k⁻¹ lies in each '
+    + 'and so is the identity, and a product of non-identity members of the two has order 15: '
+    + 'EVERY GROUP OF ORDER 15 IS CYCLIC, a group named by its order alone. And where the '
+    + 'demands finish the job completely is the ABELIAN case. The DIRECT PRODUCT of two groups '
+    + 'is the pairs under the rule carried out in each slot — one operation on a new set, not '
+    + 'two on an old one — with |G| × |H| members, abelian exactly when both factors are. Every '
+    + 'finite abelian group is a direct product of cyclic groups of PRIME-POWER order and the '
+    + 'orders are determined by the group; this is the second and last result here stated '
+    + 'without proof or derivation. What it means is arithmetic: factor the order, break each '
+    + 'exponent into sums of positive parts, multiply the counts. Order 8 gives the three ways '
+    + 'of partitioning 3 and so three groups, separated by their members of order 2 — 1, 3 and '
+    + '7, counts an isomorphism has no freedom to change. Order 72 gives 3 × 2 = 6 and order 15 '
+    + 'gives 1 × 1 = 1, both with nothing listed. The list is of abelian groups and of nothing '
+    + 'else, which is not a detail: the square\'s eight symmetries are a group of order 8 with '
+    + '5 members of order 2, on none of those lists. '
+    + 'What is NOT here is ONE BOUNDARY rather than a backlog, and the boundary is ONE '
+    + 'OPERATION. And no RINGS, which need a second '
     + 'operation and a law relating the two, a layer nothing here reaches because no more than '
-    + 'one operation is ever in play at a time. SYMMETRIES ARE NOT COUNTED HERE and neither is '
+    + 'one operation is ever in play at a time — and which are `abstract-algebra`\'s, where '
+    + 'the node still sits. That is a difference of KIND rather than one '
+    + 'more theorem up, which is what makes it a stopping point instead of a clause to be '
+    + 'overturned the next time something above becomes ready. SYMMETRIES ARE NOT COUNTED '
+    + 'HERE and neither is '
     + 'the composition of two reflections worked out: counting a figure\'s symmetries and '
     + 'composing two reflections are `isometries-and-symmetry`, taken as given, and what is '
     + 'added is that the result of composing them satisfies the demands. '
@@ -1136,7 +1462,9 @@ const subject: Subject = {
     + 'are equations between objects assumed to exist, which no task kind here can ask for — and '
     + 'that stays true now that there is a word for what they are about. And '
     + 'no task below asks for a verdict or for a table: the engine grades an expression, so every '
-    + 'question asks for a count, a gap, an element or a total turn, and the tables are written '
+    + 'question asks for a count, a gap, an element, a total turn or a FACTOR — the last of '
+    + 'those added by the quotient, where the number worth asking for is how much of a '
+    + 'member\'s order the subgroup absorbed — and the tables are written '
     + 'out in the worked examples.',
   medium: 'theorem',
   facetName: 'Concept',
@@ -2612,6 +2940,1367 @@ const CONCEPTS: Concept[] = [
       },
     ],
   },
+  {
+    id: 'quotient-groups',
+    name: 'Normal subgroups and quotients',
+    subjectId: subject.id,
+    scope: {
+      id: 'quotient-groups',
+      label: 'Normal subgroups and quotients',
+      /*
+       * The map node's `terms` as the hint and its pattern unchanged, like every
+       * promotion since the fourth and for the reason the four concepts below
+       * give: widening a pattern while writing the material moves the
+       * recognition figure in tests/atlas.mjs and the written-concept count in
+       * one edit, and afterwards there is no way to say which change moved
+       * which.
+       *
+       * BOTH BRANCHES ARE LIVE, and this is the second concept of the subject
+       * with no dead alternative — "Normal subgroup" and "Quotient group" each
+       * end in a word character, so the closing `\b` has something to sit
+       * against. That is the fault `binary-operations` and
+       * `subgroups-and-cosets` both carry, a parenthesised branch closed by a
+       * `\b` that no title can satisfy, and this pattern has no parentheses
+       * inside the alternation at all.
+       *
+       * ── THE TWO COLLISIONS THIS CONCEPT WAS SUPPOSED TO SETTLE ────────────
+       *
+       * `group-homomorphisms` left a note saying whoever authored this concept
+       * would meet both of its title collisions "with material on both ends,
+       * and can settle them together". Both were re-read here, and the honest
+       * answer is that NEITHER is settled by this promotion — which is recorded
+       * rather than quietly left, because the note predicted otherwise.
+       *
+       * The collisions are real and both resolve AGAINST this concept, for one
+       * mechanical reason. `conceptsInOffering` sorts matched concepts by
+       * pattern SOURCE LENGTH, descending, on the proxy that a longer pattern is
+       * a more specific one. The three sources are 64 characters for
+       * `subgroups-and-cosets`, 62 for `group-homomorphisms` and 36 here, so
+       * this concept sorts LAST of any set it collides in:
+       *
+       *   "Normal subgroup"          → `subgroups-and-cosets` (64) wins; its
+       *                                `subgroup` branch matches, and a normal
+       *                                subgroup is this concept's first point.
+       *   "First isomorphism theorem" → `group-homomorphisms` (62) wins on its
+       *                                `isomorphism theorem` branch, and this
+       *                                pattern does not match the title AT ALL.
+       *
+       * So on the merits both labels are wrong, and the repair is not available
+       * to a promotion. Taking "Normal subgroup" needs this pattern to outrank a
+       * 64-character one, and taking the theorem needs a branch added here or
+       * removed there — and every one of those edits changes a pattern's length,
+       * which silently reorders every OTHER collision those two patterns take
+       * part in. That is the reordering the four concepts below decline to make
+       * while authoring, and the reason is unchanged by having material on both
+       * ends: a run that moves recognition and writes material in one commit
+       * cannot say afterwards which change moved which figure.
+       *
+       * WHAT IS ASSERTABLE, and is asserted in both suites rather than left as
+       * prose: that this pattern claims its own two titles, that it does NOT
+       * match the theorem, and that the two collisions resolve to the two
+       * concepts named above by length. A dedicated recognition run can then
+       * move all three patterns at once and measure what it moved.
+       */
+      hint: 'normal subgroup quotient group first isomorphism theorem simple group',
+      match: /\b(normal subgroup|quotient group)\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'decide-normality-by-conjugating-and-read-it-as-well-definedness',
+        statement:
+          'Produce the smallest size a subgroup closed under conjugation could have, and so '
+          + 'decide whether a subgroup is NORMAL by conjugating rather than by comparing two '
+          + 'lists of cosets. And so read normality as what makes the blocks MULTIPLY — the '
+          + 'product of two blocks being named by one member of each, which is a fact about the '
+          + 'blocks only when every other choice of members agrees. Having met a subgroup where '
+          + 'two legitimate choices give two different blocks, so that the recipe names nothing.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'build-the-quotient-and-find-the-order-a-block-loses',
+        statement:
+          'Produce the factor by which a member\'s order collapses in the QUOTIENT, and so read '
+          + 'G/N as a group in its own right: its members blocks rather than members of G, its '
+          + 'identity the subgroup itself, and its size |G|/|N|. And so find that the map sending '
+          + 'each member to its own block is a homomorphism whose kernel is exactly N — so every '
+          + 'normal subgroup is a kernel, which is the converse of the layer below, where every '
+          + 'kernel turned out to be a subgroup.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'upgrade-the-counting-to-an-isomorphism-and-use-it-where-the-count-is-vacuous',
+        statement:
+          'Produce the number of blocks a kernel cuts a group into from the size of the IMAGE '
+          + 'alone, and so read the FIRST ISOMORPHISM THEOREM as the upgrade of '
+          + '|G| = |image| × |kernel| from a count to an ISOMORPHISM — the blocks not merely '
+          + 'numbering the image but being it. And so apply it to a group where the count is '
+          + 'vacuous, both sides of it being infinite, and find the quotient pinned exactly '
+          + 'anyway.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'normality-is-exactly-what-lets-the-blocks-be-multiplied',
+        conceptId: 'quotient-groups',
+        statement:
+          'A subgroup N of G is NORMAL when g ∗ N = N ∗ g for every g in G — equivalently when '
+          + 'g ∗ n ∗ g⁻¹ lies in N for every n in N and every g. That is not a decoration on top '
+          + 'of being a subgroup: it is exactly the condition under which the blocks can be '
+          + 'MULTIPLIED. The recipe (a ∗ N)(b ∗ N) = (a ∗ b) ∗ N names a block using one member '
+          + 'of each factor, so for the answer to be a fact about the two blocks rather than '
+          + 'about the two choices, every other pair of members drawn from the same two blocks '
+          + 'must give the same block. Normality is that requirement rewritten. And it has a '
+          + 'cheap sufficient case: a subgroup cutting the group into exactly TWO blocks is '
+          + 'normal, because outside N there is only one block left for g ∗ N and N ∗ g both to '
+          + 'be.',
+        position: 1,
+        workedExample: {
+          problem:
+            'In the six symmetries of an equilateral triangle, test N = {e, r, r²} and '
+            + 'H = {e, s₁} for normality. Then take the one that fails and try to multiply two '
+            + 'of its blocks.',
+          subgoals: [
+            {
+              label: 'Conjugate one member, and read the verdict off where it lands',
+              detail:
+                'Take N = {e, r, r²}, the member r, and g = s₁. The inverse of s₁ is s₁ itself: '
+                + '`groups` found each reflection to have order 2, and a member of order 2 is '
+                + 'its own inverse. Composing left to right, s₁ ∗ r = s₃ — a fact '
+                + '`group-homomorphisms` already computed — and then s₃ ∗ s₁ = r². So '
+                + 's₁ ∗ r ∗ s₁⁻¹ = r², which is in N. Note WHICH member it is: not the r it '
+                + 'started from but the other rotation. Conjugation is allowed to move a member '
+                + 'around inside N, and normality asks only that it stay inside.',
+              socratic:
+                'Take the subgroup {e, r, r²} and the reflection s₁. Which of `groups`\' '
+                + 'findings hands you s₁\'s inverse without any searching? Now compose s₁, then '
+                + 'r, then that inverse, in that order, and name the symmetry you land on. Is it '
+                + 'inside {e, r, r²} — and is it the one you started from?',
+            },
+            {
+              label: 'Get the verdict for all eighteen pairs at once, by counting blocks',
+              detail:
+                'Checking six g against three n is eighteen conjugations, and none of the other '
+                + 'seventeen is needed. N has 3 members, so by Lagrange it cuts the six into '
+                + '6 ÷ 3 = 2 blocks: N itself and the three reflections. Now take any g. If g is '
+                + 'in N then g ∗ N = N = N ∗ g, since a block is named by every member of it. If '
+                + 'g is outside N then g ∗ N is a block and cannot be N, so it is the only other '
+                + 'block — and N ∗ g is too, by the same argument. Left and right agree for '
+                + 'every g, with no further conjugate computed. Any subgroup with exactly two '
+                + 'blocks is normal for this reason, whatever the group.',
+              socratic:
+                'You have checked one conjugate out of eighteen. How many blocks does '
+                + '{e, r, r²} cut the six symmetries into, and which result from the layer below '
+                + 'gives you that number without listing them? Name the two blocks. Now take a '
+                + 'g from outside the subgroup: g ∗ N is a block and it is not N, so which block '
+                + 'is left for it to be? What does the same argument give for N ∗ g?',
+            },
+            {
+              label: 'Find the conjugate that leaves H, and so refuse it',
+              detail:
+                'Now H = {e, s₁} and g = r, whose inverse is r². Composing left to right, '
+                + 'r ∗ s₁ = s₂ and then s₂ ∗ r² = s₃. So r ∗ s₁ ∗ r⁻¹ = s₃, which is NOT in H. '
+                + 'One conjugate outside is a refusal, because the condition is asked of every g '
+                + 'and every member — this is the asymmetry the layer below met in the free '
+                + 'facts of a homomorphism, cheap when it fails and silent when it holds. The '
+                + 'two coset lists disagree directly too: r ∗ H = {r, r ∗ s₁} = {r, s₂}, where '
+                + 'H ∗ r = {r, s₁ ∗ r} = {r, s₃}. Same g, two different blocks.',
+              socratic:
+                'Now test H = {e, s₁} with g = r. What is r\'s inverse? Compose r, then s₁, '
+                + 'then that inverse, and name where you land. Is it in H? How many failures '
+                + 'does a condition asked of every g tolerate? Then write out r ∗ H and H ∗ r as '
+                + 'sets — do the two agree?',
+            },
+            {
+              label: 'Multiply two of H\'s blocks two legitimate ways, and get two answers',
+              detail:
+                'H cuts the six into three blocks: {e, s₁}, {r, s₂} and {r², s₃}. Multiply the '
+                + 'block {r, s₂} by itself. Choosing r for both factors gives r ∗ r = r², which '
+                + 'sits in {r², s₃}. Choosing s₂ for both — equally legitimate, s₂ being in that '
+                + 'same block — gives s₂ ∗ s₂ = e, which sits in {e, s₁}. The same two blocks '
+                + 'and two different answers, so the recipe names no block at all. This is '
+                + 'exactly the failure the conjugation test predicted: the condition that '
+                + 'repairs it is the one H was just shown not to satisfy, and the two are the '
+                + 'same fact seen from two sides.',
+              socratic:
+                'Here are H\'s three blocks: {e, s₁}, {r, s₂} and {r², s₃}. Multiply the block '
+                + '{r, s₂} by itself. First take r for both factors — which block does the '
+                + 'product sit in? Now take s₂ for both, which is allowed because s₂ is in that '
+                + 'same block — which block does that product sit in? Has the recipe named you '
+                + 'one block, or two?',
+            },
+          ],
+          answer:
+            'N = {e, r, r²} is normal. One conjugate shows it staying inside — '
+            + 's₁ ∗ r ∗ s₁⁻¹ = r² — and the general reason is that N cuts the six into only two '
+            + 'blocks, so for g outside N both g ∗ N and N ∗ g have to be the other block. '
+            + 'H = {e, s₁} is not normal: r ∗ s₁ ∗ r⁻¹ = s₃ lies outside H, and r ∗ H = {r, s₂} '
+            + 'against H ∗ r = {r, s₃}. The cost is exact. Multiplying H\'s block {r, s₂} by '
+            + 'itself gives r ∗ r = r² in the block {r², s₃}, but s₂ ∗ s₂ = e in the block '
+            + '{e, s₁} — so with H the product of two blocks is not a block, and with N it is',
+        },
+      },
+      {
+        id: 'the-quotient-is-a-group-of-blocks-whose-kernel-is-the-subgroup',
+        conceptId: 'quotient-groups',
+        statement:
+          'When N is normal the blocks THEMSELVES form a group, the QUOTIENT G/N, under '
+          + '(a ∗ N)(b ∗ N) = (a ∗ b) ∗ N. Its identity is N, the inverse of a ∗ N is a⁻¹ ∗ N, '
+          + 'and its size is |G|/|N| — Lagrange\'s block count read as the ORDER of a group '
+          + 'rather than as a number of parts. The map π sending each member to its own block is '
+          + 'a homomorphism, because that multiplication rule IS the defining equation, and its '
+          + 'kernel is exactly N. So every normal subgroup is the kernel of something, which is '
+          + 'the converse of the layer below: there every kernel turned out to be a subgroup, '
+          + 'and here every normal subgroup turns out to be a kernel. A member\'s order can DROP '
+          + 'in the quotient, by any whole factor, because aᵏ need only reach N and not e.',
+        position: 2,
+        workedExample: {
+          problem:
+            'Build the quotient of the triangle\'s six symmetries by N = {e, r, r²} in full: '
+            + 'its members, its multiplication table, its identity, its inverses and its size. '
+            + 'Then say what the order of each block is, and compare it with the orders of the '
+            + 'members inside it.',
+          subgoals: [
+            {
+              label: 'Name the members of the quotient, and notice what KIND of thing they are',
+              detail:
+                'The members of G/N are the blocks, not the symmetries. N has 3 members so '
+                + 'there are 6 ÷ 3 = 2 of them: R = {e, r, r²}, the rotations, and '
+                + 'F = {s₁, s₂, s₃}, the reflections. Both were built by `subgroups-and-cosets` '
+                + 'as the cosets of N and are taken from there. So |G/N| = 2, and the step that '
+                + 'trips a reader is that each member of this new group is a SET of three '
+                + 'symmetries — R is one object here, not three.',
+              socratic:
+                'What are the cosets of {e, r, r²} in the six symmetries, and which result gives '
+                + 'you how MANY there are without listing them? Write down the members of the '
+                + 'quotient. What kind of object is each one, and how many symmetries does each '
+                + 'contain?',
+            },
+            {
+              label: 'Fill the table with one representative per block, which the first point licenses',
+              detail:
+                'The rule says to multiply by picking a member of each block, and the previous '
+                + 'point is what makes the answer independent of the pick. Take e for R and s₁ '
+                + 'for F. R ∗ R: e ∗ e = e, in R. R ∗ F: e ∗ s₁ = s₁, in F. F ∗ R: '
+                + 's₁ ∗ e = s₁, in F. F ∗ F: s₁ ∗ s₁ = e, in R — and that is the case nobody '
+                + 'guesses, two reflections composing to a rotation, which '
+                + '`subgroups-and-cosets` found when {e, s₁, s₂} failed closure. Any other '
+                + 'representatives give the same four answers: s₂ ∗ s₃ = r² is still in R.',
+              socratic:
+                'You may use any member of a block as its representative, and the previous point '
+                + 'is what makes that safe. Using e for the rotation block and s₁ for the '
+                + 'reflection block, what is the reflection block times itself, and which block '
+                + 'does the product land in? Which earlier finding about composing two '
+                + 'reflections did you just use? Now do the other three products, then redo one '
+                + 'of them with a different representative — did it move?',
+            },
+            {
+              label: 'Read the identity, the inverses and the size off the table',
+              detail:
+                'R ∗ R = R and R ∗ F = F, so R is the identity of G/N — and R is N itself, which '
+                + 'is what the general statement says the identity has to be. F ∗ F = R, so F is '
+                + 'its own inverse, and R is its own. Every demand of a group is met: the '
+                + 'operation is total and closed by construction, associativity is inherited '
+                + 'from G one representative at a time, and both members have an inverse. So '
+                + 'G/N is a group of order 2. It is also ABELIAN while G is not — F ∗ R and '
+                + 'R ∗ F are both F — so the quotient has forgotten exactly the failure to '
+                + 'commute that N absorbed.',
+              socratic:
+                'Look at your table. Which block behaves as the identity, and what is that block '
+                + 'as a subset of the six symmetries? What is each block\'s inverse? So what is '
+                + 'the order of this quotient? Then compare it with G on commuting: `groups` '
+                + 'found only three of the six symmetries commute with r — do the two blocks '
+                + 'commute?',
+            },
+            {
+              label: 'Check the map onto the blocks is a homomorphism, and find its kernel',
+              detail:
+                'Let π send each symmetry to the block holding it. Then '
+                + 'π(a ∗ b) = (a ∗ b) ∗ N = (a ∗ N)(b ∗ N) = π(a)π(b), which is the one equation '
+                + 'a homomorphism has to satisfy — so the multiplication rule and the claim that '
+                + 'π is a homomorphism are the same sentence. Its kernel is what goes to the '
+                + 'identity block R, and that is {e, r, r²} = N exactly. The converse holds too, '
+                + 'in one line from the layer below\'s free facts: for any homomorphism f and '
+                + 'any n in its kernel, f(g ∗ n ∗ g⁻¹) = f(g) ∘ f(n) ∘ f(g)⁻¹, and with f(n) the '
+                + 'identity that collapses to the identity — so a kernel is always normal. '
+                + 'Normal subgroup and kernel name the same thing. Finally the orders: r has '
+                + 'order 3 and π(r) = R has order 1, so the order fell by a factor of 3; s₁ has '
+                + 'order 2 and π(s₁) = F has order 2, so that one did not fall at all.',
+              socratic:
+                'Let π send each symmetry to the block it lies in. Write π(a ∗ b) using the '
+                + 'multiplication rule, and set it beside π(a) times π(b) — what does that make '
+                + 'π? Which symmetries does π send to the identity block, and what subset is '
+                + 'that? Now the other direction: take any homomorphism f and any n in its '
+                + 'kernel, and apply the two free facts from the layer below to f(g ∗ n ∗ g⁻¹) — '
+                + 'what does that tell you about every kernel? And what happens to r\'s order of '
+                + '3 when you pass to its block?',
+            },
+          ],
+          answer:
+            'G/N has two members, the blocks R = {e, r, r²} and F = {s₁, s₂, s₃}, and the table '
+            + 'is R ∗ R = R, R ∗ F = F, F ∗ R = F, F ∗ F = R. The identity is R, which is N '
+            + 'itself; each block is its own inverse; and |G/N| = 6 ÷ 3 = 2. It is abelian where '
+            + 'G is not. The map π sending a symmetry to its block is a homomorphism because the '
+            + 'multiplication rule is literally the equation f(a ∗ b) = f(a) ∘ f(b), and its '
+            + 'kernel is N exactly — so every normal subgroup is a kernel, and since '
+            + 'f(g ∗ n ∗ g⁻¹) collapses to the identity whenever f(n) does, every kernel is '
+            + 'normal. Orders can fall: r has order 3 and its block has order 1, while s₁ has '
+            + 'order 2 and its block has order 2',
+        },
+      },
+      {
+        id: 'the-first-isomorphism-theorem-upgrades-the-count-to-an-isomorphism',
+        conceptId: 'quotient-groups',
+        statement:
+          'For any homomorphism f from G, the quotient G/ker(f) is ISOMORPHIC to the image of f '
+          + '— the FIRST ISOMORPHISM THEOREM. The layer below reached a COUNT, '
+          + '|G| = |image| × |kernel|, by finding the members sharing an image value to be a '
+          + 'coset of the kernel. This says the blocks do not merely NUMBER the image, they ARE '
+          + 'it: sending each block to the value its members share is one-to-one, onto, and '
+          + 'carries the block product to the product of values. That is strictly stronger than '
+          + 'the count, and the place it shows is a group where the count says nothing at all — '
+          + 'if |G| and |kernel| are both infinite, |G| = |image| × |kernel| is no constraint, '
+          + 'while the theorem still pins the quotient exactly.',
+        position: 3,
+        workedExample: {
+          problem:
+            'Exhibit the isomorphism for the sign map on the triangle\'s six symmetries. Then '
+            + 'take the integers under addition, send n to (−1)ⁿ, and do the same — checking '
+            + 'what |G| = |image| × |kernel| is worth in each case.',
+          subgoals: [
+            {
+              label: 'Take the kernel and the image, and count the blocks against the values',
+              detail:
+                'The sign map sends rotations to 1 and reflections to −1. '
+                + '`group-homomorphisms` found its kernel to be {e, r, r²} and its image to be '
+                + '{1, −1}, with 3 × 2 = 6. The quotient by that kernel is the group built in '
+                + 'the point above: two blocks, R and F. And the image has two members. So the '
+                + 'number of blocks equals the number of values reached — which is what the '
+                + 'count already said, read as a size rather than as a product.',
+              socratic:
+                'The sign map sends each rotation to 1 and each reflection to −1. What is its '
+                + 'kernel and what is its image? How many blocks does that kernel cut the six '
+                + 'into, and how does that number compare with the number of values the map '
+                + 'actually reaches?',
+            },
+            {
+              label: 'Write the map from blocks to values, and test the two halves separately',
+              detail:
+                'Send each block to the value its members share: R to 1 and F to −1. The '
+                + 'instruction is well defined precisely because a block IS the set of members '
+                + 'sharing one value — that was the layer below\'s second point. Onto: both 1 '
+                + 'and −1 are hit. One-to-one: two blocks to two distinct values, so the kernel '
+                + 'of this new map is the identity block alone. Both halves pass, and the layer '
+                + 'below insisted they can fail separately — the inclusion of {e, r, r²} into '
+                + 'the six was one-to-one and missed 3.',
+              socratic:
+                'Send each block to the value its members share. Why is that instruction well '
+                + 'defined — what is true of every member of a single block? Now test the two '
+                + 'halves of isomorphism on it: is it onto, and is it one-to-one? Which example '
+                + 'from the layer below passed one of those halves and failed the other?',
+            },
+            {
+              label: 'Check it carries products, which is the step a bijection does not give you',
+              detail:
+                'A bijection is not yet an isomorphism; the operation has to survive. In the '
+                + 'quotient F ∗ F = R, and R goes to 1; separately, F goes to −1 and '
+                + '(−1) × (−1) = 1. The two agree, and the other three products agree the same '
+                + 'way, so it is an isomorphism. Worth being exact about what this case does and '
+                + 'does not demonstrate: there is only ONE group of order 2, so here the count '
+                + '2 × 3 = 6 could not have left the quotient ambiguous. The theorem\'s extra '
+                + 'strength is real but invisible at this size, which is why the second case is '
+                + 'needed rather than optional.',
+              socratic:
+                'A bijection is not yet an isomorphism. In your quotient, what is F ∗ F? Send '
+                + 'that answer to its value, and separately multiply the two values the factors '
+                + 'went to — do the two agree? Then ask what the count 2 × 3 = 6 would have left '
+                + 'open about which group of two blocks this is: how many groups of order 2 are '
+                + 'there?',
+            },
+            {
+              label: 'Find the group where the count is vacuous and the theorem still decides',
+              detail:
+                'Take the integers under addition and f(n) = (−1)ⁿ into {1, −1} under '
+                + 'multiplication. It is a homomorphism: (−1)^(a+b) = (−1)^a × (−1)^b, which is '
+                + 'the one equation. The kernel is the even integers and the image is {1, −1}. '
+                + 'Every subgroup here is normal and the question never arises, because the '
+                + 'group is abelian and g ∗ n ∗ g⁻¹ = n. Now try the count: |G| is infinite and '
+                + 'so is the kernel, and infinite = 2 × infinite constrains nothing — it does '
+                + 'not even tell you how many blocks there are. The theorem does: the quotient '
+                + 'is isomorphic to {1, −1}, so the even integers cut the integers into exactly '
+                + 'TWO blocks, the evens and the odds, with odd + odd landing in the evens '
+                + 'exactly as (−1) × (−1) = 1. Sending n to rⁿ in the triangle\'s rotations is '
+                + 'the same shape one size up: the image is {e, r, r²}, so the multiples of 3 '
+                + 'cut the integers into three blocks.',
+              socratic:
+                'Take the integers under addition and send n to (−1)ⁿ. Check the one equation '
+                + 'holds. What is the kernel, and what is the image? Why does normality need no '
+                + 'checking in this group? Now try to use |G| = |image| × |kernel| here — what '
+                + 'does it actually tell you? So how many blocks does the kernel cut the '
+                + 'integers into, and which statement is it that pins that number?',
+            },
+          ],
+          answer:
+            'For the sign map: kernel {e, r, r²}, image {1, −1}, and the quotient\'s two blocks '
+            + 'R and F go to 1 and −1. That map is onto, one-to-one, and carries products — '
+            + 'F ∗ F = R goes to 1 and (−1) × (−1) = 1 — so G/ker ≅ image. At this size the '
+            + 'theorem adds nothing the count did not already force, there being just one group '
+            + 'of order 2. For n ↦ (−1)ⁿ on the integers the kernel is the evens and the image '
+            + 'is {1, −1}; |G| = |image| × |kernel| reads infinite = 2 × infinite and constrains '
+            + 'nothing, while the theorem still gives the quotient exactly: two blocks, the '
+            + 'evens and the odds, isomorphic to {1, −1}. That is the case which shows the '
+            + 'isomorphism is strictly stronger than the count',
+        },
+      },
+    ],
+  },
+  {
+    id: 'group-actions',
+    name: 'Group actions',
+    subjectId: subject.id,
+    scope: {
+      id: 'group-actions',
+      label: 'Group actions',
+      /*
+       * The map node's `terms` as the hint and its pattern unchanged, like every
+       * promotion since the fourth: widening a pattern in the same change that
+       * adds material moves the recognition figure in tests/atlas.mjs and the
+       * written-concept count at once, and afterwards nothing can say which edit
+       * moved which.
+       *
+       * ALL THREE BRANCHES ARE LIVE, which makes this the third concept of the
+       * subject with no dead alternative. The fault `binary-operations` and
+       * `subgroups-and-cosets` both carry is a branch ENDING in a parenthesis:
+       * `magma \(algebra\)` can never match "Magma (algebra)", because the
+       * group's closing `\b` wants a word character after the `)` and a title
+       * ending there supplies none. This pattern has a parenthesis too, but
+       * MID-BRANCH rather than at the end — `orbit(–|-)stabili[sz]er` closes on
+       * `r`, so the boundary has something to sit against. All three of "Group
+       * action", "Orbit–stabilizer theorem" and "Burnside's lemma" match, the
+       * last of them because an apostrophe is not a word character, which is
+       * exactly what a trailing `\b` wants.
+       *
+       * AND NONE OF THE THREE TITLES IS CLAIMED ELSEWHERE, which is the opposite
+       * of the position `quotient-groups` recorded one concept ago: both of ITS
+       * titles resolve to other concepts of this subject on pattern source
+       * length, and neither repair was available to a promotion. Checked here
+       * against all five other patterns in this file — `groups`' nearest branches
+       * are `symmetric group` and `dihedral group`, which no title of this
+       * concept contains — and against the `symmetry group` branch in
+       * ontology-geometry.ts. Nothing else matches any of these three, so
+       * `conceptsInOffering` returns this concept alone and its sort key never
+       * comes into it. That is a fact about today's patterns rather than a
+       * property of this one, and it is the reason no collision is argued below.
+       */
+      hint: 'group action orbit stabiliser burnside orbit counting conjugacy',
+      match: /\b(group action|orbit(–|-)stabili[sz]er|burnside)\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'count-the-points-outside-one-orbit-and-find-the-orbits-unequal',
+        statement:
+          'Produce the number of points lying outside one orbit, and so read an ACTION as a '
+          + 'rule whose orbits PARTITION the set without being forced to the same size — the '
+          + 'leftover splitting 1 and 2 where a subgroup\'s blocks would have had to split 3 '
+          + 'and 3. And so recognise an action as the one equation of the layer below with the '
+          + 'rearrangements of a set as the target: the identity moving nothing, and a '
+          + 'composite acting as its two factors in turn.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'count-the-members-carrying-one-point-to-another-and-multiply-the-counts',
+        statement:
+          'Produce the number of group members carrying a chosen point to a chosen point of '
+          + 'its orbit, and so find that number to be the size of the STABILISER whatever the '
+          + 'target is — the members landing on one target being a coset of it. And so read '
+          + '|G| = |orbit| × |stabiliser| as Lagrange\'s block count with the blocks LABELLED '
+          + 'by points of the set rather than merely numbered, and refuse an orbit whose size '
+          + 'does not divide the order of the group.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'divide-the-fixed-point-total-by-the-order-to-count-the-orbits',
+        statement:
+          'Produce the number of orbits as the fixed-point total divided by the order of the '
+          + 'group, and so count arrangements UP TO symmetry in a case where dividing the '
+          + 'arrangements themselves does not even give a whole number. And so find why that '
+          + 'division always works where dividing the set never does: the pairs each member '
+          + 'leaves fixed, counted the other way round, come to one whole copy of the group '
+          + 'per orbit.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'an-action-is-one-equation-again-and-its-orbits-partition-unequally',
+        conceptId: 'group-actions',
+        statement:
+          'An ACTION of G on a set X is a rule x·g, taking a point of X and a member of G to a '
+          + 'point of X, subject to two demands: x·e = x for every x, and (x·a)·b = x·(a ∗ b) '
+          + 'for every x, a and b. THE GROUP MEMBER IS WRITTEN ON THE RIGHT because this '
+          + 'subject composes left to right — a ∗ b means do a and then b — so acting by a '
+          + 'composite has to be acting by a and then by b, and the second demand reads in '
+          + 'that order. Most books write g·x and compose the other way round; the content is '
+          + 'the same and every count below is unchanged. Those two demands say exactly that '
+          + 'sending each g to what it does to X is a HOMOMORPHISM into the REARRANGEMENTS of '
+          + 'X: the first sends the identity to moving nothing, the second IS the equation of '
+          + 'the layer below, and g⁻¹ undoes g, so each member acts as a permutation rather '
+          + 'than as any old map. The ORBIT of x is the set of points it can be sent to, '
+          + '{x·g : g in G}. "Lies in the same orbit" is an equivalence relation — reflexive by '
+          + 'the first demand, symmetric because g⁻¹ undoes g, transitive by the second — so '
+          + 'the orbits PARTITION X, exactly as the cosets of a subgroup partition a group. '
+          + 'What they do NOT inherit is the equal size: a coset is forced to |H| members '
+          + 'because g can be cancelled, and here there is nothing to cancel. So one action can '
+          + 'have orbits of three different sizes, and the number of them is not |X| divided by '
+          + 'anything.',
+        position: 1,
+        workedExample: {
+          problem:
+            'Let the six symmetries of an equilateral triangle act on THEMSELVES by '
+            + 'conjugation, x·g = g⁻¹ ∗ x ∗ g. Check the two demands, find every orbit and its '
+            + 'size, and then try to reach the number of orbits by dividing.',
+          subgoals: [
+            {
+              label: 'Check the two demands, and let the inverse of a composite do the work',
+              detail:
+                'The first demand is immediate: x·e = e⁻¹ ∗ x ∗ e = x. The second takes one '
+                + 'line, and the line needs (a ∗ b)⁻¹ = b⁻¹ ∗ a⁻¹ — which holds because '
+                + '(a ∗ b) ∗ (b⁻¹ ∗ a⁻¹) collapses from the middle outwards, b ∗ b⁻¹ first and '
+                + 'then a ∗ a⁻¹. With that, x·(a ∗ b) = (a ∗ b)⁻¹ ∗ x ∗ (a ∗ b) = '
+                + 'b⁻¹ ∗ (a⁻¹ ∗ x ∗ a) ∗ b = (x·a)·b. Note what was used: only the group '
+                + 'axioms, so EVERY group acts on itself this way. And the rule lands back in '
+                + 'the set without an argument, there being nothing outside G for a product of '
+                + 'members of G to be.',
+              socratic:
+                'Start with the cheap demand: what is e⁻¹ ∗ x ∗ e? For the other one you need '
+                + 'the inverse of a composite — write (a ∗ b) ∗ (b⁻¹ ∗ a⁻¹) out and cancel '
+                + 'from the middle outwards, so what is (a ∗ b)⁻¹? Substitute it into '
+                + 'x·(a ∗ b) and regroup the five factors: which of a and b acts first, and is '
+                + 'that the order the demand asked for?',
+            },
+            {
+              label: 'Follow one point around, and stop when nothing new arrives',
+              detail:
+                'Take x = s₁. Conjugating by e returns s₁, and so does conjugating by s₁ '
+                + 'itself, since s₁⁻¹ ∗ s₁ ∗ s₁ = s₁ — every member fixes itself. By r: '
+                + 's₁·r = r⁻¹ ∗ s₁ ∗ r = r² ∗ s₁ ∗ r, and following each vertex through the '
+                + 'three factors left to right sends 1 to 3, 2 to 2 and 3 to 1, which is the '
+                + 'reflection fixing vertex 2 — so s₁·r = s₂. By r²: s₁·r² = r ∗ s₁ ∗ r² sends '
+                + '1 to 2, 2 to 1 and 3 to 3, so s₁·r² = s₃. The last two conjugators give '
+                + 'nothing new, s₁·s₂ = s₃ and s₁·s₃ = s₂. So the orbit is {s₁, s₂, s₃}, of '
+                + 'SIZE 3 — and that 3 is the number `quotient-groups`\' first task asked for. '
+                + 'The conjugates of a reflection are an orbit, and the Lagrange refusal that '
+                + 'task made was being made of an orbit size.',
+              socratic:
+                'Take s₁ and conjugate it by each of the six in turn. Which two conjugators '
+                + 'hand s₁ straight back, and why does every member fix itself? Now conjugate '
+                + 'by r: write r⁻¹ ∗ s₁ ∗ r, follow each vertex through the three factors in '
+                + 'order, and name the symmetry you land on. Do the same with r². How many '
+                + 'distinct members have you reached — and where did you meet that number one '
+                + 'concept ago?',
+            },
+            {
+              label: 'Collect the other orbits, and find three different sizes',
+              detail:
+                'The identity is an orbit by itself: g⁻¹ ∗ e ∗ g = g⁻¹ ∗ g = e for every g, so '
+                + '{e} has size 1. That leaves the two rotations. r·s₁ = s₁ ∗ r ∗ s₁ sends 1 '
+                + 'to 3, 2 to 1 and 3 to 2, which is r²; and conjugating either rotation by a '
+                + 'rotation returns it, rotations commuting with each other. So {r, r²} is an '
+                + 'orbit of size 2, and the three orbits are {e}, {r, r²} and {s₁, s₂, s₃}, of '
+                + 'sizes 1, 2 and 3. They cover the six with no overlap, 1 + 2 + 3 = 6, which '
+                + 'is the partition the equivalence relation promised. THE THREE SIZES ARE ALL '
+                + 'DIFFERENT, and that is the thing to carry away. Take any subgroup of this '
+                + 'same group and its cosets come out ALL ONE SIZE — six blocks of 1 for {e}, '
+                + 'three of 2 for {e, s₁}, two of 3 for the rotations, one of 6 for the whole '
+                + 'group — because cancelling g forces every block to |H| members. Nothing '
+                + 'cancels in an orbit, and nothing forces one.',
+              socratic:
+                'Conjugate e by anything at all — what comes back, and how big is its orbit? '
+                + 'That leaves the two rotations: conjugate r by s₁ and name the result. What '
+                + 'do you get conjugating r by r, or by r²? List the three orbits and add their '
+                + 'sizes — did the total have to be 6? Now compare the layer below: what sizes '
+                + 'can the cosets of a subgroup of a six-member group come in, and which step '
+                + 'of that argument forces it?',
+            },
+            {
+              label: 'Try to reach the three by dividing, and see exactly what is missing',
+              detail:
+                'There are 6 points here and 6 symmetries, and the answer is 3 orbits — so it '
+                + 'is not |X| ÷ |G|, which is 1. WATCH ONE ACCIDENT OF THIS EXAMPLE BEFORE '
+                + 'drawing the wrong lesson: 6 ÷ 2 is 3, and 2 is one of the three orbit '
+                + 'sizes, so dividing by an orbit size happens to give the right answer here. '
+                + 'It is a coincidence of a set the same size as the group and not a method — '
+                + 'the other two sizes give 6 and 2, and nothing says which of the three to '
+                + 'pick. The coset count worked by division for one '
+                + 'reason: every block had |H| members, so |G| = c × |H| made c a quotient. '
+                + 'Here the blocks are 1, 2 and 3, so the only honest total is the SUM, and the '
+                + 'only route to it is to find each orbit. That is not the last word on '
+                + 'counting orbits — the third point below divides a DIFFERENT total by |G| and '
+                + 'always lands on the orbit count — but it is the last word on dividing the '
+                + 'set.',
+              socratic:
+                'You have 6 points, 6 group members and 3 orbits. Try 6 ÷ 6: what does it give, '
+                + 'and what would that number have had to mean? Now try dividing 6 by each of '
+                + 'the three orbit sizes in turn — one of the three answers is 3, so what stops '
+                + 'that from being the method? Which single sentence of the coset argument is '
+                + 'the one missing here?',
+            },
+          ],
+          answer:
+            'Conjugation is an action: x·e = x, and x·(a ∗ b) = (a ∗ b)⁻¹ ∗ x ∗ (a ∗ b) = '
+            + 'b⁻¹ ∗ (a⁻¹ ∗ x ∗ a) ∗ b = (x·a)·b, using (a ∗ b)⁻¹ = b⁻¹ ∗ a⁻¹ and nothing but '
+            + 'the axioms — so every group acts on itself this way. The orbits are {e}, '
+            + '{r, r²} and {s₁, s₂, s₃}, of sizes 1, 2 and 3, adding to 6: THREE orbits. The '
+            + 'count is not a division. 6 ÷ 6 is 1, and there is no single orbit size to divide '
+            + 'by, the three being different — which is precisely what a subgroup\'s cosets '
+            + 'could never have done',
+        },
+      },
+      {
+        id: 'the-stabiliser-is-a-subgroup-and-the-orbit-labels-its-cosets',
+        conceptId: 'group-actions',
+        statement:
+          'The STABILISER of x is Stab(x) = {g : x·g = x}, the members that leave x where it '
+          + 'is, and it is a SUBGROUP: it holds e by the first demand, and closure is the whole '
+          + 'test in a finite group, which the second demand gives — if a and b both fix x then '
+          + 'so does a ∗ b. Now fix a target y in the orbit of x. The members carrying x to y '
+          + 'are a COSET of the stabiliser: if x·a = y and x·b = y then x·(a ∗ b⁻¹) = '
+          + '(x·a)·b⁻¹ = y·b⁻¹ = x, so a ∗ b⁻¹ fixes x and a lies in Stab(x) ∗ b. Every coset '
+          + 'has |Stab(x)| members — cancelling b from h₁ ∗ b = h₂ ∗ b is the same single step '
+          + '`subgroups-and-cosets` used on the other side — so EVERY point of the orbit is '
+          + 'reached by exactly as many members as fix x, and counting G target by target gives '
+          + '|G| = |orbit of x| × |Stab(x)|. That is the ORBIT–STABILISER theorem, and it is '
+          + 'Lagrange\'s block count with the blocks LABELLED: there the number of cosets was a '
+          + 'count with nothing to name its parts, and here each part is named by the point of '
+          + 'X it lands on. The use is the negative one, as it is everywhere in this subject: '
+          + 'an orbit\'s size must DIVIDE the order of the group, so a six-member group has no '
+          + 'orbit of 4 or of 5, whatever set it is acting on.',
+        position: 2,
+        workedExample: {
+          problem:
+            'For the triangle\'s six symmetries acting on its three VERTICES, find Stab(1), '
+            + 'the orbit of vertex 1, and the symmetries carrying vertex 1 to vertex 2. Then do '
+            + 'it again where the stabiliser is larger: the square\'s eight symmetries acting '
+            + 'on its two DIAGONALS. Then say which orbit sizes a six-member group can have at '
+            + 'all.',
+          subgoals: [
+            {
+              label: 'Collect the members that fix the point, and get the subgroup for free',
+              detail:
+                'The action is the obvious one, a vertex going to its image. e fixes vertex 1, '
+                + 'and s₁ is the reflection fixing vertex 1 by definition. The other four move '
+                + 'it: r sends 1 to 2, r² sends 1 to 3, s₂ swaps 1 and 3, s₃ swaps 1 and 2. So '
+                + 'Stab(1) = {e, s₁} and |Stab(1)| = 2. Nothing beyond closure has to be '
+                + 'checked to call it a subgroup, which `subgroups-and-cosets` established as '
+                + 'the whole test in a finite group, and s₁ ∗ s₁ = e fixes 1. It is also a '
+                + 'subgroup already met twice: the one `subgroups-and-cosets` cut the six into '
+                + 'three blocks of two with, and the one `quotient-groups` showed is NOT '
+                + 'normal.',
+              socratic:
+                'Which symmetries leave vertex 1 exactly where it is? Take each of the six in '
+                + 'turn and say where it sends vertex 1. To know your answer is a subgroup, '
+                + 'which single test does the layer below say suffices in a finite group, and '
+                + 'does it pass? Have you seen this particular subgroup before?',
+            },
+            {
+              label: 'Count the orbit, then count the members landing on one chosen target',
+              detail:
+                'Every vertex is reachable — r sends 1 to 2 and r² sends 1 to 3 — so the orbit '
+                + 'of vertex 1 is all three vertices and has size 3. Now pick the target y = 2 '
+                + 'and list what carries 1 there: r does, s₃ does, and nothing else. That is 2 '
+                + 'members, which is |Stab(1)|, and it is neither a coincidence nor something '
+                + 'to re-check at the third vertex. If a and b both send 1 to 2 then a ∗ b⁻¹ '
+                + 'sends 1 back to 1, so a lies in Stab(1) ∗ b: the set carrying 1 to 2 is a '
+                + 'coset of {e, s₁}, and here it is {e, s₁} ∗ r = {r, s₁ ∗ r} = {r, s₃}, using '
+                + 's₁ ∗ r = s₃ from `quotient-groups`.',
+              socratic:
+                'Where can vertex 1 be sent? Name a symmetry for each target, and so give the '
+                + 'orbit\'s size. Now count only the symmetries sending 1 to vertex 2 — how '
+                + 'many are there, and which other number does that equal? Suppose a and b both '
+                + 'send 1 to 2: what does a ∗ b⁻¹ do to vertex 1, and what does that make the '
+                + 'set of all such members?',
+            },
+            {
+              label: 'Multiply the two counts and get the whole group back',
+              detail:
+                '3 × 2 = 6, which is the group, and the reason is that the three cosets just '
+                + 'described are disjoint and cover it: every symmetry sends vertex 1 '
+                + 'somewhere, and whichever vertex that is, the symmetry lies in the coset for '
+                + 'that target. So the six are cut into three blocks of two, labelled 1, 2 and '
+                + '3 — {e, s₁}, {r, s₃} and {r², s₂}. Lagrange counted blocks like these and '
+                + 'had to leave them numbered; here each one has a NAME in the set being acted '
+                + 'on, and that is the whole of what this theorem adds.',
+              socratic:
+                'Multiply the orbit size by the stabiliser size — what do you get? Write out '
+                + 'the three blocks, one per vertex, and check they do not overlap and leave '
+                + 'nothing out. What does each block have here that a coset in the layer below '
+                + 'did not?',
+            },
+            {
+              label: 'Do it again where the stabiliser is larger, so the orbit must be smaller',
+              detail:
+                'The square has eight symmetries and two diagonals. The half-turn carries each '
+                + 'diagonal to itself, and so does the reflection in either diagonal — the '
+                + 'reflection in the diagonal 1–3 swaps vertices 2 and 4, so the diagonal 2–4 '
+                + 'goes to itself as well. With the identity that is a stabiliser of four '
+                + 'members: {e, the half-turn, and the two diagonal reflections}. The other '
+                + 'four swap the diagonals: the two quarter-turns, and the two reflections in '
+                + 'the lines through opposite edge midpoints. So the orbit has size 2 and '
+                + '2 × 4 = 8. Same theorem, with the two factors traded: a point more '
+                + 'symmetries fix has fewer places it can go.',
+              socratic:
+                'The square has eight symmetries and two diagonals. Which symmetries send the '
+                + 'diagonal 1–3 to itself? Check the reflection in the OTHER diagonal too — '
+                + 'what does it do to each of the two, and why? How big is the stabiliser, how '
+                + 'big is the orbit, and what is their product? Compare the triangle: when the '
+                + 'stabiliser grew, what happened to the orbit?',
+            },
+            {
+              label: 'Read the refusal straight off the division',
+              detail:
+                'Since |orbit| × |Stab| = |G|, an orbit\'s size divides |G|. For a six-member '
+                + 'group the only sizes available are 1, 2, 3 and 6, so an action of it with an '
+                + 'orbit of 4 or 5 does not exist and not one case needs trying — the negative '
+                + 'use again, and the same shape as "a group of 6 has no subgroup of 4". The '
+                + 'conjugation action of the first point obeys it: 1, 2 and 3 all divide 6. '
+                + 'What the division does NOT say is which of the four available sizes occur; '
+                + 'there, 6 did not.',
+              socratic:
+                'The product of the two counts is always |G|. So what can you say about any '
+                + 'orbit size in a six-member group, and which four numbers does that leave? '
+                + 'How many cases did you have to check to rule out an orbit of 5? Look back at '
+                + 'the conjugation orbits — do their sizes obey this, and did every available '
+                + 'size actually occur?',
+            },
+          ],
+          answer:
+            'On the vertices: Stab(1) = {e, s₁} of size 2, the orbit of vertex 1 is all three '
+            + 'vertices, and exactly two symmetries carry 1 to 2 — r and s₃, which is the coset '
+            + '{e, s₁} ∗ r. 3 × 2 = 6, the three blocks being {e, s₁}, {r, s₃} and {r², s₂}, '
+            + 'one per vertex. On the square\'s diagonals the stabiliser is {e, the half-turn, '
+            + 'and the two diagonal reflections}, of size 4, the orbit is both diagonals, and '
+            + '2 × 4 = 8 — a larger stabiliser against a smaller orbit. And since an orbit\'s '
+            + 'size divides the order, a six-member group can only have orbits of 1, 2, 3 or 6, '
+            + 'so an orbit of 4 or 5 is refused without a single case being tried',
+        },
+      },
+      {
+        id: 'the-orbits-are-counted-by-dividing-the-fixed-point-total',
+        conceptId: 'group-actions',
+        statement:
+          'BURNSIDE\'S LEMMA: the number of orbits is the fixed-point total divided by the '
+          + 'order of the group, Σ|Fix(g)| ÷ |G|, where Fix(g) = {x : x·g = x} is what g leaves '
+          + 'alone. One count made two ways is the whole proof. Count the pairs (g, x) with '
+          + 'x·g = x. Grouped by g that total is Σ|Fix(g)|. Grouped by x it is Σ|Stab(x)|, and '
+          + 'orbit–stabiliser turns each term into |G| ÷ |orbit of x| — so the points of one '
+          + 'orbit contribute |orbit| × |G| ÷ |orbit| = |G| between them, ONE WHOLE COPY OF THE '
+          + 'GROUP PER ORBIT, and the total is |G| × the number of orbits. So this is the '
+          + 'division the first point said was unavailable, applied to a different total: '
+          + 'dividing |X| by |G| need not give a whole number at all, while the fixed-point '
+          + 'total is a multiple of |G| for every action there is. What it counts is '
+          + 'arrangements UP TO symmetry, where the alternative is to list them all and strike '
+          + 'out the repeats.',
+        position: 3,
+        workedExample: {
+          problem:
+            'Colour the three vertices of an equilateral triangle with two colours, counting '
+            + 'two colourings as the same answer when a symmetry of the triangle turns one into '
+            + 'the other. Count the colourings up to symmetry, check the answer by listing, and '
+            + 'then redo the count with three colours.',
+          subgoals: [
+            {
+              label: 'Name the set being acted on, and watch the obvious division fail',
+              detail:
+                'The set X is the COLOURINGS, not the vertices: each of the three vertices '
+                + 'takes either colour independently, so |X| = 2 × 2 × 2 = 8 by '
+                + '`counting-principles`\' product rule, and a symmetry acts on a colouring by '
+                + 'carrying each vertex\'s colour to that vertex\'s image. Two colourings are '
+                + 'the same answer exactly when they lie in one ORBIT, so the question asked is '
+                + 'a count of orbits. And |X| ÷ |G| = 8 ÷ 6 is not a whole number, so whatever '
+                + 'the answer is, it is not that.',
+              socratic:
+                'What exactly is being acted on here — the three vertices, or something else? '
+                + 'How many of those are there, and which counting rule gives you the number? '
+                + 'When are two colourings the same answer, said in the language of this '
+                + 'concept? Now try 8 ÷ 6: what does that tell you about the method you are '
+                + 'going to need?',
+            },
+            {
+              label: 'Count what each member leaves alone, cycle by cycle',
+              detail:
+                'A colouring is left alone by g exactly when it gives one colour to every '
+                + 'vertex that g moves around in a cycle — so |Fix(g)| is 2 raised to the '
+                + 'NUMBER OF CYCLES of g on the vertices, one free choice of colour per cycle, '
+                + 'the product rule again. e leaves every vertex where it is, three cycles: '
+                + '2³ = 8. r runs 1 to 2 to 3 to 1, a single cycle: 2¹ = 2, the two '
+                + 'all-one-colour colourings. r² is that same single cycle the other way round: '
+                + '2. Each reflection fixes one vertex and swaps the other two, two cycles: '
+                + '2² = 4 each, the fixed vertex free and the swapped pair forced to agree.',
+              socratic:
+                'Take the 120° rotation. If it leaves a colouring alone, what must be true of '
+                + 'the three vertices\' colours, and how many such colourings are there? Now '
+                + 'say the rule in general: what has to be constant for g to leave a colouring '
+                + 'alone, and so which power of 2 is |Fix(g)|? Do the identity and one '
+                + 'reflection — how many cycles has each on the vertices?',
+            },
+            {
+              label: 'Total, divide, and notice which number the division tolerated',
+              detail:
+                '8 + 2 + 2 + 4 + 4 + 4 = 24, and 24 ÷ 6 = 4. The total is a multiple of 6 where '
+                + '|X| = 8 was not, and the proof above says why: each orbit contributes exactly '
+                + 'one copy of the group to that total, so the quotient is the number of orbits '
+                + 'and there is never a remainder. The division that failed on the set succeeds '
+                + 'on the pairs.',
+              socratic:
+                'Add your six fixed-point counts. Divide the total by the number of symmetries '
+                + '— does it come out whole? It did not for 8 ÷ 6, so what is it about THIS '
+                + 'total that guarantees the division works?',
+            },
+            {
+              label: 'Check the four by listing, then change the number of colours',
+              detail:
+                'With two colours the four are all black, two black, one black and none: only '
+                + 'the NUMBER of black vertices survives, because every rearrangement of three '
+                + 'vertices is carried out by one of the six symmetries. Now three colours. '
+                + '|X| = 3³ = 27, and 27 ÷ 6 is not whole either. e fixes 27; each rotation '
+                + 'fixes 3, the three one-colour colourings; each reflection fixes 3² = 9. The '
+                + 'total is 27 + 3 + 3 + 9 + 9 + 9 = 60, and 60 ÷ 6 = 10. Those ten are the '
+                + 'ways of giving out three colours when only HOW MANY of each is kept — three '
+                + 'of one colour (3 of these), two of one and one of another (6), and one of '
+                + 'each (1) — and 3 + 6 + 1 = 10, which is a check worth making because ten is '
+                + 'still small enough to account for by hand. Twenty-seven, struck through for '
+                + 'repeats, is not, and that is the work the lemma did instead.',
+              socratic:
+                'List the four colourings you found, one per orbit — what is the only thing '
+                + 'distinguishing them, and why does nothing else survive? Now switch to three '
+                + 'colours: how many colourings are there, and does dividing by 6 work any '
+                + 'better? Recount each member\'s fixed colourings — which exponent changes and '
+                + 'which does not? What is the total, what is the quotient, and how would you '
+                + 'describe those ten without mentioning symmetry at all?',
+            },
+          ],
+          answer:
+            'With two colours |X| = 8 and 8 ÷ 6 is not a whole number. The fixed-point counts '
+            + 'are 8 for the identity, 2 for each rotation and 4 for each reflection, totalling '
+            + '24, so there are 24 ÷ 6 = 4 colourings up to symmetry — all black, two black, '
+            + 'one black, none — the number of black vertices being the only thing that '
+            + 'survives. With three colours 27 + 3 + 3 + 9 + 9 + 9 = 60 and 60 ÷ 6 = 10, which '
+            + 'are the ten ways of giving out three colours when only how many of each is kept '
+            + '— 3 + 6 + 1. The '
+            + 'total is a multiple of |G| for every action, because counting the fixed pairs the '
+            + 'other way round gives one whole copy of the group per orbit — which is exactly '
+            + 'what the set itself never promises',
+        },
+      },
+    ],
+  },
+  {
+    id: 'finite-group-classification',
+    name: 'Structure of finite groups',
+    subjectId: subject.id,
+    scope: {
+      id: 'finite-group-classification',
+      label: 'Structure of finite groups',
+      /*
+       * The map node's `terms` as the hint and its pattern unchanged, like every
+       * promotion since the fourth, and for the reason this file has given five
+       * times: widening a pattern in the same change that adds material moves
+       * the recognition figure in tests/atlas.mjs and the written-concept count
+       * at once, and afterwards nothing can say which edit moved which.
+       *
+       * ALL THREE BRANCHES ARE LIVE and none ends in a parenthesis, so the fault
+       * `binary-operations` and `subgroups-and-cosets` carry does not arise.
+       * "Sylow theorems", "Classification of finite simple groups" and "Finite
+       * group" all match. Checked against the other six patterns in this file
+       * and none of the three titles is claimed elsewhere, so
+       * `conceptsInOffering` returns this concept alone and its sort key never
+       * comes into it.
+       *
+       * THE SHORTFALL IS RECALL AND ONE MISS IS EMBARRASSING: "Classification of
+       * finite abelian groups" is the third point below almost word for word and
+       * does NOT match, because the second branch says finite SIMPLE groups. So
+       * does "Finite groups" in the plural, and for a reason worth stating once
+       * because it governs every `\b`-terminated branch in this file: the
+       * trailing word boundary wants a NON-word character after "group", and the
+       * "s" of a plural is a word character. `\bfinite group\b` therefore matches
+       * the singular title and misses the plural — which also happens to be what
+       * keeps "Representation theory of finite groups" out, a page this concept
+       * should not claim. One miss and one correct exclusion from the same
+       * character. "p-group" and "Solvable group" miss as well, both of them
+       * `terms` entries. The pattern is carried verbatim regardless and the
+       * misses are ASSERTED in tests/concepts-logic.mjs rather than repaired.
+       */
+      hint: 'sylow theorem finite abelian group classification p group solvable',
+      match: /\b(sylow|classification of finite simple groups|finite group)\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'count-the-tuples-whose-product-is-the-identity-and-force-a-member-of-prime-order',
+        statement:
+          'Produce the number of p-tuples of members whose product in order is the identity, '
+          + 'and so run the one argument that makes a PRIME divisor of the order force a member '
+          + 'of exactly that order: the tuples a shift leaves alone are the CONSTANT ones, the '
+          + 'rest fall into orbits of p, so the two counts leave the same remainder on division '
+          + 'by p. And so answer in one direction the question `subgroups-and-cosets` declined '
+          + 'to settle — while finding that in the other direction it has no answer at all, a '
+          + 'group of 12 existing with no subgroup of 6.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'count-the-order-p-members-a-sylow-family-accounts-for',
+        statement:
+          'Produce the number of members of order p that a family of subgroups of that prime '
+          + 'order accounts for, distinct ones meeting in the identity alone, and so read '
+          + 'SYLOW\'S count as a constraint on the REST of the group rather than only on itself '
+          + '— four subgroups of order 3 in a group of 12 use up 8 of its members, which leaves '
+          + 'exactly one place for a subgroup of order 4 to be. And so refuse a count that '
+          + 'either fails to divide the index or fails to leave 1 on division by p.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'count-the-order-two-members-that-separate-two-products-of-the-same-order',
+        statement:
+          'Produce the number of members of order 2 in a direct product of two-element cyclic '
+          + 'factors, and so separate groups of the SAME order that no relabelling can identify '
+          + '— 1, 3 and 7 for the three abelian groups of order 8, counts an isomorphism would '
+          + 'have had to preserve. And so read the classification of finite abelian groups as a '
+          + 'LIST indexed by the partitions of each exponent, which makes the number of abelian '
+          + 'groups of an order computable before any group of that order is examined.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'a-prime-divisor-forces-a-member-and-a-general-divisor-does-not',
+        conceptId: 'finite-group-classification',
+        statement:
+          'LAGRANGE said a subgroup\'s order divides the group\'s, and `subgroups-and-cosets` '
+          + 'stopped there, saying in terms that whether every divisor is some subgroup\'s size '
+          + 'is a different question and not one settled at that layer. It has two answers and '
+          + 'they go opposite ways. For a PRIME p dividing |G| the answer is YES, and more than '
+          + 'asked: CAUCHY\'S THEOREM gives a member of order exactly p, and its copies are then '
+          + 'the subgroup. The argument is an ACTION and nothing else. Let X be the p-tuples '
+          + '(a₁, …, a_p) of members whose product in order is the identity; the first p − 1 '
+          + 'entries are free and the last is then forced to be the inverse of their product, so '
+          + '|X| = |G|^(p−1). Shifting a tuple one place left keeps it in X, because '
+          + 'a₂ ∗ … ∗ a_p ∗ a₁ is a₁⁻¹ ∗ (a₁ ∗ … ∗ a_p) ∗ a₁, a CONJUGATE of the identity and so '
+          + 'the identity. The p shifts form a group of order p — shifting i places then j '
+          + 'places shifts i + j, and shifting p places shifts none — so ORBIT–STABILISER makes '
+          + 'every orbit size divide p, which for p prime means 1 or p. An orbit of size 1 is a '
+          + 'tuple a shift returns unchanged, which forces every entry equal, which is a member '
+          + 'with a^p = e. So |X| is the number of constant tuples plus a multiple of p. And p '
+          + 'divides |X| = |G|^(p−1), because p divides |G| and the exponent is at least 1. '
+          + 'Therefore p divides the number of constant tuples, which is at least 1 for the '
+          + 'all-identity tuple and so at least p — and any other one hands over a ≠ e with '
+          + 'a^p = e, whose order divides p and is not 1. For a divisor that is NOT a prime the '
+          + 'answer is no, and the smallest witness is the divisor 6 of a group of 12.',
+        position: 1,
+        workedExample: {
+          problem:
+            'Run the tuple argument on the six symmetries of an equilateral triangle at p = 3: '
+            + 'how many tuples, how many of them constant, and how many orbits of three? Then '
+            + 'take the twelve ROTATIONS of a regular tetrahedron and decide whether its divisor '
+            + '6 is the size of any subgroup.',
+          subgoals: [
+            {
+              label: 'Count the tuples by choosing all but the last, which is then forced',
+              detail:
+                '|G| = 6 and p = 3, so X is the triples (a, b, c) of symmetries with '
+                + 'a ∗ b ∗ c = e. Choose a and b however you like, which is 6 × 6 = 36 ways by '
+                + '`counting-principles`\' product rule. Then c is PINNED: a ∗ b ∗ c = e says c '
+                + 'is the inverse of a ∗ b, the group axioms grant exactly one of those, and '
+                + 'closure says a ∗ b was a member to invert in the first place. So |X| = 6² = '
+                + '36, and in general |G|^(p−1). The exponent being one short of p is the whole '
+                + 'content of this step: the last entry is not a free choice.',
+              socratic:
+                'You are counting triples of symmetries whose product in that order is the '
+                + 'identity. How many ways are there to pick the first two? With those fixed, '
+                + 'how many choices remain for the third — and which axiom is what leaves '
+                + 'exactly that many? So what is |X|, and why is the exponent 2 rather than 3?',
+            },
+            {
+              label: 'Shift a tuple, and check the shift has not taken it out of the set',
+              detail:
+                'Move every entry one place left and send the first to the end: (a, b, c) '
+                + 'becomes (b, c, a). Its product is b ∗ c ∗ a, and regrouping the same five '
+                + 'factors gives a⁻¹ ∗ (a ∗ b ∗ c) ∗ a = a⁻¹ ∗ e ∗ a = e. So a shift maps X '
+                + 'into X, and what does the work is CONJUGATION by the entry that moved — the '
+                + 'operation `group-actions` built its first action out of. The three shifts, by '
+                + 'none, by one and by two, form a group under composition: shifting one then '
+                + 'two shifts three, and shifting three places restores every triple, so the '
+                + 'set is closed and has order 3.',
+              socratic:
+                'Shift (a, b, c) to (b, c, a) and write down the new product. Can you regroup it '
+                + 'into a⁻¹ ∗ (a ∗ b ∗ c) ∗ a, and what does that make it? Now compose two '
+                + 'shifts — which single shift is it? What does shifting three times do? So what '
+                + 'kind of object are the three shifts, and what is its order?',
+            },
+            {
+              label: 'Split X by orbit size, and count the constant tuples modulo three',
+              detail:
+                'The shifts act on X, so orbit–stabiliser applies and every orbit size divides '
+                + '3: each is 1 or 3. An orbit of size 1 is a triple a shift returns unchanged, '
+                + 'and (a, b, c) = (b, c, a) forces a = b = c — so the size-1 orbits are exactly '
+                + 'the triples (a, a, a) with a ∗ a ∗ a = e, one for each member whose cube is '
+                + 'the identity. In the triangle\'s six those members are e, r and r², the '
+                + 'reflections having order 2, so there are 3 constant triples and the remaining '
+                + '33 fall into 33 ÷ 3 = 11 orbits of three. The figure to carry away is not the '
+                + '11 but the shape 36 = 3 + 33: the non-constant tuples contribute a MULTIPLE '
+                + 'of 3, so |X| and the constant count leave the same remainder on division '
+                + 'by 3.',
+              socratic:
+                'Orbit sizes divide the order of the acting group, so which two sizes are '
+                + 'available here? Write out what (a, b, c) = (b, c, a) forces about a, b and c. '
+                + 'Which of the triangle\'s six satisfy a ∗ a ∗ a = e, and so how many constant '
+                + 'triples are there? Subtract: how many tuples are left, how many orbits do '
+                + 'they make, and what does that tell you about the remainders of 36 and 3 on '
+                + 'division by 3?',
+            },
+            {
+              label: 'Read the member off, and notice which facts the argument used',
+              detail:
+                '3 divides 36 — not by doing the division but because 3 divides 6 and the '
+                + 'exponent is at least 1 — and the non-constant tuples account for a multiple '
+                + 'of 3. So 3 divides the number of constant tuples. That number is at least 1, '
+                + 'the all-identity triple being there for every group, and a count divisible by '
+                + '3 and at least 1 is at least 3. So there is a constant triple other than '
+                + '(e, e, e), and it hands over a ≠ e with a³ = e: its order divides 3 and is '
+                + 'not 1, so is 3. Here it is r or r², and {e, r, r²} is where the copies land. '
+                + 'NOTHING IN THAT USED THE TRIANGLE — only that p is prime, that p divides |G|, '
+                + 'and orbit–stabiliser. So every prime divisor of every finite group\'s order '
+                + 'is the order of one of its members, and the subgroup Lagrange\'s converse '
+                + 'asked for exists at every prime.',
+              socratic:
+                'Why does 3 divide 36, said in terms of 6 rather than by dividing? The '
+                + 'non-constant tuples come in threes — so what does that force about the number '
+                + 'of constant ones? You have one constant triple for free: which one, and so '
+                + 'what is the least the count can be? Take another: what have you got, what is '
+                + 'its order, and at which step did the triangle ever enter the argument?',
+            },
+            {
+              label: 'Ask the same question at a divisor that is not prime, and find it fails',
+              detail:
+                'The twelve ROTATIONS of a regular tetrahedron are a group, and '
+                + '`isometries-and-symmetry` supplies the inventory: the identity, two rotations '
+                + 'about each of the four axes through a vertex and the centre of the opposite '
+                + 'face, and a half-turn about each of the three axes through the midpoints of '
+                + 'opposite edges — 1 + 8 + 3 = 12. Six divides 12. Suppose H were a subgroup of '
+                + 'order 6. It cuts the twelve into TWO blocks, and `quotient-groups` showed two '
+                + 'blocks leave g ∗ H and H ∗ g only one block to be, so H is normal and the '
+                + 'quotient is a group of 2. In a group of 2 every member composed with itself '
+                + 'is the identity, so for every g the block of g ∗ g is the identity block, '
+                + 'which is to say g ∗ g lies in H. Now take any of the eight rotations a of '
+                + 'order 3. Then (a ∗ a) ∗ (a ∗ a) is a⁴, which is a ∗ a³ = a — so a is itself '
+                + 'the square of a member and must lie in H. That forces all eight into a '
+                + 'subgroup of six, which cannot hold them. So no subgroup of order 6 exists: '
+                + 'Lagrange does not run backwards, and this is where it first fails.',
+              socratic:
+                'Count the tetrahedron\'s rotations axis by axis — how many are there, and how '
+                + 'many have order 3? Does 6 divide 12? Now suppose a subgroup of 6 existed: how '
+                + 'many blocks does it cut the group into, and what did the layer below say that '
+                + 'forces about it? In a group of two members, what is every member composed '
+                + 'with itself — so where must g ∗ g live? Take a of order 3 and work out '
+                + '(a ∗ a) ∗ (a ∗ a): what is it, and so is a a square? How many members have '
+                + 'you now driven into a subgroup of six?',
+            },
+          ],
+          answer:
+            'At p = 3 on the triangle\'s six: |X| = 6² = 36, because the first two entries are '
+            + 'free and the third is forced to invert their product. The constant triples are '
+            + '(e, e, e), (r, r, r) and (r², r², r²) — 3 of them — and the other 33 make 11 '
+            + 'orbits of three. 3 divides 36 and divides 33, so it divides 3; the two constant '
+            + 'triples beyond the identity give the members of order 3. The argument needs only '
+            + 'a prime dividing the order, so CAUCHY holds in every finite group. The general '
+            + 'converse does NOT: the tetrahedron\'s twelve rotations have no subgroup of order '
+            + '6, since one would have index 2, hence be normal with a quotient of 2, hence '
+            + 'contain every square — and all eight rotations of order 3 are squares, which is '
+            + 'already more than six members',
+        },
+      },
+      {
+        id: 'sylow-gives-the-prime-power-subgroups-and-the-count-constrains-the-rest',
+        conceptId: 'finite-group-classification',
+        statement:
+          'Write |G| = p^a · m with p not dividing m. SYLOW\'S THEOREMS say three things. There '
+          + 'is a subgroup of order p^a — the full power of p and not merely the prime, so '
+          + 'Lagrange\'s converse runs for every prime POWER dividing the order and not only at '
+          + 'the primes the point above reached. Any two such SYLOW p-subgroups are CONJUGATE, '
+          + 'one being g⁻¹ ∗ P ∗ g for some g. And their number n_p divides m and leaves '
+          + 'remainder 1 on division by p. THE FIRST TWO ARE TAKEN AS GIVEN HERE, their proofs '
+          + 'needing an induction this subject does not reach — this and the classification in '
+          + 'the point below are the only two results in the subject stated without being '
+          + 'derived, and both are flagged where they are used. THE DIVISIBILITY IS NOT given: '
+          + 'conjugation carries a subgroup of order p^a to a subgroup of the same order, so G '
+          + 'ACTS by conjugation on the set of Sylow p-subgroups; the second statement says that '
+          + 'set is ONE ORBIT; and orbit–stabiliser then makes n_p divide |G|. The stabiliser of '
+          + 'P contains P itself, since conjugating P by its own members returns P, so |Stab| is '
+          + 'at least p^a and n_p = |G| ÷ |Stab| divides m. The congruence is the one part here '
+          + 'with neither proof nor derivation. What makes a count of subgroups worth having is '
+          + 'that it constrains the REST of the group: distinct subgroups of prime order meet in '
+          + 'the identity alone, so each one uses up members of that order, and when there are '
+          + 'many of them there is no room left for anything else.',
+        position: 2,
+        workedExample: {
+          problem:
+            'For a group of order 12, list the values Sylow leaves open for n_3 and for n_2. '
+            + 'Then show that n_3 = 4 forces n_2 = 1, and check the forced case against the '
+            + 'tetrahedron\'s twelve rotations. Then do a group of order 15, where both numbers '
+            + 'are pinned, and say what that makes the group.',
+          subgoals: [
+            {
+              label: 'Split the order, and read the candidates off the two conditions in turn',
+              detail:
+                '12 = 2² · 3. For p = 3 the Sylow order is 3 and m = 4, so n_3 divides 4, which '
+                + 'leaves 1, 2 and 4; the remainder condition keeps 1 and 4, since 2 leaves 2. '
+                + 'For p = 2 the Sylow order is 4 and m = 3, so n_2 divides 3, which leaves 1 '
+                + 'and 3; both are odd, so the remainder condition keeps both. So n_3 is 1 or 4 '
+                + 'and n_2 is 1 or 3 — and note which condition did the work: the congruence '
+                + 'removed a candidate for n_3 and removed nothing for n_2.',
+              socratic:
+                'Write 12 as a power of 2 times a power of 3. For p = 3, what is the Sylow order '
+                + 'and what is m? Which divisors of m survive "divides m", and which of those '
+                + 'survive "leaves remainder 1 on division by p"? Now do p = 2 — and which of '
+                + 'the two conditions actually eliminated anything, each time?',
+            },
+            {
+              label: 'Count the members of order 3 that four such subgroups use up',
+              detail:
+                'Two distinct subgroups of order 3 meet in a subgroup of each, so their overlap '
+                + 'has order dividing 3 by Lagrange. It cannot be 3 — an overlap of 3 inside '
+                + 'two subgroups of 3 would make them the same subgroup — so they meet in the '
+                + 'identity alone. Each therefore contributes its 2 non-identity members and no '
+                + 'member is counted twice, and each of those has order 3, an order dividing the '
+                + 'prime 3 and not 1. Four subgroups give 4 × 2 = 8 members of order 3. With the '
+                + 'identity that is 9 of the twelve, so 12 − 9 = 3 members remain.',
+              socratic:
+                'Take two different subgroups of order 3: what orders can their overlap have, '
+                + 'and which does Lagrange leave once you rule out their being the same '
+                + 'subgroup? How many non-identity members has each, and what is the order of '
+                + 'every one of them? So with four subgroups, how many members of order 3 are '
+                + 'there — and how many of the twelve are left that are neither of order 3 nor '
+                + 'the identity?',
+            },
+            {
+              label: 'Fit a subgroup of order 4 into the remainder, and find one place for it',
+              detail:
+                'A Sylow 2-subgroup here has 4 members: the identity and 3 others, none of '
+                + 'order 3, because an order dividing 4 is 1, 2 or 4. Those three must come from '
+                + 'the 3 members left over — so they ARE those three, and the subgroup is the '
+                + 'identity together with them. There is exactly one such set of four, so '
+                + 'n_2 = 1 and the candidate 3 is gone. So n_3 = 4 FORCES n_2 = 1, and what '
+                + 'pinned the second number was counting members rather than either Sylow '
+                + 'condition — the conditions had left two values standing.',
+              socratic:
+                'How many non-identity members has a subgroup of order 4, and why can none of '
+                + 'them have order 3? You have exactly three members available that are neither '
+                + 'the identity nor of order 3 — so how many ways are there to choose the other '
+                + 'three members of the subgroup? What does that make n_2, which of its two '
+                + 'candidates has gone, and which step ruled it out?',
+            },
+            {
+              label: 'Check the forced case against a group that is in it',
+              detail:
+                'The tetrahedron\'s twelve rotations are this case. Its eight rotations of order '
+                + '3 are the four subgroups\' contributions, two about each of the four '
+                + 'vertex-to-face axes; its three half-turns together with the identity are '
+                + 'closed under composition and are the single Sylow 2-subgroup. 8 + 3 + 1 = 12, '
+                + 'with n_3 = 4 and n_2 = 1 exactly as the counting forced. And the point above '
+                + 'is now answered from the other side too: the subgroup of order 6 it could not '
+                + 'find is not a subgroup Sylow ever promised, 6 = 2 · 3 being no prime power.',
+              socratic:
+                'Sort the tetrahedron\'s twelve rotations by order — how many of each? Which of '
+                + 'them make up the four subgroups of order 3, and which four make the one '
+                + 'subgroup of order 4? Add your three counts: do you get 12, and do n_3 and '
+                + 'n_2 come out as the counting forced? And why does Sylow say nothing at all '
+                + 'about the divisor 6?',
+            },
+            {
+              label: 'Do an order where both counts are pinned, and get the group itself',
+              detail:
+                '15 = 3 · 5. For p = 3, m = 5, so n_3 divides 5 — giving 1 or 5 — and must leave '
+                + 'remainder 1 on division by 3; 5 leaves 2, so n_3 = 1. For p = 5, m = 3, so '
+                + 'n_5 divides 3 — giving 1 or 3 — and must leave 1 on division by 5; 3 does '
+                + 'not, so n_5 = 1. A UNIQUE Sylow subgroup is NORMAL: conjugation permutes the '
+                + 'Sylow p-subgroups and there is only one for it to send this one to, which is '
+                + '`quotient-groups`\' condition exactly. Call them H of order 3 and K of order '
+                + '5. They meet in the identity, an overlap dividing both 3 and 5. Take h ≠ e in '
+                + 'H and k ≠ e in K, and look at h ∗ k ∗ h⁻¹ ∗ k⁻¹. Read as (h ∗ k ∗ h⁻¹) ∗ k⁻¹ '
+                + 'it lies in K, because K is normal and K is closed; read as '
+                + 'h ∗ (k ∗ h⁻¹ ∗ k⁻¹) it lies in H for the same two reasons. It is one member '
+                + 'read two ways, so it is in both, so it is the identity — and h and k COMMUTE. '
+                + 'Then (h ∗ k)ⁿ = hⁿ ∗ kⁿ, which is the identity exactly when 3 divides n and 5 '
+                + 'divides n, so the order of h ∗ k is 15. A group of 15 members containing a '
+                + 'member of order 15 is that member\'s copies. SO EVERY GROUP OF ORDER 15 IS '
+                + 'CYCLIC — the axioms pinning a group down from its order alone, which is what '
+                + 'this concept is for.',
+              socratic:
+                'Run both conditions at 15, first for p = 3 and then for p = 5: what is each '
+                + 'n_p forced to? What must a unique Sylow subgroup be, and which definition '
+                + 'from the layer below says so? How large can H ∩ K be when |H| = 3 and '
+                + '|K| = 5? Now show h ∗ k ∗ h⁻¹ ∗ k⁻¹ lies in K by grouping it one way, then '
+                + 'that it lies in H by grouping it the other — so what is it? If h and k '
+                + 'commute, what is (h ∗ k)ⁿ, and for which n is that the identity? So what is '
+                + 'the order of h ∗ k, and what does that make the group?',
+            },
+          ],
+          answer:
+            'For |G| = 12: n_3 is 1 or 4 and n_2 is 1 or 3, the congruence having removed only '
+            + 'the candidate 2 for n_3. If n_3 = 4 then the four subgroups of order 3 meet '
+            + 'pairwise in the identity and use up 4 × 2 = 8 members, leaving 12 − 8 − 1 = 3 — '
+            + 'exactly the three non-identity members ONE subgroup of order 4 needs, so n_2 = 1. '
+            + 'The tetrahedron\'s twelve rotations are that case: 8 of order 3, 3 half-turns and '
+            + 'the identity, 8 + 3 + 1 = 12. For |G| = 15 both counts are forced to 1, so both '
+            + 'Sylow subgroups are normal; they meet in the identity, their non-identity members '
+            + 'commute because h ∗ k ∗ h⁻¹ ∗ k⁻¹ lies in both, and a product of one from each '
+            + 'has order 15 — so every group of order 15 is CYCLIC',
+        },
+      },
+      {
+        id: 'the-finite-abelian-groups-of-an-order-are-a-list-indexed-by-partitions',
+        conceptId: 'finite-group-classification',
+        statement:
+          'The DIRECT PRODUCT of G and H is the set of pairs (g, h) under '
+          + '(g₁, h₁)(g₂, h₂) = (g₁ ∗ g₂, h₁ ∘ h₂) — ONE operation, carried out in each slot '
+          + 'independently, so this is a new set with one rule and not an old set with two. '
+          + 'Every demand comes free from the factors: the pairs are closed because each slot '
+          + 'is, the two groupings agree because each slot\'s do, (e, e) is the identity and '
+          + '(g⁻¹, h⁻¹) the inverse. So it is a group of |G| × |H| members, and it is abelian '
+          + 'exactly when both factors are. Write C_n for a group of n members that are all '
+          + 'copies of one of them: C_2 is the {1, −1} under multiplication that '
+          + '`group-homomorphisms` used as the sign map\'s image, C_3 is the triangle\'s '
+          + 'rotations {e, r, r²}, and in general the n rotations of a regular n-gon, which '
+          + '`isometries-and-symmetry` supplies. THEN THE FINITE ABELIAN GROUPS ARE A COMPLETE '
+          + 'LIST: every one is a direct product of C_q for prime powers q, and the collection '
+          + 'of those q is determined by the group rather than by how it was written. TAKEN AS '
+          + 'GIVEN HERE, the second and last result in this subject stated without proof or '
+          + 'derivation. What it MEANS is arithmetic. Factor n into prime powers; for each '
+          + 'exponent a, choose how to break a into a sum of positive parts — a PARTITION of a '
+          + '— and multiply the counts. So the number of abelian groups of order n is a product '
+          + 'of partition counts, computable before any group of that order has been looked at. '
+          + 'The list is of ABELIAN groups only: it gives no count of the groups of an order.',
+        position: 3,
+        workedExample: {
+          problem:
+            'List the abelian groups of order 8 and show that no two of them are one group '
+            + 'wearing two sets of labels. Then count the abelian groups of order 72 and of '
+            + 'order 15 without listing any of them. Then say what the square\'s eight '
+            + 'symmetries show about the first count.',
+          subgoals: [
+            {
+              label: 'Build one product, and get its demands from the slots rather than afresh',
+              detail:
+                'Take C_4, the four rotations of a square, and C_2 = {1, −1}. The pairs (g, h) '
+                + 'number 4 × 2 = 8. Composing two pairs composes the first slots and the second '
+                + 'slots and does nothing else, so closure holds because it holds in each slot, '
+                + 'the two groupings agree because they agree in each slot, (e, 1) does nothing '
+                + 'and (g⁻¹, h⁻¹) undoes (g, h). ONE operation is in play throughout: the rule '
+                + 'on pairs. Both factors are abelian, the copies of a single member commuting '
+                + 'with each other, so C_4 × C_2 is abelian — which `binary-operations` is the '
+                + 'layer for, commutativity being a demand on the rule rather than part of '
+                + 'being a group.',
+              socratic:
+                'How many pairs come from a four-member group and a two-member group? Compose '
+                + '(g₁, h₁) with (g₂, h₂): what happens in each slot, and how many operations '
+                + 'are in play on the pairs? Name the identity and the inverse of a pair. If '
+                + 'both factors are abelian, is the product — and is that one of the three group '
+                + 'demands or a demand from the layer below?',
+            },
+            {
+              label: 'Break the exponent into sums, and read the list straight off',
+              detail:
+                '8 = 2³, one prime with exponent 3. The ways to write 3 as a sum of positive '
+                + 'parts are 3, then 2 + 1, then 1 + 1 + 1 — three of them, and there is no '
+                + 'fourth, a sum of four or more positive parts already exceeding 3. Each gives '
+                + 'the product of the C_q for q the powers of 2 named by the parts: C_8, then '
+                + 'C_4 × C_2, then C_2 × C_2 × C_2. So the theorem says there are exactly THREE '
+                + 'abelian groups of order 8, and the count came out of partitioning 3 rather '
+                + 'than out of examining any group.',
+              socratic:
+                'Write 8 as a power of a prime: which prime, which exponent? Now write that '
+                + 'exponent as a sum of positive whole numbers in every way there is — how many '
+                + 'ways, and how do you know you have them all? Turn each sum into a product of '
+                + 'cyclic groups whose orders are 2 raised to the parts. How many groups is '
+                + 'that, and what did you need to know about any actual group to get there?',
+            },
+            {
+              label: 'Separate them by a count an isomorphism is not free to change',
+              detail:
+                'A pair has order 2 exactly when it is not the identity and each slot composed '
+                + 'with itself gives that slot\'s identity. In C_8 only the half-turn qualifies, '
+                + 'so 1 member has order 2. In C_4 × C_2 the first slot may be the identity or '
+                + 'the half-turn and the second either of its two, which is 2 × 2 = 4 pairs '
+                + 'squaring to the identity; drop the identity itself and 3 remain. In '
+                + 'C_2 × C_2 × C_2 all 8 square to the identity, so 7 have order 2. '
+                + '`group-homomorphisms` established that an ISOMORPHISM preserves every '
+                + 'member\'s order, so it preserves how many members have order 2 — and 1, 3 and '
+                + '7 are three different numbers. So the three are genuinely three groups. That '
+                + 'is the uniqueness half of the theorem being CHECKED here rather than taken, '
+                + 'at the one order where checking it is three counts.',
+              socratic:
+                'When does a pair have order 2 — what must each slot do, and what must the pair '
+                + 'not be? Count the members of C_8 squaring to the identity, then of '
+                + 'C_4 × C_2, then of C_2 × C_2 × C_2, dropping the identity each time. What '
+                + 'does an isomorphism do to a member\'s order, and so what does it do to these '
+                + 'three counts? Are your numbers different, and what does that settle?',
+            },
+            {
+              label: 'Multiply the partition counts across two primes, listing nothing',
+              detail:
+                '72 = 8 × 9 = 2³ × 3². The exponent 3 partitions in 3 ways as above, and the '
+                + 'exponent 2 in 2 ways — 2, and 1 + 1. The two choices are independent, one per '
+                + 'prime, so the product rule gives 3 × 2 = 6 abelian groups of order 72, and '
+                + 'not one of them was written down. Now 15 = 3 · 5: both exponents are 1, and 1 '
+                + 'partitions in exactly 1 way, so 1 × 1 = 1. There is exactly ONE abelian group '
+                + 'of order 15, C_3 × C_5. The point above found every group of order 15 to be '
+                + 'cyclic, so at that order the abelian list is the whole list and the two '
+                + 'arguments have to agree — and they do, C_3 × C_5 having a member of order 15, '
+                + 'namely a pair whose slots are both non-identity.',
+              socratic:
+                'Factor 72 into prime powers. How many partitions has each exponent, and why do '
+                + 'the two numbers multiply rather than add? Now do 15: what are the exponents, '
+                + 'how many partitions has each, and so how many abelian groups of order 15 are '
+                + 'there? Which earlier result does that number have to agree with, and does it '
+                + '— what is the order of a pair with both slots non-identity?',
+            },
+            {
+              label: 'Say what the count is not, using a group of order 8 that is not on it',
+              detail:
+                'The square has eight symmetries and they are NOT abelian: the quarter-turn '
+                + 'followed by the reflection in a diagonal is not the reflection followed by '
+                + 'the quarter-turn, the same failure the triangle\'s six have and the reason '
+                + '`groups` left commutativity out of the demands. So the square\'s eight is a '
+                + 'group of order 8 and is none of the three above. The same count that '
+                + 'separated those three separates this one too: it has 5 members of order 2, '
+                + 'the half-turn and the four reflections, and 5 is none of 1, 3 and 7. What the '
+                + 'classification gives is an exact answer to "how many abelian groups of order '
+                + 'n" and NO answer to "how many groups of order n" — and the gap is not a '
+                + 'detail, order 8 having two non-abelian groups against its three abelian ones.',
+              socratic:
+                'Is the square\'s eight symmetries abelian? Try a quarter-turn and a diagonal '
+                + 'reflection in both orders. So can it be one of the three you listed? Count '
+                + 'its members of order 2 — which symmetries are they, and how many? Compare '
+                + 'that with 1, 3 and 7. Which question does the classification answer exactly, '
+                + 'and which neighbouring question does it leave entirely alone?',
+            },
+          ],
+          answer:
+            'Order 8 is 2³ and 3 partitions three ways — 3, 2 + 1, 1 + 1 + 1 — so the abelian '
+            + 'groups are C_8, C_4 × C_2 and C_2 × C_2 × C_2, exactly THREE. No two are the same '
+            + 'group relabelled, because their members of order 2 number 1, 3 and 7 and an '
+            + 'isomorphism preserves every member\'s order. Order 72 = 2³ × 3² gives 3 × 2 = 6 '
+            + 'abelian groups and order 15 = 3 · 5 gives 1 × 1 = 1, both counted with nothing '
+            + 'listed — and the single group of order 15 agrees with the point above, where '
+            + 'every group of that order came out cyclic. The square\'s eight symmetries are a '
+            + 'group of order 8 that is not abelian, with 5 members of order 2, so the list '
+            + 'counts the ABELIAN groups of an order and says nothing about how many groups that '
+            + 'order has',
+        },
+      },
+    ],
+  },
 ]
 
 /**
@@ -2684,6 +4373,48 @@ const CONCEPTS: Concept[] = [
  *
  * A reader counting this subject's gate now finds five edges across two files;
  * the three below are ours.
+ *
+ * ── THE SEVENTY-EIGHTH ADDED THE FOURTH AND DID NOT EXTEND THIS COMMENT ───
+ *
+ * `group-homomorphisms → quotient-groups` is the fourth entry below, added by
+ * the promotion that authored `quotient-groups`, and the sentence above was left
+ * reading "the three below are ours". Recorded rather than silently fixed
+ * because the count is the one thing this comment exists to give: four entries
+ * here plus three `ABSTRACT_ALGEBRA.links` made SEVEN edges across two files at
+ * that point, not five. That promotion stranded nothing — its node's only
+ * `needs` was the concept directly below it — which is why nothing reddened to
+ * catch the stale number.
+ *
+ * ── THE SEVENTY-NINTH ADDED THE FIFTH, AND STRANDED ONE ───────────────────
+ *
+ * `quotient-groups → group-actions` is the fifth, and the arithmetic is now:
+ * five entries below, FOUR `ABSTRACT_ALGEBRA.links` entries, nine edges across
+ * two files.
+ *
+ * ONE STRANDED EDGE, AND THE TIE THAT DECIDED THE FILING. The node declared
+ * `needs: ['quotient-groups', 'counting-principles']`, which sit in two
+ * subjects, so the cost rule — `needs.length` minus the number of `needs` in the
+ * BEST HOST — scores ONE here and ONE for `counting-and-arrangements`. The
+ * seventy-fourth's area-root argument broke it: every remaining node of
+ * `abstract-algebra` stands on this subject's chain, and `finite-group-
+ * classification` names this node as its ONLY prerequisite, so filing the node
+ * into a counting subject would have put the chain's next link outside the
+ * chain's subject and taxed every departure after it. The host sweep came first,
+ * as the seventy-first requires: `counting-and-arrangements` has never written a
+ * sentence claiming orbit counting, and silence is not a host.
+ *
+ * SO `counting-principles` IS THE FOURTH `ABSTRACT_ALGEBRA.links` ENTRY, filed
+ * with the area that OWNED the departing node rather than with the subject
+ * holding the far end. Both ends are authored, so it GATES from the moment it
+ * exists — the unusual case for a stranded edge, and the same as the third
+ * entry's.
+ *
+ * AND NOTHING WAS HANDED BACK, checked on all four entries rather than inferred
+ * from a green suite. `functions-formally` and `isometries-and-symmetry` point
+ * at `binary-operations`, `relations` points at `subgroups-and-cosets`, and the
+ * new one points at this node — no far end is a concept of this subject, so no
+ * entry becomes an ordinary `needs` here and none is deleted. Two identical
+ * edges in the composed graph is not a duplicate `composeAtlas` notices.
  */
 const EDGES: ConceptEdge[] = [
   {
@@ -2741,6 +4472,80 @@ const EDGES: ConceptEdge[] = [
       + 'Lagrange applied in the target, where the image dividing |G| is the block count '
       + 'applied in the source. The triangle, its six symmetries, their orders, the subgroup '
       + '{e, r, r²} and both of its cosets are read off that concept and recomputed nowhere.',
+  },
+  {
+    id: 'group-homomorphisms->quotient-groups',
+    from: 'group-homomorphisms',
+    to: 'quotient-groups',
+    kind: 'prerequisite',
+    promotedBy: 'author:operations-and-axioms',
+    rationale:
+      'The third point of this concept is that concept\'s counting upgraded, so the count has '
+      + 'to arrive already made: |G| = |image| × |kernel| is established there, and the FIRST '
+      + 'ISOMORPHISM THEOREM says the blocks it counts ARE the image as a group rather than '
+      + 'merely as many as it. A learner without that product has nothing to upgrade. Three '
+      + 'further pieces are load-bearing and not merely cited. THE TWO FREE FACTS are what '
+      + 'make a kernel normal in one line — f(g ∗ n ∗ g⁻¹) = f(g) ∘ f(n) ∘ f(g)⁻¹ collapses '
+      + 'to the identity because f(n) is the identity and f carries inverses to inverses, both '
+      + 'derived there rather than demanded — and that line is what makes NORMAL SUBGROUP and '
+      + 'KERNEL the same thing rather than two conditions that happen to coincide. THE BLOCK '
+      + 'OVER AN IMAGE VALUE BEING A COSET OF THE KERNEL is what the second point\'s map π '
+      + 'turns around: π is built to have N as its kernel, which says something only because '
+      + 'that concept showed the members sharing a value to be exactly a coset of the kernel. '
+      + 'And THE TWO HALVES OF ISOMORPHISM, which that concept insists fail separately, are '
+      + 'what the third point tests separately on the map from blocks to values. The triangle, '
+      + 'its six symmetries, the sign map, its kernel {e, r, r²} and its image {1, −1} are '
+      + 'read off that concept and recomputed nowhere.',
+  },
+  {
+    id: 'quotient-groups->group-actions',
+    from: 'quotient-groups',
+    to: 'group-actions',
+    kind: 'prerequisite',
+    promotedBy: 'author:operations-and-axioms',
+    rationale:
+      'CONJUGATION arrives in that concept and is this one\'s first worked example entire. '
+      + 'Normality is defined there by g ∗ n ∗ g⁻¹ staying inside N, and the conjugates of a '
+      + 'member are computed there — its first task asks for 1 + c at c = 3, the three '
+      + 'conjugates of a reflection. This concept turns that arithmetic into a statement: '
+      + 'conjugation is an ACTION, those three conjugates are an ORBIT, and the Lagrange '
+      + 'refusal that task made of the number 4 is the refusal the second point here makes of '
+      + 'an orbit size. A learner without that arithmetic would have to be taught '
+      + 'g ∗ n ∗ g⁻¹ before being shown that it is a group acting on itself, which is the '
+      + 'wrong order. Two further pieces are load-bearing rather than merely cited. THE '
+      + 'EQUAL-BLOCKS CLAIM, read in the negative: that concept needs every coset to have '
+      + '|N| members for the quotient to have |G|/|N| of them, and the first point here turns '
+      + 'on orbits of sizes 1, 2 and 3 in the same group — so the contrast is that concept\'s '
+      + 'own load-bearing fact, not a fresh observation. And THE SUBGROUP {e, s₁}, which that '
+      + 'concept showed is not normal, is the stabiliser of vertex 1 in the second point, so '
+      + 'the cosets it could only number are named by vertices here. The triangle, its six '
+      + 'symmetries, their orders, s₁ ∗ r = s₃ and the non-normality of {e, s₁} are read off '
+      + 'the layers below and recomputed nowhere.',
+  },
+  {
+    id: 'group-actions->finite-group-classification',
+    from: 'group-actions',
+    to: 'finite-group-classification',
+    kind: 'prerequisite',
+    promotedBy: 'author:operations-and-axioms',
+    rationale:
+      'ORBIT–STABILISER is the whole engine of this concept and it arrives there. CAUCHY\'S '
+      + 'THEOREM in the first point is an action and nothing else: the p shifts of a tuple are '
+      + 'a group of order p, so that concept\'s |G| = |orbit| × |Stab| forces every orbit to '
+      + 'size 1 or p, and the constant tuples are counted modulo p because the rest come in '
+      + 'orbits of p. Remove it and there is no argument left — only a theorem to be believed. '
+      + 'The SYLOW divisibility in the second point is the same theorem applied to a set of '
+      + 'SUBGROUPS rather than of points: conjugation acts, the Sylow subgroups are one orbit, '
+      + 'and n_p = |G| ÷ |Stab| divides the index because the stabiliser contains the subgroup. '
+      + 'Three further pieces are load-bearing rather than merely cited. THAT CONJUGATION IS AN '
+      + 'ACTION is established there by the same (a ∗ b)⁻¹ = b⁻¹ ∗ a⁻¹ line the shift argument '
+      + 'reuses, so a conjugate of the identity being the identity is not a fresh observation. '
+      + 'THE ORBITS PARTITION WITHOUT BEING EQUAL is what lets |X| be split as "the constant '
+      + 'tuples plus a multiple of p" — a count of unequal blocks, which is exactly the thing '
+      + 'that concept says cosets could never be. And THE NEGATIVE USE, an orbit size dividing '
+      + 'the order, is the shape every refusal here takes. The triangle, its six symmetries, '
+      + 'their orders and the conjugation action on them are read off the layers below and '
+      + 'recomputed nowhere.',
   },
 ]
 

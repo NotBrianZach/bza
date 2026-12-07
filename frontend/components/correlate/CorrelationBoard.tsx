@@ -2,16 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  AlertTriangle, Antenna, ArrowLeft, ArrowRight, CheckCircle2, CornerDownRight, Flag, GitBranch,
-  Globe2, Link2, Loader2, MessageSquare, Pause, Pencil, Play, Radio, Repeat, Shuffle, SignalZero, SkipBack,
-  SkipForward, Target, Dices, Share2, Hourglass,
+  AlertTriangle, Antenna, ArrowLeft, CornerDownRight, Dices, GitBranch, Globe2, Hourglass,
+  Loader2, Pause, Play, Radio, Repeat, Shuffle, SkipBack, SkipForward,
 } from 'lucide-react'
 import { authedFetch } from '@/lib/authedFetch'
 import { track } from '@/lib/analytics'
 import { correlateQueries } from '@/lib/queries/correlate'
 import { ACCENT_CLASSES, getGame, retiredGameName, wantsPrediction } from '@/lib/correlate/games'
 import { getMedium, isComposed, replyMediaFor } from '@/lib/correlate/media'
-import { RELATIONS, resolveRelations, spentRelations } from '@/lib/correlate/relations'
+import { resolveRelations, spentRelations } from '@/lib/correlate/relations'
 import {
   buildGraph, childrenOf, defaultParent, offeringOnTable, pathTo, relationsAlong, siblingsOf,
   subtreeSize, worldFor, type TurnGraph,
@@ -29,8 +28,7 @@ import { djForSession, djsKnowingAny, type Dj } from '@/lib/correlate/djs'
 import { speakingVoice } from '@/lib/correlate/voices'
 import { allDjs, getChosenDjId, saveCustomDj, setChosenDjId } from '@/lib/djStore'
 import {
-  isStationTurn, stationRefusal, STATION_BASIS, STATION_HINT, STATION_LABEL,
-  STATION_LOOKAHEAD, STATION_TURN_LINE,
+  stationRefusal, STATION_BASIS, STATION_HINT, STATION_LABEL, STATION_LOOKAHEAD,
 } from '@/lib/correlate/station'
 import { activeBranch, playedUnder, switchTargets } from '@/lib/correlate/switching'
 import { announcementFor, shouldIdent } from '@/lib/correlate/naming'
@@ -44,15 +42,16 @@ import type {
 import { useOfferingPlayer, audioUrl, type OfferingPlayer } from './useOfferingPlayer'
 import { useYouTubePlayer, YT_ALLOW } from './useYouTubePlayer'
 import { useFullLengthResolver } from './useFullLengthResolver'
-import BranchMap from './BranchMap'
 import OfferingCard from './OfferingCard'
 import OfferingPicker, { type MoveDraft } from './OfferingPicker'
 import GameSwitch from './GameSwitch'
-import TuningPanel from './TuningPanel'
 import VoiceBar, { VoiceHint } from './VoiceBar'
 import { useVoiceControl } from './useVoiceControl'
-import DiscussPanel from './DiscussPanel'
-import { useSelectionIn } from './useSelectionIn'
+import BoardHeader from './BoardHeader'
+import BoardSidebar from './BoardSidebar'
+import ClaimForm from './ClaimForm'
+import ShareBar from './ShareBar'
+import TurnBlock from './TurnBlock'
 
 /**
  * How many answers radio keeps queued in front of the one playing.
@@ -2333,142 +2332,36 @@ export default function CorrelationBoard({
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-6">
-      {/* Header */}
-      <div className="flex items-start justify-between gap-4 mb-6">
-        <div className="min-w-0">
-          <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors mb-2">
-            <ArrowLeft size={14} /> All games
-          </button>
-          <div className="flex items-center gap-2 flex-wrap min-w-0">
-            {/* Editable in place, because a game is a playlist and the one thing
-                you do to a playlist is rename it. A pencil beside a heading is a
-                smaller affordance than a settings panel for a single string, and
-                the heading is already where the eye goes. */}
-            {renaming ? (
-              <form
-                onSubmit={e => { e.preventDefault(); void commitRename() }}
-                className="flex items-center gap-1.5 min-w-0 w-full sm:w-auto"
-              >
-                <input
-                  autoFocus
-                  value={draftTitle}
-                  onChange={e => setDraftTitle(e.target.value)}
-                  onBlur={() => void commitRename()}
-                  onKeyDown={e => { if (e.key === 'Escape') { setRenaming(false); setDraftTitle(session.title) } }}
-                  maxLength={120}
-                  aria-label="Game name"
-                  className="w-full text-2xl font-bold bg-transparent border-b-2 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 focus:outline-none focus:border-gray-500 min-w-0"
-                />
-              </form>
-            ) : (
-              <h1 className="group flex items-center gap-1.5 text-2xl font-bold text-gray-900 dark:text-gray-100 min-w-0 max-w-full">
-                {/* `title` so the full name is recoverable on hover once it has
-                    been cut. It is cut often: measured against the production
-                    stylesheet, a 390px viewport leaves this box 222px, which is
-                    about twenty characters.
-                    No `min-w-0` here, and an earlier version of this had one
-                    with a comment calling it load-bearing. It was not —
-                    `truncate` sets `overflow: hidden`, and an overflow other
-                    than visible already zeroes a flex item's automatic minimum
-                    size, so truncation was never the broken part. */}
-                <span className="truncate" title={session.title}>{session.title}</span>
-                <button
-                  onClick={() => { setDraftTitle(session.title); setRenaming(true) }}
-                  title="Rename this game"
-                  aria-label="Rename this game"
-                  // Always visible on touch, where there is no hover to reveal
-                  // it — an affordance that only appears on hover is absent on a
-                  // phone, which is the case this whole change is about.
-                  className="flex-shrink-0 text-gray-300 dark:text-gray-600 hover:text-gray-600 dark:hover:text-gray-300 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-all"
-                >
-                  <Pencil size={14} />
-                </button>
-              </h1>
-            )}
-            <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${accent.chip}`}>{game.name}</span>
-            {/* The game this branch became, not the one the session is filed
-                under. Saying where it started is what keeps the chip honest: a
-                player looking at "Embodiment" on a session their library calls
-                Tag should be able to see why from here rather than from the log. */}
-            {branch.boundaries.length > 0 && (
-              <span
-                title={branch.boundaries
-                  .map(b => `turn ${b.turn.turn_index + 1}: ${getGame(b.from)?.name ?? b.from} → ${getGame(b.to)?.name ?? b.to}`)
-                  .join(' · ')}
-                className="flex items-center gap-1 text-[11px] text-gray-400 dark:text-gray-500"
-              >
-                <Shuffle size={10} />
-                started as {getGame(session.mode)?.name ?? session.mode}
-              </span>
-            )}
-            {isOver && <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400">Finished</span>}
-          </div>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            An offering here is {game.offeringIs.toLowerCase()}. {game.pieces.constraint}
-          </p>
-          {/* The countdown, as a sentence rather than a bare number: "4 left of
-              12" is what a player needs to pace against, and the second clause is
-              what makes a branch feel expensive — which is the point of a limit. */}
-          {turnsLeft !== null && !isOver && (
-            <p className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400 mt-1.5">
-              <Hourglass size={12} className="flex-shrink-0" />
-              {turnsLeft === 0
-                ? `All ${session.turn_limit} turns played.`
-                : `${turnsLeft} turn${turnsLeft === 1 ? '' : 's'} left of ${session.turn_limit} — a branch spends one too.`}
-            </p>
-          )}
-        </div>
-        <div className="flex items-center gap-2 flex-shrink-0">
-          {/* Sharing stays available on a finished game — a closed chain with its
-              closing reading is the most shareable thing this section makes. */}
-          {/* Copies when sharing is on, which it is by default, and turns it on
-              when a previous owner of this game turned it off. The revoke is in
-              the bar below — see `copyShare`. */}
-          {turns.length > 0 && (
-            <button
-              onClick={session.share_token ? copyShare : toggleShare}
-              disabled={sharing}
-              title={session.share_token
-                ? 'Copy the read-only link to this chain'
-                : 'Make a read-only link anyone can open'}
-              aria-label={session.share_token ? 'Copy the share link' : 'Share this game'}
-              className="btn btn-secondary text-sm flex items-center gap-1.5 disabled:opacity-50"
-            >
-              {sharing ? <Loader2 size={14} className="animate-spin" /> : <Share2 size={14} />}
-              {/* Icon only on a narrow screen. Two labelled buttons are about
-                  160px, which on a 390px viewport is most of what the title had
-                  to live in — and the icons are the recognisable part anyway.
-                  `aria-label` above carries the name once the text is gone. */}
-              <span className="hidden sm:inline">{session.share_token ? 'Copy link' : 'Share'}</span>
-            </button>
-          )}
-          {!isOver && turns.length > 0 && (
-            <button
-              onClick={finish}
-              disabled={closing}
-              title={outOfTurns
-                ? 'Out of turns. Close it and find out what it was.'
-                : 'End this game and find out what it was'}
-              className={`text-sm flex items-center gap-1.5 disabled:opacity-50 ${
-                // Emphasised only once the turns have run out, because that is
-                // the one moment closing is the *only* thing left to do. Before
-                // then it is one option among several and should not look like
-                // the call to action.
-                outOfTurns ? 'btn btn-primary' : 'btn btn-secondary'
-              }`}
-              aria-label={outOfTurns ? 'Close this game' : 'Finish this game'}
-            >
-              {closing ? <Loader2 size={14} className="animate-spin" /> : <Flag size={14} />}
-              {/* Kept visible while closing even on mobile: it is the one state
-                  where the label is news rather than decoration, and the button
-                  is disabled anyway so nothing is competing for the room. */}
-              <span className={closing ? '' : 'hidden sm:inline'}>
-                {closing ? 'Closing…' : outOfTurns ? 'Close it' : 'Finish'}
-              </span>
-            </button>
-          )}
-        </div>
-      </div>
+      <BoardHeader
+        session={session}
+        /* The branch's game. `session.mode` travels inside `session`, so the
+           chip and the "started as" marker are drawn from the same two facts
+           the board itself reasons with rather than from a flattened copy. */
+        game={game}
+        boundaries={branch.boundaries}
+        accentChip={accent.chip}
+        isOver={isOver}
+        turnsLeft={turnsLeft}
+        outOfTurns={outOfTurns}
+        hasTurns={turns.length > 0}
+        sharing={sharing}
+        /* Copies when sharing is on, which it is by default, and turns it on
+           when a previous owner of this game turned it off. The revoke is in
+           `ShareBar` below. */
+        onShare={session.share_token ? copyShare : toggleShare}
+        closing={closing}
+        onFinish={finish}
+        onBack={onBack}
+        renaming={renaming}
+        draftTitle={draftTitle}
+        onDraftTitle={setDraftTitle}
+        onStartRename={() => { setDraftTitle(session.title); setRenaming(true) }}
+        /* `void` here rather than inside the header: `commitRename` is async and
+           the header's prop is a plain `() => void`, so the discard belongs at
+           the boundary where the promise actually exists. */
+        onCommitRename={() => { void commitRename() }}
+        onCancelRename={() => { setRenaming(false); setDraftTitle(session.title) }}
+      />
 
       {/* The share link, shown rather than only copied: the clipboard write needs
           a permission some browsers decline, and a button whose whole output went
@@ -2476,31 +2369,13 @@ export default function CorrelationBoard({
       {/* Gated on there being turns, like the button. A game one move old is
           shareable and the link works, but a bar advertising a link to an empty
           chain is furniture. */}
+      {/* `shareUrl ?? ''` is unreachable — `shareUrl` is derived from
+          `share_token`, which this gate has just established. Passing a string
+          rather than a nullable keeps the bar from having to decide whether an
+          absent url means "not shared" or "not loaded yet", which is a question
+          only this component can answer. */}
       {session.share_token && turns.length > 0 && (
-        <div className="mb-6 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 flex items-center gap-2">
-          <Share2 size={12} className="text-gray-400 dark:text-gray-500 flex-shrink-0" />
-          <code className="text-[11px] text-gray-600 dark:text-gray-300 truncate flex-1">
-            {shareUrl}
-          </code>
-          <button
-            onClick={() => { void navigator.clipboard?.writeText(shareUrl ?? '') }}
-            className="text-[11px] font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors flex-shrink-0"
-          >
-            Copy
-          </button>
-          {/* The revoke, labelled with what it does and kept away from the
-              header button it used to be. Every game has a link now, so the
-              one destructive thing in this panel must not be the thing you hit
-              reaching for Copy. */}
-          <button
-            onClick={toggleShare}
-            disabled={sharing}
-            title="Turn sharing off. Every link that is out there stops working."
-            className="text-[11px] text-gray-400 dark:text-gray-500 hover:text-red-500 transition-colors flex-shrink-0 disabled:opacity-50"
-          >
-            Stop sharing
-          </button>
-        </div>
+        <ShareBar url={shareUrl ?? ''} onRevoke={toggleShare} revoking={sharing} />
       )}
 
       {/* The closing reading. Top of the board on a finished game, because it is
@@ -2978,67 +2853,30 @@ export default function CorrelationBoard({
                 the reason, and the reason is the claim.
               */}
               {claimFrom && (
-                <div className={`mb-6 rounded-2xl border ${accent.ring} ${accent.bg} p-4`}>
-                  <p className="flex items-center gap-1.5 text-xs font-medium text-gray-700 dark:text-gray-200 mb-1">
-                    <Link2 size={13} className={accent.text} />
-                    Turn {(graph.nodes.get(claimFrom)?.turn.turn_index ?? 0) + 1} rhymes with…
-                  </p>
-                  <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed mb-3">
-                    Point at an earlier exchange and say what runs through both. This is the one
-                    thing here you can be straightforwardly right about — and it is ruled on
-                    squarely rather than generously, so name the thread you actually see.
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 mb-3">
-                    {path
-                      .filter(t => t.legal && t.id !== claimFrom &&
-                        t.turn_index < (graph.nodes.get(claimFrom)?.turn.turn_index ?? 0))
-                      .map(t => (
-                        <button
-                          key={t.id}
-                          onClick={() => setClaimTo(t.id)}
-                          className={`text-[11px] px-2 py-1 rounded-full transition-colors ${
-                            claimTo === t.id
-                              ? `${accent.chip} font-medium`
-                              : 'bg-white/70 text-gray-600 hover:bg-white dark:bg-gray-800/70 dark:text-gray-300 dark:hover:bg-gray-800'
-                          }`}
-                        >
-                          turn {t.turn_index + 1} · {t.reply_offering?.title ?? t.move_offering.title}
-                        </button>
-                      ))}
-                  </div>
-                  <input
-                    type="text"
-                    value={claimNote}
-                    onChange={e => setClaimNote(e.target.value)}
-                    disabled={claiming}
-                    maxLength={400}
-                    placeholder="What runs through both of them?"
-                    className="w-full mb-3 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 disabled:opacity-50"
-                  />
-                  <div className="flex items-center gap-2">
-                    <button
-                      // Wrapped rather than passed: `submitClaim` now takes an
-                      // optional override for the voice path, and a click event
-                      // handed straight in would arrive as that argument.
-                      onClick={() => submitClaim()}
-                      disabled={claiming || !claimTo || !claimNote.trim()}
-                      className="flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1.5 rounded-full bg-gray-900 text-white hover:bg-gray-700 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-300 transition-colors disabled:opacity-40"
-                    >
-                      {claiming ? <Loader2 size={11} className="animate-spin" /> : <Link2 size={11} />}
-                      Claim it
-                    </button>
-                    <button
-                      onClick={() => { setClaimFrom(null); setClaimTo(null); setClaimNote('') }}
-                      className="text-[11px] text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
-                    >
-                      Never mind
-                    </button>
-                    {!claimTo && (
-                      <p className="text-[11px] text-gray-400 dark:text-gray-500">Pick an earlier turn.</p>
-                    )}
-                    <VoiceHint phrase={voicePhrase('claim')} />
-                  </div>
-                </div>
+                <ClaimForm
+                  fromIndex={(graph.nodes.get(claimFrom)?.turn.turn_index ?? 0) + 1}
+                  /* Legal, earlier than the fixed end, and not itself: a rhyme
+                     needs two exchanges and the earlier one has to have
+                     happened before the claim. Filtered here rather than in the
+                     form, so the rule lives next to the path it reads. */
+                  candidates={path.filter(t => t.legal && t.id !== claimFrom &&
+                    t.turn_index < (graph.nodes.get(claimFrom)?.turn.turn_index ?? 0))}
+                  selectedId={claimTo}
+                  onSelect={setClaimTo}
+                  note={claimNote}
+                  onNoteChange={setClaimNote}
+                  /* Wrapped rather than passed: `submitClaim` takes an optional
+                     override for the voice path, and a click event handed
+                     straight in would arrive as that argument. */
+                  onSubmit={() => submitClaim()}
+                  onCancel={() => { setClaimFrom(null); setClaimTo(null); setClaimNote('') }}
+                  submitting={claiming}
+                  voicePhrase={voicePhrase('claim')}
+                  accentRing={accent.ring}
+                  accentBg={accent.bg}
+                  accentChip={accent.chip}
+                  accentText={accent.text}
+                />
               )}
             </>
           )}
@@ -3192,6 +3030,14 @@ export default function CorrelationBoard({
 
               <OfferingPicker
                 media={media}
+                /* So the tabs can say which media can answer back. The board
+                   already computes this for the self-reply row's "asking for it
+                   here lifts that for this one turn" labels — the composer was
+                   the one place offering all eleven as though the exchange were
+                   symmetric. Live, not memoised against `tuning`: a mute lifted
+                   in the panel beside it has to move this row on the same
+                   render, and `mutedMedia` is a filter over at most twelve ids. */
+                mutedMedia={mutedMedia(tuning, media)}
                 relations={relations}
                 declaredRelation={composerGame.declaredRelation}
                 spentRelations={spent}
@@ -3396,107 +3242,36 @@ export default function CorrelationBoard({
           )}
         </div>
 
-        {/* World state */}
-        <aside className="lg:sticky lg:top-6 space-y-4">
-          {!isOver && (
-            <TuningPanel
-              media={media}
-              // The branch's game, not the session's: a switch into Embodiment
-              // changes which media are load-bearing, so the reset target has to
-              // follow it or "back to the default" means the wrong default.
-              coreMedia={game.coreMedia ?? []}
-              tuning={tuning}
-              onChange={changeTuning}
-              accentText={accent.text}
-              disabled={pending}
-              // The resolved partner rather than `tuning.dj`, so the voice row
-              // can name whoever is actually answering — including the
-              // deterministic pick, which is the case `tuning.dj` is silent on.
-              onDuty={dj}
-            />
-          )}
-
-          {turns.length > 0 && (
-            <BranchMap
-              graph={graph}
-              focusId={focusId}
-              onFocus={focusOn}
-              accentChip={accent.chip}
-              accentText={accent.text}
-              onPlay={playFromMap}
-              playingOfferingId={playingOfferingId}
-              playingPaused={player.paused}
-            />
-          )}
-
-          {mediaVisited.length > 0 && (
-            <div className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
-              <p className="text-[10px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-2">
-                Media crossed on this branch · {mediaVisited.length} of {media.length}
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {media.map(id => {
-                  const visited = mediaVisited.includes(id)
-                  return (
-                    <span
-                      key={id}
-                      className={`text-[11px] px-2 py-0.5 rounded-full ${visited ? accent.chip : 'bg-gray-100 text-gray-400 dark:bg-gray-700/50 dark:text-gray-500'}`}
-                    >
-                      {getMedium(id)?.plural ?? id}
-                    </span>
-                  )
-                })}
-              </div>
-            </div>
-          )}
-
-          <div className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden">
-            <div className="flex items-center gap-2 px-4 py-2.5 border-b border-gray-100 dark:border-gray-700">
-              <Globe2 size={14} className={accent.text} />
-              <p className="text-xs font-semibold text-gray-700 dark:text-gray-200">The world</p>
-              <span className="ml-auto text-[11px] text-gray-400">
-                {path.length} on this branch
-              </span>
-            </div>
-            <dl className="divide-y divide-gray-100 dark:divide-gray-700">
-              {game.worldKeys.map(({ key, description }) => (
-                <div key={key} className="px-4 py-3">
-                  <dt title={description} className="text-[10px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-1">{key}</dt>
-                  <dd className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed">
-                    <WorldValue value={world[key]} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          <div className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden">
-            <div className="flex items-center gap-2 px-4 py-2.5 border-b border-gray-100 dark:border-gray-700">
-              <CheckCircle2 size={14} className={accent.text} />
-              <p className="text-xs font-semibold text-gray-700 dark:text-gray-200">Established</p>
-              <span className="ml-auto text-[11px] text-gray-400">{facts.length}</span>
-            </div>
-            {facts.length === 0 ? (
-              <p className="px-4 py-3 text-xs text-gray-400 dark:text-gray-500">Nothing yet. Offer something.</p>
-            ) : (
-              <ul className="px-4 py-3 space-y-2">
-                {facts.map((f, i) => (
-                  <li key={i} className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed flex gap-2">
-                    <span className="text-gray-300 dark:text-gray-600 flex-shrink-0">{i + 1}.</span>
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <div className="rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
-            <p className="text-[10px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-2">Who interprets</p>
-            <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">{game.pieces.interpreter}</p>
-            <p className="text-[10px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mt-3 mb-2">What comes back</p>
-            <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">{game.pieces.responseRule}</p>
-          </div>
-        </aside>
+        {/* World state. Six panels, none of which owns state — see BoardSidebar
+            for what the move bought and for why it is still six. */}
+        <BoardSidebar
+          isOver={isOver}
+          media={media}
+          mediaVisited={mediaVisited}
+          // The branch's game, not the session's: a switch into Embodiment
+          // changes which media are load-bearing, so the reset target has to
+          // follow it or "back to the default" means the wrong default.
+          game={game}
+          tuning={tuning}
+          onTuningChange={changeTuning}
+          accentText={accent.text}
+          accentChip={accent.chip}
+          pending={pending}
+          // The resolved partner rather than `tuning.dj`, so the voice row
+          // can name whoever is actually answering — including the
+          // deterministic pick, which is the case `tuning.dj` is silent on.
+          dj={dj}
+          turnCount={turns.length}
+          pathLength={path.length}
+          graph={graph}
+          focusId={focusId}
+          onFocus={focusOn}
+          onPlay={playFromMap}
+          playingOfferingId={playingOfferingId}
+          player={player}
+          world={world}
+          facts={facts}
+        />
       </div>
     </div>
   )
@@ -3511,394 +3286,3 @@ const PROBLEM_TEXT: Record<string, string> = {
   'no-framing': 'Say which part matters.',
 }
 
-/** One exchange: the move, how it was read, the reply, and what carried across. */
-function TurnBlock({
-  turn, graph, player, accentText, accentChip, isFocus, onFocus, playedAs,
-  claims = [], graphIndexOf, onClaim, gameName,
-}: {
-  turn: CorrelationTurn
-  graph: TurnGraph
-  player: OfferingPlayer
-  accentText: string
-  accentChip: string
-  /** The game this exchange is read under, for the discussion's context. */
-  gameName?: string
-  /** True when the next move answers this turn. */
-  isFocus: boolean
-  onFocus: (id: string) => void
-  /**
-   * The name of the game this turn was played under, when it was not the game
-   * being played now. Null otherwise, and the marker is then not drawn.
-   *
-   * Load-bearing in the same way `move_by` is: a turn ruled by Tag's referee
-   * must not read as a turn the current game ruled. The player would be looking
-   * at a chain that appears to have been judged by rules it never met.
-   */
-  playedAs?: string | null
-  /** Every rhyme claimed that touches this turn, either end. */
-  claims?: CorrelationClaim[]
-  /** Turn index for a claim's other end, so a claim can name it. */
-  graphIndexOf?: (id: string) => number | null
-  /** Open the claim form from this turn. Absent when a claim is not possible here. */
-  onClaim?: () => void
-}) {
-  /**
-   * Whose move this was.
-   *
-   * Load-bearing, not decorative. A turn the partner took alone must never be
-   * labelled "you offered": the player would be shown a chain they appear to have
-   * built and did not, with no way to tell. It is the same rule the reply pipeline
-   * follows about a dropped reply versus a search that found nothing — two
-   * different things must not look alike.
-   */
-  /*
-   * Highlighting a span inside this exchange opens a conversation about it.
-   *
-   * The hook is scoped to this block rather than the document, so the exchange
-   * that owns the selection is the one that hears about it — the board renders a
-   * dozen of these at once and a document-level listener would have to guess.
-   *
-   * Declared above the illegal-turn early return below, because hooks cannot sit
-   * after one. The refused-move branch renders no selectable prose, so these go
-   * unused there, which costs one listener and is the price of the rule.
-   */
-  const { ref: textRef, selected, clear } = useSelectionIn<HTMLDivElement>()
-  const [discussing, setDiscussing] = useState<string | null>(null)
-
-  const alone = isSelfReply(turn)
-  const byStation = isStationTurn(turn)
-  const moveLabel = byStation
-    ? 'playing on from'
-    : alone ? 'it offered, to itself' : 'you offered'
-
-  if (!turn.legal) {
-    return (
-      <div className="rounded-2xl border border-dashed border-red-200 dark:border-red-900/50 bg-red-50/50 dark:bg-red-950/20 p-4">
-        <p className="flex items-center gap-1.5 text-[11px] font-medium text-red-600 dark:text-red-400 mb-3">
-          <SignalZero size={13} /> Turn {turn.turn_index + 1} — turned away, the connection did not hold
-        </p>
-        <OfferingCard offering={turn.move_offering} player={player} label={moveLabel} compact />
-        {turn.claimed_relation && (
-          <p className="mt-2 text-[11px] text-red-500 dark:text-red-400">
-            claimed <span className="font-medium">{RELATIONS[turn.claimed_relation]?.name ?? turn.claimed_relation}</span>
-          </p>
-        )}
-        {turn.reading && <p className="mt-3 text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{turn.reading}</p>}
-        {turn.narration && <p className="mt-2 text-sm text-gray-500 dark:text-gray-400 leading-relaxed">{turn.narration}</p>}
-      </div>
-    )
-  }
-
-  const crossed = turn.reply_offering && turn.reply_offering.medium !== turn.move_offering.medium
-  const linked = turn.link_turn_id ? graph.nodes.get(turn.link_turn_id)?.turn ?? null : null
-
-  return (
-    <div className="space-y-3" ref={textRef}>
-      <div className="flex items-center gap-2 flex-wrap">
-        <p className="text-[11px] font-medium text-gray-400 dark:text-gray-500">Turn {turn.turn_index + 1}</p>
-        {playedAs && (
-          <span
-            title={`This exchange was played and ruled under ${playedAs}. The game was switched after it.`}
-            className="flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
-          >
-            <Shuffle size={9} /> {playedAs}
-          </span>
-        )}
-        {alone && (
-          <span
-            title="You took no turn here — it answered its own last offering."
-            className="flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
-          >
-            <Repeat size={9} /> on its own
-          </span>
-        )}
-        {turn.relation && (
-          <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 ${accentText}`}>
-            {RELATIONS[turn.relation]?.name ?? turn.relation}
-          </span>
-        )}
-        {/* When a player claimed one relation and the interpreter saw another, show
-            both. The disagreement is more interesting than either alone. */}
-        {turn.claimed_relation && turn.claimed_relation !== turn.relation && (
-          <span className="text-[10px] text-gray-400 dark:text-gray-500">
-            claimed {RELATIONS[turn.claimed_relation]?.name ?? turn.claimed_relation}
-          </span>
-        )}
-        {crossed && (
-          <span className="flex items-center gap-1 text-[10px] text-gray-400 dark:text-gray-500">
-            {getMedium(turn.move_offering.medium)?.plural}
-            <ArrowRight size={9} />
-            {getMedium(turn.reply_offering!.medium)?.plural}
-          </span>
-        )}
-        {isFocus ? (
-          <span className={`ml-auto text-[10px] font-medium px-1.5 py-0.5 rounded-full ${accentChip}`}>
-            answering this
-          </span>
-        ) : (
-          <button
-            onClick={() => onFocus(turn.id)}
-            title="Take your next move from here instead, as a new branch"
-            className="ml-auto flex items-center gap-1 text-[10px] text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
-          >
-            <GitBranch size={10} /> branch from here
-          </button>
-        )}
-      </div>
-
-      {/* Compact when the partner is answering itself: the record is the one
-          directly above, already shown in full as the answer it was. What is new
-          here is the label and the framing — it may have narrowed to one part of
-          its own offering — and both of those survive the compact card. */}
-      <OfferingCard
-        offering={turn.move_offering}
-        player={player}
-        label={moveLabel}
-        compact={alone}
-      />
-
-      {/* The guess, between the move and the reading.
-          Position is the point: it goes *above* the answer, which is the order it
-          happened in, so the player reads their own call before seeing what came
-          back. Shown even when `prediction_called` is null — a guess with no
-          ruling is a real state (the interpreter did not answer the field) and
-          hiding the guess would make it look as though none was made. */}
-      {turn.prediction && (
-        <div className="flex items-start gap-2 pl-1">
-          {turn.prediction_called === true ? (
-            <CheckCircle2 size={13} className="flex-shrink-0 mt-0.5 text-emerald-500 dark:text-emerald-400" />
-          ) : turn.prediction_called === false ? (
-            <Target size={13} className="flex-shrink-0 mt-0.5 text-gray-400 dark:text-gray-500" />
-          ) : (
-            <Target size={13} className="flex-shrink-0 mt-0.5 text-gray-300 dark:text-gray-600" />
-          )}
-          <p className="text-xs leading-relaxed">
-            <span className="text-gray-400 dark:text-gray-500">
-              {turn.prediction_called === true ? 'you called it — ' : 'you predicted — '}
-            </span>
-            <span className="text-gray-600 dark:text-gray-300">{turn.prediction}</span>
-          </p>
-        </div>
-      )}
-
-      {turn.reading && (
-        <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed pl-1 italic">{turn.reading}</p>
-      )}
-
-      {/* A station turn has no reading, and this is not one — it says what
-          happened and makes no claim about the pairing. Rendered from `move_by`
-          rather than read off the row, because a sentence stored in the database
-          would be prose nobody wrote and the first thing to go stale. Grey and
-          not italic, so it does not read as the interpreter's voice. */}
-      {byStation && (
-        <p className="flex items-start gap-1.5 text-xs text-gray-400 dark:text-gray-500 leading-relaxed pl-1">
-          <Antenna size={12} className="flex-shrink-0 mt-0.5" />
-          <span>{STATION_TURN_LINE}</span>
-        </p>
-      )}
-
-      {turn.reply_offering ? (
-        <OfferingCard
-          offering={turn.reply_offering}
-          player={player}
-          label={byStation ? 'the station played' : 'came back'}
-        />
-      ) : (
-        // Only reachable for turns recorded before the reply pipeline guaranteed
-        // an answer: a legal turn is no longer persisted without one, so this is
-        // history rather than a current outcome.
-        <div className="rounded-xl border border-dashed border-gray-300 dark:border-gray-600 p-3">
-          <p className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-            <SignalZero size={13} /> No answer was recorded for this turn
-            {turn.reply_query ? ` — it reached for “${turn.reply_query}”` : ''}.
-          </p>
-        </div>
-      )}
-
-      {turn.narration && (
-        <p className="text-sm text-gray-800 dark:text-gray-200 leading-relaxed pl-1">{turn.narration}</p>
-      )}
-
-      {/* A correlation the player could not have seen from where they were standing:
-          an earlier exchange, possibly on a branch they have not visited since, that
-          this one rhymes with. */}
-      {linked && turn.link_note && (
-        <a
-          href={`#turn-${linked.turn_index}`}
-          className="flex items-start gap-1.5 pl-1 text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
-        >
-          <Link2 size={12} className="flex-shrink-0 mt-0.5" />
-          <span>
-            <span className="text-gray-400 dark:text-gray-500">rhymes with turn {linked.turn_index + 1} · </span>
-            {turn.link_note}
-          </span>
-        </a>
-      )}
-
-      {/*
-        The player's own claimed rhymes, beside the interpreter's volunteered one.
-        Same edge, claimed from the other side — so they belong in the same place,
-        visually distinguished by carrying a verdict. Three verdicts and three
-        colours, with `thin` deliberately *not* red: "something is there and it is
-        less than you said" is a real result and the one this engine produces
-        best, and colouring it as failure would be the UI disagreeing with the
-        ruling.
-      */}
-      {claims.map(claim => {
-        const otherId = claim.from_turn_id === turn.id ? claim.to_turn_id : claim.from_turn_id
-        const otherIndex = graphIndexOf?.(otherId) ?? null
-        const mine = claim.from_turn_id === turn.id
-        const tone = claim.verdict === 'holds'
-          ? 'text-emerald-600 dark:text-emerald-400'
-          : claim.verdict === 'thin'
-            ? 'text-amber-600 dark:text-amber-400'
-            : claim.verdict === 'no'
-              ? 'text-gray-500 dark:text-gray-400'
-              : 'text-gray-400 dark:text-gray-500'
-        return (
-          <div key={claim.id} className="flex items-start gap-1.5 pl-1 text-xs">
-            <Link2 size={12} className={`flex-shrink-0 mt-0.5 ${tone}`} />
-            <span className="min-w-0">
-              <span className={`font-medium ${tone}`}>
-                {claim.verdict === 'holds' ? 'holds'
-                  : claim.verdict === 'thin' ? 'thin, but there'
-                  : claim.verdict === 'no' ? 'does not hold'
-                  : 'unruled'}
-              </span>
-              <span className="text-gray-400 dark:text-gray-500">
-                {' · '}{mine ? 'you claimed' : 'claimed from'} turn{' '}
-                {otherIndex !== null ? otherIndex + 1 : '?'}
-                {' · '}
-              </span>
-              <span className="text-gray-600 dark:text-gray-300">&ldquo;{claim.note}&rdquo;</span>
-              {claim.ruling && (
-                <span className="block text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">
-                  {claim.ruling}
-                </span>
-              )}
-            </span>
-          </div>
-        )
-      })}
-
-      {/* Offered quietly and only where a claim is possible, because most turns
-          will never carry one and a button on all of them is noise. */}
-      {onClaim && claims.length === 0 && (
-        <button
-          onClick={onClaim}
-          className="flex items-center gap-1.5 pl-1 text-[11px] text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
-        >
-          <Link2 size={11} /> this rhymes with an earlier turn
-        </button>
-      )}
-
-      {/* The point of a cross-medium game: what survived, and what did not. */}
-      {(turn.carried || turn.lost) && (
-        <div className="pl-1 grid sm:grid-cols-2 gap-2">
-          {turn.carried && (
-            <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
-              <span className="text-gray-400 dark:text-gray-500">carried · </span>{turn.carried}
-            </p>
-          )}
-          {turn.lost && (
-            <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-              <span className="text-gray-400 dark:text-gray-500">lost · </span>{turn.lost}
-            </p>
-          )}
-        </div>
-      )}
-
-      {turn.facts.length > 0 && (
-        <ul className="pl-1 space-y-1">
-          {turn.facts.map((f, i) => (
-            <li key={i} className={`text-xs ${accentText} leading-relaxed flex gap-1.5`}>
-              <CheckCircle2 size={12} className="flex-shrink-0 mt-0.5" /> <span>{f}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {/* That the conversation exists at all, said once.
-
-          The offer below is perfect and unreachable: it appears only once you
-          have highlighted something, so the only players who find it are the
-          ones who already guessed it was there. Reported as "I don't see the
-          discuss panel" by someone who had a question they wanted to ask —
-          which is the whole feature failing for want of a sentence.
-
-          On the focus turn only, and gone the moment anything is selected. A
-          line under all dozen exchanges would be the other failure: a hint
-          repeated until it is furniture. */}
-      {isFocus && !selected && !discussing && (
-        <p className="mt-2 text-[10px] text-gray-400 dark:text-gray-500">
-          Highlight any line to ask about it — including what a term means, or how
-          it compares to something you already know.
-        </p>
-      )}
-
-      {/* The floating offer. Fixed-position, at the end of the selection, which
-          is where the cursor already is — a button at the top of the block would
-          be a trip back up the page for something the player asked for by
-          highlighting. Hidden once the panel is open on that same span, since the
-          panel quotes it back and two copies is noise. */}
-      {selected && discussing !== selected.text && (
-        <button
-          onClick={() => { setDiscussing(selected.text); clear() }}
-          style={{ position: 'fixed', left: selected.x, top: selected.y + 6, zIndex: 50 }}
-          className="flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-full bg-indigo-600 text-white shadow-lg hover:bg-indigo-700 transition-colors"
-        >
-          <MessageSquare size={11} /> Talk about this
-        </button>
-      )}
-
-      {discussing && (
-        <DiscussPanel
-          move={turn.move_offering}
-          reply={turn.reply_offering}
-          gameName={gameName}
-          reading={turn.reading}
-          selection={discussing}
-          onClose={() => setDiscussing(null)}
-        />
-      )}
-    </div>
-  )
-}
-
-/** World values are game-defined JSON, so render whatever shape turns up. */
-function WorldValue({ value }: { value: unknown }) {
-  if (value === null || value === undefined || value === '') {
-    return <span className="text-gray-400 dark:text-gray-500">—</span>
-  }
-  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-    return <span>{String(value)}</span>
-  }
-  if (Array.isArray(value)) {
-    if (value.length === 0) return <span className="text-gray-400 dark:text-gray-500">—</span>
-    return (
-      <ul className="space-y-1">
-        {value.slice(-6).map((v, i) => (
-          <li key={i} className="flex gap-1.5">
-            <span className="text-gray-300 dark:text-gray-600 flex-shrink-0">·</span>
-            <span><WorldValue value={v} /></span>
-          </li>
-        ))}
-      </ul>
-    )
-  }
-  if (typeof value === 'object') {
-    const entries = Object.entries(value as Record<string, unknown>)
-    if (entries.length === 0) return <span className="text-gray-400 dark:text-gray-500">—</span>
-    return (
-      <span className="space-y-0.5 block">
-        {entries.map(([k, v]) => (
-          <span key={k} className="block">
-            <span className="text-gray-400 dark:text-gray-500">{k}: </span>
-            <WorldValue value={v} />
-          </span>
-        ))}
-      </span>
-    )
-  }
-  return <span>{String(value)}</span>
-}

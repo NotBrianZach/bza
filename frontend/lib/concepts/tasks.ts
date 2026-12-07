@@ -22664,6 +22664,561 @@ export const TASKS: PracticeTask[] = [
     reference: '4',
     at: { h: '6', i: '2' },
   },
+  /*
+   * Three tasks for `quotient-groups`, one per knowledge point, all `evaluate`
+   * and all settled by exact integer arithmetic with no worker — the worker-free
+   * property this subject set at its founding and holds for the fifth concept
+   * running.
+   *
+   * THE RULABILITY ARGUMENT, AND THE TRAP THIS CONCEPT IS UNUSUALLY EXPOSED TO.
+   * The seventy-third's test is that a rulability refusal survives only where the
+   * number a task would ask for is one the learner could produce WITHOUT the
+   * concept — and here the obvious numbers all fail it in the SAME way, which is
+   * worth naming once. |G/N| is |G| ÷ |N|, and that is `g/h` from
+   * `subgroups-and-cosets` with one letter changed: a learner told a subgroup has
+   * 3 members and the group 6 produces 2 with no quotient anywhere in view. The
+   * first isomorphism theorem's |image| is likewise `i*k` from
+   * `group-homomorphisms` rearranged. So the three numbers below are chosen to be
+   * ones the quotient makes available and the two layers below cannot state at
+   * all:
+   *
+   *  - The first asks for 1+c, the smallest a normal subgroup containing a
+   *    reflection could be. It is the NEGATIVE use, which is how this subject has
+   *    used every counting result it holds. A normal subgroup must hold every
+   *    conjugate of each of its members, so holding one reflection means holding
+   *    all c of its conjugates and the identity; Lagrange then refuses the
+   *    result. At c = 3 that is 4, and 4 does not divide the triangle's 6, so no
+   *    normal subgroup of order 2 or 3 contains a reflection and the only one
+   *    that could is the whole group. The second binding is a DIFFERENT GROUP
+   *    rather than a near miss, the shape the concept below chose for its third
+   *    task: a vertex reflection of the SQUARE has 2 conjugates, giving 3, which
+   *    does not divide 8 either — so there the floor is 4, and the square really
+   *    does have a normal subgroup of 4 holding both vertex reflections. Same
+   *    argument, two sizes, and one of them lands on a subgroup that exists.
+   *  - The second asks for n/m and is the strongest of the three, because the
+   *    DIVISION is content no layer below can even pose. In the quotient
+   *    (a ∗ N)ⁿ = aⁿ ∗ N = N, so the order of a ∗ N divides the order of a — and
+   *    the ratio is how much of the order N ABSORBED. At (3, 1) the whole of r's
+   *    order is absorbed, r being inside N; at (2, 2) none of s₁'s is. Neither
+   *    number exists without a quotient to take the order IN, which is what makes
+   *    this different from `groups`' `a*a`.
+   *  - The third asks for i-1, the number of blocks other than the kernel, and
+   *    its claim is that the theorem is STRICTLY stronger than the count. Both
+   *    bindings are maps out of the INTEGERS, where |G| is infinite and
+   *    |G| = |image| × |kernel| reads infinite = i × infinite and constrains
+   *    nothing — so `i*k` is unavailable by construction and the block count
+   *    comes from the image alone. At i = 2, n ↦ (−1)ⁿ leaves one block besides
+   *    the evens, the odds; at i = 3, n ↦ rⁿ onto the triangle's rotations leaves
+   *    two besides the multiples of 3.
+   *
+   * WHY THE FIRST AND SECOND ARE NOT THE SAME TASK, both being about a member's
+   * relation to N. 1+c ASKS FOR a size N must reach, which is the first point's
+   * claim that normality is closure under conjugation; n/m ASKS FOR what the
+   * quotient did to an order, which is the second point's claim that G/N is a
+   * group of its own with orders of its own. One is a subgroup being bounded from
+   * below, the other is a member being followed upward, and no substitution turns
+   * either into the other.
+   *
+   * ONE `domainConditions` ENTRY, ON THE DIVISION, and it is vacuous under both
+   * bindings — m is an order and so at least 1. Declared for the reason
+   * `subgroups-and-cosets` gives for its own: a ruling that discarded the
+   * condition would be claiming the quotient is defined everywhere.
+   *
+   * NO `counterexample`, NO `justify`, NO `state`, NO `transform_to_form` and no
+   * `form`, `unit` or `automaticityTarget`. The reasons the four concepts below
+   * give all apply unchanged, and one is sharper here. `counterexample` looks
+   * like an excellent fit for the first point — r ∗ s₁ ∗ r⁻¹ = s₃ refutes the
+   * normality of {e, s₁} in one line — and fails for the reason it failed there:
+   * the refutation is a membership claim about a composition, which would need
+   * the operation as a declared symbol, and `parseExpression` cannot carry one.
+   * The loss is met from the other side in the worked example, where the
+   * refutation is computed out in full and then the cost of it is computed too.
+   * And a timing target would be wrong on all three: each is a decision in front
+   * of trivial arithmetic, and on the second a speed target rewards dividing two
+   * orders without asking whether the quotient is a group at all, which is the
+   * one habit the point exists to make conditional.
+   *
+   * NONE OF THE THREE IS CONSTANT: 1+c gives 4 and 3, n/m gives 3 and 1, i-1
+   * gives 1 and 2. No binding returns 0 and no reference is 0, which is the rule
+   * the gap task in `binary-operations` states.
+   */
+  {
+    id: 'the-smallest-a-normal-subgroup-holding-a-reflection-could-be-1',
+    knowledgePointId: 'normality-is-exactly-what-lets-the-blocks-be-multiplied',
+    kind: 'evaluate',
+    prompt:
+      'A subgroup N is NORMAL when g ∗ n ∗ g⁻¹ lies in N for every member n of N and every g '
+      + 'in the group — so if N holds one member it must hold every conjugate of it. Take the '
+      + 'six symmetries of an equilateral triangle and suppose N holds the reflection s₁. Its '
+      + 'conjugates are c in number, and N must hold the identity too. Evaluate 1+c at c = 3: '
+      + 'your answer is the smallest N could be, the three conjugates of s₁ being s₁, s₂ and s₃ '
+      + 'themselves. Now read it against Lagrange, which is how this subject uses a count — 4 '
+      + 'does NOT divide 6, so an N of that size cannot exist at all, and no normal subgroup of '
+      + 'order 2 or 3 contains a reflection. The only one left that could is the whole group. '
+      + 'Now evaluate the same expression at c = 2: the answer is 3, and the group is the '
+      + 'SQUARE, where a reflection through two opposite vertices has just one other conjugate. '
+      + '3 does not divide 8 either, so there the floor is the next divisor up, 4 — and the '
+      + 'square really does have a normal subgroup of four holding both of those reflections. '
+      + 'Same argument at two sizes, refusing in one case and landing on something real in the '
+      + 'other.',
+    given: '1+c',
+    variables: [
+      { name: 'c', assumptions: { integer: true, positive: true } },
+    ],
+    // Both conjugate counts recomputed as permutations of {1, 2, 3} rather than
+    // quoted. Composing left to right with r = (1 2 3) and s_i fixing vertex i:
+    // e ∗ s₁ ∗ e = s₁, r ∗ s₁ ∗ r⁻¹ = s₃, r² ∗ s₁ ∗ r⁻² = s₂, s₁ ∗ s₁ ∗ s₁ = s₁,
+    // s₂ ∗ s₁ ∗ s₂ = s₃, s₃ ∗ s₁ ∗ s₃ = s₂ — three distinct values, so c = 3 and
+    // 1 + 3 = 4. The square's eight symmetries split their four reflections into
+    // two conjugacy classes of two, the vertex pair and the edge pair, so a
+    // vertex reflection has c = 2 and 1 + 2 = 3.
+    //
+    // THE ASSUMPTIONS SAY `positive`, which is right here where it was wrong for
+    // the sign task below: c counts conjugates of a member and a member is always
+    // conjugate to itself, so c is at least 1 and nothing below that is
+    // admissible.
+    reference: '4',
+    at: { c: '3' },
+  },
+  {
+    id: 'the-factor-of-an-order-a-quotient-absorbs-1',
+    knowledgePointId: 'the-quotient-is-a-group-of-blocks-whose-kernel-is-the-subgroup',
+    kind: 'evaluate',
+    prompt:
+      'In the quotient G/N the blocks are the members, and (a ∗ N)ⁿ = aⁿ ∗ N — so if a has '
+      + 'order n then (a ∗ N)ⁿ is N, the identity of the quotient, and the order m of the block '
+      + 'a ∗ N DIVIDES n. The ratio is how much of a\'s order the subgroup absorbed. Take the '
+      + 'triangle\'s six symmetries with N = {e, r, r²}, whose quotient has two blocks. '
+      + 'Evaluate n/m at n = 3, m = 1: r has order 3, and its block is N itself, the identity '
+      + 'of the quotient, whose order is 1 — so your answer is the factor by which the order '
+      + 'collapsed, and the whole of it went. Now evaluate the same expression at n = 2, m = 2: '
+      + 'the answer is 1, because s₁ has order 2 and its block is the reflections, which squares '
+      + 'to N and so has order 2 as well — nothing was absorbed. A member inside N loses all of '
+      + 'its order and a member outside may lose none, and the ratio is a whole number either '
+      + 'way.',
+    given: 'n/m',
+    variables: [
+      { name: 'n', assumptions: { integer: true, positive: true } },
+      { name: 'm', assumptions: { integer: true, positive: true } },
+    ],
+    // `m != 0` is vacuous under both bindings — m is the order of a member of a
+    // finite group and so at least 1. Declared because this is the one expression
+    // this concept adds that divides by a symbol.
+    domainConditions: ['m != 0'],
+    // 3/1 = 3 and 2/2 = 1, both block orders computed from the quotient's table
+    // rather than from the identity. The table built in the worked example is
+    // R ∗ R = R, R ∗ F = F, F ∗ R = F, F ∗ F = R with R = {e, r, r²} the
+    // identity: r is in N so its block is R, whose order is 1; s₁ is not, so its
+    // block is F, and F ∗ F = R makes its order 2.
+    reference: '3',
+    at: { n: '3', m: '1' },
+  },
+  {
+    id: 'the-blocks-a-kernel-cuts-from-the-image-alone-1',
+    knowledgePointId: 'the-first-isomorphism-theorem-upgrades-the-count-to-an-isomorphism',
+    kind: 'evaluate',
+    prompt:
+      'The FIRST ISOMORPHISM THEOREM says G/ker(f) is isomorphic to the image of f, so the '
+      + 'kernel cuts G into exactly as many blocks as the image has members — and one of those '
+      + 'blocks is the kernel itself. Take the integers under addition and f(n) = (−1)ⁿ into '
+      + '{1, −1}: the kernel is the even integers and the image has 2 members. Evaluate i-1 at '
+      + 'i = 2: your answer is how many blocks there are BESIDES the evens, and it is the odds. '
+      + 'Notice what you did not use. |G| = |image| × |kernel| reads infinite = 2 × infinite '
+      + 'here and constrains nothing at all, so the count the layer below gives cannot produce '
+      + 'this number — the image alone did. Now evaluate the same expression at i = 3, sending '
+      + 'n to rⁿ in the triangle\'s three rotations: the image is {e, r, r²}, the kernel is the '
+      + 'multiples of 3, and the answer is 2. The group is infinite both times and the quotient '
+      + 'is pinned exactly both times, which is the whole difference between an isomorphism and '
+      + 'a product of two sizes.',
+    given: 'i-1',
+    variables: [
+      { name: 'i', assumptions: { integer: true, positive: true } },
+    ],
+    // 2 − 1 = 1 and 3 − 1 = 2, and both kernels were checked rather than quoted.
+    // n ↦ (−1)ⁿ satisfies the one equation because (−1)^(a+b) = (−1)^a × (−1)^b;
+    // it sends n to 1 exactly when n is even, so the kernel is the evens and the
+    // two blocks are the evens and the odds, with odd + odd even matching
+    // (−1) × (−1) = 1. n ↦ rⁿ satisfies it because r^(a+b) = rᵃ ∗ rᵇ; it sends n
+    // to e exactly when 3 divides n, so the kernel is the multiples of 3 and the
+    // three blocks are the integers leaving remainder 0, 1 and 2.
+    //
+    // WHY BOTH BINDINGS LEAVE THE FINITE CASE BEHIND. Every other second binding
+    // in this subject changes figure or changes map inside a finite group. The
+    // content here is that the theorem outruns the count, and a finite group
+    // cannot show it: the sign map's own quotient has order 2, and with only one
+    // group of order 2 in existence the count already forced the answer. So both
+    // bindings are infinite, and the worked example says so rather than leaving a
+    // reader to wonder why the triangle was dropped.
+    reference: '1',
+    at: { i: '2' },
+  },
+  /*
+   * Three tasks for `group-actions`, one per knowledge point, all `evaluate` and
+   * all settled by exact integer arithmetic with no worker — the worker-free
+   * property this subject set at its founding and holds for the sixth concept
+   * running.
+   *
+   * THE RULABILITY ARGUMENT, RANKED, BECAUSE THE THREE ARE NOT EQUALLY STRONG
+   * AND SAYING SO IS CHEAPER THAN HAVING A SUCCESSOR DISCOVER IT. The
+   * seventy-third's test is that the number a task asks for must not be one the
+   * learner could produce WITHOUT the concept.
+   *
+   *  - The THIRD is the strongest. t/g divides a FIXED-POINT TOTAL by the order,
+   *    and a fixed-point total does not exist until there is a set being acted
+   *    on — no layer below can pose it, and the prompt shows the obvious rival
+   *    failing in the same breath, 8 ÷ 6 being no whole number. At (24, 6) the
+   *    answer is 4 and lists out; at (60, 6) it is 10 and is checked against
+   *    `counting-principles` instead of by listing twenty-seven.
+   *  - The SECOND is strong but wears the shape of the trap the seventy-eighth
+   *    named: g/o is `g/h` from `subgroups-and-cosets` with a letter changed. The
+   *    quantity is not. It is a count of group members over a PAIR OF POINTS of a
+   *    set the layer below does not have, and that there is one number at all —
+   *    the same for every target in the orbit — IS the theorem rather than an
+   *    application of it. The second binding also changes the figure AND the set
+   *    acted on, the square's eight symmetries on its two diagonals, so no single
+   *    division of a group by a subgroup is being rehearsed twice.
+   *  - The FIRST is the weakest of the three and is kept deliberately. n-s is a
+   *    difference of two counts and the arithmetic is nothing; what the concept
+   *    supplies is the only reason to ask. In the layer below, |G| − |H| is
+   *    always a multiple of |H|, so "what does the leftover split into" has a
+   *    forced answer there and an open one here: both bindings come apart
+   *    unevenly, 3 as 1 and 2, then 4 as 1 and 3. The alternative was to ask for
+   *    the orbit COUNT, and that is not available — 3 orbits is not a function of
+   *    6 points and an orbit size of 3, so an expression over a binding cannot
+   *    produce it without the orbits being handed over first, which would make
+   *    the prompt the answer.
+   *
+   * WHY THE FIRST AND SECOND ARE NOT THE SAME TASK, both being a count against an
+   * orbit size. n-s ASKS FOR what is outside one orbit, which is the first
+   * point's claim that the orbits partition without being forced equal; g/o ASKS
+   * FOR how many members land on one target, which is the second point's claim
+   * that those members are a coset. One looks across the orbits and the other
+   * looks inside the group, and no substitution turns either into the other.
+   *
+   * TWO `domainConditions` ENTRIES, ON THE TWO DIVISIONS, and both are vacuous
+   * under every binding — an orbit contains the point it is the orbit of, so
+   * o is at least 1, and a group contains its identity, so g is at least 1.
+   * Declared for the reason `subgroups-and-cosets` gives for its own: a ruling
+   * that discarded the condition would be claiming the quotient is defined
+   * everywhere.
+   *
+   * NO `counterexample`, NO `justify`, NO `state`, NO `transform_to_form` and no
+   * `form`, `unit` or `automaticityTarget`. The reasons the five concepts below
+   * give all apply unchanged. `counterexample` is the near miss again — "{e, s₁}
+   * is the stabiliser of vertex 1, and r is not in it" is a membership claim
+   * about where a symmetry sends a vertex, which would need the action as a
+   * declared symbol and `parseExpression` cannot carry one. The loss is met in
+   * the worked examples, where every stabiliser is computed member by member. A
+   * timing target would be wrong on all three and worst on the third: speed
+   * there rewards dividing two numbers that have been handed over, where the
+   * whole content is which total may be divided at all.
+   *
+   * NONE OF THE THREE IS CONSTANT: n-s gives 3 and 4, g/o gives 2 and 4, t/g
+   * gives 4 and 10. No binding returns 0 and no reference is 0, which is the rule
+   * the gap task in `binary-operations` states.
+   */
+  {
+    id: 'the-points-lying-outside-one-orbit-1',
+    knowledgePointId: 'an-action-is-one-equation-again-and-its-orbits-partition-unequally',
+    kind: 'evaluate',
+    prompt:
+      'An ACTION\'s orbits partition the set it acts on, but nothing forces them to the same '
+      + 'size — which is the one thing a subgroup\'s cosets always are. Take the six symmetries '
+      + 'of an equilateral triangle acting on THEMSELVES by conjugation, x·g = g⁻¹ ∗ x ∗ g, so '
+      + 'the set being acted on has n = 6 points. Evaluate n-s at n = 6, s = 3, where 3 is the '
+      + 'size of the orbit of a reflection — the three reflections, which is the conjugate '
+      + 'count `quotient-groups` asked for: your answer is how many of the six lie OUTSIDE that '
+      + 'orbit. Those are not one further orbit and not three orbits of one; they are {e} on '
+      + 'its own and the two rotations together, of sizes 1 and 2. Now evaluate the same '
+      + 'expression at s = 2, the orbit of a rotation: the answer is 4, and those four come '
+      + 'apart as 1 and 3. Either way the leftover splits unevenly — where a subgroup of 3 in a '
+      + 'group of 6 leaves exactly one more block of 3, and a subgroup of 2 leaves exactly two '
+      + 'more blocks of 2, because cancelling forces it.',
+    given: 'n-s',
+    variables: [
+      { name: 'n', assumptions: { integer: true, positive: true } },
+      { name: 's', assumptions: { integer: true, positive: true } },
+    ],
+    // Both orbits recomputed as permutations of {1, 2, 3} rather than quoted,
+    // composing left to right with r = (1 2 3) and s_i fixing vertex i, and with
+    // the action x·g = g⁻¹ ∗ x ∗ g. For x = s₁: by e and by s₁ it is s₁; by r,
+    // r² ∗ s₁ ∗ r = s₂; by r², r ∗ s₁ ∗ r² = s₃; by s₂, s₂ ∗ s₁ ∗ s₂ = s₃; by s₃,
+    // s₃ ∗ s₁ ∗ s₃ = s₂ — so the orbit is {s₁, s₂, s₃} and s = 3, leaving 3. For
+    // x = r: s₁ ∗ r ∗ s₁ = r², and conjugating by a rotation returns r, so the
+    // orbit is {r, r²} and s = 2, leaving 4. The leftovers are {e} ∪ {r, r²} and
+    // {e} ∪ {s₁, s₂, s₃}, which is where the 1 and 2 and the 1 and 3 come from.
+    //
+    // `positive` is right on both: n counts the points of a non-empty set and s
+    // an orbit, which contains the point it belongs to, so neither can be 0.
+    reference: '3',
+    at: { n: '6', s: '3' },
+  },
+  {
+    id: 'the-members-carrying-one-point-to-one-target-1',
+    knowledgePointId: 'the-stabiliser-is-a-subgroup-and-the-orbit-labels-its-cosets',
+    kind: 'evaluate',
+    prompt:
+      'ORBIT–STABILISER says |G| = |orbit| × |stabiliser|, so the number of members fixing a '
+      + 'point is g/o — and since the members carrying that point to one particular target are '
+      + 'a COSET of the stabiliser, the same number is how many carry it to any ONE target in '
+      + 'its orbit. Take the triangle\'s six symmetries acting on its three vertices, so g = 6, '
+      + 'and vertex 1 can be sent to all three, so o = 3. Evaluate g/o at g = 6, o = 3: your '
+      + 'answer is how many of the six carry vertex 1 to vertex 2, and they are r and s₃ — the '
+      + 'coset {e, s₁} ∗ r. Now evaluate the same expression at g = 8, o = 2: the group is the '
+      + 'SQUARE\'s eight symmetries and the set is its two DIAGONALS, where a diagonal can only '
+      + 'go to itself or to the other one, and the answer is 4 — the two quarter-turns and the '
+      + 'two reflections in the lines through opposite edge midpoints. A larger stabiliser '
+      + 'against a smaller orbit, with the same product both times.',
+    given: 'g/o',
+    variables: [
+      { name: 'g', assumptions: { integer: true, positive: true } },
+      { name: 'o', assumptions: { integer: true, positive: true } },
+    ],
+    // Vacuous under both bindings — an orbit contains the point it is the orbit
+    // of, so o is at least 1. Declared because this is one of the two
+    // expressions this concept adds that divide by a symbol.
+    domainConditions: ['o != 0'],
+    // 6/3 = 2 and 8/2 = 4, both stabilisers checked rather than quoted. On the
+    // vertices, e and s₁ fix vertex 1 while r, r², s₂ and s₃ move it, so the
+    // stabiliser is 2 and the three cosets are {e, s₁}, {r, s₃} and {r², s₂},
+    // one per vertex. On the square's diagonals, the half-turn sends 1→3 and
+    // 2→4 so both diagonals go to themselves; the reflection in 1–3 swaps 2 and
+    // 4, so it too fixes both; with the identity that is a stabiliser of 4, and
+    // the remaining four — r, r³ and the two edge-midline reflections — swap
+    // them, which is 8 ÷ 2 = 4 again from the other side.
+    reference: '2',
+    at: { g: '6', o: '3' },
+  },
+  {
+    id: 'the-orbit-count-from-the-fixed-point-total-1',
+    knowledgePointId: 'the-orbits-are-counted-by-dividing-the-fixed-point-total',
+    kind: 'evaluate',
+    prompt:
+      'BURNSIDE\'S LEMMA says the number of orbits is the fixed-point total divided by the '
+      + 'order of the group, t/g. Colour the three vertices of an equilateral triangle with two '
+      + 'colours: there are 2³ = 8 colourings, and 8 ÷ 6 is not a whole number, so the answer '
+      + 'is NOT the set divided by the group. Count instead what each symmetry leaves alone — a '
+      + 'colouring survives a symmetry exactly when it is constant on each cycle of it, so the '
+      + 'identity leaves 2³ = 8, each rotation 2¹ = 2 and each reflection 2² = 4. Evaluate t/g '
+      + 'at t = 24, g = 6, the total being 8 + 2 + 2 + 4 + 4 + 4: your answer is the number of '
+      + 'colourings up to symmetry, and it checks by listing — all black, two black, one black, '
+      + 'none. Now evaluate the same expression at t = 60, g = 6: three colours instead of two, '
+      + 'where the identity leaves 3³ = 27, each rotation 3 and each reflection 3² = 9, and the '
+      + 'answer is 10. Both totals divide by 6 exactly where neither 8 nor 27 does, and the '
+      + 'proof says why — each orbit puts one whole copy of the group into that total.',
+    given: 't/g',
+    variables: [
+      { name: 't', assumptions: { integer: true, positive: true } },
+      { name: 'g', assumptions: { integer: true, positive: true } },
+    ],
+    // Vacuous under both bindings — a group contains its identity, so g is at
+    // least 1, and the identity fixes everything, so t is at least |X|.
+    domainConditions: ['g != 0'],
+    // 24/6 = 4 and 60/6 = 10, both totals recomputed cycle by cycle rather than
+    // quoted. On the vertices the identity has three cycles, each rotation is a
+    // single 3-cycle and each reflection is a fixed vertex plus a swapped pair,
+    // so with k colours the counts are k³, k, k, k², k², k². At k = 2 that is
+    // 8 + 2 + 2 + 4 + 4 + 4 = 24 and at k = 3 it is 27 + 3 + 3 + 9 + 9 + 9 = 60.
+    // Both answers were checked independently of the lemma: the six symmetries
+    // realise every rearrangement of three vertices, so an orbit is a MULTISET
+    // of colours, and the multisets of size three from k colours number 4 at
+    // k = 2 and 10 at k = 3.
+    reference: '4',
+    at: { t: '24', g: '6' },
+  },
+  /*
+   * Three tasks for `finite-group-classification`, one per knowledge point, all
+   * `evaluate` and all settled by exact integer arithmetic with no worker — the
+   * worker-free property this subject set at its founding and holds for the
+   * SEVENTH concept running.
+   *
+   * THE RULABILITY ARGUMENT, RANKED, because the three are not equally strong
+   * and saying so is cheaper than having a successor discover it. The
+   * seventy-third's test is that the number a task asks for must not be one the
+   * learner could produce WITHOUT the concept.
+   *
+   *  - The FIRST is the strongest this subject has had. n^(p-1) counts the
+   *    p-tuples of members whose product in order is the identity, and that set
+   *    does not exist below this concept — the exponent being one short of p is
+   *    itself the content, the last entry being forced to invert the others. A
+   *    learner who has not met the argument has no reason to raise 6 to the 2
+   *    rather than to the 3, and the wrong exponent is the obvious error rather
+   *    than an unlikely one. The second binding changes BOTH the group and the
+   *    prime, 12 and 2, where the first is 6 and 3.
+   *  - The THIRD is strong and is the only one of the three whose answer
+   *    SEPARATES two objects rather than describing one. 2^k-1 counts the
+   *    members of order 2 in a product of k two-element cyclic factors, and the
+   *    use made of it is that 1, 3 and 7 are different — which is what shows the
+   *    three abelian groups of order 8 are three groups. `group-homomorphisms`
+   *    supplies the only step that makes the count mean anything, an isomorphism
+   *    preserving every member's order, and nothing below has a direct product
+   *    to count in.
+   *  - The SECOND is the weakest and is kept deliberately, the same position
+   *    `group-actions`' first task occupies. k*(p-1) is a product of two small
+   *    numbers and the arithmetic is nothing; what the concept supplies is the
+   *    only reason the product is a count of ANYTHING — that distinct subgroups
+   *    of prime order meet in the identity alone, so the contributions add with
+   *    no overlap. Below this concept the number of members of a given order is
+   *    not a function of any available quantity. The alternative was to ask for
+   *    n_p itself, and that is not available: Sylow leaves 1 or 4 at order 12,
+   *    so no expression over a binding can produce it without the answer being
+   *    handed over in the prompt.
+   *
+   * WHY THE SECOND AND THIRD ARE NOT THE SAME TASK, both being a count of
+   * members of a given order. k*(p-1) asks what a FAMILY OF SUBGROUPS uses up,
+   * which is the second point's claim that a Sylow count constrains the rest of
+   * the group; 2^k-1 asks what a SINGLE GROUP contains, which is the third
+   * point's claim that the count is an isomorphism invariant. One looks at
+   * subgroups and the other inside one group, and no substitution turns either
+   * into the other. Nor is the second `g/h` from `subgroups-and-cosets` with
+   * letters changed, the shape the seventy-eighth warned about: it is not a
+   * division at all.
+   *
+   * NO `domainConditions` ON ANY OF THE THREE, which breaks this subject's run
+   * of declaring them. The reason is that none of the three expressions divides
+   * by a symbol — the two earlier concepts declared conditions on exactly their
+   * divisions and said so. There is nothing here a ruling could discard.
+   *
+   * NO `counterexample`, NO `justify`, NO `state`, NO `transform_to_form` and no
+   * `form`, `unit` or `automaticityTarget`. The reasons the six concepts above
+   * give all apply unchanged. `counterexample` is the near miss again and it is
+   * a worse miss here than anywhere: "6 divides 12 and the tetrahedron's
+   * rotations have no subgroup of 6" is the first point's whole content and is a
+   * claim about a SUBGROUP, which `parseExpression` cannot carry as a symbol.
+   * The loss is met in the worked example, where the eight rotations of order 3
+   * are driven into the hypothetical subgroup one step at a time. A timing
+   * target would be wrong on all three and worst on the third, where speed
+   * rewards raising 2 to a handed-over k while the content is which k the group
+   * has.
+   *
+   * NONE OF THE THREE IS CONSTANT: n^(p-1) gives 36 and 12, k*(p-1) gives 8 and
+   * 4, 2^k-1 gives 3 and 7. No binding returns 0 and no reference is 0, which is
+   * the rule the gap task in `binary-operations` states.
+   */
+  {
+    id: 'the-tuples-whose-product-is-the-identity-1',
+    knowledgePointId: 'a-prime-divisor-forces-a-member-and-a-general-divisor-does-not',
+    kind: 'evaluate',
+    prompt:
+      'CAUCHY\'S THEOREM is proved by counting the p-tuples (a₁, …, a_p) of a group\'s members '
+      + 'whose product IN ORDER is the identity. There are n^(p-1) of them, not n^p: the first '
+      + 'p − 1 entries are a free choice and the last is then forced, being the one member that '
+      + 'inverts the product of the others. Take the six symmetries of an equilateral triangle '
+      + 'and p = 3, so n = 6. Evaluate n^(p-1) at n = 6, p = 3: your answer is how many triples '
+      + '(a, b, c) of symmetries satisfy a ∗ b ∗ c = e. Shifting such a triple to (b, c, a) '
+      + 'keeps it in the set, since b ∗ c ∗ a is a⁻¹ ∗ (a ∗ b ∗ c) ∗ a and a conjugate of the '
+      + 'identity is the identity, so the three shifts act on it and every orbit has size 1 '
+      + 'or 3. The three of size 1 are the CONSTANT triples — e, r and r² being the members '
+      + 'whose cube is the identity — and the other 33 make 11 orbits of three, so 3 divides '
+      + 'your answer and divides 33 and therefore divides 3. Now evaluate the same expression '
+      + 'at n = 12, p = 2: the group is the twelve ROTATIONS of a regular tetrahedron, the '
+      + 'tuples are the pairs (a, b) with a ∗ b = e, and the answer is 12 — one per member, '
+      + 'since b is always a⁻¹. The constant ones there are the 4 members with a ∗ a = e, the '
+      + 'identity and the three half-turns, and 4 is divisible by 2 exactly as the argument '
+      + 'promises.',
+    given: 'n^(p-1)',
+    variables: [
+      { name: 'n', assumptions: { integer: true, positive: true } },
+      { name: 'p', assumptions: { integer: true, positive: true } },
+    ],
+    // 6^2 = 36 and 12^1 = 12, both recomputed rather than quoted. At (6, 3) the
+    // triples are counted by choosing a and b freely — 36 ways — and c is then
+    // the inverse of a ∗ b; the constant ones are (e,e,e), (r,r,r) and (r²,r²,r²)
+    // since the three reflections have order 2, so 3 of them, and 36 − 3 = 33
+    // splits into 11 orbits of three. At (12, 2) the pairs are (a, a⁻¹), one per
+    // member, so 12; the constant ones need a = a⁻¹, which in the tetrahedron's
+    // rotation group is the identity and the three edge-axis half-turns, so 4.
+    // Both constant counts are divisible by their p, which is the step the
+    // theorem turns on, and both are greater than 1, so each group really does
+    // contain a member of that prime order — the two rotations of order 3 in the
+    // triangle's six, the three half-turns in the tetrahedron's twelve.
+    //
+    // `positive` is right on both: n counts a group, which contains its
+    // identity, and p is a prime.
+    reference: '36',
+    at: { n: '6', p: '3' },
+  },
+  {
+    id: 'the-order-p-members-a-sylow-family-uses-up-1',
+    knowledgePointId: 'sylow-gives-the-prime-power-subgroups-and-the-count-constrains-the-rest',
+    kind: 'evaluate',
+    prompt:
+      'SYLOW counts the subgroups of order p^a, and the count constrains the REST of the group '
+      + 'because distinct subgroups of PRIME order meet in the identity alone — an overlap\'s '
+      + 'order divides p by Lagrange, and p itself would make them the same subgroup. So k of '
+      + 'them contribute k*(p-1) members of order p with nothing counted twice. Take a group of '
+      + 'order 12 = 2² · 3, where Sylow leaves n_3 at 1 or 4 — the divisors of 4 that leave '
+      + 'remainder 1 on division by 3. Evaluate k*(p-1) at k = 4, p = 3: your answer is how many '
+      + 'of the twelve have order 3 in that case. With the identity that is 9, so only 12 − 9 = '
+      + '3 members remain, and a subgroup of order 4 needs exactly 3 non-identity members none '
+      + 'of which has order 3 — so there is one place for it and n_2 is forced to 1 by this '
+      + 'count rather than by either Sylow condition. The twelve rotations of a regular '
+      + 'tetrahedron are that case: 8 of order 3, the identity and three half-turns, 8 + 3 + 1 = '
+      + '12. Now evaluate the same expression at k = 1, p = 5: the group has order 15, where '
+      + 'both Sylow counts are forced to 1, and the answer is 4 — the non-identity members of '
+      + 'the single subgroup of order 5.',
+    given: 'k*(p-1)',
+    variables: [
+      { name: 'k', assumptions: { integer: true, positive: true } },
+      { name: 'p', assumptions: { integer: true, positive: true } },
+    ],
+    // 4 × 2 = 8 and 1 × 4 = 4, both checked against a group that realises the
+    // case rather than quoted. At (4, 3): the tetrahedron's rotation group has
+    // four subgroups of order 3, one about each vertex-to-face axis, and its
+    // members of order 3 number 8 — two per axis — which is the count this
+    // product makes. The three remaining members are the edge-axis half-turns,
+    // and together with the identity they are closed under composition, so they
+    // are the single Sylow 2-subgroup the count forced. At (1, 5): n_5 = 1
+    // because the divisors of 3 are 1 and 3 and 3 does not leave remainder 1 on
+    // division by 5, so the one subgroup of order 5 contributes its 4
+    // non-identity members, every one of order 5 since 5 is prime.
+    //
+    // `positive` on both: k counts at least one subgroup, Sylow guaranteeing it,
+    // and p is a prime so p − 1 is at least 1.
+    reference: '8',
+    at: { k: '4', p: '3' },
+  },
+  {
+    id: 'the-order-two-members-of-a-product-of-two-element-factors-1',
+    knowledgePointId: 'the-finite-abelian-groups-of-an-order-are-a-list-indexed-by-partitions',
+    kind: 'evaluate',
+    prompt:
+      'THE FINITE ABELIAN GROUPS of an order are a complete list: factor the order into prime '
+      + 'powers, partition each exponent, multiply the counts. Order 8 = 2³ gives the three '
+      + 'partitions of 3 — 3, then 2 + 1, then 1 + 1 + 1 — so the groups are C_8, C_4 × C_2 and '
+      + 'C_2 × C_2 × C_2. What shows those are THREE groups and not one written three ways is a '
+      + 'count an isomorphism cannot change, every isomorphism preserving every member\'s order. '
+      + 'In a direct product of k factors of two members each, a pair has order 2 exactly when '
+      + 'it is not the identity and every slot squares to its own identity — all 2^k of them do, '
+      + 'so the count is 2^k-1. Evaluate 2^k-1 at k = 2: your answer is how many members of '
+      + 'C_2 × C_2 have order 2, which is also the count for C_4 × C_2, whose first slot offers '
+      + 'the identity and the half-turn and whose second offers both of its members. Now '
+      + 'evaluate the same expression at k = 3: the group is C_2 × C_2 × C_2 and the answer is '
+      + '7, every member but the identity. C_8 has just 1, its half-turn alone. So the three '
+      + 'counts are 1, 3 and 7, three different numbers, and the three groups are genuinely '
+      + 'three — while the square\'s eight symmetries have 5, and are not abelian, and are on no '
+      + 'such list at all.',
+    given: '2^k-1',
+    variables: [
+      { name: 'k', assumptions: { integer: true, positive: true } },
+    ],
+    // 2² − 1 = 3 and 2³ − 1 = 7, both recomputed over the products rather than
+    // quoted. C_4 × C_2 has 4 × 2 = 8 members, of which those squaring to the
+    // identity are the 2 × 2 pairs whose first slot is the identity or the
+    // half-turn and whose second is either member; dropping the identity leaves
+    // 3. C_2 × C_2 × C_2 has 8 members all squaring to the identity, so 7 of
+    // order 2. C_8 has one member of order 2, the half-turn, which is k = 1 and
+    // 2¹ − 1 = 1 — the three counts 1, 3 and 7 therefore being 2^k − 1 at
+    // k = 1, 2 and 3, one per partition of the exponent 3. The square's eight
+    // symmetries were counted too: the half-turn and four reflections give 5,
+    // which is none of the three and is not of the form 2^k − 1, as it cannot
+    // be, that group not being abelian.
+    //
+    // `positive` on k: a product with no factors is the one-member group and
+    // has no member of order 2, so the expression is about k at least 1.
+    reference: '3',
+    at: { k: '2' },
+  },
 ]
 
 /**

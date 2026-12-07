@@ -4026,19 +4026,28 @@ const ABSTRACT_ALGEBRA: MapArea = {
   covers:
     'Rings and fields, and what a group does once its subgroups are allowed to be special: what ' +
     'follows from the axioms ' +
-    'alone, up to the Galois correspondence and why the quintic has no formula. FOUR layers are ' +
-    'the ones this area no longer holds, all four of them `operations-and-axioms`. The axioms ' +
+    'alone, up to the Galois correspondence and why the quintic has no formula. SEVEN layers ' +
+    'are the ones this area no longer holds, all seven of them `operations-and-axioms`. The axioms ' +
     'themselves — closure, associativity, an identity and inverses, as four separable demands on ' +
     'a rule — went at the seventy-fourth promotion. The GROUP they add up to went at the ' +
     'seventy-fifth, along with the symmetries of a figure read as one and the order of a member. ' +
     'Looking INSIDE a group for the first time — subgroups, cosets and Lagrange\'s theorem — ' +
     'went at the seventy-sixth. And putting two groups SIDE BY SIDE — a homomorphism as the one ' +
     'equation that respects an operation, the kernel as the measure of what it loses, and ' +
-    'isomorphism as nothing lost and nothing missed — went at the seventy-seventh. ' +
-    'What begins here is the point at which which subgroup you have starts to matter: normal ' +
-    'subgroups, the quotients they make and the first isomorphism theorem that identifies the ' +
-    'two, group actions, and what happens when a second operation arrives. Everything below ' +
-    'still rests on all four departed layers.',
+    'isomorphism as nothing lost and nothing missed — went at the seventy-seventh. And making ' +
+    'the BLOCKS into a group — a normal subgroup as exactly what lets cosets be multiplied, the ' +
+    'quotient they then form, and the first isomorphism theorem identifying that quotient with ' +
+    'an image — went at the seventy-eighth. And what a group does to something OTHER than ' +
+    'itself — an action as a homomorphism into the rearrangements of a set, the orbits it cuts ' +
+    'that set into, the stabiliser whose cosets an orbit labels, and Burnside\'s count of ' +
+    'arrangements up to symmetry — went at the seventy-ninth. And how far the ORDER ALONE pins ' +
+    'a finite group down — Cauchy forcing a member of every prime order, the converse of ' +
+    'Lagrange failing at 6 in a group of 12, Sylow\'s count of the prime-power subgroups, and ' +
+    'the finite abelian groups as a complete list indexed by partitions — went at the ' +
+    'eightieth. ' +
+    'What begins here is what a group looks like once it is carried onto matrices, and what ' +
+    'happens when a second operation arrives. ' +
+    'Everything below still rests on all seven departed layers.',
   /*
    * ── THE FIRST DEPARTURE FROM THIS AREA, AND IT TOOK THE ROOT ─────────────
    *
@@ -4306,7 +4315,8 @@ const ABSTRACT_ALGEBRA: MapArea = {
    * most confusable concepts of a subject together while every suite stays green.
    *
    * ONE EDGE OUT OF THE DEPARTING NODE, AND IT RESOLVES UNTOUCHED.
-   * `quotient-groups` — still a node, directly below in this array — declares
+   * `quotient-groups` — a node when this was written, and a concept of
+   * `operations-and-axioms` since the seventy-eighth — declares
    * `needs: ['group-homomorphisms']` at its OWN end, and an edge is owned by the
    * node that declares it. So `composeAtlas` resolves it across the file boundary
    * with nothing moved, and the gate is SUBSTITUTED rather than lost.
@@ -4322,6 +4332,267 @@ const ABSTRACT_ALGEBRA: MapArea = {
    * seventy-sixth recorded its own refill as THIN precisely because this node was
    * one step from material and would take the slot straight back out. `authored`
    * is unchanged at one. The refill is argued in armature.ts.
+   *
+   * ── THE FIFTH DEPARTURE, AND THE FIRST ONE A PERSON ORDERED ───────────────
+   *
+   * `quotient-groups` is now the fifth concept of `operations-and-axioms`, and
+   * ELEVEN NODES BECOME TEN. What is different about this one is not the shape —
+   * the shape is the cheapest there is, for the third time in four departures —
+   * but the authority. The four above were chosen by the promotion that made
+   * them; this node was BLOCKED, by a clause in the host subject's own `covers`
+   * declining normal subgroups and quotients "and with them the FIRST
+   * ISOMORPHISM THEOREM", and eighteen consecutive runs declined to promote
+   * anything rather than overturn it. A person overturned it on 2026-12-05 and
+   * said what to write in its place, which is why the `covers` rewrite below is
+   * narrower than an authoring run would have dared make it.
+   *
+   * WHAT THE RULING SAID, because a successor reading only this file would
+   * otherwise re-derive it. The clause was WELL FORMED — it carried a real
+   * layering argument and did not refuse its own promotion — so this is an
+   * overturn on the merits rather than a repair of something ill formed. The
+   * ground was that the host already ships every ingredient of the theorem: the
+   * kernel as a subgroup, the members over one image value as a coset of it, and
+   * |G| = |image| × |kernel|. Holding all three and declining only the sentence
+   * that says those cosets themselves compose is a cut through the middle of one
+   * argument, which is the move the seventy-seventh refused to make one layer
+   * down. AND THE CEILING IS NOW FIXED rather than moved again: the boundary is
+   * ONE OPERATION, stated once in the host's `covers`, and the ring clause is
+   * what states it. A successor must not write a fresh clause declining whatever
+   * sits above this — that instruction is the other half of the ruling and the
+   * reason this promotion added no new decline to either file.
+   *
+   * NOTHING STRANDED, THE CHEAPEST SHAPE, FOR THE THIRD TIME IN FOUR. The
+   * departing node declared `needs: ['group-homomorphisms']` and nothing else,
+   * and that endpoint is a concept of the subject it joined — so the edge is an
+   * ordinary `prerequisite` in `OPERATIONS_AND_AXIOMS.edges`, the fourth that
+   * array holds, and no `links` entry was needed.
+   *
+   * NOTHING WAS HANDED BACK, checked rather than assumed, and the check is the
+   * same one every departure from here has run: a `links` entry exists because
+   * its area owned NEITHER end, so if the promoted node lands in the same
+   * ontology as the far end that entry becomes an ordinary `needs` there and
+   * must be DELETED, two identical edges in the composed graph being something
+   * `composeAtlas` does not notice. All three entries were re-read against this
+   * node — `functions-formally` and `isometries-and-symmetry` point at
+   * `binary-operations`, `relations` points at `subgroups-and-cosets` — so no
+   * far end is the departing node and `links` stays at three.
+   *
+   * AND NO `confusedWith`, NO `exercises`, NO `encompasses` ON THE NODE, checked
+   * ON it before deletion and in the other direction too: nothing on the map and
+   * nothing authored named it in any of the three. That is the check no suite
+   * performs, because `expandEdges` turns `confusedWith` into an
+   * `interferes_with` edge which constrains SELECTION rather than gating — so
+   * deleting a node carrying one frees the scheduler to introduce the two most
+   * confusable concepts of a subject together while every suite stays green.
+   *
+   * TWO EDGES OUT OF THE DEPARTING NODE, AND BOTH RESOLVE UNTOUCHED — the first
+   * departure from here to have more than one. `group-actions` declares
+   * `needs: ['quotient-groups', 'counting-principles']` and `galois-theory`
+   * declares `needs: ['field-extensions', 'quotient-groups']`, both at their OWN
+   * end, and an edge is owned by the node that declares it. So `composeAtlas`
+   * resolves both across the file boundary with nothing moved, and each gate is
+   * SUBSTITUTED rather than lost: both used to stop at an empty node and now
+   * stop at a concept with material.
+   *
+   * THE ROOT SET HELD AT TWO WHILE A MEMBER TURNED OVER, for the THIRD
+   * consecutive departure from this area. The departing node was the only
+   * in-area prerequisite of `group-actions`, so that node inherits the place
+   * exactly; `rings` is untouched and stays. One out, one in — and the size has
+   * now been unchanged across three departures while the membership turned over
+   * twice, which is why tests/atlas.mjs asserts the names.
+   *
+   * TEN NODES AND FIVE OF HEADROOM, AND STILL NO `departed` ARRAY. The floor
+   * counts `nodes.length + (departed?.length ?? 0)` and absence reads as zero,
+   * so the field is only for areas drained near the literal of five, and the
+   * deadline the fifty-first set is unchanged: declare one at SIX. That is FOUR
+   * departures away rather than one, the figure the seventy-seventh left having
+   * been wrong about its own arithmetic — eleven nodes is five above six, not
+   * one. Recorded because the wrong number is the kind a successor acts on.
+   *
+   * WHAT IT COST THE ARMATURE IS ONE SLOT, THE FOURTH IN FOUR PROMOTIONS, and
+   * this one is the NESTING slot — `quotient-groups` was Tellgrad's second
+   * anchor. `authored` is unchanged at one for the fourth time. The refill is
+   * `ideals-and-quotient-rings` and it is argued in armature.ts, where the
+   * durability argument turns on the ring clause the same ruling DECLINED to
+   * overturn.
+   *
+   * ── THE SIXTH DEPARTURE: `group-actions`, AT THE SEVENTY-NINTH ────────────
+   *
+   * TEN NODES BECOME NINE, and the node is now the whole of the fifth concept of
+   * `operations-and-axioms` in lib/concepts/ontology-structure.ts. The rule that
+   * forces a MOVE rather than a fill-in is stated at the head of this area's
+   * first departure above and has not changed: `atlasProblems` rejects a map
+   * node whose id collides with an authored concept, and the shadowing copy
+   * carries no knowledge points, so leaving the node here would make a fully
+   * authored concept report itself as unwritten.
+   *
+   * ONE STRANDED EDGE, AND THIS AREA'S FOURTH `links` ENTRY. The departing node
+   * declared `needs: ['quotient-groups', 'counting-principles']`. The first is a
+   * concept of the subject it joined, so that edge is an ordinary `prerequisite`
+   * in `OPERATIONS_AND_AXIOMS.edges`. `counting-principles` is a concept of
+   * `counting-and-arrangements`, and an authored ontology may name only concepts
+   * it contains — naming it there is exactly what `ontologyProblems` reports as
+   * an unknown endpoint — so it is the fourth entry below, filed with the area
+   * that OWNED the departing node rather than with the subject holding the far
+   * end. BOTH ENDS ARE AUTHORED, so it gates from the moment it exists, which is
+   * the unusual case for a stranded edge and the same as the third entry's.
+   *
+   * THE HOST WAS A TIE AT ONE STRANDED EDGE, broken by the seventy-fourth's
+   * area-root argument rather than by the cost rule. `counting-and-arrangements`
+   * holds `counting-principles` and `operations-and-axioms` holds
+   * `quotient-groups`, so each host strands exactly one. What decided it is that
+   * every remaining node of this area stands on the `operations-and-axioms`
+   * chain, and `finite-group-classification` names the departing node as its
+   * ONLY prerequisite: filed into a counting subject, the next departure from
+   * here would have stranded an edge back across a subject boundary, and so
+   * would the one after it. The argument is argued in full in that file's header,
+   * with the host sweep that preceded it — `counting-and-arrangements` has never
+   * written a sentence claiming orbit counting, and silence is not a host.
+   *
+   * TWO EDGES INTO THE DEPARTING NODE, BOTH DECLARED AT THEIR OWN END, so both
+   * resolve untouched: `finite-group-classification` declares
+   * `needs: ['group-actions']` and `representation-theory` declares
+   * `needs: ['group-actions', 'spectral-theorem']`. An edge is owned by the node
+   * that DECLARES it, so `composeAtlas` carries both across the file boundary
+   * with nothing moved, and each gate is SUBSTITUTED rather than lost — both
+   * used to stop at an empty node and now stop at a concept with material.
+   *
+   * AND THE DEPARTURE YIELDS TWO ARRIVALS, THE FIRST TIME THIS AREA HAS PRODUCED
+   * TWO. Both of the nodes above become READY, because the departing node was
+   * `finite-group-classification`'s only prerequisite and
+   * `representation-theory`'s only unwritten one, `spectral-theorem` having been
+   * authored at the fifty-seventh. The fifty-seventh's own group in
+   * tests/atlas.mjs recorded that `representation-theory` was the one of
+   * `spectral-theorem`'s three dependents that did NOT arrive then, and named
+   * this node as the reason; that debt is paid here, which is why that group had
+   * to be restated rather than left to redden.
+   *
+   * THE ROOT SET GREW, FROM TWO TO THREE, AND THAT IS THE FIRST TIME ITS SIZE
+   * HAS MOVED SINCE THE SECOND DEPARTURE. Three consecutive departures held it
+   * at two while a member turned over, and this one does not: the departing node
+   * had TWO dependents in this area where every predecessor had one, so BOTH
+   * lose their last in-area prerequisite and both become roots. One out, two in.
+   * The roots are now `finite-group-classification`, `representation-theory` and
+   * `rings`.
+   *
+   * THIS PARAGRAPH SAID "HELD AT TWO" UNTIL A TEST CONTRADICTED IT, which is
+   * worth recording rather than quietly correcting. The three departures before
+   * this one all held, the mechanism looked identical from the departing node's
+   * side, and the second dependent is only visible from
+   * `representation-theory`'s own `needs` — where the OTHER prerequisite sits
+   * outside this area and so was never gating in-area at all. A reader checking
+   * "did the root set hold?" from the departure alone gets the wrong answer; the
+   * only reliable check is to recompute `roots(areaOntology(...))`. That is the
+   * named-membership rule arriving from its other side: tests/atlas.mjs asserts
+   * the NAMES, so a size that moved was caught, where a `length === 2` would
+   * have passed three times and then at last failed on the one departure where
+   * it was not merely stale.
+   *
+   * NINE NODES AND FOUR OF HEADROOM, AND STILL NO `departed` ARRAY. The floor
+   * counts `nodes.length + (departed?.length ?? 0)` and absence reads as zero,
+   * so the field is only for areas drained near the literal of five, and the
+   * deadline the fifty-first set is unchanged: declare one at SIX. That is THREE
+   * departures away, not four — the seventy-eighth's figure of four was right at
+   * ten nodes and this departure spends one of them.
+   *
+   * NO `confusedWith`, NO `exercises` AND NO `encompasses` ON THE DEPARTING
+   * NODE, read off the node before it was deleted rather than inferred from the
+   * suites passing afterwards. `expandEdges` turns those three into
+   * `interferes_with` and `encompasses` edges, which constrain SELECTION and
+   * credit rather than gating, so deleting a node that declared one destroys an
+   * edge with every suite still green. Checked in the other direction too: no
+   * node anywhere named this one in any of the three.
+   *
+   * NOTHING WAS HANDED BACK. All three existing `links` entries were re-read
+   * against the departing node: `functions-formally` and `isometries-and-
+   * symmetry` point at `binary-operations` and `relations` points at
+   * `subgroups-and-cosets`, so no far end is this node and none of the three
+   * becomes an ordinary `needs` in the subject it joined. That case is real and
+   * no test catches it — `composeAtlas` would produce the same edge twice and
+   * say nothing.
+   *
+   * AND IT COST THE ARMATURE NOTHING, which is the first departure from this
+   * area in five to pay no refill bill. `group-actions` is an anchor nowhere:
+   * armature.ts weighed it for Tellgrad's nesting slot twice and it lost both
+   * times on the same ground, that a group ACTING is its effect outward where
+   * that clause is about what sits within. `authored` is unchanged at one for
+   * the fifth time, the three anchors are untouched, and all three still stand
+   * behind `rings`.
+   *
+   * ── THE SEVENTH DEPARTURE: `finite-group-classification`, AT THE EIGHTIETH ─
+   *
+   * NINE NODES BECOME EIGHT, and the node is now the whole of the SEVENTH
+   * concept of `operations-and-axioms` in lib/concepts/ontology-structure.ts.
+   * The rule that forces a MOVE rather than a fill-in is stated at the head of
+   * this area's first departure above and has not changed: `atlasProblems`
+   * rejects a map node whose id collides with an authored concept, and the
+   * shadowing copy carries no knowledge points, so leaving the node here would
+   * make a fully authored concept report itself as unwritten.
+   *
+   * ZERO STRANDED EDGES, AND THIS AREA'S `links` IS UNTOUCHED AT FOUR. The
+   * departing node declared `needs: ['group-actions']` and nothing else, and
+   * that concept is in the subject this node joined, so the edge is an ordinary
+   * `prerequisite` in `OPERATIONS_AND_AXIOMS.edges`. No departure from this area
+   * has cost nothing before — the seventy-fifth's run of free departures ended
+   * at the seventy-sixth and every one since has paid at least one entry. A
+   * reader should not take the cheapness as a trend: it is a fact about where
+   * this one node's single prerequisite happened to live, and the OTHER arrival
+   * of the seventy-ninth, `representation-theory`, would have cost a fifth entry
+   * for `spectral-theorem`.
+   *
+   * THE DEPARTURE YIELDS NO ARRIVAL, which is the first time that has happened
+   * here, and it is why the root set SHRINKS rather than substituting. The node
+   * had ZERO dependents anywhere on the map — checked in the composed graph
+   * rather than inferred from this area's nodes, since a dependent in another
+   * area would be invisible from here, which is the trap the seventy-ninth
+   * recorded after its own root-set paragraph came out wrong. So nothing became
+   * ready and nothing lost a prerequisite. THE ROOTS ARE NOW
+   * `representation-theory` AND `rings`, two where they were three, and the
+   * shrink is the plain case the named-membership rule exists for: both
+   * survivors were already roots and the third simply left, so a `length`
+   * check could not tell this from a turnover. Recomputed with
+   * `roots(areaOntology(...))` and asserted by NAME in tests/atlas.mjs.
+   *
+   * AND THE ONE NODE LEFT OFF THIS AREA'S RING CHAIN IS OUTSIDE THE HOST
+   * SUBJECT'S BOUNDARY, which is the thing a successor most needs from this
+   * block. `representation-theory` is the last dependent of `group-actions`, so
+   * on dependency alone it looks like the eighty-first promotion. It is not
+   * available: its own node text says LINEAR ALGEBRA answers what the group
+   * axioms cannot, and `operations-and-axioms` ships a ONE OPERATION boundary,
+   * a vector space being a second operation. So this area's remaining eight
+   * nodes are the ring chain plus one node whose only plausible host declines
+   * it, and a promotion out of here next needs either the ring clause overturned
+   * — which the 2026-12-05 ruling expressly DECLINED to do — or a twenty-first
+   * subject founded. Both are a person's call and neither is a run's.
+   *
+   * NO `confusedWith`, NO `exercises` AND NO `encompasses` ON THE DEPARTING
+   * NODE, read off the node before it was deleted rather than inferred from the
+   * suites passing afterwards. `expandEdges` turns those three into
+   * `interferes_with` and `encompasses` edges, which constrain SELECTION and
+   * credit rather than gating, so deleting a node that declared one destroys an
+   * edge with every suite still green. Checked in the other direction too: no
+   * node anywhere named this one in any of the three.
+   *
+   * NOTHING WAS HANDED BACK. All four `links` entries were re-read against the
+   * departing node: `functions-formally` and `isometries-and-symmetry` point at
+   * `binary-operations`, `relations` at `subgroups-and-cosets`, and
+   * `counting-principles` at `group-actions`. No far end is this node, so none
+   * of the four becomes an ordinary `needs` in the subject it joined. That case
+   * is real and no test catches it — `composeAtlas` would produce the same edge
+   * twice and say nothing.
+   *
+   * AND IT COST THE ARMATURE NOTHING, the SECOND departure from here in a row
+   * to pay no refill. `finite-group-classification` is an anchor nowhere.
+   * Tellgrad's three slots hold `fields`, `quotient-groups` and `galois-theory`,
+   * two of which stand behind `rings`, so the refill arithmetic armature.ts
+   * records is untouched by this promotion.
+   *
+   * EIGHT NODES AND THREE OF HEADROOM, AND STILL NO `departed` ARRAY. The floor
+   * counts `nodes.length + (departed?.length ?? 0)` and absence reads as zero,
+   * so the field is only for areas drained near the literal of five, and the
+   * deadline the fifty-first set is unchanged: declare one at SIX. That is TWO
+   * departures away — and per the paragraph above, neither of them is a
+   * promotion a run may make on its own initiative.
    */
   links: [
     {
@@ -4381,32 +4652,35 @@ const ABSTRACT_ALGEBRA: MapArea = {
         + 'partition. So the thing a group adds is that its blocks are forced equal, and that '
         + 'is the whole reason the number of them can be got by dividing.',
     },
+    /*
+     * THE FOURTH ENTRY, OWED BY THE SEVENTY-NINTH'S `group-actions`. The filing
+     * argument is in the departure block above; what belongs here is what the
+     * authored concept actually takes from the far end, which is more than a
+     * citation.
+     */
+    {
+      from: 'counting-principles',
+      to: 'group-actions',
+      because:
+        'BURNSIDE\'S LEMMA IS A COUNTING ARGUMENT, and the counting is this prerequisite\'s. '
+        + 'The authored concept\'s third point acts on the COLOURINGS of a figure rather than '
+        + 'on the figure, and the size of that set is the product rule: three vertices each '
+        + 'taking either colour independently is 2 × 2 × 2. The same rule, applied once per '
+        + 'CYCLE, is what makes the fixed-point count computable at all — a colouring survives '
+        + 'g exactly when it is constant on each cycle of g, so the count is the number of '
+        + 'colours raised to the number of cycles, one free choice per cycle. Without the '
+        + 'product rule the lemma would have a divisor and no dividend. '
+        + 'AND THE PREREQUISITE\'S OWN BOUNDARY BOUNDS WHAT THE DEPENDENT MAY CITE, which is '
+        + 'worth recording because an earlier draft of this entry got it wrong. The obvious '
+        + 'second citation is the answer: the ten three-colourings up to symmetry are the '
+        + 'choices of three colours from three with repetition and without order. That count '
+        + 'is NOT this prerequisite\'s — its `covers` leaves out "COUNTING WITH REPETITION" '
+        + 'in terms, holding that the unordered case is a re-encoding rather than a choice. So '
+        + 'the authored concept checks its ten by partitioning them instead, 3 + 6 + 1, and '
+        + 'cites this prerequisite for the product rule alone.',
+    },
   ],
   nodes: [
-    {
-      id: 'quotient-groups',
-      match: /\b(normal subgroup|quotient group)\b/i,
-      name: 'Normal subgroups and quotients',
-      is: 'When the cosets form a group themselves, and the first isomorphism theorem as the statement that kernels and quotients are the same thing.',
-      needs: ['group-homomorphisms'],
-      terms: 'normal subgroup quotient group first isomorphism theorem simple group',
-    },
-    {
-      id: 'group-actions',
-      match: /\b(group action|orbit(–|-)stabili[sz]er|burnside)\b/i,
-      name: 'Group actions',
-      is: 'A group acting on a set, with orbits, stabilisers and the counting formula that follows — this is how groups get used.',
-      needs: ['quotient-groups', 'counting-principles'],
-      terms: 'group action orbit stabiliser burnside orbit counting conjugacy',
-    },
-    {
-      id: 'finite-group-classification',
-      match: /\b(sylow|classification of finite simple groups|finite group)\b/i,
-      name: 'Structure of finite groups',
-      is: 'Sylow\'s theorems and the classification of finite abelian groups — how far the axioms alone pin a group down.',
-      needs: ['group-actions'],
-      terms: 'sylow theorem finite abelian group classification p group solvable',
-    },
     {
       id: 'rings',
       match: /^ring \(mathematics\)|\bring theory\b/i,

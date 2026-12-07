@@ -5292,19 +5292,46 @@ t('and nothing substituted in behind the radical equations, which had no in-area
  * halves of it are things a promotion is SUPPOSED to move. There is no reason
  * behind it that could be said instead of the number.
  *
- * What does not change with the number is the second half of the sentence. Five
- * is the lowest value `AREAS.every(a => a.nodes.length >= STUB_FLOOR)` accepts,
- * so the next promotion out of here is the first one those two readings answer
- * differently: node count says spent, territory says eleven departures clear.
- * The answer atlas-foundations.ts names for a drained area is a merge into a
- * neighbour and NOT a lower threshold, and that remains a decision about the
- * learner-facing map rather than an authoring call. Whoever arrives here next
- * should correct the figure and leave the threshold alone.
+ * THE SECOND HALF OF THE SENTENCE HAS NOW BEEN ANSWERED, and the answer is
+ * TERRITORY. What stood here said the next promotion out of this area is the
+ * first one the two readings answer differently — node count says spent,
+ * territory says eleven departures clear — and left the choice open by
+ * asserting the node-count form, which is what this line now stops doing.
+ *
+ * TWO RULINGS ALREADY DECIDED IT AND THIS SITE WAS NOT TOLD. atlas-foundations.ts
+ * records that a person was asked about THIS area and declined both to merge it
+ * and to lower the threshold, concluding in so many words that "a promotion out
+ * of here is not blocked"; atlas-structures.ts records the same for
+ * `linear-algebra` at fifteen departures. So the open question was never
+ * whether a drained area may keep promoting. It was that four of the six floor
+ * sites in this file read territory and two still read the literal, and a suite
+ * asserting both cannot say which is live.
+ *
+ * TERRITORY DOES NOT REOPEN WHAT THE FLOOR GUARDED AGAINST, which is the reason
+ * this is a correction and not a weakening. The floor exists to stop a scatter
+ * of one-node areas, and a sketched area fails the territory reading too — three
+ * nodes and no departures is three. What territory drops is only the claim that
+ * an area which drained BY SUCCEEDING must stop, and separating those two cases
+ * is the entire reason `MapArea.departed` exists. The threshold itself is
+ * untouched at five.
+ *
+ * AND THE TWO OPEN QUESTIONS ON THIS DISCOUNTED THEMSELVES BY AN ARITHMETIC
+ * FAULT, worth recording because it is the one this file's own promotion groups
+ * fixed. Both say answering the floor question releases nothing, counting five
+ * of six gated nodes as blocked for being armature anchors. An anchor is the
+ * THIRD guard column — a cost, never a block, and it ranks nothing. Subtract
+ * only the floor and the content refusals and `quadratic-forms` comes out
+ * clean, which ontology-matrices.ts recommends by name.
+ *
+ * STILL NOT AN AGENT'S TO DO: lower the threshold below five, delete either
+ * assertion, or merge two areas. Only the reading changed.
  */
-t('which leaves the area ON the stub floor by node count, and the floor is not to be moved',
+t('which leaves the area ON the stub floor by node count, while the floor reads territory',
   ALGEBRA.nodes.length === 5 && singletons.length === 0
-  && AREAS.every(a => a.nodes.length >= 5),
-  `${ALGEBRA.nodes.length} nodes: ${ALGEBRA.nodes.map(n => n.id).join(' ')}`)
+  && STUB_FLOOR_TERRITORY(ALGEBRA) === 16
+  && AREAS.every(a => STUB_FLOOR_TERRITORY(a) >= 5),
+  `${ALGEBRA.nodes.length} nodes (territory ${STUB_FLOOR_TERRITORY(ALGEBRA)}): `
+  + `${ALGEBRA.nodes.map(n => n.id).join(' ')}`)
 t('and nothing substituted in behind it, because it had no dependent anywhere to free',
   !roots(areaOntology(ALGEBRA)).includes('scientific-notation')
   && isTeachable(MATHEMATICS, 'scientific-notation')
@@ -5947,13 +5974,16 @@ t('the row reduction is a concept of the equations subject, not a node of this a
  * ONE, which is the state the twenty-third promotion's note predicted in the
  * words "a fifth departure leaves one spare and a sixth freezes it".
  *
- * WHAT THAT MEANS FOR THE NEXT RUN OUT OF THIS AREA is that the floor and
- * readiness stop being separate questions: the one available promotion is also
- * the one that trips `AREAS.filter(a => a.nodes.length < 5)`. What
- * atlas-foundations.ts says to do is MERGE the remnant into a neighbouring area
- * rather than lower the threshold, which is a decision about the learner-facing
- * map and belongs to a person. The check above stays as it is either way: it is
- * the only thing between this map and a scatter of one-node areas.
+ * WHAT THAT MEANS FOR THE NEXT RUN OUT OF THIS AREA was that the floor and
+ * readiness stopped being separate questions: the one available promotion was
+ * also the one that tripped `AREAS.filter(a => a.nodes.length < 5)`. THAT IS NO
+ * LONGER SO. Every AREAS-wide floor site in this file now reads territory, and
+ * the argument is at the forty-third promotion's group. The merge
+ * atlas-foundations.ts prescribes is still a person's and is still not taken
+ * here; what changed is that a drained area no longer needs one in order to
+ * keep promoting. The check above stays either way, because a sketched area
+ * fails the territory reading too — it is still the only thing between this map
+ * and a scatter of one-node areas.
  *
  * That count is RECOMPUTED and not inherited, which is the correction
  * atlas-structures.ts now carries: the twenty-second promotion wrote down
@@ -9186,9 +9216,10 @@ t('the chain the four promotions walked is one path, and every node of it is wri
  * the merge decision atlas-foundations.ts argues for, which is a person's and is
  * not taken here.
  *
- * `AREAS.filter(a => a.nodes.length < 5)` is asserted empty alongside, which is
- * the floor check itself, so this group fails if a future edit to this promotion
- * ever reaches for the threshold instead of the map.
+ * The floor check itself is asserted empty alongside — through the helper, since
+ * the forty-third promotion's group ruled territory the live reading — so this
+ * group fails if a future edit to this promotion ever reaches for the threshold
+ * instead of the map.
  *
  * THIS AREA'S OWN FIGURE IS GONE FROM HERE TOO. It was the FOURTH place the same
  * shrinking count was asserted — this group held it twice over, which the
@@ -9576,10 +9607,17 @@ t('and the two it rooted did not cost the same to promote, which the fifth depar
  * What stays is the floor check, which is not a figure about this area at all but
  * a claim about every area — so it belongs in any group that would be wrong
  * without it, and this group would be.
+ *
+ * IT NOW READS TERRITORY, like the four other sites and unlike the literal it
+ * carried. The argument is at the forty-third promotion's group above, where the
+ * reading was actually in dispute; this site was only ever the second place the
+ * same literal happened to be written, so it changes WITH that one and not on a
+ * reason of its own. Asserting the two readings in two places was how the file
+ * could not say which was live.
  */
 t('and no area is a stub, which is the check this promotion had to not break',
-  AREAS.filter(a => a.nodes.length < 5).length === 0,
-  `stubs ${AREAS.filter(a => a.nodes.length < 5).map(a => a.id).join('+') || 'none'}`)
+  AREAS.filter(a => STUB_FLOOR_TERRITORY(a) < 5).length === 0,
+  `stubs ${AREAS.filter(a => STUB_FLOOR_TERRITORY(a) < 5).map(a => a.id).join('+') || 'none'}`)
 
 // ---------------------------------------------------------------------------
 
@@ -16434,11 +16472,30 @@ t('the yield is two of three, one of them already refused, and the field is thir
   dependentsOf(MATHEMATICS, 'spectral-theorem').length === 3
   && ['quadratic-forms', 'singular-value-decomposition']
     .every(id => P57_READY.some(n => n.id === id))
-  && !P57_READY.some(n => n.id === 'representation-theory')
-  // Why the third missed: a second unwritten prerequisite, in another area.
-  && !isTeachable(MATHEMATICS, 'group-actions')
+  /*
+   * THE THIRD DEPENDENT ARRIVED AT THE SEVENTY-NINTH, AND THAT IS RECORDED HERE
+   * RATHER THAN LEFT TO REDDEN. Two conjuncts stood here and both have expired,
+   * for the same reason: each asserted that work REMAINED. They were
+   * `!P57_READY.some(n => n.id === 'representation-theory')` — it has not
+   * arrived — and `!isTeachable(MATHEMATICS, 'group-actions')` — the second
+   * prerequisite is unwritten. The seventy-ninth authored `group-actions`, so
+   * the node is ready now and the negations are both false.
+   *
+   * What is permanent is the MECHANISM this group was built to name, and it is
+   * assertable without either negation: this node declares TWO prerequisites
+   * where the two that did arrive each declared `spectral-theorem` plus nothing
+   * unwritten, and the extra one is the node that was missing. So the restated
+   * form names both needs, asserts both are now written, and closes with the
+   * ready-or-since-authored disjunction this file uses everywhere else — which
+   * still fails if this node ever stops being reachable, where a frozen
+   * negation would simply have been deleted.
+   */
   && (AREAS.flatMap(a => a.nodes).find(n => n.id === 'representation-theory')?.needs ?? [])
-    .includes('group-actions')
+    .slice().sort().join(',') === 'group-actions,spectral-theorem'
+  && isTeachable(MATHEMATICS, 'group-actions')
+  && isTeachable(MATHEMATICS, 'spectral-theorem')
+  && (P57_READY.some(n => n.id === 'representation-theory')
+    || isTeachable(MATHEMATICS, 'representation-theory'))
   // Why the two arrived: each named the departing node as its ONLY unwritten
   // prerequisite, so this is one promotion's yield rather than a coincidence.
   && ['quadratic-forms', 'singular-value-decomposition'].every(id =>
@@ -16873,9 +16930,10 @@ t('the table owes nothing, and the concept that held its last row is written',
  * nothing owed. That is the deadlock being gone rather than postponed.
  */
 t('and every area clears the floor with nothing left owed, which is what this group predicted',
-  AREAS.every(a => a.nodes.length >= STUB_FLOOR),
-  AREAS.filter(a => a.nodes.length < STUB_FLOOR).map(a => `${a.id}:${a.nodes.length}`)
-    .join(' ') || `smallest area has ${Math.min(...AREAS.map(a => a.nodes.length))} nodes`)
+  AREAS.every(a => STUB_FLOOR_TERRITORY(a) >= STUB_FLOOR),
+  AREAS.filter(a => STUB_FLOOR_TERRITORY(a) < STUB_FLOOR)
+    .map(a => `${a.id}:${STUB_FLOOR_TERRITORY(a)}`)
+    .join(' ') || `smallest territory is ${Math.min(...AREAS.map(STUB_FLOOR_TERRITORY))}`)
 for (const [areaId, ids] of Object.entries(ROUTE_STILL_UNWRITTEN)) {
   const area = AREAS.find(a => a.id === areaId)
   t(`${areaId}: every route concept named is really an unwritten node of it`,
@@ -22286,14 +22344,23 @@ t('the root set GREW, by the mechanism rather than by a membership it no longer 
  * for the third consecutive departure, which is the figure worth asserting rather
  * than the other two.
  *
- * AND THE LITERAL FLOOR NOW HAS A DEADLINE, which is new. One assertion in this
- * file still reads the raw node count — `AREAS.filter(a => a.nodes.length < 5)`,
- * kept deliberately because it is a claim about every area rather than a figure
- * about one — so seven nodes means three more departures are available and the
- * FOURTH trips it however much territory the area has. That is a real bound on
- * this chain and it is not the merge question atlas-foundations.ts reserves for a
- * person. Both the territory and the clearance are asserted, which is what makes
- * the distinction checkable rather than merely explained.
+ * THE LITERAL FLOOR HAD A DEADLINE AND IT HAS BEEN LIFTED, which supersedes what
+ * stood here. This paragraph said ONE assertion in the file still read the raw
+ * node count — `AREAS.filter(a => a.nodes.length < 5)`, kept deliberately as a
+ * claim about every area — so that seven nodes meant three more departures and
+ * the FOURTH tripped it however much territory the area had.
+ *
+ * BOTH HALVES OF THAT WERE WRONG BY THE TIME IT WAS READ AGAIN. The count was
+ * not one: seven AREAS-wide sites read the literal and five read territory, so
+ * "kept deliberately" described a scatter rather than a choice, and a sweep of
+ * this file was the only way to find out which. And the deliberateness could not
+ * survive the two rulings it sat beside — atlas-foundations.ts records a person
+ * declining both to merge `algebra-foundations` and to lower the threshold,
+ * concluding that a promotion out of it is NOT blocked, and atlas-structures.ts
+ * records the same for `linear-algebra`. A guard that trips on the next such
+ * promotion makes both of those unimplementable. Every AREAS-wide site now reads
+ * territory; the argument is at the forty-third promotion's group. The threshold
+ * is still five and the merge is still a person's.
  */
 t('territory held at twelve across this departure, which is the figure it owns',
   // THE NODE COUNT, THE DEPARTURE COUNT AND THE CLEARANCE were all asserted here
@@ -22923,11 +22990,22 @@ t('the field HELD at seventeen: one spent, one arrived, and the size says neithe
   // arrival. Both edits again, and the identity is unchanged: 16 live, plus the
   // same three authored out, minus `rings` and `quotient-groups` still ready,
   // is 17.
+  //
+  // AND THE SEVENTY-NINTH IS THE FOURTH CONSECUTIVE PROMOTION TO EXTEND IT, the
+  // run the paragraph above told to come here first. It is also the first to add
+  // TWO names at once: authoring `group-actions` moved that name to the
+  // uncounted side and made BOTH of its dependents ready —
+  // `finite-group-classification`, whose only `needs` it was, and
+  // `representation-theory`, whose other `needs` was already written. So one
+  // name crossed the filter and two joined the counted side. 17 live, plus the
+  // same three authored out, minus `rings` and the two new arrivals still ready,
+  // is 17.
   && P71_READY.length
     + ['diophantine-equations', 'cardinality', 'binary-operations']
       .filter(id => isTeachable(MATHEMATICS, id)).length
     - ['groups', 'rings', 'subgroups-and-cosets', 'group-homomorphisms',
-      'quotient-groups']
+      'quotient-groups', 'group-actions', 'finite-group-classification',
+      'representation-theory']
       .filter(id => P71_READY.some(n => n.id === id)).length === 17,
   `${P71_READY.length} ready; dependents: `
   + `${dependentsOf(MATHEMATICS, 'fermat-euler').join(' ')}`)
@@ -23289,7 +23367,7 @@ t('five nodes, seven departures, twelve of territory — and NO departure of cle
   // below it.
   && P72_AREA.nodes.length >= 5
   && P72_AREA.nodes.length - 1 < 5
-  && AREAS.filter(a => a.nodes.length < 5).length === 0
+  && AREAS.filter(a => STUB_FLOOR_TERRITORY(a) < 5).length === 0
   // Every departure is an authored concept and none is also listed as a node.
   && (P72_AREA.departed ?? []).every(id =>
     isTeachable(MATHEMATICS, id) && !P72_AREA.nodes.some(n => n.id === id))
@@ -23345,8 +23423,13 @@ const P72_FIELD_AS_LEFT = ['binary-operations', 'cardinality',
  * remember to extend; the three-term sum goes wrong in silence otherwise, and
  * does not even go wrong in the obvious direction.
  */
+// FOUR of the six now, the seventy-eighth having spent `quotient-groups` and
+// yielded `group-actions` — the fourth consecutive promotion to extend this one
+// list, and the comment above the seventy-first's copy of it says to come here
+// FIRST rather than wait for it to redden.
 const P72_ARRIVED_SINCE = ['groups', 'subgroups-and-cosets', 'rings',
-  'group-homomorphisms', 'quotient-groups']
+  'group-homomorphisms', 'quotient-groups', 'group-actions',
+  'finite-group-classification', 'representation-theory']
 t('the field it left was these sixteen, by name, each still ready or since authored',
   P72_FIELD_AS_LEFT.length === 16
   && P72_FIELD_AS_LEFT.every(id =>
@@ -23379,8 +23462,14 @@ t('the field it left was these sixteen, by name, each still ready or since autho
   // THREE of the five now, the seventy-seventh having spent `group-homomorphisms`
   // — and the order is the ARRAY's, not alphabetical, which is what makes this
   // literal a check on the list rather than on a sort.
+  // FOUR of the eight now, the seventy-ninth having spent `group-actions` and
+  // added two unspent names of its own.
+  // FIVE of the eight now, the eightieth having spent one of those two — so the
+  // list stops growing and the SPENT half grows instead, which is the first time
+  // this conjunct has moved without the array it reads also moving.
   && P72_ARRIVED_SINCE.filter(id => isTeachable(MATHEMATICS, id)).join(',')
-    === 'groups,subgroups-and-cosets,group-homomorphisms',
+    === 'groups,subgroups-and-cosets,group-homomorphisms,quotient-groups,'
+      + 'group-actions,finite-group-classification',
   `${P72_READY.length} ready: ${P72_READY.map(n => n.id).slice().sort().join(' ')}`)
 t('the field FELL to sixteen, because the node spent had no dependents to replace it',
   !P72_READY.some(n => n.id === 'diophantine-equations')
@@ -23728,7 +23817,8 @@ const P73_FIELD_AS_LEFT = [
  * memberships.
  */
 const P73_ARRIVED_SINCE = ['groups', 'subgroups-and-cosets', 'rings',
-  'group-homomorphisms', 'quotient-groups']
+  'group-homomorphisms', 'quotient-groups', 'group-actions',
+  'finite-group-classification', 'representation-theory']
 t('the field it left was these fifteen, by name, each still ready or since authored',
   P73_FIELD_AS_LEFT.length === 15
   && P73_FIELD_AS_LEFT.every(id =>
@@ -23746,8 +23836,12 @@ t('the field it left was these fifteen, by name, each still ready or since autho
     || P73_ARRIVED_SINCE.includes(n.id))
   && P73_ARRIVED_SINCE.every(id =>
     P73_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
+  // FOUR of the eight now, the seventy-ninth having spent `group-actions` and
+  // added two unspent names of its own.
+  // FIVE of the eight now, the eightieth having spent one of those two.
   && P73_ARRIVED_SINCE.filter(id => isTeachable(MATHEMATICS, id)).join(',')
-    === 'groups,subgroups-and-cosets,group-homomorphisms',
+    === 'groups,subgroups-and-cosets,group-homomorphisms,quotient-groups,'
+      + 'group-actions,finite-group-classification',
   `${P73_READY.length} ready: ${P73_READY.map(n => n.id).slice().sort().join(' ')}`)
 /*
  * THE FIELD FELL TO FIFTEEN AND THE GUARDS ARE WHY THAT NUMBER IS NOT THE
@@ -24256,7 +24350,8 @@ const P74_FIELD_AS_LEFT = ['combinatorial-identities', 'complex-numbers',
  * therefore the one a successor must extend by hand.
  */
 const P74_ARRIVED_SINCE = ['subgroups-and-cosets', 'rings',
-  'group-homomorphisms', 'quotient-groups']
+  'group-homomorphisms', 'quotient-groups', 'group-actions',
+  'finite-group-classification', 'representation-theory']
 t('the field it left was these fifteen, by name, each still ready or since authored',
   P74_FIELD_AS_LEFT.length === 15
   && P74_FIELD_AS_LEFT.every(id =>
@@ -24463,7 +24558,10 @@ t('the node is gone from the area and is the twentieth subject\'s SECOND concept
 // is still 13. This is the measured form doing exactly what it was written for:
 // the literal never moved, and extending the list is the only edit a successor
 // owes it.
-const P75_AUTHORED_OUT_SINCE = ['subgroups-and-cosets', 'group-homomorphisms']
+// THREE names now — the seventy-eighth took `quotient-groups` — and 10 + 3 is
+// still 13, which is the measured form doing exactly what it was written for.
+const P75_AUTHORED_OUT_SINCE = ['group-actions', 'subgroups-and-cosets', 'group-homomorphisms',
+  'quotient-groups', 'finite-group-classification']
 t('thirteen nodes, eight of headroom, and still no departed array it needs',
   P75_AREA.nodes.length
     + P75_AUTHORED_OUT_SINCE.filter(id => isTeachable(MATHEMATICS, id)).length === 13
@@ -24479,7 +24577,7 @@ t('thirteen nodes, eight of headroom, and still no departed array it needs',
   // person is untouched, which is the thing a promotion must not quietly do.
   && AREAS.filter(a => a.nodes.length === 5).map(a => a.id).slice().sort().join(',')
     === 'algebra-foundations,linear-algebra,number-theory'
-  && AREAS.every(a => a.nodes.length >= 5),
+  && AREAS.every(a => STUB_FLOOR_TERRITORY(a) >= 5),
   `${P75_AREA.nodes.length} nodes, headroom ${P75_AREA.nodes.length - 5}`)
 /*
  * NOTHING STRANDED, WHICH NO PROMOTION SINCE THE FORTY-SECOND HAS MANAGED, and
@@ -24719,7 +24817,8 @@ const P75_FIELD_AS_LEFT = ['combinatorial-identities', 'complex-numbers',
   'primitive-roots', 'quadratic-forms', 'rings', 'sampling-and-bias',
   'singular-value-decomposition', 'subgroups-and-cosets',
   'supremum-and-completeness', 'word-problems']
-const P75_ARRIVED_SINCE = ['group-homomorphisms', 'quotient-groups']
+const P75_ARRIVED_SINCE = ['group-homomorphisms', 'quotient-groups',
+  'group-actions', 'finite-group-classification', 'representation-theory']
 t('the field it left was these sixteen, by name, each still ready or since authored',
   P75_FIELD_AS_LEFT.length === 16
   && P75_FIELD_AS_LEFT.every(id =>
@@ -24762,8 +24861,26 @@ t('the field it left was these sixteen, by name, each still ready or since autho
  * run taking it has to settle, and `ontology-structure.ts` asserts that the word
  * RING appears in neither of its concepts.
  */
+const P75_CLEAR_AS_LEFT = [
+  'combinatorial-identities',
+  'non-euclidean-geometry',
+  'rings']
+const P75_CLEAR_SINCE = ['group-actions', 'finite-group-classification',
+  'representation-theory']
 t('the guards cut sixteen to three, and the one left unrefused is this promotion\'s own yield',
-  P75_READY.length === 16
+  /*
+   * THE FIELD SIZE IS MEASURED NOW RATHER THAN READ OFF A LIVE LENGTH, which is
+   * the repair the seventy-ninth made in four groups at once. A `length === 16`
+   * on a live set is a figure every later promotion walks, and the four groups
+   * holding one had each been rewritten by every promotion since. The identity
+   * is the one the seventy-first's group settled on: the live count, plus the
+   * names of THIS field authored out since, minus the arrivals since that are
+   * still ready — so the figure this promotion measured stays asserted while the
+   * field moves underneath it, and a name leaving any other way still fails.
+   */
+  P75_READY.length
+    + P75_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).length
+    - P75_ARRIVED_SINCE.filter(id => P75_READY.some(n => n.id === id)).length === 16
   // FLOOR-BLOCKED: seven, by name, in the three areas on the raw literal.
   && P75_READY.filter(n => AREAS.find(a => a.nodes.some(m => m.id === n.id))
     .nodes.length === 5).map(n => n.id).slice().sort().join(',')
@@ -24786,8 +24903,26 @@ t('the guards cut sixteen to three, and the one left unrefused is this promotion
   && P75_READY.filter(n => AREAS.find(a => a.nodes.some(m => m.id === n.id))
     .nodes.length > 5)
     .filter(n => !ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(n.id)))
-    .map(n => n.id).slice().sort().join(',')
-    === 'combinatorial-identities,non-euclidean-geometry,rings'
+    .map(n => n.id)
+    /*
+     * AND A FIFTH AND SIXTH ENTERED AT THE SEVENTY-NINTH, which is why the
+     * sorted literal is retired for the two-list form the field and root sets in
+     * this file already use. That promotion authored `group-actions` — itself the
+     * fourth name, added here by the seventy-eighth — and BOTH of its dependents
+     * became ready, neither of them an anchor anywhere: so one name left this set
+     * by being authored and two joined. A successor owes these lists an APPEND
+     * rather than an edit, and the conjuncts below check both directions, so
+     * neither an unexplained arrival nor a silent disappearance passes.
+     */
+    .every(id => P75_CLEAR_AS_LEFT.includes(id) || P75_CLEAR_SINCE.includes(id))
+  && P75_CLEAR_AS_LEFT.every(id =>
+    P75_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
+  // SPENT TWO OF THE THREE AT THE EIGHTIETH, which took
+  // `finite-group-classification` — so this set is down to
+  // `representation-theory` alone, and that one is outside the host subject's
+  // one-operation boundary. Clear of both GUARDS is not the same as available.
+  && P75_CLEAR_SINCE.filter(id => isTeachable(MATHEMATICS, id)).join(',')
+    === 'group-actions,finite-group-classification'
   // And `rings` is in neither canonical refusal list, which is the claim that
   // makes it a candidate rather than a fourth name on a dead end. The two lists
   // live in ontology-quantifiers.ts and ontology-proof.ts, with
@@ -24853,6 +24988,19 @@ t('the area names both departures, and the subject stopped declining the word',
   // one promotion at a time — which is why what is kept here is that the
   // sentence still EXISTS and still points somewhere, rather than any particular
   // noun in it. The live boundary is asserted in the group below.
+  /*
+   * AND THE SEVENTY-EIGHTH SPENT THE SENTENCE THE FOUR NOUNS LIVED IN. A person
+   * overturned the quotients clause on 2026-12-05 and the replacement is a
+   * BOUNDARY rather than a list: one operation, stated once, with the ring
+   * clause stating it. So "which are `abstract-algebra`'s" no longer sits in the
+   * sentence those four nouns were declined in — it now hangs off the ring
+   * clause, which is the only decline the subject still makes.
+   *
+   * The conjunct is kept rather than dropped because what it checks survives the
+   * rewrite: the decline still POINTS somewhere real instead of dissolving into
+   * silence, and an area locator is what makes it point. Asserted together with
+   * the ring clause now, since the two are one sentence.
+   */
   && /which are `abstract-algebra`'s/
     .test(OPERATIONS_AND_AXIOMS.subject.covers)
   && /no RINGS, which need a second/.test(OPERATIONS_AND_AXIOMS.subject.covers)
@@ -24909,7 +25057,8 @@ t('the node is gone from the area and is the twentieth subject\'s THIRD concept'
  * plus the names authored out of this area since — which never needs the literal
  * touched again.
  */
-const P76_AUTHORED_OUT_SINCE = ['group-homomorphisms']
+const P76_AUTHORED_OUT_SINCE = ['group-homomorphisms', 'quotient-groups',
+  'group-actions', 'finite-group-classification']
 t('twelve nodes, seven of headroom, and still no departed array it needs',
   P76_AREA.nodes.length
     + P76_AUTHORED_OUT_SINCE.filter(id => isTeachable(MATHEMATICS, id)).length === 12
@@ -24925,7 +25074,7 @@ t('twelve nodes, seven of headroom, and still no departed array it needs',
   // untouched, which is the thing a promotion must not quietly do.
   && AREAS.filter(a => a.nodes.length === 5).map(a => a.id).slice().sort().join(',')
     === 'algebra-foundations,linear-algebra,number-theory'
-  && AREAS.every(a => a.nodes.length >= 5),
+  && AREAS.every(a => STUB_FLOOR_TERRITORY(a) >= 5),
   `${P76_AREA.nodes.length} nodes, headroom ${P76_AREA.nodes.length - 5}`)
 /*
  * ONE EDGE STRANDED, AND IT IS THIS AREA'S THIRD `links` ENTRY — the kind of cost
@@ -24944,10 +25093,15 @@ t('twelve nodes, seven of headroom, and still no departed array it needs',
  * drop.
  */
 t('its stranded need became this area\'s third links entry, and the other became an ontology edge',
-  (P76_AREA.links ?? []).length === 3
-  && (P76_AREA.links ?? []).map(l => `${l.from}->${l.to}`).slice().sort().join(' ')
-    === 'functions-formally->binary-operations isometries-and-symmetry->binary-operations '
-      + 'relations->subgroups-and-cosets'
+  // THE LENGTH MOVED TO THE NEWEST GROUP AT THE SEVENTY-NINTH, which stranded a
+  // fourth edge out of this area. A length literal here was a claim that no
+  // successor would ever strand another — the complement of the ratchet the
+  // seventy-third found — so what stays is that these THREE are still PRESENT by
+  // name and direction, which is the deletion this group exists to catch.
+  ['functions-formally->binary-operations',
+    'isometries-and-symmetry->binary-operations',
+    'relations->subgroups-and-cosets'].every(k =>
+    (P76_AREA.links ?? []).some(l => `${l.from}->${l.to}` === k))
   && (P76_AREA.links ?? []).every(l => !!l.because)
   // Filed on the area that OWNED the departing node, not on the area holding the
   // far end — the rule every promotion since the thirtieth has filed by.
@@ -25006,7 +25160,24 @@ t('its one dependent still owns its edge in, and that gate substituted rather th
  * direction: a `length === 2` written by the seventy-fifth would have PASSED here
  * while both of the names it meant were wrong.
  */
-t('the area roots are `group-homomorphisms` and `rings`, by named membership',
+/*
+ * AND IT TURNED OVER A THIRD TIME AT THE SEVENTY-EIGHTH, by the same mechanism
+ * and with the same size — so this is now three consecutive held-with-turnover
+ * and the strongest case in the file for naming members rather than counting
+ * them. A `length === 2` written by the seventy-fifth would have passed four
+ * times running while the names it meant were wrong three times. The live pair
+ * is asserted in the seventy-eighth's group; what is kept here is this
+ * promotion's own member and the mechanism that moved it.
+ */
+const P76_ROOTS_AS_LEFT = ['group-homomorphisms', 'rings']
+// Roots that have ARRIVED since, in order: `quotient-groups` inherited the place
+// at the seventy-seventh and was itself authored at the seventy-eighth, which
+// put `group-actions` there. Append rather than edit.
+// `group-actions` was itself authored at the seventy-ninth, which put BOTH of
+// its dependents there — the first time this set has GROWN.
+const P76_ROOTS_SINCE = ['quotient-groups', 'group-actions',
+  'finite-group-classification', 'representation-theory']
+t('the area roots were `group-homomorphisms` and `rings`, and the first has since been authored',
   /*
    * AND THEY TURNED OVER AGAIN AT THE SEVENTY-SEVENTH, which makes a FIFTH
    * distinct behaviour in five consecutive departures and is the strongest
@@ -25022,9 +25193,19 @@ t('the area roots are `group-homomorphisms` and `rings`, by named membership',
    * `group-homomorphisms` was a root here and left by being AUTHORED, which is
    * the only legitimate way out — a root vanishing any other way still fails.
    */
-  roots(areaOntology(P76_AREA)).concat(['group-homomorphisms']
-    .filter(id => isTeachable(MATHEMATICS, id)))
-    .slice().sort().join(',') === 'group-homomorphisms,quotient-groups,rings'
+  /*
+   * AND THE LITERAL WENT AT THE SEVENTY-EIGHTH, which is the third promotion in
+   * a row to rewrite it — so it is converted to the two-list measured form the
+   * field groups in this file already use, and a successor owes it an append
+   * rather than an edit. The set this promotion LEFT is the durable claim; the
+   * roots that have arrived since are named separately.
+   */
+  P76_ROOTS_AS_LEFT.every(id =>
+    roots(areaOntology(P76_AREA)).includes(id) || isTeachable(MATHEMATICS, id))
+  && roots(areaOntology(P76_AREA)).every(id =>
+    P76_ROOTS_AS_LEFT.includes(id) || P76_ROOTS_SINCE.includes(id))
+  && P76_ROOTS_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
+    === 'group-homomorphisms'
   && isTeachable(MATHEMATICS, 'group-homomorphisms')
   && !roots(areaOntology(P76_AREA)).includes('subgroups-and-cosets')
   && roots(areaOntology(P76_AREA)).every(id =>
@@ -25125,7 +25306,19 @@ t('the emptied nesting slot was refilled, and the authored claim did not move',
   // promotion's group. What survives here is this promotion's own refill, still
   // in the slot it was put in, and the FRONT of the list being untouched: a
   // refill that quietly displaced an older anchor would pass a sorted join.
-  P76_TELLGRAD.anchors.slice(0, 2).join(',') === 'fields,quotient-groups'
+  /*
+   * AND THE SEVENTY-EIGHTH SPENT THIS PROMOTION'S OWN REFILL, which is the
+   * thinness this group recorded arriving. `quotient-groups` was authored, so it
+   * left the anchor list and `ideals-and-quotient-rings` took the same nesting
+   * slot. The FRONT of the list is still `fields` and the slot is still the
+   * second, which is what this conjunct was protecting — a refill that quietly
+   * displaced an older anchor would pass a sorted join — so the shape is kept
+   * and only the occupant moves.
+   */
+  P76_TELLGRAD.anchors[0] === 'fields'
+  && P76_TELLGRAD.anchors.length === 3
+  && (P76_TELLGRAD.anchors[1] === 'quotient-groups'
+    || isTeachable(MATHEMATICS, 'quotient-groups'))
   && !P76_TELLGRAD.anchors.includes('subgroups-and-cosets')
   // Every anchor is a node of the area, which is what `armatureProblems` wants
   // and what made the refill compulsory rather than optional.
@@ -25139,8 +25332,24 @@ t('the refill fits the nesting clause, and its durability is THIN rather than cl
   // THE FIT, which the fifty-ninth requires to be real rather than tolerated:
   // the node's own `is` says the cosets form a group themselves, and cosets are
   // this promotion's own second knowledge point.
-  /When the cosets form a group themselves/
-    .test(P76_AREA.nodes.find(n => n.id === 'quotient-groups').is)
+  /*
+   * READ OFF THE AUTHORED CONCEPT NOW, BECAUSE THE NODE IS GONE. This conjunct
+   * read the map node's `is` — "When the cosets form a group themselves" — and
+   * the seventy-eighth deleted that node, so it threw rather than failed. A
+   * `TypeError` is the one outcome worse than a red line here: it stops the
+   * suite and hides every assertion after it, which is exactly what it did.
+   *
+   * The CLAIM was that the refill's fit to the nesting clause is real rather
+   * than tolerated, and that claim did not expire with the node — the material
+   * says the same thing at more length. So it is re-anchored on the concept's
+   * own first knowledge point, which is where "the cosets form a group" now
+   * lives, with the node's absence asserted beside it so the move is visible.
+   */
+  !P76_AREA.nodes.some(n => n.id === 'quotient-groups')
+  && /blocks can be\s*MULTIPLIED/.test(conceptById(MATHEMATICS, 'quotient-groups')
+    .knowledgePoints[0].statement)
+  && /the blocks THEMSELVES form a group/
+    .test(conceptById(MATHEMATICS, 'quotient-groups').knowledgePoints[1].statement)
   /*
    * AND THE THINNESS WAS REAL, WHICH IS NOW A MEASUREMENT RATHER THAN A WARNING.
    * This group said "one more departure from here can make the refill ready",
@@ -25155,7 +25364,14 @@ t('the refill fits the nesting clause, and its durability is THIN rather than cl
   && prerequisitesOf(MATHEMATICS, 'quotient-groups').join(',')
     === 'group-homomorphisms'
   && isTeachable(MATHEMATICS, 'group-homomorphisms')
-  && P76_READY.some(n => n.id === 'quotient-groups')
+  /*
+   * AND THIS ONE EXPIRED EXACTLY AS THE PARAGRAPH BELOW SAYS THEY DO, one
+   * promotion later. `quotient-groups` is no longer ready because it is no
+   * longer a node, so the same disjunction the paragraph below prescribes is
+   * applied here too rather than written once and forgotten.
+   */
+  && (P76_READY.some(n => n.id === 'quotient-groups')
+    || isTeachable(MATHEMATICS, 'quotient-groups'))
   /*
    * `P76_READY` IS RECOMPUTED LIVE RATHER THAN FROZEN, which is the thing that
    * makes these groups expire and is worth stating once. The constant is the
@@ -25175,11 +25391,48 @@ t('the refill fits the nesting clause, and its durability is THIN rather than cl
   // anchors, so none sits clear of them. Written against the anchor list as it
   // IS rather than against three hard-coded ids, since the third slot has turned
   // over once since.
+  /*
+   * AND THIS CLAIM IS NOW FALSE, which is worth more than the conjunct was. It
+   * said every remaining node of the area stands behind one of the anchors, so
+   * no candidate could sit clear of them — the premise for recording thinness
+   * instead of repairing it. The seventy-eighth authored `quotient-groups`, and
+   * THREE nodes that stood behind it — `group-actions`,
+   * `finite-group-classification` and `representation-theory` — now stand
+   * behind a concept instead, which is not an anchor. So nodes clear of every
+   * anchor exist for the first time in this region's history.
+   *
+   * THE REFILL IS STILL NOT ONE OF THEM, and the reason is FIT rather than
+   * arithmetic: `group-actions` is the only one of the three that is ready, and
+   * the seventy-sixth weighed it for this very slot and rejected it because a
+   * group ACTING is its effect outward where the nesting clause is about what
+   * sits within. That ground is recorded in armature.ts and did not expire with
+   * this conjunct. So what replaces the claim is the weaker and still useful
+   * one: the nodes clear of the anchors are exactly the three that stood behind
+   * the departed one, which is a fact about this promotion's own dependent
+   * chain rather than about the region running out of candidates.
+   */
   && P76_AREA.nodes.filter(n => !P76_TELLGRAD.anchors.includes(n.id))
-    .every(n => allPrerequisitesOf(MATHEMATICS, n.id)
+    .filter(n => !allPrerequisitesOf(MATHEMATICS, n.id)
       .some(id => P76_TELLGRAD.anchors.includes(id))
-      || n.id === 'rings'
-      || allPrerequisitesOf(MATHEMATICS, n.id).includes('rings'))
+      && n.id !== 'rings'
+      && !allPrerequisitesOf(MATHEMATICS, n.id).includes('rings'))
+    .map(n => n.id).slice().sort()
+    /*
+     * AND ONE OF THE THREE WENT AT THE SEVENTY-NINTH, so the equality became a
+     * containment plus the ready-or-since-authored disjunction. `group-actions`
+     * is no longer a node of this area, which a sorted equality over
+     * `P76_AREA.nodes` reads as the name having vanished. Both directions are
+     * kept: nothing clear of the anchors is unnamed, and no name has left except
+     * by being authored.
+     */
+    .every(id => ['finite-group-classification', 'group-actions',
+      'representation-theory'].includes(id))
+  && ['finite-group-classification', 'group-actions', 'representation-theory']
+    .every(id => P76_AREA.nodes.some(n => n.id === id)
+      || isTeachable(MATHEMATICS, id))
+  && ['finite-group-classification', 'group-actions', 'representation-theory']
+    .every(id => allPrerequisitesOf(MATHEMATICS, id).includes('quotient-groups')
+      && isTeachable(MATHEMATICS, 'quotient-groups'))
   // And the `because` was NOT rewritten to fit the only candidate left, which is
   // the move the tenth-turnover note exists to forbid.
   && /Structure, nesting, and what is preserved when you map one hierarchy onto another/
@@ -25200,7 +25453,8 @@ const P76_FIELD_AS_LEFT = ['combinatorial-identities', 'complex-numbers',
   'non-euclidean-geometry', 'primitive-roots', 'quadratic-forms', 'rings',
   'sampling-and-bias', 'singular-value-decomposition',
   'supremum-and-completeness', 'word-problems']
-const P76_ARRIVED_SINCE = ['quotient-groups']
+const P76_ARRIVED_SINCE = ['quotient-groups', 'group-actions',
+  'finite-group-classification', 'representation-theory']
 t('the field it left was these sixteen, by name, each still ready or since authored',
   /*
    * AND THE LIVE FIELD WENT TO THE SEVENTY-SEVENTH, the eleventh time that
@@ -25254,6 +25508,12 @@ t('the field it left was these sixteen, by name, each still ready or since autho
  * it had written itself three paragraphs earlier. Asserted by name below so the
  * next run meets a red line rather than a surprise after authoring.
  */
+const P76_CLEAR_AS_LEFT = [
+  'combinatorial-identities',
+  'non-euclidean-geometry',
+  'rings']
+const P76_CLEAR_SINCE = ['group-actions', 'finite-group-classification',
+  'representation-theory']
 t('the guards cut sixteen to three, and the unrefused one is declined by its only cheap host',
   /*
    * AND THE SEVENTY-SEVENTH FALSIFIED THE CONCLUSION THIS GROUP DREW FROM THESE
@@ -25278,7 +25538,19 @@ t('the guards cut sixteen to three, and the unrefused one is declined by its onl
    * with two different readings, and nothing checked that the two agreed. The
    * conjunct at the foot of this group is what now does.
    */
-  P76_READY.length === 16
+  /*
+   * THE FIELD SIZE IS MEASURED NOW RATHER THAN READ OFF A LIVE LENGTH, which is
+   * the repair the seventy-ninth made in four groups at once. A `length === 16`
+   * on a live set is a figure every later promotion walks, and the four groups
+   * holding one had each been rewritten by every promotion since. The identity
+   * is the one the seventy-first's group settled on: the live count, plus the
+   * names of THIS field authored out since, minus the arrivals since that are
+   * still ready — so the figure this promotion measured stays asserted while the
+   * field moves underneath it, and a name leaving any other way still fails.
+   */
+  P76_READY.length
+    + P76_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).length
+    - P76_ARRIVED_SINCE.filter(id => P76_READY.some(n => n.id === id)).length === 16
   // FLOOR-BLOCKED: seven, by name, in the three areas on the raw literal.
   && P76_READY.filter(n => AREAS.find(a => a.nodes.some(m => m.id === n.id))
     .nodes.length === 5).map(n => n.id).slice().sort().join(',')
@@ -25295,8 +25567,19 @@ t('the guards cut sixteen to three, and the unrefused one is declined by its onl
     .nodes.length > 5)
     .filter(n => ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(n.id)))
     .map(n => n.id).slice().sort().join(',')
-    === 'constructions,graph-algorithms,graphs-of-functions,quotient-groups,'
+    /*
+     * AND THE SEVENTY-EIGHTH BROKE THE EXCHANGE, which is the first time in four
+     * promotions this count has moved at all. It spent `quotient-groups` — an
+     * anchor — and the refill `ideals-and-quotient-rings` is NOT ready, so six
+     * became FIVE with nothing entering. That is the shape the three
+     * exchanges before it make legible: the count was never the stable thing,
+     * the slot was, and an exchange only looks like stability when the refill
+     * happens to be ready.
+     */
+    === 'constructions,graph-algorithms,graphs-of-functions,'
       + 'sampling-and-bias,supremum-and-completeness'
+  && !P76_READY.some(n => n.id === 'ideals-and-quotient-rings')
+  && isTeachable(MATHEMATICS, 'quotient-groups')
   // CLEAR OF BOTH: three, by name — and the membership is the SAME three a
   // promotion later, which is why this conjunct still reads as it did. The
   // anchor list below moved (`group-homomorphisms` out by being authored,
@@ -25305,8 +25588,26 @@ t('the guards cut sixteen to three, and the unrefused one is declined by its onl
   && P76_READY.filter(n => AREAS.find(a => a.nodes.some(m => m.id === n.id))
     .nodes.length > 5)
     .filter(n => !ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(n.id)))
-    .map(n => n.id).slice().sort().join(',')
-    === 'combinatorial-identities,non-euclidean-geometry,rings'
+    .map(n => n.id)
+    /*
+     * AND A FIFTH AND SIXTH ENTERED AT THE SEVENTY-NINTH, which is why the
+     * sorted literal is retired for the two-list form the field and root sets in
+     * this file already use. That promotion authored `group-actions` — itself the
+     * fourth name, added here by the seventy-eighth — and BOTH of its dependents
+     * became ready, neither of them an anchor anywhere: so one name left this set
+     * by being authored and two joined. A successor owes these lists an APPEND
+     * rather than an edit, and the conjuncts below check both directions, so
+     * neither an unexplained arrival nor a silent disappearance passes.
+     */
+    .every(id => P76_CLEAR_AS_LEFT.includes(id) || P76_CLEAR_SINCE.includes(id))
+  && P76_CLEAR_AS_LEFT.every(id =>
+    P76_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
+  // SPENT TWO OF THE THREE AT THE EIGHTIETH, which took
+  // `finite-group-classification` — so this set is down to
+  // `representation-theory` alone, and that one is outside the host subject's
+  // one-operation boundary. Clear of both GUARDS is not the same as available.
+  && P76_CLEAR_SINCE.filter(id => isTeachable(MATHEMATICS, id)).join(',')
+    === 'group-actions,finite-group-classification'
   // `rings` IS STILL IN NEITHER CANONICAL LIST, which is the claim the
   // seventy-fifth made and which remains true.
   && !/`rings`/.test(SETS_AND_MEMBERSHIP.subject.covers)
@@ -25360,13 +25661,44 @@ t('the area names all three departures, and the subject holds the layer it used 
   // homomorphisms — so that half of the phrase is gone and the quotients half is
   // what survives, the fourth time a forward promise in this `covers` has had to
   // be partly spent. Asserted on the surviving half only.
-  && /normal\s*subgroups, the quotients they make/.test(P76_AREA.covers)
+  /*
+   * AND THE SURVIVING HALF WAS SPENT AT THE SEVENTY-EIGHTH, so the whole of the
+   * forward promise this promotion wrote is now gone — homomorphisms at the
+   * seventy-seventh, normal subgroups and quotients at the seventy-eighth. That
+   * is the FIFTH time a forward promise in this `covers` has been partly spent
+   * and the first time one has been spent entirely.
+   *
+   * What is kept is not a noun but the SHAPE: the area still writes a forward
+   * promise rather than trailing off, and it still names the departed layers
+   * behind it. A promise that dissolved into silence is the failure this
+   * conjunct exists to catch, and it survives every rewrite of the nouns.
+   */
+  && !/normal\s*subgroups, the quotients they make/.test(P76_AREA.covers)
   && !/homomorphisms and what they preserve/.test(P76_AREA.covers)
+  /*
+   * AND THE SEVENTY-NINTH SPENT THE NEXT PROMISE TOO, which is the sixth time.
+   * The anchor was `What begins here is the point at which` — the opening of the
+   * sentence promising that a group starts to act on something other than
+   * itself, and that promotion took exactly that layer. So the anchor is
+   * shortened to the part that is about the SHAPE rather than about the nouns,
+   * which is what the paragraph above says this conjunct is for: the area still
+   * writes a forward promise instead of trailing off.
+   */
+  && /What begins here is/.test(P76_AREA.covers)
+  && /Everything below still rests on all/.test(P76_AREA.covers)
   // THE SUBJECT: the sentence declining subgroups, cosets and Lagrange is gone,
   // replaced by the material; the ring clause and the homomorphism clause stay.
   && !/No subgroups, no cosets, no Lagrange and\s*no homomorphisms/
     .test(OPERATIONS_AND_AXIOMS.subject.covers)
-  && /the first thing that structure lets you do INSIDE itself/
+  /*
+   * THE SUBJECT'S OPENING PROMISE GREW AT THE SEVENTY-NINTH rather than being
+   * replaced: it read "the first thing that structure lets you do INSIDE
+   * itself", and that promotion added what a structure does BETWEEN two of
+   * itself and TO a set that is not itself. The durable half is that the
+   * promise still names the inside, which is what this conjunct was about.
+   */
+  && /INSIDE itself/.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && /what that structure then lets you do/
     .test(OPERATIONS_AND_AXIOMS.subject.covers)
   && /CLOSURE is the whole test/.test(OPERATIONS_AND_AXIOMS.subject.covers)
   && /LAGRANGE'S THEOREM/.test(OPERATIONS_AND_AXIOMS.subject.covers)
@@ -25378,8 +25710,25 @@ t('the area names all three departures, and the subject holds the layer it used 
   // and the normal subgroups and quotients are what survive. Asserted on the
   // surviving nouns, and the current wording is asserted in that promotion's
   // group.
-  && /No normal subgroups and no\s*quotients, which are `abstract-algebra`'s/
+  /*
+   * AND A PERSON SPENT IT AT THE SEVENTY-EIGHTH, which is the one way this
+   * clause could go that the paragraph above did not anticipate. It predicted
+   * the clause would be revisable because its head is a LOCATING phrase, and it
+   * was right about the outcome and wrong about the agent: eighteen consecutive
+   * promotion runs read the clause and declined to overturn it, and the overturn
+   * came from a human ruling on 2026-12-05 instead. A clause can be revisable in
+   * kind and still sit for eighteen runs.
+   *
+   * What replaced it is a BOUNDARY rather than a list — one operation, stated
+   * once, with the ring clause stating it — and the ruling forbade writing a
+   * fresh clause declining the next layer up. So this conjunct inverts: the
+   * nouns are gone, and the subject now HOLDS what this sentence declined. The
+   * ring clause is unchanged and is asserted beside it, because that is the half
+   * the same ruling deliberately refused to move.
+   */
+  && !/No normal subgroups and no\s*quotients/
     .test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && isTeachable(MATHEMATICS, 'quotient-groups')
   && /no RINGS, which need a second/.test(OPERATIONS_AND_AXIOMS.subject.covers)
   // And the two things the seventy-fifth's boundary kept are still kept, so the
   // geometry division is unchanged for the third concept running.
@@ -25393,10 +25742,34 @@ t('and the pattern collision it inherits is on a NODE, which is why no test caug
   // PRE-EXISTING: both patterns are the map's, unchanged by this promotion, and
   // `composeAtlas` expands every node into a `Concept`, so two entries already
   // came back for that title before any of this material existed.
+  /*
+   * AND AT THE SEVENTY-EIGHTH IT STOPPED BEING ON A NODE, which is what this
+   * group's title said made it invisible — so the title is now historical and
+   * the collision is between two CONCEPTS, with material on both ends. It threw
+   * rather than failed when the node went, because `.find(...)` returned
+   * undefined; the lesson is that a conjunct reaching into `AREAS` for a node by
+   * id is one promotion from a `TypeError`, and the disjunction below is the
+   * form that survives either era.
+   *
+   * THE COLLISION IS UNRESOLVED AND NOW MEASURABLE, which is the honest state.
+   * `conceptsInOffering` sorts by pattern SOURCE LENGTH descending, this
+   * concept's source is 64 characters and `quotient-groups`' is 36, so a search
+   * for "Normal subgroup" still returns this concept FIRST even though a normal
+   * subgroup is the other one's first knowledge point. That is a mis-label, and
+   * repairing it means moving a pattern's length, which silently reorders every
+   * other collision the pattern takes part in — the edit four concepts of this
+   * subject decline to make while authoring. So it is asserted rather than
+   * fixed, with both lengths named so a dedicated recognition run can see the
+   * whole ordering at once.
+   */
   P76.scope.match.test('Normal subgroup')
-  && AREAS.flatMap(a => a.nodes).find(n => n.id === 'quotient-groups')
-    .match.test('Normal subgroup')
-  && !AUTHORED_IDS.has('quotient-groups')
+  && conceptById(MATHEMATICS, 'quotient-groups').scope.match.test('Normal subgroup')
+  && AUTHORED_IDS.has('quotient-groups')
+  && !AREAS.flatMap(a => a.nodes).some(n => n.id === 'quotient-groups')
+  && P76.scope.match.source.length === 61
+  && conceptById(MATHEMATICS, 'quotient-groups').scope.match.source.length === 36
+  && P76.scope.match.source.length
+    > conceptById(MATHEMATICS, 'quotient-groups').scope.match.source.length
   // The node pattern and the concept pattern are the same source, which is the
   // discipline every promotion since the fourth has kept: widening while writing
   // material moves the recognition figure and the written-concept count at once.
@@ -25457,17 +25830,21 @@ t('the node left the map and became the subject\'s fourth concept, with no twent
  */
 t('the links array did not grow and did not shrink, and no edge is doubled',
   // DID NOT GROW: the single `needs` is in the subject, so no entry was owed.
-  (P77_AREA.links ?? []).length === 3
+  // THE LENGTH MOVED TO THE NEWEST GROUP AT THE SEVENTY-NINTH, which stranded a
+  // fourth edge out of this area. A length literal here was a claim that no
+  // successor would ever strand another — the complement of the ratchet the
+  // seventy-third found — so what stays is that these THREE are still PRESENT by
+  // name and direction, which is the deletion this group exists to catch.
+  ['functions-formally->binary-operations',
+    'isometries-and-symmetry->binary-operations',
+    'relations->subgroups-and-cosets'].every(k =>
+    (P77_AREA.links ?? []).some(l => `${l.from}->${l.to}` === k))
   && !(P77_AREA.links ?? []).some(l => l.to === 'group-homomorphisms')
   && OPERATIONS_AND_AXIOMS.edges.some(e => e.from === 'subgroups-and-cosets'
     && e.to === 'group-homomorphisms' && e.kind === 'prerequisite')
   // DID NOT SHRINK: all three entries were re-read against this node, and no far
   // end is it — which is the condition under which an entry would have had to be
   // DELETED, because the edge would have become an ordinary `needs` instead.
-  && (P77_AREA.links ?? []).map(l => `${l.from}->${l.to}`).slice().sort().join(',')
-    === 'functions-formally->binary-operations,'
-      + 'isometries-and-symmetry->binary-operations,'
-      + 'relations->subgroups-and-cosets'
   && (P77_AREA.links ?? []).every(l => l.from !== 'group-homomorphisms'
     && l.to !== 'group-homomorphisms')
   && (P77_AREA.links ?? []).every(l => !!l.because)
@@ -25512,7 +25889,15 @@ t('nothing was destroyed by the deletion, in either direction',
   // stops at a concept with material.
   && dependentsOf(MATHEMATICS, 'group-homomorphisms').map(d => d.id ?? d)
     .slice().sort().join(',') === 'quotient-groups'
-  && P77_AREA.nodes.some(n => n.id === 'quotient-groups')
+  /*
+   * AND THE SEVENTY-EIGHTH AUTHORED THAT DEPENDENT, so the conjunct asserting
+   * its nodehood inverts rather than being dropped — the same move the
+   * seventy-sixth's group made one layer down. The claim worth keeping is that
+   * the dependent is accounted for on exactly ONE side of the map, never on
+   * neither and never on both, which is the collision `atlasProblems` rejects.
+   */
+  && !P77_AREA.nodes.some(n => n.id === 'quotient-groups')
+  && AUTHORED_IDS.has('quotient-groups')
   && prerequisitesOf(MATHEMATICS, 'quotient-groups').join(',')
     === 'group-homomorphisms'
   && gatingPrerequisitesOf(MATHEMATICS, 'quotient-groups').join(',')
@@ -25530,11 +25915,29 @@ t('nothing was destroyed by the deletion, in either direction',
  * fifty-first set it at SIX, and this area is at eleven with five of its twelve
  * nodes' worth of history already gone.
  */
-t('eleven nodes, six of headroom, and the departed-array deadline one step away',
-  P77_AREA.nodes.length === 11
-  && STUB_FLOOR_TERRITORY(P77_AREA) === 11
+/*
+ * AND THE FIGURES WENT AT THE SEVENTY-EIGHTH, which is the fifth consecutive
+ * promotion out of this area — so they are converted to the measured form the
+ * two groups above already use, and a successor owes an append rather than an
+ * edit. Eleven is what this promotion left; `quotient-groups` is the name
+ * authored out of the area since, and 10 + 1 is 11.
+ *
+ * AND THE DEADLINE SENTENCE WAS WRONG, which matters more than the numeral. It
+ * said the departed-array deadline was "one departure away rather than three",
+ * with the deadline at SIX and the area at ELEVEN. Eleven is five above six, not
+ * one. The arithmetic slip is corrected rather than carried: at ten nodes the
+ * deadline is FOUR departures away, and the seventy-eighth's own group says so.
+ */
+const P77_AUTHORED_OUT_SINCE = ['quotient-groups', 'group-actions',
+  'finite-group-classification']
+t('eleven nodes, six of headroom, and the departed-array deadline four steps away',
+  P77_AREA.nodes.length
+    + P77_AUTHORED_OUT_SINCE.filter(id => isTeachable(MATHEMATICS, id)).length === 11
+  && P77_AUTHORED_OUT_SINCE.every(id =>
+    areaOf(MATHEMATICS, id) !== 'abstract-algebra'
+    && !P77_AREA.nodes.some(n => n.id === id))
+  && STUB_FLOOR_TERRITORY(P77_AREA) === P77_AREA.nodes.length
   && P77_AREA.departed === undefined
-  && P77_AREA.nodes.length - 5 === 6
   && AREAS.filter(a => a.nodes.length + (a.departed?.length ?? 0) < 5).length === 0
   // The three on the raw literal are STILL exactly those three, by name. This
   // promotion took from an area six clear of it, so it neither relieved the
@@ -25542,7 +25945,7 @@ t('eleven nodes, six of headroom, and the departed-array deadline one step away'
   // person is untouched for the sixth consecutive promotion.
   && AREAS.filter(a => a.nodes.length === 5).map(a => a.id).slice().sort().join(',')
     === 'algebra-foundations,linear-algebra,number-theory'
-  && !AREAS.some(a => a.nodes.length < 5),
+  && !AREAS.some(a => STUB_FLOOR_TERRITORY(a) < 5),
   `${P77_AREA.nodes.length} nodes, headroom ${P77_AREA.nodes.length - 5}`)
 /*
  * THE ROOT SET HELD AT TWO WHILE A MEMBER TURNED OVER — a FIFTH distinct
@@ -25551,9 +25954,26 @@ t('eleven nodes, six of headroom, and the departed-array deadline one step away'
  * a `length === 2` written by the seventy-fifth would now have passed three
  * times running while the names it meant were wrong twice.
  */
-t('the area roots are `quotient-groups` and `rings`, by named membership',
-  roots(areaOntology(P77_AREA)).slice().sort().join(',')
-    === 'quotient-groups,rings'
+const P77_ROOTS_AS_LEFT = ['quotient-groups', 'rings']
+// `group-actions` inherited the place at the seventy-eighth, by the same
+// mechanism for the third consecutive departure. Append rather than edit.
+// And `group-actions` was authored at the seventy-ninth, which put BOTH of its
+// dependents there — the first time this set has GROWN rather than turned over.
+const P77_ROOTS_SINCE = ['group-actions', 'finite-group-classification',
+  'representation-theory']
+t('the area roots were `quotient-groups` and `rings`, and the first has since been authored',
+  /*
+   * A SIXTH DISTINCT BEHAVIOUR WAS NOT NEEDED — the seventy-eighth repeated this
+   * one exactly, which makes three consecutive held-with-turnover and is why the
+   * literal is gone. `quotient-groups` left by being AUTHORED, the only
+   * legitimate way out, and its own dependent took the place.
+   */
+  P77_ROOTS_AS_LEFT.every(id =>
+    roots(areaOntology(P77_AREA)).includes(id) || isTeachable(MATHEMATICS, id))
+  && roots(areaOntology(P77_AREA)).every(id =>
+    P77_ROOTS_AS_LEFT.includes(id) || P77_ROOTS_SINCE.includes(id))
+  && P77_ROOTS_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
+    === 'quotient-groups'
   && !roots(areaOntology(P77_AREA)).includes('group-homomorphisms')
   && roots(areaOntology(P77_AREA)).every(id =>
     P77_AREA.nodes.some(n => n.id === id))
@@ -25577,7 +25997,20 @@ t('the area roots are `quotient-groups` and `rings`, by named membership',
  * something that is not a hierarchy at all.
  */
 t('the emptied mapping slot was refilled, and this one is durable rather than thin',
-  P77_TELLGRAD.anchors.join(',') === 'fields,quotient-groups,galois-theory'
+  /*
+   * AND THE SEVENTY-EIGHTH SPENT THE NESTING SLOT AGAIN, one slot over from the
+   * one this promotion refilled. `quotient-groups` was authored, so it left the
+   * list and `ideals-and-quotient-rings` took the second slot. THIS PROMOTION'S
+   * OWN REFILL SURVIVED, which is what the group is about: `galois-theory` is
+   * still in the third slot and is still five layers from material, so the
+   * durability claim below is intact and is now one promotion old rather than
+   * nought.
+   */
+  P77_TELLGRAD.anchors[0] === 'fields'
+  && P77_TELLGRAD.anchors[2] === 'galois-theory'
+  && P77_TELLGRAD.anchors.length === 3
+  && (P77_TELLGRAD.anchors[1] === 'quotient-groups'
+    || isTeachable(MATHEMATICS, 'quotient-groups'))
   && !P77_TELLGRAD.anchors.includes('group-homomorphisms')
   && P77_TELLGRAD.anchors.every(id => P77_AREA.nodes.some(n => n.id === id))
   && P77_TELLGRAD.area === 'abstract-algebra'
@@ -25600,8 +26033,19 @@ t('the emptied mapping slot was refilled, and this one is durable rather than th
   && !P77_READY.some(n => n.id === 'galois-theory')
   // And no ONE promotion can make it ready, which is the property the previous
   // two refills lacked: every direct prerequisite is itself unwritten.
+  /*
+   * AND HALF OF THIS EXPIRED AT THE SEVENTY-EIGHTH, which is exactly the risk
+   * the conjunct was written against — so it is narrowed to the half that still
+   * carries the claim rather than dropped. `quotient-groups` is authored now, so
+   * "every direct prerequisite is itself unwritten" is false. The property that
+   * made the refill durable was never that BOTH were unwritten, it was that no
+   * ONE promotion could make the node ready: `field-extensions` is still
+   * unwritten and still five layers deep, so the slot is as safe as it was.
+   */
   && prerequisitesOf(MATHEMATICS, 'galois-theory')
-    .every(id => !isTeachable(MATHEMATICS, id))
+    .some(id => !isTeachable(MATHEMATICS, id))
+  && !isTeachable(MATHEMATICS, 'field-extensions')
+  && allPrerequisitesOf(MATHEMATICS, 'field-extensions').length >= 5
   // THE FIT, which the fifty-ninth requires to be real rather than tolerated:
   // the node's own `is` names the correspondence, and the `because` was NOT
   // rewritten to fit the candidate — the move the tenth-turnover note forbids.
@@ -25618,14 +26062,36 @@ t('the emptied mapping slot was refilled, and this one is durable rather than th
  * `group-homomorphisms` and made `quotient-groups` ready, so the size says
  * nothing and the membership says everything. Asserted by name, never by size.
  */
-t('the live ready field is SIXTEEN, by name, and this group is the only one that says so',
-  P77_READY.map(n => n.id).slice().sort().join(',')
-    === ['combinatorial-identities', 'complex-numbers', 'constructions',
-      'graph-algorithms', 'graphs-of-functions', 'jordan-normal-form',
-      'linear-inequalities', 'non-euclidean-geometry', 'primitive-roots',
-      'quadratic-forms', 'quotient-groups', 'rings', 'sampling-and-bias',
-      'singular-value-decomposition', 'supremum-and-completeness',
-      'word-problems'].slice().sort().join(','),
+const P77_FIELD_AS_LEFT = ['combinatorial-identities', 'complex-numbers',
+  'constructions', 'graph-algorithms', 'graphs-of-functions',
+  'jordan-normal-form', 'linear-inequalities', 'non-euclidean-geometry',
+  'primitive-roots', 'quadratic-forms', 'quotient-groups', 'rings',
+  'sampling-and-bias', 'singular-value-decomposition',
+  'supremum-and-completeness', 'word-problems']
+const P77_ARRIVED_SINCE = ['group-actions', 'finite-group-classification',
+  'representation-theory']
+t('the field it left was these sixteen, by name, each still ready or since authored',
+  /*
+   * AND THE LIVE FIELD WENT TO THE SEVENTY-EIGHTH, the twelfth time that
+   * hand-off has happened. This group asserted the sixteen as a live sorted
+   * equality — the frozen form — and it reddened on the next promotion as every
+   * frozen field in this file has. Restated in the two-list form the six groups
+   * above use: the sixteen it left with the ready-or-since-authored
+   * disjunction, plus the arrivals since by name.
+   *
+   * SIXTEEN HELD A THIRD TIME, by a third exchange: `quotient-groups` out by
+   * being authored, `group-actions` in as its own dependent. The size has now
+   * said nothing three promotions running.
+   */
+  P77_FIELD_AS_LEFT.length === 16
+  && P77_FIELD_AS_LEFT.every(id =>
+    P77_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
+  && P77_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
+    === 'quotient-groups'
+  && P77_READY.every(n => P77_FIELD_AS_LEFT.includes(n.id)
+    || P77_ARRIVED_SINCE.includes(n.id))
+  && P77_ARRIVED_SINCE.every(id =>
+    P77_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id)),
   `${P77_READY.length} ready: ${P77_READY.map(n => n.id).slice().sort().join(' ')}`)
 /*
  * AND THE GUARD ARITHMETIC, WHICH THE SEVENTY-SIXTH GOT RIGHT AND THEN MISREAD.
@@ -25649,7 +26115,19 @@ t('the live ready field is SIXTEEN, by name, and this group is the only one that
  * argument the authoring run makes itself, and thirteen runs have made it.
  */
 t('the floor is the only hard guard, and the anchor guard is strictly a cost',
-  P77_READY.length === 16
+  /*
+   * THE FIELD SIZE IS MEASURED NOW RATHER THAN READ OFF A LIVE LENGTH, which is
+   * the repair the seventy-ninth made in four groups at once. A `length === 16`
+   * on a live set is a figure every later promotion walks, and the four groups
+   * holding one had each been rewritten by every promotion since. The identity
+   * is the one the seventy-first's group settled on: the live count, plus the
+   * names of THIS field authored out since, minus the arrivals since that are
+   * still ready — so the figure this promotion measured stays asserted while the
+   * field moves underneath it, and a name leaving any other way still fails.
+   */
+  P77_READY.length
+    + P77_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).length
+    - P77_ARRIVED_SINCE.filter(id => P77_READY.some(n => n.id === id)).length === 16
   // FLOOR-BLOCKED: seven, by name, in the three areas on the raw literal.
   && P77_READY.filter(n => AREAS.find(a => a.nodes.some(m => m.id === n.id))
     .nodes.length === 5).map(n => n.id).slice().sort().join(',')
@@ -25657,8 +26135,20 @@ t('the floor is the only hard guard, and the anchor guard is strictly a cost',
       + 'quadratic-forms,singular-value-decomposition,word-problems'
   // NINE SURVIVE THE HARD GUARD, which is the number a successor should be
   // ranking — not three.
+  /*
+   * MEASURED THE SAME WAY, with both correction terms NAMED rather than
+   * computed — an id that has been authored has no area left to measure, so
+   * `AREAS.find(...)` on one returns undefined and a filter over it throws.
+   * `quotient-groups` left `abstract-algebra` at the seventy-eighth and that
+   * area still has nine nodes, well clear of the floor; the two arrivals the
+   * seventy-ninth made ready are in the same area. A successor spending a
+   * FLOOR-BLOCKED name has to add it to the first list, not the second.
+   */
   && P77_READY.filter(n => AREAS.find(a => a.nodes.some(m => m.id === n.id))
-    .nodes.length > 5).length === 9
+    .nodes.length > 5).length
+    + ['quotient-groups'].filter(id => isTeachable(MATHEMATICS, id)).length
+    - ['finite-group-classification', 'representation-theory']
+      .filter(id => P77_READY.some(n => n.id === id)).length === 9
   // ARMATURE ANCHORS: SIX, six to six BY AN EXCHANGE for the third consecutive
   // promotion and in the same region's same slot — `group-homomorphisms` out by
   // being authored, `quotient-groups` in as its own refill.
@@ -25666,7 +26156,14 @@ t('the floor is the only hard guard, and the anchor guard is strictly a cost',
     .nodes.length > 5)
     .filter(n => ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(n.id)))
     .map(n => n.id).slice().sort().join(',')
-    === 'constructions,graph-algorithms,graphs-of-functions,quotient-groups,'
+    /*
+     * AND THE EXCHANGE ENDED AT THE SEVENTY-EIGHTH: it spent the anchor
+     * `quotient-groups` and its refill `ideals-and-quotient-rings` is not ready,
+     * so six became FIVE with nothing entering. Three consecutive promotions
+     * held this count by exchange and the fourth did not, which is the evidence
+     * that the SLOT was the stable thing and the count never was.
+     */
+    === 'constructions,graph-algorithms,graphs-of-functions,'
       + 'sampling-and-bias,supremum-and-completeness'
   /*
    * AND THIS IS THE CONJUNCT THE SEVENTY-SIXTH NEEDED: the two guards do NOT
@@ -25807,14 +26304,48 @@ const P78_REFUSED = [
  * and past the floor, and that node is not refused by anything here; append
  * its id rather than editing the claim, and re-read the nine.
  */
-const P78_READY_SINCE = []
+/*
+ * AND THE SEVENTY-EIGHTH PUT THE FIRST NAME IN THIS LIST, which is the event the
+ * paragraph above was written for. `group-actions` became ready by being the
+ * authored node's own dependent, it sits in an area ten clear of the floor, and
+ * nothing in the table above refuses it — so it is appended here rather than the
+ * claim being edited, exactly as instructed.
+ *
+ * SO THE CANDIDATE SET IS NO LONGER EMPTY, and the title of the group below is
+ * now a statement about the NINE rather than about the field. That distinction
+ * is the whole point of keeping the two lists apart: the nine refusals are each
+ * still written where run 78 read them, AND there is now a tenth node past the
+ * floor that none of them covers. Both halves are asserted, because a successor
+ * reading only the first would conclude the field is still shut.
+ */
+const P78_READY_SINCE = ['group-actions', 'finite-group-classification',
+  'representation-theory']
 
-t('every node past the hard guard carries a standing refusal, so the candidate set is EMPTY',
+t('each of the nine is still refused, and the arrivals since are NOT — so the set is no longer empty',
   // NOT VACUOUS: there really are nodes past the floor to quantify over, which
   // is the `?? []`-then-`.every()` silent pass this file has been caught by.
   P78_PAST_FLOOR.length > 0
   && P78_PAST_FLOOR.every(n => P78_REFUSED.some(([id]) => id === n.id)
-    || P78_READY_SINCE.includes(n.id)),
+    || P78_READY_SINCE.includes(n.id))
+  // AND THE ARRIVALS ARE REAL RATHER THAN A WIDENING OF THE ESCAPE HATCH: each
+  // name in the list is actually past the floor and actually unrefused, so the
+  // disjunct above cannot be used to park a node that some row does cover.
+  //
+  // OR HAS SINCE BEEN AUTHORED, which is the clause the seventy-ninth added by
+  // taking `group-actions` — the first name ever to leave this list the right
+  // way. Without it the conjunct reads an authored node as one that stopped
+  // being past the floor, which is the opposite of what happened.
+  && P78_READY_SINCE.every(id =>
+    (P78_PAST_FLOOR.some(n => n.id === id)
+      && !P78_REFUSED.some(([rid]) => rid === id))
+    || isTeachable(MATHEMATICS, id))
+  // And the set past the floor that nothing refuses is exactly the UNSPENT half
+  // of that list, which is the figure a successor selecting a concept reads
+  // first. It was the whole list until the seventy-ninth spent one of them.
+  && P78_PAST_FLOOR.filter(n => !P78_REFUSED.some(([id]) => id === n.id))
+    .map(n => n.id).slice().sort().join(',')
+    === P78_READY_SINCE.filter(id => !isTeachable(MATHEMATICS, id))
+      .slice().sort().join(','),
   `${P78_PAST_FLOOR.length} past the floor; unrefused: `
   + `${P78_PAST_FLOOR.filter(n => !P78_REFUSED.some(([id]) => id === n.id)
     && !P78_READY_SINCE.includes(n.id)).map(n => n.id).join(' ') || 'none'}`)
@@ -25998,6 +26529,1295 @@ t('so the openings are TWO and both belong to a person, recorded where the next 
   && shippedAtlasProblems().length === 0
   && ontologyProblems(OPERATIONS_AND_AXIOMS).length === 0
   && ontologyProblems(RATIONAL_EXPRESSIONS).length === 0
+  && armatureProblems(conceptIdsByArea, authoredSubjectIds).length === 0
+  && cycles(MATHEMATICS).length === 0,
+  shippedAtlasProblems().join('; '))
+
+group('the seventy-eighth promotion: the blocks become a group, on a person\'s ruling')
+
+const P78B_AREA = AREAS.find(a => a.id === 'abstract-algebra')
+const P78B = conceptById(MATHEMATICS, 'quotient-groups')
+const P78B_TELLGRAD = ARMATURE_REGIONS.find(r => r.area === 'abstract-algebra')
+const P78B_READY = AREAS.flatMap(a => a.nodes.map(n => ({ ...n, area: a })))
+  .filter(n => (n.needs ?? []).every(id => isTeachable(MATHEMATICS, id)))
+const P78B_PAST = P78B_READY.filter(n => n.area.nodes.length > 5)
+
+/*
+ * THE FIRST PROMOTION IN NINETEEN RUNS, AND THE FIRST EVER ORDERED BY A PERSON.
+ *
+ * Runs 78 through 95 each found every node past the floor refused and committed
+ * nothing — eighteen consecutive blocked runs, which is the longest stall in this
+ * build's history. The thing that moved was not the code: on 2026-12-05 a person
+ * answered eight open questions at once, and two of the answers are what this
+ * group exists to record.
+ *
+ * The first overturned the clause in `operations-and-axioms`' `covers` declining
+ * normal subgroups, quotients and the first isomorphism theorem. The ground was
+ * that the subject already shipped every ingredient of the theorem — the kernel
+ * as a subgroup, the fibres as cosets of it, and |G| = |image| × |kernel| — so
+ * declining only the sentence saying those cosets compose cut one argument in
+ * half. The second DECLINED to overturn the ring clause and fixed the subject's
+ * boundary at ONE OPERATION, which is why this promotion wrote no new decline.
+ *
+ * WHAT A SUCCESSOR SHOULD NOT RE-DERIVE: the ruling also migrated every
+ * AREAS-wide floor site in this file to `STUB_FLOOR_TERRITORY`, so the territory
+ * reading is the live one and `floor-blocked` is no longer a category for an
+ * area with departures. What it did NOT do is touch the per-area figure at the
+ * `linear-algebra` floor group above, whose comment says in terms that the next
+ * promotion out of that area "goes red here whatever else it does, which is the
+ * only mechanism available for forcing a conversation". That tripwire is intact
+ * and is why this promotion came out of `abstract-algebra` — ten nodes clear —
+ * rather than taking `quadratic-forms`, which the ruling named as clean on the
+ * floor question alone.
+ */
+t('the node became the subject\'s FIFTH concept, and the map no longer holds it',
+  P78B.id === 'quotient-groups'
+  && P78B.subjectId === 'operations-and-axioms'
+  && P78B.name === 'Normal subgroups and quotients'
+  && areaOf(MATHEMATICS, 'quotient-groups') === 'operations-and-axioms'
+  && AUTHORED_IDS.has('quotient-groups')
+  // Accounted for on exactly ONE side of the map — never neither, never both,
+  // which is the collision `atlasProblems` rejects a node for.
+  && !AREAS.flatMap(a => a.nodes).some(n => n.id === 'quotient-groups')
+  && isTeachable(MATHEMATICS, 'quotient-groups')
+  && OPERATIONS_AND_AXIOMS.concepts.findIndex(c => c.id === 'quotient-groups') === 4
+  && OPERATIONS_AND_AXIOMS.concepts[3].id === 'group-homomorphisms',
+  `${OPERATIONS_AND_AXIOMS.concepts.length} concepts; area holds `
+  + `${P78B_AREA.nodes.length} nodes`)
+
+/*
+ * THE AREA'S FIGURES AS THIS PROMOTION LEAVES THEM, in the measured form from
+ * the start rather than as a literal a successor has to rewrite. Eleven to TEN,
+ * five of headroom on the node reading and ten of territory.
+ *
+ * AND THE DEPARTED-ARRAY DEADLINE IS FOUR AWAY, NOT ONE. The seventy-seventh's
+ * group said "one departure away rather than three" with the area at eleven and
+ * the deadline at six, which is five out. The slip is corrected here rather than
+ * carried, because a wrong deadline is the kind of figure a successor acts on.
+ */
+const P78B_AUTHORED_OUT_SINCE = ['group-actions', 'finite-group-classification']
+t('ten nodes, five of headroom, and the departed-array deadline four steps away',
+  P78B_AREA.nodes.length
+    + P78B_AUTHORED_OUT_SINCE.filter(id => isTeachable(MATHEMATICS, id)).length === 10
+  && STUB_FLOOR_TERRITORY(P78B_AREA) === P78B_AREA.nodes.length
+  && P78B_AREA.departed === undefined
+  // The deadline, measured the same way as the count above it — a bare
+  // `nodes.length - 6` is the figure that moves with every departure, and the
+  // seventy-ninth moved it.
+  && P78B_AREA.nodes.length
+    + P78B_AUTHORED_OUT_SINCE.filter(id => isTeachable(MATHEMATICS, id)).length
+    - 6 === 4
+  // The three areas on the raw literal are STILL exactly those three. This
+  // promotion took from an area five clear of it, so it neither relieved the
+  // block nor joined it, and the merge atlas-foundations.ts reserves for a
+  // person is untouched for the seventh consecutive promotion.
+  && AREAS.filter(a => a.nodes.length === 5).map(a => a.id).slice().sort().join(',')
+    === 'algebra-foundations,linear-algebra,number-theory'
+  && !AREAS.some(a => STUB_FLOOR_TERRITORY(a) < 5)
+  // And the `linear-algebra` tripwire is still armed, which is the conjunct that
+  // stops a successor reading the floor migration as a licence to drain it.
+  && AREAS.find(a => a.id === 'linear-algebra').nodes.length === 5,
+  `${P78B_AREA.nodes.length} nodes, headroom ${P78B_AREA.nodes.length - 5}`)
+
+/*
+ * NOTHING STRANDED AND NOTHING HANDED BACK, the cheapest shape a promotion can
+ * have, for the third time in four departures from this area.
+ */
+t('the fourth edge is an ordinary prerequisite, and `links` is untouched at three',
+  /*
+   * BOTH LENGTHS WENT AT THE SEVENTY-NINTH, which added a fifth ontology edge
+   * and a fourth `links` entry. Each literal was a claim that no successor would
+   * ever add either, which is the complement of the ratchet the seventy-third
+   * found; the INDEX below says everything the edge count said about THIS edge,
+   * and the `links` claim that matters is the one about this node — that no
+   * entry names it at either end — not the size of the array.
+   */
+  OPERATIONS_AND_AXIOMS.edges[3].from === 'group-homomorphisms'
+  && OPERATIONS_AND_AXIOMS.edges[3].to === 'quotient-groups'
+  && OPERATIONS_AND_AXIOMS.edges[3].kind === 'prerequisite'
+  && !!OPERATIONS_AND_AXIOMS.edges[3].rationale
+  && !!OPERATIONS_AND_AXIOMS.edges[3].promotedBy
+  // Every endpoint of every edge is a concept of the subject, which is the only
+  // condition under which an edge may live in an authored ontology at all.
+  && OPERATIONS_AND_AXIOMS.edges.every(e =>
+    OPERATIONS_AND_AXIOMS.concepts.some(c => c.id === e.from)
+    && OPERATIONS_AND_AXIOMS.concepts.some(c => c.id === e.to))
+  // NOTHING HANDED BACK: a `links` entry exists because its area owned NEITHER
+  // end, so an entry whose far end is the promoted node becomes a duplicate edge
+  // in the composed graph — which `composeAtlas` does not notice. All three were
+  // re-read and none names this node.
+  && !(P78B_AREA.links ?? []).some(l =>
+    l.from === 'quotient-groups' || l.to === 'quotient-groups')
+  && AREAS.every(a => !(a.links ?? []).some(l =>
+    l.from === 'quotient-groups' || l.to === 'quotient-groups'))
+  // And no duplicate edge reached the composed graph by either route.
+  && MATHEMATICS.edges.filter(e =>
+    e.to === 'quotient-groups' && e.kind === 'prerequisite').length === 1,
+  `${OPERATIONS_AND_AXIOMS.edges.length} ontology edges, `
+  + `${(P78B_AREA.links ?? []).length} links`)
+
+/*
+ * THE CHECK NO SUITE PERFORMS, done before the node was deleted and asserted
+ * after. `expandEdges` turns `confusedWith` into an `interferes_with` edge and
+ * `exercises` into a credit edge, and neither GATES — so deleting a node
+ * carrying one destroys it with every suite staying green.
+ */
+t('nothing was destroyed by the deletion, in either direction',
+  !MATHEMATICS.edges.some(e => e.kind === 'interferes_with'
+    && (e.from === 'quotient-groups' || e.to === 'quotient-groups'))
+  && !AREAS.flatMap(a => a.nodes).some(n =>
+    (n.confusedWith ?? []).some(c => (c.id ?? c) === 'quotient-groups'))
+  && !MATHEMATICS.concepts.some(c =>
+    (c.confusedWith ?? []).some(x => (x.id ?? x) === 'quotient-groups'))
+  && !AREAS.flatMap(a => a.nodes).some(n =>
+    (n.exercises ?? []).includes('quotient-groups')
+    || (n.encompasses ?? []).includes('quotient-groups'))
+  && (P78B.confusedWith ?? []).length === 0
+  && (P78B.exercises ?? []).length === 0
+  && (P78B.encompasses ?? []).length === 0
+  /*
+   * AND TWO EDGES OUT SURVIVED, which is the first departure from this area to
+   * have more than one. Both are declared at their OWN end — `group-actions` and
+   * `galois-theory` each name this node in their own `needs` — so `composeAtlas`
+   * resolves both across the file boundary untouched and each gate SUBSTITUTES
+   * rather than lengthening: both used to stop at an empty node and now stop at
+   * a concept with material.
+   */
+  && dependentsOf(MATHEMATICS, 'quotient-groups').map(d => d.id ?? d)
+    .slice().sort().join(',') === 'galois-theory,group-actions'
+  // Each far end is still a node of this area, or has since been authored out
+  // of it — `group-actions` went at the seventy-ninth, and a bare `nodes.some`
+  // here asserted that it never would.
+  && (P78B_AREA.nodes.some(n => n.id === 'group-actions')
+    || isTeachable(MATHEMATICS, 'group-actions'))
+  && P78B_AREA.nodes.some(n => n.id === 'galois-theory')
+  && gatingPrerequisitesOf(MATHEMATICS, 'group-actions').includes('quotient-groups')
+  && gatingPrerequisitesOf(MATHEMATICS, 'galois-theory').includes('quotient-groups'),
+  `dependents: ${dependentsOf(MATHEMATICS, 'quotient-groups').map(d => d.id ?? d).join(' ')}`)
+
+/*
+ * THE ROOT SET HELD AT TWO WHILE A MEMBER TURNED OVER — the THIRD consecutive
+ * held-with-turnover from this area and the fourth turnover in five departures.
+ * A `length === 2` written by the seventy-fifth would now have passed four times
+ * running while the names it meant were wrong three times, which is the
+ * strongest case this file has for the named-membership rule.
+ *
+ * AND AT THE SEVENTY-NINTH IT GREW, WHICH IS A SIXTH DISTINCT BEHAVIOUR IN SIX
+ * DEPARTURES and the first time the SIZE has moved since the second. That
+ * promotion authored `group-actions`, and this node had TWO dependents in the
+ * area where every previous departure had one:
+ * `finite-group-classification`, whose only `needs` it was, and
+ * `representation-theory`, whose other `needs` sits outside the area entirely.
+ * So both lose their last in-area prerequisite and both become roots — one out,
+ * TWO in.
+ *
+ * THAT IS THE CASE THE NAMED-MEMBERSHIP RULE WAS ALWAYS POINTING AT, arriving
+ * from the opposite direction to the one the rule is usually argued from. The
+ * danger named five times above is a size that holds while the names rot; here
+ * the size moved, so a `length === 2` would have passed four times and then
+ * failed at last — on the one departure where it was not merely stale. A reader
+ * who concluded from that failure that THIS was the dangerous case would have it
+ * exactly backwards: the four silent passes were.
+ *
+ * The live set belongs to the promotion that last moved it, which is the
+ * seventy-ninth's group. What is kept here is the pair this promotion LEFT, in
+ * the measured form, plus the roots that have arrived since.
+ */
+const P78B_ROOTS_AS_LEFT = ['group-actions', 'rings']
+// Roots that have ARRIVED since: both of `group-actions`' dependents took a
+// place when it was authored at the seventy-ninth. Append rather than edit.
+const P78B_ROOTS_SINCE = ['finite-group-classification', 'representation-theory']
+t('the area roots were `group-actions` and `rings`, and the first has since been authored',
+  P78B_ROOTS_AS_LEFT.every(id =>
+    roots(areaOntology(P78B_AREA)).includes(id) || isTeachable(MATHEMATICS, id))
+  && roots(areaOntology(P78B_AREA)).every(id =>
+    P78B_ROOTS_AS_LEFT.includes(id) || P78B_ROOTS_SINCE.includes(id))
+  && P78B_ROOTS_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
+    === 'group-actions'
+  && !roots(areaOntology(P78B_AREA)).includes('quotient-groups')
+  && roots(areaOntology(P78B_AREA)).every(id =>
+    P78B_AREA.nodes.some(n => n.id === id))
+  // THE MECHANISM: the departing node was the only in-area prerequisite of
+  // `group-actions`, so that node inherited the place exactly; `rings` is
+  // untouched and stays. One out, one in, for the third time.
+  //
+  // AND BOTH OF ITS OWN PREREQUISITES SURVIVED THE SEVENTY-NINTH, which is what
+  // makes this conjunct worth keeping after that promotion rather than a
+  // restatement of history: one of the two is an ontology edge now and the other
+  // is an `ABSTRACT_ALGEBRA.links` entry, and the pair would read short if
+  // either had been dropped.
+  && prerequisitesOf(MATHEMATICS, 'group-actions').slice().sort().join(',')
+    === 'counting-principles,quotient-groups'
+  && prerequisitesOf(MATHEMATICS, 'rings').slice().sort().join(',')
+    === 'groups,polynomial-arithmetic',
+  `${roots(areaOntology(P78B_AREA)).join(', ')}`)
+
+/*
+ * THE ARMATURE: THE NESTING SLOT AGAIN, AND THE FIRST ANCHOR MADE DURABLE BY A
+ * REFUSAL RATHER THAN BY DEPTH.
+ *
+ * `quotient-groups` was Tellgrad's nesting anchor, so the refill was forced.
+ * `ideals-and-quotient-rings` takes it: "the ring analogue of a normal subgroup,
+ * and modular arithmetic as the first example of a quotient" is the departed
+ * anchor's own sentence one operation further on. `group-actions` loses on the
+ * seventy-sixth's recorded ground — a group ACTING is its effect outward, where
+ * this clause is about what sits within — and it is now ready, so anchoring
+ * there would empty the slot again at the next departure.
+ *
+ * THE DURABILITY IS OF A NEW KIND. The refill needs `rings`, which is READY, so
+ * on the usual measure this is the thin case. It is not: the same ruling fixed
+ * this subject's boundary at one operation and deferred a twenty-first subject,
+ * so `rings` cannot be promoted by an authoring run at all. A refusal a
+ * promotion may not lift is a stronger brake than unwritten depth.
+ */
+t('the emptied nesting slot was refilled, and the refusal is what makes it durable',
+  P78B_TELLGRAD.anchors.join(',')
+    === 'fields,ideals-and-quotient-rings,galois-theory'
+  && !P78B_TELLGRAD.anchors.includes('quotient-groups')
+  && P78B_TELLGRAD.anchors.every(id => P78B_AREA.nodes.some(n => n.id === id))
+  && P78B_TELLGRAD.area === 'abstract-algebra'
+  && (P78B_TELLGRAD.authored ?? []).join(',') === 'operations-and-axioms'
+  && ONTOLOGIES.every(o => ARMATURE_REGIONS
+    .filter(r => (r.authored ?? []).includes(o.subject.id)).length === 1)
+  // The refill is not ready and cannot be made so by authoring, which is the
+  // durability claim stated as a measurement rather than as prose.
+  && !P78B_READY.some(n => n.id === 'ideals-and-quotient-rings')
+  && prerequisitesOf(MATHEMATICS, 'ideals-and-quotient-rings').slice().sort().join(',')
+    === 'modular-arithmetic,rings'
+  && !isTeachable(MATHEMATICS, 'rings')
+  && P78B_READY.some(n => n.id === 'rings')
+  // THE COUPLING, said rather than hidden: all three anchors now stand behind
+  // `rings`, so the one ruling that founds a twenty-first subject puts all three
+  // slots in play at once. That is the price of the durability above.
+  && P78B_TELLGRAD.anchors.every(id =>
+    id === 'ideals-and-quotient-rings'
+    || allPrerequisitesOf(MATHEMATICS, id).includes('rings'))
+  // And the `because` was NOT rewritten to fit the candidate, which is the move
+  // the tenth-turnover note exists to forbid.
+  && /Structure, nesting, and what is preserved when you map one hierarchy onto another/
+    .test(P78B_TELLGRAD.because),
+  `${P78B_TELLGRAD.anchors.join(', ')}`)
+
+/*
+ * THE LIVE READY FIELD AND THE GUARD ARITHMETIC, owned here because this is the
+ * promotion that last moved them — and the finding is that the field is OPEN for
+ * the first time in nineteen runs.
+ *
+ * SIXTEEN, HELD by a third consecutive exchange: spent `quotient-groups` and made
+ * `group-actions` ready. Seven floor-blocked and unchanged. Anchors past the
+ * floor FELL from six to five, the first time that count has moved in four
+ * promotions — this promotion spent an anchor and its refill is not ready, so
+ * nothing entered to replace it. And clear of both guards GREW from three to
+ * FOUR, which is the figure a successor reads first.
+ */
+// The set clear of BOTH guards as this promotion left it, and what has entered
+// since. Append rather than edit — see the same pair in the seventy-fifth's and
+// seventy-sixth's groups, and the note there on why the sorted literal went.
+const P78B_CLEAR_AS_LEFT = ['combinatorial-identities', 'group-actions',
+  'non-euclidean-geometry', 'rings']
+const P78B_CLEAR_SINCE = ['finite-group-classification', 'representation-theory']
+// And the names of the sixteen-strong field this promotion left that have been
+// authored out of it since, which is the other term of the identity below.
+const P78B_SPENT_SINCE = ['group-actions']
+t('the field held at sixteen and the set clear of both guards GREW to four',
+  /*
+   * MEASURED RATHER THAN READ OFF A LIVE LENGTH, for the reason given in the
+   * three earlier guard groups: the live count, plus the names of this field
+   * authored out since, minus the arrivals since that are still ready.
+   */
+  P78B_READY.length
+    + P78B_SPENT_SINCE.filter(id => isTeachable(MATHEMATICS, id)).length
+    - P78B_CLEAR_SINCE.filter(id => P78B_READY.some(n => n.id === id)).length === 16
+  && P78B_READY.filter(n => n.area.nodes.length === 5)
+    .map(n => n.id).slice().sort().join(',')
+    === 'complex-numbers,jordan-normal-form,linear-inequalities,primitive-roots,'
+      + 'quadratic-forms,singular-value-decomposition,word-problems'
+  // Past the hard guard, measured the same way. Both correction terms are
+  // named rather than computed: an authored id has no area left to measure.
+  && P78B_PAST.length
+    + ['group-actions'].filter(id => isTeachable(MATHEMATICS, id)).length
+    - P78B_CLEAR_SINCE.filter(id => P78B_READY.some(n => n.id === id)).length === 9
+  && P78B_PAST.filter(n => ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(n.id)))
+    .map(n => n.id).slice().sort().join(',')
+    === 'constructions,graph-algorithms,graphs-of-functions,'
+      + 'sampling-and-bias,supremum-and-completeness'
+  /*
+   * AND IT GREW AGAIN AT THE SEVENTY-NINTH, from four to FIVE, which is why the
+   * sorted literal is retired here too. That promotion authored `group-actions`
+   * — the fourth name, added by this one — and both of its dependents arrived
+   * unrefused and unanchored. One out by being authored, two in.
+   */
+  && P78B_PAST.filter(n => !ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(n.id)))
+    .map(n => n.id)
+    .every(id => P78B_CLEAR_AS_LEFT.includes(id) || P78B_CLEAR_SINCE.includes(id))
+  && P78B_CLEAR_AS_LEFT.every(id =>
+    P78B_PAST.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
+  && P78B_CLEAR_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
+    === 'group-actions'
+  // The two guards still do not compose, which is the seventy-seventh's conjunct
+  // re-measured rather than inherited.
+  && P78B_PAST.length
+    > P78B_PAST.filter(n =>
+      !ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(n.id))).length
+  // AND THE NODE THIS PROMOTION TOOK WAS ITSELF AN ANCHOR, which is the proof by
+  // instance that an anchor is a cost and not a block — for the second
+  // consecutive promotion.
+  && isTeachable(MATHEMATICS, 'quotient-groups')
+  && !P78B_TELLGRAD.anchors.includes('quotient-groups'),
+  `${P78B_READY.length} ready; ${P78B_PAST.length} past the floor; clear of both: `
+  + `${P78B_PAST.filter(n => !ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(n.id)))
+    .map(n => n.id).join(' ')}`)
+
+/*
+ * THE PROSE BOTH FILES SHIP, which is the half a learner reads and the half no
+ * structural check sees. The ruling was specific about it: state the boundary
+ * ONCE and do not write a fresh clause declining the next layer up.
+ */
+t('the area names five departures, and the subject states ONE boundary and no new decline',
+  // THE AREA: five departed layers, the numeral moved, and the forward promise
+  // rewritten rather than left claiming material two subjects away.
+  /*
+   * THE NUMERAL MOVED AT THE SEVENTY-NINTH — five layers to six — and so did the
+   * forward promise, which that promotion spent by taking the layer it named.
+   * This is the fourth consecutive promotion to rewrite the same numeral in
+   * learner-facing prose, so it is replaced here with what the earlier groups
+   * settled on: the area still counts its departures, still names THIS
+   * promotion's own, and still writes a forward promise rather than trailing
+   * off. The live numeral belongs to whoever moved it last.
+   */
+  /layers are\s*the ones this area no longer holds/.test(P78B_AREA.covers)
+  && /went at the seventy-eighth/.test(P78B_AREA.covers)
+  && /Everything below still rests on all/.test(P78B_AREA.covers)
+  && !/normal\s*subgroups, the quotients they make/.test(P78B_AREA.covers)
+  && /What begins here is/.test(P78B_AREA.covers)
+  // THE SUBJECT: the quotients decline is gone, the material is in, and the
+  // boundary is stated once with the ring clause stating it.
+  && !/No normal subgroups and no\s*quotients/
+    .test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && /the boundary is ONE\s*OPERATION/.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && /And no RINGS, which need a second/
+    .test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && /which this subject HOLDS\s*rather than declines/
+    .test(OPERATIONS_AND_AXIOMS.subject.covers)
+  /*
+   * AND NO FRESH DECLINE OF THE LAYER ABOVE, which is the instruction a
+   * successor is most likely to undo. It was asserted as the ABSENCE of the
+   * words `group action` and `orbit`, that being the only form available while
+   * the layer above was unwritten.
+   *
+   * THE SEVENTY-NINTH TOOK THAT LAYER, so the words are now all through this
+   * `covers` and the absence form has expired on its own success. What it was
+   * protecting is the ruling — ONE boundary, stated once, and no clause
+   * declining whatever comes next — and that is still assertable, in a stronger
+   * form than an absence: the boundary sentence appears EXACTLY ONCE, and the
+   * layer now immediately above the material is not declined either. So the
+   * absence check moves up one layer rather than being deleted, and names the
+   * nodes that are now next: Sylow and the classification of finite groups in
+   * `finite-group-classification`, and the matrices of `representation-theory`.
+   * A successor taking either owes this conjunct the same shift.
+   */
+  /*
+   * AND THE EIGHTIETH TOOK `finite-group-classification`, so TWO of the three
+   * absence conjuncts have expired on their own success for the second time
+   * running and the shift this comment demanded is paid here. `sylow` and
+   * `classification of finite` are now all through this `covers` as MATERIAL.
+   * What is protected moves up to the one node left above the material,
+   * `representation-theory`, and is widened from one word to four so a partial
+   * rename cannot slip past: no `representation`, no `character`, no
+   * `irreducible`, no `maschke`. A successor taking that node owes this conjunct
+   * the same shift again — and should note that it will have nowhere further to
+   * go, the layer after it being `rings`, which the ring clause declines by name
+   * rather than by absence.
+   *
+   * THE INVARIANT THAT HAS NOT MOVED AND IS THE POINT: the boundary sentence
+   * appears EXACTLY ONCE and no clause declining the next layer was added. The
+   * eightieth wrote neither a fresh decline nor a second boundary statement, so
+   * the ratchet the 2026-12-05 ruling moved to stop is still not running after
+   * two further promotions.
+   */
+  && (OPERATIONS_AND_AXIOMS.subject.covers
+    .match(/the boundary is ONE\s*OPERATION/g) ?? []).length === 1
+  && !/representation/i.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && !/character/i.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && !/irreducible/i.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && !/maschke/i.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && !/no SYLOW/i.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && !/no classification/i.test(OPERATIONS_AND_AXIOMS.subject.covers),
+  `layers sentence present: `
+  + `${/layers are\s*the ones this area no longer holds/.test(P78B_AREA.covers)}`)
+
+t('and the composed graph has no structural problems after this one either',
+  shippedAtlasProblems().length === 0
+  && ontologyProblems(OPERATIONS_AND_AXIOMS).length === 0
+  && armatureProblems(conceptIdsByArea, authoredSubjectIds).length === 0
+  && cycles(MATHEMATICS).length === 0,
+  shippedAtlasProblems().join('; '))
+
+group('the seventy-ninth promotion: what a group does to something else')
+
+const P79_AREA = AREAS.find(a => a.id === 'abstract-algebra')
+const P79 = conceptById(MATHEMATICS, 'group-actions')
+const P79_TELLGRAD = ARMATURE_REGIONS.find(r => r.area === 'abstract-algebra')
+const P79_READY = AREAS.flatMap(a => a.nodes.map(n => ({ ...n, area: a })))
+  .filter(n => (n.needs ?? []).every(id => isTeachable(MATHEMATICS, id)))
+const P79_PAST = P79_READY.filter(n => n.area.nodes.length > 5)
+const P79_ANCHORED = n => ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(n.id))
+
+/*
+ * THE SECOND PROMOTION SINCE THE NINETEEN-RUN STALL, AND THE FIRST SINCE IT
+ * THAT NEEDED NO RULING.
+ *
+ * `group-actions` was the entire candidate set. Sixteen ready, seven in an area
+ * on the stub-floor literal, nine past that guard — and of those nine, eight
+ * carry a standing content refusal and this one carried none. It became ready at
+ * the seventy-eighth as that promotion's own dependent, and it is an armature
+ * anchor nowhere, so it is the first node in twenty runs to be available on the
+ * arithmetic alone.
+ *
+ * THE ONE JUDGEMENT A PERSON SHOULD SEE IS IN ontology-structure.ts' HEADER, not
+ * here, and it is about the subject's CEILING rather than about this node. The
+ * ruling of 2026-12-05 fixed the boundary at ONE OPERATION and told the
+ * seventy-eighth to state it once and write no fresh clause declining the next
+ * layer. An action adds a second SET, not a second operation, so this layer went
+ * in under the existing boundary with the ring clause untouched and no new
+ * decline written. The reading that would make it one layer too far — the
+ * ruling's "up to and including quotients and the first isomorphism theorem"
+ * read as a ceiling at that theorem — is written out in that header, and a fresh
+ * question is on file. What is asserted HERE is only what is measurable: the
+ * boundary sentence appears once, the ring clause is unmoved, and nothing new is
+ * declined.
+ */
+t('the node became the subject\'s SIXTH concept, and the map no longer holds it',
+  P79.id === 'group-actions'
+  && P79.subjectId === 'operations-and-axioms'
+  && P79.name === 'Group actions'
+  && areaOf(MATHEMATICS, 'group-actions') === 'operations-and-axioms'
+  && AUTHORED_IDS.has('group-actions')
+  // Accounted for on exactly ONE side of the map — never neither, never both,
+  // which is the collision `atlasProblems` rejects a node for.
+  && !AREAS.flatMap(a => a.nodes).some(n => n.id === 'group-actions')
+  && isTeachable(MATHEMATICS, 'group-actions')
+  && OPERATIONS_AND_AXIOMS.concepts.findIndex(c => c.id === 'group-actions') === 5
+  && OPERATIONS_AND_AXIOMS.concepts[4].id === 'quotient-groups'
+  // THE LENGTH MOVED AT THE EIGHTIETH and the INDEX did not, which is the whole
+  // reason the index is the figure to assert. The live count lives in that
+  // promotion's group.
+  && OPERATIONS_AND_AXIOMS.concepts.length >= 6,
+  `${OPERATIONS_AND_AXIOMS.concepts.length} concepts; area holds `
+  + `${P79_AREA.nodes.length} nodes`)
+
+/*
+ * THE AREA'S FIGURES AS THIS PROMOTION LEAVES THEM, in the measured form from
+ * the start. Ten to NINE, four of headroom on the node reading and nine of
+ * territory, and the departed-array deadline is THREE away rather than four.
+ */
+// APPENDED AT THE EIGHTIETH, which is what this array is for: the identity it
+// keeps is live count + this field's nodes authored out since.
+const P79_AUTHORED_OUT_SINCE = ['finite-group-classification']
+t('nine nodes, four of headroom, and the departed-array deadline three steps away',
+  P79_AREA.nodes.length
+    + P79_AUTHORED_OUT_SINCE.filter(id => isTeachable(MATHEMATICS, id)).length === 9
+  && STUB_FLOOR_TERRITORY(P79_AREA) === P79_AREA.nodes.length
+  && P79_AREA.departed === undefined
+  && P79_AREA.nodes.length
+    + P79_AUTHORED_OUT_SINCE.filter(id => isTeachable(MATHEMATICS, id)).length
+    - 6 === 3
+  // The three areas on the raw literal are STILL exactly those three. This
+  // promotion took from an area four clear of it, so it neither relieved the
+  // block nor joined it, and the merge atlas-foundations.ts reserves for a
+  // person is untouched for the eighth consecutive promotion.
+  && AREAS.filter(a => a.nodes.length === 5).map(a => a.id).slice().sort().join(',')
+    === 'algebra-foundations,linear-algebra,number-theory'
+  && !AREAS.some(a => STUB_FLOOR_TERRITORY(a) < 5)
+  // And the `linear-algebra` tripwire is still armed.
+  && AREAS.find(a => a.id === 'linear-algebra').nodes.length === 5,
+  `${P79_AREA.nodes.length} nodes, headroom ${P79_AREA.nodes.length - 5}`)
+
+/*
+ * ONE EDGE STRANDED, AND IT IS THIS AREA'S FOURTH `links` ENTRY — the cost that
+ * leaves every suite green when it is dropped, so it is asserted by name and by
+ * DIRECTION rather than by count.
+ *
+ * AND THE FILING WAS A TIE AT ONE, which the cost rule cannot break. The node's
+ * two `needs` sit in two subjects, so one edge crosses a file boundary wherever
+ * it is filed: `operations-and-axioms` holds `quotient-groups` and
+ * `counting-and-arrangements` holds `counting-principles`, one each. What broke
+ * it is the seventy-fourth's area-root argument, and the conjunct for it is the
+ * one about `finite-group-classification` below — the next departure from this
+ * area names this node and nothing else, so the chain stays inside one subject.
+ */
+t('its stranded need became this area\'s fourth links entry, and the other became an ontology edge',
+  ['functions-formally->binary-operations',
+    'isometries-and-symmetry->binary-operations',
+    'relations->subgroups-and-cosets',
+    'counting-principles->group-actions'].every(k =>
+    (P79_AREA.links ?? []).some(l => `${l.from}->${l.to}` === k))
+  && (P79_AREA.links ?? []).length === 4
+  && (P79_AREA.links ?? []).every(l => !!l.because)
+  // Filed on the area that OWNED the departing node, not on the area holding
+  // the far end — the rule every promotion since the thirtieth has filed by.
+  && areaOf(MATHEMATICS, 'counting-principles') === 'counting-and-arrangements'
+  && !AREAS.filter(a => a.id !== 'abstract-algebra')
+    .some(a => (a.links ?? []).some(l => l.to === 'group-actions'))
+  // BOTH ENDS AUTHORED, so it gates now rather than later — not the usual case
+  // for a stranded edge, and the reason this one is easy to drop unnoticed.
+  && isTeachable(MATHEMATICS, 'counting-principles')
+  && isTeachable(MATHEMATICS, 'group-actions')
+  /*
+   * AND THE COMPOSED GATE ON THIS NODE HAS TWO PARENTS WHERE ITS OWN ONTOLOGY
+   * SEES ONE, which is the claim a single ordered string of the subject's
+   * prerequisites would hide. `OPERATIONS_AND_AXIOMS` is still a chain — every
+   * concept of it has at most one prerequisite inside it, asserted in
+   * tests/concepts-logic.mjs — and in MATHEMATICS this node hangs off
+   * `quotient-groups` by an ontology edge and off `counting-principles` by the
+   * `links` entry above. Both halves have to be asserted here, because this is
+   * the only file that can see the second one.
+   */
+  && gatingPrerequisitesOf(MATHEMATICS, 'group-actions').slice().sort().join(',')
+    === 'counting-principles,quotient-groups'
+  && prerequisitesOf(OPERATIONS_AND_AXIOMS, 'group-actions').join(',')
+    === 'quotient-groups'
+  // The other half is an ordinary edge in the ontology, which is only possible
+  // because both of ITS endpoints are concepts there.
+  && OPERATIONS_AND_AXIOMS.edges.length >= 5
+  && OPERATIONS_AND_AXIOMS.edges[4].from === 'quotient-groups'
+  && OPERATIONS_AND_AXIOMS.edges[4].to === 'group-actions'
+  && OPERATIONS_AND_AXIOMS.edges[4].kind === 'prerequisite'
+  && !!OPERATIONS_AND_AXIOMS.edges[4].rationale
+  && !!OPERATIONS_AND_AXIOMS.edges[4].promotedBy
+  && ontologyProblems(OPERATIONS_AND_AXIOMS).length === 0
+  // AND THE COST WAS UNAVOIDABLE: the two `needs` are in two subjects, so no
+  // filing strands zero. Computed rather than asserted as prose.
+  && prerequisitesOf(MATHEMATICS, 'group-actions')
+    .map(id => areaOf(MATHEMATICS, id))
+    .filter((v, i, a) => a.indexOf(v) === i).length === 2
+  // And no edge is DOUBLED, which is what a `needs` left in place beside the new
+  // declarations would produce, and what no suite notices.
+  && MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
+    && e.to === 'group-actions').length === 2,
+  `${(P79_AREA.links ?? []).length} links, `
+  + `${OPERATIONS_AND_AXIOMS.edges.length} ontology edges`)
+
+/*
+ * NOTHING WAS HANDED BACK AND NOTHING WAS DESTROYED, the two checks a promotion
+ * loses an edge to in silence. `expandEdges` turns `confusedWith` into an
+ * `interferes_with` edge and `exercises` into a credit edge, and neither GATES,
+ * so deleting a node that declared one destroys it with every suite green.
+ */
+t('nothing was handed back and nothing was destroyed, in either direction',
+  // HANDED BACK: a `links` entry exists because its area owned NEITHER end, so
+  // an entry whose FAR end is the promoted node becomes a duplicate edge in the
+  // composed graph. All four were re-read; the new one points AT this node from
+  // outside the subject, which is the legitimate direction, and no entry
+  // anywhere has this node as a `from`.
+  !AREAS.some(a => (a.links ?? []).some(l => l.from === 'group-actions'))
+  && !AREAS.filter(a => a.id !== 'abstract-algebra')
+    .some(a => (a.links ?? []).some(l => l.to === 'group-actions'))
+  // DESTROYED: the node declared none of the three, and nothing named IT in any
+  // of them, checked in both directions.
+  && !MATHEMATICS.edges.some(e => e.kind === 'interferes_with'
+    && (e.from === 'group-actions' || e.to === 'group-actions'))
+  && !AREAS.flatMap(a => a.nodes).some(n =>
+    (n.confusedWith ?? []).some(c => (c.id ?? c) === 'group-actions')
+    || (n.exercises ?? []).includes('group-actions')
+    || (n.encompasses ?? []).includes('group-actions'))
+  && (P79.confusedWith ?? []).length === 0
+  && (P79.exercises ?? []).length === 0
+  && (P79.encompasses ?? []).length === 0
+  /*
+   * AND TWO EDGES POINTING IN SURVIVED, which is the half of a departure that
+   * needs no action and looks like the dangerous half. Both are declared at
+   * their OWN end, so `composeAtlas` resolves them across the file boundary
+   * untouched and each gate SUBSTITUTES rather than lengthening: both used to
+   * stop at an empty node and now stop at a concept with material.
+   */
+  && dependentsOf(MATHEMATICS, 'group-actions').map(d => d.id ?? d)
+    .slice().sort().join(',') === 'finite-group-classification,representation-theory'
+  /*
+   * AND AT THE EIGHTIETH ONE OF THE TWO FAR ENDS BECAME A CONCEPT, which is this
+   * same substitution arriving from the other side. The edge is UNMOVED and
+   * still declared at its own end — but that end is now a `needs` nowhere and an
+   * entry in `OPERATIONS_AND_AXIOMS.edges` instead, so a conjunct asserting both
+   * dependents are NODES expired on its own success. The replacement says what
+   * the original was really for: each dependent is accounted for on exactly ONE
+   * side of the map, never neither and never both, which is the collision
+   * `atlasProblems` rejects a node for.
+   */
+  && AUTHORED_IDS.has('finite-group-classification')
+  && !P79_AREA.nodes.some(n => n.id === 'finite-group-classification')
+  && !AUTHORED_IDS.has('representation-theory')
+  && P79_AREA.nodes.some(n => n.id === 'representation-theory')
+  && gatingPrerequisitesOf(MATHEMATICS, 'finite-group-classification')
+    .includes('group-actions')
+  && gatingPrerequisitesOf(MATHEMATICS, 'representation-theory')
+    .includes('group-actions'),
+  `dependents: ${dependentsOf(MATHEMATICS, 'group-actions').map(d => d.id ?? d).join(' ')}`)
+
+/*
+ * THE ROOT SET GREW, FROM TWO TO THREE, which is the first time its SIZE has
+ * moved since the second departure from this area and a sixth distinct behaviour
+ * in six departures. Three consecutive departures held it at two while a member
+ * turned over; this one did not, because the departing node had TWO dependents
+ * here where every predecessor had one.
+ *
+ * AND THE SECOND DEPENDENT IS INVISIBLE FROM THE DEPARTING NODE'S SIDE, which is
+ * the part worth carrying. `representation-theory` names this node AND
+ * `spectral-theorem`, and the second sits in another area, so it was never
+ * gating in-area at all — a reader asking "did the root set hold?" by looking at
+ * what the departure gated gets the wrong answer. The only reliable check is to
+ * recompute `roots(areaOntology(...))`, which is what this group does.
+ */
+/*
+ * AND THE SET SHRANK AGAIN AT THE EIGHTIETH, three back to two, which is a
+ * SEVENTH distinct behaviour in seven departures and the one the sorted literal
+ * here could not survive. That promotion took `finite-group-classification`,
+ * which had ZERO dependents anywhere, so nothing was substituted in and the
+ * third root simply left — the plain shrink the named-membership rule exists
+ * for, since a `length` check could not tell it from a turnover. The two-list
+ * form the field sets in this file already use is adopted here, and a successor
+ * owes these arrays an APPEND rather than an edit.
+ */
+const P79_ROOTS_AS_LEFT = ['finite-group-classification',
+  'representation-theory', 'rings']
+const P79_ROOTS_SINCE = []
+t('the area roots are the two arrivals and `rings`, by named membership',
+  roots(areaOntology(P79_AREA)).every(id =>
+    P79_ROOTS_AS_LEFT.includes(id) || P79_ROOTS_SINCE.includes(id))
+  && P79_ROOTS_AS_LEFT.every(id =>
+    roots(areaOntology(P79_AREA)).includes(id) || isTeachable(MATHEMATICS, id))
+  // Which of the three has left this set since, by name, and HOW it left: by
+  // being authored, not by acquiring a prerequisite. One.
+  && P79_ROOTS_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
+    === 'finite-group-classification'
+  && P79_ROOTS_SINCE.length === 0
+  && !roots(areaOntology(P79_AREA)).includes('group-actions')
+  && roots(areaOntology(P79_AREA)).every(id =>
+    P79_AREA.nodes.some(n => n.id === id))
+  // THE MECHANISM, both halves: each arrival lost its last in-area prerequisite
+  // and `rings` was never behind this node at all. The first arrival's `needs`
+  // is read off the CONCEPT now rather than the node, the eightieth having
+  // moved it — same single prerequisite, a different place to look.
+  && prerequisitesOf(OPERATIONS_AND_AXIOMS, 'finite-group-classification')
+    .join(',') === 'group-actions'
+  && (P79_AREA.nodes.find(n => n.id === 'representation-theory')?.needs ?? [])
+    .slice().sort().join(',') === 'group-actions,spectral-theorem'
+  && areaOf(MATHEMATICS, 'spectral-theorem') === 'matrices-and-determinants'
+  && !allPrerequisitesOf(MATHEMATICS, 'rings').includes('group-actions'),
+  `${roots(areaOntology(P79_AREA)).join(', ')}`)
+
+/*
+ * THE LIVE READY FIELD AND THE GUARD ARITHMETIC, owned here because this is the
+ * promotion that last moved them — and the finding a successor needs first is
+ * that the set clear of both guards is FIVE and that TWO of the five are refused
+ * nowhere at all.
+ *
+ * SEVENTEEN, UP ONE: spent one and made TWO ready, which is the first departure
+ * from this area to yield two. Seven floor-blocked and unchanged. Anchors past
+ * the floor held at five — this promotion spent NO anchor, the first out of this
+ * area in five not to. And clear of both guards grew from four to FIVE.
+ */
+/*
+ * AND THE EIGHTIETH SPENT ONE OF THE TWO, so these figures get the measured form
+ * the seventy-ninth itself introduced four groups at a time rather than a live
+ * `length`. The identity is the seventy-first's: the live count, plus the names
+ * of THIS field authored out since, minus the arrivals since that are still
+ * ready. Nothing arrived at the eightieth — the node it took had no dependents
+ * at all — so the SINCE array is empty and stays assertable as empty.
+ */
+const P79_FIELD_AS_LEFT = ['combinatorial-identities', 'complex-numbers',
+  'constructions', 'finite-group-classification', 'graph-algorithms',
+  'graphs-of-functions', 'jordan-normal-form', 'linear-inequalities',
+  'non-euclidean-geometry', 'primitive-roots', 'quadratic-forms',
+  'representation-theory', 'rings', 'sampling-and-bias',
+  'singular-value-decomposition', 'supremum-and-completeness', 'word-problems']
+const P79_ARRIVED_SINCE = []
+const P79_PAST_AS_LEFT = ['combinatorial-identities', 'constructions',
+  'finite-group-classification', 'graph-algorithms', 'graphs-of-functions',
+  'non-euclidean-geometry', 'representation-theory', 'rings',
+  'sampling-and-bias', 'supremum-and-completeness']
+const P79_CLEAR_AS_LEFT = ['combinatorial-identities',
+  'finite-group-classification', 'non-euclidean-geometry',
+  'representation-theory', 'rings']
+const P79_CLEAR_SINCE = []
+t('the field grew to seventeen, and the set clear of both guards grew to five',
+  P79_FIELD_AS_LEFT.length === 17
+  && P79_READY.length
+    + P79_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).length
+    - P79_ARRIVED_SINCE.filter(id => P79_READY.some(n => n.id === id)).length === 17
+  && P79_FIELD_AS_LEFT.every(id =>
+    P79_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
+  && P79_READY.every(n => P79_FIELD_AS_LEFT.includes(n.id)
+    || P79_ARRIVED_SINCE.includes(n.id))
+  && P79_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
+    === 'finite-group-classification'
+  && P79_READY.filter(n => n.area.nodes.length === 5)
+    .map(n => n.id).slice().sort().join(',')
+    === 'complex-numbers,jordan-normal-form,linear-inequalities,primitive-roots,'
+      + 'quadratic-forms,singular-value-decomposition,word-problems'
+  && P79_PAST_AS_LEFT.length === 10
+  && P79_PAST.length
+    + P79_PAST_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).length === 10
+  && P79_PAST.filter(P79_ANCHORED).map(n => n.id).slice().sort().join(',')
+    === 'constructions,graph-algorithms,graphs-of-functions,'
+      + 'sampling-and-bias,supremum-and-completeness'
+  // CLEAR OF BOTH GUARDS WAS FIVE, in the two-list form so the eightieth's
+  // departure appends rather than rewrites. It took one of the five, and the
+  // conjunct that matters to a successor is the SECOND one: what is left of this
+  // set is `representation-theory` plus the three standing refusals, and that
+  // node sits outside its only plausible host's one-operation boundary. CLEAR OF
+  // BOTH GUARDS IS NOT THE SAME AS AVAILABLE, and after the eightieth the gap
+  // between those two readings is the whole state of this area.
+  && P79_PAST.filter(n => !P79_ANCHORED(n)).map(n => n.id)
+    .every(id => P79_CLEAR_AS_LEFT.includes(id) || P79_CLEAR_SINCE.includes(id))
+  && P79_CLEAR_AS_LEFT.every(id =>
+    P79_PAST.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
+  && P79_CLEAR_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
+    === 'finite-group-classification'
+  && P79_CLEAR_SINCE.length === 0
+  // The two guards still do not compose, which is the seventy-seventh's
+  // conjunct re-measured rather than inherited.
+  && P79_PAST.length > P79_PAST.filter(n => !P79_ANCHORED(n)).length
+  /*
+   * AND THE ARMATURE COST WAS ZERO, which is what makes this promotion unlike
+   * the four before it. Each of those spent one of Tellgrad's three anchors and
+   * forced a refill argument; `group-actions` is an anchor nowhere, and
+   * armature.ts records it losing the nesting slot TWICE on the same ground — a
+   * group ACTING is its effect outward, where that clause is about what sits
+   * within. So the three anchors are untouched and all three still stand behind
+   * `rings`.
+   */
+  && P79_TELLGRAD.anchors.join(',')
+    === 'fields,ideals-and-quotient-rings,galois-theory'
+  && !P79_TELLGRAD.anchors.includes('group-actions')
+  && P79_TELLGRAD.anchors.every(id => P79_AREA.nodes.some(n => n.id === id))
+  && P79_TELLGRAD.anchors.every(id =>
+    id === 'ideals-and-quotient-rings'
+    || allPrerequisitesOf(MATHEMATICS, id).includes('rings'))
+  && !isTeachable(MATHEMATICS, 'rings'),
+  `${P79_READY.length} ready; ${P79_PAST.length} past the floor; clear of both: `
+  + `${P79_PAST.filter(n => !P79_ANCHORED(n)).map(n => n.id).join(' ')}`)
+
+/*
+ * WHICH OF THE FIVE ARE REFUSED, WHICH IS THE WHOLE OF WHAT A SUCCESSOR HAS TO
+ * READ. Three carry a standing content refusal and TWO DO NOT — and the two are
+ * this promotion's own arrivals, so the candidate set is two for the first time
+ * since the field reopened.
+ *
+ * The refusals are asserted against the live prose that holds them, which is the
+ * only form that fails when somebody withdraws one. A note in a promotion header
+ * binds nothing.
+ */
+t('three of the five are on the standing refusal table and the two arrivals are not',
+  /*
+   * THE THREE ARE EACH ON THE SEVENTY-EIGHTH'S TABLE, which pairs an id with the
+   * live prose holding its refusal and the phrase to find in it — the only form
+   * that fails when somebody withdraws one. Restating those three here in a
+   * weaker form is exactly the duplicate-with-two-readings fault that group was
+   * written to stop, so this group only names WHICH of the five they are and
+   * re-evaluates the table.
+   *
+   * AND A REFUSAL IN A FILE HEADER IS NOT READABLE FROM HERE, which this
+   * conjunct was written the wrong way round first. `non-euclidean-geometry`'s
+   * canonical decline is in ontology-proof.ts' FILE COMMENT and
+   * `combinatorial-identities`' in ontology-chance.ts', not in either
+   * subject's `covers` — comments are stripped from the emit, so
+   * `/non-euclidean/.test(METHODS_OF_PROOF.subject.covers)` is false and says
+   * nothing about whether the refusal stands. Only `covers` text is assertable.
+   */
+  P79_PAST.filter(n => !P79_ANCHORED(n))
+    .filter(n => P78_REFUSED.some(([id]) => id === n.id))
+    .map(n => n.id).slice().sort().join(',')
+    === 'combinatorial-identities,non-euclidean-geometry,rings'
+  && P78_REFUSED.every(([id, text, phrase]) =>
+    AUTHORED_IDS.has(id) || text.includes(phrase))
+  && !P78_REFUSED.some(([id]) => id === 'finite-group-classification')
+  && !P78_REFUSED.some(([id]) => id === 'representation-theory')
+  // `rings` is refused by the host that would take it cheapest, and that clause
+  // IS in shipped `covers` — the ruling of 2026-12-05 declined to overturn it.
+  && /And no RINGS, which need a second/.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  // AND THE TWO ARRIVALS ARE NAMED IN NO SUBJECT'S `covers` AT ALL, which is
+  // the sweep this promotion ran rather than a claim about its own note. Both
+  // are still nodes, so a `covers` mentioning one would be either a decline or
+  // a hand-over and either way the next run has to read it.
+  /*
+   * THE EIGHTIETH TOOK THE FIRST OF THE TWO, so the half of this sweep that
+   * asserted both were still NODES named in no `covers` has expired for one of
+   * them — `operations-and-axioms` now names Sylow and the classification as
+   * MATERIAL. The sweep is kept in the form that still means something: the one
+   * arrival that is still a node is named in no subject's `covers` at all, and
+   * the one that was taken went into the subject whose boundary admitted it.
+   *
+   * AND THE REMAINING ARRIVAL'S POSITION IS WORSE THAN "UNREFUSED", which is the
+   * finding this group should hand on. `representation-theory` is named in no
+   * `covers` and carries no entry on the refusal table — and it is still not
+   * available, because the ONE OPERATION boundary in its only plausible host
+   * declines it without naming it. A sweep for the id finds nothing; reading the
+   * host's stated bounds finds the refusal. That is the SCOPE decline being
+   * invisible to every name search, which this file has recorded twice before.
+   */
+  && AUTHORED_IDS.has('finite-group-classification')
+  && areaOf(MATHEMATICS, 'finite-group-classification') === 'operations-and-axioms'
+  && !ONTOLOGIES.some(o => /representation-theory|representation theory/i
+    .test(o.subject.covers))
+  && !AUTHORED_IDS.has('representation-theory')
+  && P79_AREA.nodes.some(n => n.id === 'representation-theory')
+  && /the boundary is ONE\s*OPERATION/.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  // AND NEITHER IS AN ANCHOR, so the only cost either carries is its own edges.
+  && !P79_ANCHORED({ id: 'finite-group-classification' })
+  && !P79_ANCHORED({ id: 'representation-theory' }),
+  `unrefused and past the floor: finite-group-classification representation-theory`)
+
+/*
+ * THE PROSE BOTH FILES SHIP, which is the half a learner reads and the half no
+ * structural check sees. SIX layers have left this area and the subject now
+ * promises what a structure does to a set that is not itself.
+ */
+t('the area names six departures, and the subject promises the layer without a new decline',
+  // THE AREA: six departed layers, the numeral moved, and a forward promise
+  // that no longer claims the material that just left it.
+  /*
+   * THE NUMERAL MOVED AT THE EIGHTIETH — six layers to seven — making this the
+   * FIFTH consecutive promotion to rewrite the same word in learner-facing
+   * prose. It is replaced with the durable form the seventy-eighth's group
+   * settled on and the seventy-ninth should have copied: the area still counts
+   * its departures, still names THIS promotion's own, and still writes a forward
+   * promise. The live numeral belongs to whoever moved it last.
+   *
+   * AND THE FORWARD PROMISE WAS SPENT BY THE VERY NEXT PROMOTION, which is the
+   * same fault one clause along and the more interesting half. "How far the
+   * axioms alone pin a finite group down" was this group's own claim about what
+   * BEGINS here, and the eightieth authored exactly that — so the conjunct is
+   * FLIPPED rather than loosened: the promise must now be ABSENT from the
+   * forward half and present in the departed half. A loosened version would have
+   * passed while the prose promised a learner material two files away, which is
+   * the failure this group exists to catch.
+   */
+  /layers are\s*the ones this area no longer holds/.test(P79_AREA.covers)
+  && /went at the seventy-ninth/.test(P79_AREA.covers)
+  && /Everything below still rests on all/.test(P79_AREA.covers)
+  && !/a group starts to act on something other than\s*itself/.test(P79_AREA.covers)
+  && /What begins here is/.test(P79_AREA.covers)
+  && /went at the\s*eightieth/.test(P79_AREA.covers)
+  && /how far the ORDER ALONE pins\s*a finite group down/.test(P79_AREA.covers)
+  && !/What begins here is how far the axioms alone pin/.test(P79_AREA.covers)
+  // THE SUBJECT: the layer is promised, the words the seventy-eighth's group
+  // asserted the ABSENCE of are now present, and the boundary is still stated
+  // exactly once with the ring clause stating it.
+  && /what a group does to something OTHER than itself/
+    .test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && /ORBIT–STABILISER theorem/.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && /BURNSIDE'S LEMMA/.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && (OPERATIONS_AND_AXIOMS.subject.covers
+    .match(/the boundary is ONE\s*OPERATION/g) ?? []).length === 1
+  && /And no RINGS, which need a second/.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  /*
+   * AND THE CONVENTION IS STATED TO THE LEARNER RATHER THAN ONLY IN THE
+   * MATERIAL, which is the one thing this layer owes that the five below it did
+   * not. The action is written x·g, with the group member on the RIGHT, because
+   * this subject composes left to right — so a composite has to act by its
+   * factors in that order. Most books write g·x. A learner meeting the usual
+   * convention elsewhere has to be told, and `covers` is where they are told.
+   */
+  && /the member written on the right because this subject composes/
+    .test(OPERATIONS_AND_AXIOMS.subject.covers.replace(/\s+/g, ' '))
+  && /most books write g·x and compose the other way round/
+    .test(OPERATIONS_AND_AXIOMS.subject.covers.replace(/\s+/g, ' '))
+  /*
+   * AND NO FRESH DECLINE OF THE LAYER NOW ABOVE, shifted up one layer from the
+   * seventy-eighth's version of this conjunct, which named the actions.
+   *
+   * SHIFTED AGAIN AT THE EIGHTIETH, the second time this conjunct has expired by
+   * its own layer being authored, and the same shift is paid here as in the
+   * seventy-eighth's group. `sylow` and `classification of finite` are MATERIAL
+   * now, so what is protected is the one node left above the material and the
+   * check is widened from one word to four. The next successor should note that
+   * this conjunct then runs out of room: above `representation-theory` is
+   * `rings`, which the ring clause declines BY NAME, so an absence check has
+   * nothing left to guard and the named decline takes over.
+   */
+  && !/representation/i.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && !/character/i.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && !/irreducible/i.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && !/maschke/i.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  // And the eightieth's own layer really is in, which is what makes dropping
+  // the two expired conjuncts a hand-off rather than a deletion.
+  && /SYLOW, taken as given here/.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && /EVERY GROUP OF ORDER 15 IS CYCLIC/.test(OPERATIONS_AND_AXIOMS.subject.covers),
+  `layers sentence: ${/layers are\s*the ones this area no longer holds/
+    .test(P79_AREA.covers)}; eightieth named: `
+  + `${/went at the\s*eightieth/.test(P79_AREA.covers)}`)
+
+t('and the composed graph has no structural problems after this one either',
+  shippedAtlasProblems().length === 0
+  && ontologyProblems(OPERATIONS_AND_AXIOMS).length === 0
+  && armatureProblems(conceptIdsByArea, authoredSubjectIds).length === 0
+  && cycles(MATHEMATICS).length === 0,
+  shippedAtlasProblems().join('; '))
+
+/*
+ * ── THE EIGHTIETH PROMOTION: `finite-group-classification` ─────────────────
+ *
+ * The SEVENTH departure from `abstract-algebra` and the first to cost NOTHING —
+ * zero stranded edges, zero armature refill — and also the first to yield
+ * NOTHING, which is why the root set shrinks rather than substituting.
+ *
+ * EVERY FIGURE HERE IS MEASURED IN THE FORM THE SEVENTY-FIRST SETTLED ON, not
+ * as a live `length`. Seven groups above this one had to be rewritten by this
+ * promotion and five of them for the same reason: a figure that was true when
+ * it was written, asserted as an equality against a quantity that moves. The
+ * cost of getting this wrong is a successor spending its run on arithmetic
+ * instead of on material, so the arrays below are append-only and are named
+ * AS_LEFT / SINCE to say so.
+ */
+const P80 = conceptById(MATHEMATICS, 'finite-group-classification')
+const P80_AREA = AREAS.find(a => a.id === 'abstract-algebra')
+const P80_TELLGRAD = ARMATURE_REGIONS.find(r => r.area === 'abstract-algebra')
+const P80_READY = AREAS.flatMap(a => a.nodes.map(n => ({ ...n, area: a })))
+  .filter(n => (n.needs ?? []).every(id => isTeachable(MATHEMATICS, id)))
+const P80_PAST = P80_READY.filter(n => n.area.nodes.length > 5)
+const P80_ANCHORED = n => ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(n.id))
+const P80_AUTHORED_OUT_SINCE = []
+
+t('the node became the subject\'s SEVENTH concept, and the map no longer holds it',
+  P80.id === 'finite-group-classification'
+  && P80.subjectId === 'operations-and-axioms'
+  && P80.name === 'Structure of finite groups'
+  && areaOf(MATHEMATICS, 'finite-group-classification') === 'operations-and-axioms'
+  && AUTHORED_IDS.has('finite-group-classification')
+  // Accounted for on exactly ONE side of the map — never neither, never both,
+  // which is the collision `atlasProblems` rejects a node for and the reason a
+  // promotion is a MOVE rather than a fill-in.
+  && !AREAS.flatMap(a => a.nodes).some(n => n.id === 'finite-group-classification')
+  && isTeachable(MATHEMATICS, 'finite-group-classification')
+  && OPERATIONS_AND_AXIOMS.concepts
+    .findIndex(c => c.id === 'finite-group-classification') === 6
+  && OPERATIONS_AND_AXIOMS.concepts[5].id === 'group-actions'
+  && OPERATIONS_AND_AXIOMS.concepts.length === 7,
+  `${OPERATIONS_AND_AXIOMS.concepts.length} concepts; area holds `
+  + `${P80_AREA.nodes.length} nodes`)
+
+/*
+ * THE AREA'S FIGURES AS THIS PROMOTION LEAVES THEM. Nine to EIGHT, three of
+ * headroom on the node reading and eight of territory, and the departed-array
+ * deadline is TWO away.
+ */
+t('eight nodes, three of headroom, and the departed-array deadline two steps away',
+  P80_AREA.nodes.length
+    + P80_AUTHORED_OUT_SINCE.filter(id => isTeachable(MATHEMATICS, id)).length === 8
+  && STUB_FLOOR_TERRITORY(P80_AREA) === P80_AREA.nodes.length
+  && P80_AREA.departed === undefined
+  && P80_AREA.nodes.length
+    + P80_AUTHORED_OUT_SINCE.filter(id => isTeachable(MATHEMATICS, id)).length
+    - 6 === 2
+  // The three areas on the raw literal are STILL exactly those three. This
+  // promotion took from an area three clear of it, so it neither relieved the
+  // block nor joined it, and the merge atlas-foundations.ts reserves for a
+  // person is untouched for the ninth consecutive promotion.
+  && AREAS.filter(a => a.nodes.length === 5).map(a => a.id).slice().sort().join(',')
+    === 'algebra-foundations,linear-algebra,number-theory'
+  && !AREAS.some(a => STUB_FLOOR_TERRITORY(a) < 5)
+  // And the `linear-algebra` tripwire is still armed.
+  && AREAS.find(a => a.id === 'linear-algebra').nodes.length === 5,
+  `${P80_AREA.nodes.length} nodes, headroom ${P80_AREA.nodes.length - 5}`)
+
+/*
+ * ZERO STRANDED EDGES, WHICH NO DEPARTURE FROM THIS AREA HAS MANAGED BEFORE —
+ * and the conjuncts are written to fail if a successor reads that as the new
+ * normal. The node declared ONE `need` and it was already a concept of the
+ * subject this node joined, so the edge is an ordinary `prerequisite` and the
+ * area's `links` array is untouched at four.
+ *
+ * AND THE OTHER ARRIVAL WOULD NOT HAVE BEEN FREE, which is the half that makes
+ * this a fact about one node rather than about the area.
+ * `representation-theory` names `spectral-theorem` as well, and that sits in
+ * `matrices-and-determinants`, so taking it would have owed a FIFTH entry.
+ */
+t('nothing was stranded, the links array is untouched at four, and the other arrival would have cost one',
+  (P80_AREA.links ?? []).length === 4
+  && ['functions-formally->binary-operations',
+    'isometries-and-symmetry->binary-operations',
+    'relations->subgroups-and-cosets',
+    'counting-principles->group-actions'].every(k =>
+    (P80_AREA.links ?? []).some(l => `${l.from}->${l.to}` === k))
+  && (P80_AREA.links ?? []).every(l => !!l.because)
+  // No entry anywhere mentions this node, in either direction — which is what
+  // "stranded nothing" means and is checked rather than asserted as prose.
+  && !AREAS.some(a => (a.links ?? [])
+    .some(l => l.from === 'finite-group-classification'
+      || l.to === 'finite-group-classification'))
+  // THE EDGE IS AN ORDINARY PREREQUISITE, the sixth of the ontology.
+  && OPERATIONS_AND_AXIOMS.edges.length === 6
+  && OPERATIONS_AND_AXIOMS.edges[5].from === 'group-actions'
+  && OPERATIONS_AND_AXIOMS.edges[5].to === 'finite-group-classification'
+  && OPERATIONS_AND_AXIOMS.edges[5].kind === 'prerequisite'
+  && !!OPERATIONS_AND_AXIOMS.edges[5].rationale
+  && !!OPERATIONS_AND_AXIOMS.edges[5].promotedBy
+  && ontologyProblems(OPERATIONS_AND_AXIOMS).length === 0
+  // AND THE COMPOSED GATE AGREES WITH THE ONTOLOGY'S for the first time since
+  // the seventy-fifth: ONE parent on both readings, where `group-actions` has
+  // two. That is the whole of what costing nothing amounts to.
+  && gatingPrerequisitesOf(MATHEMATICS, 'finite-group-classification')
+    .join(',') === 'group-actions'
+  && prerequisitesOf(OPERATIONS_AND_AXIOMS, 'finite-group-classification')
+    .join(',') === 'group-actions'
+  && MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
+    && e.to === 'finite-group-classification').length === 1
+  // THE COST WAS AVOIDABLE AND THE OTHER CHOICE WOULD NOT HAVE BEEN, computed
+  // rather than claimed: the alternative arrival's two `needs` sit in two areas.
+  && (AREAS.flatMap(a => a.nodes).find(n => n.id === 'representation-theory')
+    ?.needs ?? []).slice().sort().join(',') === 'group-actions,spectral-theorem'
+  && areaOf(MATHEMATICS, 'spectral-theorem') === 'matrices-and-determinants',
+  `${(P80_AREA.links ?? []).length} links, `
+  + `${OPERATIONS_AND_AXIOMS.edges.length} ontology edges`)
+
+/*
+ * NOTHING WAS HANDED BACK AND NOTHING WAS DESTROYED, the two checks a promotion
+ * loses an edge to in silence. `expandEdges` turns `confusedWith` into an
+ * `interferes_with` edge and `exercises` into a credit edge, and neither GATES,
+ * so deleting a node that declared one destroys it with every suite green.
+ */
+t('nothing was handed back and nothing was destroyed, and this node yielded no arrival',
+  !AREAS.some(a => (a.links ?? [])
+    .some(l => l.from === 'finite-group-classification'))
+  && !MATHEMATICS.edges.some(e => e.kind === 'interferes_with'
+    && (e.from === 'finite-group-classification'
+      || e.to === 'finite-group-classification'))
+  && !AREAS.flatMap(a => a.nodes).some(n =>
+    (n.confusedWith ?? []).some(c => (c.id ?? c) === 'finite-group-classification')
+    || (n.exercises ?? []).includes('finite-group-classification')
+    || (n.encompasses ?? []).includes('finite-group-classification'))
+  && (P80.confusedWith ?? []).length === 0
+  && (P80.exercises ?? []).length === 0
+  && (P80.encompasses ?? []).length === 0
+  /*
+   * AND IT HAD NO DEPENDENTS AT ALL, which is the first time a departure from
+   * this area has yielded nothing and the reason the root set shrinks below. It
+   * is checked in the COMPOSED graph rather than against this area's nodes: a
+   * dependent in another area is invisible from here, which is the trap the
+   * seventy-ninth's root-set paragraph fell into from the other side.
+   */
+  && dependentsOf(MATHEMATICS, 'finite-group-classification').length === 0
+  && !AREAS.flatMap(a => a.nodes)
+    .some(n => (n.needs ?? []).includes('finite-group-classification'))
+  && !ONTOLOGIES.some(o => (o.edges ?? [])
+    .some(e => e.from === 'finite-group-classification')),
+  `dependents: ${dependentsOf(MATHEMATICS, 'finite-group-classification').length}`)
+
+/*
+ * THE ROOT SET SHRANK, THREE TO TWO, which is the SEVENTH distinct behaviour in
+ * seven departures from this area and the plain case a `length` check cannot
+ * tell from a turnover. The departing node had no dependents, so nothing was
+ * substituted in and the third root simply left. Asserted by NAMED MEMBERSHIP
+ * in the two-list form, which a successor owes an APPEND rather than an edit.
+ */
+const P80_ROOTS_AS_LEFT = ['representation-theory', 'rings']
+const P80_ROOTS_SINCE = []
+t('the area roots are `representation-theory` and `rings`, by named membership',
+  roots(areaOntology(P80_AREA)).every(id =>
+    P80_ROOTS_AS_LEFT.includes(id) || P80_ROOTS_SINCE.includes(id))
+  && P80_ROOTS_AS_LEFT.every(id =>
+    roots(areaOntology(P80_AREA)).includes(id) || isTeachable(MATHEMATICS, id))
+  && P80_ROOTS_AS_LEFT.length === 2
+  && !roots(areaOntology(P80_AREA)).includes('finite-group-classification')
+  && roots(areaOntology(P80_AREA)).every(id =>
+    P80_AREA.nodes.some(n => n.id === id))
+  // THE MECHANISM, and it is the one thing worth carrying: BOTH survivors were
+  // already roots before this promotion, so nothing was promoted into the set.
+  // That is what makes it a shrink rather than a substitution, and it is only
+  // visible by comparing membership — the seventy-ninth's set was these two
+  // plus the node this promotion took.
+  && !(AREAS.flatMap(a => a.nodes).find(n => n.id === 'representation-theory')
+    ?.needs ?? []).includes('finite-group-classification')
+  && !allPrerequisitesOf(MATHEMATICS, 'rings')
+    .includes('finite-group-classification'),
+  `${roots(areaOntology(P80_AREA)).join(', ')}`)
+
+/*
+ * THE LIVE READY FIELD AND THE GUARD ARITHMETIC, owned here because this is the
+ * promotion that last moved them — and the finding a successor needs FIRST is
+ * that the set clear of both guards has fallen to four, that three of the four
+ * are on the standing refusal table, and that the ONE remaining is refused by
+ * its only plausible host's boundary WITHOUT being named anywhere.
+ *
+ * SO THE CANDIDATE SET IS EMPTY AGAIN, and the next promotion out of this area
+ * needs either the ring clause overturned — which the 2026-12-05 ruling
+ * expressly declined to do — or a twenty-first subject founded. Both are a
+ * person's call. A run arriving here should recompute this group, find it
+ * reproduced, and stop.
+ */
+const P80_FIELD_AS_LEFT = ['combinatorial-identities', 'complex-numbers',
+  'constructions', 'graph-algorithms', 'graphs-of-functions',
+  'jordan-normal-form', 'linear-inequalities', 'non-euclidean-geometry',
+  'primitive-roots', 'quadratic-forms', 'representation-theory', 'rings',
+  'sampling-and-bias', 'singular-value-decomposition',
+  'supremum-and-completeness', 'word-problems']
+const P80_ARRIVED_SINCE = []
+const P80_CLEAR_AS_LEFT = ['combinatorial-identities', 'non-euclidean-geometry',
+  'representation-theory', 'rings']
+const P80_CLEAR_SINCE = []
+t('the field fell to sixteen, and the set clear of both guards fell to four with none available',
+  P80_FIELD_AS_LEFT.length === 16
+  && P80_READY.length
+    + P80_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).length
+    - P80_ARRIVED_SINCE.filter(id => P80_READY.some(n => n.id === id)).length === 16
+  && P80_FIELD_AS_LEFT.every(id =>
+    P80_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
+  && P80_READY.every(n => P80_FIELD_AS_LEFT.includes(n.id)
+    || P80_ARRIVED_SINCE.includes(n.id))
+  /*
+   * THE FIELD FELL BECAUSE THE NODE SPENT HAD NO DEPENDENTS, which is the same
+   * mechanism the seventy-second recorded and the opposite of the
+   * seventy-ninth's. Spending one and yielding none is the only way the field
+   * can fall, and it is worth distinguishing from the floor or a refusal moving.
+   */
+  && P80_ARRIVED_SINCE.length === 0
+  && dependentsOf(MATHEMATICS, 'finite-group-classification').length === 0
+  // FLOOR-BLOCKED: seven, by name, unchanged in the three areas on the literal.
+  && P80_READY.filter(n => n.area.nodes.length === 5)
+    .map(n => n.id).slice().sort().join(',')
+    === 'complex-numbers,jordan-normal-form,linear-inequalities,primitive-roots,'
+      + 'quadratic-forms,singular-value-decomposition,word-problems'
+  && P80_PAST.length === 9
+  && P80_PAST.filter(P80_ANCHORED).map(n => n.id).slice().sort().join(',')
+    === 'constructions,graph-algorithms,graphs-of-functions,'
+      + 'sampling-and-bias,supremum-and-completeness'
+  // CLEAR OF BOTH GUARDS: FOUR, in the two-list form from the start.
+  && P80_PAST.filter(n => !P80_ANCHORED(n)).map(n => n.id)
+    .every(id => P80_CLEAR_AS_LEFT.includes(id) || P80_CLEAR_SINCE.includes(id))
+  && P80_CLEAR_AS_LEFT.every(id =>
+    P80_PAST.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
+  && P80_CLEAR_AS_LEFT.length === 4
+  // The two guards still do not compose, re-measured rather than inherited.
+  && P80_PAST.length > P80_PAST.filter(n => !P80_ANCHORED(n)).length
+  /*
+   * AND THE ARMATURE COST WAS ZERO for the SECOND promotion running, which no
+   * earlier pair out of this area has managed. `finite-group-classification` is
+   * an anchor nowhere, so Tellgrad's three slots are untouched and two of the
+   * three still stand behind `rings` — which is what the 2026-12-05 ruling
+   * identified as making them durable.
+   */
+  && !P80_TELLGRAD.anchors.includes('finite-group-classification')
+  && P80_TELLGRAD.anchors.join(',')
+    === 'fields,ideals-and-quotient-rings,galois-theory'
+  && P80_TELLGRAD.anchors.every(id => P80_AREA.nodes.some(n => n.id === id))
+  && !isTeachable(MATHEMATICS, 'rings'),
+  `${P80_READY.length} ready; ${P80_PAST.length} past the floor; clear of both: `
+  + `${P80_PAST.filter(n => !P80_ANCHORED(n)).map(n => n.id).join(' ')}`)
+
+/*
+ * THREE OF THE FOUR ARE ON THE STANDING REFUSAL TABLE, AND THE FOURTH IS
+ * REFUSED WITHOUT BEING NAMED — which is the single most important thing this
+ * group says, because a successor sweeping for the id finds nothing.
+ *
+ * `representation-theory` appears in no subject's `covers`, carries no entry on
+ * the seventy-eighth's table, and is an anchor nowhere. It is still not
+ * available: its only plausible host ships a ONE OPERATION boundary and a
+ * representation carries a group onto MATRICES, which is a second operation.
+ * The node's own text says so — "so linear algebra answers questions the group
+ * axioms alone cannot" — so the refusal is legible from the NODE and from the
+ * HOST'S STATED BOUNDS, and from nowhere a name search would look. That is the
+ * SCOPE decline being invisible to every name search, for the third time in
+ * this file.
+ */
+t('three of the four are refused by name and the fourth by its host\'s boundary',
+  P80_PAST.filter(n => !P80_ANCHORED(n))
+    .filter(n => P78_REFUSED.some(([id]) => id === n.id))
+    .map(n => n.id).slice().sort().join(',')
+    === 'combinatorial-identities,non-euclidean-geometry,rings'
+  && P78_REFUSED.every(([id, text, phrase]) =>
+    AUTHORED_IDS.has(id) || text.includes(phrase))
+  // THE FOURTH IS ON NO TABLE AND IN NO `covers`, asserted so that a successor
+  // cannot mistake the silence for permission.
+  && !P78_REFUSED.some(([id]) => id === 'representation-theory')
+  && !ONTOLOGIES.some(o => /representation-theory|representation theory/i
+    .test(o.subject.covers))
+  && !P80_ANCHORED({ id: 'representation-theory' })
+  // AND THE REFUSAL IS IN THE HOST'S BOUNDARY AND IN THE NODE'S OWN TEXT, the
+  // two places that do carry it.
+  && /the boundary is ONE\s*OPERATION/.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && /linear algebra answers questions the group axioms alone cannot/
+    .test((AREAS.flatMap(a => a.nodes)
+      .find(n => n.id === 'representation-theory')?.is ?? '')
+      .replace(/\s+/g, ' '))
+  // And the ring clause, which the same ruling declined to overturn, still
+  // stands — so the rest of this area is behind a refusal a run may not move.
+  && /And no RINGS, which need a second/.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && allPrerequisitesOf(MATHEMATICS, 'galois-theory').includes('rings')
+  && allPrerequisitesOf(MATHEMATICS, 'fields').includes('rings'),
+  `clear of both: ${P80_PAST.filter(n => !P80_ANCHORED(n)).map(n => n.id).join(' ')}`)
+
+/*
+ * THE PROSE BOTH FILES SHIP, which is the half a learner reads and the half no
+ * structural check sees. SEVEN layers have left this area, and TWO clauses of
+ * the subject's `covers` that had gone FALSE are repaired — both of them about
+ * Lagrange's converse being left open, which this concept answers.
+ */
+t('the area names seven departures, and the two false converse clauses are repaired',
+  // THE AREA, in the durable form: it counts its departures, names THIS
+  // promotion's own, and writes a forward promise it has not already spent.
+  /layers are\s*the ones this area no longer holds/.test(P80_AREA.covers)
+  && /went at the\s*eightieth/.test(P80_AREA.covers)
+  && /Everything below still rests on all/.test(P80_AREA.covers)
+  && /What begins here is/.test(P80_AREA.covers)
+  // The spent promise is gone from the forward half and present in the departed
+  // half, which is the direction leaving the prose alone cannot satisfy.
+  && !/What begins here is how far the axioms alone pin/.test(P80_AREA.covers)
+  && /how far the ORDER ALONE pins\s*a finite group down/.test(P80_AREA.covers)
+  // And what it now promises is the two nodes that really are still here.
+  && /carried onto matrices/.test(P80_AREA.covers)
+  && /a second operation arrives/.test(P80_AREA.covers)
+  /*
+   * THE TWO FALSE CLAUSES, which are the part of this promotion a successor is
+   * most likely to skip. Each said a question was "left open HERE", where
+   * "here" is the SUBJECT, and this concept answers it. The repairs are
+   * asserted positively — the new text — and negatively, so a revert fails.
+   */
+  && !/is a different question left\s*open here/
+    .test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && /answers at its TOP rather than at this layer/
+    .test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && !/left open here exactly as Lagrange's converse is/
+    .test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && /stays open at the top of this subject/
+    .test(OPERATIONS_AND_AXIOMS.subject.covers)
+  /*
+   * AND THE CONCEPT'S OWN DISCLAIMER IS UNTOUCHED, which is the distinction
+   * that made one clause false and the other fine. `subgroups-and-cosets` still
+   * says the converse is "not one settled here" — true, "here" being that
+   * concept. Asserted on both sides so a successor cannot repair one by
+   * breaking the other.
+   */
+  && /a different question, and not one settled here/
+    .test(conceptById(MATHEMATICS, 'subgroups-and-cosets')
+      .knowledgePoints[2].statement)
+  // THE SUBJECT PROMISES THE NEW LAYER, and the boundary is still stated once.
+  && /what the ORDER ALONE forces/.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && /THE CONVERSE OF\s*LAGRANGE IN FULL IS FALSE/
+    .test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && /EVERY GROUP OF ORDER 15 IS CYCLIC/.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && /DIRECT PRODUCT/.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && (OPERATIONS_AND_AXIOMS.subject.covers
+    .match(/the boundary is ONE\s*OPERATION/g) ?? []).length === 1
+  /*
+   * AND THE TWO STATED RESULTS ARE FLAGGED AS STATED IN THE LEARNER-FACING
+   * PROSE, not only in the material. This concept is the first in the subject
+   * to cite a theorem it does not prove, and it does so twice; a `covers` that
+   * presented them as derived would be the one dishonest thing this promotion
+   * could have shipped.
+   */
+  && /taken as given here/i.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  && /stated\s*without proof or derivation/.test(OPERATIONS_AND_AXIOMS.subject.covers)
+  // And what is NOT taken is said in the same place: the divisibility is
+  // derived from the action.
+  && /The divisibility is not taken but derived/
+    .test(OPERATIONS_AND_AXIOMS.subject.covers.replace(/\s+/g, ' ')),
+  `seven layers: ${/layers are\s*the ones this area no longer holds/
+    .test(P80_AREA.covers)}`)
+
+t('and the composed graph has no structural problems after this one either, at the eightieth',
+  shippedAtlasProblems().length === 0
+  && ontologyProblems(OPERATIONS_AND_AXIOMS).length === 0
+  && ontologyProblems(MATHEMATICS).length === 0
   && armatureProblems(conceptIdsByArea, authoredSubjectIds).length === 0
   && cycles(MATHEMATICS).length === 0,
   shippedAtlasProblems().join('; '))
