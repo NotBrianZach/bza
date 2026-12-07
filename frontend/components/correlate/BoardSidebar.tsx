@@ -1,6 +1,7 @@
 'use client'
 
-import { CheckCircle2, Globe2 } from 'lucide-react'
+import { useState } from 'react'
+import { CheckCircle2, ChevronDown, Globe2 } from 'lucide-react'
 import { getMedium } from '@/lib/correlate/media'
 import type { TurnGraph } from '@/lib/correlate/graph'
 import type { Tuning } from '@/lib/correlate/tuning'
@@ -21,13 +22,18 @@ import TuningPanel from './TuningPanel'
  * reaching into a 3,900-line closure for `world`, `facts`, `mediaVisited` and a
  * resolved `dj` now name them.
  *
- * THAT LIST IS THE ARGUMENT FOR COLLAPSING IT, which this change deliberately
- * does NOT do. Three of the six — the world, what is established, who
- * interprets — are reference text rather than controls, and the /play landing
- * page already made exactly this call about its two registry cards: "neither is
- * wrong and neither is readable on arrival". Folding them behind one disclosure
- * is a one-line change against this component and a judgement about the board's
- * reading order, which is not the same change as making the component exist.
+ * TWO PANELS AND A LINE, not six panels. The tuning and the branch map are
+ * controls and stay at the top level; the media crossed, the world, what has
+ * been established and who interprets are record and rules, and they are now
+ * behind one disclosure whose summary line carries the counts. The argument is
+ * in `docs/TRIAD_IA.md` — /play's verb is Match, so what the player came to do
+ * goes up and what the engine is configured with goes down — and the mechanics
+ * of the collapse are commented at the disclosure itself.
+ *
+ * Written as one list rather than two groups because the grouping is a
+ * rendering decision and the inputs are not: `world`, `facts` and `mediaVisited`
+ * are needed either way, and a prop list that mirrored the disclosure would
+ * have to be rewritten the next time the reading order changes.
  */
 export default function BoardSidebar({
   isOver,
@@ -94,6 +100,14 @@ export default function BoardSidebar({
   world: Record<string, unknown>
   facts: string[]
 }) {
+  /**
+   * Whether the record is open. The sidebar's own state, not the board's —
+   * which is the first thing this component being a component bought: a
+   * disclosure over four of its panels is nothing the board needs to know, and
+   * in the monolith it would have been hook 42 in a list of 41.
+   */
+  const [showRecord, setShowRecord] = useState(false)
+
   // The `{/* World state */}` label that used to head this block is gone rather
   // than moved: in a child position it was a comment, here it would be the first
   // thing inside the return's parentheses, which is an expression position and
@@ -132,8 +146,55 @@ export default function BoardSidebar({
         />
       )}
   
+      {/* ── THE RECORD, BEHIND ONE DISCLOSURE ──────────────────────────────
+          Four panels used to sit here unconditionally: the media crossed, the
+          world, what has been established, and who interprets. None of them is
+          wrong and none of them is what the player came to do — `docs/
+          TRIAD_IA.md` argues /play's verb is Match, which puts the relation
+          chips and the claims up and puts configuration and record down. These
+          four are record and rules.
+
+          This is the same call the /play landing page already made about its
+          two registry cards — "neither is wrong and neither is readable on
+          arrival" — and it is made the same way, with a disclosure rather than
+          a deletion. Nothing is unreachable; the sidebar is two panels and a
+          line instead of six panels.
+
+          THE SUMMARY LINE CARRIES THE NUMBERS, which is the whole reason this
+          is safe to collapse. `facts` and `mediaVisited` both GROW as the game
+          runs, so a disclosure that said only "The record" would be hiding
+          news: a player would have to open it to find out whether anything had
+          happened. With the counts on the outside, the collapsed state reports
+          the change and the open state explains it. That is also why the
+          counts are not gated on being non-zero — "0 established" on turn one
+          is a fact about the game, and a line that appeared only once there was
+          something to say would make its own absence ambiguous.
+
+          Open state is deliberately NOT persisted. A player who opened the
+          record to check a fact wants it for that, not as a permanent sixth
+          panel; the /play example toggle makes the same choice for the same
+          reason. */}
+      <div className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden">
+        <button
+          onClick={() => setShowRecord(v => !v)}
+          aria-expanded={showRecord}
+          className="w-full flex items-center gap-2 px-4 py-2.5 text-left hover:bg-gray-50 dark:hover:bg-gray-700/40 transition-colors"
+        >
+          <Globe2 size={14} className={accentText} />
+          <p className="text-xs font-semibold text-gray-700 dark:text-gray-200">The record</p>
+          <span className="ml-auto text-[11px] text-gray-400 dark:text-gray-500">
+            {facts.length} established · {mediaVisited.length} of {media.length} media
+          </span>
+          <ChevronDown
+            size={14}
+            className={`text-gray-400 flex-shrink-0 transition-transform ${showRecord ? 'rotate-180' : ''}`}
+          />
+        </button>
+
+        {showRecord && (
+        <div className="border-t border-gray-100 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700">
       {mediaVisited.length > 0 && (
-        <div className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+        <div className="p-4">
           <p className="text-[10px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-2">
             Media crossed on this branch · {mediaVisited.length} of {media.length}
           </p>
@@ -153,17 +214,17 @@ export default function BoardSidebar({
         </div>
       )}
   
-      <div className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden">
-        <div className="flex items-center gap-2 px-4 py-2.5 border-b border-gray-100 dark:border-gray-700">
-          <Globe2 size={14} className={accentText} />
-          <p className="text-xs font-semibold text-gray-700 dark:text-gray-200">The world</p>
-          <span className="ml-auto text-[11px] text-gray-400">
+      <div className="p-4">
+        <p className="flex items-center gap-2 text-[10px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-2">
+          <Globe2 size={12} className={accentText} />
+          The world
+          <span className="ml-auto normal-case tracking-normal text-[11px]">
             {pathLength} on this branch
           </span>
-        </div>
-        <dl className="divide-y divide-gray-100 dark:divide-gray-700">
+        </p>
+        <dl className="space-y-3">
           {game.worldKeys.map(({ key, description }) => (
-            <div key={key} className="px-4 py-3">
+            <div key={key}>
               <dt title={description} className="text-[10px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-1">{key}</dt>
               <dd className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed">
                 <WorldValue value={world[key]} />
@@ -172,17 +233,17 @@ export default function BoardSidebar({
           ))}
         </dl>
       </div>
-  
-      <div className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden">
-        <div className="flex items-center gap-2 px-4 py-2.5 border-b border-gray-100 dark:border-gray-700">
-          <CheckCircle2 size={14} className={accentText} />
-          <p className="text-xs font-semibold text-gray-700 dark:text-gray-200">Established</p>
-          <span className="ml-auto text-[11px] text-gray-400">{facts.length}</span>
-        </div>
+
+      <div className="p-4">
+        <p className="flex items-center gap-2 text-[10px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-2">
+          <CheckCircle2 size={12} className={accentText} />
+          Established
+          <span className="ml-auto normal-case tracking-normal text-[11px]">{facts.length}</span>
+        </p>
         {facts.length === 0 ? (
-          <p className="px-4 py-3 text-xs text-gray-400 dark:text-gray-500">Nothing yet. Offer something.</p>
+          <p className="text-xs text-gray-400 dark:text-gray-500">Nothing yet. Offer something.</p>
         ) : (
-          <ul className="px-4 py-3 space-y-2">
+          <ul className="space-y-2">
             {facts.map((f, i) => (
               <li key={i} className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed flex gap-2">
                 <span className="text-gray-300 dark:text-gray-600 flex-shrink-0">{i + 1}.</span>
@@ -192,12 +253,15 @@ export default function BoardSidebar({
           </ul>
         )}
       </div>
-  
-      <div className="rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
+
+      <div className="p-4">
         <p className="text-[10px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-2">Who interprets</p>
         <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">{game.pieces.interpreter}</p>
         <p className="text-[10px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mt-3 mb-2">What comes back</p>
         <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">{game.pieces.responseRule}</p>
+      </div>
+        </div>
+        )}
       </div>
     </aside>
   )

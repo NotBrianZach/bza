@@ -22,7 +22,7 @@ be wrong in a specific and predictable way.
 sometimes a relation; around it sit six further affordances that each advance
 the game (`Open it for me`, `Answer it again`, `Let it answer itself`, *or
 have it answer in <medium>*, radio, voice) plus `GameSwitch`; the sidebar
-carries six panels.
+carried six panels.
 
 Every one of those was argued for in a comment, and the arguments are good.
 That is the diagnosis rather than a mitigation: **the board is a faithful
@@ -132,9 +132,17 @@ than it is:
   These are how the engine is *configured* and what it has *recorded* —
   genuinely useful, and not what the player came to do.
 
-The 2026-12-06 split (`BoardSidebar.tsx`) made this a one-line change rather
-than a refactor. It is deliberately not taken in that commit, because the
-ranking is this document's argument and not the extraction's.
+**Taken, in `92A1FB5BA2D4D4E6`.** The sidebar is now the tuning and the branch
+map plus one disclosure holding the other four, with the counts on the outside
+so the collapsed state still reports what changed. §26f of
+`docs/CORRELATION_GAMES.md` has the mechanics.
+
+It was deliberately *not* taken in the split commit that made it possible, and
+the sequencing is the point: the extraction is a fact about the code and this
+ranking is an argument, and bundling them would have made the argument look
+like a consequence of the refactor rather than a claim anyone can disagree
+with. That the collapse then took one disclosure and no new props is the
+evidence the ranking was the only thing missing.
 
 ### 4b. For the top level, three doors instead of four products
 
@@ -181,6 +189,24 @@ the same shape: it must be able to come back low.
 
 What it must **not** reuse: `/api/learn/evaluate`, which despite the name is
 exact computation through the math worker and grades nothing.
+
+**The slot is already there and empty, which is a stronger argument than
+anything above.** Speccing this out turned up a measurement that changes what
+the mechanic *is*: `registry.ts` declares a `state` kind — *"Say what this is,
+in your own words"* — with `verifiable: false`, **seven objectives across five
+ontology files name it, and zero tasks of that kind ship.** It cannot ship
+because nothing can rule it. So the compression score is not a new feature
+bolted onto `/learn`; it is the ruling method that makes an already-declared,
+already-requested kind shippable, and it closes seven objectives that currently
+name an observation nobody can make.
+
+(`justify` is the same shape and much bigger — 88 objectives, 0 tasks — and is
+deliberately out of scope. A justification is an argument, and grading an
+argument by reconstruction would reward restating the conclusion.)
+
+The full spec, including the three-stage ruling, the anti-gaming rules and the
+afternoon-sized first version that can sink it, is in
+[COMPRESSION_SCORE.md](COMPRESSION_SCORE.md).
 
 ## 6. Open
 

@@ -2252,3 +2252,30 @@ pre-deploy type gate is the check that would have caught it. This was found by
 running `tsc` before touching anything, which is now the cheapest habit
 available here: the baseline is supposed to be clean, so any error is either
 yours or news.
+
+### 26f. The sidebar is two panels and a line
+
+The subtraction §26d made possible and did not take. Six panels became the
+tuning and the branch map — the two that are controls — plus one disclosure
+holding the media crossed, the world, what has been established, and who
+interprets. Those four are record and rules; the ranking is
+[TRIAD_IA.md](TRIAD_IA.md)'s, which puts what the player came to do above what
+the engine is configured with.
+
+THE SUMMARY LINE IS WHAT MAKES IT SAFE, and it is the part worth copying. Two
+of the four grow as the game runs, so a disclosure labelled only "The record"
+would be hiding news — a player would have to open it to learn whether
+anything had happened. The counts sit on the outside (`N established · M of K
+media`), so the collapsed state reports the change and the open state explains
+it. They are deliberately not gated on being non-zero: "0 established" on turn
+one is a fact about the game, and a line that appeared only once there was
+something to say would make its own absence ambiguous.
+
+Open state is not persisted, for the reason the /play example toggle is not: a
+player who opened the record to check a fact wants it for that, not as a
+permanent sixth panel.
+
+The disclosure's state lives in `BoardSidebar`, which is the first thing the
+split actually bought. In the monolith it would have been hook 42 in a list of
+41, and the question "does the board need to know this?" would never have been
+asked.
