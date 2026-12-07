@@ -806,7 +806,7 @@ export interface TableTurn {
    * Something the machinery has to say about this turn, in its own voice.
    *
    * One use so far: the game master asked for work in a place that has none
-   * authored. Sixteen of the twenty-one regions are in that position, and the
+   * authored. Most regions are in that position, and the
    * old behaviour was to return no card and say nothing — leaving a player
    * unable to tell a scene that did not want a figure from one that wanted a
    * figure and could not get one.
@@ -1187,7 +1187,7 @@ export function tablePrompt(args: {
    * `WORK:` on it for the reason it always has: one turn may settle one thing.
    * Offering work the route would then discard is how you get a scene that
    * promises a figure and renders no card — the same broken shape as the
-   * sixteen unauthored regions, arriving from the opposite direction.
+   * unauthored regions, arriving from the opposite direction.
    */
   if (args.resolved) return { system: TABLE_SYSTEM, user: lines.join('\n') }
 
@@ -1203,7 +1203,7 @@ export function tablePrompt(args: {
       : 'If the scene wants a figure settled, build it around THIS work and end your reply '
         + 'with WORK: on its own line. If the scene does not want one, leave it and write no WORK:.')
   } else {
-    /* The sixteen-of-twenty-one case, said rather than left to be inferred
+    /* The most-regions case, said rather than left to be inferred
        from a card that never appears. See `pickWork` in the table route. */
     lines.push('NO WORK IS ON OFFER HERE: nothing in this place has mathematics written for it yet, '
       + 'or everything it has is already in hand. Do not end this reply with WORK:, do not have '

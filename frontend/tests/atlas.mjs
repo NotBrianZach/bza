@@ -18313,7 +18313,7 @@ t('a sighted table carries the commission route\'s prohibitions, verbatim',
     return shared.every(s => TABLE_SYSTEM.includes(s) && COMMISSION_SYSTEM.includes(s))
   })())
 /* And the other half of the offer: told plainly when there is none, which is
-   the ordinary case in sixteen of the twenty-one regions. */
+   the ordinary case in most of the twenty-one regions. */
 t('an empty offer is stated, not left as silence',
   (() => {
     const none = tablePrompt({
@@ -18554,6 +18554,26 @@ t('the table route chooses the task itself, through assemble',
   /function pickWork/.test(TABLE_ROUTE) && /assemble\(\{/.test(TABLE_ROUTE))
 t('it refuses to invent work in a region with nothing authored',
   /authored\.length === 0\) return null/.test(TABLE_ROUTE))
+/*
+ * ── HOW MANY REGIONS THAT IS, ASSERTED RATHER THAN WRITTEN DOWN ───────────
+ *
+ * `pickWork`'s comment said "only 5 of the 21 have any" and the live figure
+ * was 10 of 21 by the time anybody counted — subjects get authored and prose
+ * does not. The stale number had been copied into four more comments and a
+ * commit message before it was caught.
+ *
+ * So the count lives here, where authoring a subject makes it go red, and the
+ * comments say "most" instead of repeating a figure nothing checks. If this
+ * fails, the number moved: update the literal, and nothing else needs to.
+ */
+t('ten of the twenty-one regions declare an authored subject',
+  (() => {
+    const all = armatureRegions()
+    const authored = all.filter(r => (r.authored ?? []).length > 0)
+    return all.length === 21 && authored.length === 10
+  })(),
+  `${armatureRegions().length} regions, `
+  + `${armatureRegions().filter(r => (r.authored ?? []).length > 0).length} authored`)
 /*
  * ── THE LEAK TEST, RESTATED STRUCTURALLY ──────────────────────────────────
  *

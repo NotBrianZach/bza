@@ -107,9 +107,15 @@ interface TableWork {
  * ── THE SUBJECT IS THE PLACE'S ────────────────────────────────────────────
  *
  * Work in Krull is Krull's mathematics. A region declares its authored
- * subjects in `armature.ts`, and only 5 of the 21 have any — so a `WORK:` in
- * one of the other sixteen resolves to NOTHING, deliberately, and the caller
- * says so rather than reaching for another region's material.
+ * subjects in `armature.ts`, and most do not have any — so a `WORK:` in one of
+ * those resolves to NOTHING, deliberately, and the caller says so rather than
+ * reaching for another region's material.
+ *
+ * This said "only 5 of the 21" and it had drifted to 10 of 21 by the time
+ * anybody checked, because subjects get authored and prose does not. The live
+ * count is asserted in the atlas suite now ("ten of the twenty-one regions
+ * declare an authored subject") so the next person to author one is told, and
+ * no number is repeated in a comment that cannot be checked.
  *
  * That is §8's first option ("say so") and it is also the only honest answer:
  * a commission in a region with nothing recorded is the failure mode that
@@ -255,11 +261,11 @@ export async function POST(req: NextRequest) {
    * A player who asked for work in a place that has none gets told so without
    * a model call at all.
    *
-   * Sixteen of the twenty-one regions are in that position, so this is an
-   * ordinary answer rather than an error, and there is nothing for a game
-   * master to add to it — a scene about the absence of work is a scene about
-   * nothing. Short-circuiting also means the one case where the player is
-   * owed a straight answer is the one case that cannot time out.
+   * Most regions are in that position, so this is an ordinary answer rather
+   * than an error, and there is nothing for a game master to add to it — a
+   * scene about the absence of work is a scene about nothing. Short-circuiting
+   * also means the one case where the player is owed a straight answer is the
+   * one case that cannot time out.
    */
   if (wantWork && !offer) {
     return NextResponse.json({
@@ -383,12 +389,11 @@ export async function POST(req: NextRequest) {
    * And the case where it asked and there was nothing: said, rather than left
    * to be inferred from a card that never arrives.
    *
-   * Only 5 of the 21 regions have an authored subject, so this is the ordinary
-   * outcome in sixteen places and it used to be indistinguishable from the
-   * game master simply not asking. The prompt now tells it when nothing is on
-   * offer, so reaching here means it asked anyway — worth saying plainly,
-   * since the alternative is a player who cannot tell a quiet scene from a
-   * broken one.
+   * Most regions have no authored subject, so this is the ordinary outcome in
+   * most places and it used to be indistinguishable from the game master
+   * simply not asking. The prompt now tells it when nothing is on offer, so
+   * reaching here means it asked anyway — worth saying plainly, since the
+   * alternative is a player who cannot tell a quiet scene from a broken one.
    */
   const note = asked.wantsWork && !offer
     ? `Nothing in ${region.name} has mathematics written for it yet, so there is no work to put `
