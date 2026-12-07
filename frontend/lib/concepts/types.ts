@@ -386,8 +386,74 @@ export interface PracticeTask {
   id: string
   knowledgePointId: string
   kind: TaskKind
-  /** What the learner reads. */
+  /**
+   * What the learner reads BEFORE answering. Setup and instruction, nothing else.
+   *
+   * This field used to be the only learner-facing text a task had, and that is
+   * the whole reason prompts grew: an author with something to say about the
+   * answer had nowhere to put it, so it went here and got rendered before the
+   * attempt. Measured 2026-12-07 across the 670 shipped tasks, `prompt` ran to a
+   * median of 408 characters and a maximum of 1277 — against an instruction
+   * ("Evaluate n - p*k at n = 2026, p = 7, k = 288") of about forty-five.
+   *
+   * The tutor side never had this problem because it was never one field: a
+   * worked-example subgoal has `label` (median 57), `detail` (368) and
+   * `socratic` (183), so the surface can show the short one and hold the long
+   * one back. `debrief` is that same split arriving here.
+   *
+   * Two things therefore do not belong in a prompt, and both were in shipped
+   * ones:
+   *
+   *  - Anything in the second person about an answer not yet given. "Your answer
+   *    is CORRECT as an answer to this task and INADMISSIBLE as a remainder"
+   *    reads as though the engine has already seen a submission, and it
+   *    pre-empts the judgement the task exists to provoke.
+   *  - The answer. Eleven prompts named their own `reference` outright — "The
+   *    answer is 360, and the point is…" — which makes the observation a free
+   *    mark recorded with `assistance: 'none'`, the one level `scheduling.ts`
+   *    lets advance strength.
+   */
   prompt: string
+  /**
+   * What to say once the answer is in. Never shown before a ruling.
+   *
+   * The place for the sentence that only means anything after an attempt: why
+   * this answer is admissible and that one is not, how it relates to the
+   * previous task, what the number turns out to be evidence of.
+   *
+   * CARRIED BY /api/learn/verify, NOT BY /api/learn/session. That is the whole
+   * of the safety property and it is not a style choice. The session route
+   * already withholds `reference` on the stated ground that "a client that holds
+   * it is a client that can be read"; a debrief may legitimately name the
+   * answer, so shipping it alongside the task would move the leak rather than
+   * close it. It travels back with the verdict, which is the first moment the
+   * learner is entitled to it.
+   */
+  debrief?: string
+  /**
+   * The setup entails the answer, and that is the exercise.
+   *
+   * A confirmation task hands the learner a value and asks them to verify it by
+   * a route that was not how it was obtained — "divide that identity through by
+   * 12 and you get 1 = (−3)·30 + 13·7, so 13 should be the reverse of 7 mod 30;
+   * check it". The answer is visible in the setup because the setup is a CLAIM
+   * and the task is the check. Removing the claim does not make a harder
+   * question, it makes a different and worse one.
+   *
+   * Set only where that is true, and expect to justify it at the call site.
+   * This exists so `concepts-logic.mjs`'s "no prompt asserts its own reference"
+   * ratchet can be exact rather than approximate: without it the guard has to
+   * be loosened for every legitimate confirmation until it catches nothing, and
+   * the eleven free marks it was written to find come back. It is the same
+   * reasoning as `acceptsUnevaluated` above — a structural rule cannot tell a
+   * confirmation from a giveaway, because they are the same shape, and only the
+   * author knows which one is on the page.
+   *
+   * It does NOT mean "do not score this". The observation still counts: the
+   * learner did the arithmetic, and the claim they were checking was the
+   * author's rather than their own.
+   */
+  confirmsAStatedValue?: boolean
   /** The expression to start from, in the restricted infix `parseExpression` accepts. */
   given: string
   /** `transform_to_form` only: the form the answer must be in. */

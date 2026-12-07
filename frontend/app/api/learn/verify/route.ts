@@ -182,6 +182,10 @@ export async function POST(req: NextRequest) {
       headline: rulingHeadline(verdict),
       scored: false,
       propagated: [],
+      // Carried on this branch too. The ruling stands here — only the write
+      // failed — so withholding the author's note would make a storage fault
+      // silently change what the learner is told about the mathematics.
+      debrief: task.debrief ?? null,
       warning: `the ruling stands but was not recorded: ${e instanceof Error ? e.message : 'unknown error'}`,
     })
   }
@@ -201,6 +205,22 @@ export async function POST(req: NextRequest) {
      * moment to say it.
      */
     claim: claimOutcome,
+    /**
+     * The author's note on the answer, now that there is one.
+     *
+     * Returned here and deliberately NOT by /api/learn/session. A debrief may
+     * name the answer — several do, because that is the sentence worth saying
+     * once the attempt is over — so sending it with the task would undo the
+     * withholding that route performs on `reference`, which it justifies as "a
+     * client that holds it is a client that can be read". This is the first
+     * moment the learner is entitled to it.
+     *
+     * Attached to every ruling rather than only to a correct one. A debrief that
+     * appeared only on success would be a hint about the verdict before the
+     * learner had read the verdict, and the wrong answer is the case where
+     * knowing why the admissible one is admissible matters most.
+     */
+    debrief: task.debrief ?? null,
     // Named, not just counted. "This also counted as practice of factoring
     // quadratics" is the single most reassuring thing this scheduler can say, and
     // it is only credible if it says which.

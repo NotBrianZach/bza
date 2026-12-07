@@ -62,6 +62,12 @@ interface RulingResponse {
   concept?: string | null
   /** Set when this ruling settled a claim on the concept. See /api/learn/verify. */
   claim?: 'revoked' | 'verified' | null
+  /**
+   * The author's note on the answer. Arrives with the ruling and never with the
+   * task — see `PracticeTask.debrief`, which explains why that split is the
+   * safety property rather than a preference.
+   */
+  debrief?: string | null
   warning?: string
   error?: string
 }
@@ -388,6 +394,25 @@ function VerdictCard({ verdict, result }: { verdict: Verdict; result: RulingResp
           <span className='text-gray-500'>Step {verdict.brokeAt.step}: </span>
           {verdict.brokeAt.detail}
         </p>
+      )}
+
+      {/* ── THE AUTHOR'S NOTE, AND WHY IT SITS HERE ──────────────────────
+          Above "how it was decided" and below the headline and `brokeAt`,
+          because the order is the reading order a learner wants: what the
+          ruling was, where it broke if it broke, what the answer MEANS, and
+          only then the engine's own account of itself.
+
+          This text used to be in `prompt` and therefore appeared before the
+          attempt — see `PracticeTask.debrief`. Several of these sentences are
+          in the second person about the answer ("your answer is admissible as
+          a number and not as a remainder"), which is exactly right once there
+          is an answer and nonsense before.
+
+          Styled as prose rather than as a callout. It is the mathematics, not
+          a system message, and the three coloured boxes below it are already
+          spending the learner's attention on things that genuinely are. */}
+      {result.debrief && (
+        <p className='mt-2 text-xs leading-relaxed text-gray-200'>{result.debrief}</p>
       )}
 
       <p className='mt-2 text-[11px] text-gray-500'>How it was decided: {verdict.method}</p>

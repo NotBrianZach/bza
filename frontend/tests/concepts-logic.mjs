@@ -682,6 +682,96 @@ t('every given parses under its own declarations', TASKS.every(task =>
   tryParse(task.given, task.variables.map(v => v.name)).ok))
 t('every reference parses under its own declarations', TASKS.every(task =>
   tryParse(task.reference, task.variables.map(v => v.name)).ok))
+
+/**
+ * No prompt tells the learner the answer.
+ *
+ * Eleven shipped tasks did, in the form "The answer is 360, and the point
+ * is…" — which makes an `evaluate` observation a free mark, recorded with
+ * `assistance: 'none'`, the one level `scheduling.ts` lets advance strength.
+ * /api/learn/session withholds `reference` from the client on the stated
+ * ground that "a client that holds it is a client that can be read", and a
+ * prompt naming it walked straight around that.
+ *
+ * ── WHY THE PATTERN IS A PHRASE AND NOT "CONTAINS THE REFERENCE" ─────────
+ *
+ * The naive version was tried first and is useless: it flags 200 of 670,
+ * because a reference of `0`, `1` or `2` appears in any prompt that mentions
+ * any number, and a task about digits of 2026 legitimately contains most
+ * small integers. The signal is not the numeral, it is an author ASSERTING
+ * the numeral as the answer. So the pattern is a reveal phrase immediately
+ * followed by the reference — which is what the eleven all did, and what a
+ * prompt that merely computes with similar numbers never does.
+ *
+ * That makes this a test with a real false-negative surface: "it comes to 360"
+ * and "you will find 360" both evade it, and a determined author can always
+ * say it in words the list does not have. It is not a proof of no leak. It is
+ * a ratchet on the eleven shapes that actually occurred, which is the thing
+ * worth defending against recurrence — and it fails loudly with the task id,
+ * so widening the alternation is a one-line response to the next one found.
+ *
+ * The right home for the sentence these prompts were trying to write is
+ * `PracticeTask.debrief`, which /api/learn/verify returns with the ruling.
+ */
+const REVEAL = /(the answer is|you should get|comes out to|you get)\s+(exactly\s+)?/
+const leaksItsAnswer = task => {
+  // A confirmation task's setup entails its answer, and the check is the
+  // exercise — see `PracticeTask.confirmsAStatedValue`, which has to be set
+  // deliberately and argued for at the call site. Exempting it here is what
+  // lets the rest of this guard stay exact instead of being widened until it
+  // matches nothing.
+  if (task.confirmsAStatedValue) return false
+  const ref = String(task.reference).trim()
+  if (!ref) return false
+  const escaped = ref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(REVEAL.source + escaped + '\\b', 'i').test(task.prompt)
+}
+t('no prompt asserts its own reference as the answer',
+  TASKS.every(task => !leaksItsAnswer(task)),
+  TASKS.filter(leaksItsAnswer).map(task => task.id).join(', '))
+/*
+ * The exemption is COUNTED, so it cannot quietly become the normal case.
+ *
+ * One task carries it today. A flag that silences a correctness guard is
+ * exactly the kind of thing that spreads — the next author with a red test has
+ * a one-word way to make it green — and the defence against that is not a
+ * stricter flag but a visible number. Raise this when a genuine confirmation
+ * task is added, and notice if you are raising it often.
+ */
+t('confirmation tasks are still the rare exception',
+  TASKS.filter(task => task.confirmsAStatedValue).length <= 1,
+  TASKS.filter(task => task.confirmsAStatedValue).map(task => task.id).join(', '))
+
+/*
+ * THERE IS NO "EVERY PROMPT STILL STATES ITS INSTRUCTION" ASSERTION, and the
+ * two attempts at one are worth recording so nobody spends the afternoon again.
+ *
+ * The failure it would guard is real and is the `debrief` field's own risk
+ * running backwards: an author who writes the setup into `debrief` leaves a
+ * task whose prompt no longer asks anything, and the panel then shows a blank
+ * where the question should be.
+ *
+ * A LENGTH FLOOR IS WRONG. `prompt.trim().length >= 20` fails exactly one
+ * shipped task — `zero-exponent-1`, whose prompt is "Evaluate 7⁰." at twelve
+ * characters, and which is very plausibly the best-written prompt in the file.
+ * A test for under-explanation that fires on the one task nobody would change
+ * is measuring length and calling it instruction.
+ *
+ * AN INSTRUCTION-VERB LIST IS ALSO WRONG. A generous alternation — evaluate,
+ * write, reduce, find, give, show, simplify, compute, expand, factor, solve,
+ * state, rewrite, express, determine, count, verify… — still misses 31 of 670,
+ * and all 31 are fine: "Add these and collect like terms", "What is k?",
+ * "Decompose into partial fractions". An interrogative instructs perfectly
+ * well, and so does an imperative outside the list. Keeping that test green
+ * means growing the whitelist forever, which makes it a record of what has
+ * been written rather than a rule about what must be.
+ *
+ * So the invariant is not expressible in the text, and the sound version of it
+ * would have to be about the FIELDS: that a debrief was added rather than a
+ * prompt moved. That is a diff-level property, not a corpus-level one, and
+ * nothing here can see a diff. Left to review deliberately, named here so the
+ * absence is a decision rather than an oversight.
+ */
 /**
  * Every shape check a task asserts, run over one expression.
  *
@@ -8068,12 +8158,29 @@ t('the converse difference is q − p: zero where the letters agree, signed wher
  * header warns against.
  */
 const SC_EXCLUDED = taskById('the-excluded-middle-is-a-tautology-only-on-the-two-values-1')
+/*
+ * READ ACROSS `prompt` AND `debrief`, not out of `prompt` alone.
+ *
+ * This assertion was written when `prompt` was a task's only learner-facing
+ * field, so "its prompt says it" and "the learner is told it" were the same
+ * claim. Splitting the field broke the first and left the second intact — the
+ * 1 − p + p² material moved to `debrief`, which is where it belongs, since it
+ * is the lesson the answer unlocks rather than the instruction.
+ *
+ * So the test now asserts what it always meant: that the material is SAID.
+ * Pinning it to `prompt` would have made the field split look like a content
+ * regression, and the tempting repair — deleting the assertion because it went
+ * red — would have thrown away the only guard that this task is about its
+ * mathematics rather than about its reference, which the comment above says is
+ * the entire reason it exists.
+ */
+const SC_EXCLUDED_TEXT = SC_EXCLUDED.prompt + ' ' + (SC_EXCLUDED.debrief ?? '')
 t('the excluded-middle task names the value that breaks its own identity',
   SC_EXCLUDED.reference === '1'
-  && /3\/4/.test(SC_EXCLUDED.prompt)
-  && /1\/2/.test(SC_EXCLUDED.prompt)
-  && /p²|p\^2/.test(SC_EXCLUDED.prompt),
-  SC_EXCLUDED.prompt.slice(0, 80))
+  && /3\/4/.test(SC_EXCLUDED_TEXT)
+  && /1\/2/.test(SC_EXCLUDED_TEXT)
+  && /p²|p\^2/.test(SC_EXCLUDED_TEXT),
+  SC_EXCLUDED_TEXT.slice(0, 80))
 t('and it declares one letter, since the statement it is about mentions one',
   SC_EXCLUDED.variables.length === 1 && SC_EXCLUDED.variables[0].name === 'p'
   && Object.keys(SC_EXCLUDED.at).join(',') === 'p',

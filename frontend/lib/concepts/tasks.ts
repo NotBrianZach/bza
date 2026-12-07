@@ -8436,9 +8436,10 @@ export const TASKS: PracticeTask[] = [
       'The two angles at each vertex of a polygon lie along a straight line, so the n vertices '
       + 'contribute 180° each to the two totals TOGETHER: they come to n × 180 between them, and '
       + 'the interior total is (n − 2) × 180. Evaluate x*180 − (x − 2)*180 at x = 15 to get what '
-      + 'is left over for the exterior angles. The answer is 360, and the point is that it would '
-      + 'have been 360 for any x you were handed — the expression is identically 360, which is the '
-      + 'whole reason one total grows with the number of sides and the other does not.',
+      + 'is left over for the exterior angles.',
+    debrief:
+      'It would have been the same for any x you were handed — the expression is identically 360, '
+      + 'which is the whole reason one total grows with the number of sides and the other does not.',
     given: 'x*180 - (x - 2)*180',
     variables: REAL_X,
     // 15·180 − 13·180 = 2700 − 2340 = 360. Identically 360 for every x, since
@@ -8639,10 +8640,11 @@ export const TASKS: PracticeTask[] = [
       'A 10 cm by 6 cm sheet has a 4 cm by 3 cm piece cut out of one CORNER. Walking the boundary '
       + 'of what is left gives (a − c) + (b − d) + c + d + a + b: the two outer edges shortened by '
       + 'the cut, then the notch\'s two new edges, then the two edges it did not touch. Evaluate '
-      + 'it at a = 10, b = 6, c = 4, d = 3. The answer is 32, which is the perimeter of the UNCUT '
-      + 'sheet — and the point is that it would have been 2(a + b) for a corner piece of any size, '
-      + 'since the c and the d cancel. A cut that removes area and leaves the perimeter alone is '
-      + 'half of the reason neither measure decides the other.',
+      + 'it at a = 10, b = 6, c = 4, d = 3.',
+    debrief:
+      'That is the perimeter of the UNCUT sheet — and it would have been 2(a + b) for a corner '
+      + 'piece of any size, since the c and the d cancel. A cut that removes area and leaves the '
+      + 'perimeter alone is half of the reason neither measure decides the other.',
     given: '(a - c) + (b - d) + c + d + a + b',
     variables: REAL_ABCD,
     // 6 + 3 + 4 + 3 + 10 + 6 = 32, and the expression is identically 2(a + b),
@@ -9021,8 +9023,10 @@ export const TASKS: PracticeTask[] = [
     kind: 'evaluate',
     prompt:
       'The same quadrilateral PQRS. Evaluate (a + b + c + d) − 360 at a = 85, b = 98, c = 94, '
-      + 'd = 83. The answer is 0, the figure passes, and it is NOT concyclic — which is the point '
-      + 'of the task. Every quadrilateral returns 0 here, because one diagonal cuts it into two '
+      + 'd = 83.',
+    debrief:
+      'The figure passes, and it is NOT concyclic — which is the point of the task. Every '
+      + 'quadrilateral returns the same value here, because one diagonal cuts it into two '
       + 'triangles of 180° each, so this check cannot distinguish a cyclic quadrilateral from any '
       + 'other and a figure that failed it would not be a quadrilateral at all. Read it against '
       + 'the-opposite-pair-refutes-it-1, which is the same four angles arranged into the check '
@@ -13316,10 +13320,11 @@ export const TASKS: PracticeTask[] = [
       'A regular hexagon returns to itself after a 60° turn, and it has 6 mirror lines — 3 '
       + 'through pairs of opposite vertices and 3 through pairs of opposite edge midpoints. '
       + 'Evaluate 360/a + b at a = 60, b = 6: the division counts the rotations, the 0° one '
-      + 'included, and b adds the reflections. The answer is 12, which is 2n at n = 6. What this '
-      + 'task hands you is the two counts; that the identity belongs in the first of them, that '
-      + 'it is in neither list twice, and that a hexagon has six axes rather than three are the '
-      + 'knowledge point.',
+      + 'included, and b adds the reflections.',
+    debrief:
+      'That is 2n at n = 6. What this task hands you is the two counts; that the identity belongs '
+      + 'in the first of them, that it is in neither list twice, and that a hexagon has six axes '
+      + 'rather than three are the knowledge point.',
     given: '360/a + b',
     variables: REAL_AB,
     // 360/60 = 6 rotations (0°, 60°, 120°, 180°, 240°, 300°) and 6 axes, so 12.
@@ -13334,8 +13339,9 @@ export const TASKS: PracticeTask[] = [
     prompt:
       'The same expression, on a scalene triangle. It has no mirror line — one would fix a vertex '
       + 'and swap the other two, forcing the two sides at that vertex equal — so b = 0; and no '
-      + 'turn short of a full one returns it, so a = 360. Evaluate 360/a + b at a = 360, b = 0. '
-      + 'The answer is 1 rather than 0, and that is the whole of the task: the identity is a '
+      + 'turn short of a full one returns it, so a = 360. Evaluate 360/a + b at a = 360, b = 0.',
+    debrief:
+      'It is one rather than nought, and that is the whole of the task: the identity is a '
       + 'symmetry, so a figure with no symmetry in the ordinary sense still has exactly one. Read '
       + 'it against count-a-regular-polygons-symmetries-1, which is this expression at the other '
       + 'end of the same scale.',
@@ -13934,7 +13940,9 @@ export const TASKS: PracticeTask[] = [
     kind: 'evaluate',
     prompt:
       '"P or not P" puts p and 1 − p into the or-formula: p + (1 − p) − p(1 − p). Evaluate '
-      + 'p + (1-p) - p*(1-p) at p = 1. Then do it at p = 0 and you get 1 again, so the column is '
+      + 'p + (1-p) - p*(1-p) at p = 1.',
+    debrief:
+      'Do it at p = 0 as well and the same value comes back, so the column is '
       + 'all ones and the statement is true whatever P says — a TAUTOLOGY. Now the part that is '
       + 'the real lesson. That expression simplifies to 1 − p + p², which is NOT the constant 1: '
       + 'at p = 1/2 it is 1 − 1/2 + 1/4 = 3/4. It agrees with the table only because p² = p when '
@@ -15069,11 +15077,18 @@ export const TASKS: PracticeTask[] = [
     prompt:
       'Now take the quotient to be 288 instead of 289. The equation a = bq + r can still be '
       + 'satisfied — some leftover will always make it true, which is exactly why the equation '
-      + 'alone names nothing. Evaluate n - p*k at n = 2026, p = 7, k = 288. Your answer is '
-      + 'CORRECT as an answer to this task and INADMISSIBLE as a remainder: it is not less than '
-      + '7, so a whole 7 is still sitting inside it and 288 was not the quotient. Taking that 7 '
-      + 'across moves the quotient up by one and the leftover down by seven, which is why your '
-      + 'answer and the previous task\'s differ by exactly 7 and not by anything else.',
+      + 'alone names nothing. Evaluate n - p*k at n = 2026, p = 7, k = 288.',
+    // THE SECOND-PERSON VERDICT WAS IN THE PROMPT AND WAS READ BEFORE THE
+    // ANSWER. "Your answer is CORRECT as an answer to this task and
+    // INADMISSIBLE as a remainder" is the right sentence and it was in the
+    // wrong place: it reads as though the engine has already seen a submission,
+    // and it tells the learner what to conclude before they have concluded
+    // anything. Same text, moved to where there is an answer for it to be about.
+    debrief:
+      'That is CORRECT as an answer to this task and INADMISSIBLE as a remainder: it is not less '
+      + 'than 7, so a whole 7 is still sitting inside it and 288 was not the quotient. Taking '
+      + 'that 7 across moves the quotient up by one and the leftover down by seven, which is why '
+      + 'this answer and the previous task\'s differ by exactly 7 and not by anything else.',
     given: 'n - p*k',
     variables: DIVIDEND_DIVISOR_QUOTIENT,
     // 2026 − 2016 = 10, and 10 ≥ 7, so the pair (288, 10) fails the window.
@@ -15447,8 +15462,9 @@ export const TASKS: PracticeTask[] = [
     kind: 'evaluate',
     prompt:
       'The coefficients −3 and 13 are not the only pair. Add 84/12 = 7 to the first and subtract '
-      + '360/12 = 30 from the second: evaluate a*x + b*y at a = 360, x = 4, b = 84, y = -17. You '
-      + 'should get 12 again, because 7·360 and 30·84 are both 2520, so the two changes cancel '
+      + '360/12 = 30 from the second: evaluate a*x + b*y at a = 360, x = 4, b = 84, y = -17.',
+    debrief:
+      'The same gcd comes back, because 7·360 and 30·84 are both 2520, so the two changes cancel '
       + 'exactly. Agreeing with the earlier task is the content here rather than a repetition — '
       + 'it is what shows the pair of coefficients was never "the" answer, and why a task can '
       + 'ask for the VALUE of a combination but not for the combination.',
@@ -15524,7 +15540,9 @@ export const TASKS: PracticeTask[] = [
       'Change the 30 to 60 and the answer changes, because 60 = 12·5 IS a multiple of 12. No new '
       + 'algorithm is needed: multiply the identity 12 = (−3)·360 + 13·84 through by 5, which '
       + 'takes the coefficients to −15 and 65. Evaluate a*x + b*y at a = 360, x = -15, b = 84, '
-      + 'y = 65 and confirm you get 60. Scaling a combination you already have is the practical '
+      + 'y = 65.',
+    debrief:
+      'Scaling a combination you already have is the practical '
       + 'payoff of having unwound the divisions at all — the alternative is solving the equation '
       + 'from scratch for every right-hand side.',
     given: 'a*x + b*y',
@@ -20564,9 +20582,16 @@ export const TASKS: PracticeTask[] = [
       '`euclidean-algorithm`\'s first worked example ends on 12 = (−3)·360 + 13·84. Divide every '
       + 'term of it by 12 — each survives as a whole number — and you get 1 = (−3)·30 + 13·7, a '
       + 'Bézout identity for the reduced pair. So 13 should be the reverse of 7 modulo 30. Check '
-      + 'it: evaluate a*v - m*k at a = 7, v = 13, m = 30, k = 3. The algorithm was not run a '
+      + 'it: evaluate a*v - m*k at a = 7, v = 13, m = 30, k = 3.',
+    // The divided identity IS the setup, so it necessarily shows what the check
+    // will come to — and the check is the task. Rewriting the setup to hide the
+    // value would remove the claim being verified and leave an arithmetic
+    // exercise about nothing. See `confirmsAStatedValue`.
+    confirmsAStatedValue: true,
+    debrief:
+      'The algorithm was not run a '
       + 'second time. And compare the earlier task: the same 7 has reverse 579 modulo 2026 and '
-      + 'your 13 modulo 30, so a reverse belongs to the PAIR and not to the 7.',
+      + 'this 13 modulo 30, so a reverse belongs to the PAIR and not to the 7.',
     given: 'a*v - m*k',
     variables: A_CLASS_ITS_REVERSE_AND_THE_MODULUS,
     // 7·13 = 91 and 3·30 = 90, so the difference is 1.
@@ -21257,10 +21282,11 @@ export const TASKS: PracticeTask[] = [
       'A proposed list of reals in [0, 1) begins r₁ = 0.13579…, r₂ = 0.24680…, r₃ = 0.33333…, '
       + 'r₄ = 0.71828…, r₅ = 0.41421…. Reading the nth digit of rₙ gives the diagonal 1, 4, 3, '
       + '2, 1, and adding 1 to each — 9 would become 0, though none of these is 9 — gives '
-      + 'd = 0.25432…. At the third place r₃ has 3 and d has 4. Evaluate a - b at a = 4, b = 3. '
-      + 'Your answer is the gap between d and r₃ at the place d was built to differ from it, and '
-      + 'a gap of 0 would have meant d might be that row. Evaluate the same expression at '
-      + 'a = 2, b = 1 for the first place against r₁: the answer is 1 again, for a different '
+      + 'd = 0.25432…. At the third place r₃ has 3 and d has 4. Evaluate a - b at a = 4, b = 3.',
+    debrief:
+      'That is the gap between d and r₃ at the place d was built to differ from it, and '
+      + 'a gap of nought would have meant d might be that row. Evaluate the same expression at '
+      + 'a = 2, b = 1 for the first place against r₁ and the same gap comes back, for a different '
       + 'pair of digits, because the rule added 1 at every place. So d is on no row of the list, '
       + 'and nothing about which reals were listed was used.',
     given: 'a - b',
@@ -21820,9 +21846,10 @@ export const TASKS: PracticeTask[] = [
     prompt:
       'The parameters 5 and 2 produced the sides 21, 20 and 29. Check that they really are a '
       + 'triple: 21² = 441, 20² = 400 and 29² = 841, so evaluate a^2 + b^2 - c^2 at a = 21, '
-      + 'b = 20, c = 29. The answer is 0 exactly when the three are a right triangle, so your '
-      + 'mark carries the verdict rather than reporting one — and it is 0 for every m and n, '
-      + 'because (m² − n²)² + (2mn)² expands to (m² + n²)².',
+      + 'b = 20, c = 29. It vanishes exactly when the three are a right triangle, so your mark '
+      + 'carries the verdict rather than reporting one.',
+    debrief:
+      'And it vanishes for every m and n, because (m² − n²)² + (2mn)² expands to (m² + n²)².',
     given: 'a^2 + b^2 - c^2',
     variables: THREE_CANDIDATE_SIDES,
     // 441 + 400 − 841 = 0.
