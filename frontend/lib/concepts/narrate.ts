@@ -258,10 +258,21 @@ export const TABLE_SYSTEM = [
   'yourself — you will be told when it is met and when it has run out, and THAT is the turn you',
   'write the bell ringing or the door closing.',
   '',
-  'One stake at a time. Declare one only when the fiction already wants it — somebody waiting,',
-  'a gate about to shut, a tide — and never as a threat about the player\'s ability. A scene that',
-  'promises a reckoning it cannot deliver is the thing this marker exists to stop, so if you are',
-  'not sure the scene wants a deadline, do not declare one.',
+  'One stake at a time, and the scene will usually tell you when it wants one. DECLARE A STAKE',
+  'whenever any of these is true, which is often:',
+  '- the player offers a deadline or takes one on — "before the gate shuts", "I will clear the',
+  '  backlog today", "I can have it done by the bell"',
+  '- you name a quantity of work yourself — "four, counting that one", "three more rows", "the',
+  '  rest of the shelf"',
+  '- somebody in the scene is waiting on a NUMBER of things rather than on one',
+  '',
+  'These are ordinary, not rare. A scene that names a count and does not stake it has promised a',
+  'reckoning nothing will deliver, which is the failure this marker exists to fix: if you say a',
+  'thing must happen before the bell, only a STAKE can make the bell ring.',
+  '',
+  'What NOT to stake: the player\'s ability or character, anything whose outcome you have already',
+  'decided, and anything you are using as a threat. Do not declare a second stake while one is',
+  'open — you will be told when one is.',
 ].join('\n')
 
 /**
@@ -868,6 +879,39 @@ const MAX_LOG = 10
 const STAKE_PATIENCE = MAX_LOG - 2
 
 /**
+ * Work already on the table that nobody has answered.
+ *
+ * ── FOUND BY PLAYING A SCENE, WHICH IS THE ONLY WAY IT WOULD HAVE BEEN ────
+ *
+ * Nothing used to stop a second offer arriving while a card sat unanswered,
+ * and a nine-turn live scene left THREE orphaned answerable cards. Two of them
+ * were the same `taskId`, because `assemble()` keeps returning the same task
+ * until an observation lands against it — so one piece of work had two live
+ * cards and could take two recorded observations.
+ *
+ * That is an evidence-record problem, not a tidiness one. It is the same thing
+ * the second-look step was built to avoid on the other side: a task the
+ * verifier rules on twice is a task whose strength moved twice for one piece
+ * of thinking, and the scheduler then reasons from a number nobody earned.
+ *
+ * Three doors had to be shut to fix it, and they are all downstream of this
+ * one function: the `WORK:` marker, the player's button, and the offer being
+ * mentioned in the prompt at all. A game master told work was available while
+ * a card was pending would write a scene demanding a figure that then never
+ * arrives — the failure wearing its opposite face.
+ *
+ * `abandoned` counts as settled, like the other three rulings. Setting work
+ * aside unfinished is an answer about the work.
+ */
+export function unansweredWork(log: TableTurn[]): { turn: number; conceptName: string } | null {
+  for (let i = log.length - 1; i >= 0; i--) {
+    const w = log[i].work
+    if (w && !w.ruling) return { turn: i, conceptName: w.conceptName }
+  }
+  return null
+}
+
+/**
  * The open stake and where it stands, derived from the log.
  *
  * Pure, and called from both sides: the route needs it to build the prompt and
@@ -977,6 +1021,16 @@ export function tablePrompt(args: {
    * is the fence that keeps those apart.
    */
   offer?: { conceptName: string; kind: string } | null
+  /**
+   * Work already on the table, unanswered, from `unansweredWork`.
+   *
+   * Mutually exclusive with `offer` at the call site, and the reason it is a
+   * separate field rather than just a null offer is that the two want
+   * different prose. "Nothing is authored here" and "you already asked and
+   * they have not answered yet" are different facts about the scene, and a
+   * game master told only the first would write the second one wrong.
+   */
+  pending?: { conceptName: string } | null
   /**
    * The player pressed the button rather than hoping the scene would offer.
    *
@@ -1192,7 +1246,15 @@ export function tablePrompt(args: {
   if (args.resolved) return { system: TABLE_SYSTEM, user: lines.join('\n') }
 
   lines.push('')
-  if (args.offer) {
+  if (args.pending) {
+    /* The third branch, and the one a live scene made necessary: work is out
+       and unanswered. Said before the offer is even considered, because the
+       route does not compute an offer in this case — see `unansweredWork`. */
+    lines.push(`WORK IS ALREADY ON THE TABLE and not yet answered: the figure on `
+      + `${args.pending.conceptName}, which you asked for and they have not handed back. Do not ask `
+      + 'for more and do not end this reply with WORK:. Write the scene around the wait — somebody '
+      + 'is still working, and what the room does while that happens is the turn.')
+  } else if (args.offer) {
     lines.push(`WORK ON OFFER HERE: ${args.offer.conceptName} — a ${args.offer.kind} task. You are `
       + 'not told the problem itself, the numbers in it or the answer, and you do not need them.')
     lines.push(args.wanted
@@ -1208,6 +1270,21 @@ export function tablePrompt(args: {
     lines.push('NO WORK IS ON OFFER HERE: nothing in this place has mathematics written for it yet, '
       + 'or everything it has is already in hand. Do not end this reply with WORK:, do not have '
       + 'anybody offer the player a figure to settle, and do not promise work later.')
+  }
+
+  /*
+   * And the stake, when there is not one — a nudge at the point of decision,
+   * the same shape the offer gets.
+   *
+   * Added because the marker under-triggered in play: across two openings
+   * where the player explicitly offered a deadline, and one where the game
+   * master itself wrote "Four, counting that one", no STAKE was declared.
+   * Describing the protocol once in the system prompt was not enough; the
+   * decision is per-turn, so the reminder has to be too.
+   */
+  if (!args.stake) {
+    lines.push('NO STAKE IS OPEN. If this scene names a deadline or a number of things to be done — '
+      + 'including one the player just offered — declare it with STAKE: on its own line.')
   }
 
   return { system: TABLE_SYSTEM, user: lines.join('\n') }

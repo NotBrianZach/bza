@@ -219,7 +219,7 @@ const {
 const {
   COMMISSION_SYSTEM, RULING_SYSTEM, RUN_SYSTEM, SYSTEM: GM_SYSTEM, TABLE_SYSTEM, commissionPrompt,
   openStake, parseRollExpression, rulingPrompt, scenePrompt, settingOf, splitRollRequest,
-  splitStakeRequest, splitWorkRequest, tablePrompt,
+  splitStakeRequest, splitWorkRequest, tablePrompt, unansweredWork,
   runPrompt, unframedCommission, unnarratedRuling, unnarratedRun, unnarratedScene,
 } = req(join(outDir, 'concepts', 'narrate.js'))
 const { forDisplay } = req(join(outDir, 'concepts', 'notation.js'))
@@ -18505,10 +18505,12 @@ t('the route picks work on a ruled turn, and still not on a dice turn',
       join(FRONTEND, 'app', 'api', 'learn', 'table', 'route.ts'), 'utf8')
     /* `offer` is null on a dice turn, which is what keeps work off one — a
        stronger guard than the old `!resolved` at the point of use, since a
-       dice turn now cannot even mention an offer in the prompt. The second
-       clause takes either door to work (the marker or the button) and is
-       asserted in the Work button group; here it only has to be `offer`. */
-    return /const offer = resolved \? null : await pickWork\(/.test(src)
+       dice turn now cannot even mention an offer in the prompt. The EXACT
+       shape of that expression is asserted in the stacking group, which owns
+       the other reason it can be null; here the claim is only that `resolved`
+       is one of the reasons. The second clause takes either door to work and
+       belongs to the Work button group. */
+    return /const offer = resolved \|\| pending \? null : await pickWork\(/.test(src)
       && /const work = wantWork \|\| asked\.wantsWork \? offer : null/.test(src)
       && !/asked\.wantsWork && !resolved && !ruled/.test(src)
   })())
@@ -18649,6 +18651,9 @@ t('the route takes wantWork as a fourth way to open a turn',
 /* The whole point: the player's press beats the model's silence. */
 t('work is attached when the player asked, marker or not',
   /const work = wantWork \|\| asked\.wantsWork \? offer : null/.test(TABLE_ROUTE))
+/* …but not on top of a card nobody has answered. See the stacking group. */
+t('and the button is refused outright while a card is pending',
+  /if \(wantWork && pending\)/.test(TABLE_ROUTE))
 t('and the game master is told it is already settled, so it frames instead of asking',
   (() => {
     const asked = tablePrompt({
@@ -18675,6 +18680,92 @@ t('a turn that carries work still rolls no dice',
 
 // ---------------------------------------------------------------------------
 
+group('work does not stack: one unanswered card at a time')
+
+/*
+ * ── FOUND BY PLAYING A SCENE, WHICH IS WHY IT IS HERE AND NOT ABOVE ───────
+ *
+ * Nothing stopped a second offer while a card sat unanswered. A nine-turn
+ * live scene left THREE orphaned answerable cards, and two were the same
+ * `taskId` — `assemble()` keeps returning the same task until an observation
+ * lands against it. One piece of work, two live cards, two recordable
+ * observations, and a scheduler then reasoning from strength nobody earned.
+ *
+ * None of the ~1,250 assertions above could see it: every one of them checks
+ * a single turn or a pure function, and this is a property of a log over
+ * time. It is the same class of gap `e2e-learn.mjs` exists for.
+ */
+t('an unanswered card is found, newest first',
+  (() => {
+    const w = (ruling) => ({ taskId: 't', conceptName: 'Place value', kind: 'evaluate', prompt: 'p', given: 'g', ruling })
+    const found = unansweredWork([
+      { who: 'gm', text: 'a', work: w('correct') },
+      { who: 'gm', text: 'b', work: w(undefined) },
+    ])
+    return found?.turn === 1 && found.conceptName === 'Place value'
+  })())
+t('a settled card is not pending, for any of the four rulings',
+  (() => {
+    const w = (ruling) => ({ taskId: 't', conceptName: 'c', kind: 'evaluate', prompt: 'p', given: 'g', ruling })
+    /* `abandoned` included deliberately: setting work aside unfinished is an
+       answer about the work, so it must not block the next card forever. */
+    return ['correct', 'incorrect', 'inconclusive', 'abandoned'].every(r =>
+      unansweredWork([{ who: 'gm', text: 'x', work: w(r) }]) === null)
+  })())
+t('and a log with no work at all is not pending',
+  unansweredWork([{ who: 'player', text: 'hello' }, { who: 'gm', text: 'hi' }]) === null)
+
+/*
+ * Three doors had to shut, and the first one shuts the other two: the offer is
+ * not COMPUTED while a card is pending, so the marker has nothing to attach
+ * and the prompt has nothing to mention.
+ */
+t('the offer is not even computed while a card is pending',
+  /const offer = resolved \|\| pending \? null : await pickWork\(/.test(TABLE_ROUTE))
+t('and the check runs before the pick, not after it',
+  (() => {
+    const src = readFileSync(
+      join(FRONTEND, 'app', 'api', 'learn', 'table', 'route.ts'), 'utf8')
+    return src.indexOf('const pending = unansweredWork(log)') < src.indexOf('await pickWork(')
+  })())
+/*
+ * And the game master is told, in its own branch. A narrator told work was
+ * AVAILABLE while a card was pending would write a scene demanding a figure
+ * that never arrives — the same defect wearing its opposite face, which is
+ * why this is a third branch and not a null offer.
+ */
+t('the prompt tells it a card is out and to write the wait instead',
+  (() => {
+    const p = tablePrompt({
+      sheet: 'SHEET', region: WORK_REGION, log: [], action: 'I look up',
+      pending: { conceptName: 'Place value' }, offer: null,
+    }).user
+    return /WORK IS ALREADY ON THE TABLE and not yet answered/.test(p)
+      && /Place value/.test(p)
+      && /Do not ask\s+for more and do not end this reply with WORK:/.test(p)
+      && /Write the scene around the wait/.test(p)
+  })())
+/* Pending and unauthored are different facts, and the player is told which.
+   "Nothing is authored here" when their own card is the blocker would send
+   them to another region to fix a problem they are standing on. */
+t('a pending card and an unauthored region give different notes',
+  (() => {
+    const src = readFileSync(
+      join(FRONTEND, 'app', 'api', 'learn', 'table', 'route.ts'), 'utf8')
+    return /is still `\s*\+ 'unanswered, so nothing new was put on the table\.'/.test(src)
+      && /has mathematics written for it yet/.test(src)
+  })())
+t('and the pending branch does not mention the offer type at all',
+  (() => {
+    const p = tablePrompt({
+      sheet: 'SHEET', region: WORK_REGION, log: [], action: 'I wait',
+      pending: { conceptName: 'Place value' }, offer: null,
+    }).user
+    return !/WORK ON OFFER HERE/.test(p) && !/NO WORK IS ON OFFER HERE/.test(p)
+  })())
+
+// ---------------------------------------------------------------------------
+
 group('STAKE: a deadline the game master declares and cannot resolve')
 
 /*
@@ -18692,9 +18783,53 @@ t('the protocol is a count, a bar and a label',
 t('and the game master is forbidden from resolving its own deadline',
   /do not resolve it\s+yourself/i.test(TABLE_SYSTEM)
   && /you will be told when it is met and when it has run out/i.test(TABLE_SYSTEM))
-t('one at a time, and never as a threat about the player',
+t('one at a time, and never a threat or a judgement about the player',
   /One stake at a time/.test(TABLE_SYSTEM)
-  && /never as a threat about the player's ability/.test(TABLE_SYSTEM))
+  && /What NOT to stake: the player's ability or character/.test(TABLE_SYSTEM)
+  && /anything you are using as a threat/.test(TABLE_SYSTEM))
+/*
+ * ── THE TRIGGER, LOOSENED AFTER A LIVE RUN DECLARED NOTHING ───────────────
+ *
+ * The first version said "declare one only when the fiction already wants it"
+ * and closed with "if you are not sure the scene wants a deadline, do not
+ * declare one". Played live, that produced no stake across two openings where
+ * the PLAYER explicitly offered a deadline — "before the day ends", "before
+ * the gate shuts" — and one where the game master itself wrote "Four,
+ * counting that one" and let the count go unmarked.
+ *
+ * A safety clause that suppresses the feature in its own central case is not
+ * a safety clause. So the three triggers are named, they are called ordinary
+ * rather than rare, and the bail-out is gone — replaced by a list of what
+ * must not be staked, which is where the real risk was.
+ */
+t('the three triggers are named, and the player offering a deadline is one',
+  /the player offers a deadline or takes one on/.test(TABLE_SYSTEM)
+  && /you name a quantity of work yourself/.test(TABLE_SYSTEM)
+  && /waiting on a NUMBER of things rather than on one/.test(TABLE_SYSTEM))
+t('they are called ordinary, and the unsure-so-abstain bail-out is gone',
+  /These are ordinary, not rare/.test(TABLE_SYSTEM)
+  && !/not sure the scene wants a deadline, do not declare one/.test(TABLE_SYSTEM))
+t('and the consequence of not staking a named count is spelled out',
+  /only a STAKE can make the bell ring/.test(TABLE_SYSTEM))
+/* The per-turn nudge, because describing a protocol once in the system prompt
+   was measurably not enough — the decision is per-turn, so is the reminder. */
+t('a turn with no stake open is reminded it may declare one',
+  (() => {
+    const p = tablePrompt({
+      sheet: 'SHEET', region: WORK_REGION, log: [], action: 'I promise it by the bell',
+      offer: null, stake: null,
+    }).user
+    return /NO STAKE IS OPEN/.test(p)
+      && /including one the player just offered/.test(p)
+  })())
+t('and a turn with one open is not told it may declare another',
+  (() => {
+    const p = tablePrompt({
+      sheet: 'SHEET', region: WORK_REGION, log: [], action: 'I keep writing', offer: null,
+      stake: { label: 'two rows', remaining: 1, count: 2, met: false, expired: false },
+    }).user
+    return !/NO STAKE IS OPEN/.test(p) && /A STAKE IS OPEN/.test(p)
+  })())
 
 /* The parser, strictest of the three because its number is counted against. */
 t('a well-formed stake is parsed and stripped',

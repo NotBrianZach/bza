@@ -3,7 +3,7 @@ import { checkQuota, getUserFromToken } from '@/lib/apiQuota'
 import { regionBy } from '@/lib/concepts/armature'
 import {
   openStake, parseRollExpression, splitRollRequest, splitStakeRequest, splitWorkRequest,
-  tablePrompt, type TableTurn,
+  tablePrompt, unansweredWork, type TableTurn,
 } from '@/lib/concepts/narrate'
 import { callNarrator } from '@/lib/concepts/narratorCall'
 import {
@@ -255,7 +255,37 @@ export async function POST(req: NextRequest) {
    * offer and not mentioning it in the prompt are the same decision, so
    * `tablePrompt` is handed `null` and says nothing about work at all.
    */
-  const offer = resolved ? null : await pickWork(userId, region)
+  /*
+   * Work already out and unanswered, which blocks a new offer entirely.
+   *
+   * Found by playing a live scene: nothing stopped a second card arriving
+   * while the first sat unanswered, and nine turns left three orphaned
+   * answerable cards — two of them the same `taskId`, since `assemble()`
+   * returns the same task until an observation lands. One piece of work, two
+   * live cards, two recordable observations. See `unansweredWork`.
+   *
+   * Checked BEFORE `pickWork` so the offer is not even computed, which is what
+   * also keeps it out of the prompt: a game master told work was available
+   * while a card was pending writes a scene demanding a figure that never
+   * arrives.
+   */
+  const pending = unansweredWork(log)
+  const offer = resolved || pending ? null : await pickWork(userId, region)
+
+  /*
+   * The player pressed Work while a card was already out. Answered straight
+   * and without a model call, like the unauthored-region case below it — the
+   * honest reply is a fact about the table, and a scene about it would be a
+   * scene about the player not having answered yet.
+   */
+  if (wantWork && pending) {
+    return NextResponse.json({
+      text: '',
+      note: `There is already work on the table — the figure on ${pending.conceptName} — and it `
+        + 'has not been answered yet. Hand that one over first.',
+      source: 'gm',
+    })
+  }
 
   /*
    * A player who asked for work in a place that has none gets told so without
@@ -292,6 +322,9 @@ export async function POST(req: NextRequest) {
        prompt, the given, the variables, the form — goes to the client and
        never into the model's context. */
     offer: offer ? { conceptName: offer.conceptName, kind: offer.kind } : null,
+    /* The name only. A pending card's problem is already on screen and the
+       game master never saw it the first time either. */
+    pending: pending ? { conceptName: pending.conceptName } : null,
     wanted: wantWork,
     stake: stake && {
       label: stake.label,
@@ -395,10 +428,17 @@ export async function POST(req: NextRequest) {
    * reaching here means it asked anyway — worth saying plainly, since the
    * alternative is a player who cannot tell a quiet scene from a broken one.
    */
-  const note = asked.wantsWork && !offer
-    ? `Nothing in ${region.name} has mathematics written for it yet, so there is no work to put `
-      + 'on the table here. The scene stands; the map still works.'
-    : undefined
+  const note = !asked.wantsWork || offer
+    ? undefined
+    /* Two reasons the ask found nothing, and they are different facts about
+       the table. Telling a player "nothing is authored here" when actually
+       their own unanswered card is the blocker would send them to another
+       region to fix a problem they are standing on. */
+    : pending
+      ? `The game master asked for another figure, but the one on ${pending.conceptName} is still `
+        + 'unanswered, so nothing new was put on the table.'
+      : `Nothing in ${region.name} has mathematics written for it yet, so there is no work to put `
+        + 'on the table here. The scene stands; the map still works.'
 
   /*
    * A roll the GM asked for, rolled here. A malformed expression is dropped
