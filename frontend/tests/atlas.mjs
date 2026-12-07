@@ -55,6 +55,11 @@ function build() {
     // The GM's prompt. Pure, so the prohibitions that keep a narrator from
     // ruling on a learner are assertable rather than merely written down.
     join('lib', 'concepts', 'narrate.ts'),
+    // How an authored expression is SHOWN. Pure and one line long, and in here
+    // because the thing worth asserting is not the substitution but what it
+    // leaves alone — the `+` it must not touch, and the tutor prompt and the
+    // player's answer it must never reach.
+    join('lib', 'concepts', 'notation.ts'),
     // The table's mechanics: tiers, dice, bands. Pure, so the one place a
     // random number enters the engine is testable with the draw injected.
     join('lib', 'concepts', 'rpg.ts'),
@@ -217,6 +222,7 @@ const {
   splitStakeRequest, splitWorkRequest, tablePrompt,
   runPrompt, unframedCommission, unnarratedRuling, unnarratedRun, unnarratedScene,
 } = req(join(outDir, 'concepts', 'narrate.js'))
+const { forDisplay } = req(join(outDir, 'concepts', 'notation.js'))
 const {
   anyWorkable, offerFor, offersFor, ontologyOwning,
 } = req(join(outDir, 'concepts', 'commission.js'))
@@ -18836,7 +18842,9 @@ t('and Enter in the answer box opens it too, rather than submitting',
 t('the check puts the expression and the answer side by side',
   (() => {
     const step = PANEL.slice(PANEL.indexOf('Before you hand it over'))
-    return /work\.given \|\| work\.conceptName/.test(step)
+    /* Through `forDisplay`, like every other human-facing expression — see
+       the notation group. The ANSWER beside it is not, deliberately. */
+    return /work\.given \? forDisplay\(work\.given\) : work\.conceptName/.test(step)
       && /your answer:/.test(step)
       && /Let me look again/.test(step)
   })())
@@ -18856,6 +18864,83 @@ t('the verifier contract is untouched: no dry-run flag was invented',
     const verify = readFileSync(
       join(FRONTEND, 'app', 'api', 'learn', 'verify', 'route.ts'), 'utf8')
     return !/dryRun|record:\s*false|\bnoRecord\b/.test(verify)
+  })())
+
+// ---------------------------------------------------------------------------
+
+group('notation: what an expression looks like, not what it means')
+
+/*
+ * A player was given `(a + b)*c` and answered 24: they read the `*` as the
+ * operator and the `+` as incidental. Three things made that easy — 11px
+ * monospace, the task's own prose using `·` an inch above, and the
+ * authoritative line being the smallest text on the card.
+ *
+ * The notation half is fixed here rather than in the ontologies, because
+ * `verify.ts` does `tryParse(task.given, symbols)` and re-derives the
+ * reference answer from it. The string is the executable definition of the
+ * problem; changing it would mean changing the verifier's input language
+ * across twenty files to improve a font.
+ */
+t('the authored multiplication sign is shown as the one the prose uses',
+  forDisplay('p^a * q^b') === 'p^a · q^b')
+t('and it is idempotent, so an already-displayed string survives a round trip',
+  forDisplay(forDisplay('(a/b) * (c/d)')) === '(a/b) · (c/d)')
+/* The operator that was actually confused with it has to come through
+   untouched, or the fix trades one misreading for another. */
+t('the plus is left exactly alone',
+  forDisplay('(a + b)*c') === '(a + b)·c')
+t('as are the other three authored operators',
+  forDisplay('a/b - c^d + e') === 'a/b - c^d + e')
+/*
+ * `^` is deliberately not touched. Turning `p^a` into `pᵃ` needs a parser —
+ * `2^(12/4)` has no superscript form — and a half-applied convention reads
+ * worse than a consistent plain one.
+ */
+t('exponents are not half-converted into superscripts',
+  forDisplay('2^(12/4)') === '2^(12/4)')
+
+/*
+ * ── EVERY HUMAN-FACING SITE, AND ONLY THOSE ───────────────────────────────
+ *
+ * The objection to normalising at the display layer was that the table would
+ * start disagreeing with the Practice tab about what a task says. That is an
+ * argument against two implementations, not against one: these three call the
+ * same function, so they cannot drift.
+ */
+t('all three surfaces that show an expression to a person use the one function',
+  (() => {
+    const sites = [
+      ['components', 'concepts', 'PracticePanel.tsx'],
+      ['components', 'concepts', 'ReviewQueue.tsx'],
+      ['components', 'concepts', 'TablePanel.tsx'],
+    ]
+    return sites.every(p => {
+      const src = readFileSync(join(FRONTEND, ...p), 'utf8')
+      return /from '@\/lib\/concepts\/notation'/.test(src) && /forDisplay\(/.test(src)
+    })
+  })())
+/*
+ * And the rule that keeps it safe, asserted because it is the one that would
+ * cause real damage if it drifted: `app/learn/page.tsx` builds a `problem`
+ * string for the TUTOR out of `task.given`, and a tutor shown `·` could coach
+ * a learner into typing a character the verifier does not accept. Normalise
+ * what a person reads, never what a machine reads.
+ */
+t('and the string built for the tutor model stays machine-faithful',
+  (() => {
+    const page = readFileSync(join(FRONTEND, 'app', 'learn', 'page.tsx'), 'utf8')
+    return /`Given: \$\{currentTask\.given\}`/.test(page)
+      && !/forDisplay/.test(page)
+  })())
+/* Nor may it reach the answer the player typed, which is the text about to be
+   parsed — prettifying that in the step whose job is "check what you are
+   about to send" would defeat the step. */
+t('nor the answer on its way to the verifier',
+  (() => {
+    const card = PANEL.slice(PANEL.indexOf('function WorkCard'))
+    const sent = card.slice(card.indexOf('body: JSON.stringify'), card.indexOf('})\n'))
+    return !/forDisplay/.test(sent)
   })())
 
 // ---------------------------------------------------------------------------

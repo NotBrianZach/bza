@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { authedFetch } from '@/lib/authedFetch'
 import { FORM_LABELS } from '@/lib/concepts/forms'
+import { forDisplay } from '@/lib/concepts/notation'
 import type { Assistance, NamedForm, Verdict } from '@/lib/concepts/types'
 
 /**
@@ -251,8 +252,11 @@ export default function PracticePanel({
           </div>
         </div>
 
+        {/* Shown, not stated: `forDisplay` turns the authored `*` into the
+            middle dot the prose above already uses. The string the verifier
+            parses is untouched — see lib/concepts/notation.ts. */}
         <pre className='mt-3 overflow-x-auto rounded bg-gray-950 px-3 py-2 font-mono text-sm text-emerald-300'>
-          {task.given}
+          {forDisplay(task.given)}
         </pre>
 
         {task.domainConditions.length > 0 && (

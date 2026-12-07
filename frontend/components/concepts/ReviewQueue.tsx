@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { AlertCircle, Check, HelpCircle, Loader2, X } from 'lucide-react'
 import { authedFetch } from '@/lib/authedFetch'
 import { FORM_LABELS } from '@/lib/concepts/forms'
+import { forDisplay } from '@/lib/concepts/notation'
 import type { NamedForm } from '@/lib/concepts/types'
 
 /**
@@ -177,8 +178,10 @@ export default function ReviewQueue({ onResolved }: { onResolved?: () => void })
               {item.given && (
                 <div>
                   <span className='text-[11px] uppercase tracking-wide text-gray-600'>Given</span>
+                  {/* Same display rule as the Practice tab and the table, from
+                      the same function so the three cannot drift. */}
                   <pre className='mt-0.5 overflow-x-auto rounded bg-gray-950 px-2 py-1.5 font-mono text-xs text-gray-300'>
-                    {item.given}
+                    {forDisplay(item.given)}
                   </pre>
                 </div>
               )}

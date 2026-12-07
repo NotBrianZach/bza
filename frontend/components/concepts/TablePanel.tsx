@@ -5,6 +5,7 @@ import { Dices, Hammer, Hourglass, Loader2, RotateCcw, Send, User } from 'lucide
 import { authedFetch } from '@/lib/authedFetch'
 import type { PlacedRegion } from '@/lib/concepts/armature'
 import { openStake, type TableTurn } from '@/lib/concepts/narrate'
+import { forDisplay } from '@/lib/concepts/notation'
 import {
   BACKGROUNDS, DEFAULT_CHARACTER, MAX_TRAIT, RACES, isMade, raceOf, type Character,
 } from '@/lib/concepts/rpg'
@@ -878,16 +879,17 @@ function WorkCard({ work, busy, onRuled }: {
        * pulling the glyphs apart is what makes an operator unmistakable, and
        * it costs two lines of vertical space on a card that had room.
        *
-       * What is NOT changed is the notation. `work.given` says `*` where
-       * `work.prompt` says `·`, and the exponents are literal carets next to
-       * prose that uses real superscripts — a genuine inconsistency, and one
-       * that belongs to whatever authors these strings rather than to a
-       * display component. Normalising it here would make the card disagree
-       * with the Practice tab about what the task says, which is worse than
-       * the inconsistency.
+       * The notation is normalised too, through `forDisplay` — the authored
+       * `*` becomes the middle dot `work.prompt` already uses. Doing it HERE
+       * ALONE was the thing worth refusing: a card that disagreed with the
+       * Practice tab about what the task says is worse than two notations.
+       * One shared function, called by every surface that shows an expression
+       * to a person, is what makes that objection stop applying.
        */}
       {work.given && (
-        <p className='mt-1 font-mono text-sm tracking-wide text-sky-100'>{work.given}</p>
+        <p className='mt-1 font-mono text-sm tracking-wide text-sky-100'>
+          {forDisplay(work.given)}
+        </p>
       )}
       {work.at && Object.keys(work.at).length > 0 && (
         <p className='mt-0.5 font-mono text-sm tracking-wide text-sky-200/80'>
@@ -937,13 +939,17 @@ function WorkCard({ work, busy, onRuled }: {
         <div className='mt-1.5 rounded border border-sky-800/70 bg-gray-900/70 px-2 py-1.5'>
           <p className='text-[10px] uppercase tracking-wide text-sky-400/70'>Before you hand it over</p>
           <p className='mt-1 font-mono text-sm tracking-wide text-sky-100'>
-            {work.given || work.conceptName}
+            {work.given ? forDisplay(work.given) : work.conceptName}
           </p>
           {work.at && Object.keys(work.at).length > 0 && (
             <p className='font-mono text-sm tracking-wide text-sky-200/80'>
               {Object.entries(work.at).map(([k, v]) => `${k} = ${v}`).join(', ')}
             </p>
           )}
+          {/* The ANSWER is not normalised. It is what the player typed and what
+              is about to be sent, and showing them a prettier version of their
+              own input in the step whose entire job is "check what you are
+              about to send" would defeat the step. */}
           <p className='mt-1 text-[11px] text-sky-200/70'>
             your answer: <span className='font-mono text-sm tracking-wide text-sky-50'>{answer}</span>
           </p>
