@@ -213,8 +213,8 @@ const {
 } = req(join(outDir, 'concepts', 'armature.js'))
 const {
   COMMISSION_SYSTEM, RULING_SYSTEM, RUN_SYSTEM, SYSTEM: GM_SYSTEM, TABLE_SYSTEM, commissionPrompt,
-  parseRollExpression, rulingPrompt, scenePrompt, settingOf, splitRollRequest, splitWorkRequest,
-  tablePrompt,
+  openStake, parseRollExpression, rulingPrompt, scenePrompt, settingOf, splitRollRequest,
+  splitStakeRequest, splitWorkRequest, tablePrompt,
   runPrompt, unframedCommission, unnarratedRuling, unnarratedRun, unnarratedScene,
 } = req(join(outDir, 'concepts', 'narrate.js'))
 const {
@@ -18259,10 +18259,77 @@ const WORK_REGION = armatureRegions()[0]
  * the thing itself, and the answer has to stay no.
  */
 
-t('the protocol is a bare line, and the GM is told not to name the subject',
+/*
+ * ── THIS GROUP'S PREMISE NARROWED, AND DID NOT GO AWAY ────────────────────
+ *
+ * Two assertions here used to check that the game master was told NOT to name
+ * the subject of the work — "do NOT say what the work is about", "naming the
+ * subject would be choosing what they practise". The second of those is still
+ * true and is still the reason `WORK:` carries no argument. The first is now
+ * false on purpose.
+ *
+ * What changed is the ORDER, not the rule. `assemble()` used to run after the
+ * prompt, so the game master wrote a scene and then had a task dropped under
+ * it; play showed what that costs — a scribe set to recopying a ruined ledger
+ * column was handed the fourth root of 4096, and a demand to amend a wrong gcd
+ * was answered by a correct ruling on an unrelated prime factorisation, which
+ * the game master then narrated as the amendment it had asked for. It wrote
+ * that the player struck the correction on the line; no such thing happened.
+ *
+ * So the pick moved earlier and the game master is now told the concept NAME
+ * and the task KIND — exactly what `commissionPrompt` has always been given,
+ * and no more. The invariant those two assertions existed to protect is the
+ * one below, restated where it belongs: on what reaches the prompt, not on
+ * whether the model is kept ignorant.
+ */
+t('the protocol is still a bare line it may ask for and never write',
   /^WORK:$/m.test(TABLE_SYSTEM)
-  && /do NOT say what the work is about/i.test(TABLE_SYSTEM)
-  && /Naming the subject would be choosing what they practise/i.test(TABLE_SYSTEM))
+  && /you may ASK for work, you may never WRITE it/i.test(TABLE_SYSTEM))
+t('the GM is told what is on offer, and told it is not given the problem',
+  /WORK IS ON OFFER/i.test(TABLE_SYSTEM)
+  && /are NOT told the problem, the numbers or the answer/i.test(TABLE_SYSTEM)
+  /* `\s+` because the constant is an array of wrapped lines joined on '\n' —
+     a literal space here passes or fails on where the wrap happens to fall. */
+  && /Knowing the\s+subject is not permission to write it/i.test(TABLE_SYSTEM))
+/* The point of telling it at all: a scene that fits the work underneath it. */
+t('and told to write the scene so the work fits it',
+  /WRITE THE SCENE SO THE WORK FITS IT/i.test(TABLE_SYSTEM)
+  && /a scene that demands\s+one kind of figure and then receives another/i.test(TABLE_SYSTEM))
+/* Sighted, so it inherits every prohibition the commission route already had.
+   Shared text rather than a paraphrase — two wordings of one rule drift. */
+t('a sighted table carries the commission route\'s prohibitions, verbatim',
+  (() => {
+    const shared = [
+      'State, restate, invent or imply the problem, any part of it, or any number in it',
+      'Have anybody in the scene do the work, check it, or know the answer',
+      'Say or hint whether it will go well, be hard, be easy, or be beneath them',
+    ]
+    return shared.every(s => TABLE_SYSTEM.includes(s) && COMMISSION_SYSTEM.includes(s))
+  })())
+/* And the other half of the offer: told plainly when there is none, which is
+   the ordinary case in sixteen of the twenty-one regions. */
+t('an empty offer is stated, not left as silence',
+  (() => {
+    const none = tablePrompt({
+      sheet: 'SHEET', region: WORK_REGION, log: [], action: 'I look around', offer: null,
+    })
+    return /NO WORK IS ON OFFER/i.test(none.user)
+      && /Do not end this reply with WORK:/i.test(none.user)
+      && /do not promise work later/i.test(none.user)
+  })())
+/* A dice turn says nothing about work in either direction — the route drops a
+   WORK: there, so offering one would promise a card that cannot arrive. */
+t('a dice turn is told about no offer at all',
+  (() => {
+    const mid = tablePrompt({
+      sheet: 'SHEET', region: WORK_REGION, log: [], action: '',
+      resolved: {
+        expression: '(nerve)', dice: '1d6', results: [4], total: 4, reading: 'it holds',
+      },
+      offer: { conceptName: 'Long division', kind: 'evaluate' },
+    })
+    return !/ON OFFER/i.test(mid.user) && !/Long division/.test(mid.user)
+  })())
 t('it may ask for work and never write it, in those words',
   /you may\s+ASK for work, you may never WRITE it/i.test(TABLE_SYSTEM))
 t('the engine is named as the thing that chooses and supplies',
@@ -18292,6 +18359,30 @@ t('anything after the marker is discarded rather than honoured',
   })())
 t('a mid-reply marker is found, not just a trailing one',
   splitWorkRequest('a\nWORK:\nb').wantsWork === true)
+/*
+ * A marker that ends the last line without owning it.
+ *
+ * The prompt asks for `WORK:` alone on the final line and the parser used to
+ * require it, which made "end on WORK:" a thing a model could comply with and
+ * still be read as declining — the same strict-parser mistake
+ * `parseRollExpression` documents, with the same consequence of the feature
+ * quietly not happening.
+ */
+t('a trailing marker on a prose line is honoured and snipped',
+  (() => {
+    const r = splitWorkRequest('The factor needs a figure before the bell. WORK:')
+    return r.wantsWork && r.text === 'The factor needs a figure before the bell.'
+  })())
+t('and the prose before it survives across paragraphs',
+  (() => {
+    const r = splitWorkRequest('One.\n\nTwo, and she waits. WORK:')
+    return r.wantsWork && r.text === 'One.\n\nTwo, and she waits.'
+  })())
+/* Only TRAILING, and only bare. Mid-sentence it is far likelier to be the
+   model talking about the protocol than using it, and the safe reading of an
+   ambiguous marker is the one that puts no card on the table. */
+t('a marker mid-sentence is not a request',
+  splitWorkRequest('She said WORK: was the old term for it, and smiled.').wantsWork === false)
 
 /*
  * Both markers in one reply. The prompt forbids it and this is what happens
@@ -18319,11 +18410,50 @@ t('inconclusive at the table is neither failure nor success',
   /NOT a failure and NOT a success/.test(RULED.user)
   && /the question stays open/.test(RULED.user)
   && /Do not imply it was wrong and do not imply it was accepted/.test(RULED.user))
+const WRONG = tablePrompt({
+  sheet: 'SHEET', region: WORK_REGION, log: [], action: '',
+  ruled: { conceptName: 'Long division', ruling: 'incorrect' },
+}).user
 t('an incorrect ruling does not hand over the answer',
-  /Do not reveal\s+the right answer; you were not told it/.test(tablePrompt({
-    sheet: 'SHEET', region: WORK_REGION, log: [], action: '',
-    ruled: { conceptName: 'Long division', ruling: 'incorrect' },
-  }).user))
+  /Do not reveal the right answer; you were not told it/.test(WRONG))
+/*
+ * ── AND IT HAS A CEILING, WHICH IT WAS THE ONLY RULING WITHOUT ────────────
+ *
+ * `correct` is fenced against praise, `inconclusive` gets the longest guard in
+ * the switch and `abandoned` says "no reproach". `incorrect` said "show the
+ * inconvenience" and stopped — an instruction with no upper bound on it.
+ *
+ * Reported from play, across two wrong answers in one scene: the work was
+ * pushed back "the way you'd push back a plate of food that had gone off",
+ * then came "the particular tiredness of someone who has watched this exact
+ * kind of mistake walk through her door a hundred times before you", then
+ * "even the tower is done pretending patience".
+ *
+ * The third of those is a competence judgement, which `SYSTEM` forbids in as
+ * many words. So this is not a tone preference: the unbounded version
+ * reliably induced a violation of the standing prompt, and the assertion is
+ * that the arm which induces it carries its own limit.
+ */
+t('an incorrect ruling may not characterise the player',
+  /do not characterise their ability, their effort, their attention or their history/i.test(WRONG))
+t('nor despair of them, nor escalate across two wrong answers',
+  /lose patience with them, pity them or compare them to anybody else/i.test(WRONG)
+  && /do not escalate\s+if an earlier answer was also wrong/i.test(WRONG))
+t('one figure is named as no grounds for a judgement',
+  /You have seen ONE figure, which is no grounds\s+for a judgement/i.test(WRONG))
+/* The ceiling is on the ruling that needed it, and the other three keep the
+   guards they already had — a useful failure here is one of them being
+   rewritten into the others and losing its own. */
+t('and the other three rulings keep their own guards',
+  (() => {
+    const of = ruling => tablePrompt({
+      sheet: 'SHEET', region: WORK_REGION, log: [], action: '',
+      ruled: { conceptName: 'Long division', ruling },
+    }).user
+    return /Say nothing about what the player now knows/i.test(of('correct'))
+      && /NOT a failure and NOT a success/.test(of('inconclusive'))
+      && /No reproach/.test(of('abandoned'))
+  })())
 /*
  * A ruled turn may continue the errand but may not roll.
  *
@@ -18354,21 +18484,53 @@ t('but is told not to ask merely because the last one was answered',
    throws ReferenceError instead of failing an assertion. That is the second
    time this file has caught me that way; self-contained is cheaper than
    remembering the order. */
+/*
+ * Both halves survive the reorder, in the shape the reorder gave them.
+ *
+ * `!resolved` used to guard the pick at the point of use. It now guards the
+ * pick itself — `const offer = resolved ? null : await pickWork(...)` — which
+ * is strictly stronger, because a dice turn no longer even computes an offer
+ * and therefore cannot mention one in the prompt. The ruled turn keeps its
+ * work, which is the half that play proved was needed.
+ */
 t('the route picks work on a ruled turn, and still not on a dice turn',
   (() => {
     const src = readFileSync(
       join(FRONTEND, 'app', 'api', 'learn', 'table', 'route.ts'), 'utf8')
-    return /asked\.wantsWork && !resolved\)/.test(src)
+    /* `offer` is null on a dice turn, which is what keeps work off one — a
+       stronger guard than the old `!resolved` at the point of use, since a
+       dice turn now cannot even mention an offer in the prompt. The second
+       clause takes either door to work (the marker or the button) and is
+       asserted in the Work button group; here it only has to be `offer`. */
+    return /const offer = resolved \? null : await pickWork\(/.test(src)
+      && /const work = wantWork \|\| asked\.wantsWork \? offer : null/.test(src)
       && !/asked\.wantsWork && !resolved && !ruled/.test(src)
   })())
-/* And the client has to keep it, which is where the first version leaked. */
+/* The pick happens BEFORE the prompt is built, which is the whole change. */
+t('and it picks before the game master writes, not after',
+  (() => {
+    const src = readFileSync(
+      join(FRONTEND, 'app', 'api', 'learn', 'table', 'route.ts'), 'utf8')
+    return src.indexOf('await pickWork(') < src.indexOf('tablePrompt({')
+  })())
+/* And the offer taken is the offer shown — not a second trip to assemble(),
+   which would reintroduce the mismatch the order was changed to remove. */
+t('the work put on the table is the one the game master was offered',
+  (() => {
+    const src = readFileSync(
+      join(FRONTEND, 'app', 'api', 'learn', 'table', 'route.ts'), 'utf8')
+    return (src.match(/await pickWork\(/g) ?? []).length === 1
+  })())
+/* And the client has to keep it, which is where the first version leaked.
+   Reads from `const narrate`, which is where the ruling exchange lives now
+   that it is retryable on its own. */
 t('the table keeps work returned with a ruling',
   (() => {
     const panel = readFileSync(
       join(FRONTEND, 'components', 'concepts', 'TablePanel.tsx'), 'utf8')
-    const settle = panel.slice(panel.indexOf('const settleWork'))
-    return /work\?: NonNullable<TableTurn\['work'\]>/.test(settle)
-      && /work: data\.work/.test(settle)
+    const ruling = panel.slice(panel.indexOf('const narrate'))
+    return /work\?: NonNullable<TableTurn\['work'\]>/.test(ruling)
+      && /work: data\.work/.test(ruling)
   })())
 t('help reaches the ruled scene as a circumstance, not a fault',
   /not a fault to remark on/.test(tablePrompt({
@@ -18386,11 +18548,315 @@ t('the table route chooses the task itself, through assemble',
   /function pickWork/.test(TABLE_ROUTE) && /assemble\(\{/.test(TABLE_ROUTE))
 t('it refuses to invent work in a region with nothing authored',
   /authored\.length === 0\) return null/.test(TABLE_ROUTE))
-t('the chosen task is never added to the prompt',
-  !/tablePrompt\([\s\S]{0,400}?work/.test(TABLE_ROUTE),
-  (TABLE_ROUTE.match(/tablePrompt\([\s\S]{0,200}/) ?? [''])[0].slice(0, 120))
+/*
+ * ── THE LEAK TEST, RESTATED STRUCTURALLY ──────────────────────────────────
+ *
+ * This asserted `!/tablePrompt\([\s\S]{0,400}?work/` — that the substring
+ * "work" does not appear near the `tablePrompt(` call. That was a fair proxy
+ * while the route passed NOTHING about the task, and it is worthless now: the
+ * argument is named `offer`, so the old regex passes while the premise it was
+ * defending ("the chosen task is never added to the prompt") is no longer what
+ * the route does. A test that goes green because of a rename is worse than one
+ * that goes red.
+ *
+ * So it moves off the source text and onto the prompt itself. Feed `tablePrompt`
+ * an offer carrying every field a real task has, with sentinels in the ones
+ * that must never reach a model, and read the output. That is an assertion about
+ * what the game master can SEE, which is the thing anybody actually cares about,
+ * and it cannot be satisfied by renaming a variable.
+ */
+t('the mathematics of the chosen task never reaches the prompt',
+  (() => {
+    const leak = {
+      conceptName: 'Greatest common divisor',
+      kind: 'evaluate',
+      /* None of these are in `tablePrompt`'s `offer` type. Passed anyway,
+         because the question is what the function DOES with a fatter object
+         than it asked for — a route that spread a whole TableWork in would
+         compile and leak. */
+      taskId: 'task-SENTINEL-ID',
+      prompt: 'SENTINEL-PROMPT 540 = 2^2 * 3^3 * 5',
+      given: 'SENTINEL-GIVEN p^a * q^b',
+      at: { p: 'SENTINEL-AT', a: '1' },
+      answer: 'SENTINEL-ANSWER 54',
+      variables: [{ name: 'SENTINEL-VARIABLE' }],
+      domainConditions: ['SENTINEL-CONDITION'],
+    }
+    const built = tablePrompt({
+      sheet: 'SHEET', region: WORK_REGION, log: [], action: 'I take the ledger',
+      offer: leak,
+    })
+    const whole = `${built.system}\n${built.user}`
+    /* The two it may have. */
+    const sees = whole.includes('Greatest common divisor') && /\bevaluate\b/.test(whole)
+    /* And nothing else, named one by one so a failure says which. */
+    const leaked = Object.keys(leak).filter(k => k !== 'conceptName' && k !== 'kind')
+      .filter(() => /SENTINEL/.test(whole))
+    return sees && leaked.length === 0
+  })())
+/* The same claim about the route, which is where a fatter object would be
+   spread in. Only the two fields are constructed at the call site. */
+t('and the route hands tablePrompt those two fields and no others',
+  (() => {
+    const call = (TABLE_ROUTE.match(/offer: offer \? \{[^}]*\}/) ?? [''])[0]
+    return /conceptName: offer\.conceptName/.test(call)
+      && /kind: offer\.kind/.test(call)
+      && !/prompt|given|\bat\b|variables|answer|taskId/.test(call)
+  })())
 t('the reference answer is not among the fields sent to the client',
   !/answer/.test((TABLE_ROUTE.match(/interface TableWork \{[\s\S]*?\}/) ?? [''])[0]))
+
+// ---------------------------------------------------------------------------
+
+group('the Work button: asking for a problem without persuading a narrator')
+
+/*
+ * `WORK:` could be lost three ways — truncated off the end of a reply, written
+ * inline, or declined, since TABLE_SYSTEM tells the game master to ration it.
+ * Play showed the total: "give me a math task dm" produced three paragraphs of
+ * atmosphere and it took two more messages to get a task. So the player can
+ * now ask directly, and the marker stops being the only door.
+ */
+t('the route takes wantWork as a fourth way to open a turn',
+  /body\?\.wantWork === true/.test(TABLE_ROUTE)
+  && /!action && !resolved && !ruled && !wantWork/.test(TABLE_ROUTE))
+/* The whole point: the player's press beats the model's silence. */
+t('work is attached when the player asked, marker or not',
+  /const work = wantWork \|\| asked\.wantsWork \? offer : null/.test(TABLE_ROUTE))
+t('and the game master is told it is already settled, so it frames instead of asking',
+  (() => {
+    const asked = tablePrompt({
+      sheet: 'SHEET', region: WORK_REGION, log: [], action: '', wanted: true,
+      offer: { conceptName: 'Long division', kind: 'evaluate' },
+    }).user
+    return /THE PLAYER HAS ASKED FOR WORK/.test(asked)
+      && /already on the table/.test(asked)
+      && /You do NOT need to write WORK:/.test(asked)
+  })())
+/* Asking where nothing is authored is answered straight, and without paying
+   for a model call to say so. */
+t('asking in an unauthored region short-circuits before the model',
+  (() => {
+    const src = readFileSync(
+      join(FRONTEND, 'app', 'api', 'learn', 'table', 'route.ts'), 'utf8')
+    const guard = src.indexOf('if (wantWork && !offer)')
+    return guard > 0 && guard < src.indexOf('await callNarrator(')
+  })())
+/* One turn settles one thing, and the button is a second way for that one
+   thing to be work — so the roll guard had to follow it. */
+t('a turn that carries work still rolls no dice',
+  /if \(expression && !resolved && !ruled && !work\)/.test(TABLE_ROUTE))
+
+// ---------------------------------------------------------------------------
+
+group('STAKE: a deadline the game master declares and cannot resolve')
+
+/*
+ * The third marker, and the reason for it is a bell that never rang. A scribe
+ * was told to recopy a page "before the bell" and for six turns the rope
+ * creaked, swung and went slack without ringing — not because anything was
+ * broken, but because `log` was the only state a scene had, so every deadline
+ * was unenforceable the moment it was written.
+ *
+ * Same bargain as ROLL: and WORK:, which is what makes it safe: the model
+ * declares, the engine counts, and the model is TOLD when it closes.
+ */
+t('the protocol is a count, a bar and a label',
+  /^STAKE: 3 \| three more rows before the bell$/m.test(TABLE_SYSTEM))
+t('and the game master is forbidden from resolving its own deadline',
+  /do not resolve it\s+yourself/i.test(TABLE_SYSTEM)
+  && /you will be told when it is met and when it has run out/i.test(TABLE_SYSTEM))
+t('one at a time, and never as a threat about the player',
+  /One stake at a time/.test(TABLE_SYSTEM)
+  && /never as a threat about the player's ability/.test(TABLE_SYSTEM))
+
+/* The parser, strictest of the three because its number is counted against. */
+t('a well-formed stake is parsed and stripped',
+  (() => {
+    const r = splitStakeRequest('She sets the glass down.\nSTAKE: 3 | before the bell')
+    return r.stake?.count === 3 && r.stake.label === 'before the bell'
+      && r.text === 'She sets the glass down.'
+  })())
+t('absence is the common case',
+  splitStakeRequest('Nothing is promised.').stake === null)
+/*
+ * A malformed count is refused, and the LINE still comes off the prose. A
+ * marker the parser rejected is still a marker, and leaving `STAKE: lots` in
+ * the scene would put the protocol in front of the player.
+ */
+t('a malformed stake is refused and its line still stripped',
+  (() => {
+    const r = splitStakeRequest('Scene.\nSTAKE: lots | before the bell')
+    return r.stake === null && r.text === 'Scene.' && !/STAKE/.test(r.text)
+  })())
+t('zero is refused rather than read as already met',
+  splitStakeRequest('S.\nSTAKE: 0 | now').stake === null)
+t('and a count nobody could finish is refused too',
+  splitStakeRequest('S.\nSTAKE: 400 | eventually').stake === null)
+t('a label is required; a bare number promises nothing',
+  splitStakeRequest('S.\nSTAKE: 3').stake === null)
+
+/*
+ * ── THE COUNT IS DERIVED, NOT STORED ──────────────────────────────────────
+ *
+ * `openStake` reads the log. A stored counter is one that can disagree with
+ * the turns around it, and the panel and the route both call this function so
+ * the number under the scene is the number in the prompt by construction.
+ */
+const staked = (...after) => [
+  { who: 'gm', text: 'Before the bell.', stake: { count: 2, label: 'two rows' } },
+  ...after,
+]
+const ruledTurn = ruling => ({ who: 'gm', text: 'r', work: { taskId: 't', conceptName: 'c', kind: 'evaluate', prompt: 'p', given: 'g', ruling } })
+
+t('a fresh stake is open with nothing done',
+  (() => {
+    const s = openStake(staked())
+    return s?.remaining === 2 && !s.met && !s.expired && s.turn === 0
+  })())
+t('a correct ruling advances it',
+  openStake(staked(ruledTurn('correct')))?.remaining === 1)
+t('and enough of them meet it',
+  (() => {
+    const s = openStake(staked(ruledTurn('correct'), ruledTurn('correct')))
+    return s?.remaining === 0 && s.met === true
+  })())
+/*
+ * Only CORRECT rulings count. A wrong answer is a setback in the fiction and
+ * must not advance a deadline, and an inconclusive one is explicitly not
+ * evidence of anything — rounding either into progress is the same category of
+ * lie the verify route refuses to tell.
+ */
+t('a wrong answer does not advance it',
+  openStake(staked(ruledTurn('incorrect')))?.remaining === 2)
+t('nor does an inconclusive or abandoned one',
+  openStake(staked(ruledTurn('inconclusive'), ruledTurn('abandoned')))?.remaining === 2)
+/* Stale rather than open forever — tied to MAX_LOG so it resolves while the
+   turns that created it are still in the model's context. */
+t('it expires once it has outlived the context that created it',
+  (() => {
+    const quiet = Array.from({ length: 8 }, () => ({ who: 'gm', text: 'nothing' }))
+    const s = openStake(staked(...quiet))
+    return s?.expired === true && s.met === false
+  })())
+t('but being met beats expiring on the turn both could be true',
+  (() => {
+    const quiet = Array.from({ length: 8 }, () => ({ who: 'gm', text: 'nothing' }))
+    const s = openStake(staked(...quiet, ruledTurn('correct'), ruledTurn('correct')))
+    return s?.met === true && s.expired === false
+  })())
+/* Closed is closed. `outcome` is written once, which is what stops a met
+   deadline paying out again on every turn after it. */
+t('a stake carrying an outcome is history and not reopened',
+  openStake([
+    { who: 'gm', text: 'x', stake: { count: 2, label: 'two rows', outcome: 'met' } },
+  ]) === null)
+t('and the newest unresolved one wins when an old one is closed',
+  (() => {
+    const s = openStake([
+      { who: 'gm', text: 'a', stake: { count: 5, label: 'old', outcome: 'expired' } },
+      { who: 'gm', text: 'b', stake: { count: 1, label: 'new' } },
+    ])
+    return s?.label === 'new' && s.count === 1
+  })())
+
+/* And the three ways it reaches the prompt, which is the half that makes the
+   bell able to ring at all. */
+t('an open stake arrives as fact the game master may not revise',
+  (() => {
+    const p = tablePrompt({
+      sheet: 'SHEET', region: WORK_REGION, log: [], action: 'I write',
+      stake: { label: 'two rows', remaining: 1, count: 2, met: false, expired: false },
+    }).user
+    return /A STAKE IS OPEN: "two rows"\. 1 of 2 still to go/.test(p)
+      && /do not revise the number, and do not\s+resolve it/i.test(p)
+  })())
+t('a met stake is the turn it pays out, in this reply',
+  (() => {
+    const p = tablePrompt({
+      sheet: 'SHEET', region: WORK_REGION, log: [], action: '',
+      ruled: { conceptName: 'Long division', ruling: 'correct' },
+      stake: { label: 'two rows', remaining: 0, count: 2, met: true, expired: false },
+    }).user
+    return /THE STAKE HAS BEEN MET/.test(p)
+      && /write the thing that was promised actually happening/.test(p)
+      && /Do not defer it/.test(p)
+  })())
+/* A missed deadline is an event, not a verdict — the same ceiling the
+   incorrect ruling needed, for the same reason. */
+t('a missed stake is an event in the world, not a reproach',
+  (() => {
+    const p = tablePrompt({
+      sheet: 'SHEET', region: WORK_REGION, log: [], action: 'I keep writing',
+      stake: { label: 'two rows', remaining: 1, count: 2, met: false, expired: true },
+    }).user
+    return /THE STAKE HAS RUN OUT/.test(p)
+      && /as an\s+event rather than a reproach/i.test(p)
+      && /Nobody comments on the player's character/.test(p)
+  })())
+/* The route may not replace a live stake, or the game master is back to
+   owning its own deadline by declaring over it. */
+t('a new stake is dropped while one is already open',
+  /const stakeDeclared = !stake && !resolved \? declared\.stake : null/.test(TABLE_ROUTE))
+t('and the resolution is reported so the client closes it exactly once',
+  /stake\.met \? 'met' as const : 'expired' as const/.test(TABLE_ROUTE))
+
+// ---------------------------------------------------------------------------
+
+group('the second look: a check before the ruling, not a retry after it')
+
+/*
+ * Handing work over was one click and the ruling was final. Play produced the
+ * worst version: a player read `(a + b)*c` as a product, answered 24, was
+ * ruled wrong, and was told the room had lost patience — over an expression
+ * set in 11px monospace.
+ *
+ * The obvious fix is a retry AFTER the ruling and it is the wrong one.
+ * /api/learn/verify records the observation and moves strength as part of
+ * ruling, and its own header says softening a ruling "would be a lie here".
+ * So the second look happens before anything is sent, and these assertions
+ * are about that ordering rather than about the markup.
+ */
+const PANEL = readFileSync(
+  join(FRONTEND, 'components', 'concepts', 'TablePanel.tsx'), 'utf8')
+
+t('the primary press opens the check and does not reach the verifier',
+  (() => {
+    const card = PANEL.slice(PANEL.indexOf('function WorkCard'))
+    /* The button labelled "Hand it over" sets `checking`; the only `submit`
+       wired to a press is the one inside the confirm step. */
+    return /onClick=\{\(\) => setChecking\(true\)\}/.test(card)
+      && /nothing has been recorded yet/.test(card)
+  })())
+t('and Enter in the answer box opens it too, rather than submitting',
+  /onKeyDown=\{e => \{ if \(e\.key === 'Enter' && answer\.trim\(\)\) setChecking\(true\) \}\}/
+    .test(PANEL))
+/* It shows the expression next to the answer, which is the comparison the
+   player could not make. Without that it is a speed bump rather than a check. */
+t('the check puts the expression and the answer side by side',
+  (() => {
+    const step = PANEL.slice(PANEL.indexOf('Before you hand it over'))
+    return /work\.given \|\| work\.conceptName/.test(step)
+      && /your answer:/.test(step)
+      && /Let me look again/.test(step)
+  })())
+/*
+ * And it is NOT assistance. The Practice tab models help and it costs
+ * strength; re-reading your own answer reveals nothing you did not have, so
+ * wiring this to `assisted` would report a penalty for a legibility fix.
+ */
+t('looking again is not recorded as help',
+  (() => {
+    const step = PANEL.slice(
+      PANEL.indexOf('Before you hand it over'), PANEL.indexOf('placeholder=\'your answer\''))
+    return !/setAssisted/.test(step)
+  })())
+t('the verifier contract is untouched: no dry-run flag was invented',
+  (() => {
+    const verify = readFileSync(
+      join(FRONTEND, 'app', 'api', 'learn', 'verify', 'route.ts'), 'utf8')
+    return !/dryRun|record:\s*false|\bnoRecord\b/.test(verify)
+  })())
 
 // ---------------------------------------------------------------------------
 

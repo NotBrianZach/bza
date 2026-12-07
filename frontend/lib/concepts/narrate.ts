@@ -141,6 +141,37 @@ export const SYSTEM = [
 ].join('\n')
 
 /**
+ * The three things a game master that KNOWS what the work is about must still
+ * not do.
+ *
+ * Written for `COMMISSION_SYSTEM`, which has been handed a concept name and a
+ * task kind since it was built, and now shared with `TABLE_SYSTEM`, which has
+ * just started being handed the same two things.
+ *
+ * ── WHY THE TABLE NEEDED THEM THE MOMENT IT COULD SEE ─────────────────────
+ *
+ * The table used to be blind on purpose: it wrote `WORK:` knowing nothing, so
+ * there was nothing it could restate. Blindness was doing the work these three
+ * lines do, and it was doing it at a price — the game master set a scene before
+ * it could know what would land underneath, so the prose and the problem agreed
+ * only by luck. Reported from play: Lady Orsanna demanded a ruined ledger column
+ * be recopied and the engine supplied the fourth root of 4096.
+ *
+ * So the table can see now, and the instant it can see it acquires every
+ * failure mode the commission route was already fenced against. Shared rather
+ * than re-worded, because two paraphrases of one prohibition drift apart and
+ * the drift is invisible until a model finds the gap.
+ */
+const SIGHTED_WORK_PROHIBITIONS = [
+  '- State, restate, invent or imply the problem, any part of it, or any number in it. Not as a',
+  '  worked example, not as "the ledger reads 48 crates", not as a quantity in passing. The work is',
+  '  mathematics the engine chose and only the engine states it.',
+  '- Have anybody in the scene do the work, check it, or know the answer. Nobody knows: the player',
+  '  has not done it yet and the verifier has not ruled.',
+  '- Say or hint whether it will go well, be hard, be easy, or be beneath them.',
+]
+
+/**
  * The game master taking a turn at the table, as opposed to describing a move
  * the traversal made.
  *
@@ -191,19 +222,46 @@ export const TABLE_SYSTEM = [
   'request it and stop, and something other than you supplies it. On the last line of your reply,',
   'alone, write:',
   'WORK:',
-  'That is the whole line. You do NOT say what the work is about and you do NOT write the problem',
-  '— the engine chooses a problem the player is ready for and puts it on the table underneath what',
-  'you wrote. Naming the subject would be choosing what they practise, which is not yours to',
-  'choose, and writing the problem would be mathematics nobody checked.',
+  'That is the whole line. The engine chooses a problem the player is ready for and puts it on the',
+  'table underneath what you wrote.',
   '',
-  'So the rule you have had all along is unchanged and now has one sanctioned exception: you may',
-  'ASK for work, you may never WRITE it. Set the scene that needs it — who wants the figure, what',
-  'turns on it, what the room is like while they wait — and end on WORK:.',
+  'You are told below what work is ON OFFER here — what it is ABOUT and what SHAPE it takes. You',
+  'are NOT told the problem, the numbers or the answer, and you must not ask for them. Knowing the',
+  'subject is not permission to write it: you may ASK for work, you may never WRITE it.',
+  '',
+  'WRITE THE SCENE SO THE WORK FITS IT. You can see which work is coming, so a scene that demands',
+  'one kind of figure and then receives another is a scene you misled the player about. If the',
+  'offer is a prime factorisation, do not have anybody demand a corrected ledger column; set up',
+  'the thing the offer actually settles.',
+  '',
+  'Set the scene that needs it — who wants the figure, what turns on it, what the room is like',
+  'while they wait — and end on WORK:.',
+  '',
+  'If NOTHING is on offer, do not ask. Write the scene without work in it, and do not promise any.',
   '',
   'Use it when a number genuinely matters to what happens next: a consignment to reconcile, a span',
   'to measure, a dose to divide. Do NOT use it to gate progress you have already decided, do not',
   'use it as a punishment, and do not ask for work and a roll in the same reply — they are two',
   'different things being settled and only one can be on the table at a time.',
+  '',
+  'WHEN WORK IS ON OFFER YOU MUST ALSO NOT:',
+  ...SIGHTED_WORK_PROHIBITIONS,
+  '',
+  'WHEN THE SCENE WANTS A DEADLINE, DECLARE A STAKE. The third marker, and the same bargain as',
+  'the other two: you declare it, you do not keep it and you do not resolve it. On its own line:',
+  'STAKE: 3 | three more rows before the bell',
+  'A whole number, a vertical bar, then what was promised in your own words. The number is how',
+  'many pieces of work it takes to satisfy, and the engine counts them.',
+  '',
+  'You will be told on every later turn how much is left, as settled fact. Do not revise the',
+  'count, do not restate the stake as though it were new, and above all do not resolve it',
+  'yourself — you will be told when it is met and when it has run out, and THAT is the turn you',
+  'write the bell ringing or the door closing.',
+  '',
+  'One stake at a time. Declare one only when the fiction already wants it — somebody waiting,',
+  'a gate about to shut, a tide — and never as a threat about the player\'s ability. A scene that',
+  'promises a reckoning it cannot deliver is the thing this marker exists to stop, so if you are',
+  'not sure the scene wants a deadline, do not declare one.',
 ].join('\n')
 
 /**
@@ -261,12 +319,9 @@ export const COMMISSION_SYSTEM = [
   'consequence. End on the work being handed over, not on encouragement.',
   '',
   'YOU MUST NOT, IN ADDITION TO EVERYTHING ABOVE:',
-  '- State, restate, invent or imply the problem, any part of it, or any number in it. Not as a',
-  '  worked example, not as "the ledger reads 48 crates", not as a quantity in passing. The work is',
-  '  mathematics the engine chose and only the engine states it.',
-  '- Have anybody in the scene do the work, check it, or know the answer. Nobody knows: the player',
-  '  has not done it yet and the verifier has not ruled.',
-  '- Say or hint whether it will go well, be hard, be easy, or be beneath them.',
+  /* Shared with TABLE_SYSTEM — see SIGHTED_WORK_PROHIBITIONS for why the table
+     acquired these the moment it stopped being blind. */
+  ...SIGHTED_WORK_PROHIBITIONS,
 ].join('\n')
 
 export interface CommissionContext {
@@ -691,8 +746,15 @@ export interface TableTurn {
    * log already promises for everything else at the table.
    *
    * `prompt` and `given` are the engine's own strings, passed through
-   * untouched. The game master never sees them — see the WORK: protocol in
-   * TABLE_SYSTEM — so there is nothing here it could have paraphrased.
+   * untouched, and the game master never sees either — so there is nothing
+   * here it could have paraphrased.
+   *
+   * It does now see `conceptName` and `kind`, which it did not when this was
+   * written. That is the `offer` in `tablePrompt`, and the distinction is the
+   * one `commissionPrompt` has always drawn: a concept name says what trade to
+   * invent and a kind is a category, where `prompt` and `given` are the
+   * mathematics itself. Seeing the first two is what lets a scene fit the work;
+   * seeing the last two would let it restate the work.
    */
   work?: {
     taskId: string
@@ -704,6 +766,16 @@ export interface TableTurn {
     domainConditions?: string[]
     /** The verifier's word, once the player has answered. */
     ruling?: 'correct' | 'incorrect' | 'inconclusive' | 'abandoned'
+    /**
+     * Whether the player declared help, recorded next to the ruling it belongs
+     * to.
+     *
+     * It used to live only in `WorkCard`'s local state, which meant a reload
+     * forgot it and — more to the point — a ruling whose narration failed
+     * could not be re-narrated, because the retry had no way to know what to
+     * send. Stored here, a retry needs nothing but the turn index.
+     */
+    assisted?: boolean
     /**
      * WHY the verifier ruled that way, in its own words — `Verdict.brokeAt.detail`.
      *
@@ -730,9 +802,120 @@ export interface TableTurn {
      */
     verdictDetail?: string
   }
+  /**
+   * Something the machinery has to say about this turn, in its own voice.
+   *
+   * One use so far: the game master asked for work in a place that has none
+   * authored. Sixteen of the twenty-one regions are in that position, and the
+   * old behaviour was to return no card and say nothing — leaving a player
+   * unable to tell a scene that did not want a figure from one that wanted a
+   * figure and could not get one.
+   *
+   * On the turn and in the transcript, because it is part of what happened.
+   * NOT shown to the model: `tablePrompt` renders a log turn's `text` and
+   * nothing else, which is the rule that keeps this out of the fiction. A note
+   * fed back as in-world history is how the previous version of this panel
+   * ended up telling the game master, in character, that the game master could
+   * not be reached.
+   */
+  note?: string
+  /**
+   * A commitment the game master made, which something other than the game
+   * master now keeps.
+   *
+   * ── WHY THE BELL NEVER RANG ───────────────────────────────────────────────
+   *
+   * Reported from play: a scribe was told to recopy a page "before the bell",
+   * and for six turns the bell-rope creaked, swung, half-swung and went slack
+   * without ever ringing. Nothing was broken. There was simply nowhere to put
+   * a deadline — `log` was the only state a scene had, so every stake the game
+   * master invented was unenforceable the moment it was written, and a player
+   * learns fast not to believe prose that never pays out.
+   *
+   * So a stake is a marker, like `ROLL:` and `WORK:`, and the same division of
+   * labour applies: the game master declares it and may not resolve it.
+   *
+   * ── AND WHY ONLY TWO FIELDS ARE STORED ────────────────────────────────────
+   *
+   * `count` and `label` are the declaration. Everything else — how much is
+   * left, whether it has been met, whether it has gone stale — is DERIVED from
+   * the log by `openStake`, because a stored counter is a counter that can
+   * disagree with the turns around it. The one exception is `outcome`, which is
+   * written once when a stake closes, so a resolution is narrated exactly once
+   * rather than on every turn after it.
+   */
+  stake?: {
+    /** How many pieces of work it takes. Declared, never recomputed. */
+    count: number
+    /** What was promised, in the fiction's words. */
+    label: string
+    /** Written when the stake closes, so it closes only once. */
+    outcome?: 'met' | 'expired'
+  }
 }
 
 const MAX_LOG = 10
+
+/**
+ * How many exchanges a stake may stay open before it has gone stale.
+ *
+ * Tied to `MAX_LOG` rather than picked, and the reasoning is the useful part:
+ * a stake has to resolve while the turns that created it are still in the
+ * model's context, or the game master is narrating the collapse of a promise
+ * it can no longer read. Two turns inside the window leaves room for the
+ * expiry itself to be narrated against the scene that opened it.
+ */
+const STAKE_PATIENCE = MAX_LOG - 2
+
+/**
+ * The open stake and where it stands, derived from the log.
+ *
+ * Pure, and called from both sides: the route needs it to build the prompt and
+ * the panel needs it to draw the counter. A second implementation on the
+ * client is how the number under the scene starts disagreeing with the number
+ * in the prompt.
+ *
+ * `remaining` counts DOWN from `count` by the number of correct rulings that
+ * landed after the stake was declared. Correct rulings only — an incorrect
+ * answer is a setback in the fiction and should not advance a deadline, and an
+ * `inconclusive` one is explicitly not evidence of anything.
+ */
+export function openStake(log: TableTurn[]): {
+  /** Index of the turn that declared it. */
+  turn: number
+  count: number
+  label: string
+  remaining: number
+  /** Exchanges since it was declared, against `STAKE_PATIENCE`. */
+  turnsOpen: number
+  met: boolean
+  expired: boolean
+} | null {
+  /* The newest unresolved one. A stake already marked met or expired is
+     history, and the prompt has been told about it once already. */
+  let at = -1
+  for (let i = log.length - 1; i >= 0; i--) {
+    if (log[i].stake && !log[i].stake!.outcome) { at = i; break }
+  }
+  if (at === -1) return null
+
+  const { count, label } = log[at].stake!
+  const after = log.slice(at + 1)
+  const done = after.filter(t => t.work?.ruling === 'correct').length
+  const remaining = Math.max(0, count - done)
+  const turnsOpen = after.filter(t => t.who === 'gm').length
+  return {
+    turn: at,
+    count,
+    label,
+    remaining,
+    turnsOpen,
+    met: remaining === 0,
+    /* Met wins over expired on the turn both could be true: a stake finished
+       at the last possible moment was finished. */
+    expired: remaining > 0 && turnsOpen >= STAKE_PATIENCE,
+  }
+}
 
 /**
  * The turn request: the sheet, the place, what has happened lately, and the
@@ -760,6 +943,69 @@ export function tablePrompt(args: {
    * gets narrated as it stands.
    */
   ruled?: { conceptName: string; ruling: NonNullable<NonNullable<TableTurn['work']>['ruling']>; assisted?: boolean }
+  /**
+   * The work the scheduler has ALREADY chosen, which this turn may put on the
+   * table by ending on `WORK:`.
+   *
+   * ── THE ORDER IS THE POINT ────────────────────────────────────────────────
+   *
+   * `assemble()` used to run AFTER this prompt: the game master wrote its
+   * scene, said `WORK:`, and the route then picked a task and rendered it
+   * underneath. Prose first, mathematics second, and nothing connecting them.
+   *
+   * Reported from play, and it is the whole argument for this field: the game
+   * master set a scribe to recopying a ruined ledger column — "from the last
+   * clean total", "nobody is going to tell you what the numbers are" — and the
+   * engine supplied the fourth root of 4096. Then, worse, it demanded an
+   * amendment to a wrong gcd, was handed a correct ruling on an unrelated
+   * prime factorisation, and wrote that the player had struck the correction on
+   * the line "just as she said". That amendment never happened. A model handed
+   * an outcome that does not fit its own setup bridges the gap, because
+   * bridging is the obliging thing to do with a mismatch you cannot see.
+   *
+   * So the pick moves earlier. `pickWork` is a database read and no model call,
+   * so running it first costs one round trip and mutates nothing — an offer the
+   * game master declines is simply unused.
+   *
+   * ── AND IT IS STILL ONLY TWO FIELDS ───────────────────────────────────────
+   *
+   * A concept NAME and a task KIND, which is exactly what `commissionPrompt`
+   * has always been trusted with, and for the reason given there: a kind is a
+   * category rather than a problem. The prompt, the given, the variables and
+   * the reference answer stay on the server. Seeing which mathematics is coming
+   * is not the same as being able to write it, and `SIGHTED_WORK_PROHIBITIONS`
+   * is the fence that keeps those apart.
+   */
+  offer?: { conceptName: string; kind: string } | null
+  /**
+   * The player pressed the button rather than hoping the scene would offer.
+   *
+   * `WORK:` could be lost three ways — truncated off the end of a reply,
+   * written inline, or simply declined, since the prompt tells the game master
+   * to ration it ("let the scene breathe", "never ask merely because the last
+   * one was answered"). Play showed what that adds up to: a player typed "give
+   * me a math task dm" and got three paragraphs of atmosphere, then "lets get
+   * started on the work" before a task arrived.
+   *
+   * A learner asking to practise should not have to persuade a narrator. When
+   * this is set the work is attached regardless of what the model writes, and
+   * the game master's job narrows to framing a decision already taken.
+   */
+  wanted?: boolean
+  /**
+   * The open stake and where it stands, from `openStake`.
+   *
+   * Arrives as fact for the same reason `resolved` and `ruled` do: the game
+   * master declared it and the engine counts it, so by the time it reads this
+   * the number is not its to argue with.
+   */
+  stake?: {
+    label: string
+    remaining: number
+    count: number
+    met: boolean
+    expired: boolean
+  } | null
 }): { system: string; user: string } {
   const lines: string[] = []
   lines.push(args.sheet)
@@ -804,8 +1050,43 @@ export function tablePrompt(args: {
           + 'about what the player now knows or understands.')
         break
       case 'incorrect':
-        lines.push('  RULING: INCORRECT — the work was wrong. Show the inconvenience. Do not reveal '
-          + 'the right answer; you were not told it.')
+        /*
+         * The ceiling, which this branch was the only one of the four without.
+         *
+         * `correct` is fenced against praise ("say nothing about what the
+         * player now knows"), `inconclusive` gets the longest guard in the
+         * switch and `abandoned` says "no reproach". `incorrect` said "show
+         * the inconvenience" and stopped, which is an instruction with no
+         * upper bound on it.
+         *
+         * Reported from play, across two wrong answers in one scene: the work
+         * was pushed back "the way you'd push back a plate of food that had
+         * gone off", then came "the particular tiredness of someone who has
+         * watched this exact kind of mistake walk through her door a hundred
+         * times before you", then "even the tower is done pretending
+         * patience". The escalation is not the model misbehaving. It is what
+         * "show the inconvenience" asks for when nothing says how far.
+         *
+         * And the third of those is a competence judgement, which SYSTEM
+         * already forbids in as many words — "describe the place and the
+         * event, never their competence". So the unbounded version of this
+         * line reliably induced a violation of the standing prompt, which is
+         * the specific reason it is the switch arm that gets rewritten rather
+         * than a tone preference.
+         *
+         * One figure is also all the evidence there is. A scene may be put
+         * out; nobody in it has grounds to draw a conclusion about the player
+         * from a single wrong number, and the second of those two errors was
+         * a misread operator in an 11px monospace line.
+         */
+        lines.push('  RULING: INCORRECT — the work was wrong. Show the inconvenience in the world: '
+          + 'what now has to wait, be redone, or be worked around. Do not reveal the right answer; '
+          + 'you were not told it.')
+        lines.push('  Keep it to the inconvenience. You have seen ONE figure, which is no grounds '
+          + 'for a judgement about the player — so do not characterise their ability, their effort, '
+          + 'their attention or their history, do not have anybody in the room despair of them, '
+          + 'lose patience with them, pity them or compare them to anybody else, and do not escalate '
+          + 'if an earlier answer was also wrong. The room is inconvenienced, not disappointed.')
         break
       case 'inconclusive':
         lines.push('  RULING: INCONCLUSIVE — the engine could not settle whether it was right. This '
@@ -845,9 +1126,90 @@ export function tablePrompt(args: {
       + 'the same errand continuing, a second consignment, the next span. Do that when the work '
       + 'follows from what just happened, and let the scene breathe when it does not. Never ask '
       + 'for work merely because the last one was answered.')
+  } else if (args.wanted && !args.action) {
+    /* The button, with no typed action behind it. Said as a decision rather
+       than a request, because the work is already attached by the time this
+       prompt runs — the game master is framing, not deciding. */
+    lines.push('THE PLAYER HAS ASKED FOR WORK, and it is already on the table beneath whatever you '
+      + 'write. Set the scene that wants it: who needs the figure, what turns on it, what the room '
+      + 'is like while they wait. You do NOT need to write WORK: — that is settled.')
   } else {
     lines.push(`PLAYER DOES: ${args.action}`)
+    if (args.wanted) {
+      lines.push('AND HAS ASKED FOR WORK with it, which is already on the table beneath whatever '
+        + 'you write. You do NOT need to write WORK: — that is settled.')
+    }
   }
+
+  /*
+   * The stake, as fact. Before the offer, because a deadline is a condition of
+   * the whole scene where an offer is one thing in it.
+   *
+   * The three branches are the whole point of the marker: a game master that
+   * could resolve its own deadline never resolved one, so the two closing
+   * cases are stated in the imperative and the open case is stated flatly
+   * enough to be hard to re-announce.
+   */
+  if (args.stake) {
+    lines.push('')
+    if (args.stake.met) {
+      lines.push(`THE STAKE HAS BEEN MET: "${args.stake.label}". All ${args.stake.count} are done. `
+        + 'This is the turn it pays out — write the thing that was promised actually happening, '
+        + 'now, in this reply. Do not defer it, do not hint that it may yet come, and do not '
+        + 'replace it with a new deadline.')
+    } else if (args.stake.expired) {
+      lines.push(`THE STAKE HAS RUN OUT: "${args.stake.label}". It was not met and the time for it `
+        + 'is gone. Write what happens because it was missed — concretely, in the world, as an '
+        + 'event rather than a reproach. Nobody comments on the player\'s character; something '
+        + 'simply does not happen, or happens without them. Do not declare a replacement stake in '
+        + 'this reply.')
+    } else {
+      lines.push(`A STAKE IS OPEN: "${args.stake.label}". ${args.stake.remaining} of `
+        + `${args.stake.count} still to go. This is a fact of the scene and the engine is counting `
+        + 'it: do not restate it as though it were new, do not revise the number, and do not '
+        + 'resolve it. You will be told the turn it closes.')
+    }
+  }
+
+  /*
+   * The offer, last, so it is the nearest thing to the reply on both the
+   * action path and the ruling path.
+   *
+   * Stated as availability rather than as an instruction: the game master
+   * decides whether the scene wants work, and the one thing it may not do is
+   * write a scene that asks for something else. Naming the concept is what
+   * makes that possible to obey — a blind game master could not have obeyed it
+   * however it was worded.
+   *
+   * ── EXCEPT ON A DICE TURN, WHERE IT IS NOT MENTIONED AT ALL ───────────────
+   *
+   * A turn narrating `resolved` dice is mid-exchange, and the route drops a
+   * `WORK:` on it for the reason it always has: one turn may settle one thing.
+   * Offering work the route would then discard is how you get a scene that
+   * promises a figure and renders no card — the same broken shape as the
+   * sixteen unauthored regions, arriving from the opposite direction.
+   */
+  if (args.resolved) return { system: TABLE_SYSTEM, user: lines.join('\n') }
+
+  lines.push('')
+  if (args.offer) {
+    lines.push(`WORK ON OFFER HERE: ${args.offer.conceptName} — a ${args.offer.kind} task. You are `
+      + 'not told the problem itself, the numbers in it or the answer, and you do not need them.')
+    lines.push(args.wanted
+      /* Already taken, so the instruction is to frame rather than to choose.
+         Offering the choice again would invite a reply that declines work the
+         player has already been given. */
+      ? 'This is the work the player just asked for. Build the scene around THIS work.'
+      : 'If the scene wants a figure settled, build it around THIS work and end your reply '
+        + 'with WORK: on its own line. If the scene does not want one, leave it and write no WORK:.')
+  } else {
+    /* The sixteen-of-twenty-one case, said rather than left to be inferred
+       from a card that never appears. See `pickWork` in the table route. */
+    lines.push('NO WORK IS ON OFFER HERE: nothing in this place has mathematics written for it yet, '
+      + 'or everything it has is already in hand. Do not end this reply with WORK:, do not have '
+      + 'anybody offer the player a figure to settle, and do not promise work later.')
+  }
+
   return { system: TABLE_SYSTEM, user: lines.join('\n') }
 }
 
@@ -900,13 +1262,80 @@ export function splitRollRequest(reply: string): { text: string; expression: str
  * conservative half of that choice — a dropped roll costs a flourish, where a
  * dropped `WORK:` would silently turn a scene that was supposed to contain
  * real mathematics into one that only talks about it.
+ *
+ * ── AND WHY A TRAILING MARKER COUNTS EVEN WITHOUT ITS OWN LINE ────────────
+ *
+ * The prompt asks for the marker alone on the last line and this used to
+ * require it, which made "end on WORK:" a thing the model could comply with
+ * and still be read as declining. A game master that finishes a paragraph
+ * `...while they wait. WORK:` has unambiguously asked; refusing it because of
+ * a missing newline is the strict-parser mistake `parseRollExpression`
+ * already documents, with the same consequence — the feature quietly not
+ * happening.
+ *
+ * So a `WORK:` ending the final line is honoured and snipped off the prose.
+ * Only a TRAILING one, and only with nothing after the colon: anywhere else in
+ * a sentence it is far likelier to be the model talking about the protocol
+ * than using it, and the safe reading of an ambiguous marker is the one that
+ * does not put a card on the table nobody asked for.
  */
 export function splitWorkRequest(reply: string): { text: string; wantsWork: boolean } {
   const lines = reply.split('\n')
+
+  /* The one new case: prose, then the marker, then the end of the reply. A
+     bare `WORK:` line is left to the original path below, which already
+     handles it and handles `WORK: with junk after it` the same way. */
+  const last = lines[lines.length - 1] ?? ''
+  if (/\S[^\S\n]+WORK:[^\S\n]*$/i.test(last)) {
+    lines[lines.length - 1] = last.replace(/[^\S\n]*WORK:[^\S\n]*$/i, '')
+    return { text: lines.join('\n').trim(), wantsWork: true }
+  }
+
   const idx = lines.findIndex(l => /^\s*WORK:/i.test(l))
   if (idx === -1) return { text: reply.trim(), wantsWork: false }
   lines.splice(idx, 1)
   return { text: lines.join('\n').trim(), wantsWork: true }
+}
+
+/**
+ * Pull a `STAKE: n | label` line off a reply.
+ *
+ * The third of these, and the strictest, because it is the only marker that
+ * carries a NUMBER the engine will then count against. `parseRollExpression`
+ * can afford to be generous about the shape of a tag expression — the worst
+ * case is a flourish nobody gets. A malformed count would put a deadline on
+ * the table that resolves at a moment nothing chose, which is the failure this
+ * marker was added to fix, arriving by a different road.
+ *
+ * So: a positive integer, a bar, and a non-empty label, or nothing. A count of
+ * zero is refused rather than read as "already met", and anything above a
+ * dozen is refused as well — a model that writes `STAKE: 400` has lost track
+ * of what the number means, and a stake nobody could finish is worse than no
+ * stake at all.
+ */
+export function splitStakeRequest(reply: string): {
+  text: string
+  stake: { count: number; label: string } | null
+} {
+  const lines = reply.split('\n')
+  const idx = lines.findIndex(l => /^\s*STAKE:/i.test(l))
+  if (idx === -1) return { text: reply.trim(), stake: null }
+
+  const raw = lines[idx].replace(/^\s*STAKE:\s*/i, '')
+  lines.splice(idx, 1)
+  /* The line comes off the prose either way. A marker the parser rejected is
+     still a marker, and leaving `STAKE: nonsense` in the scene would put the
+     protocol in front of the player. */
+  const text = lines.join('\n').trim()
+
+  const match = raw.match(/^(\d+)\s*\|\s*(.+)$/)
+  if (!match) return { text, stake: null }
+  const count = Number(match[1])
+  const label = match[2].trim().slice(0, 120)
+  if (!Number.isInteger(count) || count < 1 || count > 12 || !label) {
+    return { text, stake: null }
+  }
+  return { text, stake: { count, label } }
 }
 
 export interface ParsedTag { name: string; tier: string; against: boolean }

@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { checkQuota, getUserFromToken, logUsage } from '@/lib/apiQuota'
+import { checkQuota, getUserFromToken } from '@/lib/apiQuota'
 import { regionBy } from '@/lib/concepts/armature'
 import {
-  parseRollExpression, splitRollRequest, splitWorkRequest, tablePrompt, type TableTurn,
+  openStake, parseRollExpression, splitRollRequest, splitStakeRequest, splitWorkRequest,
+  tablePrompt, type TableTurn,
 } from '@/lib/concepts/narrate'
+import { callNarrator } from '@/lib/concepts/narratorCall'
 import {
   fairDraw, normalizeCharacter, rollFor, sheetFor, type Tag, type Tier,
 } from '@/lib/concepts/rpg'
@@ -12,7 +14,28 @@ import {
  * One turn at the table: the player says what they do, the game master answers.
  *
  * POST { regionId, character, held[], log[], action?, resolved?, ruled? }
- *   → 200 { text, roll?, work?, source }
+ *   → 200 { text, roll?, work?, note?, source }
+ *
+ * ── THE WORK IS CHOSEN BEFORE THE GAME MASTER WRITES, NOT AFTER ───────────
+ *
+ * It used to be after: the model wrote its scene, ended on `WORK:`, and then
+ * `pickWork` ran and the card was rendered underneath whatever had already
+ * been said. Nothing connected the two, and play showed what that costs — a
+ * scribe was set to recopying a ruined ledger column and handed the fourth
+ * root of 4096; then, asked to amend a wrong gcd, was handed a correct ruling
+ * on an unrelated prime factorisation and told they had struck the correction
+ * "just as she said". That amendment never happened.
+ *
+ * So `pickWork` runs first and its result goes INTO the prompt as an offer of
+ * two fields — a concept name and a task kind, the same two `commissionPrompt`
+ * has always been given. The order costs nothing: `pickWork` is database reads
+ * and `assemble()`, with no model call and no writes, so an offer the game
+ * master declines is simply unused.
+ *
+ * What did NOT change is the rule underneath: the model still cannot write
+ * mathematics, because it still never sees the prompt, the given, the
+ * variables or the answer. Being able to see WHICH mathematics is coming is
+ * what lets it write a scene that fits; it is not the ability to pose one.
  *
  * ── THE SERVER ROLLS, NOT THE MODEL AND NOT THE BROWSER ───────────────────
  *
@@ -198,7 +221,11 @@ export async function POST(req: NextRequest) {
       assisted: rawRuled.assisted === true,
     }
     : undefined
-  if (!action && !resolved && !ruled) {
+  /* The fourth trigger. A player may now open a turn by asking for work and
+     nothing else, which is the whole point of the button — see `wanted` in
+     tablePrompt for why hoping the narrator offers was not good enough. */
+  const wantWork = body?.wantWork === true
+  if (!action && !resolved && !ruled && !wantWork) {
     return NextResponse.json({ error: 'say what you do' }, { status: 400 })
   }
 
@@ -209,17 +236,44 @@ export async function POST(req: NextRequest) {
     : []
   const log = Array.isArray(body?.log) ? (body.log as TableTurn[]) : []
 
-  const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPENAI_API_KEY
-  if (!apiKey) {
+  const quota = await checkQuota(userId)
+  if (quota) return NextResponse.json({ text: quota, source: 'unnarrated' })
+
+  /*
+   * The offer, computed BEFORE the prompt. See the header for why the order
+   * is the whole change.
+   *
+   * Skipped on a dice turn, which is the condition the old post-hoc version
+   * carried too: a turn narrating `resolved` dice is mid-exchange, and a
+   * `WORK:` on it would make one turn settle two things. Not computing the
+   * offer and not mentioning it in the prompt are the same decision, so
+   * `tablePrompt` is handed `null` and says nothing about work at all.
+   */
+  const offer = resolved ? null : await pickWork(userId, region)
+
+  /*
+   * A player who asked for work in a place that has none gets told so without
+   * a model call at all.
+   *
+   * Sixteen of the twenty-one regions are in that position, so this is an
+   * ordinary answer rather than an error, and there is nothing for a game
+   * master to add to it — a scene about the absence of work is a scene about
+   * nothing. Short-circuiting also means the one case where the player is
+   * owed a straight answer is the one case that cannot time out.
+   */
+  if (wantWork && !offer) {
     return NextResponse.json({
-      text: 'No game master is configured here (OPENROUTER_API_KEY is unset), so there is nobody '
-        + 'to answer at the table. Travelling on the map still works.',
-      source: 'unnarrated',
+      text: '',
+      note: `Nothing in ${region.name} has mathematics written for it yet, so there is no work to `
+        + 'take on here. The scene stands; the map still works.',
+      source: 'gm',
     })
   }
 
-  const quota = await checkQuota(userId)
-  if (quota) return NextResponse.json({ text: quota, source: 'unnarrated' })
+  /* Where the open stake stands, derived from the log rather than tracked.
+     See `openStake` — a stored counter is one that can disagree with the
+     turns around it. */
+  const stake = openStake(log)
 
   const prompt = tablePrompt({
     sheet: sheetFor(character, held, `${region.name} — ${region.epithet}`),
@@ -228,106 +282,147 @@ export async function POST(req: NextRequest) {
     action,
     resolved,
     ruled,
+    /* Two fields of it, and only ever these two. The rest of `offer` — the
+       prompt, the given, the variables, the form — goes to the client and
+       never into the model's context. */
+    offer: offer ? { conceptName: offer.conceptName, kind: offer.kind } : null,
+    wanted: wantWork,
+    stake: stake && {
+      label: stake.label,
+      remaining: stake.remaining,
+      count: stake.count,
+      met: stake.met,
+      expired: stake.expired,
+    },
   })
 
-  const useOpenRouter = !!process.env.OPENROUTER_API_KEY
-  const url = useOpenRouter
-    ? 'https://openrouter.ai/api/v1/chat/completions'
-    : 'https://api.openai.com/v1/chat/completions'
-  const model = useOpenRouter ? MODEL : 'gpt-4o-mini'
+  const outcome = await callNarrator({
+    system: prompt.system,
+    user: prompt.user,
+    model: MODEL,
+    maxTokens: MAX_TOKENS,
+    userId,
+    endpoint: 'learn-table',
+    cost: 0.0008,
+  })
 
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: 'system', content: prompt.system },
-          { role: 'user', content: prompt.user },
-        ],
-        max_tokens: MAX_TOKENS,
-        temperature: 0.85,
-      }),
-    })
-    if (!res.ok) {
-      return NextResponse.json({
-        text: `The game master could not be reached (${res.status}). Nothing at the table has changed.`,
-        source: 'unnarrated',
-      })
-    }
-
-    const data = await res.json() as {
-      choices?: { message?: { content?: string } }[]
-      usage?: Record<string, number>
-    }
-    const content = data.choices?.[0]?.message?.content?.trim() ?? ''
-    if (!content) {
-      return NextResponse.json({
-        text: 'The game master returned nothing. Nothing at the table has changed.',
-        source: 'unnarrated',
-      })
-    }
-
-    await logUsage(userId, 0.0008, { model, endpoint: 'learn-table' }, {
-      input: data.usage?.prompt_tokens,
-      output: data.usage?.completion_tokens,
-    })
-
+  if (!outcome.ok) {
     /*
-     * Work the GM asked for, chosen HERE.
+     * Four failures, four sentences, because they are four different things
+     * for a player to do about it. The retry already happened inside
+     * `callNarrator`; this is what is left after two attempts.
      *
-     * The fourth instance of the pattern this file already contains twice:
-     * the model names what needs settling and something else settles it. A
-     * roll is settled by `rollFor` below; work is settled by `assemble()`,
-     * and in both cases the model has committed to its scene before it can
-     * see the answer.
-     *
-     * Order matters: work is stripped first and wins. See splitWorkRequest
-     * for why — a dropped roll costs a flourish, a dropped WORK: would turn a
-     * scene that was meant to contain real mathematics into one that only
-     * talks about it.
+     * All of them keep `source: 'unnarrated'`, which is the flag the client
+     * reads to keep this text OUT of the transcript. It used to be written
+     * into the log as a game master turn, and `tablePrompt` renders every log
+     * turn as `GM: <text>` — so the next prompt was being told, as in-world
+     * history, that the game master could not be reached.
      */
-    const asked = splitWorkRequest(content)
-    const { text, expression } = splitRollRequest(asked.text)
-    let work: Awaited<ReturnType<typeof pickWork>> = null
-    /* `!ruled` dropped: a ruling turn may now carry the next piece of work,
-       which is what lets an errand continue without the player restarting
-       the thread. `!resolved` stays — a turn narrating dice is mid-exchange
-       and stacking work onto it would make one turn settle two things. */
-    if (asked.wantsWork && !resolved) {
-      work = await pickWork(userId, region)
-    }
-
-    /*
-     * A roll the GM asked for, rolled here. A malformed expression is dropped
-     * rather than guessed at: the scene still stands, and inventing a reading
-     * of something that did not parse would be the one dishonest thing this
-     * route could do with dice.
-     */
-    let roll: TableTurn['roll'] | undefined
-    if (expression && !resolved && !ruled && !asked.wantsWork) {
-      const parsed = parseRollExpression(expression)
-      if (parsed) {
-        const tags: Tag[] = parsed.map(p => ({
-          name: p.name, tier: (p.tier || '') as Tier, against: p.against,
-        }))
-        const result = rollFor(tags, fairDraw)
-        roll = {
-          expression,
-          dice: result.dice,
-          results: result.results,
-          total: result.total,
-          reading: result.reading,
-        }
-      }
-    }
-
-    return NextResponse.json({ text, roll, work, source: 'gm' })
-  } catch {
+    const text = outcome.why === 'unconfigured'
+      ? 'No game master is configured here (OPENROUTER_API_KEY is unset), so there is nobody '
+        + 'to answer at the table. Travelling on the map still works.'
+      : outcome.why === 'refused'
+        ? `The game master could not be reached (${outcome.status}). Nothing at the table has changed.`
+        : outcome.why === 'empty'
+          ? 'The game master had nothing to say, twice. Nothing at the table has changed.'
+          : 'The game master could not be reached in time. Nothing at the table has changed.'
     return NextResponse.json({
-      text: 'The game master could not be reached. Nothing at the table has changed.',
+      text,
       source: 'unnarrated',
+      /* Retrying is worth offering for everything but a missing key, which no
+         amount of trying again will supply. */
+      retryable: outcome.why !== 'unconfigured',
     })
   }
+
+  /*
+   * Order matters: work is stripped first and wins. See splitWorkRequest
+   * for why — a dropped roll costs a flourish, a dropped WORK: would turn a
+   * scene that was meant to contain real mathematics into one that only
+   * talks about it.
+   */
+  const asked = splitWorkRequest(outcome.content)
+  const declared = splitStakeRequest(asked.text)
+  const { text, expression } = splitRollRequest(declared.text)
+
+  /*
+   * The offer, taken. Not re-picked — that is the point of the reorder. The
+   * game master wrote its scene knowing this concept was coming, so handing
+   * it a different task now would reintroduce the exact mismatch the order
+   * was changed to remove.
+   *
+   * `wantWork` wins over the marker: the player asked, so whether the model
+   * remembered to write `WORK:` is beside the point. That is the whole reason
+   * the button exists.
+   *
+   * `!resolved` is already folded into `offer` being null on a dice turn.
+   */
+  const work = wantWork || asked.wantsWork ? offer : null
+
+  /*
+   * A stake declared, and a stake closed.
+   *
+   * Only one may be open, so a new declaration is dropped while one is live
+   * rather than replacing it — a game master that could overwrite its own
+   * deadline is back to having none. The prompt says so too; this is the
+   * parser half of that, because a prompt is not a parser.
+   */
+  const stakeDeclared = !stake && !resolved ? declared.stake : null
+
+  /*
+   * And the resolution, reported so the CLIENT can mark the turn that declared
+   * it. Written once, which is what stops a met stake being narrated on every
+   * turn after the one it paid out on — `openStake` skips a stake that carries
+   * an outcome.
+   */
+  const stakeResolved = stake && (stake.met || stake.expired)
+    ? { turn: stake.turn, outcome: stake.met ? 'met' as const : 'expired' as const }
+    : undefined
+
+  /*
+   * And the case where it asked and there was nothing: said, rather than left
+   * to be inferred from a card that never arrives.
+   *
+   * Only 5 of the 21 regions have an authored subject, so this is the ordinary
+   * outcome in sixteen places and it used to be indistinguishable from the
+   * game master simply not asking. The prompt now tells it when nothing is on
+   * offer, so reaching here means it asked anyway — worth saying plainly,
+   * since the alternative is a player who cannot tell a quiet scene from a
+   * broken one.
+   */
+  const note = asked.wantsWork && !offer
+    ? `Nothing in ${region.name} has mathematics written for it yet, so there is no work to put `
+      + 'on the table here. The scene stands; the map still works.'
+    : undefined
+
+  /*
+   * A roll the GM asked for, rolled here. A malformed expression is dropped
+   * rather than guessed at: the scene still stands, and inventing a reading
+   * of something that did not parse would be the one dishonest thing this
+   * route could do with dice.
+   */
+  let roll: TableTurn['roll'] | undefined
+  /* `!work` rather than `!asked.wantsWork`: the condition was always "is
+     there work on this turn", and with the button there are two ways for that
+     to be true. One turn settles one thing. */
+  if (expression && !resolved && !ruled && !work) {
+    const parsed = parseRollExpression(expression)
+    if (parsed) {
+      const tags: Tag[] = parsed.map(p => ({
+        name: p.name, tier: (p.tier || '') as Tier, against: p.against,
+      }))
+      const result = rollFor(tags, fairDraw)
+      roll = {
+        expression,
+        dice: result.dice,
+        results: result.results,
+        total: result.total,
+        reading: result.reading,
+      }
+    }
+  }
+
+  return NextResponse.json({
+    text, roll, work, note, stake: stakeDeclared, stakeResolved, source: 'gm',
+  })
 }

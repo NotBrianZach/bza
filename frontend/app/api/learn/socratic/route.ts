@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { checkQuota, getUserFromToken, logUsage } from '@/lib/apiQuota'
+import { checkQuota, getUserFromToken } from '@/lib/apiQuota'
 import { MATHEMATICS } from '@/lib/concepts/atlas'
+import { callNarrator } from '@/lib/concepts/narratorCall'
 import { conceptById } from '@/lib/concepts/registry'
 import { chainForPoint, promptFor, unphrasedQuestion, type Phrasing } from '@/lib/concepts/socratic'
 
@@ -122,16 +123,6 @@ export async function POST(req: NextRequest) {
     return reply(context.ask, 'authored')
   }
 
-  const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPENAI_API_KEY
-  if (!apiKey) {
-    return reply(
-      unphrasedQuestion(context),
-      'unphrased',
-      'No tutor is configured here (OPENROUTER_API_KEY is unset), so this is the step in its own '
-      + 'words rather than a question phrased for you. Everything else about the walk is unaffected.',
-    )
-  }
-
   const quota = await checkQuota(userId)
   if (quota) {
     return reply(
@@ -141,63 +132,37 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const useOpenRouter = !!process.env.OPENROUTER_API_KEY
-  const url = useOpenRouter
-    ? 'https://openrouter.ai/api/v1/chat/completions'
-    : 'https://api.openai.com/v1/chat/completions'
-  const model = useOpenRouter ? MODEL : 'gpt-4o-mini'
+  /*
+   * The 220-token budget made this the most exposed of the five surfaces: the
+   * provider's default reasoning can spend ten times that thinking, and the
+   * consequence here is quieter than a dead scene — the walk falls back to
+   * `unphrasedQuestion` and reads as a step nobody bothered to phrase. See
+   * `callNarrator` for the measurement and for why `temperature` is gone.
+   */
+  const outcome = await callNarrator({
+    system: prompt.system,
+    user: prompt.user,
+    model: MODEL,
+    maxTokens: MAX_TOKENS,
+    userId,
+    endpoint: 'learn-socratic',
+    cost: 0.0004,
+  })
 
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: 'system', content: prompt.system },
-          { role: 'user', content: prompt.user },
-        ],
-        max_tokens: MAX_TOKENS,
-        // Some variety across repeat walks of the same step, nothing more. The
-        // prompt does the work; a high temperature here buys a differently
-        // worded question, not a better one.
-        temperature: 0.4,
-      }),
-    })
-
-    if (!res.ok) {
-      return reply(
-        unphrasedQuestion(context),
-        'unphrased',
-        `The tutor could not be reached (${res.status}), so this is the step in its own words.`,
-      )
-    }
-
-    const data = await res.json() as {
-      choices?: { message?: { content?: string } }[]
-      usage?: Record<string, number>
-    }
-    const content = data.choices?.[0]?.message?.content?.trim() ?? ''
-
-    if (!content) {
-      return reply(
-        unphrasedQuestion(context),
-        'unphrased',
-        'The tutor returned nothing, so this is the step in its own words.',
-      )
-    }
-
-    await logUsage(userId, 0.0004, { model, endpoint: 'learn-socratic' }, {
-      input: data.usage?.prompt_tokens,
-      output: data.usage?.completion_tokens,
-    })
-
-    return reply(content, 'tutor')
-  } catch {
+  if (!outcome.ok) {
     return reply(
       unphrasedQuestion(context),
       'unphrased',
-      'The tutor could not be reached, so this is the step in its own words.',
+      outcome.why === 'unconfigured'
+        ? 'No tutor is configured here (OPENROUTER_API_KEY is unset), so this is the step in its own '
+          + 'words rather than a question phrased for you. Everything else about the walk is unaffected.'
+        : outcome.why === 'refused'
+          ? `The tutor could not be reached (${outcome.status}), so this is the step in its own words.`
+          : outcome.why === 'empty'
+            ? 'The tutor had nothing to say, so this is the step in its own words.'
+            : 'The tutor could not be reached in time, so this is the step in its own words.',
     )
   }
+
+  return reply(outcome.content, 'tutor')
 }

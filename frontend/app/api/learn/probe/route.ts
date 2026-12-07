@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { checkQuota, getUserFromToken, logUsage } from '@/lib/apiQuota'
+import { checkQuota, getUserFromToken } from '@/lib/apiQuota'
 import { MATHEMATICS } from '@/lib/concepts/atlas'
+import { callNarrator } from '@/lib/concepts/narratorCall'
 import {
   probeContext, probeNudgePrompt, probePrompt, type ProbeKind,
 } from '@/lib/concepts/probe'
@@ -120,18 +121,6 @@ export async function POST(req: NextRequest) {
     ? probeNudgePrompt(context, asked, answer, subjectName)
     : probePrompt(context, subjectName)
 
-  const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPENAI_API_KEY
-  if (!apiKey) {
-    return NextResponse.json(
-      {
-        error: 'No tutor is configured here (OPENROUTER_API_KEY is unset), and a probe has no '
-          + 'authored sentence to fall back to. Tutor mode\'s derivation walk still works.',
-        reason: 'unconfigured',
-      },
-      { status: 503 },
-    )
-  }
-
   const quota = await checkQuota(userId)
   if (quota) {
     return NextResponse.json(
@@ -144,62 +133,56 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const useOpenRouter = !!process.env.OPENROUTER_API_KEY
-  const url = useOpenRouter
-    ? 'https://openrouter.ai/api/v1/chat/completions'
-    : 'https://api.openai.com/v1/chat/completions'
-  const model = useOpenRouter ? MODEL : 'gpt-4o-mini'
-
-  const unreachable = (detail: string) => NextResponse.json(
-    { error: detail, reason: 'unreachable' },
+  const unreachable = (detail: string, reason = 'unreachable') => NextResponse.json(
+    { error: detail, reason },
     { status: 503 },
   )
 
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: 'system', content: prompt.system },
-          { role: 'user', content: prompt.user },
-        ],
-        max_tokens: MAX_TOKENS,
-        /*
-         * Higher than the walk's 0.4, and for a reason rather than by feel.
-         * A step question has one good shape — ask about this move — so
-         * variety there is noise. A probe is a CHOICE of attack: which case to
-         * put up, which direction to push. The same pair asked twice should be
-         * able to come at it differently, because a learner who has seen one
-         * boundary question about these two has not thereby understood the
-         * boundary.
-         */
-        temperature: 0.7,
-      }),
-    })
+  /*
+   * This route has no authored fallback — a probe either exists or it does
+   * not — so an empty completion is a 503 the learner sees rather than a
+   * quiet degradation. That makes `callNarrator`'s retry worth more here than
+   * anywhere else on this surface.
+   *
+   * The `temperature: 0.7` that used to sit here had a real argument behind
+   * it, worth keeping even though the parameter is gone: a walk question has
+   * one good shape, where a probe is a CHOICE of attack — which case to put
+   * up, which direction to push — and the same pair asked twice should be able
+   * to come at it differently. The reason that argument no longer buys a
+   * parameter is in `callNarrator`'s header: the configured model rejects a
+   * non-default `temperature`, so the value was being dropped upstream and the
+   * variety was never coming from here. It has to come from `probePrompt`.
+   */
+  const outcome = await callNarrator({
+    system: prompt.system,
+    user: prompt.user,
+    model: MODEL,
+    maxTokens: MAX_TOKENS,
+    userId,
+    endpoint: `learn-probe-${mode}`,
+    cost: 0.0006,
+  })
 
-    if (!res.ok) return unreachable(`The tutor could not be reached (${res.status}).`)
-
-    const data = await res.json() as {
-      choices?: { message?: { content?: string } }[]
-      usage?: Record<string, number>
+  if (!outcome.ok) {
+    if (outcome.why === 'unconfigured') {
+      return unreachable(
+        'No tutor is configured here (OPENROUTER_API_KEY is unset), and a probe has no '
+        + 'authored sentence to fall back to. Tutor mode\'s derivation walk still works.',
+        'unconfigured',
+      )
     }
-    const question = data.choices?.[0]?.message?.content?.trim() ?? ''
-    if (!question) return unreachable('The tutor returned nothing.')
-
-    await logUsage(userId, 0.0006, { model, endpoint: `learn-probe-${mode}` }, {
-      input: data.usage?.prompt_tokens,
-      output: data.usage?.completion_tokens,
-    })
-
-    return NextResponse.json({
-      question,
-      kind,
-      anchorName: context.anchor.name,
-      otherName: context.other.name,
-    })
-  } catch {
-    return unreachable('The tutor could not be reached.')
+    return unreachable(
+      outcome.why === 'refused'
+        ? `The tutor could not be reached (${outcome.status}).`
+        : outcome.why === 'empty'
+          ? 'The tutor had nothing to say, twice.'
+          : 'The tutor could not be reached in time.')
   }
+
+  return NextResponse.json({
+    question: outcome.content,
+    kind,
+    anchorName: context.anchor.name,
+    otherName: context.other.name,
+  })
 }

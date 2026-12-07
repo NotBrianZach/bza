@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { checkQuota, getUserFromToken, logUsage } from '@/lib/apiQuota'
+import { checkQuota, getUserFromToken } from '@/lib/apiQuota'
 import { regionBy } from '@/lib/concepts/armature'
 import { scenePrompt, unnarratedScene, type SceneContext, type SceneKind } from '@/lib/concepts/narrate'
+import { callNarrator } from '@/lib/concepts/narratorCall'
 
 /**
  * One scene, for one move of a journey in RPG mode.
@@ -46,10 +47,17 @@ const MODEL = process.env.NARRATE_MODEL || process.env.CORRELATE_MODEL || 'anthr
 /**
  * Two short paragraphs, with room to finish the last sentence.
  *
- * Not tight: a truncated scene is worse than a short one, and some models —
- * DeepSeek V4 among them — spend tokens before the first word and return null
- * content rather than partial text if the budget runs out. See the note in
- * AiModelsSection.
+ * Not tight: a truncated scene is worse than a short one, and some models
+ * spend tokens before the first word and return null content rather than
+ * partial text if the budget runs out. See the note in AiModelsSection.
+ *
+ * That last hazard was understated here and it was not DeepSeek-specific.
+ * `CORRELATE_MODEL` names a reasoning model, this route sent no `reasoning`
+ * setting, and the provider default can spend upwards of two thousand tokens
+ * thinking — so 420 was a budget the thinking could exhaust on its own, and
+ * "returned nothing" was the expected outcome rather than a quirk of one
+ * vendor. `callNarrator` sends `effort: 'low'` and doubles the budget on a
+ * retry; the measurement is in that file's header.
  */
 const MAX_TOKENS = 420
 
@@ -95,60 +103,35 @@ export async function POST(req: NextRequest) {
   const fallback = (note?: string) =>
     NextResponse.json({ scene: unnarratedScene(ctx), source: 'unnarrated', note })
 
-  const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPENAI_API_KEY
-  if (!apiKey) {
-    return fallback('No game master is configured here (OPENROUTER_API_KEY is unset), so this is '
-      + 'the bare situation. The journey itself is unaffected.')
-  }
-
   const quota = await checkQuota(userId)
   if (quota) return fallback(`${quota} The journey still works — this is the bare situation.`)
 
-  const useOpenRouter = !!process.env.OPENROUTER_API_KEY
-  const url = useOpenRouter
-    ? 'https://openrouter.ai/api/v1/chat/completions'
-    : 'https://api.openai.com/v1/chat/completions'
-  const model = useOpenRouter ? MODEL : 'gpt-4o-mini'
   const prompt = scenePrompt(ctx)
 
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: 'system', content: prompt.system },
-          { role: 'user', content: prompt.user },
-        ],
-        max_tokens: MAX_TOKENS,
-        /* Higher than the socratic route's 0.4. That one wants one good
-           question and repeatability; this one wants the same city to read
-           differently on a second visit, which is most of what makes a place
-           feel like a place. */
-        temperature: 0.8,
-      }),
-    })
-    if (!res.ok) {
-      return fallback(`The game master could not be reached (${res.status}), so this is the bare situation.`)
-    }
+  /* The call, its timeout and its one retry live in `callNarrator` now — see
+     that file's header for the measurement behind `effort: low`, which is why
+     this route stopped returning empty scenes. */
+  const outcome = await callNarrator({
+    system: prompt.system,
+    user: prompt.user,
+    model: MODEL,
+    maxTokens: MAX_TOKENS,
+    userId,
+    endpoint: 'learn-narrate',
+    cost: 0.0006,
+  })
 
-    const data = await res.json() as {
-      choices?: { message?: { content?: string } }[]
-      usage?: Record<string, number>
-    }
-    const content = data.choices?.[0]?.message?.content?.trim() ?? ''
-    if (!content) {
-      return fallback('The game master returned nothing, so this is the bare situation.')
-    }
-
-    await logUsage(userId, 0.0006, { model, endpoint: 'learn-narrate' }, {
-      input: data.usage?.prompt_tokens,
-      output: data.usage?.completion_tokens,
-    })
-
-    return NextResponse.json({ scene: content, source: 'gm' })
-  } catch {
-    return fallback('The game master could not be reached, so this is the bare situation.')
+  if (!outcome.ok) {
+    return fallback(
+      outcome.why === 'unconfigured'
+        ? 'No game master is configured here (OPENROUTER_API_KEY is unset), so this is the bare '
+          + 'situation. The journey itself is unaffected.'
+        : outcome.why === 'refused'
+          ? `The game master could not be reached (${outcome.status}), so this is the bare situation.`
+          : outcome.why === 'empty'
+            ? 'The game master had nothing to say, so this is the bare situation.'
+            : 'The game master could not be reached in time, so this is the bare situation.')
   }
+
+  return NextResponse.json({ scene: outcome.content, source: 'gm' })
 }

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { checkQuota, getUserFromToken, logUsage } from '@/lib/apiQuota'
+import { checkQuota, getUserFromToken } from '@/lib/apiQuota'
 import { regionBy } from '@/lib/concepts/armature'
 import { composeAtlas } from '@/lib/concepts/atlas'
 import { offerFor } from '@/lib/concepts/commission'
@@ -7,6 +7,7 @@ import {
   commissionPrompt, rulingPrompt, runPrompt, unframedCommission, unnarratedRuling, unnarratedRun,
   type CommissionContext, type RulingContext, type RunContext,
 } from '@/lib/concepts/narrate'
+import { callNarrator } from '@/lib/concepts/narratorCall'
 import { ONTOLOGIES } from '@/lib/concepts/ontology'
 import { conceptById } from '@/lib/concepts/registry'
 import { taskById } from '@/lib/concepts/tasks'
@@ -201,60 +202,36 @@ export async function POST(req: NextRequest) {
       : unframedCommission(ctx as CommissionContext))
   const fallback = (note?: string) => payload({ framing: bare(), source: 'unframed', note })
 
-  const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPENAI_API_KEY
-  if (!apiKey) {
-    return fallback('No game master is configured here (OPENROUTER_API_KEY is unset), so this is '
-      + 'the bare errand. The work itself is unaffected.')
-  }
-
   const quota = await checkQuota(userId)
   if (quota) return fallback(`${quota} The work still stands — this is the bare errand.`)
 
-  const useOpenRouter = !!process.env.OPENROUTER_API_KEY
-  const url = useOpenRouter
-    ? 'https://openrouter.ai/api/v1/chat/completions'
-    : 'https://api.openai.com/v1/chat/completions'
-  const model = useOpenRouter ? MODEL : 'gpt-4o-mini'
   const prompt = ranTally
     ? runPrompt(ctx as RunContext)
     : ruling
       ? rulingPrompt(ctx as RulingContext)
       : commissionPrompt(ctx as CommissionContext)
 
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: 'system', content: prompt.system },
-          { role: 'user', content: prompt.user },
-        ],
-        max_tokens: MAX_TOKENS,
-        /* The narrate route's 0.8, for the same reason: the same city should
-           not hand over the same errand twice. */
-        temperature: 0.8,
-      }),
-    })
-    if (!res.ok) {
-      return fallback(`The game master could not be reached (${res.status}), so this is the bare errand.`)
-    }
+  const outcome = await callNarrator({
+    system: prompt.system,
+    user: prompt.user,
+    model: MODEL,
+    maxTokens: MAX_TOKENS,
+    userId,
+    endpoint: 'learn-commission',
+    cost: 0.0004,
+  })
 
-    const data = await res.json() as {
-      choices?: { message?: { content?: string } }[]
-      usage?: Record<string, number>
-    }
-    const content = data.choices?.[0]?.message?.content?.trim() ?? ''
-    if (!content) return fallback('The game master returned nothing, so this is the bare errand.')
-
-    await logUsage(userId, 0.0004, { model, endpoint: 'learn-commission' }, {
-      input: data.usage?.prompt_tokens,
-      output: data.usage?.completion_tokens,
-    })
-
-    return payload({ framing: content, source: 'gm' })
-  } catch {
-    return fallback('The game master could not be reached, so this is the bare errand.')
+  if (!outcome.ok) {
+    return fallback(
+      outcome.why === 'unconfigured'
+        ? 'No game master is configured here (OPENROUTER_API_KEY is unset), so this is the bare '
+          + 'errand. The work itself is unaffected.'
+        : outcome.why === 'refused'
+          ? `The game master could not be reached (${outcome.status}), so this is the bare errand.`
+          : outcome.why === 'empty'
+            ? 'The game master had nothing to say, so this is the bare errand.'
+            : 'The game master could not be reached in time, so this is the bare errand.')
   }
+
+  return payload({ framing: outcome.content, source: 'gm' })
 }
