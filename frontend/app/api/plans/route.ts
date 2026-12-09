@@ -1,3 +1,4 @@
+import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { checkQuota, getUserFromToken } from '@/lib/apiQuota'
@@ -16,16 +17,15 @@ import { serverData } from '@/lib/supabaseSchema'
  *
  * Because the work takes a minute. `s.jina.ai` is the only web search this app
  * has and it was measured at 23.5s for a first query and 9.9s after; a plan
- * makes several, plus two model calls. So POST writes a `building` row, starts
- * the build WITHOUT awaiting it, and returns the id for the client to poll.
+ * makes several, plus two model calls. So POST writes a `building` row, hands
+ * the build to `ctx.waitUntil`, and returns the id for the client to poll.
  *
- * The un-awaited call is a deliberate trade with a known hazard. On Cloudflare
- * an isolate may be torn down once the response completes, so the build is not
- * guaranteed to finish — app/api/chat/route.ts records the same thing biting a
- * usage log. `buildPlan` is written for that: it writes its items in ONE batch
- * at the end, so a torn-down build leaves a row stuck at `building` rather than
- * a half-written plan that looks complete. A `building` row older than a few
- * minutes should be rebuilt, and the client can say so.
+ * `waitUntil` IS NOT OPTIONAL HERE — see the POST handler. A bare un-awaited
+ * call never ran at all, which is a failure mode worth reading about before
+ * touching this. `buildPlan` additionally writes its items in ONE batch, so
+ * even a build killed mid-flight leaves a row stuck at `building` rather than a
+ * half-written plan that looks complete; a `building` row older than a few
+ * minutes should be rebuilt.
  *
  * The alternative — awaiting it — makes POST a 60-second request that the
  * platform will cut off anyway, which is the same failure with worse ergonomics.
@@ -98,9 +98,34 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: error?.message ?? 'Could not start a plan' }, { status: 500 })
   }
 
-  // Not awaited. See the header for why, and for what `buildPlan` does to make
-  // the failure mode survivable.
-  void buildPlan(data.id as string, userId, goal)
+  /*
+   * REGISTERED with the runtime, not merely started.
+   *
+   * The first version of this was `void buildPlan(...)` and it NEVER RAN. The
+   * plan row was created and sat at `building` forever, with zero `plan-%` rows
+   * in api_usage — so not one stage executed, not even the query writer that is
+   * the first thing buildPlan does. On Cloudflare the isolate is torn down when
+   * the response completes, and unregistered work is simply dropped.
+   *
+   * app/api/chat/route.ts had already written this down — "there is no
+   * ctx.waitUntil registration here to keep it alive" — and it was quoted in
+   * this file's own header as a hazard to design around rather than as the bug
+   * it is. Designing around it did not help: the comment correctly predicted a
+   * row stuck at `building`, and that is exactly what happened.
+   *
+   * `waitUntil` is the primitive that fixes it. `getCloudflareContext` throws
+   * outside the Workers runtime — `next dev` without the platform proxy — so
+   * the bare call is kept as the fallback, where it works: Node does not tear
+   * the process down after a response.
+   */
+  const started = buildPlan(data.id as string, userId, goal)
+  try {
+    const { ctx } = await getCloudflareContext({ async: true })
+    ctx.waitUntil(started)
+  } catch {
+    // Not on Workers. The promise is already running and nothing will kill it.
+    void started
+  }
 
   return NextResponse.json({ id: data.id, status: 'building' })
 }
