@@ -1,5 +1,5 @@
 import { logUsage } from './apiQuota'
-import { priceFor } from './openrouterPricing'
+
 
 /**
  * What a provider call cost, and the one path for writing it down.
@@ -171,18 +171,17 @@ export function providerUsage(data: any): ProviderUsage {
  * that visible.
  */
 /**
- * `provider` — the upstream returned the figure for this call. `price-list` —
- * the vendor's published per-token price, fetched at runtime, applied to real
- * token counts. `operator` — a unit price configured from an actual invoice.
- * `unmetered` — NOTHING WAS BILLED, and the row exists to make that visible.
+ * `provider` — the upstream returned the figure for this call. `operator` — a
+ * unit price configured from an actual invoice. `unmetered` — NOTHING WAS
+ * BILLED, and the row exists to make that visible.
  *
- * All three paid bases are measurements rather than estimates, which is the
- * distinction this type exists to record. They are ranked by directness, not by
- * trust: a per-call cost already accounts for whatever discount, cache hit or
- * provider routing applied, where a price list has to be multiplied out and can
- * disagree at the edges.
+ * A `price-list` basis existed here and is gone; see `costFor` for the
+ * measurement that removed it. The published per-token price turned out to be
+ * exact for the Anthropic models and 2.6x to 5x low for the DeepSeek Flash
+ * ones, with nothing in the list to distinguish them — so it was an estimate,
+ * and this type now has no member that is one.
  */
-export type CostBasis = 'provider' | 'price-list' | 'operator' | 'unmetered'
+export type CostBasis = 'provider' | 'operator' | 'unmetered'
 
 /**
  * Env vars holding operator-set unit prices, in USD per unit.
@@ -228,39 +227,49 @@ export function unitPrice(key: UnitPriceKey): number | null {
 /**
  * What to bill for one token-billed call, and on what authority.
  *
- * Still no rate literal in this file. The second branch multiplies real token
- * counts by a price FETCHED FROM THE VENDOR at runtime
- * (lib/openrouterPricing.ts), which is a measurement and not an estimate —
- * obtained the same way the invoice is.
+ * TWO OUTCOMES. The provider's figure, or nothing.
  *
- * `modelId` must be the id from the RESPONSE, not the request: this app sends
- * `anthropic/claude-haiku-4-5` and OpenRouter answers
- * `anthropic/claude-haiku-4.5`, and only the dotted form is in the price list.
- * Keying on the sent string would miss and book a priceable call as unmetered.
+ * ── THE PRICE-LIST BRANCH WAS REMOVED, AND WHY IT HAD TO BE ───────────────
  *
- * Cache reads are charged at the cached rate where the vendor publishes one,
- * and `input` has the cached tokens subtracted before the full rate is applied.
- * That ordering is load-bearing: OpenRouter's `prompt_tokens` is the TOTAL
- * prompt INCLUDING whatever was served from cache (see `providerUsage`), so
- * charging `input` in full and then adding `cacheRead` double-bills the cached
- * part at more than its list price.
+ * There was a third branch here that multiplied real token counts by the
+ * vendor's published per-token price, fetched at runtime from
+ * `GET /api/v1/models`. The argument for it was that a fetched price is a
+ * measurement rather than an estimate. Measurement killed it.
+ *
+ * Probed in production 2026-12-09, the same tiny completion against several
+ * models, at two prompt sizes so a per-request floor could be told from a rate:
+ *
+ *   anthropic/claude-haiku-4.5   9 in,  4 out   reported 0.000029
+ *     list: 9*1e-6 + 4*5e-6   =  0.000029      EXACT MATCH
+ *   anthropic/claude-sonnet-5    9 in,  5 out   reported 0.000068
+ *     list: 9*2e-6 + 5*1e-5   =  0.000068      EXACT MATCH
+ *   deepseek/deepseek-v4.1-flash-1017
+ *     32 in, 5 out -> 0.000004606 | 634 in, 5 out -> 0.0000362
+ *     solving the two:  prompt 5.25e-8 (list 2.0e-8, 2.62x)
+ *                       completion 5.85e-7 (list 2.0e-7, 2.93x)
+ *   ~deepseek/deepseek-flash-latest (same two sizes)
+ *                       prompt 1.02e-7 — 5.1x list, 1.95x the dated id
+ *
+ * So the published price is EXACT for the Anthropic models and 2.6x to 5x low
+ * for the DeepSeek Flash ones, and nothing in the list says which kind you are
+ * looking at. The reason is visible in the response: `cost_details` carries
+ * `upstream_inference_cost`, and for the DeepSeek calls it equals the whole
+ * charge — the bill is the upstream provider's actual inference cost passed
+ * through, not OpenRouter's advertised rate for the model. It also varies
+ * between identical calls, consistent with routing across upstreams.
+ *
+ * A source that is exactly right for some models and 5x low for others, with no
+ * way to tell them apart, is an estimate. It is the exact thing this module
+ * exists to refuse, and keeping it would have silently under-billed every
+ * DeepSeek call that failed to report a cost. `lib/openrouterPricing.ts` stays
+ * for reporting — "what would this have cost at list" is a fair question — and
+ * its header now says it must not reach a bill.
  */
 export async function costFor(
   usage: ProviderUsage,
-  modelId?: string | null,
+  _modelId?: string | null,
 ): Promise<{ usd: number; basis: CostBasis }> {
   if (usage.costUsd !== null) return { usd: usage.costUsd, basis: 'provider' }
-
-  const price = await priceFor(modelId)
-  if (price) {
-    const uncached = Math.max(0, usage.input - usage.cacheRead)
-    const cachedRate = price.cacheRead ?? price.prompt
-    const usd = uncached * price.prompt
-      + usage.cacheRead * cachedRate
-      + usage.output * price.completion
-    return { usd, basis: 'price-list' }
-  }
-
   return { usd: 0, basis: 'unmetered' }
 }
 

@@ -1,6 +1,25 @@
 /**
  * OpenRouter's published price list, fetched rather than hardcoded.
  *
+ * NOT FOR BILLING, and `costFor` no longer calls it.
+ *
+ * Measured in production 2026-12-09: the published price is EXACT for the
+ * Anthropic models — claude-haiku-4.5 at 9 prompt and 4 completion tokens
+ * reported 0.000029 against a list computation of 0.000029 — and 2.6x to 5x LOW
+ * for the DeepSeek Flash ones. The reason is in the response:
+ * `cost_details.upstream_inference_cost` equals the whole charge on the DeepSeek
+ * calls, so the bill is the upstream provider's actual inference cost passed
+ * through rather than OpenRouter's advertised rate for the model.
+ *
+ * Nothing in the list says which kind a model is, so applying it to a bill is
+ * an estimate — exactly what lib/apiCost.ts exists to refuse, which is why the
+ * `price-list` basis was removed there.
+ *
+ * Kept because "what would this have cost at list" is a fair question for
+ * reporting and capacity work; scripts/reprice-audit.sql is the shape of answer
+ * it is for. Anything that reaches `base_cost` must come from the provider or
+ * from an operator-set price.
+ *
  * ── WHY THIS EXISTS ───────────────────────────────────────────────────────
  *
  * lib/apiCost.ts bills from the provider's own per-call `cost` where it can.

@@ -303,6 +303,20 @@ export async function GET(req: NextRequest) {
               model,
               max_tokens: 5,
               usage: { include: true },
+              /*
+               * Sent because the real callers send it, and that is the point of
+               * probing rather than reasoning.
+               *
+               * Every correlate route and lib/concepts/narratorCall.ts passes
+               * `reasoning: { effort: 'low' }`. Whether a non-Anthropic model
+               * ACCEPTS the parameter is exactly the class of question that
+               * broke /api/library-chat earlier today: OpenAI answers 400
+               * "Unrecognized request argument supplied: usage" to a parameter
+               * that is valid for OpenRouter, and nothing in typecheck, lint or
+               * the billing check can see it. A probe that omitted this would
+               * bless a model that then 400s on every real turn.
+               */
+              reasoning: { effort: 'low' },
               messages: [{ role: 'user', content: size.content }],
             }),
           })
