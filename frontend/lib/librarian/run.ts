@@ -200,7 +200,7 @@ export async function runTask(task: TaskRow): Promise<RunResult> {
          * only runs when OPENROUTER_API_KEY is unset, and the fix is to set it
          * rather than to invent a rate here.
          */
-        usage: { include: true },
+        ...(useOpenRouter ? { usage: { include: true } } : {}),
       }),
       cache: 'no-store',
       signal: AbortSignal.timeout(90_000),

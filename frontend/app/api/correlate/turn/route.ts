@@ -805,7 +805,7 @@ export async function POST(req: NextRequest) {
           // that lets it be billed rather than estimated. lib/apiCost.ts permits
           // no price literals, so dropping this silently demotes every turn to
           // `unmetered` and charges nobody.
-          usage: { include: true },
+          ...(useOpenRouter ? { usage: { include: true } } : {}),
           // `temperature` is gone, and not as a tidy-up. Claude Sonnet 5 — which
           // `CORRELATE_MODEL` names — rejects a non-default `temperature`
           // outright. Since turns were landing, the value was being dropped or

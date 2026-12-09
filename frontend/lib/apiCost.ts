@@ -61,6 +61,28 @@ import { priceFor } from './openrouterPricing'
  * `usage: { include: true }` in the request body is what makes `cost` appear,
  * and dropping it silently demotes a measured cost to an unmetered one.
  *
+ * ── SEND THAT FLAG TO OPENROUTER ONLY. IT BREAKS OPENAI. ──────────────────
+ *
+ * OpenAI REJECTS the parameter outright:
+ *
+ *   400 {"error":{"message":"Unrecognized request argument supplied: usage"}}
+ *
+ * Several routes here pick their endpoint at runtime — `useOpenRouter` is
+ * `!!process.env.OPENROUTER_API_KEY` and they fall back to api.openai.com —
+ * so a flag added unconditionally to a shared request body takes the fallback
+ * path down with a 400. That is not hypothetical: adding it unconditionally
+ * broke /api/library-chat in production on 2026-12-09, and typecheck, lint and
+ * the billing check all passed, because it is an API contract rather than
+ * anything visible in the source. It was caught by calling the deployed route
+ * for real.
+ *
+ * Always spread it conditionally:
+ *
+ *   ...(useOpenRouter ? { usage: { include: true } } : {}),
+ *
+ * tests/billing-no-estimates.mjs now fails on an unconditional flag in any
+ * file that also names api.openai.com, so this cannot be reintroduced quietly.
+ *
  * Genuinely per-unit providers — Mathpix bills per page, Jina per search — have
  * no cost in the response and nothing to derive. Those read an operator-set
  * env var, and record `unmetered` until one is set. See `UNIT_PRICE_VARS`.

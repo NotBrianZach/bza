@@ -209,7 +209,7 @@ export async function POST(req: NextRequest) {
        * The reader loop below watches for it. See lib/apiCost.ts for why a
        * measured figure is the only acceptable one.
        */
-      usage: { include: true },
+      ...(useOpenRouter ? { usage: { include: true } } : {}),
     }),
   })
 

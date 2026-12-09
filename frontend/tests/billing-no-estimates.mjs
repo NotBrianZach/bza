@@ -119,6 +119,22 @@ function stripComments(src) {
     .replace(/(^|[^:])\/\/[^\n]*/g, '$1')
 }
 
+/**
+ * `usage: { include: true },` as an unconditional property in a request body.
+ *
+ * Only a defect in a file that can also call OpenAI, which REJECTS the
+ * parameter: `400 Unrecognized request argument supplied: usage`. Routes here
+ * choose their endpoint at runtime from `useOpenRouter`, so an unconditional
+ * flag in a shared body takes the fallback path down.
+ *
+ * This check exists because that shipped. /api/library-chat returned that 400
+ * in production on 2026-12-09 while typecheck, lint and the cost-literal check
+ * above were all green — it is an API contract, invisible to all three. The
+ * correct form is `...(useOpenRouter ? { usage: { include: true } } : {}),`
+ * which this pattern does not match, since it requires the bare property.
+ */
+const UNCONDITIONAL_USAGE = /^\s*usage:\s*\{\s*include:\s*true\s*\}\s*,/m
+
 let violations = 0
 let missing = 0
 const seen = new Map()
@@ -128,6 +144,21 @@ for (const root of ROOTS) {
     const rel = relative(FRONTEND, file).split('\\').join('/')
     if (EXEMPT_FILES.has(rel)) continue
     const src = stripComments(readFileSync(file, 'utf8'))
+
+    // The provider-flag check. Independent of the allowlist: there is no
+    // legitimate reason to send this unconditionally from a file that can
+    // reach OpenAI, so it has no exemptions.
+    if (src.includes('api.openai.com') && UNCONDITIONAL_USAGE.test(src)) {
+      violations++
+      console.error(
+        `FAIL ${rel}: sends \`usage: { include: true }\` unconditionally, and ` +
+        'this file can call api.openai.com.\n' +
+        '     OpenAI answers 400 "Unrecognized request argument supplied: ' +
+        'usage" — the fallback path breaks.\n' +
+        '     Use: ...(useOpenRouter ? { usage: { include: true } } : {}),',
+      )
+    }
+
     const hits = (src.match(LITERAL_COST) ?? []).length
     if (hits === 0) continue
     seen.set(rel, hits)

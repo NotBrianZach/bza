@@ -172,7 +172,7 @@ Return ONLY the markdown content.`
     const modelId = requestModel || (useOpenRouter ? 'anthropic/claude-haiku-4-5' : 'gpt-4o-mini')
 
     const cRes = await fetch(apiUrl, { method: 'POST', headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: modelId, messages: [{ role: 'system', content: checkPrompt }], max_tokens: 800, usage: { include: true } }) })
+      body: JSON.stringify({ model: modelId, messages: [{ role: 'system', content: checkPrompt }], max_tokens: 800, ...(useOpenRouter ? { usage: { include: true } } : {}) }) })
     if (!cRes.ok) return NextResponse.json({ error: 'Check failed' }, { status: 500 })
     const cData = await cRes.json()
     let content = cData.choices?.[0]?.message?.content?.trim() ?? ''
@@ -214,7 +214,7 @@ Return ONLY the markdown content for this one step.`
     const modelId = requestModel || (useOpenRouter ? 'anthropic/claude-haiku-4-5' : 'gpt-4o-mini')
 
     const sRes = await fetch(apiUrl, { method: 'POST', headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: modelId, messages: [{ role: 'system', content: stepPrompt }], max_tokens: 600, usage: { include: true } }) })
+      body: JSON.stringify({ model: modelId, messages: [{ role: 'system', content: stepPrompt }], max_tokens: 600, ...(useOpenRouter ? { usage: { include: true } } : {}) }) })
     if (!sRes.ok) return NextResponse.json({ error: 'Step generation failed' }, { status: 500 })
     const sData = await sRes.json()
     let content = sData.choices?.[0]?.message?.content?.trim() ?? ''
@@ -307,7 +307,7 @@ Return ONLY the markdown content. No code fences around the whole response.`
       messages: [{ role: 'system', content: systemPrompt }],
       max_tokens: 1200,
       // Makes OpenRouter return the real cost; see lib/apiCost.ts.
-      usage: { include: true },
+      ...(useOpenRouter ? { usage: { include: true } } : {}),
     }),
   })
 

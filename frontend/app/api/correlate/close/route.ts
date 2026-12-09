@@ -201,7 +201,7 @@ export async function POST(req: NextRequest) {
           // who asked for terse turns did not ask for a terse ending.
           max_tokens: 1200,
           // Makes OpenRouter return the real cost; see lib/apiCost.ts.
-          usage: { include: true },
+          ...(useOpenRouter ? { usage: { include: true } } : {}),
           // No `temperature`. Claude Sonnet 5 rejects a non-default value, so
           // this was being dropped or normalized upstream and had no effect —
           // see the turn route, where the same dead parameter was removed.

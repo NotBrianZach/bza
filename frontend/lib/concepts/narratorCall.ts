@@ -171,7 +171,7 @@ async function attempt(req: NarratorRequest, maxTokens: number): Promise<
         // Makes OpenRouter return the call's real cost, which is what the
         // billing below records. Without it every narrator call books as
         // `unmetered` — see lib/apiCost.ts, which allows no price literals.
-        usage: { include: true },
+        ...(useOpenRouter ? { usage: { include: true } } : {}),
       }),
       /* An abort looks like any other rejection, so the distinction is kept in
          the log line below rather than lost in one `catch`. */

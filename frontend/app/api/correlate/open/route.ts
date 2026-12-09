@@ -221,7 +221,7 @@ export async function POST(req: NextRequest) {
           max_tokens: MAX_TOKENS,
           reasoning: { effort: REASONING_EFFORT },
           // Makes OpenRouter return the real cost; see lib/apiCost.ts.
-          usage: { include: true },
+          ...(useOpenRouter ? { usage: { include: true } } : {}),
         }),
       })
     } catch (e) {
