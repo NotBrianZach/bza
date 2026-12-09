@@ -27,6 +27,32 @@
  * It also takes images (`text+image->text`) and carries a 1M context, so it is
  * not a downgrade on either axis that normally forces a dearer model.
  *
+ * ── THE LIST PRICE IS NOT WHAT WE ARE CHARGED. MEASURED. ──────────────────
+ *
+ * First live call through /api/library-chat, 2026-12-09: 986 prompt tokens,
+ * 3 completion tokens, and the cost OpenRouter actually reported was
+ *
+ *   0.00018000     reported by the provider
+ *   0.00002032     what the pricing block above computes
+ *   8.86x          the gap
+ *
+ * Unexplained, and recorded rather than smoothed over. Cache read was zero and
+ * output was three tokens, so neither accounts for it; a per-request minimum
+ * charge on the alias route is the most likely cause. `data.model` also came
+ * back as the ALIAS id rather than the resolved target, so the alias is not
+ * transparently rewritten and may well be priced as its own route.
+ *
+ * TWO CONSEQUENCES, both of which matter more than the puzzle:
+ *
+ *  1. The saving is real but smaller than the table says. The same call would
+ *     have cost 0.00100100 on claude-haiku-4.5 — so 5.6x cheaper in practice,
+ *     not 50x. Quote the measured figure, not the list.
+ *  2. This VINDICATES the ranking in lib/apiCost.ts `costFor`: the provider's
+ *     own number beats the published price list, and had the price-list branch
+ *     been used here it would have under-billed by 8.86x. The list is a
+ *     fallback for calls that report nothing, and it is the weaker source for a
+ *     reason that is now observed rather than argued.
+ *
  * ── THE TRADE THIS MAKES, STATED PLAINLY ──────────────────────────────────
  *
  * An alias that "always redirects to the latest" is a MOVING TARGET. The model

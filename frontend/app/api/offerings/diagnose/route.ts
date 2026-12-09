@@ -263,6 +263,75 @@ export async function GET(req: NextRequest) {
    * max_tokens 5 and a two-word prompt, so running this costs a fraction of a
    * cent. Still gated and still opt-in: it is a write against a paid API.
    */
+  /*
+   * `?models=a,b,c` — the same tiny completion against several model ids, with
+   * the cost each reports, so two ids can be COMPARED rather than reasoned about.
+   *
+   * Added to answer one question. `~deepseek/deepseek-flash-latest` reported a
+   * cost 8.86x its own published pricing block on its first real call: 986
+   * prompt tokens charged at 0.00018000 where the list computes 0.00002032. The
+   * candidate explanations — a per-request minimum, the alias being priced as
+   * its own route, or the published block being a placeholder — are
+   * distinguishable only by asking the alias and the dated model it points at
+   * the SAME question.
+   *
+   * TWO PROMPT SIZES per model, which is the part that decides it: a fixed
+   * per-request floor shows up as a cost that barely moves between them, while
+   * a genuine rate difference scales with the token count. One size could not
+   * tell those apart, which is why the first measurement could not either.
+   *
+   *   curl ".../diagnose?key=$KEY&provider=__none__\
+   *         &models=~deepseek/deepseek-flash-latest,deepseek/deepseek-v4.1-flash-1017"
+   */
+  const modelsParam = req.nextUrl.searchParams.get('models')
+  if (modelsParam) {
+    const orKey = process.env.OPENROUTER_API_KEY
+    const sizes = [
+      { label: 'short', content: 'say ok' },
+      { label: 'long', content: `say ok. ${'context padding. '.repeat(200)}` },
+    ]
+    for (const model of modelsParam.split(',').map(s => s.trim()).filter(Boolean).slice(0, 6)) {
+      for (const size of sizes) {
+        const started = Date.now()
+        const row: any = { provider: `model:${model}`, variant: size.label, attempt: 1 }
+        if (!orKey) { row.threw = 'OPENROUTER_API_KEY not set here'; results.push(row); continue }
+        try {
+          const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${orKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              model,
+              max_tokens: 5,
+              usage: { include: true },
+              messages: [{ role: 'user', content: size.content }],
+            }),
+          })
+          const data: any = await res.json().catch(() => null)
+          const u = data?.usage ?? {}
+          row.status = res.status
+          row.ms = Date.now() - started
+          // What the response says RAN, which for an alias may differ from what
+          // was asked for. That difference is half the question.
+          row.modelReported = data?.model ?? null
+          row.promptTokens = u.prompt_tokens ?? null
+          row.completionTokens = u.completion_tokens ?? null
+          row.costReported = typeof u.cost === 'number' ? u.cost : null
+          row.costDetails = u.cost_details ?? null
+          const tot = (u.prompt_tokens ?? 0) + (u.completion_tokens ?? 0)
+          row.usdPerToken = row.costReported !== null && tot > 0
+            ? Number((row.costReported / tot).toExponential(4))
+            : null
+          if (!data?.usage) row.bodyPrefix = JSON.stringify(data ?? '').slice(0, 140)
+        } catch (e: any) {
+          row.status = null
+          row.ms = Date.now() - started
+          row.threw = String(e?.message ?? e).slice(0, 200)
+        }
+        results.push(row)
+      }
+    }
+  }
+
   if (req.nextUrl.searchParams.get('cost') === '1') {
     const started = Date.now()
     const row: any = { provider: 'openrouter-usage-shape', variant: 'usage.include', attempt: 1 }
