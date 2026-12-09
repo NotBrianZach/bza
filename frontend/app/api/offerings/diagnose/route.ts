@@ -237,6 +237,74 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  // ── Does the provider tell us what a call cost? ──────────────────────────
+  /*
+   * `?cost=1` makes one deliberately tiny OpenRouter completion asking for
+   * `usage: { include: true }`, and reports back the usage block's shape.
+   *
+   * This decides the design of cost accounting, which is why it is worth a
+   * probe rather than an assumption. `logUsage` records `base_cost` with a 2×
+   * `markup_multiplier`, and `charged_cost` is a GENERATED column over the two —
+   * so `base_cost` lands on a real invoice. Today every caller passes a
+   * hardcoded guess (0.015 for tts, 0.005 for a correlate turn, 0.0002 for
+   * chat), and eight paid call sites pass nothing at all.
+   *
+   * If OpenRouter returns a real `cost` here, every Anthropic-routed call can be
+   * billed from the provider's own number and no Anthropic price table has to
+   * exist in this repo — which matters because a stale hardcoded rate silently
+   * over- or under-charges people and nothing in a test would notice. If it does
+   * not, the rate table is unavoidable and needs a human to check its numbers.
+   *
+   * Reports the usage KEYS as well as the values, because the field name is the
+   * thing that gets this wrong: `providerUsage` in the correlate turn route
+   * already carries a comment about having reported a cache write of zero for
+   * exactly this reason — it guessed the spelling instead of reading a response.
+   *
+   * max_tokens 5 and a two-word prompt, so running this costs a fraction of a
+   * cent. Still gated and still opt-in: it is a write against a paid API.
+   */
+  if (req.nextUrl.searchParams.get('cost') === '1') {
+    const started = Date.now()
+    const row: any = { provider: 'openrouter-usage-shape', variant: 'usage.include', attempt: 1 }
+    const orKey = process.env.OPENROUTER_API_KEY
+    if (!orKey) {
+      row.threw = 'OPENROUTER_API_KEY not set here'
+    } else {
+      try {
+        const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${orKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: process.env.LIBRARIAN_MODEL || 'anthropic/claude-haiku-4-5',
+            max_tokens: 5,
+            usage: { include: true },
+            messages: [{ role: 'user', content: 'say ok' }],
+          }),
+        })
+        const data: any = await res.json().catch(() => null)
+        row.status = res.status
+        row.ms = Date.now() - started
+        row.model = data?.model ?? null
+        const u = data?.usage ?? null
+        row.usageKeys = u ? Object.keys(u) : null
+        // The whole question, in one field.
+        row.costReported = typeof u?.cost === 'number' ? u.cost : null
+        row.promptTokens = u?.prompt_tokens ?? null
+        row.completionTokens = u?.completion_tokens ?? null
+        // Nested details carry the cache and reasoning counts, and their
+        // spellings differ by provider — see providerUsage.
+        row.promptDetails = u?.prompt_tokens_details ?? null
+        row.completionDetails = u?.completion_tokens_details ?? null
+        if (!u) row.bodyPrefix = JSON.stringify(data ?? '').slice(0, 140)
+      } catch (e: any) {
+        row.status = null
+        row.ms = Date.now() - started
+        row.threw = String(e?.message ?? e).slice(0, 200)
+      }
+    }
+    results.push(row)
+  }
+
   return NextResponse.json({
     // Which colo answered. A refusal is often specific to one, and without this a
     // retry that happens to land elsewhere looks like the bug fixing itself.
