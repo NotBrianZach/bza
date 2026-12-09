@@ -169,6 +169,74 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  // ── Web search ───────────────────────────────────────────────────────────
+  /*
+   * `?jina=1` asks whether this app has a usable web search provider.
+   *
+   * It is here rather than in a route of its own because this file already owns
+   * the only honest way to ask: with the production key, from inside the Worker.
+   * Neither half is available on a laptop. `JINA_API_KEY` is a sops secret whose
+   * age identity is not on the dev host, and `s.jina.ai` answers
+   *
+   *   401 AuthenticationRequiredError … blocked from performing anonymous
+   *   queries due to bad network reputation (AS7018)
+   *
+   * to an unauthenticated request from a home ISP, so a local probe cannot
+   * distinguish "the key is wrong" from "this IP is blocked".
+   *
+   * The question matters because `r.jina.ai` — already the Jina product this app
+   * uses, in app/api/fetch-url/route.ts — is a *reader*: give it a URL, get
+   * markdown. `s.jina.ai` is a *search*, and a key that works for one does not
+   * necessarily cover the other. Anything that proposes sources for a reading
+   * plan needs the search half, and a model recalling URLs from memory instead
+   * is the exact failure lib/librarian/surfaces.ts exists to prevent.
+   *
+   * NOT in PROBES, for two reasons. PROBES runs every entry under both
+   * UA_VARIANTS, which would make four search calls per request — and search
+   * calls draw on a token balance, unlike the free catalogues above. And a UA
+   * variant is meaningless for a request carrying a bearer token.
+   *
+   * The second query must MISS. A provider that answers a plausible-looking
+   * result set to deliberate nonsense is worse than one that is down, because
+   * it would feed invented sources into a plan while looking healthy. Checking
+   * only the happy path cannot tell those apart.
+   */
+  if (req.nextUrl.searchParams.get('jina') === '1') {
+    const jinaKey = process.env.JINA_API_KEY
+    const queries: { label: string; q: string; expect: 'hits' | 'zero' }[] = [
+      { label: 'jina-search', q: 'linear algebra for 3d graphics textbook', expect: 'hits' },
+      { label: 'jina-search-miss', q: 'zzqx glorbnax treatise on wimbulation 7741', expect: 'zero' },
+    ]
+    for (const { label, q, expect } of queries) {
+      const started = Date.now()
+      const row: any = { provider: label, variant: jinaKey ? 'bearer' : 'anonymous', attempt: 1, expect }
+      try {
+        const res = await fetch(`https://s.jina.ai/?q=${encodeURIComponent(q)}`, {
+          headers: {
+            Accept: 'application/json',
+            ...(jinaKey ? { Authorization: `Bearer ${jinaKey}` } : {}),
+          },
+        })
+        const body = await res.text()
+        row.status = res.status
+        row.ms = Date.now() - started
+        row.bytes = body.length
+        row.bodyPrefix = body.slice(0, 140).replace(/\s+/g, ' ')
+        try {
+          const parsed = JSON.parse(body) as { data?: { title?: string; url?: string }[] }
+          row.resultCount = Array.isArray(parsed.data) ? parsed.data.length : null
+          row.firstTitle = parsed.data?.[0]?.title?.slice(0, 80) ?? null
+          row.firstUrl = parsed.data?.[0]?.url?.slice(0, 120) ?? null
+        } catch { row.resultCount = null }
+      } catch (e: any) {
+        row.status = null
+        row.ms = Date.now() - started
+        row.threw = String(e?.message ?? e).slice(0, 200)
+      }
+      results.push(row)
+    }
+  }
+
   return NextResponse.json({
     // Which colo answered. A refusal is often specific to one, and without this a
     // retry that happens to land elsewhere looks like the bug fixing itself.
