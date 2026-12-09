@@ -12,7 +12,7 @@ import { booksQueries } from '@/lib/queries'
 import { getLocalBooks, deleteLocalBook, getStorageUsage } from '@/lib/localStorage'
 import BookCard from '@/components/BookCard'
 import Link from 'next/link'
-import { Plus, BookOpen, Image as ImageIcon, HardDrive, CreditCard, Search, PuzzleIcon, GraduationCap, Clock, SlidersHorizontal, Eye, EyeOff, ChevronUp, ChevronDown, Trash2, Calculator, Download, Settings, Menu, LayoutGrid, List, Loader2, Shuffle, Sigma, ArrowRight } from 'lucide-react'
+import { Plus, BookOpen, Image as ImageIcon, HardDrive, CreditCard, Search, GraduationCap, Clock, SlidersHorizontal, Eye, EyeOff, ChevronUp, ChevronDown, Trash2, Calculator, Download, Settings, Menu, LayoutGrid, List, Loader2, Shuffle, Sigma, ArrowRight } from 'lucide-react'
 import { billingQueries, quizQueries, settingsQueries, UserPrefs } from '@/lib/queries'
 import { bookmarksQueries } from '@/lib/queries/bookmarks'
 import type { PageBookmark } from '@/lib/queries/types'
@@ -285,7 +285,6 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null)
   const [storageUsage, setStorageUsage] = useState({ used: 0, total: 0, percentage: 0 })
 const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(null)
-  const [extensionInstalled, setExtensionInstalled] = useState(true) // optimistic until checked
   const [dueCardCount, setDueCardCount] = useState(0)
   const [prefs, setPrefs] = useState<UserPrefs | null>(null)
   const [cardSizes, setCardSizes] = useState<CardSizes>(DEFAULT_CARD_SIZES)
@@ -468,16 +467,6 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
     ;[next[idx], next[swap]] = [next[swap], next[idx]]
     updateSections(next)
   }
-
-  useEffect(() => {
-    // Give the content script a moment to set the marker, then check
-    const timer = setTimeout(() => {
-      setExtensionInstalled(
-        document.documentElement.dataset.aireadalongExt === '1'
-      )
-    }, 800)
-    return () => clearTimeout(timer)
-  }, [])
 
   const checkAuthAndLoadData = async () => {
     if (loadingRef.current) return
@@ -1026,16 +1015,16 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
             <div className="flex items-center gap-2 sm:gap-3">
               {/* Desktop-only buttons */}
               <div className="hidden sm:flex items-center gap-3">
-                {!extensionInstalled && (
-                  <a
-                    href="/extension"
-                    className="flex items-center gap-1.5 text-xs font-medium text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 rounded-full px-3 py-1.5 hover:bg-purple-100 dark:hover:bg-purple-900/40 transition-colors"
-                    title="Get the browser extension to save pages and YouTube videos"
-                  >
-                    <PuzzleIcon size={13} />
-                    Get Capture Extension
-                  </a>
-                )}
+                {/* The "Get Capture Extension" pill was here, shown to anyone
+                    whose document carried no `data-aireadalong-ext` marker.
+                    Removed because the extension is not being developed: the
+                    header's job is to offer the things worth doing today, and
+                    an install prompt for a parked feature was the most
+                    prominent of them to a first-time visitor.
+                    app/extension/page.tsx is deliberately still routed, so
+                    anyone already running it keeps a page explaining it — this
+                    drops the invitation, not the extension. The marker check
+                    went with it; nothing else read that dataset key. */}
                 {isAuthenticated && (
                   <button
                     /* Cleared, so the drawer's own button lands where it
@@ -1653,6 +1642,20 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
           })}
         </div>
       </div>
+
+      {/* The home page's only outbound link to any of the three static pages.
+          All of them were unreachable from here: /privacy was linked from
+          signup and the extension page and nowhere else, /terms was linked from
+          signup to a route that did not exist at all, and /about would have
+          landed the same way. A line of small text rather than a real footer,
+          because there is no third column to put in one. */}
+      <footer className="container mx-auto px-4 pb-10 pt-6 text-center text-xs text-gray-400 dark:text-gray-500">
+        <Link href="/about" className="hover:text-gray-600 dark:hover:text-gray-300">What this is for</Link>
+        <span className="mx-2">·</span>
+        <Link href="/terms" className="hover:text-gray-600 dark:hover:text-gray-300">Terms</Link>
+        <span className="mx-2">·</span>
+        <Link href="/privacy" className="hover:text-gray-600 dark:hover:text-gray-300">Privacy</Link>
+      </footer>
 
       {isAuthenticated && (
         <MetaDrawer
