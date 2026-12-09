@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { logProviderCall } from '@/lib/apiCost'
+import { CHAT_MODEL } from '@/lib/models'
 import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 import { librarianContext, sectionsNeeded } from '@/lib/librarian/context'
 import { describeSurfaces } from '@/lib/librarian/surfaces'
@@ -199,10 +200,31 @@ You can also discuss their suggested feed and their maths practice when the sect
   ]
 
   // Determine provider and model from request or defaults
-  const useOpenRouter = requestProvider === 'openrouter' ? !!openrouterKey : (requestModel?.includes('/') ? !!openrouterKey : !openaiKey && !!openrouterKey)
+  /*
+   * OpenRouter is preferred whenever a key exists, which is what every other
+   * route in this app does and what this one uniquely did not.
+   *
+   * The old expression ended `: !openaiKey && !!openrouterKey` — OpenRouter only
+   * if OpenAI was NOT configured. Both are configured in production, so the
+   * default path was OpenAI with the bare model id `gpt-4o-mini`, and that had
+   * two consequences measured on 2026-12-09:
+   *
+   *  - It was the one route billing NOTHING for real work. OpenAI reports no
+   *    cost, so `logProviderCall` books `unmetered`; a probe recorded 959 prompt
+   *    tokens at a base_cost of zero. The price-list fallback could not rescue
+   *    it either, because the bare `gpt-4o-mini` does not match OpenRouter's
+   *    canonical `openai/gpt-4o-mini` — the same alias trap as
+   *    `claude-haiku-4-5` versus `claude-haiku-4.5`.
+   *  - It made this route the only one whose provider nobody could predict from
+   *    reading the others.
+   *
+   * An explicit `provider: 'openai'` from the client is still honoured, and the
+   * OpenAI fallback below still catches an OpenRouter failure.
+   */
+  const useOpenRouter = requestProvider === 'openai' ? false : !!openrouterKey
   const apiUrl = useOpenRouter ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions'
   const apiKey = useOpenRouter ? openrouterKey : openaiKey
-  const modelId = requestModel || (useOpenRouter ? 'anthropic/claude-haiku-4-5' : 'gpt-4o-mini')
+  const modelId = requestModel || (useOpenRouter ? CHAT_MODEL : 'gpt-4o-mini')
 
   if (!apiKey) return NextResponse.json({ error: 'No AI API key configured' }, { status: 500 })
 

@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextRequest, NextResponse } from 'next/server'
 import { logProviderCall } from '@/lib/apiCost'
 import { checkQuota } from '@/lib/apiQuota'
+import { CHAT_MODEL } from '@/lib/models'
 import { serverData } from '@/lib/supabaseSchema'
 
 /**
@@ -96,4 +97,4 @@ export async function POST(req: NextRequest) {
 }
 
 /** One literal, so the billing record and the request cannot name different models. */
-const MODEL = 'openai/gpt-4o-mini'
+const MODEL = CHAT_MODEL
