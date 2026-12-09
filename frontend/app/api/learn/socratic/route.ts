@@ -146,7 +146,6 @@ export async function POST(req: NextRequest) {
     maxTokens: MAX_TOKENS,
     userId,
     endpoint: 'learn-socratic',
-    cost: 0.0004,
   })
 
   if (!outcome.ok) {

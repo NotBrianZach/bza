@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getUserFromToken, checkQuota, logUsage } from '@/lib/apiQuota'
+import { logUnitCall } from '@/lib/apiCost'
+import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 import { openaiVoiceFor } from '@/lib/correlate/voices'
 
 /** What we ask OpenAI for. `tts-1` and not `gpt-4o-mini-tts` because that is
- *  what the worker has always used and what `logUsage` below is priced against
- *  — changing the model is a cost change and belongs in its own commit. */
+ *  what the worker has always used — changing the model is a cost change and
+ *  belongs in its own commit. (This used to add "and what `logUsage` below is
+ *  priced against"; nothing is priced against the model here any more, since
+ *  billing is per character against an operator-set rate.) */
 const TTS_MODEL = 'tts-1'
 
 /**
@@ -89,7 +92,22 @@ export async function POST(req: NextRequest) {
   }
 
   const audioBuffer = await res.arrayBuffer()
-  if (userId) logUsage(userId, 0.015, { model: TTS_MODEL, endpoint: 'tts' })
+  /*
+   * Per character, which is how the upstream bills it, rather than the flat
+   * 0.015 this used to record.
+   *
+   * That estimate was the largest in the codebase and the least defensible: a
+   * one-line caption and a full page cost the same under it. The character
+   * count is exact and known here, so it is always recorded; whether it is
+   * PRICED depends on `TTS_CHARACTER_USD` being set, and until it is the row
+   * books as `unmetered` with the units intact — so a real figure from an
+   * invoice can be applied retroactively.
+   *
+   * Not `logProviderCall`: the response is audio. There is no usage block to
+   * read, and the OpenRouter model list carries no tts entry (checked), so
+   * there is no vendor price endpoint to fall back on either.
+   */
+  if (userId) await logUnitCall(userId, 'ttsCharacter', text.length, { model: TTS_MODEL, endpoint: 'tts' })
   return new NextResponse(audioBuffer, {
     headers: {
       'Content-Type': 'audio/mpeg',

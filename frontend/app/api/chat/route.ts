@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server'
-import { getUserFromToken, checkQuota, logUsage } from '@/lib/apiQuota'
+import { logProviderCall } from '@/lib/apiCost'
+import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 
 /**
  * Streaming chat API route for book conversations, and for a thing in play.
@@ -201,6 +202,14 @@ export async function POST(req: NextRequest) {
       messages: apiMessages,
       stream: true,
       max_tokens: 2048,
+      /*
+       * Asks for the cost, which on a STREAM arrives differently: not on the
+       * response body — there isn't one — but as a final SSE chunk carrying a
+       * `usage` block and an empty `choices` array, after the content is done.
+       * The reader loop below watches for it. See lib/apiCost.ts for why a
+       * measured figure is the only acceptable one.
+       */
+      usage: { include: true },
     }),
   })
 
@@ -221,6 +230,16 @@ export async function POST(req: NextRequest) {
       const reader = response.body!.getReader()
       let buffer = ''
       let totalContent = ''
+      /**
+       * The usage block from the stream's final chunk, if it sends one.
+       *
+       * Held rather than acted on immediately, because it arrives AFTER the
+       * last content delta and the billing call is below the loop. Stays null
+       * when the provider sends no such chunk, which books the call
+       * `unmetered` — the honest outcome, and distinguishable in the data from
+       * a call that was never recorded at all.
+       */
+      let streamUsage: unknown = null
 
       try {
         while (true) {
@@ -241,6 +260,12 @@ export async function POST(req: NextRequest) {
 
             try {
               const parsed = JSON.parse(data)
+              // The usage chunk. It has no delta, so it must be picked up here
+              // rather than inferred from the content — and it is read on every
+              // chunk that carries one, keeping the last, because the field is
+              // documented to arrive at the end and guessing which chunk is the
+              // end is how this would break on a provider that moves it.
+              if (parsed.usage) streamUsage = parsed.usage
               const delta = parsed.choices?.[0]?.delta?.content
               if (delta) {
                 totalContent += delta
@@ -269,10 +294,16 @@ export async function POST(req: NextRequest) {
         // api_usage and checkQuota gates free-tier users on spend_this_month, so
         // chat, the highest-volume endpoint, stopped counting against the limit.
         //
-        // The flat estimate is the convention here (library-chat uses 0.002, tts
-        // 0.015) because logUsage hardcodes input_tokens/output_tokens to 0 and
-        // has nowhere to put a real count. 0.0002 rather than a guess: it is the
-        // mean of the 1063 chat rows logged while this worked (0.2007 total).
+        // THE ESTIMATE IS GONE. It was 0.0002 — "the mean of the 1063 chat rows
+        // logged while this worked (0.2007 total)" — which was the best figure
+        // available at the time and still only a historical average applied to
+        // a call whose actual cost nobody measured. It also hardened a circular
+        // error: those 1063 rows were themselves written by whatever estimate
+        // preceded them, so the mean was an average of guesses.
+        //
+        // The request now asks for the real figure and the reader loop above
+        // captures it off the stream's final chunk. A stream that sends no
+        // usage chunk books `unmetered` rather than falling back to an average.
         //
         // AWAITED, and that is the second half of the bug. Fixing the signature
         // alone changed nothing: this sits immediately before
@@ -296,7 +327,7 @@ export async function POST(req: NextRequest) {
             // they have different cost shapes (a game selection is short, a
             // book page is not) and rolling them together would make either
             // one unreadable in the usage table.
-            await logUsage(userId, 0.0002, {
+            await logProviderCall(userId, { usage: streamUsage, model: modelId }, {
               model: modelId,
               endpoint: about ? 'correlate-chat' : 'chat',
             })

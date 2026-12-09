@@ -342,7 +342,6 @@ export async function POST(req: NextRequest) {
     maxTokens: MAX_TOKENS,
     userId,
     endpoint: 'learn-table',
-    cost: 0.0008,
   })
 
   if (!outcome.ok) {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getUserFromToken, checkQuota, logUsage } from '@/lib/apiQuota'
+import { logProviderCall } from '@/lib/apiCost'
+import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 
 /**
  * Parse manga/comic page images through a vision model.
@@ -88,6 +89,9 @@ Return valid JSON in this format:
         ],
         max_tokens: 4096,
         response_format: { type: 'json_object' },
+        // A vision call's cost depends on the image, so it is read rather than
+        // assumed. See lib/apiCost.ts.
+        usage: { include: true },
       }),
     })
 
@@ -100,22 +104,28 @@ Return valid JSON in this format:
     const content = data.choices?.[0]?.message?.content || '{}'
 
     if (userId) {
-      // Same stale-signature bug as app/api/chat/route.ts — see the note there.
-      // This one never logged at all: api_usage has no 'manga-parse' endpoint_type
-      // row in its entire history, so unlike chat there is no observed mean to
-      // anchor an estimate to.
-      //
-      // 0.002, matching library-chat, rather than chat's 0.0002: this is a
-      // vision call over a page image and is the more expensive request of the
-      // two. Deliberately the conservative direction — over-estimating spends a
-      // free-tier user's quota slightly fast, under-estimating lets it leak,
-      // which is the failure that has been running for months.
-      // Awaited for the same reason as chat: an un-awaited promise here depends
-      // on the isolate outliving the response, which on Workers is not
-      // guaranteed. There is work after this call today, so it would probably
-      // survive — "probably" being exactly what made the chat break invisible.
+      /*
+       * The estimate here needed the longest justification of any of them, and
+       * that was the tell.
+       *
+       * It read 0.002 — "matching library-chat, rather than chat's 0.0002: this
+       * is a vision call over a page image and is the more expensive request of
+       * the two... deliberately the conservative direction". All true, and all
+       * reasoning about a number instead of reading one. A vision call's cost
+       * depends on the image's dimensions, so no single figure is right for it:
+       * the same endpoint is cheap on a thumbnail and expensive on a spread.
+       *
+       * The provider knows. `usage: { include: true }` on the request makes it
+       * say so, and lib/apiCost.ts records what it says.
+       *
+       * Awaited, which the previous comment was right about and is kept: an
+       * un-awaited promise here depends on the isolate outliving the response,
+       * which on Workers is not guaranteed. There is work after this call
+       * today, so it would probably survive — "probably" being exactly what
+       * made the equivalent break in chat invisible.
+       */
       try {
-        await logUsage(userId, 0.002, { model: modelId, endpoint: 'manga-parse' })
+        await logProviderCall(userId, data, { model: modelId, endpoint: 'manga-parse' })
       } catch {
         // Never fail a parse the caller already paid for.
       }

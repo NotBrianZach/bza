@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { getUserFromToken, checkQuota, logUsage } from '@/lib/apiQuota'
+import { logProviderCall } from '@/lib/apiCost'
+import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 import { getGame } from '@/lib/correlate/games'
 import { buildClosingPrompt, parseJsonObject, type TurnContext } from '@/lib/correlate/prompt'
 import {
@@ -199,14 +200,18 @@ export async function POST(req: NextRequest) {
           // said *per turn*, and this is one piece of writing per game — a player
           // who asked for terse turns did not ask for a terse ending.
           max_tokens: 1200,
+          // Makes OpenRouter return the real cost; see lib/apiCost.ts.
+          usage: { include: true },
           // No `temperature`. Claude Sonnet 5 rejects a non-default value, so
           // this was being dropped or normalized upstream and had no effect —
           // see the turn route, where the same dead parameter was removed.
         }),
       })
       if (res.ok) {
-        logUsage(userId, 0.004, { model: modelId, endpoint: 'correlate-close' })
         const data = await res.json()
+        // After the parse: the cost is IN the body, so logging before it read
+        // nothing.
+        logProviderCall(userId, data, { model: modelId, endpoint: 'correlate-close' })
         const parsed = parseJsonObject(data?.choices?.[0]?.message?.content ?? '')
         const text = typeof parsed?.closing === 'string' ? parsed.closing.trim() : ''
         if (text) closing = text

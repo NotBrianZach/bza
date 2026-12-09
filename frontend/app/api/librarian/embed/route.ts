@@ -172,7 +172,10 @@ export async function POST(req: NextRequest) {
   for (let i = 0; i < pending.length; i += BATCH) {
     const chunk = pending.slice(i, i + BATCH)
     try {
-      const vectors = await embed(chunk.map(c => c.text))
+      // Billed to the owner of the library being embedded. A backfill over a
+      // large library is the most expensive single thing this endpoint does, and
+      // it was previously free of charge to the platform.
+      const vectors = await embed(chunk.map(c => c.text), userId)
       const rows = chunk.map((c, j) => ({
         book_id: c.id,
         user_id: userId,

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { getUserFromToken, checkQuota, logUsage } from '@/lib/apiQuota'
+import { logProviderCall } from '@/lib/apiCost'
+import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 import { serverData } from '@/lib/supabaseSchema'
 import { getGame } from '@/lib/correlate/games'
 import { getMedium, isComposed, playableMedia, availableMedia } from '@/lib/correlate/media'
@@ -219,6 +220,8 @@ export async function POST(req: NextRequest) {
           ],
           max_tokens: MAX_TOKENS,
           reasoning: { effort: REASONING_EFFORT },
+          // Makes OpenRouter return the real cost; see lib/apiCost.ts.
+          usage: { include: true },
         }),
       })
     } catch (e) {
@@ -231,7 +234,7 @@ export async function POST(req: NextRequest) {
       return null
     }
     const data = await res.json().catch(() => null)
-    logUsage(userId, 0.001, { model: modelId, endpoint: 'correlate-open' })
+    logProviderCall(userId, data, { model: modelId, endpoint: 'correlate-open' })
     return data
   }
 

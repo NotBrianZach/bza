@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { logProviderCall } from '@/lib/apiCost'
 import { serverData } from '@/lib/supabaseSchema'
 import { EMBEDDING_MODEL, embed, toVectorLiteral } from './embeddings'
 
@@ -65,7 +66,9 @@ function db() {
  * migration 81 and the one line in this file that must never be "simplified".
  */
 async function searchLibrary(userId: string, description: string, limit: number) {
-  const [vector] = await embed([description])
+  // The user is threaded through so the embedding call lands on their bill like
+  // the completions do — a task that searches its library costs two providers.
+  const [vector] = await embed([description], userId)
   const { data, error } = await db().rpc('match_books', {
     match_user_id: userId,
     query_embedding: toVectorLiteral(vector),
@@ -186,6 +189,18 @@ export async function runTask(task: TaskRow): Promise<RunResult> {
         messages,
         ...(tools.length ? { tools } : {}),
         max_tokens: 1200,
+        /*
+         * Asks OpenRouter to return what the call cost, which is the only
+         * reason this can be billed at all — lib/apiCost.ts allows no price
+         * literals, so a call that does not report its cost is recorded
+         * `unmetered` and charged nothing.
+         *
+         * Sent unconditionally. OpenAI ignores the key, which is exactly why
+         * the `gpt-4o-mini` fallback path above books as unmetered: that branch
+         * only runs when OPENROUTER_API_KEY is unset, and the fix is to set it
+         * rather than to invent a rate here.
+         */
+        usage: { include: true },
       }),
       cache: 'no-store',
       signal: AbortSignal.timeout(90_000),
@@ -195,6 +210,22 @@ export async function runTask(task: TaskRow): Promise<RunResult> {
       return { status: 'failed', citedBookIds: [...cited], error: `model returned ${res.status} ${body.slice(0, 200)}` }
     }
     const data = await res.json() as any
+    /*
+     * Billed per STEP, before the response is inspected.
+     *
+     * This loop runs up to MAX_STEPS times and every iteration is a separate
+     * paid completion, so billing once per run would under-count a task that
+     * used its tools by up to a factor of four. Logging here also covers the
+     * early returns below — an empty answer or a missing message still burned
+     * the tokens it burned, which is the same argument callNarrator makes for
+     * billing a failed attempt.
+     *
+     * This is the call site the whole of lib/apiCost.ts was written for. It runs
+     * unattended on a timer with nobody watching, MAX_STEPS is described in this
+     * file as "a cost control, not a style choice", and until 2026-12-09 the
+     * cost it was controlling was never recorded anywhere.
+     */
+    await logProviderCall(task.user_id, data, { model, endpoint: 'librarian-task' })
     const msg = data.choices?.[0]?.message
     if (!msg) return { status: 'failed', citedBookIds: [...cited], error: 'model returned no message' }
     messages.push(msg)

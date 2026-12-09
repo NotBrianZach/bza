@@ -118,7 +118,6 @@ export async function POST(req: NextRequest) {
     maxTokens: MAX_TOKENS,
     userId,
     endpoint: 'learn-narrate',
-    cost: 0.0006,
   })
 
   if (!outcome.ok) {

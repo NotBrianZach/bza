@@ -1,4 +1,4 @@
-import { logUsage } from '@/lib/apiQuota'
+import { logProviderCall } from '@/lib/apiCost'
 
 /**
  * One call to the model behind the narrating surfaces, made the way the
@@ -86,7 +86,13 @@ export interface NarratorRequest {
   /** Billing, which only the caller knows the shape of. */
   userId: string
   endpoint: string
-  cost: number
+  /*
+   * `cost: number` used to live here and five routes each passed their own
+   * guess. It is gone: lib/apiCost.ts permits no estimates, the request below
+   * asks OpenRouter for the real figure, and a caller has no way of knowing what
+   * a call cost before making it. Nothing replaces it — the number comes out of
+   * the response now.
+   */
   /**
    * How much private deliberation to allow. `low` everywhere so far; raise it
    * for a surface whose output genuinely is a conclusion rather than prose.
@@ -117,6 +123,18 @@ interface ProviderUsage {
   completion_tokens?: number
   reasoning_tokens?: number
   completion_tokens_details?: { reasoning_tokens?: number }
+  /*
+   * The two additions below are PASSTHROUGH, not fields this file reads.
+   *
+   * `billed` hands these blocks to `logProviderCall`, which extracts every
+   * count and the cost itself. Narrowing the type here would silently drop
+   * them: a `cost` that never reached the extractor would book every narrator
+   * call as `unmetered` while the request was dutifully asking for it, and the
+   * symptom would be a zero-cost table rather than an error. That is the same
+   * class of mistake lib/apiCost.ts's `cacheWrite` comment records.
+   */
+  cost?: number
+  prompt_tokens_details?: { cached_tokens?: number; cache_write_tokens?: number }
 }
 
 async function attempt(req: NarratorRequest, maxTokens: number): Promise<
@@ -150,6 +168,10 @@ async function attempt(req: NarratorRequest, maxTokens: number): Promise<
         ],
         max_tokens: maxTokens,
         reasoning: { effort: req.effort ?? 'low' },
+        // Makes OpenRouter return the call's real cost, which is what the
+        // billing below records. Without it every narrator call books as
+        // `unmetered` — see lib/apiCost.ts, which allows no price literals.
+        usage: { include: true },
       }),
       /* An abort looks like any other rejection, so the distinction is kept in
          the log line below rather than lost in one `catch`. */
@@ -237,10 +259,13 @@ export async function callNarrator(req: NarratorRequest): Promise<NarratorOutcom
    * written to find.
    */
   for (const u of billed) {
-    await logUsage(req.userId, req.cost, { model: req.model, endpoint: req.endpoint }, {
-      input: u.prompt_tokens,
-      output: u.completion_tokens,
-    })
+    /*
+     * Wrapped back into `{ usage }` because `logProviderCall` takes a response
+     * body and reads the block out itself — one extractor, so a caller cannot
+     * disagree with it about field names. `attempt` keeps only the usage block,
+     * not the whole body, which is all the billing path needs.
+     */
+    await logProviderCall(req.userId, { usage: u }, { model: req.model, endpoint: req.endpoint })
   }
 
   return final

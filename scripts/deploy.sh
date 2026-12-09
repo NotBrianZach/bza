@@ -105,6 +105,35 @@ if [ -z "$SHA" ]; then
   exit 1
 fi
 
+# ── Billing gate ─────────────────────────────────────────────────────────────
+#
+# Refuses to ship a build in which anything bills a user a number a human typed.
+# tests/billing-no-estimates.mjs states the rule; this is what makes it bite.
+#
+# WHY IN THE DEPLOY PATH AND NOT ONLY IN A SUITE. `api_usage.charged_cost` is a
+# GENERATED column over `base_cost`, so a hardcoded cost at a call site is money
+# on a real invoice, and it fails silently in both directions — a stale rate
+# produces a plausible bill with no error and no drift anybody notices. Nothing
+# else in this repo runs the suites automatically, so a check that is not here is
+# a check that runs when somebody remembers.
+#
+# FIRST, before BUILD_SHA is stamped. A failed gate must leave no trace: the
+# stamp is a mutation of templedb state, and setting it for a build that is then
+# refused leaves the var naming a deploy that never happened — which is exactly
+# the stale-stamp confusion verify-live-sha.sh exists to resolve.
+#
+# Node only, no node_modules, no network — the check reads source text. So it
+# cannot be the reason a deploy fails for an unrelated reason, which is the
+# usual objection to putting a test in a deploy path.
+echo "→ Billing gate: no hardcoded cost estimates"
+if ! node "$(dirname "$0")/../frontend/tests/billing-no-estimates.mjs"; then
+  echo "ERROR: refusing to deploy — see the failures above." >&2
+  echo "       A cost that reaches api_usage.base_cost must come from the" >&2
+  echo "       provider, the vendor price list, or an operator-set unit price." >&2
+  echo "       See frontend/lib/apiCost.ts." >&2
+  exit 1
+fi
+
 # BUILD_SHA has to be a var on this path: `templedb deploy project` builds in its
 # own working dir with env injected from the DB, so exporting it in this shell
 # would not reach the build. deploy_bza_web.sh takes the other route and exports it

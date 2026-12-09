@@ -1,4 +1,5 @@
 import { createHash } from 'crypto'
+import { logProviderCall } from '@/lib/apiCost'
 
 /**
  * Embeddings over the library, for "which of my books relates to this".
@@ -77,7 +78,7 @@ export class EmbeddingUnavailable extends Error {
  * Postgres type error naming neither the model nor the book, and the whole
  * reason the column pins 1536 is to make that mismatch loud.
  */
-export async function embed(texts: string[]): Promise<number[][]> {
+export async function embed(texts: string[], userId?: string | null): Promise<number[][]> {
   if (texts.length === 0) return []
   const key = process.env.OPENAI_API_KEY
   if (!key) throw new EmbeddingUnavailable('OPENAI_API_KEY is not set')
@@ -92,7 +93,36 @@ export async function embed(texts: string[]): Promise<number[][]> {
     const body = await res.text().catch(() => '')
     throw new EmbeddingUnavailable(`${EMBEDDING_MODEL} returned ${res.status} ${body.slice(0, 200)}`)
   }
-  const data = await res.json() as { data?: { embedding: number[]; index: number }[] }
+  const data = await res.json() as {
+    data?: { embedding: number[]; index: number }[]
+    usage?: { prompt_tokens?: number; total_tokens?: number }
+  }
+  /*
+   * Billed here rather than at the call sites, because this is where the usage
+   * block is and there are two callers who would otherwise each have to read it
+   * — which is how four divergent accounting shapes got into this codebase in
+   * the first place (lib/apiCost.ts documents the audit).
+   *
+   * `userId` is optional and a backfill may genuinely not have one, in which
+   * case nothing is written: an unattributed cost is the platform's, and
+   * guessing an owner is worse than leaving the row out.
+   *
+   * THIS ONE BOOKS AS `unmetered`, and that is the honest answer rather than a
+   * gap to paper over. OpenAI's embeddings endpoint returns `prompt_tokens` but
+   * no cost, lib/apiCost.ts permits no price literals, and OpenRouter — the way
+   * every other model call here gets a real figure — does not proxy embeddings.
+   * So the tokens are recorded truthfully and nothing is charged. The row makes
+   * the gap visible and the token count means a real price can be applied
+   * retroactively if one is ever established.
+   *
+   * Logged before the dimension check below, deliberately. A throw there would
+   * otherwise skip the record for tokens the provider has already charged for.
+   */
+  await logProviderCall(userId ?? null, data, {
+    model: EMBEDDING_MODEL,
+    endpoint: 'librarian-embed',
+    provider: 'openai',
+  })
   const rows = data.data ?? []
   if (rows.length !== texts.length) {
     throw new EmbeddingUnavailable(`asked for ${texts.length} vectors and got ${rows.length}`)

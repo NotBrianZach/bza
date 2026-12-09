@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getUserFromToken, checkQuota, logUsage } from '@/lib/apiQuota'
+import { logProviderCall } from '@/lib/apiCost'
+import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 import { librarianContext, sectionsNeeded } from '@/lib/librarian/context'
 import { describeSurfaces } from '@/lib/librarian/surfaces'
 import { describePage, pageContext } from '@/lib/librarian/page'
@@ -208,7 +209,7 @@ You can also discuss their suggested feed and their maths practice when the sect
   let aiRes = await fetch(apiUrl, {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: modelId, max_tokens: 1024, messages: aiMessages }),
+    body: JSON.stringify({ model: modelId, max_tokens: 1024, messages: aiMessages, usage: { include: true } }),
   })
 
   // Fallback: if OpenRouter fails, try OpenAI
@@ -227,6 +228,6 @@ You can also discuss their suggested feed and their maths practice when the sect
 
   const data = await aiRes.json()
   const content = data.choices?.[0]?.message?.content ?? ''
-  if (userId) logUsage(userId, 0.002, { model: modelId, endpoint: 'library-chat' })
+  if (userId) await logProviderCall(userId, data, { model: modelId, endpoint: 'library-chat' })
   return NextResponse.json({ content })
 }

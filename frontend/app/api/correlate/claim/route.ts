@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { getUserFromToken, checkQuota, logUsage } from '@/lib/apiQuota'
+import { logProviderCall } from '@/lib/apiCost'
+import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 import { getGame } from '@/lib/correlate/games'
 import { buildClaimPrompt, parseJsonObject } from '@/lib/correlate/prompt'
 import { buildGraph } from '@/lib/correlate/graph'
@@ -150,6 +151,8 @@ export async function POST(req: NextRequest) {
         { role: 'user', content: buildClaimPrompt({ game, from, to, note }) },
       ],
       max_tokens: 700,
+      // Makes OpenRouter return the real cost; see lib/apiCost.ts.
+      usage: { include: true },
       // No `temperature`. Claude Sonnet 5 rejects a non-default value, so
       // this was being dropped or normalized upstream and had no effect —
       // see the turn route, where the same dead parameter was removed.
@@ -161,8 +164,11 @@ export async function POST(req: NextRequest) {
     return err('That could not be ruled on just now. Try it again in a moment.', 502)
   }
 
-  logUsage(userId, 0.002, { model: modelId, endpoint: 'correlate-claim' })
   const data = await res.json()
+  // After the parse, because logProviderCall reads the cost out of the body.
+  // It was called BEFORE it, so there was nothing to read even once the real
+  // figure was available.
+  logProviderCall(userId, data, { model: modelId, endpoint: 'correlate-claim' })
   const parsed = parseJsonObject(data?.choices?.[0]?.message?.content ?? '')
 
   const verdict = parsed?.verdict === 'holds' ? 'holds'

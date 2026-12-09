@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { getUserFromToken, checkQuota, logUsage } from '@/lib/apiQuota'
+import { logProviderCall, providerUsage } from '@/lib/apiCost'
+import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 import { getGame } from '@/lib/correlate/games'
 import { availableMedia, getMedium, isComposed, replyMediaFor } from '@/lib/correlate/media'
 import { relationPermitted, resolveRelations, spentRelations } from '@/lib/correlate/relations'
@@ -171,68 +172,6 @@ const REASONING_EFFORT = 'low'
 
 /** One image put in front of the interpreter, with what it is of. */
 type InterpreterImage = { url: string; of: string; medium: MediumId }
-
-/**
- * Token counts out of a provider response, whatever it calls them.
- *
- * Normalized here because the callers should not care: OpenRouter passes
- * Anthropic's cache fields through under their OpenAI-ish names
- * (`prompt_tokens_details.cached_tokens`) while Anthropic's own shape uses
- * `cache_read_input_tokens`, and `reasoning_tokens` appears in a third place
- * again. Every field is read defensively and defaults to zero, because a missing
- * count is a fact about the provider and not an error — and because a thrown
- * exception in a bookkeeping path would be the worst possible trade.
- *
- * A zero `cacheRead` across repeated turns of one game is the signal that
- * something is invalidating the prefix. That is the measurement this exists for.
- */
-function providerUsage(data: any): {
-  input: number
-  output: number
-  cacheRead: number
-  cacheWrite: number
-  reasoning: number
-} {
-  const u = data?.usage ?? {}
-  const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
-  return {
-    /**
-     * NOTE the semantics differ by provider and the number is not comparable
-     * across them. OpenRouter's `prompt_tokens` is the *total* prompt including
-     * whatever was served from cache; Anthropic's `input_tokens` is the uncached
-     * remainder, with the cached part reported only in its own field. So on a
-     * cached OpenRouter turn `input` ≈ `input` on an uncached one, and the saving
-     * shows up in `cacheRead` rather than as a smaller `input`. Read the two
-     * together, never `input` alone.
-     */
-    input: n(u.prompt_tokens ?? u.input_tokens),
-    output: n(u.completion_tokens ?? u.output_tokens),
-    cacheRead: n(
-      u.cache_read_input_tokens ??
-      u.prompt_tokens_details?.cached_tokens ??
-      u.cached_tokens,
-    ),
-    /**
-     * `prompt_tokens_details.cache_write_tokens` is where OpenRouter actually
-     * puts this, which the first version of this function missed — it looked
-     * only at the two top-level spellings and so reported a cache write of zero
-     * on the very turn that wrote the cache. Found by calling the real API and
-     * reading the response rather than by reasoning about field names, which is
-     * the only way this class of mistake surfaces: every value was plausible and
-     * the wrong one was zero, which is also what "no caching happened" looks
-     * like.
-     */
-    cacheWrite: n(
-      u.cache_creation_input_tokens ??
-      u.prompt_tokens_details?.cache_write_tokens ??
-      u.cache_write_tokens,
-    ),
-    reasoning: n(
-      u.completion_tokens_details?.reasoning_tokens ??
-      u.reasoning_tokens,
-    ),
-  }
-}
 
 /**
  * The images in play this turn, so the interpreter can look at them.
@@ -862,6 +801,11 @@ export async function POST(req: NextRequest) {
           // the default, with the truncation pressure removed and no loss of
           // reading quality across four sampled turns.
           reasoning: { effort: REASONING_EFFORT },
+          // Makes OpenRouter return what the turn cost, which is the only thing
+          // that lets it be billed rather than estimated. lib/apiCost.ts permits
+          // no price literals, so dropping this silently demotes every turn to
+          // `unmetered` and charges nobody.
+          usage: { include: true },
           // `temperature` is gone, and not as a tidy-up. Claude Sonnet 5 — which
           // `CORRELATE_MODEL` names — rejects a non-default `temperature`
           // outright. Since turns were landing, the value was being dropped or
@@ -891,19 +835,24 @@ export async function POST(req: NextRequest) {
     const data = await res.json()
 
     /**
-     * What the call actually cost, which nothing has ever recorded.
+     * What the call actually cost, from the provider rather than from us.
      *
-     * `logUsage` was called with a flat 0.005 estimate and explicit zeros for
-     * both token columns, so `api_usage` held a guess and no measurement. Every
-     * question worth asking about this route — is the prompt as expensive as we
-     * think, did the cache work, is `max_tokens` tight, is the model thinking —
-     * was unanswerable from data we were already storing.
+     * This read `logUsage(userId, 0.005, …)` — a flat estimate. The token
+     * columns were fixed first; the COST stayed a guess until lib/apiCost.ts,
+     * and a guess here is not a rounding error but a wrong invoice, since
+     * `api_usage.charged_cost` is generated over `base_cost`.
+     *
+     * `logProviderCall` reads the real figure out of the response, which arrives
+     * because the request now asks for `usage: { include: true }`. On the
+     * `gpt-4o-mini` fallback path — only reachable with OPENROUTER_API_KEY unset
+     * — OpenAI reports no cost and the call books as `unmetered` rather than as
+     * an invented number.
      *
      * Still fire-and-forget: the player's turn must not wait on bookkeeping, and
      * a logging failure must not fail a turn that worked.
      */
     const u = providerUsage(data)
-    logUsage(userId, 0.005, { model: modelId, endpoint: 'correlate-turn' }, u)
+    logProviderCall(userId, data, { model: modelId, endpoint: 'correlate-turn' })
     // Logged unconditionally rather than only when a cache field is set: a zero
     // across every turn of one game is the signal that something is invalidating
     // the prefix, and a line that only appears when caching already works cannot

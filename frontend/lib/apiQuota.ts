@@ -74,6 +74,21 @@ export async function logUsage(
     cacheWrite?: number
     /** Thinking tokens, where the provider reports them separately. */
     reasoning?: number
+    /**
+     * On whose authority `baseCost` was arrived at — see lib/apiCost.ts.
+     *
+     * Recorded because the four values are not equally trustworthy and a bare
+     * cost column cannot tell them apart. `provider` is the figure the upstream
+     * returned; `rate-table` was computed from real token counts and a
+     * hardcoded price; `flat` is per page or per call; `unmetered` means NOTHING
+     * WAS BILLED and the row is there to make the gap visible.
+     *
+     *   SELECT request_metadata->>'cost_basis', count(*), sum(base_cost)
+     *   FROM api_usage GROUP BY 1;
+     */
+    costBasis?: string
+    /** Pages or calls, for the per-unit providers. */
+    units?: number
   },
 ) {
   try {
@@ -102,12 +117,20 @@ export async function logUsage(
       // empty table rather than an error. `request_metadata` is the column
       // `api_usage` actually has; `total_tokens` and `charged_cost` are generated
       // and must not be written.
-      ...(tokens && (tokens.cacheRead || tokens.cacheWrite || tokens.reasoning)
+      //
+      // `costBasis` is included whenever it is set, which is the one case that
+      // must NOT be folded into the truthiness test below: an `unmetered` row
+      // has zero cache tokens, zero reasoning tokens and zero cost by
+      // definition, so the old condition would have dropped the metadata from
+      // exactly the rows whose metadata is the point.
+      ...(tokens && (tokens.cacheRead || tokens.cacheWrite || tokens.reasoning || tokens.costBasis)
         ? {
             request_metadata: {
               cache_read_tokens: tokens.cacheRead ?? 0,
               cache_write_tokens: tokens.cacheWrite ?? 0,
               reasoning_tokens: tokens.reasoning ?? 0,
+              ...(tokens.costBasis ? { cost_basis: tokens.costBasis } : {}),
+              ...(tokens.units !== undefined ? { units: tokens.units } : {}),
             },
           }
         : {}),

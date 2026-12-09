@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getUserFromToken, checkQuota, logUsage } from '@/lib/apiQuota'
+import { logProviderCall } from '@/lib/apiCost'
+import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 
 const MATH_SYNTAX = `Use GitHub-flavored markdown with LaTeX math. CRITICAL RULES:
 - EVERY math expression, even simple ones like 3^3 or x+y, MUST be wrapped in dollar signs
@@ -171,12 +172,12 @@ Return ONLY the markdown content.`
     const modelId = requestModel || (useOpenRouter ? 'anthropic/claude-haiku-4-5' : 'gpt-4o-mini')
 
     const cRes = await fetch(apiUrl, { method: 'POST', headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: modelId, messages: [{ role: 'system', content: checkPrompt }], max_tokens: 800 }) })
+      body: JSON.stringify({ model: modelId, messages: [{ role: 'system', content: checkPrompt }], max_tokens: 800, usage: { include: true } }) })
     if (!cRes.ok) return NextResponse.json({ error: 'Check failed' }, { status: 500 })
     const cData = await cRes.json()
     let content = cData.choices?.[0]?.message?.content?.trim() ?? ''
     content = content.replace(/^```[\w]*\n?/, '').replace(/\n?```$/, '').trim()
-    if (userId) logUsage(userId, 0.002, { model: modelId, endpoint: 'problem-set-check' })
+    if (userId) await logProviderCall(userId, cData, { model: modelId, endpoint: 'problem-set-check' })
     return NextResponse.json({ content })
   }
 
@@ -213,13 +214,13 @@ Return ONLY the markdown content for this one step.`
     const modelId = requestModel || (useOpenRouter ? 'anthropic/claude-haiku-4-5' : 'gpt-4o-mini')
 
     const sRes = await fetch(apiUrl, { method: 'POST', headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: modelId, messages: [{ role: 'system', content: stepPrompt }], max_tokens: 600 }) })
+      body: JSON.stringify({ model: modelId, messages: [{ role: 'system', content: stepPrompt }], max_tokens: 600, usage: { include: true } }) })
     if (!sRes.ok) return NextResponse.json({ error: 'Step generation failed' }, { status: 500 })
     const sData = await sRes.json()
     let content = sData.choices?.[0]?.message?.content?.trim() ?? ''
     content = content.replace(/^```[\w]*\n?/, '').replace(/\n?```$/, '').trim()
     const isComplete = content.includes('Solution complete')
-    if (userId) logUsage(userId, 0.002, { model: modelId, endpoint: 'problem-set-step' })
+    if (userId) await logProviderCall(userId, sData, { model: modelId, endpoint: 'problem-set-step' })
     return NextResponse.json({ content, isComplete })
   }
 
@@ -305,6 +306,8 @@ Return ONLY the markdown content. No code fences around the whole response.`
       model: modelId,
       messages: [{ role: 'system', content: systemPrompt }],
       max_tokens: 1200,
+      // Makes OpenRouter return the real cost; see lib/apiCost.ts.
+      usage: { include: true },
     }),
   })
 
@@ -315,6 +318,6 @@ Return ONLY the markdown content. No code fences around the whole response.`
   const data = await res.json()
   let content = data.choices?.[0]?.message?.content?.trim() ?? ''
   content = content.replace(/^```[\w]*\n?/, '').replace(/\n?```$/, '').trim()
-  if (userId) logUsage(userId, 0.002, { model: modelId, endpoint: 'problem-set-chat' })
+  if (userId) await logProviderCall(userId, data, { model: modelId, endpoint: 'problem-set-chat' })
   return NextResponse.json({ content })
 }
