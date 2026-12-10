@@ -265,7 +265,7 @@ export async function processDocumentViaMathpix(
     const submitData = await submitRes.json()
     if (submitData.error) throw new Error(submitData.error)
 
-    const { mathpixPdfId, userId: uid } = submitData
+    const { mathpixPdfId } = submitData
 
     // Poll until complete (up to 30 min, every 5 seconds)
     const POLL_MS = 5_000
@@ -275,8 +275,15 @@ export async function processDocumentViaMathpix(
     while (Date.now() < deadline) {
       await new Promise(r => setTimeout(r, POLL_MS))
 
+      /*
+       * The session goes in the header, and the user id is no longer in the
+       * query string. The route used to take `?userId=` on trust and bill it,
+       * which meant anyone could charge anyone — or omit the field and get the
+       * OCR free. It now derives the id from this token.
+       */
       const statusRes = await fetch(
-        `/api/mathpix-status?pdfId=${encodeURIComponent(mathpixPdfId)}&storagePath=${encodeURIComponent(storagePath)}&userId=${encodeURIComponent(uid)}`
+        `/api/mathpix-status?pdfId=${encodeURIComponent(mathpixPdfId)}&storagePath=${encodeURIComponent(storagePath)}`,
+        { headers: { Authorization: `Bearer ${session.access_token}` } },
       )
       const statusData = await statusRes.json()
       if (statusData.error) throw new Error(statusData.error)

@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Youtube, Rss, Globe, Check, FileText, BookOpen } from 'lucide-react'
+import { authedFetch } from '@/lib/authedFetch'
 import { booksQueries } from '@/lib/queries'
 import { classifyImport } from '@/lib/classifyImport'
 import { maybeAutoCover } from '@/lib/queries/images'
@@ -71,7 +72,9 @@ export function UrlTab({
   const [fetchResult, setFetchResult] = useState<FetchResult | null>(null)
   const [selectedRssItems, setSelectedRssItems] = useState<Set<number>>(new Set())
   const [urlMethod, setUrlMethod] = useState<'jina' | 'mathpix' | 'supadata'>('jina')
-  const [mathpixJob, setMathpixJob] = useState<{ pdfId: string; userId: string } | null>(null)
+  // No `userId` here any more. /api/mathpix-status used to take one in the
+  // query string and bill it unauthenticated; it reads the bearer token now.
+  const [mathpixJob, setMathpixJob] = useState<{ pdfId: string } | null>(null)
   const [mathpixProgress, setMathpixProgress] = useState(0)
   const [mathpixMarkdown, setMathpixMarkdown] = useState<string | null>(null)
   const mathpixTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -99,11 +102,17 @@ export function UrlTab({
     }
   }
 
-  const startMathpixPoll = (pdfId: string, userId: string) => {
+  const startMathpixPoll = (pdfId: string) => {
     if (mathpixTimerRef.current) clearInterval(mathpixTimerRef.current)
     mathpixTimerRef.current = setInterval(async () => {
       try {
-        const res = await fetch(`/api/mathpix-status?pdfId=${encodeURIComponent(pdfId)}&userId=${encodeURIComponent(userId)}`)
+        /*
+         * `authedFetch`, which reads the session per call rather than closing
+         * over a token. This poll can run for half an hour — longer than an
+         * access token lives — so a captured one would start 401ing partway
+         * through a conversion that is still going fine.
+         */
+        const res = await authedFetch(`/api/mathpix-status?pdfId=${encodeURIComponent(pdfId)}`)
         const data = await res.json()
         if (data.error) throw new Error(data.error)
         if (typeof data.progressPct === 'number' && data.progressPct > 0) setMathpixProgress(data.progressPct)
@@ -139,8 +148,8 @@ export function UrlTab({
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? 'Mathpix submission failed')
       onTitleChange(data.title ?? 'Document')
-      setMathpixJob({ pdfId: data.mathpixPdfId, userId: data.userId })
-      startMathpixPoll(data.mathpixPdfId, data.userId)
+      setMathpixJob({ pdfId: data.mathpixPdfId })
+      startMathpixPoll(data.mathpixPdfId)
     } catch (err: any) {
       onError(err.message)
     } finally {

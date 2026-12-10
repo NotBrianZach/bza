@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { logUnitCall } from '@/lib/apiCost'
+import { checkQuota } from '@/lib/apiQuota'
 import { serverData } from '@/lib/supabaseSchema'
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!
@@ -21,6 +23,15 @@ export async function POST(req: NextRequest) {
     if (authError || !user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+
+    /*
+     * Gated. A Jina read of a whole PDF is a paid call, and this route had no
+     * quota check at all — so a free-tier reader already over their monthly
+     * limit could keep converting documents indefinitely, which is the one
+     * thing the limit exists to stop.
+     */
+    const blocked = await checkQuota(user.id)
+    if (blocked) return NextResponse.json({ error: blocked }, { status: 429 })
 
     // Service-role client for storage ops and billing
     const adminClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { ...serverData })
@@ -54,22 +65,28 @@ export async function POST(req: NextRequest) {
     // Delete the uploaded PDF now that we have the markdown (fire and forget)
     adminClient.storage.from('documents').remove([storagePath]).catch(() => {})
 
-    // Record billing usage — estimate tokens from response size
-    // Jina Reader API pricing: ~$0.02 per 1M tokens (4 chars ≈ 1 token)
-    const estimatedTokens = Math.ceil(markdown.length / 4)
-    const baseCost = (estimatedTokens / 1_000_000) * 0.02
-    adminClient.from('api_usage').insert({
-      user_id: user.id,
-      api_provider: 'jina',
-      model: 'jina-reader',
-      endpoint_type: 'document',
-      request_type: 'pdf_processing',
-      input_tokens: estimatedTokens,
-      output_tokens: 0,
-      base_cost: baseCost,
-      markup_multiplier: 2.0,
-      request_metadata: { storage_path: storagePath, char_count: markdown.length },
-    }).then(({ error }) => { if (error) console.error('Failed to record Jina usage:', error) })
+    /*
+     * ONE r.jina.ai read, recorded as one unit.
+     *
+     * This read `(Math.ceil(markdown.length / 4) / 1_000_000) * 0.02` — an
+     * estimate OF an estimate. The token count was guessed from the character
+     * count at four chars a token, and the rate was a number typed into this
+     * file. `api_usage.charged_cost` is generated over `base_cost`, so both
+     * guesses landed on real invoices, and the hand-rolled insert they sat in
+     * went around lib/apiCost.ts entirely — which is why
+     * tests/billing-no-estimates.mjs stayed green over them for three months
+     * while printing "every other call site bills from a measured source".
+     *
+     * Jina bills per read, not per token, so there is no token figure to want:
+     * the honest quantity is 1 and the price is the operator's to state in
+     * JINA_READ_USD. Until it is set this books `unmetered` at zero with the
+     * unit count kept, so an invoice figure can be applied to these rows
+     * retroactively. That is the trade lib/apiCost.ts was written to make — a
+     * visible gap one query finds, rather than an invisible wrong bill.
+     */
+    await logUnitCall(user.id, 'jinaRead', 1, {
+      model: 'jina-reader', endpoint: 'document', provider: 'jina',
+    })
 
     return NextResponse.json({ markdown })
   } catch (err: any) {

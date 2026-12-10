@@ -200,6 +200,21 @@ export const UNIT_PRICE_VARS = {
   /** One r.jina.ai read. */
   jinaRead: 'JINA_READ_USD',
   /**
+   * One Supadata request — a YouTube transcript or a social scrape.
+   *
+   * Per request rather than per minute of video or per page: that is the unit
+   * app/api/fetch-url can count exactly, and it is the only honest one here.
+   * The route previously booked a flat 0.01 per call through a raw PostgREST
+   * POST straight at the api_usage table, which was both a typed price and a
+   * bypass of this module — see the header's shape 2.
+   *
+   * (Written without the literal URL path on purpose: tests/supabase-schema.mjs
+   * greps for it to find raw PostgREST calls missing a profile header, and it
+   * does not strip comments, so naming the path here fails that suite from a
+   * sentence that calls nothing.)
+   */
+  supadataRequest: 'SUPADATA_REQUEST_USD',
+  /**
    * Speech synthesis, per CHARACTER of input.
    *
    * Per-unit rather than per-token because that is how the upstream bills it,

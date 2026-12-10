@@ -1,7 +1,11 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextRequest, NextResponse } from 'next/server'
+import { logUnitCall } from '@/lib/apiCost'
+import { checkQuota } from '@/lib/apiQuota'
 import { isSupadataUrl } from '@/lib/supadata'
-import { schemaHeaders, serverData } from '@/lib/supabaseSchema'
+// `schemaHeaders` went with the raw `get_user_quota` RPC that billableUser used
+// to make — this file no longer talks to PostgREST by hand at all.
+import { serverData } from '@/lib/supabaseSchema'
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
 
@@ -115,7 +119,27 @@ function extractArticleBody(html: string): string {
 // r.jina.ai renders pages headlessly and returns clean markdown.
 // Handles paywalls, JS-heavy sites, and bot-blocked domains.
 
-async function fetchViaJina(url: string): Promise<{ title: string; markdown: string }> {
+/**
+ * `userId` is required — pass null explicitly for an anonymous caller.
+ *
+ * ── BILLED HERE, NOT AT THE CALL SITES ────────────────────────────────────
+ *
+ * This is the function that makes the paid request, so it is the only place
+ * that cannot forget to record one. r.jina.ai reads were the last unbilled paid
+ * call in the app and the highest-volume one — every URL import makes at least
+ * one — and they went unrecorded for as long as they did precisely because the
+ * recording lived at call sites instead of here. A fourth branch added later
+ * has to supply a user to compile, which is the property worth having.
+ *
+ * Billed after the status check and BEFORE the short-content check: a 200 that
+ * returns a thin page was still a read Jina served and charged for, so throwing
+ * on it must not also throw the cost away. A 429 or 503 is a refusal and bills
+ * nothing.
+ */
+async function fetchViaJina(
+  url: string,
+  userId: string | null,
+): Promise<{ title: string; markdown: string }> {
   const headers: Record<string, string> = {
     'User-Agent': UA,
     'Accept': 'text/plain',
@@ -125,6 +149,9 @@ async function fetchViaJina(url: string): Promise<{ title: string; markdown: str
   if (process.env.JINA_API_KEY) headers['Authorization'] = `Bearer ${process.env.JINA_API_KEY}`
   const res = await fetch(`https://r.jina.ai/${url}`, { headers })
   if (!res.ok) throw new Error(res.status === 429 || res.status === 503 ? `jina:${res.status}` : `Jina Reader failed (${res.status}) — site may be inaccessible`)
+  await logUnitCall(userId, 'jinaRead', 1, {
+    model: 'jina-reader', endpoint: 'webpage', provider: 'jina',
+  })
   const markdown = (await res.text()).trim()
   if (markdown.length < 100) throw new Error('Jina Reader returned no content for this URL')
   const title = markdown.match(/^#\s+(.+)/m)?.[1]?.trim() ?? 'Article'
@@ -358,7 +385,11 @@ async function fetchYouTubeTranscript(url: string): Promise<{ title: string; cha
   let transcript = await fetchTimedText(videoId)
   if (!transcript) {
     try {
-      const jina = await fetchViaJina(url)
+      // `null`: this whole function is unreachable — nothing calls
+      // fetchYouTubeTranscript (the live YouTube path is fetchViaSupadata), so
+      // there is no user to thread in and no read to bill. Left rather than
+      // deleted, because removing dead code is its own decision.
+      const jina = await fetchViaJina(url, null)
       // Strip the Jina-generated title line since we have a better one from oEmbed
       transcript = jina.markdown.replace(/^#[^\n]+\n+/, '').trim()
     } catch { /* ignore */ }
@@ -596,7 +627,38 @@ async function resolveGoogleNews(url: string): Promise<string> {
 
 // ─── Route ────────────────────────────────────────────────────────────────────
 
-async function checkProTier(req: NextRequest): Promise<{ userId: string } | null> {
+/**
+ * Who is asking, from the session cookie, or null when nobody is.
+ *
+ * ── THIS REPLACED `checkProTier`, AND THE TIER CHECK IS GONE ──────────────
+ *
+ * The old version resolved the user and then spent a `get_user_quota` RPC to
+ * answer "is this a Pro account", returning null for free-tier readers. The
+ * only thing that answer was used for was whether to RECORD the Supadata cost
+ * — so a free reader's transcript was fetched, paid for upstream, and booked
+ * nowhere. That was never a policy, just the shape the billing happened to have.
+ *
+ * Every paid call here is now billed and quota-gated for whoever is signed in,
+ * so the tier is not interesting at this point: `checkQuota` already encodes
+ * the rule (pro passes, free is checked against its limit) in ONE place, and
+ * re-deriving it from a tier string here is how the two drift. Dropping the RPC
+ * also takes a whole round trip off the Supadata path, which is the slowest one
+ * in this route.
+ *
+ * ── SIGNED-OUT CALLERS STILL PASS, AND THAT IS NOT AN OVERSIGHT ───────────
+ *
+ * This route serves the public home page — HomeFeedSection, ClassicLibrary and
+ * FeedBrowser all call it before anyone signs in. There is no quota to check
+ * against an anonymous caller and nobody to bill, so returning null here means
+ * "fetch it, record nothing", exactly as before. `logUnitCall` drops the row on
+ * a null user by design rather than inventing an owner.
+ *
+ * Whether URL import should REQUIRE a session is a live product question — the
+ * same one open against /api/transform, score-book and typst-ai — and it is not
+ * settled by "all paid calls should be quota gated", because a 401 here would
+ * delete the signed-out home page rather than gate it.
+ */
+async function billableUser(req: NextRequest): Promise<string | null> {
   let res = NextResponse.next()
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -610,61 +672,76 @@ async function checkProTier(req: NextRequest): Promise<{ userId: string } | null
     }
   )
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return null
-
-  // Check tier via service role RPC
-  const quotaRes = await fetch(
-    `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/rpc/get_user_quota`,
-    {
-      method: 'POST',
-      headers: {
-        ...schemaHeaders,
-        apikey: process.env.SUPABASE_SERVICE_ROLE_KEY!,
-        Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY!}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ user_uuid: user.id }),
-    }
-  )
-  if (!quotaRes.ok) return null
-  const quota = await quotaRes.json() as { tier?: string }[]
-  if (!quota?.[0] || quota[0].tier === 'free') return null
-  return { userId: user.id }
+  return user?.id ?? null
 }
 
-async function logSupadataUsage(userId: string, requestType: string, url: string) {
-  await fetch(
-    `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/api_usage`,
-    {
-      method: 'POST',
-      headers: {
-        ...schemaHeaders,
-        apikey: process.env.SUPABASE_SERVICE_ROLE_KEY!,
-        Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY!}`,
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal',
-      },
-      body: JSON.stringify({
-        user_id: userId,
-        api_provider: 'supadata',
-        model: 'transcript',
-        endpoint_type: 'transcript',
-        request_type: requestType,
-        input_tokens: 0,
-        output_tokens: 0,
-        base_cost: 0.01,
-        markup_multiplier: 2.0,
-        book_id: null,
-        request_metadata: { url },
-      }),
-    }
-  ).catch(() => {}) // non-fatal
+/**
+ * One Supadata request, recorded as one unit.
+ *
+ * ── WHAT THIS REPLACED ────────────────────────────────────────────────────
+ *
+ * A raw PostgREST POST straight at the api_usage table, carrying
+ * `base_cost: 0.01` and `markup_multiplier: 2.0` written out by hand. (The URL
+ * path is deliberately not spelled out here — tests/supabase-schema.mjs greps
+ * for it and does not strip comments.) Two problems, and the second is the one
+ * that lasted:
+ *
+ *   * 0.01 was a number typed into this file about somebody else's price list.
+ *     `charged_cost` is a GENERATED column over `base_cost`, so it reached real
+ *     invoices without ever being checked against one.
+ *   * Because it went round `lib/apiCost.ts` and never called `logUsage`,
+ *     `tests/billing-no-estimates.mjs` could not see it. lib/apiCost.ts's
+ *     header listed this very file as the example of that shape while the suite
+ *     printed "every other call site bills from a measured source". The guard
+ *     now matches writes to the table — by builder chain and by raw REST — so
+ *     this cannot come back quietly.
+ *
+ * Supadata returns no cost with its response, so there is nothing to derive;
+ * the price belongs in SUPADATA_REQUEST_USD. Unset books `unmetered` at zero
+ * with the request counted, which is what makes a later invoice applicable
+ * retroactively.
+ *
+ * The fetched URL is no longer recorded with the row. `logUsage` builds
+ * `request_metadata` itself and takes no per-call passthrough, and the url was
+ * only ever debugging detail — provider, endpoint, user and timestamp are what
+ * attribute a cost. Worth a passthrough argument if anything else ends up
+ * wanting one; not worth widening the accounting module for this alone.
+ */
+async function logSupadataUsage(userId: string, requestType: string) {
+  await logUnitCall(userId, 'supadataRequest', 1, {
+    model: 'transcript', endpoint: requestType, provider: 'supadata',
+  }).catch(() => {}) // non-fatal, as before
 }
 
 export async function POST(req: NextRequest) {
   try {
     let { url, method } = await req.json() as { url: string; method?: string }
     if (!url || typeof url !== 'string') return NextResponse.json({ error: 'url required' }, { status: 400 })
+
+    /*
+     * Resolved ONCE, and gated once, for every paid branch below.
+     *
+     * This route can reach two paid providers — r.jina.ai on three branches and
+     * Supadata on one — and until now it checked nothing and billed only the
+     * Supadata one, for Pro accounts only. So a free-tier reader who was over
+     * their monthly limit could keep importing URLs indefinitely, which is the
+     * one thing the limit exists to stop.
+     *
+     * Resolved at the top rather than per branch because the branches do not
+     * know whether they are the paid one: a direct fetch can fall through to
+     * Jina several screens further down, and a per-branch check would have to be
+     * repeated in each place that fall-through can land. One auth call here
+     * replaces the auth-plus-RPC the Supadata path used to make, so the hot path
+     * gets cheaper rather than more expensive.
+     *
+     * Anonymous callers pass — see billableUser. The gate applies to whoever
+     * can be identified and billed.
+     */
+    const userId = await billableUser(req)
+    if (userId) {
+      const blocked = await checkQuota(userId)
+      if (blocked) return NextResponse.json({ error: blocked }, { status: 429 })
+    }
 
     /*
      * Google News — resolve redirect to real article URL first.
@@ -714,9 +791,11 @@ export async function POST(req: NextRequest) {
 
     // Explicit Supadata method OR auto-detect social media URLs
     if (method === 'supadata' || isSupadataUrl(url)) {
-      const pro = await checkProTier(req)
       const result = await fetchViaSupadata(url)
-      if (pro) logSupadataUsage(pro.userId, result.requestType, url)
+      // Every signed-in caller now, not Pro only. A free reader's transcript was
+      // always fetched and paid for upstream; the old pro-only condition just
+      // meant nobody wrote the cost down.
+      if (userId) await logSupadataUsage(userId, result.requestType)
       if (result.requestType === 'youtube_transcript') {
         return NextResponse.json({ type: 'youtube', title: result.title, channelName: result.channelName ?? '', markdown: result.markdown })
       }
@@ -735,7 +814,7 @@ export async function POST(req: NextRequest) {
 
     // JS-heavy sites — go straight to Jina, no wasted direct fetch (unless it looks like a feed)
     if (needsJina(url) && !looksLikeFeed) {
-      const jina = await fetchViaJina(url)
+      const jina = await fetchViaJina(url, userId)
       return NextResponse.json({ type: 'webpage', title: jina.title, description: '', markdown: jina.markdown })
     }
 
@@ -938,7 +1017,7 @@ export async function POST(req: NextRequest) {
     } catch {
       // Fallback 1: Jina Reader — handles paywalls, JS rendering, bot blocks
       try {
-        const jina = await fetchViaJina(url)
+        const jina = await fetchViaJina(url, userId)
         title = jina.title
         markdown = jina.markdown
       } catch (jinaErr: any) {

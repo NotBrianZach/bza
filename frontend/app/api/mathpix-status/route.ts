@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { logUnitCall } from '@/lib/apiCost'
+import { getUserFromToken } from '@/lib/apiQuota'
 import { serverData } from '@/lib/supabaseSchema'
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!
@@ -10,7 +12,27 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url)
     const mathpixPdfId = searchParams.get('pdfId')
     const storagePath = searchParams.get('storagePath')
-    const userId = searchParams.get('userId')
+
+    /*
+     * FROM THE TOKEN, NOT FROM `?userId=`.
+     *
+     * This route used to read the user out of a query parameter and bill them,
+     * with no auth of any kind. Two things followed, and neither needed a
+     * clever attack:
+     *
+     *   * `?userId=<anybody>` charged that person for OCR somebody else asked
+     *     for. The cost lands on `api_usage.base_cost`, which `charged_cost` is
+     *     generated over, so it reached their invoice.
+     *   * OMITTING the parameter billed nobody, while still returning the
+     *     markdown. Unlimited free Mathpix OCR for an unauthenticated caller,
+     *     at the platform's expense, by leaving a field out.
+     *
+     * The id is now derived from the bearer token and the parameter is ignored.
+     * Callers send the session — see lib/pdfToMarkdown.ts and
+     * components/upload/UrlTab.tsx.
+     */
+    const userId = await getUserFromToken(req.headers.get('authorization'))
+    if (!userId) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
 
     if (!mathpixPdfId) {
       return NextResponse.json({ error: 'pdfId required' }, { status: 400 })
@@ -58,29 +80,32 @@ export async function GET(req: NextRequest) {
       throw new Error('Mathpix returned no content for this PDF')
     }
 
-    // Clean up uploaded PDF + record billing (fire and forget)
-    if (storagePath || userId) {
+    // Clean up the uploaded PDF now that we have the markdown (fire and forget)
+    if (storagePath) {
       const adminClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { ...serverData })
-      if (storagePath) {
-        adminClient.storage.from('documents').remove([storagePath]).catch(() => {})
-      }
-      if (userId) {
-        // Mathpix pricing: ~$0.004 per page
-        const baseCost = pagesTotal * 0.004
-        adminClient.from('api_usage').insert({
-          user_id: userId,
-          api_provider: 'mathpix',
-          model: 'mathpix-pdf',
-          endpoint_type: 'document',
-          request_type: 'pdf_processing',
-          input_tokens: pagesTotal,  // pages, not tokens
-          output_tokens: 0,
-          base_cost: baseCost,
-          markup_multiplier: 2.0,
-          request_metadata: { mathpix_pdf_id: mathpixPdfId, num_pages: pagesTotal },
-        }).then(({ error }) => { if (error) console.error('Failed to record Mathpix usage:', error) })
-      }
+      adminClient.storage.from('documents').remove([storagePath]).catch(() => {})
     }
+
+    /*
+     * BILLED HERE because this is the first moment the quantity is known.
+     *
+     * Mathpix charges per page and the submit routes do not know how many pages
+     * a PDF has — `num_pages` comes back with the conversion status. So the
+     * charge belongs to completion, not to submission.
+     *
+     * This read `pagesTotal * 0.004` through a hand-rolled `api_usage` insert,
+     * with the markup written out beside it. The rate was a number typed into
+     * this file three months ago about somebody else's price list, and because
+     * the insert bypassed lib/apiCost.ts, tests/billing-no-estimates.mjs never
+     * saw it — the suite matched calls to `logUsage`, and this route does not
+     * make one. It now does, through the per-unit path: the PAGE COUNT is a fact
+     * this code knows exactly, and the price is the operator's to set in
+     * MATHPIX_PAGE_USD. Unset books `unmetered` at zero with the page count
+     * kept, so a real invoice figure can be applied over these rows later.
+     */
+    await logUnitCall(userId, 'mathpixPage', pagesTotal, {
+      model: 'mathpix-pdf', endpoint: 'document', provider: 'mathpix',
+    })
 
     return NextResponse.json({ status: 'completed', markdown, pagesTotal })
   } catch (err: any) {

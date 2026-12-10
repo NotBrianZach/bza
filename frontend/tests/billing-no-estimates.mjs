@@ -103,6 +103,64 @@ function walk(dir) {
 const LITERAL_COST = /logUsage\(\s*[^,]+,\s*\d/g
 
 /**
+ * `base_cost:` in an object literal — a hand-rolled `api_usage` insert.
+ *
+ * ── THIS CHECK EXISTS BECAUSE THE ONE ABOVE WAS BLIND ─────────────────────
+ *
+ * `LITERAL_COST` matches calls to `logUsage`. It therefore cannot see a route
+ * that skips `logUsage` and writes the table itself, and lib/apiCost.ts's own
+ * header lists that as a live shape — "a hand-rolled insert through an admin
+ * client (app/api/process-pdf, app/api/mathpix-status)". Both of those routes
+ * were billing from typed numbers (`pagesTotal * 0.004` and
+ * `(estimatedTokens / 1_000_000) * 0.02`, the second an estimate OF an
+ * estimate, since the token count was itself guessed at four chars a token)
+ * while this suite printed "0 known literal(s) ... Every other call site bills
+ * from a measured source".
+ *
+ * That sentence was false for three months and the suite was green the whole
+ * time, which is the failure mode worth more than the two fixes: a guard whose
+ * subject is one function name, protecting a rule about a COLUMN. The column is
+ * the thing money comes out of, so the column is what to match on.
+ *
+ * ── WHAT IT MATCHES, AND WHY NOT `base_cost:` ────────────────────────────
+ *
+ * The table, not the column. `base_cost` is a perfectly ordinary column name
+ * and appears in three honest places: the row TYPE in lib/queries/types.ts and
+ * lib/supabase-queries.ts, the admin pages that aggregate it for reporting, and
+ * `browser_extractions` in app/api/site-extract — a different table that
+ * records what an extraction cost beside the extraction itself. A key matcher
+ * fails on all of them and the only way to pass is to stop describing the
+ * schema, which is not an improvement.
+ *
+ * WRITING `api_usage` has exactly one legitimate home, and it is `logUsage` in
+ * lib/apiQuota.ts. Any other file inserting into that table has bypassed the
+ * whole module — so the insert is the violation, and whether the number it
+ * carries happens to be a literal today is beside the point. This is stricter
+ * than LITERAL_COST on purpose: it fails on `base_cost: someDerivedValue` too,
+ * because a call site cannot establish, by being read, that its number came
+ * from a provider.
+ *
+ * READS are untouched, and that distinction is the whole of the matcher's
+ * shape. app/api/analytics, lib/queries/billing.ts and lib/supabase-queries.ts
+ * all select from `api_usage` to report on it, which is what the table is for.
+ * An earlier draft matched the table alone and failed on those three — a check
+ * that forbids reading your own billing data would have been removed rather
+ * than satisfied. The `?select` lookahead does the same job for the raw-REST
+ * arm, where app/api/admin/stats reads the table by URL; a POST body carries no
+ * query string, so excluding `?select` separates the two without having to
+ * parse the request.
+ *
+ * Both write shapes are covered, because this codebase has used both: the
+ * query-builder chain (`adminClient.from('api_usage').insert({…})`, including
+ * the `(db.from('api_usage') as any).insert` form the schema guard's profile
+ * header check also has to allow for) and a raw POST to `/rest/v1/api_usage`,
+ * which is how app/api/fetch-url wrote it. Matching only the builder would have
+ * left the raw path as the way round the rule.
+ */
+const RAW_USAGE_INSERT =
+  /from\(\s*['"`]api_usage['"`]\s*\)[^\n]{0,24}\.insert\s*\(|rest\/v1\/api_usage(?!\?select)/g
+
+/**
  * Comments out, before matching.
  *
  * Found by this check failing on its first run, against a file it should have
@@ -159,20 +217,35 @@ for (const root of ROOTS) {
       )
     }
 
-    const hits = (src.match(LITERAL_COST) ?? []).length
+    /*
+     * Counted together, against one ALLOWED budget per file. Two separate
+     * budgets would let a route trade one shape for the other without the
+     * number moving, and the rule they enforce is a single rule: nothing
+     * outside lib/apiCost.ts decides what reaches `base_cost`.
+     */
+    const literals = (src.match(LITERAL_COST) ?? []).length
+    const inserts = (src.match(RAW_USAGE_INSERT) ?? []).length
+    const hits = literals + inserts
     if (hits === 0) continue
     seen.set(rel, hits)
 
     const allowed = ALLOWED.get(rel) ?? 0
     if (hits > allowed) {
       violations++
+      // Named separately because the two have different fixes, and a message
+      // saying "literal passed to logUsage" about a route that never calls
+      // logUsage sends the reader looking for something that is not there.
+      const what = [
+        literals ? `${literals} hardcoded cost literal(s) passed to logUsage` : null,
+        inserts ? `${inserts} direct insert(s) into api_usage` : null,
+      ].filter(Boolean).join(' and ')
       console.error(
-        `FAIL ${rel}: ${hits} hardcoded cost literal(s) passed to logUsage, ` +
-        `${allowed} permitted.\n` +
+        `FAIL ${rel}: ${what}, ${allowed} permitted.\n` +
         '     A number a human typed must not reach api_usage.base_cost — ' +
-        'charged_cost is generated over it.\n' +
+        'charged_cost is generated over it, so it lands on an invoice.\n' +
         '     Use logProviderCall (and send `usage: { include: true }`), or ' +
-        'logUnitCall with an operator-set price. See lib/apiCost.ts.',
+        'logUnitCall with an operator-set price. Only lib/apiQuota.ts may ' +
+        'write api_usage. See lib/apiCost.ts.',
       )
     }
   }
