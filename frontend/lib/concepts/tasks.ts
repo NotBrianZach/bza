@@ -23246,6 +23246,227 @@ export const TASKS: PracticeTask[] = [
     reference: '3',
     at: { k: '2' },
   },
+  /*
+   * Three tasks for `rings`, one per knowledge point, all `evaluate` and all
+   * settled by exact integer arithmetic with no worker. That is the eighth
+   * concept running in this family to be worker-free, and the first in a new
+   * subject, so the property is inherited deliberately rather than by default.
+   *
+   * ALL THREE PROMPTS USE `debrief`, AND THAT IS THE FIRST THING TO NOTICE IF
+   * YOU ARE COMPARING THEM WITH THE THREE ABOVE. The `finite-group-
+   * classification` tasks predate the field by four days, so everything they had
+   * to say about an answer had nowhere to go but the prompt — which is why each
+   * of them says "your answer is" and names the second binding's value outright.
+   * Those are the two shapes `types.ts` now names as not belonging in a prompt.
+   * Here the prompt is setup and instruction only, no second person about an
+   * unsubmitted answer and no number from either binding, and everything that
+   * only means something after a ruling is in `debrief`. Each prompt was checked
+   * for the property no test can check: that it still asks something answerable
+   * on its own.
+   *
+   * THE RULABILITY ARGUMENT, RANKED, because the three are not equally strong
+   * and saying so is cheaper than having a successor discover it. The
+   * seventy-third's test is that the number a task asks for must not be one the
+   * learner could produce WITHOUT the concept.
+   *
+   *  - The THIRD is the strongest. (q^2-1)*(q^2-q) counts the units of the 2×2
+   *    matrices over Z/q, and nothing below this concept has a reason to count
+   *    them at all: "unit" is introduced here, the fact that they form a group
+   *    is introduced here, and the row-by-row construction is the only route to
+   *    the number. A learner without the concept has no reason to subtract 1
+   *    from q^2 for the first row and q for the second rather than subtracting
+   *    the same thing twice, and that asymmetry is the whole content. The second
+   *    binding changes q from 2 to 3, which moves the answer from 6 to 48 and so
+   *    cannot be hit by arithmetic coincidence.
+   *  - The FIRST is middling and is the only one of the three whose answer is
+   *    about the SHAPE of a demand rather than about a ring. 2*n^3 counts the
+   *    checks distributivity makes on an n-member set, and the content is the two
+   *    factors: the cube because the law names an ordered TRIPLE where everything
+   *    below this concept checked pairs, and the two because both directions are
+   *    demanded separately while multiplication may fail to commute. A learner
+   *    who has met only `binary-operations`' count of operations has a reason to
+   *    raise n to a power and no reason to reach n^3 or to double it. The near
+   *    miss is n^3, which is the commutative case, and that is the instructive
+   *    error rather than an unlikely one.
+   *  - The SECOND is the weakest and is kept deliberately, the same position
+   *    `group-actions`' and `finite-group-classification`' second tasks occupy.
+   *    p+q-2 is a sum of two small numbers and the arithmetic is nothing; what
+   *    the concept supplies is the only reason the sum counts ANYTHING — that the
+   *    nonzero members of Z/n are exhausted by the units and the zero divisors,
+   *    that the zero divisors are exactly the members sharing a factor with n,
+   *    and that for n = pq the two families do not overlap. Below this concept
+   *    "how many members of Z/15 multiply something nonzero to zero" is not a
+   *    question with a route to an answer. The alternative was to ask for the
+   *    unit count, and that is worse: it is Euler's totient, which belongs to
+   *    `congruences-and-residues` and would be a task about a different subject.
+   *
+   * WHY THE SECOND AND THIRD ARE NOT THE SAME TASK, both being a count over a
+   * modular ring. p+q-2 counts what is NOT invertible and does it by splitting
+   * the modulus, which is the second point's claim that the two names exhaust
+   * the nonzero members; (q^2-1)*(q^2-q) counts what IS invertible in a ring
+   * BUILT over the modulus, which is the third point's claim that the units are
+   * a group. One is about Z/n and the other about 2×2 matrices over it, and no
+   * substitution turns either into the other. Nor is the first `2*n^3` a
+   * relabelling of `binary-operations`' n^(n^2): that one counts operations on a
+   * set, this one counts conditions on a triple.
+   *
+   * NO `domainConditions` ON ANY OF THE THREE. None of the three expressions
+   * divides by a symbol, so there is nothing a ruling could discard — the same
+   * reason the three tasks above give.
+   *
+   * NO `counterexample`, NO `justify`, NO `state`, NO `transform_to_form` and no
+   * `form`, `unit` or `automaticityTarget`. `counterexample` is the near miss
+   * and it is a close one here: "4 ≠ 8 yet 3·4 = 3·8 in Z/12" is the second
+   * point's whole payoff and is exactly a counterexample — but the object it
+   * produces is an element of Z/12, and `parseExpression` has no modulus, so the
+   * answer 4 would be indistinguishable from the integer 4 and the ruling would
+   * be vacuous. The loss is met in the worked example, where the pair is
+   * produced and checked. `transform_to_form` was considered for the degree law
+   * and rejected on the same ground: the striking fact is that (2x+1)(6x+1) is
+   * 8x+1 over Z/12 and so DROPS a degree, and the engine would have to expand it
+   * over the integers, where nothing drops. A timing target would be wrong on
+   * all three and worst on the third, where speed rewards squaring a handed-over
+   * q while the content is which two subtractions to make.
+   *
+   * NONE OF THE THREE IS CONSTANT: 2*n^3 gives 54 and 16, p+q-2 gives 6 and 10,
+   * (q^2-1)*(q^2-q) gives 6 and 48. No binding returns 0 and no reference is 0,
+   * which is the rule the gap task in `binary-operations` states. The two sixes
+   * are a coincidence across two different tasks and bindings, noted so that a
+   * successor reading the references does not take it for a copy-paste fault.
+   */
+  {
+    id: 'the-checks-distributivity-demands-1',
+    knowledgePointId: 'a-ring-is-two-operations-and-one-law-and-the-second-gives-no-inverses',
+    kind: 'evaluate',
+    prompt:
+      'A RING is one set carrying two operations, and the only demand mentioning both of them '
+      + 'is DISTRIBUTIVITY: a·(b + c) = a·b + a·c, together with (b + c)·a = b·a + c·a. The two '
+      + 'forms are demanded separately, because multiplication is not required to commute and '
+      + 'so neither follows from the other. Each form is a condition on an ordered TRIPLE of '
+      + 'members, where associativity of a single operation was n^3 checks on a set of n '
+      + 'members. Evaluate 2*n^3 at n = 3, then evaluate the same expression at n = 2.',
+    given: '2*n^3',
+    variables: [
+      { name: 'n', assumptions: { integer: true, positive: true } },
+    ],
+    // 2 × 3³ = 54 and 2 × 2³ = 16, both recomputed rather than quoted. The shape
+    // is the content: n³ because each law quantifies over an ordered triple
+    // (a, b, c), and the factor of 2 because the left and right forms are
+    // separate claims in a ring whose multiplication may not commute. In a
+    // COMMUTATIVE ring the two coincide and the count collapses to n³ — 27 at
+    // n = 3 — so the doubling is exactly the price of admitting the 2×2
+    // matrices, which is the example the first knowledge point checks.
+    //
+    // `positive` on n: a ring contains its additive identity and its
+    // multiplicative identity, so the set is never empty.
+    reference: '54',
+    at: { n: '3' },
+    debrief:
+      '2 × 3³ = 54, against 27 for the associativity of one operation on the same set — and '
+      + 'against 2 × 2³ = 16 at n = 2. The two factors are the whole content. The CUBE is there '
+      + 'because distributivity quantifies over an ordered triple, which is why it cannot be '
+      + 'read off an operation table the way commutativity can: a table shows pairs, and '
+      + 'symmetry across its diagonal settles commutativity at a glance, but no arrangement of '
+      + 'pairs displays a condition on triples. The TWO is there because the left and right '
+      + 'forms are separate claims. In a commutative ring they say the same thing and the count '
+      + 'collapses to n³, so that factor of two is exactly the price of letting the 2×2 matrices '
+      + 'into the definition — and keeping them is why multiplication was not asked to commute '
+      + 'in the first place.',
+  },
+  {
+    id: 'the-zero-divisors-of-a-two-prime-modulus-1',
+    knowledgePointId: 'a-unit-is-rare-and-the-nonzero-members-left-over-multiply-to-zero',
+    kind: 'evaluate',
+    prompt:
+      'In Z/n a UNIT is a member with a multiplicative inverse, and a ZERO DIVISOR is a NONZERO '
+      + 'member that multiplies some other nonzero member to 0. Every nonzero member of Z/n is '
+      + 'exactly one of the two, and a member is a zero divisor precisely when it shares a '
+      + 'factor with n. Now let n = p·q with p and q DISTINCT primes. The zero divisors are '
+      + 'then the multiples of p lying below n together with the multiples of q lying below n, '
+      + 'and no member below n is a multiple of both, the smallest such being n itself. '
+      + 'Counting each family in terms of the other prime gives p+q-2. Evaluate p+q-2 at p = 3, '
+      + 'q = 5 — the case n = 15 — and then evaluate it at p = 5, q = 7.',
+    given: 'p+q-2',
+    variables: [
+      { name: 'p', assumptions: { integer: true, positive: true } },
+      { name: 'q', assumptions: { integer: true, positive: true } },
+    ],
+    // 3 + 5 − 2 = 6 and 5 + 7 − 2 = 10, both checked by listing the members
+    // rather than quoted. In Z/15 the multiples of 3 below 15 are 3, 6, 9, 12
+    // — four of them, which is q − 1 = 5 − 1 — and the multiples of 5 are 5, 10,
+    // which is p − 1 = 3 − 1; no overlap, so 6, and the units are the other
+    // 15 − 1 − 6 = 8. In Z/35 the multiples of 5 are 5, 10, 15, 20, 25, 30 (six,
+    // = 7 − 1) and the multiples of 7 are 7, 14, 21, 28 (four, = 5 − 1), so 10,
+    // and 35 − 1 − 10 = 24 units. Both counts were enumerated exhaustively over
+    // the whole ring as a check, and in both cases every nonzero member fell
+    // into exactly one of the two classes.
+    //
+    // `positive` on both: p and q are primes, so each is at least 2 and p+q-2 is
+    // at least 2.
+    reference: '6',
+    at: { p: '3', q: '5' },
+    debrief:
+      'For Z/15 the six are 3, 6, 9 and 12 — the multiples of 3, and there are 5 − 1 of them — '
+      + 'together with 5 and 10, the multiples of 5, of which there are 3 − 1. Nothing is in '
+      + 'both families, because the smallest multiple of 15 is 15. So the count is '
+      + '(q − 1) + (p − 1), which is p + q − 2, and the remaining 15 − 1 − 6 = 8 members are '
+      + 'units. At p = 5, q = 7 the modulus is 35 and the count is 6 + 4 = 10, leaving 24 '
+      + 'units. WHAT THE EXPRESSION DOES NOT COVER is a modulus that is not a product of two '
+      + 'DISTINCT primes, and Z/12 is the case to keep in mind: it has seven zero divisors — 2, '
+      + '3, 4, 6, 8, 9, 10 — where 2 + 3 − 2 is 3, because 12 is 2² · 3 and the multiples of 2 '
+      + 'and of 3 overlap at 6. The formula is about the squarefree two-prime case and was '
+      + 'derived from the no-overlap step, so it fails exactly where that step does.',
+  },
+  {
+    id: 'the-units-of-the-two-by-two-matrices-mod-q-1',
+    knowledgePointId: 'the-units-of-a-ring-form-a-group-and-here-it-is-the-group-below',
+    kind: 'evaluate',
+    prompt:
+      'The UNITS of a ring — its members with a multiplicative inverse — form a GROUP under '
+      + 'multiplication, closed because (ab)(b⁻¹a⁻¹) = 1 with the inverses in the opposite '
+      + 'order. Count that group for the 2×2 matrices with entries in Z/q, taking q PRIME. Such '
+      + 'a matrix is a unit exactly when its two rows are independent. Build one row at a time: '
+      + 'the FIRST row may be any nonzero vector, and the SECOND may be anything that is not a '
+      + 'multiple of the first — where the multiples of a nonzero vector are 0 together with its '
+      + 'nonzero scalar multiples. Choosing the rows in that order gives (q^2-1)*(q^2-q). '
+      + 'Evaluate (q^2-1)*(q^2-q) at q = 2, then evaluate it at q = 3.',
+    given: '(q^2-1)*(q^2-q)',
+    variables: [
+      { name: 'q', assumptions: { integer: true, positive: true } },
+    ],
+    // (4 − 1)(4 − 2) = 3 × 2 = 6 and (9 − 1)(9 − 3) = 8 × 6 = 48, both checked by
+    // enumerating every matrix over the modulus and counting those with nonzero
+    // determinant: 6 of the 2⁴ = 16 over Z/2, and 48 of the 3⁴ = 81 over Z/3.
+    // The six over Z/2 were also checked to realise all six rearrangements of
+    // the three nonzero vectors (1,0), (0,1), (1,1), which is the identification
+    // the third knowledge point makes.
+    //
+    // The two subtractions are different on purpose and this is where a wrong
+    // answer comes from: q² − 1 excludes the zero vector alone, while q² − q
+    // excludes a whole LINE — 0 together with the q − 1 nonzero multiples of the
+    // first row.
+    //
+    // `positive` on q: q is a prime, so at least 2, and both factors are then
+    // positive.
+    reference: '6',
+    at: { q: '2' },
+    debrief:
+      '3 × 2 = 6, out of the 2⁴ = 16 matrices over a two-member ring — and at q = 3 it is '
+      + '8 × 6 = 48 out of 3⁴ = 81, so non-units get RARER as q grows rather than commoner: '
+      + 'there are more directions for a second row to miss. The two subtractions are not the '
+      + 'same, which is where a wrong answer comes from: q² − 1 excludes the zero vector alone, '
+      + 'while q² − q excludes a whole line, namely 0 together with the q − 1 nonzero multiples '
+      + 'of the first row. THE SIX AT q = 2 ARE WORTH IDENTIFYING RATHER THAN JUST COUNTING. '
+      + 'Each permutes the three nonzero vectors (1, 0), (0, 1) and (1, 1), and the map into the '
+      + 'six rearrangements of three things is one-to-one, because a matrix fixing the first two '
+      + 'fixes its own columns and so is the identity. Six going one-to-one into six is onto, so '
+      + 'every rearrangement is realised — and the six symmetries of an equilateral triangle are '
+      + 'exactly the six rearrangements of its three vertices. This unit group IS that group, '
+      + 'reached from the other direction. One last thing the count needs: q PRIME, at exactly '
+      + 'one step. "The multiples of a nonzero vector number q" requires a nonzero scalar times '
+      + 'a nonzero vector to stay nonzero, which is Z/q having no zero divisors. Over Z/4 it '
+      + 'breaks, 2 being a zero divisor there.',
+  },
 ]
 
 /**

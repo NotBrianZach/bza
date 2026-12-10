@@ -4024,10 +4024,12 @@ const ABSTRACT_ALGEBRA: MapArea = {
   id: 'abstract-algebra',
   name: 'Abstract algebra',
   covers:
-    'Rings and fields, and what a group does once its subgroups are allowed to be special: what ' +
+    'Fields and what is built on them, and what a group does once its subgroups are allowed to ' +
+    'be special: what ' +
     'follows from the axioms ' +
-    'alone, up to the Galois correspondence and why the quintic has no formula. SEVEN layers ' +
-    'are the ones this area no longer holds, all seven of them `operations-and-axioms`. The axioms ' +
+    'alone, up to the Galois correspondence and why the quintic has no formula. EIGHT layers ' +
+    'are the ones this area no longer holds, seven of them `operations-and-axioms` and the ' +
+    'eighth `rings-and-fields`. The axioms ' +
     'themselves — closure, associativity, an identity and inverses, as four separable demands on ' +
     'a rule — went at the seventy-fourth promotion. The GROUP they add up to went at the ' +
     'seventy-fifth, along with the symmetries of a figure read as one and the order of a member. ' +
@@ -4045,9 +4047,16 @@ const ABSTRACT_ALGEBRA: MapArea = {
     'Lagrange failing at 6 in a group of 12, Sylow\'s count of the prime-power subgroups, and ' +
     'the finite abelian groups as a complete list indexed by partitions — went at the ' +
     'eightieth. ' +
+    'And then the SECOND OPERATION itself — a ring as one set carrying two, related by the ' +
+    'single law of distributivity, with the second operation asked for neither commutativity ' +
+    'nor inverses so that the integers and the 2×2 matrices are both admitted; the UNITS that ' +
+    'are left, the ZERO DIVISORS that fill the gap where inverses are not, and the units of any ' +
+    'ring turning out to be a GROUP again — went at the eighty-first, and founded ' +
+    '`rings-and-fields` rather than joining the subject above, that one bounding itself at one ' +
+    'operation. ' +
     'What begins here is what a group looks like once it is carried onto matrices, and what ' +
-    'happens when a second operation arrives. ' +
-    'Everything below still rests on all seven departed layers.',
+    'happens to a ring once its ideals, its factorisations and its fields are asked about. ' +
+    'Everything below still rests on all eight departed layers.',
   /*
    * ── THE FIRST DEPARTURE FROM THIS AREA, AND IT TOOK THE ROOT ─────────────
    *
@@ -4679,16 +4688,181 @@ const ABSTRACT_ALGEBRA: MapArea = {
         + 'the authored concept checks its ten by partitioning them instead, 3 + 6 + 1, and '
         + 'cites this prerequisite for the product rule alone.',
     },
-  ],
-  nodes: [
+    /*
+     * THE FIFTH AND SIXTH ENTRIES, OWED BY THE EIGHTY-FIRST'S `rings`, AND THE
+     * FIRST TIME ONE DEPARTURE OWED TWO. The filing argument is in the departure
+     * block below; what belongs here is what the authored concept takes from
+     * each far end.
+     *
+     * Both ends of both are authored, so both GATE from the moment they exist.
+     * That is still not the usual case for a stranded edge — most point at a node
+     * still on the map and constrain nothing until it is written — and it is the
+     * second departure running to be in the live case, the fourth entry above
+     * being the first.
+     */
     {
-      id: 'rings',
-      match: /^ring \(mathematics\)|\bring theory\b/i,
-      name: 'Rings',
-      is: 'Two operations instead of one, which admits the integers, polynomials and matrices as the same kind of object.',
-      needs: ['groups', 'polynomial-arithmetic'],
-      terms: 'ring commutative ring unit zero divisor integral domain',
+      from: 'groups',
+      to: 'rings',
+      because:
+        'THE ADDITIVE HALF OF A RING IS THIS PREREQUISITE, TAKEN WHOLE AND NOT REBUILT. A ring '
+        + 'is a set whose addition makes it an abelian group, and the authored concept checks '
+        + 'that demand on three candidates by reading this prerequisite\'s four off them rather '
+        + 'than re-deriving anything — which is why its first worked example can report that '
+        + 'the additive half separates none of the three and move straight to the second '
+        + 'operation. Two further pieces are load-bearing rather than merely cited. THE '
+        + 'CANCELLATION THAT DERIVES 0·a = 0 is this prerequisite\'s inverses and nothing else: '
+        + '0·a = 0·a + 0·a is turned into 0·a = 0 by adding an additive inverse, a move the '
+        + 'multiplication cannot offer, and the asymmetry between the two operations first shows '
+        + 'up there as a method rather than as a definition. AND THE REASON COMMUTATIVITY IS '
+        + 'LEFT OFF is this prerequisite\'s own reason reused — it declines to demand '
+        + 'commutativity because the symmetries of a figure fail it, and the authored concept '
+        + 'makes that same move twice, dropping commutativity to keep the 2×2 matrices and '
+        + 'dropping multiplicative inverses to keep the integers. THE THIRD POINT CLOSES THE '
+        + 'CIRCLE ON THIS PREREQUISITE: the units of a ring are shown to satisfy its demands, '
+        + 'and the unit group of the 2×2 matrices over ℤ/2 is shown to BE the six symmetries '
+        + 'this prerequisite works in, every rearrangement of three vertices realised. So the '
+        + 'edge is not only a gate but the thing the top of the authored concept is about.',
     },
+    {
+      from: 'polynomial-arithmetic',
+      to: 'rings',
+      because:
+        'THE DEGREE LAW IS WHAT IDENTIFIES ONE OF THE THREE UNIT GROUPS, and it is this '
+        + 'prerequisite\'s. deg(fg) = deg f + deg g is taken as given and used to settle a '
+        + 'question no counting could reach: ℚ[x] is infinite, so its units cannot be '
+        + 'enumerated, and fg = 1 forces deg f + deg g = 0, which with no negative degrees '
+        + 'available makes both 0 — so the units are exactly the nonzero constants and x has no '
+        + 'inverse however much room there is. The same law supplies the second claim of that '
+        + 'subgoal, that ℚ[x] has no zero divisors, since degrees adding presumes the leading '
+        + 'coefficients multiply to something nonzero. The authored concept also needs this '
+        + 'prerequisite for the bare fact that the polynomials over a field are CLOSED under '
+        + 'both operations, which is what lets them stand beside the integers and the matrices '
+        + 'as a third example of the same kind of object. AND THE PREREQUISITE\'S OWN BOUNDARY '
+        + 'BOUNDS WHAT THE DEPENDENT MAY CITE. Its `covers` is real coefficients in one '
+        + 'variable through partial fractions, so polynomial DIVISION with remainder is '
+        + 'available and irreducibility is not — the authored concept therefore stops at which '
+        + 'polynomials are units and says nothing about which are irreducible, that being '
+        + '`polynomial-rings`, still a node of this area.',
+    },
+  ],
+  /*
+   * ── THE SECOND DEPARTURE FROM THIS AREA, AND IT FOUNDED A SUBJECT ─────────
+   *
+   * `rings` is now the whole of `rings-and-fields`, the twenty-first subject, in
+   * lib/concepts/ontology-rings.ts. EIGHT NODES BECOME SEVEN.
+   *
+   * WHY THIS ONE NEEDED A RULING AND THE FIRST DEPARTURE DID NOT. Every
+   * promotion before this chose a node whose material had an obvious host, or
+   * founded a subject because the node's own content was the subject. `rings`
+   * had neither. `operations-and-axioms` — which took this area's first
+   * departure — bounds itself at ONE OPERATION and names rings in its own
+   * `covers` as the layer it does not reach, calling that "a difference of KIND
+   * rather than one more theorem up". So the node could not go there, and the
+   * twenty-first subject had been DEFERRED rather than declined, on the stated
+   * ground that one node does not pay the seven-file armature a subject costs.
+   * The deferral named its own trigger: a SECOND two-operation node coming
+   * ready. The eightieth promotion made `representation-theory` ready, refused
+   * only by that same one-operation boundary, so the predicate shutting that
+   * node was the predicate the deferral watched for. Ruled 2026-12-10 and
+   * founded. READ THAT AS A RULE: an ANSWERED question can carry a condition a
+   * later promotion satisfies, so "answered" is not the same as "closed".
+   *
+   * TWO STRANDED EDGES, AND BOTH OF THEM GATE. The departing node declared
+   * `needs: ['groups', 'polynomial-arithmetic']` and BOTH are stranded, which is
+   * the shape the first departure from this area had too. Neither can live in
+   * the new subject's own `edges` — an authored ontology may only name concepts
+   * it contains, `groups` belongs to `operations-and-axioms` and
+   * `polynomial-arithmetic` to `rational-expressions`, and `ontologyProblems`
+   * reports an unknown endpoint for either — so they are the fifth and sixth
+   * `links` entries above, filed with the area that OWNED the departing node.
+   * `RINGS_AND_FIELDS.edges` is therefore `[]`, and the comment there says so
+   * rather than leaving the emptiness to look like an oversight.
+   *
+   * THE NEW SUBJECT'S NAME PROMISES MORE THAN IT HOLDS, DELIBERATELY. It is
+   * `rings-and-fields` because the ruling authorised the ring/field LAYER, and
+   * `fields` is still a node below — as are `ideals-and-quotient-rings`,
+   * `unique-factorisation-domains`, `polynomial-rings`, `field-extensions` and
+   * `galois-theory`. Its `covers` states which of those it expects to take and
+   * that nothing about ideals, quotients, factorisation or extensions is
+   * written. A reader meeting a one-concept subject named for two should find
+   * that said out loud rather than infer it from the contents.
+   *
+   * `representation-theory` IS NOT GOING THERE, and the ruling said so in terms.
+   * It is refused by `operations-and-axioms` for needing a second operation, it
+   * is declined by `matrices-and-determinants` for answers that are "itself a
+   * matrix, or a polynomial solved", and it is NOT of the ring/field layer — a
+   * representation is a group realised inside linear algebra, not a structure
+   * whose axioms name two operations and a law relating them. So the newest and
+   * nearest-looking subject is the wrong home, and sweeping the node into it to
+   * tidy this area up would be a content decision taken by accident. It stays a
+   * node and stays refused; a subject of its own is a separate question.
+   *
+   * Only a node's OWN `needs` is stranded by deleting it.
+   * `ideals-and-quotient-rings` names the departing concept in its own `needs`,
+   * it stayed, so that edge is declared at the far end and `composeAtlas`
+   * resolves it across the file boundary untouched. What moved is the GATE at
+   * the far end: the walk used to pass through an empty node and it now stops at
+   * a concept with material. A gate SUBSTITUTES; it does not lengthen.
+   *
+   * THE ROOT SET HELD AT TWO WHILE BOTH ITS CLAIMS CHANGED, which is the shape a
+   * `length` check reads as "nothing happened" — and it is the second departure
+   * from this area running to have that shape, the first having held the set at
+   * ONE while turning its single member over. Computed rather than assumed, in
+   * both directions. BEFORE: the in-area roots — the nodes with no prerequisite
+   * among this area's own nodes — were `rings`, whose two `needs` both point at
+   * authored concepts elsewhere, and `representation-theory`, whose
+   * `group-actions` and `spectral-theorem` are likewise both outside. AFTER:
+   * `representation-theory` is untouched, and `ideals-and-quotient-rings`
+   * arrives, because `rings` was its only in-area prerequisite and
+   * `modular-arithmetic` is a concept of `congruences-and-residues`. Two before
+   * and two after, one member replaced. So a size assertion passes while half of
+   * what it implies is false, which is why the assertion in tests/atlas.mjs names
+   * BOTH members rather than counting them.
+   *
+   * THE ARRIVAL IS ALSO AN ANCHOR, AND THAT SPENDS A DURABILITY THIS REGION'S
+   * OWN NOTES PREDICTED. `ideals-and-quotient-rings` is the second of Tellgrad's
+   * three anchors, and both of its prerequisites are now authored — so it is
+   * READY, where before this change nothing in this area was. The armature note
+   * is correct that all three anchors stood behind `rings` and that one ruling
+   * would put every slot in play; what it did not say is that the first of the
+   * three comes due immediately. No slot EMPTIED, `rings` not having been an
+   * anchor, so nothing had to be refilled here. The cost is recorded in
+   * armature.ts rather than acted on.
+   *
+   * NOTHING WAS HANDED BACK, checked before the node was deleted rather than
+   * inferred from the suites passing afterwards. No `links` entry of this area
+   * — nor of any other — named `rings` at either end; the four that existed name
+   * `binary-operations` twice, `subgroups-and-cosets` and `group-actions`. That
+   * case is real and no test catches it: `composeAtlas` would have produced the
+   * same edge twice and said nothing.
+   *
+   * NO `confusedWith`, NO `exercises` AND NO `encompasses` ON THE DEPARTING
+   * NODE, checked on the node itself for the reason the first departure gives:
+   * those three are the strandings no test catches, because `expandEdges` turns
+   * them into `interferes_with` and `encompasses` edges that constrain selection
+   * and credit rather than gating, so deleting a node that declared one destroys
+   * the edge with every suite still green. Its fields were `id`, `match`,
+   * `name`, `is`, `needs` and `terms`, and nothing else. Checked in the other
+   * direction as well: no node anywhere named this one in either field.
+   *
+   * SEVEN NODES, AND THE `departed` DEADLINE IS NOW ONE DEPARTURE AWAY. The
+   * floor counts `nodes.length + (departed?.length ?? 0)`, absence reads as
+   * zero, and the first departure set the instruction: declare one here when
+   * this area reaches SIX. It is at seven, so no array is declared now — but the
+   * NEXT departure from this area is the one that must declare it, and a run
+   * that promotes out of here without doing so leaves the floor counting six
+   * where it should count seven.
+   *
+   * WHAT THIS DID NOT BUY. Three areas — `linear-algebra`,
+   * `algebra-foundations` and `number-theory` — are still ON the five-node
+   * floor, and this promotion is no precedent for taking anything out of them.
+   * `rings` was takeable precisely because this area had eight nodes and three
+   * of headroom, so no floor literal was touched and nothing needed merging.
+   * The ruling that authorised the subject said the same thing in its own words:
+   * founding a subject for `rings` is not permission to take a node out of a
+   * five-node area.
+   */
+  nodes: [
     {
       id: 'ideals-and-quotient-rings',
       match: /\b(ideal \(ring theory\)|quotient ring)\b/i,

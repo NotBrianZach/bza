@@ -2751,9 +2751,31 @@ group('a second subject the schema was not designed around')
  * prediction at the eighteenth and a measurement at the nineteenth is now a
  * property of the suite: founding a subject costs exactly this line here, and
  * everything else a promotion costs is in tests/atlas.mjs.
+ *
+ * THE TWENTY-FIRST MAKES IT FOURTEEN CONSECUTIVE AND BREAKS THE PROPERTY IN THE
+ * PARAGRAPH ABOVE, which is the more useful of the two results. The eighty-first
+ * promotion's new subject moved this line, as all four before it did — and it
+ * moved a SECOND line in this file as well, the positional assertion in the
+ * `operations-and-axioms` founding group, which carried an `ONTOLOGIES.length
+ * === 20` conjunct that the three foundings before it had not left behind. See
+ * the comment there.
+ *
+ * So the sentence above is wrong as a property of the suite and right as a
+ * property of three particular runs: founding a subject costs this line, PLUS
+ * whatever count conjuncts the previous founding left lying in its own group.
+ * The generalisation that survives is the narrower one this block already
+ * states — a count belongs to the change that last moved it, and a conjunct
+ * asserting that nothing has been added SINCE is a ratchet, not a claim. The
+ * streak of thirteen was real; what it measured was authoring discipline
+ * upstream rather than an invariant of this file.
+ *
+ * The literal is still not becoming `>= 21`, for the reason this block has
+ * given since the nineteenth: what the line really asserts is that THIS subject
+ * is registered, the conjunction beside the count is what checks it, and a floor
+ * would pass with `exponents-and-logarithms` absent.
  */
-t('it is registered, and the registry now holds twenty subjects',
-  ONTOLOGIES.length === 20 && getOntology('exponents-and-logarithms') === X2,
+t('it is registered, and the registry now holds twenty-one subjects',
+  ONTOLOGIES.length === 21 && getOntology('exponents-and-logarithms') === X2,
   `${ONTOLOGIES.length} subjects: ${ONTOLOGIES.map(o => o.subject.id).join(', ')}`)
 t('it reports no structural problems', ontologyProblems(X2).length === 0, JSON.stringify(ontologyProblems(X2)))
 t('its fidelity claims match what its options can do', fidelityMismatches(X2).length === 0)
@@ -24328,10 +24350,30 @@ t('the twentieth subject\'s founding concept, and no structural faults',
  * prerequisites. That is the first time a founding group has had two of those to
  * check rather than one.
  */
+/*
+ * AND THE TWENTY-FIRST SUBJECT APPENDED, EXACTLY AS THE PARAGRAPH ABOVE SAID IT
+ * WOULD — so the `ONTOLOGIES.length === 20` conjunct that used to sit in this
+ * line has been REMOVED rather than bumped to 21.
+ *
+ * It was a one-sided ratchet: a conjunct asserting that no further subject
+ * exists, inside the group of the subject that was last. This group's own claim
+ * does not need it, which is what the paragraph above already said — `ONTOLOGIES[19]
+ * === OA` pins this subject's position on its own, and appending cannot move an
+ * index below the append. The live count belongs to whichever change last moved
+ * it, which is the eighty-first, and it is asserted there.
+ *
+ * WHAT THIS FALSIFIES IS A CLAIM ABOUT THE SUITE, not a claim about a subject,
+ * and it is worth reading before the next founding. The `exponents-and-logarithms`
+ * block above concluded from three consecutive foundings that "founding a subject
+ * costs exactly this line here, and everything else a promotion costs is in
+ * tests/atlas.mjs". The eighty-first cost TWO lines in this file — that one and
+ * this one — because the previous founding left a length conjunct behind in its
+ * own group where the earlier three did not. So the bill is a property of what
+ * the LAST founding wrote, not of the suite.
+ */
 const oaAt = id => ONTOLOGIES.findIndex(o => o.subject.id === id)
 t('it is registered TWENTIETH, and sits behind both subjects holding its prerequisites',
   ONTOLOGIES[19] === OA
-  && ONTOLOGIES.length === 20
   && oaAt('functions-and-inverses') < oaAt('operations-and-axioms')
   && oaAt('plane-geometry') < oaAt('operations-and-axioms')
   && !!conceptById(getOntology('functions-and-inverses'), 'functions-formally')

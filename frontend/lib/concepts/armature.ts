@@ -1598,7 +1598,50 @@ export const REGIONS: Region[] = [
     // promotion, so the condition is not met. The `because` is untouched, its
     // three clauses are each still served, and the cost is recorded rather than
     // the region redefined to suit the only candidate left.
-    authored: ['operations-and-axioms'],
+    // THE EIGHTY-FIRST FOUNDED THE TWENTY-FIRST SUBJECT, SO `authored` IS TWO
+    // FOR THE FIRST TIME IN THIS REGION. `armatureProblems` requires every
+    // authored subject to be claimed by exactly one region, so a founding that
+    // skipped this file would be a hard red — the good kind of failure, and the
+    // reason the check exists. `rings-and-fields` is appended rather than
+    // substituted: this region's `area` is where the departing node came from,
+    // both subjects hold material written out of `abstract-algebra`, and a
+    // region may claim more than one.
+    //
+    // THE RULING ARRIVED AND THE PARAGRAPH ABOVE WAS RIGHT ABOUT WHAT IT WOULD
+    // COST — in direction, and wrong about the timing of the first instalment.
+    // It said all three anchors stand behind `rings`, so the single human
+    // decision founding the twenty-first subject puts all three slots in play at
+    // once, and whoever made it should expect to refill three slots rather than
+    // one. The decision was made on 2026-12-10. NO SLOT EMPTIED: `rings` was
+    // never an anchor — it was weighed for one at the seventy-fifth and lost on
+    // exactly the ground that it would be the next thing promoted out of here,
+    // which is what has now happened — so there is nothing to refill and the
+    // `because` is untouched.
+    //
+    // BUT THE FIRST DURABILITY IS ALREADY SPENT, AND IMMEDIATELY RATHER THAN
+    // EVENTUALLY. `ideals-and-quotient-rings` needs `rings` and
+    // `modular-arithmetic`; the second has been authored since the eightieth,
+    // and the first is authored by this promotion — so that anchor is READY now
+    // and was not an hour ago. The nesting-slot argument above Hasspab therefore
+    // applies to this region a second time: no anchor is durable while sitting
+    // one step above authored material, because a durable node's gate is the
+    // area's own cheapest next filing. Seven nodes is two clear of the stub
+    // floor, so this region still cannot borrow the floor's accidental
+    // durability.
+    //
+    // WHAT THE NEXT RUN OUT OF HERE INHERITS. `ideals-and-quotient-rings` is the
+    // area's cheapest next filing and it is an anchor, so the next departure
+    // from here almost certainly DOES empty a slot — the nesting one — and the
+    // refill has to come from this area's own remaining nodes. The candidates
+    // behind it are `unique-factorisation-domains` and `fields`, and `fields` is
+    // already the structure slot, so a refill would have to argue
+    // `unique-factorisation-domains` or re-read the `because`. That is two slots
+    // deep in a chain of ANCHORS with one of them one step above material, which
+    // is the tenth-turnover condition the seventy-seventh set — so unlike the
+    // note above, where the condition was explicitly NOT met, the next run out
+    // of this area should expect to re-read `area` and `because` together rather
+    // than patch a third time. This region is at its second turnover.
+    authored: ['operations-and-axioms', 'rings-and-fields'],
     anchors: ['fields', 'ideals-and-quotient-rings', 'galois-theory'],
     because: 'The Choir rules by the collective respect of the other kulns, and Morrenian philosophy holds a society together through "local cohesion and understood hierarchical responsibilities". Structure, nesting, and what is preserved when you map one hierarchy onto another.',
   },

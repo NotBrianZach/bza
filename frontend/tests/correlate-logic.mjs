@@ -163,6 +163,7 @@ const {
   STARTING_SHARES, STARTING_AXES, startingTuning, isStarting,
   NOTES_MAX, readingLengths, restateTuning, CORE_MEDIUM_SHARE,
   choosePartner, partnerMutedMedia, PARTNER_MEDIUM_SHARE,
+  homeMedia, sharesAreStarting, personaShares,
 } = M.tuning
 const {
   stationRefusal, stationSeed, isStationTurn, STATION_LOOKAHEAD, STATION_BASIS,
@@ -5007,8 +5008,13 @@ t('so the original is still in the roster, unchanged',
 t('the fork is at home where it was retagged, and the original is not', (() => {
   const fork = normalizeDj({ ...getDj('cambridge'), knows: ['artwork'] })
   return djKnows(fork, 'artwork') && !djKnows(getDj('cambridge'), 'artwork')
+    // Off the mute, which is the claim this test is actually making. Deliberately
+    // not pinned to a number: the exact share depends on whether the player has
+    // weighted the game (floor vs persona pitch), and that fork is asserted where
+    // it belongs, beside `choosePartner`. A literal here would make a test about
+    // RETAGGING fail whenever the weighting rule moved.
     && shareOf(choosePartner(startingTuning(ALL_MEDIA), fork, ALL_MEDIA), 'artwork')
-      === PARTNER_MEDIUM_SHARE
+      > MUTED_SHARE
 })())
 /*
  * A custom persona is not a BUILT-IN specialist — `djsFor` is the roster list and
@@ -5077,15 +5083,102 @@ t('so picking one brings its media into the enum', (() => {
 t('and the partner is set in the same write, so neither half can be forgotten',
   choosePartner(TAG_START, getDj('cambridge'), ALL_MEDIA).dj === 'cambridge')
 /*
- * A FLOOR, NOT A NEW DEFAULT. Choosing the Calculator should not turn the game
- * into a mathematics game — music stays the heaviest share. It should stop
- * mathematics being the one thing the Calculator cannot answer with.
+ * ── THE FLOOR WAS NOT ENOUGH TO BE A DEFAULT, AND THAT IS NOW TWO RULES ───
+ *
+ * This block used to assert one: "lifted to a floor rather than to parity with
+ * music", on the stated ground that choosing the Calculator should not turn the
+ * game into a mathematics game. That was right about the bug it was written for
+ * — a muted medium is not in the reply enum at all — and wrong as a default,
+ * because the arithmetic it left behind is lopsided. Music at 100 against two
+ * lifted media at 15 normalises to about 87% music, so the Calculator could
+ * answer with a theorem roughly one turn in fifteen, which a player reads
+ * (correctly) as the picker doing nothing.
+ *
+ * So the rule now forks on whether the shares are the player's:
+ *
+ *   SHARES UNTOUCHED  → the persona's home media LEAD, and the medium the
+ *                       starting default made dominant steps down to the floor.
+ *   SHARES MOVED      → the old lift-only floor, exactly as before.
+ *
+ * The old assertion is restated rather than deleted, against a tuning somebody
+ * has touched — which is now the only domain where it holds, and where it still
+ * holds in full.
  */
-t('lifted to a floor rather than to parity with music', (() => {
+t('on an untouched game the partner\'s own media LEAD', (() => {
   const t2 = choosePartner(TAG_START, getDj('cambridge'), ALL_MEDIA)
-  return shareOf(t2, 'theorem') === PARTNER_MEDIUM_SHARE && shareOf(t2, 'music') === 100
+  return shareOf(t2, 'theorem') === SHARE_MAX && shareOf(t2, 'phenomenon') === SHARE_MAX
+})())
+t('and music steps down to the floor rather than being silenced', (() => {
+  const t2 = choosePartner(TAG_START, getDj('cambridge'), ALL_MEDIA)
+  // The floor, NOT the mute. A mute is the one failure in this engine nobody can
+  // see — it returns a perfectly good answer in another medium with no error and
+  // no log line — so a feature that introduced one would be the third report of
+  // the same shape rather than a fix for the first two.
+  return shareOf(t2, 'music') === CORE_MEDIUM_SHARE && shareOf(t2, 'music') > MUTED_SHARE
+})())
+t('which is a game that leads with mathematics and still plays records', (() => {
+  const t2 = choosePartner(TAG_START, getDj('cambridge'), ALL_MEDIA)
+  const target = targetShares(t2, ALL_MEDIA)
+  // About 43% each to the two home media and one turn in seven to music. Asserted
+  // as an ORDERING plus a floor rather than as three numbers, so arithmetic that
+  // moves CORE_MEDIUM_SHARE does not rewrite this test into a different claim.
+  return target.theorem === target.phenomenon
+    && target.theorem > target.music
+    && target.music > 0
+})())
+/*
+ * The other side of the fork, and the old assertion in full. A player who has
+ * moved any share has said something about proportion, and a persona pick is not
+ * a mandate to overwrite it — so the floor is all they get.
+ */
+const TAG_TUNED = { ...TAG_START, shares: { ...TAG_START.shares, passage: 40 } }
+t('a game the player has weighted is not re-pitched, only unmuted', (() => {
+  const t2 = choosePartner(TAG_TUNED, getDj('cambridge'), ALL_MEDIA)
+  return shareOf(t2, 'theorem') === PARTNER_MEDIUM_SHARE
+    && shareOf(t2, 'music') === SHARE_MAX
+    && shareOf(t2, 'passage') === 40
+})())
+t('and one moved share anywhere is enough to make it theirs', (() => {
+  // The gate is about the shares alone. An axis the player nudged says nothing
+  // about proportion, so it must NOT suppress the persona weighting — that would
+  // be the feature failing for a reason nobody could see.
+  const axisOnly = { ...TAG_START, axes: { ...TAG_START.axes, friction: 3 } }
+  return !sharesAreStarting(TAG_TUNED, ALL_MEDIA)
+    && sharesAreStarting(TAG_START, ALL_MEDIA)
+    && sharesAreStarting(axisOnly, ALL_MEDIA)
+    && shareOf(choosePartner(axisOnly, getDj('cambridge'), ALL_MEDIA), 'theorem') === SHARE_MAX
 })())
 t('the floor is the same number a game\'s own core media get', PARTNER_MEDIUM_SHARE === CORE_MEDIUM_SHARE)
+/*
+ * Embodiment is the case that proves the gate reads core media correctly: four of
+ * its media sit at CORE_MEDIUM_SHARE rather than at the mute, so a caller passing
+ * no `coreMedia` sees a tuning that does not match `startingTuning(media)` and
+ * declines to re-pitch. Losing the enhancement is the right failure; mis-weighting
+ * a game would not be.
+ */
+t('a caller that forgets coreMedia falls back to the floor, never to a wrong pitch', (() => {
+  const EMB = ['gesture', 'movement', 'stretch', 'exercise']
+  const start = startingTuning(ALL_MEDIA, EMB)
+  const withCore = choosePartner(start, getDj('cambridge'), ALL_MEDIA, EMB)
+  const without = choosePartner(start, getDj('cambridge'), ALL_MEDIA)
+  return shareOf(withCore, 'theorem') === SHARE_MAX
+    && shareOf(without, 'theorem') === PARTNER_MEDIUM_SHARE
+    // Either way the game's own media keep what the game gave them.
+    && EMB.every(m => shareOf(withCore, m) === CORE_MEDIUM_SHARE)
+})())
+t('homeMedia drops what the deployment cannot serve', (() => {
+  return homeMedia(getDj('cambridge'), ['theorem', 'music']).join() === 'theorem'
+    && homeMedia(getDj('cambridge'), ALL_MEDIA).join() === 'theorem,phenomenon'
+    && homeMedia(null, ALL_MEDIA).length === 0
+})())
+t('personaShares touches nothing outside the home media and the old leader', (() => {
+  const next = personaShares(TAG_START, getDj('cambridge'), ALL_MEDIA)
+  return ALL_MEDIA.every(m => {
+    if (m === 'theorem' || m === 'phenomenon') return next[m] === SHARE_MAX
+    if (m === 'music') return next[m] === CORE_MEDIUM_SHARE
+    return next[m] === TAG_START.shares[m]
+  })
+})())
 // Only ever lifts, and only ever off zero: a share the player set is a statement
 // about proportion, and this has nothing to say about proportion.
 t('a share the player already set is left alone', (() => {
@@ -5131,7 +5224,13 @@ t('a persona with no home strands nothing and lifts nothing', (() => {
 })())
 t('but a custom persona that DID name its media is honoured like any other', (() => {
   const mine = normalizeDj({ name: 'Mine', brief: 'You look slowly.', knows: ['artwork'] })
-  return shareOf(choosePartner(TAG_START, mine, ALL_MEDIA), 'artwork') === PARTNER_MEDIUM_SHARE
+  // "Like any other" as a PROPERTY rather than a number: whatever a built-in at
+  // home in artwork gets, a custom persona at home in artwork gets. That is the
+  // claim, and it survives any change to the weighting rule — which a literal
+  // would not, as this test learned when the persona pitch replaced the floor.
+  const builtIn = DJS.find(d => d.knows.includes('artwork'))
+  return shareOf(choosePartner(TAG_START, mine, ALL_MEDIA), 'artwork')
+    === shareOf(choosePartner(TAG_START, builtIn, ALL_MEDIA), 'artwork')
 })())
 // Removing somebody is not a reason to re-mute media the game has been answering
 // in, so clearing the partner clears the partner and stops there.

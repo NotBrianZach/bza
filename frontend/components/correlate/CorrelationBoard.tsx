@@ -12,12 +12,12 @@ import { ACCENT_CLASSES, getGame, retiredGameName, wantsPrediction } from '@/lib
 import { getMedium, isComposed, replyMediaFor } from '@/lib/correlate/media'
 import { resolveRelations, spentRelations } from '@/lib/correlate/relations'
 import {
-  buildGraph, childrenOf, defaultParent, offeringOnTable, pathTo, relationsAlong, siblingsOf,
-  subtreeSize, worldFor, type TurnGraph,
+  buildGraph, childrenOf, defaultParent, offeringOnTable, pathTo, relationsAlong,
+  replyMediaAlong, siblingsOf, subtreeSize, worldFor, type TurnGraph,
 } from '@/lib/correlate/graph'
 import {
-  choosePartner, continuationOf, isStarting, mutedMedia, normalizeTuning, radioOf, stationOf,
-  startingTuning, DEFAULT_TUNING,
+  choosePartner, continuationOf, isStarting, mutedMedia, normalizeTuning, owedMedia, radioOf,
+  stationOf, startingTuning, DEFAULT_TUNING,
   type Tuning,
 } from '@/lib/correlate/tuning'
 import {
@@ -44,6 +44,7 @@ import { useYouTubePlayer, YT_ALLOW } from './useYouTubePlayer'
 import { useFullLengthResolver } from './useFullLengthResolver'
 import OfferingCard from './OfferingCard'
 import OfferingPicker, { type MoveDraft } from './OfferingPicker'
+import ReplyCategories from './ReplyCategories'
 import GameSwitch from './GameSwitch'
 import VoiceBar, { VoiceHint } from './VoiceBar'
 import { useVoiceControl } from './useVoiceControl'
@@ -527,6 +528,55 @@ export default function CorrelationBoard({
    */
   /** Media the partner can answer in, which is what `replyIn` may name. */
   const replyable = useMemo(() => replyMediaFor(media), [media])
+
+  /**
+   * The reply enum for the next turn, and the history it is computed from.
+   *
+   * Deliberately the SAME three calls the turn route makes —
+   * `replyMediaAlong(path)` then `owedMedia(tuning, replyable, history)` — so the
+   * row showing them cannot promise something the next turn refuses. If these two
+   * call sites ever drift, the interface is lying about the engine rather than
+   * merely being out of date.
+   *
+   * Not memoised against `tuning` alone: a slider moved in the panel beside this
+   * has to move the row on the same render, which is the same reasoning the
+   * composer's `mutedMedia` call already carries.
+   */
+  const replyHistory = useMemo(() => replyMediaAlong(path), [path])
+  const owedReplyMedia = useMemo(
+    () => owedMedia(tuning, replyable, replyHistory),
+    [tuning, replyable, replyHistory],
+  )
+
+  /**
+   * One medium asked for by name, for the next turn only.
+   *
+   * Per-turn and not stored in the tuning, because that is what `replyIn` is: a
+   * share is a standing statement about proportions and this is a request about
+   * one answer. Cleared when a move lands, so it cannot silently govern a second
+   * turn nobody asked it to.
+   */
+  const [askReplyIn, setAskReplyIn] = useState<MediumId | null>(null)
+
+  /*
+   * Dropped when the player moves to another turn. A request aimed at answering
+   * the offering on the table is not a request about wherever they navigated to,
+   * and carrying it would apply a one-turn instruction to a different turn.
+   */
+  useEffect(() => { setAskReplyIn(null) }, [focusId])
+
+  /**
+   * The branch's own load-bearing media, for everything that needs to know what
+   * this game's default weighting WAS.
+   *
+   * The branch's game and not the session's, for the reason BoardSidebar gives
+   * about the same value: a switch into Embodiment changes which media are
+   * load-bearing, so a default computed off the session would be the wrong
+   * default. Read by `choosePartner` at both of its doors here — without it the
+   * persona-shaped weighting cannot tell a game's core media from a player's
+   * edit and correctly declines to touch either.
+   */
+  const coreMedia = useMemo(() => getGame(branch.mode)?.coreMedia ?? [], [branch.mode])
 
   const relations: RelationId[] = useMemo(
     () => (nextBranch.mode === session.mode && Array.isArray(session.relations) && session.relations.length > 0
@@ -1453,6 +1503,11 @@ export default function CorrelationBoard({
         ...draft,
         prediction: prediction.trim() || undefined,
         switchTo: armedSwitch ?? undefined,
+        /* The medium double-clicked in `ReplyCategories`, if any. The server
+           validates it against `replyMediaFor(media)` and 400s on a medium this
+           game cannot answer in, which the row cannot offer — so a value here is
+           always one it will accept. */
+        ...(askReplyIn ? { replyIn: askReplyIn } : {}),
       })
       absorb(data)
       // Remembered before focus moves, and only for a turn that landed: a move
@@ -1463,6 +1518,12 @@ export default function CorrelationBoard({
       // branch is still the old game — and making the player re-arm to try
       // again would be charging them for the engine's own rule.
       if (data.turn?.legal) setArmedSwitch(null)
+      /* Cleared on a legal turn, on the same reasoning as the armed switch: the
+         request was about one answer and it got one. An illegal turn is on
+         nobody's path and produced no answer, so the ask survives for the retry
+         rather than having to be double-clicked again for a refusal that was the
+         engine's rule and not the player's mistake. */
+      if (data.turn?.legal) setAskReplyIn(null)
       track('correlate_turn_played', {
         // The game actually played, which is the branch's and not the session's.
         // `startedAs` keeps the old field's meaning available rather than
@@ -1477,6 +1538,19 @@ export default function CorrelationBoard({
         branched: focusId !== null && focusId !== defaultParent(graph)?.id,
         linked: !!data.turn?.link_turn_id,
         carriesOn: continuationOf(tuning),
+        // Both, so the gap is visible — the same pair the self-reply path logs.
+        // The composed floor can step over a named medium to keep the chain
+        // alive, and "asked for art, got music" is the thing worth counting; it
+        // is also the only way to tell whether this row changed any outcomes.
+        askedFor: askReplyIn ?? undefined,
+        repliedIn: data.turn?.reply_offering?.medium,
+        /* Where the server says the turn's time went, spread into the event the
+           board was already sending. "Replies are slow" was unanswerable from
+           anything either side recorded — `api_usage` establishes only how many
+           interpreter calls a turn made, and the split between the model and the
+           catalogues had to be measured outside the running system against a
+           reconstructed prompt. Now it is a query. */
+        ...(data.timings ?? {}),
       })
       setPrediction('')
 
@@ -1541,6 +1615,12 @@ export default function CorrelationBoard({
   }, [
     session.mode, branch.mode, armedSwitch,
     prediction, focusId, tuning, graph, postTurn, absorb, continueAlone,
+    // Read above, to put `replyIn` on the move. Omitting it pins this callback
+    // to whatever was asked for at first memoisation — the same defect the
+    // `radio` note below describes, and with a worse symptom: a double-click
+    // would appear to do nothing, or would silently apply a medium the player
+    // had since cleared.
+    askReplyIn,
     // `radio` IS read above, to decide whether the continuation run is skipped.
     // Leaving it out pinned this callback to radio's value at first memoisation:
     // switch the radio on and the next move still ran the fixed-length run,
@@ -2469,7 +2549,7 @@ export default function CorrelationBoard({
                            a default tuning used to leave mathematics and science
                            at zero, so the one medium the reply enum still held
                            was music — see `partnerMutedMedia`. */
-                        changeTuning(choosePartner(tuning, djs.find(d => d.id === id), media))
+                        changeTuning(choosePartner(tuning, djs.find(d => d.id === id), media, coreMedia))
                         track('correlate_dj_chosen', { dj: id })
                       }}
                       className="text-[11px] bg-transparent text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600 rounded-full px-2 py-1 focus:outline-none"
@@ -3028,6 +3108,39 @@ export default function CorrelationBoard({
                 </div>
               )}
 
+              {/* The other half of the composer: what may come back, against
+                  what the tabs below offer. Above the picker rather than below
+                  it because the picker ends in the submit button, and a readout
+                  about the answer belongs on the near side of the move, not
+                  after the thing that posts it.
+
+                  `replyable`, not `media` — the exchange is not symmetric, and
+                  a row offering every medium you can play as a medium you can be
+                  answered in was the original defect this answers. */}
+              <ReplyCategories
+                replyable={replyable}
+                owed={owedReplyMedia}
+                /* Intersected with `replyable` so a mute on a medium that cannot
+                   answer this game anyway is never shown as a reason. */
+                muted={mutedMedia(tuning, replyable)}
+                asked={askReplyIn}
+                onAsk={m => {
+                  setAskReplyIn(m)
+                  track('correlate_reply_in_asked', {
+                    medium: m,
+                    // Which pill it was, so "asked for something the arithmetic
+                    // had taken out" is countable against "asked for a live
+                    // one" — they are different intentions and only the first
+                    // is evidence the share weighting is fighting the player.
+                    state: m === null ? 'cleared'
+                      : owedReplyMedia.includes(m) ? 'live'
+                        : mutedMedia(tuning, replyable).includes(m) ? 'muted' : 'behind',
+                    at: 'composer',
+                  })
+                }}
+                disabled={pending}
+              />
+
               <OfferingPicker
                 media={media}
                 /* So the tabs can say which media can answer back. The board
@@ -3056,7 +3169,7 @@ export default function CorrelationBoard({
                      the player chose a medium the current partner is not at home
                      in, so it is the one door where the new partner's media are
                      guaranteed to be the ones the default tuning muted. */
-                  changeTuning(choosePartner(tuning, djs.find(d => d.id === id), media))
+                  changeTuning(choosePartner(tuning, djs.find(d => d.id === id), media, coreMedia))
                   track('correlate_dj_switched', { dj: id, at: 'composer' })
                 }}
                 disabled={pending}

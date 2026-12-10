@@ -47,6 +47,7 @@ import { RELATIONS_AND_ORDERS } from './ontology-relations'
 import { CONGRUENCES_AND_RESIDUES } from './ontology-congruences'
 import { CHANCE_AND_EVENTS } from './ontology-chance'
 import { OPERATIONS_AND_AXIOMS } from './ontology-structure'
+import { RINGS_AND_FIELDS } from './ontology-rings'
 import type { ConceptEdge, ConceptOntology, Subject } from './types'
 import type { Concept } from './types'
 
@@ -195,6 +196,32 @@ export { CONGRUENCES_AND_RESIDUES } from './ontology-congruences'
  * the right subject.
  */
 export { OPERATIONS_AND_AXIOMS } from './ontology-structure'
+/*
+ * `RINGS_AND_FIELDS` is re-exported by the eighty-first promotion, for the
+ * empty-edge-list reason the forty-fifth, fifty-eighth, sixty-first and
+ * seventy-fourth groups give, and for one that is this subject's alone.
+ *
+ * The edge-list claim has the seventy-fourth's form exactly: BOTH of the
+ * promoted node's `needs` point outside, `groups` into `operations-and-axioms`
+ * and `polynomial-arithmetic` into `rational-expressions`. So this ontology's
+ * `edges` must be empty, and the two ways to get it wrong are opposite — a run
+ * that "tidied" either edge into that array would be caught by
+ * `ontologyProblems`, and a run that dropped either would be caught only by the
+ * `links` assertions on `ABSTRACT_ALGEBRA`, which is the quieter failure.
+ *
+ * The new reason is that this is the first subject founded on a HUMAN RULING
+ * about whether a subject should exist at all, rather than on an author's
+ * reading of where a node belongs. The twenty-first subject had been deferred,
+ * not declined, on the ground that one node does not pay the armature a subject
+ * costs; the trigger named in that deferral was a second two-operation node
+ * coming ready, and the eightieth promotion supplied it. What is assertable
+ * about that is a relation between two subjects' `covers` — that
+ * `operations-and-axioms` still bounds itself at one operation and names rings
+ * as the layer it does not reach, and that this subject holds the concept that
+ * boundary excludes — which needs both subjects by name. A positional reference
+ * can assert none of it against the right subject.
+ */
+export { RINGS_AND_FIELDS } from './ontology-rings'
 
 const subject: Subject = {
   id: 'rational-expressions',
@@ -2849,6 +2876,37 @@ export const ONTOLOGIES: ConceptOntology[] = [
    * 14 and sits at 14.
    */
   OPERATIONS_AND_AXIOMS,
+  /*
+   * APPENDED, AND THE FIRST ENTRY WHOSE SLOT WAS DECIDED BEFORE ITS CONTENT WAS
+   * WRITTEN — because the subject was authorised by a ruling rather than chosen
+   * by an author, and the ruling named the node it is to host.
+   *
+   * This subject's two prerequisites are `groups`, a concept of
+   * `operations-and-axioms` at index 19, and `polynomial-arithmetic`, a concept
+   * of `rational-expressions` at index 9. The later of those is 19, so index 20
+   * is both the earliest legal slot and the first free one — the second time
+   * those have coincided, the eighteenth entry being the first, and on the same
+   * reasoning: prerequisites set a FLOOR and the append happens to sit on it.
+   *
+   * It is appended rather than inserted for the reason every entry above gives:
+   * assertions in tests/concepts-logic.mjs pin subjects to POSITIONS, inserting
+   * shifts all of them, and an assertion belongs in the group of the change that
+   * last moved it. Nothing pins index 20.
+   *
+   * What the position claims is that a learner meets two operations after the
+   * subject that establishes ONE, and after polynomial arithmetic. Both are
+   * load-bearing rather than merely defensible. The additive half of the ring
+   * demands is `groups`' abelian group taken whole and never rebuilt; the third
+   * knowledge point's unit group is shown to BE the six symmetries that subject
+   * worked in throughout; and the same point identifies the units of ℚ[x] by the
+   * degree law — deg(fg) = deg f + deg g — which is `polynomial-arithmetic`'s and
+   * is not re-derived. A learner arriving here before either would meet a
+   * structure built out of two things they had not seen.
+   *
+   * `data-summaries` is NOT moved, for the third promotion running — it sat at
+   * 14 and sits at 14.
+   */
+  RINGS_AND_FIELDS,
 ]
 
 export function getOntology(subjectId: string): ConceptOntology | null {

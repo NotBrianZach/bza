@@ -347,7 +347,7 @@ export default function TuningPanel({
                    left mathematics and science at zero and the reply enum holding
                    music alone. See `partnerMutedMedia`. */
                 onChange={e => onChange(choosePartner(
-                  tuning, djs.find(d => d.id === e.target.value), media,
+                  tuning, djs.find(d => d.id === e.target.value), media, coreMedia,
                 ))}
                 className="w-full text-[11px] px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 focus:outline-none disabled:opacity-50"
               >
@@ -553,7 +553,7 @@ export default function TuningPanel({
                            persona whose author tapped no media has an empty
                            `knows`, which claims nothing and so is contradicted by
                            nothing. It matters for the author who DID tap some. */
-                        onChange(choosePartner(tuning, saved, media))
+                        onChange(choosePartner(tuning, saved, media, coreMedia))
                         setWriting(false)
                         setSaveMiss('')
                       }}
@@ -626,7 +626,7 @@ export default function TuningPanel({
                       can come back as a reply.
                     </p>
                     <button
-                      onClick={() => onChange(choosePartner(tuning, selectedDj, media))}
+                      onClick={() => onChange(choosePartner(tuning, selectedDj, media, coreMedia))}
                       disabled={disabled}
                       className="mt-1 text-[10px] font-medium text-amber-800 dark:text-amber-300 underline decoration-dotted underline-offset-2 hover:decoration-solid disabled:opacity-50"
                     >

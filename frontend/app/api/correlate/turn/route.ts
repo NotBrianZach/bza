@@ -715,7 +715,38 @@ export async function POST(req: NextRequest) {
   // neutral turn on a model that writes long. See `ReadingLengths.maxTokens`.
   const { maxTokens } = readingLengths(tuning)
 
-  const callInterpreter = async (
+  /**
+   * Where the turn's wall clock went.
+   *
+   * ── WHY THIS EXISTS, AND WHY IT IS NOT A LOG LINE ─────────────────────────
+   *
+   * "Replies are slow" could not be answered from anything this route recorded.
+   * `api_usage` has one row per interpreter call, which was enough to establish
+   * the useful negative — 105 rows against 99 turns over 30 days, so the fallback
+   * ladder fires on about one turn in sixteen and retries are NOT the common case
+   * — and enough for nothing else. The rest had to be measured outside the
+   * running system, against a reconstructed prompt, which measures the model but
+   * not this route.
+   *
+   * So the split is recorded per turn and travels in the response, where the
+   * board folds it into the `correlate_turn_played` event it already sends. No
+   * new table, no migration, and the one thing a latency question always wants
+   * first — is it the model or the catalogues? — becomes a query instead of an
+   * afternoon.
+   *
+   * Counts as well as milliseconds, because a mean hides the shape: four
+   * interpreter calls totalling 12s and one taking 12s are the same number and
+   * completely different problems.
+   */
+  const clock = {
+    startedAt: Date.now(),
+    interpreterMs: 0,
+    interpreterCalls: 0,
+    resolveMs: 0,
+    resolveCalls: 0,
+  }
+
+  const runInterpreter = async (
     /**
      * Two parts when the prefix is worth caching, one string when it is not.
      *
@@ -863,6 +894,29 @@ export async function POST(req: NextRequest) {
     )
 
     return data?.choices?.[0]?.message?.content ?? ''
+  }
+
+  /**
+   * Every interpreter call, timed and counted — including the ones that fail.
+   *
+   * A wrapper rather than timing inside `runInterpreter`, because that function
+   * has several return paths (an unreachable provider, a non-200, an empty
+   * choice) and a `finally` here covers all of them plus a throw. A failed call
+   * still spent its wall clock, and the failures are the expensive ones: an
+   * abort is the full 60-second `INTERPRETER_TIMEOUT_MS`.
+   */
+  const callInterpreter = async (
+    system: SystemPrompt | string,
+    user: string,
+    images: InterpreterImage[] = [],
+  ): Promise<string | null> => {
+    const at = Date.now()
+    clock.interpreterCalls++
+    try {
+      return await runInterpreter(system, user, images)
+    } finally {
+      clock.interpreterMs += Date.now() - at
+    }
   }
 
   // --- 3b. A seed, for a switch between two games that both have a premise --
@@ -1211,6 +1265,13 @@ export async function POST(req: NextRequest) {
     plan: NonNullable<Interpretation['reply']>,
     scoped = true,
   ): Promise<Offering | null> => {
+    // Timed in the same place it is guarded, so a catalogue that is slow and a
+    // catalogue that is broken are distinguishable afterwards. Measured against
+    // the live providers at about 0.9s for the music path — one search plus the
+    // release-year enrichment — which is the figure this counter is here to keep
+    // honest as the resolvers grow verification steps.
+    const at = Date.now()
+    clock.resolveCalls++
     try {
       return await resolveReply(plan, [...inPlay], {
         userId,
@@ -1224,6 +1285,8 @@ export async function POST(req: NextRequest) {
         return null
       }
       throw e
+    } finally {
+      clock.resolveMs += Date.now() - at
     }
   }
 
@@ -1595,6 +1658,23 @@ export async function POST(req: NextRequest) {
     // switch can be cleared on confirmation rather than on optimism.
     mode: branch.mode,
     switchedFrom: branch.switchedFrom,
+    /*
+     * Where the time went. See `clock`.
+     *
+     * `total` is measured inside the handler, so it excludes the platform's own
+     * request overhead and the network — which is the right scope for it: this
+     * number's job is to apportion the work this route controls, and a figure
+     * that silently folded in a cold start would make the apportionment lie.
+     * `total - interpreter - resolve` is the remainder: prompt construction, the
+     * session and turn reads, and the two writes.
+     */
+    timings: {
+      interpreterMs: clock.interpreterMs,
+      interpreterCalls: clock.interpreterCalls,
+      resolveMs: clock.resolveMs,
+      resolveCalls: clock.resolveCalls,
+      totalMs: Date.now() - clock.startedAt,
+    },
   })
 }
 

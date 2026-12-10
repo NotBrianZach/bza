@@ -879,11 +879,11 @@ export function partnerMutedMedia(
   dj: Dj | null | undefined,
   media: MediumId[],
 ): MediumId[] {
-  // An empty `knows` is "at home with whatever is on the table" — see `djKnows`.
-  // It claims no medium, so there is no medium it is contradicted by, and a custom
-  // persona is the usual holder of one. Nothing to report.
-  if (!dj || dj.knows.length === 0) return []
-  return dj.knows.filter(m => media.includes(m) && shareOf(tuning, m) === MUTED_SHARE)
+  // `homeMedia` carries the empty-`knows` rule and the intersection with what the
+  // deployment serves, so neither is written twice: a persona at home in
+  // everything is contradicted by nothing, and a medium that is not there is
+  // never reported as something a slider could fix.
+  return homeMedia(dj, media).filter(m => shareOf(tuning, m) === MUTED_SHARE)
 }
 
 /**
@@ -913,13 +913,111 @@ export function choosePartner(
   tuning: Tuning,
   dj: Dj | null | undefined,
   media: MediumId[],
+  coreMedia: MediumId[] = [],
 ): Tuning {
   const next: Tuning = { ...tuning, dj: dj?.id ?? null }
+
+  /*
+   * The persona-shaped default, where it is still ours to set. See
+   * `personaShares` — this is the branch that makes picking somebody actually
+   * change what comes back, rather than merely making it possible.
+   */
+  if (dj && homeMedia(dj, media).length > 0 && sharesAreStarting(tuning, media, coreMedia)) {
+    next.shares = personaShares(tuning, dj, media)
+    return next
+  }
+
   const lift = partnerMutedMedia(tuning, dj, media)
   if (lift.length === 0) return next
   next.shares = { ...tuning.shares }
   for (const m of lift) next.shares[m] = PARTNER_MEDIUM_SHARE
   return next
+}
+
+/** The media this persona is at home in that this deployment can actually serve. */
+export function homeMedia(dj: Dj | null | undefined, media: MediumId[]): MediumId[] {
+  // An empty `knows` is "at home with whatever is on the table" (see `djKnows`),
+  // which claims no medium and therefore proposes no weighting. A custom persona
+  // is the usual holder of one, and a custom persona the player wrote is the last
+  // thing that should have a default inferred for it.
+  if (!dj || dj.knows.length === 0) return []
+  return dj.knows.filter(m => media.includes(m))
+}
+
+/**
+ * Whether the SHARES alone are still the ones the game was created with.
+ *
+ * `isStarting` answers a broader question — shares, axes, scopes, notes,
+ * continuation, radio, station — and it is the right one for "is this game still
+ * at its default", which is what the panel's reset button asks. It is the wrong
+ * one for this, because the only thing about to be overwritten is the shares. A
+ * player who nudged `friction` has said nothing about proportion, and gating a
+ * persona's weighting on an unrelated axis would make the feature fail for a
+ * reason nobody could see.
+ */
+export function sharesAreStarting(
+  tuning: Tuning,
+  media: MediumId[],
+  coreMedia: MediumId[] = [],
+): boolean {
+  const start = startingTuning(media, coreMedia)
+  return media.every(m => shareOf(tuning, m) === shareOf(start, m))
+}
+
+/**
+ * What a game weighted for this partner looks like.
+ *
+ * ── THIS SUPERSEDES THE FLOOR, AND ONLY WHERE THE FLOOR WAS NOT ENOUGH ────
+ *
+ * `PARTNER_MEDIUM_SHARE` says, in terms, that choosing the Calculator "should
+ * not turn a game into a mathematics game — it should stop mathematics being the
+ * one thing the Calculator cannot answer with". That was the right fix for the
+ * bug it was written against (a muted medium is not in the reply enum at all)
+ * and it is not enough to be a default, because the arithmetic it leaves behind
+ * is lopsided: music at 100 against two lifted media at 15 normalises to about
+ * 87% music. The Calculator could answer with a theorem roughly one turn in
+ * fifteen, which a player reads — correctly — as the picker not doing anything.
+ *
+ * So: the persona's home media LEAD, and the medium the starting default made
+ * dominant steps down to the same floor the game's own core media sit on. The
+ * Calculator becomes theorem/phenomenon at 100 with music at 15 — about 43% each
+ * and music one turn in seven — which is a mathematics game that still plays
+ * records, not a mathematics game that mentions them.
+ *
+ * ── WHAT IT WILL NOT DO ───────────────────────────────────────────────────
+ *
+ * It never mutes. Demotion is to `CORE_MEDIUM_SHARE`, not to `MUTED_SHARE`,
+ * because a mute is the one failure in this engine that nobody can see — it
+ * returns a perfectly good answer in some other medium, with no error and no log
+ * line, and it has caused two separate "why does /play ignore my setting"
+ * reports. Choosing a partner must not be a third.
+ *
+ * It only ever runs on shares the player has not set (`sharesAreStarting`), and
+ * that is the whole licence for being this aggressive. `choosePartner`'s
+ * lift-only behaviour is still what a tuned game gets: once somebody has moved a
+ * slider, the proportions are theirs and a persona pick is not a mandate to
+ * rewrite them. A caller that omits `coreMedia` fails into that same safe branch
+ * rather than mis-weighting a game — for Embodiment, whose core media sit above
+ * the mute, the gate simply reads false.
+ */
+export function personaShares(
+  tuning: Tuning,
+  dj: Dj,
+  media: MediumId[],
+): Partial<Record<MediumId, number>> {
+  const home = homeMedia(dj, media)
+  const shares = { ...tuning.shares }
+  for (const m of media) {
+    if (home.includes(m)) {
+      shares[m] = SHARE_MAX
+    } else if (shareOf(tuning, m) >= SHARE_MAX) {
+      // The default's leader, stepped down rather than silenced. A persona whose
+      // own home IS that medium never reaches here — it was caught above — so
+      // picking a music persona correctly changes nothing.
+      shares[m] = CORE_MEDIUM_SHARE
+    }
+  }
+  return shares
 }
 
 const clampInt = (v: unknown, lo: number, hi: number): number | null => {
