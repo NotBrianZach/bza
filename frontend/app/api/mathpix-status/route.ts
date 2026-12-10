@@ -103,9 +103,22 @@ export async function GET(req: NextRequest) {
      * MATHPIX_PAGE_USD. Unset books `unmetered` at zero with the page count
      * kept, so a real invoice figure can be applied over these rows later.
      */
+    // ONCE PER pdfId, not once per poll.
+    //
+    // This route is polled every 5s by lib/pdfToMarkdown.ts, and Mathpix
+    // keeps a completed job queryable indefinitely — so without a key,
+    // every repeat GET after completion booked another full page charge.
+    // The client returns on the first 'completed' it sees, which is why
+    // this was invisible rather than absent; a reload mid-conversion
+    // restarts the loop against the same pdfId, and a slow .mmd fetch can
+    // leave two polls in flight past the same transition.
+    //
+    // The pdfId is Mathpix's own handle for the conversion, so it is
+    // exactly the identity of the thing being billed — one job, one
+    // charge, however many times we ask whether it is done.
     await logUnitCall(userId, 'mathpixPage', pagesTotal, {
       model: 'mathpix-pdf', endpoint: 'document', provider: 'mathpix',
-    })
+    }, `mathpix:${mathpixPdfId}`)
 
     return NextResponse.json({ status: 'completed', markdown, pagesTotal })
   } catch (err: any) {

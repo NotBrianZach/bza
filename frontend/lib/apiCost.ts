@@ -344,12 +344,25 @@ export async function logUnitCall(
   key: UnitPriceKey,
   units: number,
   meta: { model: string; endpoint: string; provider?: string },
+  /**
+   * Optional idempotency key, passed straight through to `logUsage` — see
+   * its `ref` doc. Supply one from ANY caller that can observe the same
+   * completed unit of work twice: a polled status endpoint, a webhook with
+   * at-least-once delivery, a retried job. Without it a repeat observation
+   * is a repeat charge.
+   *
+   * Per-unit calls need this more than token calls do. A model call is
+   * billed by whoever made it, once, at the moment it returns; a per-unit
+   * call is billed by whoever NOTICES it finished, which is a different
+   * thing and can happen any number of times.
+   */
+  ref?: string,
 ): Promise<{ usd: number; basis: CostBasis }> {
   const price = unitPrice(key)
   const usd = price === null ? 0 : units * price
   const basis: CostBasis = price === null ? 'unmetered' : 'operator'
   if (userId) {
-    await logUsage(userId, usd, meta, { costBasis: basis, units })
+    await logUsage(userId, usd, meta, { costBasis: basis, units, ref })
   }
   return { usd, basis }
 }

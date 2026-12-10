@@ -89,10 +89,49 @@ export async function logUsage(
     costBasis?: string
     /** Pages or calls, for the per-unit providers. */
     units?: number
+    /**
+     * IDEMPOTENCY KEY. When set, this call is recorded AT MOST ONCE: a
+     * second call carrying the same `ref` is dropped instead of inserting
+     * a second charge row.
+     *
+     * Added for the Mathpix status route, which is POLLED. It bills on
+     * observing `status === 'completed'`, and Mathpix keeps a finished job
+     * queryable forever, so every repeat GET for the same pdfId booked
+     * another full page charge. The happy path hid it — the client returns
+     * on the first 'completed' it sees — but a reload mid-conversion, or
+     * two in-flight polls racing a slow .mmd fetch, both re-bill.
+     *
+     * Scoped per user, since the ref is only unique within one caller's
+     * work and two users converting the same document should both be
+     * charged.
+     *
+     * NOT race-proof on its own. This is check-then-insert, so two polls
+     * landing inside the same window can still both pass the check; it
+     * closes the reload/retry case, which is the one that actually happens,
+     * and narrows the race to milliseconds. A UNIQUE index on
+     * (user_id, (request_metadata->>'ref')) WHERE request_metadata ? 'ref'
+     * is what would make it airtight, and that needs a migration against a
+     * table this module does not own.
+     */
+    ref?: string
   },
 ) {
   try {
     const db = getServiceClient()
+
+    // Idempotency check, before anything is written. Deliberately inside
+    // the existing try/catch: this whole function must never fail a user's
+    // turn, so a failing lookup falls through to the insert rather than
+    // dropping a real charge.
+    if (tokens?.ref) {
+      const { data: prior } = await (db.from('api_usage') as any)
+        .select('id')
+        .eq('user_id', userId)
+        .eq('request_metadata->>ref', tokens.ref)
+        .limit(1)
+      if (prior && prior.length > 0) return
+    }
+
     const provider = meta.provider ?? (meta.model.includes('/') ? 'openrouter' : 'openai')
     await (db.from('api_usage') as any).insert({
       user_id: userId,
@@ -123,7 +162,13 @@ export async function logUsage(
       // has zero cache tokens, zero reasoning tokens and zero cost by
       // definition, so the old condition would have dropped the metadata from
       // exactly the rows whose metadata is the point.
-      ...(tokens && (tokens.cacheRead || tokens.cacheWrite || tokens.reasoning || tokens.costBasis)
+      //
+      // `ref` joins `costBasis` in the gate for the same reason it gave: a
+      // row whose only metadata is its idempotency key has no cache tokens,
+      // no reasoning tokens and no cost, so leaving `ref` out of the
+      // condition would drop the key from exactly the rows the key exists
+      // to deduplicate — and the lookup above would then never find them.
+      ...(tokens && (tokens.cacheRead || tokens.cacheWrite || tokens.reasoning || tokens.costBasis || tokens.ref)
         ? {
             request_metadata: {
               cache_read_tokens: tokens.cacheRead ?? 0,
@@ -131,6 +176,7 @@ export async function logUsage(
               reasoning_tokens: tokens.reasoning ?? 0,
               ...(tokens.costBasis ? { cost_basis: tokens.costBasis } : {}),
               ...(tokens.units !== undefined ? { units: tokens.units } : {}),
+              ...(tokens.ref ? { ref: tokens.ref } : {}),
             },
           }
         : {}),
