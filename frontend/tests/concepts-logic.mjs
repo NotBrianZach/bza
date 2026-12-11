@@ -27612,6 +27612,313 @@ t('the layer below still holds what this concept uses, and the two given results
   && /orbit–stabiliser then makes n_p divide \|G\|/.test(FGC_POINTS[1].statement),
   `cites GA points 1-2: ${GAC.knowledgePoints.length} available`)
 
+/*
+ * ── `fields`, THE EIGHTY-THIRD PROMOTION ──────────────────────────────────
+ *
+ * THE MATHEMATICS IS RECOMPUTED HERE RATHER THAN TRANSCRIBED, which is the only
+ * form of check worth having on a worked example. Every count the material
+ * claims is derived below by brute force over the ring it is about — the units
+ * and zero divisors of ℤ/n by trial, the squares of ℤ/n by squaring every class,
+ * and the four-member field by multiplying 2×2 matrices over ℤ/2 entry by entry
+ * — and then compared with the prose. A transcription check passes on a
+ * confidently wrong number; this does not.
+ *
+ * IT IS ALSO THE FIRST GROUP THIS FILE HAS FOR THE TWENTY-FIRST SUBJECT. The
+ * eighty-first and eighty-second added none, so `rings` and
+ * `ideals-and-quotient-rings` are checked by tests/atlas.mjs and by their own
+ * runs but not here. The helpers below are written over an arbitrary modulus for
+ * that reason: a successor authoring the rest of this subject can reuse them
+ * rather than hand-checking a fourth set of counts.
+ */
+const RF = getOntology('rings-and-fields')
+const FLD = RF.concepts.find(c => c.id === 'fields')
+const FLD_POINTS = FLD.knowledgePoints
+const FLD_SUBGOALS = FLD_POINTS.flatMap(p => p.workedExample.subgoals)
+const FLD_TASKS = TASKS.filter(t2 => FLD_POINTS.some(p => p.id === t2.knowledgePointId))
+
+/** The units of ℤ/n, by trial rather than by a coprimality rule. */
+const unitsMod = n => [...Array(n).keys()].filter(a =>
+  [...Array(n).keys()].some(b => (a * b) % n === 1))
+/** The nonzero classes of ℤ/n that kill some other nonzero class. */
+const zeroDivisorsMod = n => [...Array(n).keys()].filter(a => a !== 0
+  && [...Array(n).keys()].some(b => b !== 0 && (a * b) % n === 0))
+/** The distinct squares of ℤ/n. */
+const squaresMod = n => [...new Set([...Array(n).keys()].map(a => (a * a) % n))]
+  .slice().sort((x, y) => x - y)
+
+/*
+ * The four-member field, built as the material builds it: a SUBSET of the 2×2
+ * matrices over ℤ/2, so associativity and distributivity are inherited and the
+ * only things needing a check are closure and the inverses. Matrices are flat
+ * [a, b, c, d] with rows (a, b) and (c, d).
+ */
+const m2 = (x, y) => [
+  (x[0] * y[0] + x[1] * y[2]) % 2, (x[0] * y[1] + x[1] * y[3]) % 2,
+  (x[2] * y[0] + x[3] * y[2]) % 2, (x[2] * y[1] + x[3] * y[3]) % 2,
+]
+const m2add = (x, y) => x.map((v, i) => (v + y[i]) % 2)
+const F4_ZERO = [0, 0, 0, 0]
+const F4_I = [1, 0, 0, 1]
+const F4_A = [0, 1, 1, 1]
+const F4 = [F4_ZERO, F4_I, F4_A, m2add(F4_A, F4_I)]
+const same = (x, y) => x.join('') === y.join('')
+const inF4 = x => F4.some(y => same(x, y))
+
+t('the first point\'s two modular counts are recomputed, and the dichotomy really is exhaustive',
+  // ℤ/15: eight units and six zero divisors, and together they are every nonzero
+  // class. The prose names all eight units, so the list is compared and not just
+  // the count.
+  unitsMod(15).join(',') === '1,2,4,7,8,11,13,14'
+  && zeroDivisorsMod(15).join(',') === '3,5,6,9,10,12'
+  && unitsMod(15).length + zeroDivisorsMod(15).length === 14
+  // AND THE SIX AGREES WITH `rings`' OWN p + q − 2, which is the independent
+  // route the first task's debrief claims meets this one.
+  && zeroDivisorsMod(15).length === 3 + 5 - 2
+  // ℤ/13: twelve units, no zero divisors, so the shortfall from n − 1 is 0 —
+  // which is the form of "is a field" this point argues for.
+  && unitsMod(13).length === 12
+  && zeroDivisorsMod(13).length === 0
+  && unitsMod(13).length === 13 - 1
+  // AND THE DICHOTOMY IS EXHAUSTIVE IN EVERY FINITE ℤ/n, checked over a range
+  // rather than at the two moduli the example uses, because the claim is about
+  // finiteness and not about 15. Every nonzero class is a unit or a zero divisor
+  // and never both.
+  && [...Array(29).keys()].slice(2).every(n =>
+    unitsMod(n).filter(a => a !== 0).length + zeroDivisorsMod(n).length === n - 1
+    && unitsMod(n).every(a => !zeroDivisorsMod(n).includes(a)))
+  // And `rings`' own ℤ/12 figures, which this point reuses: four units and seven
+  // zero divisors.
+  && unitsMod(12).length === 4
+  && zeroDivisorsMod(12).length === 7
+  // THE PROSE SAYS SO, so a successor rewriting the subgoal cannot leave these
+  // numbers behind.
+  && /1, 2, 4, 7, 8, 11, 13 and 14/.test(FLD_POINTS[0].workedExample.subgoals[0].detail)
+  && /Eight\s*plus six is fourteen/.test(FLD_POINTS[0].workedExample.subgoals[0].detail)
+  && /twelve nonzero classes are units/
+    .test(FLD_POINTS[0].workedExample.subgoals[1].detail),
+  `Z/15 units ${unitsMod(15).length}, zero divisors ${zeroDivisorsMod(15).length}`)
+
+t('and the step ℤ fails is the second one only, which is what the point turns on',
+  // x ↦ 2x on ℤ is injective and misses 1, which is the asymmetry the fourth
+  // subgoal rests on — asserted as the arithmetic rather than as the sentence.
+  [...Array(40).keys()].map(x => 2 * (x - 20)).every((v, i, arr) =>
+    arr.indexOf(v) === i)
+  && ![...Array(40).keys()].map(x => 2 * (x - 20)).includes(1)
+  // AND THE INFINITE RING WHERE NEITHER LABEL FITS is named with its reason, the
+  // degree law rather than a search.
+  && /deg\(fg\) = deg f \+ deg g/.test(FLD_POINTS[0].workedExample.subgoals[2].detail)
+  && /neither a unit nor a zero divisor|is neither/
+    .test(FLD_POINTS[0].workedExample.subgoals[2].detail)
+  && /injective map from a finite set to itself is\s*ONTO|to itself is\s*ONTO/
+    .test(FLD_POINTS[0].workedExample.subgoals[3].detail)
+  // And the point does not overclaim: the theorem is stated for a FINITE
+  // commutative ring and not for a ring.
+  && /in a finite\s*commutative ring/.test(FLD_POINTS[0].statement),
+  `point 1 subgoals: ${FLD_POINTS[0].workedExample.subgoals.length}`)
+
+t('the characteristics, the 0-or-prime proof, and both square counts recompute',
+  // The three characteristics. ℤ/m has characteristic m, by walking the
+  // multiples of 1 rather than by quoting it.
+  [7, 12].every(m => [...Array(m).keys()].slice(1)
+    .findIndex(k => (k % m) === 0) === -1)
+  && [7, 12].every(m => (m % m) === 0)
+  // 12 is composite and 7 is prime, which is the whole content of the rule
+  // applying to one and not the other.
+  && [2, 3, 4, 6].some(d => 12 % d === 0)
+  && [2, 3, 4, 5, 6].every(d => 7 % d !== 0)
+  // THE SQUARES, by squaring every class. ℤ/7 gives four and that is (q + 1)/2;
+  // ℤ/8 gives three and (q + 1)/2 is not an integer at all.
+  && squaresMod(7).join(',') === '0,1,2,4'
+  && squaresMod(7).length === (7 + 1) / 2
+  && squaresMod(11).length === (11 + 1) / 2
+  && squaresMod(8).join(',') === '0,1,4'
+  && squaresMod(8).length !== (8 + 1) / 2
+  && !Number.isInteger((8 + 1) / 2)
+  // AND THE FORMULA HOLDS AT EVERY ODD PRIME MODULUS AND FAILS OFF IT, which is
+  // the claim the point makes and the one a single pair of examples cannot
+  // support. Checked over the odd primes below 30, and then over the composite
+  // odd moduli in the same range to show the hypothesis is "field" and not "odd".
+  && [3, 5, 7, 11, 13, 17, 19, 23, 29].every(p =>
+    squaresMod(p).length === (p + 1) / 2)
+  && [9, 15, 21, 25, 27].some(n => squaresMod(n).length !== (n + 1) / 2)
+  // The witness the subgoal names: 3² = 1² in ℤ/8 with 3 neither 1 nor −1 = 7,
+  // and (3 − 1)(3 + 1) = 0 there with neither factor 0.
+  && (3 * 3) % 8 === (1 * 1) % 8
+  && ((3 - 1) * (3 + 1)) % 8 === 0
+  && (3 - 1) % 8 !== 0
+  && (3 + 1) % 8 !== 0
+  // THE PROSE SAYS SO.
+  && /0, 1, 2 and 4/.test(FLD_POINTS[1].workedExample.subgoals[2].detail)
+  && /squares are 0, 1 and 4/.test(FLD_POINTS[1].workedExample.subgoals[3].detail)
+  && /0 OR PRIME/.test(FLD_POINTS[1].statement),
+  `Z/7 squares ${squaresMod(7).join(' ')}; Z/8 squares ${squaresMod(8).join(' ')}`)
+
+t('the four-member field is closed, is a field, and is NOT ℤ/4 — all four checked by hand',
+  // A² = A + I, entry by entry over ℤ/2. This is the single fact the whole
+  // construction rests on.
+  same(m2(F4_A, F4_A), m2add(F4_A, F4_I))
+  && m2(F4_A, F4_A).join(',') === '1,1,1,0'
+  && m2add(F4_A, F4_I).join(',') === '1,1,1,0'
+  // FOUR DISTINCT MEMBERS, so the set really has the size claimed.
+  && new Set(F4.map(x => x.join(''))).size === 4
+  // CLOSED UNDER BOTH OPERATIONS, every pair, not the three the prose works.
+  && F4.every(x => F4.every(y => inF4(m2add(x, y)) && inF4(m2(x, y))))
+  // COMMUTATIVE, which is the one demand the matrix ring does NOT supply.
+  && F4.every(x => F4.every(y => same(m2(x, y), m2(y, x))))
+  // EVERY NONZERO MEMBER A UNIT, and the two named inverse pairs.
+  && F4.filter(x => !same(x, F4_ZERO))
+    .every(x => F4.some(y => same(m2(x, y), F4_I)))
+  && same(m2(F4_A, m2add(F4_A, F4_I)), F4_I)
+  && same(m2(m2add(F4_A, F4_I), m2add(F4_A, F4_I)), F4_A)
+  && same(m2(F4_I, F4_I), F4_I)
+  // THREE UNITS, which is q − 1 and is the count the third task's gap is built on.
+  && F4.filter(x => !same(x, F4_ZERO)).length === 4 - 1
+  // CHARACTERISTIC 2 HERE AND 4 IN ℤ/4, which is the certificate that the two
+  // rings of size four are different rings.
+  && F4.every(x => same(m2add(x, x), F4_ZERO))
+  && (1 + 1) % 4 !== 0
+  && (2 + 2) % 4 === 0
+  // AND ℤ/4 IS NOT A FIELD, by the one product and by the unit count.
+  && (2 * 2) % 4 === 0
+  && unitsMod(4).join(',') === '1,3'
+  && zeroDivisorsMod(4).join(',') === '2'
+  && 4 - 1 - unitsMod(4).length === 1
+  // A³ = I, so the three units are an order-3 group — the rotations inside the
+  // six `rings` identified with the symmetries of a triangle.
+  && same(m2(F4_A, m2(F4_A, F4_A)), F4_I)
+  && !same(m2(F4_A, F4_A), F4_I)
+  // SQUARING IS A BIJECTION HERE, which is point 2's characteristic-2 claim
+  // checked on the field point 3 builds rather than asserted in general.
+  && new Set(F4.map(x => m2(x, x).join(''))).size === 4
+  // AND THE UNIT-COUNT GAP, both bindings and the degenerate one.
+  && (2 ** 2 - 1) - (2 ** 2 - 2 ** 1) === 2 ** (2 - 1) - 1
+  && (3 ** 2 - 1) - unitsMod(9).length === 3 ** (2 - 1) - 1
+  && unitsMod(9).length === 3 ** 2 - 3 ** 1
+  && 2 ** (1 - 1) - 1 === 0,
+  `F4 units ${F4.filter(x => !same(x, F4_ZERO)).length}, Z/4 units ${unitsMod(4).length}`)
+
+/*
+ * THE REFERENCES RECOMPUTED THROUGH THE ENGINE RATHER THAN TRANSCRIBED, by the
+ * same path the verify route takes, so a reference disagreeing with its own
+ * `given` fails here instead of being ruled inconclusive in front of a learner.
+ */
+const fldAt = (given, at) => showExact(exactValue(substitute(
+  parseExpression(given, Object.keys(at)),
+  Object.fromEntries(Object.entries(at).map(([k, v]) => [k, parseExpression(v, [])])),
+)))
+const fldRef = task => fldAt(task.given, task.at)
+t('three tasks, one per knowledge point, each asking for a count no layer below can state',
+  FLD_POINTS.map(p => p.position).join(',') === '1,2,3'
+  && FLD_POINTS.every(p => p.conceptId === 'fields')
+  && FLD_POINTS.every(p => tasksForPoint(p.id).length === 1)
+  && FLD_TASKS.length === 3
+  && FLD_TASKS.every(t2 => t2.kind === 'evaluate')
+  && FLD_TASKS.every(t2 => t2.debrief && t2.debrief.length > 0)
+  // THE REFERENCES AGREE WITH THEIR OWN GIVEN AT THE BINDING EACH DECLARES,
+  // recomputed through the verifier's own evaluator rather than by hand.
+  && FLD_TASKS.every(t2 => fldRef(t2) === t2.reference)
+  // AND THE SECOND BINDING OF EACH, which the prompts name and nothing else
+  // checks: n-1-u at (4, 2) is 1, (q+1)/2 at 11 is 6, p^(k-1)-1 at (3, 2) is 2.
+  && fldAt('n-1-u', { n: '4', u: '2' }) === '1'
+  && fldAt('(q+1)/2', { q: '11' }) === '6'
+  && fldAt('p^(k-1)-1', { p: '3', k: '2' }) === '2'
+  // NONE IS CONSTANT and no reference or second binding is 0, which is the rule
+  // the gap task in `binary-operations` states.
+  && FLD_TASKS.map(t2 => t2.reference).join(',') === '6,4,1'
+  && FLD_TASKS.every(t2 => t2.reference !== '0')
+  && FLD_TASKS.every(t2 => symbolsIn(parseExpression(t2.given,
+    t2.variables.map(v => v.name))).length > 0)
+  // NO PROMPT NAMES ITS OWN ANSWER, and none claims to be a confirmation task.
+  && FLD_TASKS.every(t2 => !t2.prompt.includes(t2.reference)
+    || !/the answer is|you should get|comes out to|you get/i.test(t2.prompt))
+  && FLD_TASKS.every(t2 => t2.confirmsAStatedValue === undefined)
+  // NO `form`, `unit`, `domainConditions`, `maxDenominatorDegree` or
+  // `acceptsUnevaluated` on any of the three.
+  && FLD_TASKS.every(t2 => t2.form === undefined && t2.unit === undefined
+    && t2.domainConditions === undefined && t2.maxDenominatorDegree === undefined
+    && t2.acceptsUnevaluated === undefined),
+  `${FLD_TASKS.length} tasks: ${FLD_TASKS.map(t2 => `${t2.given}=${t2.reference}`).join(' ')}`)
+
+t('every objective names a kind this concept ships, every subgoal carries a question, and both pattern branches fire',
+  FLD.objectives.length === 3
+  && FLD.objectives.every(o => o.taskKinds.length > 0)
+  && FLD.objectives.every(o =>
+    o.taskKinds.every(k => FLD_TASKS.some(t2 => t2.kind === k)))
+  && [...new Set(FLD.objectives.flatMap(o => o.taskKinds))].join(',') === 'evaluate'
+  // EVERY SUBGOAL HAS A WRITTEN QUESTION AND EVERY ONE ENDS IN A QUESTION MARK,
+  // which is the check a missing-field scan does not make: a `socratic` that is
+  // an imperative with a full stop is a silent zero.
+  && FLD_SUBGOALS.length === 12
+  && FLD_SUBGOALS.every(g => typeof g.socratic === 'string' && g.socratic.length > 0)
+  && FLD_SUBGOALS.every(g => g.socratic.trim().endsWith('?'))
+  && FLD_SUBGOALS.every(g => g.label.length > 0 && g.detail.length > 0)
+  // BOTH PATTERN BRANCHES ARE LIVE, which is the first time in this subject —
+  // the other two concepts each carry a branch killed by a `\b` after a closing
+  // parenthesis.
+  && FLD.scope.match.test('Field (mathematics)')
+  && FLD.scope.match.test('Finite field')
+  && FLD.fidelity === 'checked'
+  && FLD.caveat === undefined
+  // AND THE SEVEN MISSES THE COMMENT ADMITS TO, asserted so the admission cannot
+  // quietly stop being true.
+  && ['Field', 'Fields', 'Field theory', 'Field theory (mathematics)',
+    'Finite fields', 'Galois field', 'Division ring']
+    .every(title => !FLD.scope.match.test(title))
+  // WHERE ONE OF THE SEVEN GOES INSTEAD is asserted in tests/atlas.mjs and not
+  // here: "Galois field" is the standard synonym for a finite field and
+  // `\bgalois\b` claims it for the `galois-theory` NODE, which is an `AREAS`
+  // export this suite does not import.
+  // NO COLLISION with the two patterns already in this subject.
+  && RF.concepts.filter(c => c.id !== 'fields')
+    .every(c => !['Field (mathematics)', 'Finite field']
+      .some(title => c.scope.match?.test(title)))
+  // NO `visualRef` and no `automaticityTarget` anywhere: nothing here is drawn,
+  // and speed is no part of any of the three skills.
+  && FLD_POINTS.every(p => p.visualRef === undefined
+    && p.automaticityTarget === undefined)
+  && FLD_SUBGOALS.every(g => g.visualRef === undefined),
+  `${FLD.objectives.length} objectives, ${FLD_SUBGOALS.length} subgoals, `
+  + `${FLD_SUBGOALS.filter(g => g.socratic?.trim().endsWith('?')).length} questions`)
+
+t('the subject is a chain of three, and the layer below still holds what this concept cites',
+  RF.concepts.map(c => c.id).join(',') === 'rings,ideals-and-quotient-rings,fields'
+  && RF.edges.map(e => `${e.from}->${e.to}`).join(',')
+    === 'rings->ideals-and-quotient-rings,ideals-and-quotient-rings->fields'
+  && RF.edges.every(e => e.kind === 'prerequisite' && e.rationale)
+  && ontologyProblems(RF).length === 0
+  && cycles(RF).length === 0
+  && isTeachable(RF, 'fields')
+  && isPractisable(RF, 'fields')
+  // THE LAYER BELOW IS CITED AND NOT RE-DERIVED, against that concept's LIVE
+  // material. Two things are load-bearing: the unit count of ℤ/pᵏ, which the
+  // third point's whole contrast is drawn against, and the quotient by a maximal
+  // ideal being a field, which is where this concept starts.
+  && RF.concepts.find(c => c.id === 'ideals-and-quotient-rings')
+    .knowledgePoints.some(p => /pᵏ − pᵏ⁻¹/.test(p.statement))
+  && RF.concepts.find(c => c.id === 'ideals-and-quotient-rings')
+    .knowledgePoints.some(p => /the quotient is then a FIELD/.test(p.statement))
+  // AND THAT CONCEPT'S OWN HAND-OFF IS STILL WRITTEN, which is what makes this
+  // concept's scope its predecessor's statement rather than this author's
+  // choice: it says in terms that the finite fields beyond the ℤ/p are `fields`'
+  // question and not its own.
+  && /the finite\s*fields beyond the ℤ\/p are its question/
+    .test(RF.concepts.find(c => c.id === 'ideals-and-quotient-rings')
+      .knowledgePoints[2].workedExample.subgoals[3].detail)
+  // AND WHAT THIS CONCEPT TAKES AS GIVEN SAYS SO, in its own statement and in
+  // the subject's `covers`, so a successor cannot promote the citation into a
+  // derivation. The two nodes that own the construction are named.
+  && /taken as GIVEN/.test(FLD_POINTS[2].statement)
+  && /polynomial-rings/.test(FLD_POINTS[2].statement)
+  && /field-extensions/.test(FLD_POINTS[2].statement)
+  && /taken as GIVEN/.test(RF.subject.covers)
+  // AND THE ONE CLAIM IT DELIBERATELY DOES NOT MAKE: the multiplicative group of
+  // a finite field being CYCLIC belongs to `primitive-roots` for the ℤ/p case,
+  // still a node of `number-theory`, so this concept exhibits one order-3 group
+  // and generalises nothing.
+  && /primitive-roots/.test(RF.subject.covers)
+  && ONTOLOGIES.every(o => !o.concepts.some(c => c.id === 'primitive-roots')),
+  `${RF.concepts.length} concepts; ${ontologyProblems(RF).join('; ') || 'no faults'}`)
+
 console.log(
   `\npractisable: ${PRACTISABLE_IDS.length} of ${TEACHABLE_IDS.length} teachable `
   + `(${READ_ONLY.length} readable with no problems${READ_ONLY.length ? `: ${READ_ONLY.join(', ')}` : ''})`,

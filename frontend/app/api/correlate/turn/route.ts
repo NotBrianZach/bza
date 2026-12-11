@@ -248,7 +248,8 @@ export async function POST(req: NextRequest) {
     tuning?: unknown
     selfReply?: boolean
     switchTo?: string
-    replyIn?: MediumId
+    /** One medium, or the list the composer's reply row builds. See below. */
+    replyIn?: MediumId | MediumId[]
     /** A DJ the player wrote, whose brief lives in their browser. See `partner`. */
     customDj?: { name?: string; from?: string; is?: string; brief?: string }
   } | null]
@@ -621,7 +622,7 @@ export async function POST(req: NextRequest) {
   const replyHistory = replyMediaAlong(path)
 
   /**
-   * One turn, in a medium the player named. Narrows the reply enum to it.
+   * One turn, in the media the player named. Narrows the reply enum to them.
    *
    * Asked for on the self-reply path above all: standing back and letting the
    * partner answer its own offering is the one move with no other handle on it.
@@ -640,22 +641,49 @@ export async function POST(req: NextRequest) {
    *
    * Validated against what the session can reply in rather than silently
    * ignored: a request the engine cannot honour should say so, not look honoured.
+   *
+   * One medium or several. The composer's reply row builds a list a click at a
+   * time — a click allows one more medium, a double-click narrows to one alone —
+   * and a list of two is a weaker request than a list of one rather than a
+   * different kind of request, because what goes downstream is an enum the
+   * interpreter picks ONE medium from either way. That is also why a bare string
+   * is still accepted: the self-reply row and the voice path each name exactly
+   * one medium, and `["art"]` and `"art"` already meant the same thing to
+   * everything past this point.
+   *
+   * Every named medium is checked, not just the first. A list that is right apart
+   * from one entry is the case worth catching — the whole list being wrong tends
+   * to be a caller bug and announces itself, while one bad entry silently
+   * narrows the enum to the rest and looks honoured.
    */
-  const replyIn = body?.replyIn
+  const requestedReplyIn = body?.replyIn
+  const askedReplyIn = requestedReplyIn === undefined
+    ? []
+    : Array.isArray(requestedReplyIn) ? requestedReplyIn : [requestedReplyIn]
   const replyable = replyMediaFor(media)
-  if (replyIn !== undefined && !replyable.includes(replyIn)) {
+  const unanswerable = askedReplyIn.filter(m => !replyable.includes(m))
+  if (unanswerable.length > 0) {
     return err(
-      `This game cannot answer in ${getMedium(replyIn)?.plural ?? replyIn}. ` +
-      `It can answer in: ${replyable.join(', ')}.`,
+      `This game cannot answer in ${
+        unanswerable.map(m => getMedium(m)?.plural ?? m).join(', ')
+      }. It can answer in: ${replyable.join(', ')}.`,
       400,
     )
   }
+  /*
+   * De-duplicated, because the enum reaches the model as a list of choices and
+   * the same medium twice reads there as weighting rather than as a repeat. A
+   * duplicate is not worth a 400 — the request is perfectly clear.
+   */
+  const replyIn = [...new Set(askedReplyIn)]
 
-  const answerIn = replyIn ? [replyIn] : owedMedia(tuning, replyable, replyHistory)
-  // Null when a medium was asked for: `due` is the nudge that says which medium
-  // the proportions owe next, and naming one has already settled that question.
-  // Leaving it in would hand the interpreter two different answers to it.
-  const due = replyIn ? null : dueMedium(tuning, replyHistory, media)
+  const answerIn = replyIn.length > 0 ? replyIn : owedMedia(tuning, replyable, replyHistory)
+  // Null when anything was asked for: `due` is the nudge that says which medium
+  // the proportions owe next, and naming media has already settled that question.
+  // Leaving it in would hand the interpreter two different answers to it — and
+  // it would be the worse of the two, since `due` can name a medium the player
+  // has just excluded.
+  const due = replyIn.length > 0 ? null : dueMedium(tuning, replyHistory, media)
 
   // --- 3. The mechanical half of legality ----------------------------------
   // Translation and embodiment only mean anything across a change of medium.

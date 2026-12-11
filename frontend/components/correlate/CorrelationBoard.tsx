@@ -549,21 +549,27 @@ export default function CorrelationBoard({
   )
 
   /**
-   * One medium asked for by name, for the next turn only.
+   * The media asked for by name, for the next turn only.
    *
    * Per-turn and not stored in the tuning, because that is what `replyIn` is: a
    * share is a standing statement about proportions and this is a request about
    * one answer. Cleared when a move lands, so it cannot silently govern a second
    * turn nobody asked it to.
+   *
+   * A list and not one medium because `ReplyCategories` builds it a click at a
+   * time — a click allows one more medium, a double-click narrows to one alone.
+   * Empty means no request, which is the ordinary case and NOT the same as every
+   * medium being in it: empty hands the turn `owedMedia`'s enum, and a full list
+   * would hand it the whole replyable set and step over the tuning's mutes.
    */
-  const [askReplyIn, setAskReplyIn] = useState<MediumId | null>(null)
+  const [askReplyIn, setAskReplyIn] = useState<MediumId[]>([])
 
   /*
    * Dropped when the player moves to another turn. A request aimed at answering
    * the offering on the table is not a request about wherever they navigated to,
    * and carrying it would apply a one-turn instruction to a different turn.
    */
-  useEffect(() => { setAskReplyIn(null) }, [focusId])
+  useEffect(() => { setAskReplyIn([]) }, [focusId])
 
   /**
    * The branch's own load-bearing media, for everything that needs to know what
@@ -1503,11 +1509,13 @@ export default function CorrelationBoard({
         ...draft,
         prediction: prediction.trim() || undefined,
         switchTo: armedSwitch ?? undefined,
-        /* The medium double-clicked in `ReplyCategories`, if any. The server
-           validates it against `replyMediaFor(media)` and 400s on a medium this
-           game cannot answer in, which the row cannot offer — so a value here is
-           always one it will accept. */
-        ...(askReplyIn ? { replyIn: askReplyIn } : {}),
+        /* The media picked in `ReplyCategories`, if any. The server validates
+           every one against `replyMediaFor(media)` and 400s on a medium this game
+           cannot answer in, which the row cannot offer — so a value here is
+           always one it will accept. Omitted when empty rather than sent as `[]`:
+           an empty list and an absent one mean the same thing to the route, and
+           sending one would make "no request" look like a request. */
+        ...(askReplyIn.length > 0 ? { replyIn: askReplyIn } : {}),
       })
       absorb(data)
       // Remembered before focus moves, and only for a turn that landed: a move
@@ -1521,9 +1529,9 @@ export default function CorrelationBoard({
       /* Cleared on a legal turn, on the same reasoning as the armed switch: the
          request was about one answer and it got one. An illegal turn is on
          nobody's path and produced no answer, so the ask survives for the retry
-         rather than having to be double-clicked again for a refusal that was the
-         engine's rule and not the player's mistake. */
-      if (data.turn?.legal) setAskReplyIn(null)
+         rather than having to be built up click by click again for a refusal that
+         was the engine's rule and not the player's mistake. */
+      if (data.turn?.legal) setAskReplyIn([])
       track('correlate_turn_played', {
         // The game actually played, which is the branch's and not the session's.
         // `startedAs` keeps the old field's meaning available rather than
@@ -1542,7 +1550,14 @@ export default function CorrelationBoard({
         // The composed floor can step over a named medium to keep the chain
         // alive, and "asked for art, got music" is the thing worth counting; it
         // is also the only way to tell whether this row changed any outcomes.
-        askedFor: askReplyIn ?? undefined,
+        //
+        // Joined rather than sent as an array, and joined so that a request
+        // naming one medium is still the bare id it always was — the field keeps
+        // its meaning under the charts already reading it, and `askedForCount`
+        // carries the part that is new. Without the count, "music,art" and a
+        // game whose only replyable medium is music are hard to tell apart.
+        askedFor: askReplyIn.length > 0 ? askReplyIn.join(',') : undefined,
+        askedForCount: askReplyIn.length,
         repliedIn: data.turn?.reply_offering?.medium,
         /* Where the server says the turn's time went, spread into the event the
            board was already sending. "Replies are slow" was unanswerable from
@@ -3085,62 +3100,30 @@ export default function CorrelationBoard({
                 </p>
               )}
 
-              {/* `nextGame`, not `game`, for everything in the composer from
+              {/* The medium tabs are the first thing under the composer's
+                  heading, so the picker comes straight after it and the two
+                  reply-side blocks that used to sit here — the prediction field
+                  and "what can come back" — go into its `afterMedia` slot,
+                  between the tabs and the rest of the form.
+
+                  They were above the whole picker on the reasoning that a
+                  readout about the answer belongs on the near side of the submit
+                  button. That still holds, and the slot is what satisfies it
+                  without the cost: the heading was being followed by two
+                  statements about the consequences of a choice the player had
+                  not made yet, with the choice itself — "Your opening offering",
+                  then pick a medium — pushed below both. On an empty table that
+                  is the worst case of it, because there is nothing on the table
+                  for either block to be about. Now the tab settles what is being
+                  offered and both blocks read as consequences of it.
+
+                  `nextGame`, not `game`, for everything in the composer from
                   here down. The move being composed is played under the armed
                   game, so it is that game's demands the player has to be able to
                   meet: Prediction wants a guess typed, Correlation Chain wants
                   the relation named. Showing the current game's form and posting
                   it as the new game's move is how a player gets a 400 for a
                   field they were never shown. */}
-              {wantsPrediction(composerGame) && (
-                <div className="mb-3">
-                  <input
-                    type="text"
-                    value={prediction}
-                    onChange={e => setPrediction(e.target.value)}
-                    disabled={pending}
-                    placeholder="Your prediction — what will come back?"
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400 disabled:opacity-50"
-                  />
-                  {voice.listening && (
-                    <p className="mt-1"><VoiceHint phrase="predict <anything>" /></p>
-                  )}
-                </div>
-              )}
-
-              {/* The other half of the composer: what may come back, against
-                  what the tabs below offer. Above the picker rather than below
-                  it because the picker ends in the submit button, and a readout
-                  about the answer belongs on the near side of the move, not
-                  after the thing that posts it.
-
-                  `replyable`, not `media` — the exchange is not symmetric, and
-                  a row offering every medium you can play as a medium you can be
-                  answered in was the original defect this answers. */}
-              <ReplyCategories
-                replyable={replyable}
-                owed={owedReplyMedia}
-                /* Intersected with `replyable` so a mute on a medium that cannot
-                   answer this game anyway is never shown as a reason. */
-                muted={mutedMedia(tuning, replyable)}
-                asked={askReplyIn}
-                onAsk={m => {
-                  setAskReplyIn(m)
-                  track('correlate_reply_in_asked', {
-                    medium: m,
-                    // Which pill it was, so "asked for something the arithmetic
-                    // had taken out" is countable against "asked for a live
-                    // one" — they are different intentions and only the first
-                    // is evidence the share weighting is fighting the player.
-                    state: m === null ? 'cleared'
-                      : owedReplyMedia.includes(m) ? 'live'
-                        : mutedMedia(tuning, replyable).includes(m) ? 'muted' : 'behind',
-                    at: 'composer',
-                  })
-                }}
-                disabled={pending}
-              />
-
               <OfferingPicker
                 media={media}
                 /* So the tabs can say which media can answer back. The board
@@ -3172,6 +3155,68 @@ export default function CorrelationBoard({
                   changeTuning(choosePartner(tuning, djs.find(d => d.id === id), media, coreMedia))
                   track('correlate_dj_switched', { dj: id, at: 'composer' })
                 }}
+                /* Both reply-side blocks, in one slot under the medium tabs. A
+                   fragment rather than a wrapper div so the picker's `space-y-3`
+                   reaches them as siblings and they are spaced like every other
+                   section of the form. */
+                afterMedia={(
+                  <>
+                    {wantsPrediction(composerGame) && (
+                      <div>
+                        <input
+                          type="text"
+                          value={prediction}
+                          onChange={e => setPrediction(e.target.value)}
+                          disabled={pending}
+                          placeholder="Your prediction — what will come back?"
+                          className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400 disabled:opacity-50"
+                        />
+                        {voice.listening && (
+                          <p className="mt-1"><VoiceHint phrase="predict <anything>" /></p>
+                        )}
+                      </div>
+                    )}
+
+                    {/* `replyable`, not `media` — the exchange is not symmetric,
+                        and a row offering every medium you can play as a medium
+                        you can be answered in was the original defect this
+                        answers. */}
+                    <ReplyCategories
+                      replyable={replyable}
+                      owed={owedReplyMedia}
+                      /* Intersected with `replyable` so a mute on a medium that
+                         cannot answer this game anyway is never shown as a
+                         reason. */
+                      muted={mutedMedia(tuning, replyable)}
+                      asked={askReplyIn}
+                      onAsk={(next, changed) => {
+                        setAskReplyIn(next)
+                        track('correlate_reply_in_asked', {
+                          medium: changed.medium,
+                          // Which pill it was, so "asked for something the
+                          // arithmetic had taken out" is countable against
+                          // "asked for a live one" — they are different
+                          // intentions and only the first is evidence the share
+                          // weighting is fighting the player.
+                          state: changed.medium === null ? 'cleared'
+                            : owedReplyMedia.includes(changed.medium) ? 'live'
+                              : mutedMedia(tuning, replyable).includes(changed.medium) ? 'muted' : 'behind',
+                          // Which gesture, and what it left behind. `added`
+                          // against `only` is the one question this row's design
+                          // turns on — whether people build a list of allowed
+                          // media or reach straight for one — and it cannot be
+                          // recovered from the resulting list alone, because a
+                          // click onto an empty list and a double-click both
+                          // leave exactly one medium in it.
+                          action: changed.action,
+                          asking: next.length,
+                          at: 'composer',
+                        })
+                      }}
+                      disabled={pending}
+                    />
+                  </>
+                )}
                 disabled={pending}
                 onSubmit={play}
               />

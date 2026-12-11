@@ -1,8 +1,11 @@
 /**
- * Rings and fields — the twenty-first subject, and one concept.
+ * Rings and fields — the twenty-first subject, and three concepts.
  *
  * `rings` was a node of `abstract-algebra` in atlas-structures.ts, promoted out
- * of it at the eighty-first. `atlasProblems` rejects a map node whose id
+ * of it at the eighty-first, `ideals-and-quotient-rings` followed out of the
+ * same area at the eighty-second, and `fields` at the eighty-third — three
+ * consecutive promotions out of one area into one subject, which is the longest
+ * run any subject has had. `atlasProblems` rejects a map node whose id
  * collides with an authored concept — the composed list would hold two entries
  * for the id and the shadowing copy has no knowledge points, so a fully authored
  * concept would read as unteachable — so promoting is a MOVE out of that array
@@ -55,30 +58,60 @@
  *
  * ── WHAT IS WRITTEN HERE AND WHAT THE NAME PROMISES ───────────────────────
  *
- * ONE concept of two. The subject is named for the layer rather than for its
- * contents, which is a thing worth stating plainly rather than letting a reader
- * discover: `fields` is still a NODE on the map in atlas-structures.ts, and so
- * are `ideals-and-quotient-rings`, `unique-factorisation-domains`,
- * `polynomial-rings`, `field-extensions` and `galois-theory`. Nothing about
- * quotients, ideals, factorisation or extensions is in here, and `covers` below
- * says which of those this subject expects to take and which it does not.
+ * THREE concepts of two operations, and the name is now HALF honest rather than
+ * a promise: both of the words in it have material behind them. What is still
+ * absent is what is built ON a field. `unique-factorisation-domains`,
+ * `polynomial-rings`, `field-extensions` and `galois-theory` are all still NODES
+ * on the map in atlas-structures.ts, so factorisation, irreducibility,
+ * extensions and the Galois correspondence are unwritten, and `covers` below
+ * says so by name rather than leaving a reader to infer it from the contents.
  *
- * `EDGES` IS EMPTY AND MUST STAY EMPTY UNTIL A SECOND CONCEPT ARRIVES. Both of
- * the promoted node's `needs` point outside this subject — `groups` into
- * `operations-and-axioms`, `polynomial-arithmetic` into `rational-expressions` —
- * and an authored ontology may name only concepts it contains, so
- * `ontologyProblems` reports an unknown endpoint for either. Both edges are
- * `links` entries on `ABSTRACT_ALGEBRA` instead, filed with the area that OWNED
- * the departing node. The two ways to get that wrong are opposite: a run that
- * "tidied" either edge into this array would be caught by `ontologyProblems`,
- * and a run that DROPPED either would be caught only by the `links` assertions
- * in tests/atlas.mjs, which is the quieter failure and the reason those
- * assertions name both edges by hand.
+ * WHERE THE THIRD CONCEPT STOPS IS AT WHICH SIZES A FINITE FIELD CAN HAVE, and
+ * the boundary is not a matter of taste. It proves that ℤ/n is a field exactly
+ * for prime n, and it EXHIBITS a four-member field — as a closed subset of the
+ * 2×2 matrices over ℤ/2, where associativity and distributivity are inherited
+ * from a ring `rings` already established, so nothing expensive is checked
+ * twice. What it takes as GIVEN is that a field with pᵏ members exists for every
+ * prime power and for no other size. The forward half needs a root of an
+ * irreducible polynomial adjoined, and `polynomial-arithmetic` grants
+ * polynomial division with remainder over the reals while explicitly NOT
+ * granting irreducibility — that being `polynomial-rings`. The reverse half
+ * needs the field read as a vector space over the copy of ℤ/p inside it, which
+ * is `field-extensions`. Two nodes own the pieces, so the material to cross is
+ * not available rather than merely unwritten, and the four-member case is in
+ * because it can be written down and checked without either of them.
  *
- * This is the first founding where BOTH stranded edges were already gating from
- * the moment they existed, both far ends being authored. Most stranded edges
- * point at a node still on the map and constrain nothing until it is written,
- * which is exactly why they are easy to drop.
+ * `EDGES` HAS TWO ENTRIES, AND THE SECOND COST NOTHING. See the notes above the
+ * array. The short form: `rings` → `ideals-and-quotient-rings` → `fields`, a
+ * chain, with the first arrival's other `needs` — `modular-arithmetic`, a
+ * concept of `congruences-and-residues` — stranded as the SEVENTH `links` entry
+ * on `ABSTRACT_ALGEBRA`, and the second arrival stranding NOTHING, its single
+ * `needs` pointing inside this subject. The two ways to get a stranded edge
+ * wrong are opposite: a run that "tidied" one into this array would be caught by
+ * `ontologyProblems`, and a run that DROPPED one would be caught only by the
+ * `links` assertions in tests/atlas.mjs, which is the quieter failure and the
+ * reason those assertions name every edge by hand.
+ *
+ * THE ONE EDGE THIS SUBJECT OWES AND CANNOT WRITE ANYWHERE is a CREDIT edge, and
+ * it is the first in this subject. The arriving node declared
+ * `exercises: ['modular-arithmetic']`, which `expandEdges` would have turned
+ * into an `encompasses` — and a credit edge whose two ends sit in different
+ * ontologies is expressible in no file: not in either ontology's `EDGES`, an
+ * ontology naming only concepts it contains, and not in `MapArea.links`, which
+ * `composeAtlas` hard-codes to `kind: 'prerequisite'`. So the edge is DESTROYED
+ * by the promotion with every suite still green, and the consequence is the one
+ * types.ts says `encompasses` exists to prevent: a learner who works through the
+ * principal ideals of ℤ/12 has demonstrated modular arithmetic, and it will come
+ * due as though untouched. Asserted as an absence WITH its reason in
+ * tests/atlas.mjs — and with its second half, that the material really does
+ * exercise the concept, because an absence with no direction is
+ * indistinguishable from a correct omission. Same shape as the fifty-seventh's
+ * `spectral-theorem`, and the fix is still one optional field on the links type.
+ *
+ * Every PREREQUISITE edge either subject has owed so far gates from the moment
+ * it exists, all far ends being authored. Most stranded edges point at a node
+ * still on the map and constrain nothing until it is written, which is exactly
+ * why they are easy to drop; none of this subject's three are in that case.
  */
 import type { Concept, ConceptEdge, ConceptOntology, Subject } from './types'
 
@@ -146,25 +179,122 @@ const subject: Subject = {
     + 'the three nonzero vectors, so that unit group IS the six symmetries of an equilateral '
     + 'triangle, the group the subject below worked in throughout, arrived at from the other '
     + 'direction. '
-    + 'What is NOT here is the rest of this subject\'s own layer, and the honest statement is '
-    + 'that ONE concept of the ring/field layer is written and the name promises more than the '
-    + 'contents. `fields` — every nonzero member a unit — is still a NODE on the map in '
-    + 'atlas-structures.ts and is the concept this subject expects to take next; so are '
-    + '`ideals-and-quotient-rings`, `unique-factorisation-domains`, `polynomial-rings`, '
-    + '`field-extensions` and `galois-theory`. Nothing about IDEALS, quotient rings, '
-    + 'factorisation, irreducibility or extensions is in here, and no attempt is made to '
-    + 'gesture at them: the quotient construction is the ring analogue of a normal subgroup and '
-    + 'needs the normality argument `quotient-groups` holds, which is a layer this concept does '
-    + 'not reach. REPRESENTATION THEORY IS REFUSED HERE AND NOT MERELY ABSENT, which is the one '
+    + 'THEN WHICH SUBSETS A RING CAN BE DIVIDED BY, which is the second concept and the first '
+    + 'construction this subject carries out rather than defines. A SUBRING — closed under both '
+    + 'operations — is the wrong object, and finding that out is the work: the multiples of 4 in '
+    + 'ℤ/12, the polynomials over ℚ with zero constant term and the UPPER-TRIANGULAR 2×2 '
+    + 'integer matrices are all three subrings, so that demand separates none of them. An IDEAL '
+    + 'adds absorption — rI ⊆ I and Ir ⊆ I for every r in the WHOLE ring, not merely for r in I '
+    + '— and the matrices fail it, the single 1 in the top-left multiplied on the LEFT by the '
+    + 'single 1 in the bottom-left landing in the bottom-left. The demand is DERIVED and not '
+    + 'imposed: defining (a + I)(b + I) = ab + I needs any other representatives to agree, and '
+    + '(a + i)(b + j) − ab = aj + ib + ij leaves exactly the two ring-times-ideal terms to be '
+    + 'accounted for. So ABSORPTION IS TO RINGS WHAT NORMALITY IS TO GROUPS, read off the same '
+    + 'computation that `quotient-groups` read gNg⁻¹ ⊆ N off, and the two sides are two demands '
+    + 'because the multiplication may not commute — which costs 2nm checks against m² for '
+    + 'closure, the factor nm being the quantifier leaving the subset and the 2 being the same '
+    + 'factor distributivity paid. THE FIRST EXAMPLE IS ONE ALREADY WRITTEN ELSEWHERE: ℤ/n is '
+    + 'the quotient by nℤ, and `modular-arithmetic`\'s licence to replace a number by any other '
+    + 'in its class before adding or multiplying IS this well-definedness, checked there as '
+    + 'ab − a\'b\' = b(a − a\') + a\'(b − b\') without the word for what it had built. And EVERY '
+    + 'IDEAL OF ℤ IS PRINCIPAL, by the division-with-remainder window: a nonzero ideal contains '
+    + 'a least positive d, every member divided by d leaves a remainder that is in the ideal and '
+    + 'smaller than d, so the remainder is 0 and the ideal is dℤ. Hence the quotients of ℤ are '
+    + 'exactly the ℤ/d and nothing else; and in ℤ/m the ideal generated by c is the one '
+    + 'generated by g = gcd(c, m), so (8) = (4) in ℤ/12 with m ÷ g = 3 members — a count '
+    + '`modular-arithmetic` already made as the distinct entries in row c of the multiplication '
+    + 'table, now with a name for the set it was counting. AND A QUOTIENT DOES NOT INHERIT ITS '
+    + 'PARENT\'S GOOD BEHAVIOUR, which is where the two adjectives earn their keep. ℤ has no '
+    + 'zero divisors and ℤ/12 has seven, so the construction MANUFACTURES the fault. (n) is '
+    + 'PRIME when ab ∈ (n) forces a ∈ (n) or b ∈ (n) — for ℤ that is Euclid\'s lemma, so the '
+    + 'adjective for an ideal and the adjective for a number are one statement — and the '
+    + 'quotient then has no zero divisors. (n) is MAXIMAL when no proper ideal sits strictly '
+    + 'above it, and the quotient is then a field, by Bézout: ua + vp = 1 gives every nonzero '
+    + 'class an inverse. In ℤ the two coincide on the primes, with (0) prime and not maximal as '
+    + 'the exception. ℤ/pᵏ is the case to hold onto, having exactly ONE maximal ideal, so its '
+    + 'non-units ARE an ideal and the units number pᵏ − pᵏ⁻¹, everything outside it; ℤ/12 has '
+    + 'two maximal ideals and its non-units are not an ideal at all, 2 and 3 both failing to '
+    + 'invert while 2 + 3 = 5 does not. '
+    + 'AND THEN PUTTING THE INVERSES BACK, which is the third concept and is the demand `rings` '
+    + 'spent a whole paragraph declining. A FIELD is a commutative ring in which 1 ≠ 0 and '
+    + 'every nonzero member is a UNIT, and the cost of asking for that is most of the examples: '
+    + 'of the four rings the first two concepts work in, only ℤ/n is ever one and only for '
+    + 'prime n. A field has no zero divisors, since ab = 0 with a ≠ 0 gives b = a⁻¹(ab) = 0, so '
+    + 'every field is an INTEGRAL DOMAIN — and THE CONVERSE IS FALSE IN GENERAL AND TRUE FOR A '
+    + 'FINITE RING, which is the one result of this layer that explains something about the '
+    + 'layer below. In a finite commutative ring, x ↦ ax is injective whenever a is not a zero '
+    + 'divisor, and an injective map from a finite set to ITSELF is onto, so 1 is hit and a is '
+    + 'a unit. So the nonzero members of a finite commutative ring are exhausted by the units '
+    + 'and the zero divisors with nothing in between — eight and six account for all fourteen '
+    + 'of ℤ/15\'s — and for ℤ/n "no zero divisors" and "every nonzero class invertible" are ONE '
+    + 'condition, which is why the two separate proofs above, Euclid\'s lemma and Bézout, '
+    + 'returned the same n. ℤ fails exactly one step of that argument, the second: x ↦ 2x is '
+    + 'injective there and 1 is simply not in its image. ℚ[x] is the ring showing the dichotomy '
+    + 'is about finiteness and not about rings, x being neither a unit nor a zero divisor. '
+    + 'THEN THE CHARACTERISTIC, which the second concept listed as absent and this one supplies. '
+    + 'It is the least n > 0 with n · 1 = 0, or 0 when there is none, so char ℚ = 0 and '
+    + 'char ℤ/m = m — and in a FIELD it is 0 or PRIME, because n = ab with 1 < a, b < n makes '
+    + 'a · 1 and b · 1 two nonzero members multiplying to 0. char ℤ/12 = 12 is composite, which '
+    + 'is the rule holding rather than failing. The multiples of 1 are then a copy of ℤ/p inside '
+    + 'every field of characteristic p, and p · x = 0 for every member and not only for 1. WHAT '
+    + 'CHARACTERISTIC 2 DOES IS CHANGE AN ANSWER rather than label a ring: x² = y² gives '
+    + '(x − y)(x + y) = 0 and so x = ±y, and when 2 ≠ 0 a nonzero x is not its own negative, so '
+    + 'the nonzero members pair off and the squares number (q + 1)/2 — four in ℤ/7, namely 0, 1, '
+    + '2 and 4. Both inputs to that count are demands rather than conveniences, and each fails '
+    + 'separately: ℤ/8 has three squares and (8 + 1)/2 is not an integer, the pairing breaking '
+    + 'at 3² = 1² because (3 − 1)(3 + 1) = 2 · 4 = 0 there; while in characteristic 2 squaring '
+    + 'is instead a BIJECTION and every member is a square, that map being additive, '
+    + '(x + y)² = x² + y², which is the Frobenius. '
+    + 'AND THEN THAT A FIELD IS NOT DETERMINED BY ITS SIZE, which is where the subject stops. '
+    + 'ℤ/4 is not a field, 2 · 2 = 0 leaving it two units and one zero divisor; and yet a field '
+    + 'with FOUR members exists, exhibited rather than constructed as the subset '
+    + '{0, I, A, A + I} of the 2×2 matrices over ℤ/2, where A has rows (0, 1) and (1, 1). There '
+    + 'A² = A + I, which is the only fact closure needs, and A(A + I) = A² + A = I makes A and '
+    + 'A + I inverses, so all three nonzero members are units — associativity and distributivity '
+    + 'being inherited from the matrix ring and never checked twice, and commutativity holding '
+    + 'because every member is a sum of powers of one matrix. Its three units are the order-3 '
+    + 'subgroup of the six this subject already identified with the symmetries of a triangle. It '
+    + 'is not ℤ/4, whose characteristic is 4 rather than 2, so "the field with q members" is not '
+    + '"ℤ/q". The unit counts separate them arithmetically: q − 1 for a field of size q against '
+    + 'the pᵏ − pᵏ⁻¹ proved above for ℤ/pᵏ, so 3 against 2 at four members and 8 against 6 at '
+    + 'nine, a gap of pᵏ⁻¹ − 1 that is 0 exactly at k = 1 — which is why nothing below this '
+    + 'subject ever had to tell the two apart. '
+    + 'What is NOT here is what is built ON a field, and the honest statement is that THREE '
+    + 'concepts of the ring/field layer are written and the name is now half earned rather than '
+    + 'a promise. `unique-factorisation-domains`, `polynomial-rings`, `field-extensions` and '
+    + '`galois-theory` are all still NODES on the map in atlas-structures.ts. Nothing about '
+    + 'FACTORISATION, irreducibility or extensions is in here, and no attempt is made to gesture '
+    + 'at them. The boundary is not a matter of taste either: WHICH SIZES a finite field can '
+    + 'have is taken as GIVEN — one field for each prime power and no field of any other size — '
+    + 'because the forward half needs a root of an irreducible polynomial adjoined and '
+    + '`polynomial-arithmetic` grants polynomial division with remainder over the reals while '
+    + 'declining irreducibility by name, that being `polynomial-rings`, and the reverse half '
+    + 'needs the field read as a vector space over the ℤ/p inside it, that being '
+    + '`field-extensions`. Two nodes own the pieces, so the material to cross is not available '
+    + 'rather than merely unwritten, and the four-member field is in because it can be written '
+    + 'down and checked without either of them. Also still absent: the direct product of two '
+    + 'rings, the isomorphism theorems for rings — the second concept builds the quotient and '
+    + 'does not identify it with the image of a homomorphism, a kernel never being mentioned — '
+    + 'and the multiplicative group of a finite field being CYCLIC, which the ℤ/p case of is '
+    + '`primitive-roots`, a node of `number-theory`, so the third concept exhibits the '
+    + 'four-member field\'s unit group as an order-3 group and claims nothing in general. '
+    + 'REPRESENTATION THEORY IS REFUSED HERE AND NOT MERELY ABSENT, which is the one '
     + 'exclusion a reader is most likely to think a mistake, this subject being the newest and '
     + 'the node being homeless. A representation is a group realised inside linear algebra, not '
     + 'a structure whose axioms name two operations and a law relating them, so it is not of '
-    + 'this layer however convenient a home would be. Also absent: the CHARACTERISTIC of a '
-    + 'ring, the direct product of two rings, and any ring that is not one of the four this '
-    + 'concept works in — ℤ, ℚ[x], ℤ/n and the 2×2 matrices. And no task below asks for a '
-    + 'verdict, a matrix or a polynomial: the engine grades an expression, so every question '
-    + 'asks for a COUNT, and the three counts are a number of checks, a number of zero divisors '
-    + 'and a number of units.',
+    + 'this layer however convenient a home would be. No ring appears anywhere below that is '
+    + 'not one of the four the first concept works in — ℤ, ℚ[x], ℤ/n and the 2×2 matrices: the '
+    + 'second takes its one non-commutative example from the upper-triangular members of the '
+    + 'fourth, and the third\'s four-member field is a SUBRING of the fourth over ℤ/2 — the '
+    + 'exact ring the first concept counts the six units of — which is why its ring demands '
+    + 'need no second check. And no task below asks for a verdict, '
+    + 'a matrix, a polynomial or a SET: the engine grades an expression, so every question asks '
+    + 'for a COUNT, and the nine counts are a number of checks twice over, a number of zero '
+    + 'divisors twice over, a number of units twice over, the size of an ideal, a number of '
+    + 'squares, and a difference of two unit counts. "Is this subset an ideal?", "which '
+    + 'quotients are fields?" and "are these two rings of the same size the same ring?" are the '
+    + 'three questions the material is actually about, and all three are verdicts; each is met '
+    + 'in a worked example and none is asked as a task.',
   medium: 'theorem',
   facetName: 'Concept',
   facetDoes: 'Which concept the statement has to be about.',
@@ -718,27 +848,1078 @@ const CONCEPTS: Concept[] = [
       },
     ],
   },
+  {
+    id: 'ideals-and-quotient-rings',
+    name: 'Ideals and quotient rings',
+    subjectId: subject.id,
+    scope: {
+      id: 'ideals-and-quotient-rings',
+      label: 'Ideals and quotient rings',
+      /*
+       * The map node's `terms` as the hint and its pattern UNCHANGED, like every
+       * promotion since the fourth: widening a pattern in the same change that
+       * adds material moves the recognition figure in tests/atlas.mjs and the
+       * written-concept count at once, and afterwards nothing can say which edit
+       * moved which.
+       *
+       * ONE OF THE TWO ALTERNATIVES IS DEAD, AND THE PREVIOUS PROMOTION LEFT A
+       * NOTE SAYING SO — which is the whole reason this is cheap to record rather
+       * than expensive to rediscover. `\b(ideal \(ring theory\)|quotient ring)\b`
+       * wraps the alternation in word boundaries, and the first alternative ends
+       * in an escaped parenthesis: a `\b` after a non-word character demands a
+       * word character next, and the title ends there. Measured, not reasoned
+       * about: `test('Ideal (ring theory)')` is FALSE. "Quotient ring" fires, and
+       * so does "Quotient ring (algebra)", the phrase being free to sit anywhere.
+       *
+       * THE DEAD TITLE IS CLAIMED BY `rings` INSTEAD, so the encyclopaedia page a
+       * learner would most likely arrive from lands one concept BELOW this one.
+       * That overlap is in the shipped map already — `\bring theory\b` fires
+       * wherever the phrase appears parenthesised — and the note above `rings`'
+       * own pattern recorded it for exactly this run. It is left alone for the
+       * reason the first paragraph gives, and because repairing it means editing
+       * the OTHER concept's pattern in a change that adds material here.
+       *
+       * THE RECALL SHORTFALL IS FIVE TITLES AND FOUR OF THEM ARE `terms`
+       * ENTRIES. "Ideal", "Ideals", "Maximal ideal", "Prime ideal" and "Principal
+       * ideal" all MISS — the bare "Ideal" being the article an encyclopaedia
+       * would most likely use, and the other four being the words this concept
+       * introduces. The pattern is carried verbatim regardless and the misses are
+       * ASSERTED in tests/concepts-logic.mjs rather than repaired, so the day the
+       * pattern-only commit lands, the assertion is what reports it.
+       */
+      hint: 'ideal principal ideal quotient ring maximal prime ideal',
+      match: /\b(ideal \(ring theory\)|quotient ring)\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'count-what-absorption-demands-and-so-separate-an-ideal-from-a-subring',
+        statement:
+          'Produce the number of separate checks the ABSORPTION demand makes on a candidate '
+          + 'subset, and so read the one way an ideal is more than a subring: the quantifier on '
+          + 'one side of each product ranges over the WHOLE ring and not over the subset. And so '
+          + 'account for both factors — the doubling, because left and right absorption are '
+          + 'separate claims while a ring\'s multiplication may fail to commute, which is what '
+          + 'makes the upper-triangular matrices a subring and no ideal; and the product of the '
+          + 'two sizes, against the square of one size for closure.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'count-the-members-of-a-principal-ideal-and-so-recognise-modular-arithmetic',
+        statement:
+          'Produce the number of members of the ideal generated by c in ℤ/m, and so recognise a '
+          + 'count `modular-arithmetic` already makes — the classes that multiplying by c can '
+          + 'reach — as a PRINCIPAL IDEAL. And so use the fact that every ideal of ℤ is '
+          + 'principal, generated by its least positive member, so that the ideal generated by c '
+          + 'is the one generated by gcd(c, m) and (8) is (4) in ℤ/12 rather than anything to do '
+          + 'with 8.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'count-the-members-outside-the-one-maximal-ideal-of-a-prime-power-modulus',
+        statement:
+          'Produce the number of UNITS of ℤ/pᵏ, and so find the case where the non-units are '
+          + 'themselves an ideal — ℤ/pᵏ having exactly ONE maximal ideal, so that "not '
+          + 'invertible" and "inside that ideal" are the same condition. And so see why ℤ/12 is '
+          + 'not such a case, 2 and 3 both being non-units while 5 is not, and name what a '
+          + 'maximal ideal buys: the quotient by one has no non-units left at all.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'an-ideal-absorbs-multiplication-by-the-whole-ring-and-that-is-what-a-quotient-needs',
+        conceptId: 'ideals-and-quotient-rings',
+        statement:
+          'A SUBRING is a subset closed under both operations, and that is not enough to build a '
+          + 'quotient from. An IDEAL is an additive subgroup I for which rI ⊆ I and Ir ⊆ I for '
+          + 'every r in the WHOLE ring — not merely for every r in I. The extra demand is not an '
+          + 'elegance: it is forced by wanting to multiply the cosets. Setting '
+          + '(a + I)(b + I) = ab + I needs any other pair of representatives to give the same '
+          + 'answer, and (a + i)(b + j) − ab = aj + ib + ij. The last term is in I by closure, '
+          + 'and the first two are in I exactly when the ring absorbs into I from each side. So '
+          + 'ABSORPTION IS TO RINGS WHAT NORMALITY IS TO GROUPS: `quotient-groups` demanded '
+          + 'gNg⁻¹ ⊆ N for the same reason and got the same thing for it, a multiplication on '
+          + 'the classes. The two sides are separate demands, because a ring\'s multiplication '
+          + 'may fail to commute — and the upper-triangular 2×2 matrices are the example that '
+          + 'separates them, a subring that absorbs from neither side. Counting the demand shows '
+          + 'where the difference lives: on a ring of n members with a candidate subset of m, '
+          + 'closure under multiplication is m² checks and absorption is 2nm, because one '
+          + 'quantifier left the subset for the ring.',
+        position: 1,
+        workedExample: {
+          problem:
+            'Three candidates: {0, 4, 8} inside ℤ/12, the polynomials in ℚ[x] with ZERO constant '
+            + 'term, and the UPPER-TRIANGULAR 2×2 matrices with integer entries. Which are '
+            + 'ideals? Then derive the absorption demand from the coset multiplication rather '
+            + 'than quoting it, and count what it costs for the first candidate.',
+          subgoals: [
+            {
+              label: 'Check the additive half first, and find that it separates none of the three',
+              detail:
+                'Each candidate has to be an additive subgroup, which is `groups`\' demands read '
+                + 'off rather than re-proved. {0, 4, 8} in ℤ/12: 4 + 8 = 12 = 0, 4 + 4 = 8, and '
+                + '0 is there, with 8 inverting 4. The polynomials with zero constant term: a sum '
+                + 'of two has zero constant term, the zero polynomial is one, and negation keeps '
+                + 'the constant term at 0. The upper-triangular matrices: adding is entrywise, so '
+                + 'a zero in the bottom-left of each summand gives a zero there in the sum, and '
+                + 'the zero matrix and entrywise negation are both upper-triangular. All three '
+                + 'pass. That is the useful outcome rather than a formality — whatever separates '
+                + 'these three lives in the MULTIPLICATION, exactly as it did one concept down.',
+              socratic:
+                'Take each candidate under addition ALONE. Is a sum of two members a member? Is '
+                + 'the additive identity in the set, and does every member have its negative '
+                + 'there? How many of the three does this demand rule out — and what does that '
+                + 'tell you about where to look next?',
+            },
+            {
+              label: 'Check closure under multiplication, and find that it separates none either',
+              detail:
+                'This is the demand that makes a SUBRING, and all three meet it. In ℤ/12: '
+                + '4 · 4 = 16 = 4, 4 · 8 = 32 = 8, 8 · 8 = 64 = 4 — nine products, all inside. '
+                + 'The polynomials with zero constant term: multiplying two of them multiplies '
+                + 'their constant terms, so the product has constant term 0 · 0 = 0. The '
+                + 'upper-triangular matrices: the bottom-left entry of a product is '
+                + '(row 2 of the first) · (column 1 of the second), and row 2 of an '
+                + 'upper-triangular matrix starts with a 0 while column 1 ends with one, so that '
+                + 'entry is 0 · a + d · 0 = 0. So all three are subrings, and SUBRING IS THE '
+                + 'WRONG WORD FOR WHAT A QUOTIENT NEEDS — which is the point of doing this step '
+                + 'and finding it settles nothing.',
+              socratic:
+                'Multiply members of each candidate together and ask whether the product stays '
+                + 'inside. For the matrices, write out the bottom-left entry of a general product '
+                + 'of two upper-triangular matrices — what is it? So how many of the three are '
+                + 'subrings, and has anything been separated yet?',
+            },
+            {
+              label: 'Now demand absorption by the WHOLE ring, and watch the third one fail',
+              detail:
+                'The demand is rI ⊆ I and Ir ⊆ I for every r in the ring, member of I or not. '
+                + '{0, 4, 8} in ℤ/12: the multiples of 4 are closed under multiplication by '
+                + 'ANYTHING, since r · 4k is again a multiple of 4 — 5 · 4 = 20 = 8, 7 · 8 = 56 = '
+                + '8, and so on. The polynomials with zero constant term: multiplying by any '
+                + 'polynomial multiplies the constant terms, and anything times 0 is 0. THE '
+                + 'MATRICES FAIL, and one witness settles it. Take F with a single 1 in the '
+                + 'TOP-LEFT, which is upper-triangular and so in the candidate, and take r with a '
+                + 'single 1 in the BOTTOM-LEFT, which is in the RING and not in the candidate. '
+                + 'Then rF has its single 1 in the bottom-left, because row 2 of r is (1, 0) and '
+                + 'column 1 of F is (1, 0) — so rF is not upper-triangular and the candidate does '
+                + 'not absorb from the left. It is a subring and not an ideal. Note that this '
+                + 'witness fails on ONE SIDE ONLY: Fr is the ZERO matrix, which is '
+                + 'upper-triangular and inside, so a reader who checked the right-hand demand on '
+                + 'this pair would have passed it. That is why the two sides are two demands.',
+              socratic:
+                'Write down what absorption asks that closure did not — which set does r range '
+                + 'over? Check it on the multiples of 4 in ℤ/12 by multiplying 4 by something '
+                + 'that is NOT a multiple of 4. For the upper-triangular matrices, you want one '
+                + 'member of the candidate and one matrix from the whole ring whose product '
+                + 'escapes: try the matrix with a single 1 in the top-left, multiplied on the '
+                + 'left by the matrix with a single 1 in the bottom-left. Where does the 1 end '
+                + 'up, and is that upper-triangular?',
+            },
+            {
+              label: 'Derive the demand instead of quoting it, from the coset multiplication',
+              detail:
+                'The quotient is meant to carry a multiplication, defined on classes by '
+                + '(a + I)(b + I) = ab + I. That is only a definition if it does not depend on '
+                + 'which representatives were written down, so replace a by a + i and b by b + j '
+                + 'for i, j in I and ask whether the answer moved: '
+                + '(a + i)(b + j) = ab + aj + ib + ij, so the difference from ab is aj + ib + ij. '
+                + 'The term ij is in I because I is closed. The terms aj and ib are the ones in '
+                + 'question — a and b are ARBITRARY ring members, so what is needed is exactly '
+                + 'that the ring absorbs into I from the right and from the left. ABSORPTION IS '
+                + 'NOT AN EXTRA CONDITION SOMEONE CHOSE; it is what the well-definedness '
+                + 'computation returns. And it is the same shape as one layer down: '
+                + '`quotient-groups` needed gNg⁻¹ ⊆ N for exactly this reason, and normality was '
+                + 'likewise read off the coset multiplication rather than imposed.',
+              socratic:
+                'Write (a + i)(b + j) out in full and subtract ab. Which of the three terms is '
+                + 'already handled by I being closed? For the other two, what do a and b range '
+                + 'over — and so what exactly must be true of products of a ring member with an '
+                + 'I member? Compare with the normality demand in `quotient-groups`: what was it '
+                + 'there, and what was it there FOR?',
+            },
+            {
+              label: 'Count what each demand costs, and read the difference off the count',
+              detail:
+                'Closure under multiplication quantifies over pairs from the candidate: m² '
+                + 'checks on a subset of m members, which is nine for {0, 4, 8}. Absorption '
+                + 'quantifies over one ring member and one subset member, and does it from both '
+                + 'sides: 2nm, which is 2 · 12 · 3 = 72. The count says the thing the three '
+                + 'candidates said. The factor nm rather than m² is the quantifier LEAVING the '
+                + 'subset — the whole difference between a subring and an ideal, in one symbol. '
+                + 'The factor of 2 is the same factor `rings` paid on distributivity and for the '
+                + 'same reason: the left and right demands are separate claims while '
+                + 'multiplication may fail to commute, and the matrices are what both of those '
+                + 'factors are keeping in the theory. In a COMMUTATIVE ring the two collapse and '
+                + 'the count is nm, which is why nobody writing about ℤ ever mentions sides.',
+              socratic:
+                'How many pairs does closure under multiplication quantify over, on a subset of '
+                + 'm members? Now absorption: which set does each of the two factors come from, '
+                + 'so how many checks is one side, and how many are both? Evaluate each count for '
+                + '{0, 4, 8} inside ℤ/12. Which of the two counts has a factor that is not m, '
+                + 'and what does that factor being n rather than m say about the demand? Under '
+                + 'what condition would the 2 disappear?',
+            },
+          ],
+          answer:
+            'The first two are ideals and the upper-triangular matrices are not. All three are '
+            + 'additive subgroups and all three are closed under multiplication, so all three are '
+            + 'SUBRINGS and that demand separates nothing. Absorption separates them: r · 4k is a '
+            + 'multiple of 4 for every r in ℤ/12, and multiplying by any polynomial multiplies '
+            + 'the constant terms so 0 stays 0 — but the matrix with a single 1 in the top-left, '
+            + 'multiplied on the LEFT by the matrix with a single 1 in the bottom-left, has its 1 '
+            + 'in the bottom-left and is not upper-triangular. The demand is derived rather than '
+            + 'imposed: (a + i)(b + j) − ab = aj + ib + ij, where ij is handled by closure and '
+            + 'the other two force rI ⊆ I and Ir ⊆ I with a and b arbitrary — the same move '
+            + '`quotient-groups` made in reading normality off its own coset multiplication. '
+            + 'Closure costs m² = 9 checks and absorption costs 2nm = 2 · 12 · 3 = 72; the nm is '
+            + 'the quantifier leaving the subset for the ring, and the 2 collapses in a '
+            + 'commutative ring',
+        },
+      },
+      {
+        id: 'modular-arithmetic-is-the-quotient-and-every-ideal-of-the-integers-is-principal',
+        conceptId: 'ideals-and-quotient-rings',
+        statement:
+          'ℤ/n IS a quotient ring, and nothing new has to be proved to say so. The ideal is '
+          + 'nℤ, the cosets are the residue classes, and `modular-arithmetic`\'s licence to '
+          + '"replace either number by any other in its class before adding or multiplying" IS '
+          + 'the well-definedness the previous point derived — that concept checked it in the '
+          + 'form ab − a\'b\' = b(a − a\') + a\'(b − b\') without having the word for what it had '
+          + 'built. Two facts then make ℤ/n the only quotient ℤ has. EVERY IDEAL OF ℤ IS '
+          + 'PRINCIPAL: a nonzero ideal contains a least positive member d, and division with '
+          + 'remainder puts every other member in dℤ, since the remainder is in the ideal and '
+          + 'smaller than d. So the ideals of ℤ are exactly the dℤ, one per d ≥ 0, and the '
+          + 'quotients are exactly the ℤ/d. AND IN ℤ/m THE IDEAL GENERATED BY c IS THE ONE '
+          + 'GENERATED BY gcd(c, m): the multiples of c are the multiples of g = gcd(c, m), by '
+          + 'Bézout in one direction and divisibility in the other, so (8) = (4) in ℤ/12 and has '
+          + 'm ÷ g = 3 members. That count is one `modular-arithmetic` already made, as the '
+          + 'number of classes multiplying by c can reach; the word for the set it was counting '
+          + 'is PRINCIPAL IDEAL.',
+        position: 2,
+        workedExample: {
+          problem:
+            'List the ideal generated by 8 in ℤ/12 and count it. Then do the same for 9, and for '
+            + '7. Say which earlier count you have reproduced, and then show that every ideal of '
+            + 'ℤ is the multiples of a single member.',
+          subgoals: [
+            {
+              label: 'Generate the ideal from 8 by absorbing, not by guessing a set',
+              detail:
+                'The ideal generated by 8 has to contain 8 and absorb multiplication by every '
+                + 'member of ℤ/12, so it contains every 8r: 8 · 1 = 8, 8 · 2 = 16 = 4, '
+                + '8 · 3 = 24 = 0, 8 · 4 = 32 = 8, and from there it repeats. The set is '
+                + '{0, 4, 8}, which is closed under addition as well — 4 + 8 = 0 — so it is an '
+                + 'ideal and it is the smallest one containing 8. THE SURPRISE IS THAT IT IS NOT '
+                + 'ABOUT 8. The same set is generated by 4, since 4 · 1, 4 · 2, 4 · 3 are 4, 8, '
+                + '0; so (8) = (4) in ℤ/12, and the generator a reader was handed is not the one '
+                + 'the ideal is named by. Three members, not eight and not four.',
+              socratic:
+                'What must the ideal generated by 8 contain, given that it absorbs multiplication '
+                + 'by the whole of ℤ/12? Work out 8r for r = 1, 2, 3, 4 and see when it starts '
+                + 'repeating. How many distinct members did you get? Now generate the ideal from '
+                + '4 instead — is it a different set? So what is this ideal really named by?',
+            },
+            {
+              label: 'Do 9 and 7, and find the rule the three cases share',
+              detail:
+                'From 9: 9 · 1 = 9, 9 · 2 = 18 = 6, 9 · 3 = 27 = 3, 9 · 4 = 36 = 0, then it '
+                + 'repeats — so (9) = {0, 3, 6, 9}, four members, and equally (3). From 7: '
+                + '7 · 1 = 7, 7 · 2 = 2, 7 · 3 = 9, 7 · 4 = 4, 7 · 5 = 11, 7 · 6 = 6, and '
+                + 'continuing reaches every class, so (7) is the WHOLE RING, twelve members. The '
+                + 'rule in all three is the gcd: gcd(8, 12) = 4 gives 12 ÷ 4 = 3, '
+                + 'gcd(9, 12) = 3 gives 12 ÷ 3 = 4, and gcd(7, 12) = 1 gives 12 ÷ 1 = 12. The '
+                + 'reason is two inclusions. Every multiple of c is a multiple of g, because g '
+                + 'divides c. And g is itself a multiple of c in ℤ/m, because Bézout writes '
+                + 'g = uc + vm and the vm vanishes — which is `euclidean-algorithm`\'s identity '
+                + 'doing the work, one layer below the modulus.',
+              socratic:
+                'Generate the ideals from 9 and from 7 the same way. How many members does each '
+                + 'have? Compute gcd(c, 12) for c = 8, 9 and 7 and compare with your three '
+                + 'counts — what is the relation? Now argue both directions: why is every '
+                + 'multiple of c a multiple of g, and why is g itself reachable from c once you '
+                + 'may also add multiples of m?',
+            },
+            {
+              label: 'Recognise the count rather than deriving it again',
+              detail:
+                '`modular-arithmetic` already computed m ÷ gcd(c, m), as the number of DISTINCT '
+                + 'ENTRIES in row c of the multiplication table — "multiplying by 8 only ever '
+                + 'lands on {0, 4, 8}, the three classes" is in that concept word for word. '
+                + 'Nothing is being rederived here; what is new is the NAME and the reason the '
+                + 'set is worth naming. The classes multiplying by c can reach form a set closed '
+                + 'under addition and absorbing the whole ring, which is to say an IDEAL, and '
+                + 'that is why the count behaves like a divisor count rather than like an '
+                + 'accident of the table. The same concept also recorded that row c contains a 1 '
+                + 'exactly when c can be cancelled; in this language, (c) is the whole ring '
+                + 'exactly when c is a unit, which is the c = 7 case above.',
+              socratic:
+                'Where have you seen m ÷ gcd(c, m) before? What was it counting there? Why is the '
+                + 'set of classes that multiplying by c reaches closed under addition, and why '
+                + 'does it absorb multiplication by anything? And what does "row c contains a 1" '
+                + 'say about the ideal (c)?',
+            },
+            {
+              label: 'Show every ideal of ℤ is the multiples of ONE member',
+              detail:
+                'Take a nonzero ideal I of ℤ. It contains some nonzero a, and also −a, so it '
+                + 'contains a positive member; let d be the least positive member it has. Every '
+                + 'multiple of d is in I by absorption, so dℤ ⊆ I. For the other inclusion take '
+                + 'any b in I and divide: b = qd + r with 0 ≤ r < d. Now r = b − qd is a '
+                + 'difference of two members of I, so r is in I — and r < d with d least positive '
+                + 'forces r = 0. So b is a multiple of d and I = dℤ. THE WINDOW DID THE WORK, '
+                + 'which is `division-algorithm`\'s own move and the same one '
+                + '`modular-arithmetic` used to make remainders unique. The zero ideal is 0ℤ, so '
+                + 'the statement holds with no exception, and the ideals of ℤ are therefore one '
+                + 'per d ≥ 0 — which is why ℤ/n is not one kind of quotient of ℤ but the only '
+                + 'kind.',
+              socratic:
+                'Given a nonzero ideal of ℤ, why does it contain a positive member at all? Call '
+                + 'the least one d — which inclusion do you get for free, and from which demand? '
+                + 'For the other, divide an arbitrary member by d and look at the remainder: why '
+                + 'is it in the ideal, and what does its size force? Which earlier concept\'s '
+                + 'move is that, and so what are all the ideals of ℤ?',
+            },
+          ],
+          answer:
+            'The ideal generated by 8 in ℤ/12 is {0, 4, 8}, three members — and it is equally the '
+            + 'ideal generated by 4, so the generator handed over is not what the ideal is named '
+            + 'by. From 9 the ideal is {0, 3, 6, 9}, four members, equally (3); from 7 it is the '
+            + 'whole ring, twelve. In each case the count is m ÷ gcd(c, m): 12 ÷ 4 = 3, '
+            + '12 ÷ 3 = 4, 12 ÷ 1 = 12. Both inclusions are needed — every multiple of c is a '
+            + 'multiple of g because g divides c, and g is reachable from c because Bézout writes '
+            + 'g = uc + vm with the vm vanishing mod m. That count is `modular-arithmetic`\'s own '
+            + 'count of the distinct entries in row c of the multiplication table, and the set it '
+            + 'was counting is a principal ideal. Every ideal of ℤ is principal: it contains a '
+            + 'least positive d, absorption gives dℤ ⊆ I, and dividing any member by d leaves a '
+            + 'remainder that is in I and smaller than d, hence 0 — so I = dℤ, and the quotients '
+            + 'of ℤ are exactly the ℤ/d',
+        },
+      },
+      {
+        id: 'a-quotient-gains-faults-the-parent-lacked-unless-the-ideal-is-maximal',
+        conceptId: 'ideals-and-quotient-rings',
+        statement:
+          'A quotient is not a smaller copy of its parent and does not inherit the parent\'s '
+          + 'good behaviour. ℤ has no zero divisors at all; ℤ/12 has seven, which `rings` '
+          + 'counted. So the construction can MANUFACTURE the fault the layer below spent a '
+          + 'whole point on, and which quotient you take decides whether it does. Two names '
+          + 'settle it, and in ℤ they are the familiar ones. The ideal (n) is PRIME when '
+          + 'ab ∈ (n) forces a ∈ (n) or b ∈ (n) — which for ℤ is Euclid\'s lemma, so the adjective '
+          + 'for an ideal and the adjective for a number are the same statement — and the '
+          + 'quotient then has no zero divisors. The ideal is MAXIMAL when no proper ideal sits '
+          + 'strictly above it, and the quotient is then a FIELD: every nonzero member '
+          + 'invertible, no fault left to find. In ℤ both happen for exactly the same n, the '
+          + 'primes, with (0) prime and not maximal as the one exception. ℤ/pᵏ is the case worth '
+          + 'holding onto: it has exactly ONE maximal ideal, namely (p), and the non-units are '
+          + 'PRECISELY that ideal — so the units number pᵏ − pᵏ⁻¹, everything outside it. ℤ/12 '
+          + 'is not such a case, having two maximal ideals, and its non-units are not an ideal at '
+          + 'all: 2 and 3 are both non-units and 2 + 3 = 5 is a unit.',
+        position: 3,
+        workedExample: {
+          problem:
+            'Count the units of ℤ/8 and of ℤ/9, and in each case say what the non-units are. '
+            + 'Then try the same bookkeeping on ℤ/12 and find where it breaks. Finally say which '
+            + 'quotients of ℤ have no zero divisors and which are fields.',
+          subgoals: [
+            {
+              label: 'Count the units of ℤ/8 by finding the non-units first',
+              detail:
+                'A member of ℤ/m is a unit exactly when it is coprime to m, which '
+                + '`modular-arithmetic` settled: row c of the multiplication table contains a 1 '
+                + 'exactly when gcd(c, m) = 1. For m = 8 the only prime dividing 8 is 2, so the '
+                + 'non-units are exactly the EVEN classes: 0, 2, 4, 6 — four of them, which is '
+                + '8 ÷ 2 = 2² = pᵏ⁻¹. The units are the other four, 1, 3, 5, 7, so the count is '
+                + '8 − 4 = 2³ − 2² = 4. AND THE NON-UNITS ARE AN IDEAL, which is the thing to '
+                + 'notice rather than the number: {0, 2, 4, 6} is (2), closed under addition and '
+                + 'absorbing everything. Counting the units by counting what is NOT a unit is '
+                + 'only this easy because the non-units are a single set with a name.',
+              socratic:
+                'Which members of ℤ/8 have a multiplicative inverse — use the coprimality test '
+                + 'rather than searching. Which members are left over, and can you describe them '
+                + 'in one phrase? How many of them are there, in terms of 8 and 2? Now check '
+                + 'whether that leftover set is closed under addition and absorbs multiplication '
+                + '— is it an ideal?',
+            },
+            {
+              label: 'Do ℤ/9 and confirm the shape rather than the number',
+              detail:
+                'The only prime dividing 9 is 3, so the non-units are the multiples of 3: 0, 3, '
+                + '6 — three of them, 9 ÷ 3 = 3¹ = pᵏ⁻¹ again. The units are 1, 2, 4, 5, 7, 8, '
+                + 'six of them, and 9 − 3 = 3² − 3¹ = 6. The non-units are (3), again an ideal, '
+                + 'and again the only maximal one: any ideal strictly containing (3) would have '
+                + 'to contain a unit and so be the whole ring. SO THE PATTERN IS NOT ABOUT 8 OR '
+                + '9 BUT ABOUT THE MODULUS HAVING ONE PRIME. With one prime there is one chain '
+                + 'of ideals and one maximal member of it, the non-units are that member, and '
+                + 'the unit count is pᵏ − pᵏ⁻¹.',
+              socratic:
+                'Repeat the previous step for ℤ/9: which classes are not units, and what is the '
+                + 'one phrase describing them? Write the count as a difference of two powers of '
+                + '3. Why can no proper ideal sit strictly above (3) — what would it have to '
+                + 'contain? And what did 8 and 9 have in common that made both steps go the same '
+                + 'way?',
+            },
+            {
+              label: 'Try ℤ/12 and watch the bookkeeping break',
+              detail:
+                'The primes dividing 12 are 2 and 3, so the non-units are the classes sharing a '
+                + 'factor with 12: 0, 2, 3, 4, 6, 8, 9, 10 — eight of them, with 1, 5, 7, 11 the '
+                + 'four units `rings` found. The count 12 − 8 = 4 is right and the SHAPE is gone: '
+                + '2 and 3 are both non-units and 2 + 3 = 5 is a unit, so the non-units are NOT '
+                + 'closed under addition and are not an ideal. The reason is that there are TWO '
+                + 'maximal ideals here, (2) = {0, 2, 4, 6, 8, 10} and (3) = {0, 3, 6, 9}, neither '
+                + 'containing the other, and a non-unit lies in one or the other rather than in '
+                + 'one set. So pᵏ − pᵏ⁻¹ is not a formula about ℤ/m in general; it is a formula '
+                + 'about the one-prime case, and what makes that case special is a statement '
+                + 'about IDEALS rather than about arithmetic.',
+              socratic:
+                'List the non-units of ℤ/12. Pick two of them whose sum is NOT a non-unit — what '
+                + 'does that rule out? Now find two different maximal ideals of ℤ/12 and check '
+                + 'that neither contains the other. Given that, where does a non-unit live, and '
+                + 'why can you no longer count the units as "everything outside one ideal"?',
+            },
+            {
+              label: 'Say which quotients of ℤ are domains and which are fields',
+              detail:
+                'ℤ/n has no zero divisors exactly when n is prime or 0, and is a FIELD exactly '
+                + 'when n is prime. The domain half is Euclid\'s lemma restated: ab ≡ 0 (mod p) '
+                + 'means p divides ab, which for p prime forces p to divide a or b — so no '
+                + 'product of nonzero classes is 0, and that is precisely the ideal (p) being '
+                + 'PRIME. The field half is Bézout: gcd(a, p) = 1 for every a not divisible by p, '
+                + 'so ua + vp = 1 and ua ≡ 1, giving every nonzero class an inverse — and that is '
+                + 'precisely (p) being MAXIMAL, since an ideal strictly above it contains '
+                + 'something coprime to p and so contains 1. For composite n both fail together, '
+                + 'ℤ/12 having zero divisors and non-units alike. (0) is the exception worth '
+                + 'naming: it is prime, ℤ/(0) being ℤ itself with no zero divisors, and it is not '
+                + 'maximal, ℤ not being a field. WHICH FIELDS THESE ARE AND WHAT ELSE A FIELD CAN '
+                + 'BE is not settled here — `fields` is still a node on the map, and the finite '
+                + 'fields beyond the ℤ/p are its question and not this one\'s.',
+              socratic:
+                'For which n does ℤ/n have no zero divisors? Prove the prime case by translating '
+                + '"ab ≡ 0" into a divisibility and applying Euclid\'s lemma. Now for which n is '
+                + 'every nonzero class invertible — given a not divisible by p, what does Bézout '
+                + 'give you, and how does that produce an inverse? Which of those two conditions '
+                + 'is "the ideal is prime" and which is "the ideal is maximal"? And which ideal '
+                + 'of ℤ is prime without being maximal?',
+            },
+          ],
+          answer:
+            'ℤ/8 has four units, 1, 3, 5 and 7, and its non-units are {0, 2, 4, 6} = (2), an '
+            + 'ideal; the count is 2³ − 2² = 4. ℤ/9 has six units and non-units {0, 3, 6} = (3), '
+            + 'again an ideal; 3² − 3¹ = 6. In both cases the modulus has ONE prime, so there is '
+            + 'ONE maximal ideal and the non-units are exactly it, which is why the units can be '
+            + 'counted as everything outside. ℤ/12 breaks that: its non-units are 0, 2, 3, 4, 6, '
+            + '8, 9, 10 and 2 + 3 = 5 is a unit, so they are not closed under addition and not an '
+            + 'ideal — there being two maximal ideals, (2) and (3), with neither inside the '
+            + 'other. A quotient does not inherit the parent\'s good behaviour: ℤ has no zero '
+            + 'divisors and ℤ/12 has seven. ℤ/n has none exactly when n is prime or 0, which is '
+            + '(n) being PRIME and is Euclid\'s lemma, and is a FIELD exactly when n is prime, '
+            + 'which is (n) being MAXIMAL and is Bézout. (0) is prime and not maximal',
+        },
+      },
+    ],
+  },
+  {
+    id: 'fields',
+    name: 'Fields',
+    subjectId: subject.id,
+    scope: {
+      id: 'fields',
+      label: 'Fields',
+      /*
+       * The map node's `terms` as the hint and its pattern UNCHANGED, like every
+       * promotion since the fourth, and for the reason those runs give: widening
+       * a pattern in the same change that adds material moves the recognition
+       * figure in tests/atlas.mjs and the written-concept count at once, and
+       * afterwards nothing can say which edit moved which.
+       *
+       * BOTH ALTERNATIVES ARE LIVE HERE, which makes this the first concept of
+       * this subject where that is true and is worth stating because the other
+       * two both carry a dead branch. The fault is a `\b` after a non-word
+       * character: it demands a word character next, and a title ending in `)`
+       * has none, so `\b(ring \(mathematics\)|…)\b` can never fire on its first
+       * alternative. This pattern does not wrap the alternation at all —
+       * `^field \(mathematics\)` is anchored and unterminated, so the escaped
+       * parenthesis is the end of the match and nothing follows it to fail.
+       * Measured, not reasoned about: `test('Field (mathematics)')` is TRUE, and
+       * so is `test('Finite field')`.
+       *
+       * THE RECALL SHORTFALL IS SEVEN TITLES AND TWO OF THEM ARE `terms`
+       * ENTRIES. "Field", "Fields", "Field theory", "Field theory
+       * (mathematics)", "Finite fields", "Galois field" and "Division ring" all
+       * MISS. The bare "Field" is the article an encyclopaedia would most likely
+       * use and the anchored alternative is exactly what excludes it; the two
+       * plurals miss on the trailing `\b`, "Finite fields" being the same `\b`
+       * fault in the one branch that has it. The pattern is carried verbatim
+       * regardless and the misses are ASSERTED in tests/concepts-logic.mjs
+       * rather than repaired.
+       *
+       * ONE OF THE SEVEN GOES SOMEWHERE ELSE RATHER THAN NOWHERE, and it is the
+       * one worth knowing. "Galois field" is the standard synonym for a FINITE
+       * field, and `\bgalois\b` claims it for `galois-theory` — a node three
+       * layers above this concept, so a learner arriving under that title lands
+       * past the material rather than short of it. Measured the same way. It is
+       * left alone because repairing it means editing a node this promotion does
+       * not touch, and because the overlap is in the shipped map already.
+       * "Division ring" is the other extreme and matches NOTHING in the whole
+       * composed atlas, this concept included: it is a `terms` entry naming the
+       * object you get by dropping commutativity, which this concept mentions
+       * once as a boundary and does not develop.
+       */
+      hint: 'field finite field characteristic galois field division ring',
+      match: /^field \(mathematics\)|\bfinite field\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'count-the-zero-divisors-of-a-modulus-from-its-unit-count',
+        statement:
+          'Produce the number of ZERO DIVISORS of ℤ/n from its unit count, and so use the one '
+          + 'thing FINITENESS buys: in a finite commutative ring every nonzero member is a unit '
+          + 'or a zero divisor and nothing else, because x ↦ ax is injective whenever a is not a '
+          + 'zero divisor and an injective map from a finite set to itself is onto. And so read '
+          + '"ℤ/n is a field" as the case where that count is ZERO — one condition where '
+          + '`ideals-and-quotient-rings` proved two, the domain half by Euclid\'s lemma and the '
+          + 'field half by Bézout — and name the ring where the dichotomy fails: x in ℚ[x] is '
+          + 'neither a unit nor a zero divisor, and infinitude is why.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'count-the-squares-of-a-field-of-odd-characteristic',
+        statement:
+          'Produce the number of SQUARES in a field with q members whose characteristic is not '
+          + '2, and so find the CHARACTERISTIC deciding the shape of an answer rather than only '
+          + 'labelling the ring. And so account for both halves of the pairing separately: no '
+          + 'zero divisors is what turns x² = y² into x = ±y, and 2 ≠ 0 is what keeps a nonzero '
+          + 'x from being its own negative. And so account for both ways it can fail — ℤ/8 has '
+          + 'three squares and (q + 1)/2 is not even an integer there, while in characteristic 2 '
+          + 'squaring is a BIJECTION and every member is a square.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'count-the-gap-between-the-unit-counts-of-two-rings-of-the-same-size',
+        statement:
+          'Produce the DIFFERENCE between the number of units of a field with pᵏ members and the '
+          + 'number of units of ℤ/pᵏ, and so find that a field is not determined by its SIZE: '
+          + 'ℤ/4 has a zero divisor and the four-member field has none, and their characteristics '
+          + 'are 4 and 2. And so place `ideals-and-quotient-rings`\' pᵏ − pᵏ⁻¹, counted as '
+          + 'everything outside one maximal ideal, beside a field\'s pᵏ − 1, which is the '
+          + 'definition and needs no counting. And so see the gap vanish exactly at k = 1 — the '
+          + 'one case where ℤ/p IS the field, which is why nothing below this concept ever had to '
+          + 'tell the two apart.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'every-nonzero-member-a-unit-and-in-a-finite-ring-that-is-having-no-zero-divisors',
+        conceptId: 'fields',
+        statement:
+          'A FIELD is a commutative ring in which 1 ≠ 0 and every nonzero member is a UNIT. That '
+          + 'is the one demand `rings` deliberately left off, and putting it back costs most of '
+          + 'the examples: of the four rings the two concepts below work in — ℤ, ℚ[x], ℤ/n and '
+          + 'the 2×2 matrices — only ℤ/n is ever a field, and only for prime n. A field has NO '
+          + 'ZERO DIVISORS, since ab = 0 with a ≠ 0 gives b = a⁻¹(ab) = 0, so every field is an '
+          + 'INTEGRAL DOMAIN. THE CONVERSE IS FALSE IN GENERAL AND TRUE FOR A FINITE RING, and '
+          + 'that is the content of this point. ℤ is a domain with two units. But in a finite '
+          + 'commutative ring, take a ≠ 0 that is not a zero divisor: then x ↦ ax is injective, '
+          + 'because ax = ay gives a(x − y) = 0 and a cannot kill a nonzero member, and an '
+          + 'injective map from a finite set to ITSELF is onto — so 1 is hit and a is a unit. '
+          + 'Finiteness does the work infinitude denies ℤ. Two things follow. The nonzero members '
+          + 'of a finite commutative ring are exhausted by the units and the zero divisors with '
+          + 'nothing in between, so the zero divisors number n − 1 minus the units. And for ℤ/n, '
+          + '"no zero divisors" and "every nonzero class invertible" are ONE condition rather '
+          + 'than two — which is why `ideals-and-quotient-rings` could prove them separately, by '
+          + 'Euclid\'s lemma and by Bézout, and get the same n both times. ℚ[x] is the ring that '
+          + 'shows the dichotomy needs finiteness and is not a fact about rings: x there is '
+          + 'neither a unit nor a zero divisor.',
+        position: 1,
+        workedExample: {
+          problem:
+            'Of ℤ/15, ℤ/13, ℤ and ℚ[x], which are fields? For the two modular ones count the '
+            + 'units and the zero divisors separately and check that together they account for '
+            + 'every nonzero class. Then find the member of ℚ[x] that is neither, and name what '
+            + 'the two finite rings have that ℚ[x] does not.',
+          subgoals: [
+            {
+              label: 'Rule ℤ/15 out on one product, and turn that product into a missing inverse',
+              detail:
+                '3 · 5 = 15 ≡ 0 with both factors nonzero, so 3 is a zero divisor — which is '
+                + '`rings`\' word and `rings`\' example. A zero divisor can have no inverse, and '
+                + 'the argument is one line rather than a search: if 3u = 1 then '
+                + '5 = 5 · 1 = 5 · 3 · u = 0 · u = 0, which is false. So the failure is not that '
+                + 'nobody has found an inverse for 3; it is that having one contradicts the '
+                + 'product. Counting both kinds: the units are the eight classes coprime to 15, '
+                + 'namely 1, 2, 4, 7, 8, 11, 13 and 14, and the zero divisors are the multiples '
+                + 'of 3 — 3, 6, 9, 12 — together with the multiples of 5 — 5, 10 — six of them, '
+                + 'which is `rings`\' p + q − 2 = 3 + 5 − 2 reached from the other side. Eight '
+                + 'plus six is fourteen: every nonzero class, nothing left over.',
+              socratic:
+                'Find two nonzero classes of ℤ/15 whose product is 0. Now suppose the first of '
+                + 'them had an inverse and multiply your equation through by it — what happens '
+                + 'to the second class? Count the units and the zero divisors separately and add '
+                + 'them: how does the total compare with 14, and what would it have meant if '
+                + 'something had been left over?',
+            },
+            {
+              label: 'Do ℤ/13 and find the zero-divisor count is zero, which is the only case the demand allows',
+              detail:
+                '13 is prime, so no class between 1 and 12 shares a factor with it, and Bézout '
+                + 'gives each one an inverse: gcd(a, 13) = 1 means ua + 13v = 1, so ua ≡ 1. All '
+                + 'twelve nonzero classes are units and there are no zero divisors at all, '
+                + '12 + 0 = 12. So ℤ/13 is a field — and the useful form of the statement is that '
+                + 'the shortfall from n − 1 is what decides it. That is the same n '
+                + '`ideals-and-quotient-rings` arrived at twice: ℤ/n has no zero divisors exactly '
+                + 'when (n) is PRIME, which for ℤ is Euclid\'s lemma, and is a field exactly when '
+                + '(n) is MAXIMAL, which is Bézout. Both give the primes.',
+              socratic:
+                'How many classes of ℤ/13 share a factor with 13, and why that many? For one of '
+                + 'the others, what does Bézout hand you, and how do you read an inverse off it? '
+                + 'Now put the unit count beside 13 − 1 — what is the shortfall, and what is the '
+                + 'shortfall counting?',
+            },
+            {
+              label: 'Check the two infinite rings and watch the unit-or-zero-divisor dichotomy fail',
+              detail:
+                'ℤ: a product of nonzero integers is nonzero, so there are no zero divisors, and '
+                + 'ab = 1 over ℤ forces both to be 1 or both −1, so there are two units. Every '
+                + 'other integer is neither — 2 is not invertible and kills nothing. ℚ[x] makes '
+                + 'the same point with one law: deg(fg) = deg f + deg g, which is '
+                + '`polynomial-arithmetic`\'s and which `rings` already used here. It forces a '
+                + 'unit to have degree 0, so the units are exactly the nonzero constants; and it '
+                + 'makes a product of nonzero polynomials nonzero, so there are no zero divisors. '
+                + 'So x is neither. "Unit or zero divisor" is therefore not a theorem about '
+                + 'rings, and any count that subtracts one from the other is claiming something '
+                + 'about the ring it is counting in.',
+              socratic:
+                'Is x a unit in ℚ[x] — what would the degrees of x and its inverse have to add '
+                + 'to, and is that possible? Is x a zero divisor — what degree would a product '
+                + 'of x with a nonzero polynomial have? So which of the two labels fits x? And '
+                + 'what do ℤ/15 and ℤ/13 have that ℤ and ℚ[x] do not?',
+            },
+            {
+              label: 'Derive what finiteness buys, and locate the single step ℤ fails',
+              detail:
+                'Fix a ≠ 0 in a finite commutative ring and look at x ↦ ax. It is INJECTIVE '
+                + 'exactly when a is not a zero divisor: ax = ay gives a(x − y) = 0, and a kills '
+                + 'nothing nonzero, so x = y. An injective map from a finite set to itself is '
+                + 'ONTO — there is nowhere for the images to go but everywhere — so 1 is among '
+                + 'them and ax = 1 for some x. That is a unit. So on a finite commutative ring '
+                + 'every nonzero member is a unit or a zero divisor, and "no zero divisors" and '
+                + '"every nonzero member invertible" are the same condition. THE STEP ℤ FAILS IS '
+                + 'THE SECOND ONE AND ONLY THE SECOND: x ↦ 2x is perfectly injective on ℤ, and 1 '
+                + 'is simply not in its image. Nothing about the first step mentions size, which '
+                + 'is why the theorem reads as a fact about finiteness rather than about '
+                + 'arithmetic.',
+              socratic:
+                'For a fixed nonzero a, when does x ↦ ax send two different members to the same '
+                + 'place? If it never does, and the ring is finite, what else must be true of '
+                + 'that map? Which member being in the image gives you an inverse? Now run the '
+                + 'same argument on ℤ with a = 2: which of the two steps still holds, and which '
+                + 'one breaks?',
+            },
+          ],
+          answer:
+            'ℤ/13 is the only field of the four. ℤ/15 has eight units and six zero divisors and '
+            + '8 + 6 = 14 accounts for every nonzero class; ℤ/13 has twelve units, no zero '
+            + 'divisors, and 12 + 0 = 12. ℤ and ℚ[x] are integral domains and not fields, and '
+            + 'ℚ[x] is where the dichotomy fails: deg(fg) = deg f + deg g forces a unit to have '
+            + 'degree 0 and makes a product of nonzero polynomials nonzero, so x is neither a '
+            + 'unit nor a zero divisor. What the two finite rings have is FINITENESS: x ↦ ax is '
+            + 'injective whenever a is not a zero divisor, and an injective self-map of a finite '
+            + 'set is onto, so 1 is hit and a is a unit. ℤ fails only that second step. Hence for '
+            + 'ℤ/n "no zero divisors" and "is a field" are one condition, which is why Euclid\'s '
+            + 'lemma and Bézout returned the same n.',
+        },
+      },
+      {
+        id: 'the-characteristic-is-zero-or-prime-and-char-two-makes-squaring-injective',
+        conceptId: 'fields',
+        statement:
+          'The CHARACTERISTIC of a ring is the least n > 0 with n · 1 = 0, meaning 1 added to '
+          + 'itself n times, and is 0 when no such n exists. So char ℚ = 0 and char ℤ/m = m. IN A '
+          + 'FIELD IT IS 0 OR PRIME and nothing else: if the characteristic is n = ab with '
+          + '1 < a, b < n, then (a · 1)(b · 1) = (ab) · 1 = 0 while neither factor is 0, by n '
+          + 'being the LEAST such — and point 1 forbids a zero divisor. char ℤ/12 = 12 is '
+          + 'composite, which is what the rule predicts rather than a counterexample to it, ℤ/12 '
+          + 'not being a field. Two consequences. The multiples of 1 are a copy of ℤ/p inside '
+          + 'every field of characteristic p, so the smallest fields sit inside all the others; '
+          + 'and p · x = (p · 1)x = 0 for EVERY member and not only for 1. THEN WHAT '
+          + 'CHARACTERISTIC 2 DOES TO SQUARING, which is where the characteristic stops being a '
+          + 'label and changes an answer. In any field x² = y² gives (x − y)(x + y) = 0 and so '
+          + 'x = y or x = −y. When 2 ≠ 0 a nonzero x is not its own negative, so the nonzero '
+          + 'members pair off two to each square and the squares number (q + 1)/2 of q — half the '
+          + 'nonzero members, plus 0. When 2 = 0 the two cases coincide, x² = y² forces x = y '
+          + 'outright, squaring is a BIJECTION and every member is a square. Both halves of that '
+          + 'are point 1\'s demands doing work: no zero divisors is what splits the product, and '
+          + '2 ≠ 0 is what keeps the pair distinct.',
+        position: 2,
+        workedExample: {
+          problem:
+            'Find the characteristic of ℚ, of ℤ/7 and of ℤ/12 from the definition, and say which '
+            + 'of the three the 0-or-prime rule is a statement about. Prove that rule. Then count '
+            + 'the squares in ℤ/7 and in ℤ/8, and say which of the two counts has a formula and '
+            + 'what the other one is missing.',
+          subgoals: [
+            {
+              label: 'Compute the three characteristics from the definition rather than from a rule',
+              detail:
+                'In ℚ the multiples of 1 are the integers and none of them is 0, so no n works '
+                + 'and the characteristic is 0 — the case the definition has to make room for '
+                + 'rather than an exception to it. In ℤ/7 the multiples of 1 run 1, 2, 3, 4, 5, '
+                + '6 and then 7 ≡ 0, so the characteristic is 7, and the LEAST is doing work: 14 '
+                + 'and 21 also give 0. In ℤ/12 the same walk reaches 0 first at 12. The rule is '
+                + 'a statement about the first two, both fields; the third is not a field and its '
+                + 'characteristic is composite, which is the rule holding rather than failing.',
+              socratic:
+                'Add 1 to itself repeatedly in ℚ — can the running total ever be 0? Do the same '
+                + 'in ℤ/7: at which step do you first reach 0, and why does the word "least" '
+                + 'matter there? Now ℤ/12. Which of the three answers is composite, and is that '
+                + 'ring a field?',
+            },
+            {
+              label: 'Prove the 0-or-prime rule from point 1 and nothing else',
+              detail:
+                'Suppose the characteristic is n and n = ab with 1 < a, b < n. Then '
+                + '(a · 1)(b · 1) = (ab) · 1 = n · 1 = 0. Neither factor is 0: a and b are both '
+                + 'strictly less than n, and n was the LEAST positive integer with n · 1 = 0. So '
+                + 'the ring has two nonzero members multiplying to 0, which is a zero divisor, '
+                + 'and point 1 says a field has none. Hence n admits no such factorisation and is '
+                + 'prime. THE PROOF USES NOTHING ABOUT A FIELD BUT THE ABSENCE OF ZERO DIVISORS, '
+                + 'so it holds in every integral domain — and ℤ is the degenerate case, '
+                + 'characteristic 0 with no factorisation to attempt.',
+              socratic:
+                'Suppose the characteristic is n and it factors as ab with both factors strictly '
+                + 'between 1 and n. What is (a · 1)(b · 1) in the ring? Why is neither of those '
+                + 'two members 0 — which word in the definition of characteristic are you '
+                + 'leaning on? Which property of a field has just been contradicted, and how '
+                + 'much of "field" did you actually use?',
+            },
+            {
+              label: 'Count the squares in ℤ/7 and find where the formula comes from',
+              detail:
+                'Square every class: 1² = 1, 2² = 4, 3² = 2, 4² = 2, 5² = 4, 6² = 1, and 0² = 0. '
+                + 'The distinct answers are 0, 1, 2 and 4 — four of them, which is (7 + 1)/2. The '
+                + 'six nonzero classes came in three pairs, and the pairing is not an accident of '
+                + 'the table: x² = y² gives (x − y)(x + y) = 0, which with no zero divisors forces '
+                + 'y = x or y = −x, so each nonzero square has exactly two square roots provided '
+                + 'x ≠ −x. That proviso is 2x ≠ 0, which holds because 2 is invertible in ℤ/7. So '
+                + 'three nonzero squares plus 0 is (7 − 1)/2 + 1 = (7 + 1)/2, and the two inputs '
+                + 'to that count are both point 1\'s: no zero divisors, and the characteristic not '
+                + 'being 2.',
+              socratic:
+                'Square each of the seven classes of ℤ/7 and list the distinct answers. Which '
+                + 'classes shared a square, and what is the relation between the two members of '
+                + 'each pair? Factor x² − y² and say which property of the ring lets you conclude '
+                + 'x = ±y. Why can a nonzero class here not equal its own negative? So how many '
+                + 'nonzero squares are there, in terms of 7?',
+            },
+            {
+              label: 'Try ℤ/8, locate which half of the pairing breaks, then do the other half in characteristic 2',
+              detail:
+                'In ℤ/8: 0² = 0, 1² = 1, 2² = 4, 3² = 1, 4² = 0, 5² = 1, 6² = 4, 7² = 1. The '
+                + 'squares are 0, 1 and 4 — three of them, and (8 + 1)/2 is not even an integer, '
+                + 'so the formula is not simply off by a little. It breaks at the FIRST half: '
+                + '3² = 1² with 3 equal to neither 1 nor −1 = 7, because '
+                + '(3 − 1)(3 + 1) = 2 · 4 = 0 in ℤ/8 with neither factor 0. So the formula is not '
+                + 'about odd moduli; it is about having no zero divisors, and ℤ/8 has them. '
+                + 'DROPPING THE OTHER HALF INSTEAD BREAKS IT THE OTHER WAY AND MORE SHARPLY. In a '
+                + 'field where 2 = 0, x = −x always, so x² = y² forces x = y and squaring is a '
+                + 'BIJECTION: every one of the q members is a square, not half of them. That map '
+                + 'is also additive there, (x + y)² = x² + 2xy + y² = x² + y², the cross term '
+                + 'vanishing — it is the Frobenius map, and the general x ↦ xᵖ in characteristic '
+                + 'p is the same phenomenon. The binomial coefficients that make the general case '
+                + 'work are not computed in this concept; the p = 2 case needs no binomial '
+                + 'theorem at all.',
+              socratic:
+                'Square every class of ℤ/8 and count the distinct answers — and check whether '
+                + '(8 + 1)/2 even names an integer. Find two classes with equal squares that are '
+                + 'not negatives of each other, then factor the difference of their squares: '
+                + 'neither factor is 0, so what does their product being 0 make them? Now take a '
+                + 'field in which 2 = 0: what does x² = y² force, and so how many of the q '
+                + 'members are squares?',
+            },
+          ],
+          answer:
+            'char ℚ = 0, char ℤ/7 = 7, char ℤ/12 = 12. A field\'s characteristic is 0 or prime, '
+            + 'because a factorisation n = ab with 1 < a, b < n makes a · 1 and b · 1 two nonzero '
+            + 'members multiplying to 0 — so ℤ/12\'s composite 12 is the rule holding, that ring '
+            + 'not being a field, and the proof uses only the absence of zero divisors. ℤ/7 has '
+            + 'four squares, 0, 1, 2 and 4, which is (7 + 1)/2: the nonzero classes pair as x and '
+            + '−x, distinct because 2 ≠ 0. ℤ/8 has three, 0, 1 and 4, and (8 + 1)/2 is not an '
+            + 'integer — the pairing fails at 3² = 1², since (3 − 1)(3 + 1) = 2 · 4 = 0 with '
+            + 'neither factor 0. So the count needs no zero divisors AND characteristic not 2, '
+            + 'rather than an odd modulus. In characteristic 2 it fails the other way: squaring '
+            + 'is a bijection, every member is a square, and (x + y)² = x² + y²',
+        },
+      },
+      {
+        id: 'a-field-is-not-determined-by-its-size-and-four-members-is-where-that-starts',
+        conceptId: 'fields',
+        statement:
+          'ℤ/4 AND THE FOUR-MEMBER FIELD ARE DIFFERENT RINGS OF THE SAME SIZE, and four is the '
+          + 'smallest size where that happens. ℤ/4 is not a field: 2 · 2 = 0, so 2 is a zero '
+          + 'divisor, and point 1\'s dichotomy accounts for the rest — two units, 1 and 3, and '
+          + '4 − 1 − 2 = 1 zero divisor. A field with four members exists all the same, and it '
+          + 'can be EXHIBITED rather than constructed, inside a ring this subject already works '
+          + 'in. Over ℤ/2, let A be the 2×2 matrix with rows (0, 1) and (1, 1). Then '
+          + 'A² = A + I, so the set {0, I, A, A + I} is closed under multiplication; it is closed '
+          + 'under addition because A + A = 0 there; and associativity, distributivity and '
+          + 'commutativity come free — the first two inherited from the matrix ring `rings` '
+          + 'already checked, the third because every member is a sum of powers of one matrix. '
+          + 'A(A + I) = A² + A = (A + I) + A = I, so A and A + I invert each other and I inverts '
+          + 'itself: all three nonzero members are units, and this is a field. IT IS NOT ℤ/4, and '
+          + 'the characteristic says so — 2 here against 4 there, and a field\'s characteristic '
+          + 'must be prime by point 2. So "the field with q members" is not "ℤ/q", and ℤ/q is a '
+          + 'field only for prime q. The unit counts separate them outright: a field with q '
+          + 'members has q − 1 units by definition, where `ideals-and-quotient-rings` counted '
+          + 'pᵏ − pᵏ⁻¹ for ℤ/pᵏ as everything outside its one maximal ideal — 3 against 2 at four '
+          + 'members and 8 against 6 at nine, a gap of pᵏ⁻¹ − 1 that is 0 exactly at k = 1. WHICH '
+          + 'SIZES OCCUR IS NOT SETTLED HERE. That a field with pᵏ members exists for every prime '
+          + 'power and for no other size is taken as GIVEN: the forward half needs a root of an '
+          + 'irreducible polynomial adjoined, which is `polynomial-rings`, and the reverse half '
+          + 'needs the field read as a vector space over the copy of ℤ/p inside it, which is '
+          + '`field-extensions`. Both are still nodes on the map, and this concept builds the one '
+          + 'case that can be written down and checked.',
+        position: 3,
+        workedExample: {
+          problem:
+            'Show that ℤ/4 is not a field and count its units. Then exhibit a field with four '
+            + 'members as a subset of the 2×2 matrices over ℤ/2, and check the demand that makes '
+            + 'it one. Then say what tells the two four-member rings apart, and put the unit '
+            + 'counts of a field and of ℤ/pᵏ side by side at four members and at nine.',
+          subgoals: [
+            {
+              label: 'Rule ℤ/4 out on one product and account for all three nonzero classes',
+              detail:
+                '2 · 2 = 4 ≡ 0 with 2 ≠ 0, so 2 is a zero divisor and by point 1 cannot be a '
+                + 'unit. The units are 1 and 3, with 3 · 3 = 9 ≡ 1, so there are two — which is '
+                + '`ideals-and-quotient-rings`\' 2² − 2¹, the non-units being the ideal (2). Point '
+                + '1\'s dichotomy then leaves nothing unexplained: three nonzero classes, two '
+                + 'units, so exactly 4 − 1 − 2 = 1 zero divisor, and 2 is it.',
+              socratic:
+                'Multiply 2 by itself in ℤ/4 — what does the answer make 2, and what does that '
+                + 'rule out? Which classes of ℤ/4 do have inverses, and how many is that? Now '
+                + 'use the dichotomy: of the three nonzero classes, how many are left over, and '
+                + 'which one?',
+            },
+            {
+              label: 'Build the candidate inside the matrix ring, so the ring demands are inherited rather than checked',
+              detail:
+                'Work over ℤ/2 and take A with rows (0, 1) and (1, 1). Squaring it entry by '
+                + 'entry: the top-left is 0 · 0 + 1 · 1 = 1, the top-right is 0 · 1 + 1 · 1 = 1, '
+                + 'the bottom-left is 1 · 0 + 1 · 1 = 1, and the bottom-right is '
+                + '1 · 1 + 1 · 1 = 0. So A² has rows (1, 1) and (1, 0) — and A + I has rows '
+                + '(0 + 1, 1) and (1, 1 + 1) = (1, 1) and (1, 0). They are equal: A² = A + I. Now '
+                + '{0, I, A, A + I} is closed under addition, since I + A = A + I, '
+                + 'I + (A + I) = A and A + (A + I) = I, every doubled term vanishing over ℤ/2. It '
+                + 'is closed under multiplication, since the only products needing a decision are '
+                + 'A · A = A + I, A(A + I) = A² + A = (A + I) + A = I and '
+                + '(A + I)² = A² + I = (A + I) + I = A. AND THE EXPENSIVE DEMANDS ARE NOT CHECKED '
+                + 'AT ALL, which is the reason for building it here rather than defining it by a '
+                + 'table: associativity and distributivity hold because these are matrices and '
+                + '`rings` established the 2×2 matrices over ℤ/q are a ring — it is the ring it '
+                + 'counts the six units of at q = 2 — and a subset closed under both operations '
+                + 'inherits every law stated as an identity. Commutativity is the '
+                + 'one thing the matrix ring does NOT supply, and it holds because every member '
+                + 'is a sum of powers of the single matrix A.',
+              socratic:
+                'Compute A² over ℤ/2 entry by entry, and write A + I out as a matrix too — are '
+                + 'they the same? Add each pair of members of {0, I, A, A + I} and check that no '
+                + 'sum leaves the set. Multiply each pair: which of those products needed '
+                + 'A² = A + I? And which of a ring\'s demands do you NOT have to verify here, and '
+                + 'what is it about this set that lets you skip them?',
+            },
+            {
+              label: 'Check the field demand, then separate the two four-member rings by characteristic',
+              detail:
+                'I inverts itself, and A(A + I) = I makes A and A + I inverses of each other. So '
+                + 'all three nonzero members are units and the set is a field with four members — '
+                + 'and 3 = 4 − 1 is the unit count a field of size q has no choice about. It is '
+                + 'NOT ℤ/4, and the cheapest certificate is the characteristic: here x + x = 0 '
+                + 'for every member, so char 2, while in ℤ/4 1 + 1 = 2 ≠ 0 and only 2 + 2 = 0, so '
+                + 'char 4 — and point 2 says a field\'s characteristic is prime, so no ring of '
+                + 'characteristic 4 can be one. Two rings with different characteristics are not '
+                + 'the same ring under any relabelling. One more thing falls out: the three units '
+                + 'form a group of order 3 under multiplication, A³ = A · A² = A(A + I) = I, and '
+                + 'they sit inside the six-member unit group of the full 2×2 matrices over ℤ/2 '
+                + 'that `rings` identified with the symmetries of an equilateral triangle. They '
+                + 'are its rotations.',
+              socratic:
+                'Which member inverts I? Multiply A by A + I — what do you get, and what does '
+                + 'that make the two of them? How many of the four members are units, and what '
+                + 'does a field with q members force that count to be? Now add 1 to itself in '
+                + 'each of the two rings until you reach 0: which characteristics do you get, and '
+                + 'can two rings with different characteristics be the same ring relabelled?',
+            },
+            {
+              label: 'Put the two unit counts side by side at four members and at nine',
+              detail:
+                'A field with q members has q − 1 units, which is the definition and needs no '
+                + 'argument. ℤ/pᵏ has pᵏ − pᵏ⁻¹, which `ideals-and-quotient-rings` proved by '
+                + 'counting everything outside the single maximal ideal (p). At four members: 3 '
+                + 'against 2. At nine: 8 against 6, taking the nine-member field as given, since '
+                + 'its construction is `polynomial-rings`\' and `field-extensions`\' and not this '
+                + 'concept\'s. The difference is '
+                + 'pᵏ − 1 − (pᵏ − pᵏ⁻¹) = pᵏ⁻¹ − 1, which is 1 at four and 2 at nine. AND IT IS 0 '
+                + 'EXACTLY AT k = 1, where pᵏ⁻¹ = p⁰ = 1 — the case in which ℤ/p IS the field '
+                + 'with p members. That is why nothing below this concept ever had to tell the '
+                + 'two apart: every field anything below ever met was a ℤ/p.',
+              socratic:
+                'How many units has a field with q members, and why is that a definition rather '
+                + 'than a count? What did the previous concept give for ℤ/pᵏ, and by what route? '
+                + 'Subtract one from the other and simplify — what is the gap in terms of p and '
+                + 'k? For which k is the gap 0, and which ring is that?',
+            },
+          ],
+          answer:
+            'ℤ/4 is not a field: 2 · 2 = 0, so 2 is a zero divisor, and the units are 1 and 3 — '
+            + 'two of them, 2² − 2¹, leaving exactly one zero divisor by the dichotomy. A '
+            + 'four-member field exists inside the 2×2 matrices over ℤ/2: with A the matrix with '
+            + 'rows (0, 1) and (1, 1), A² = A + I, so {0, I, A, A + I} is closed under both '
+            + 'operations, and A(A + I) = A² + A = I makes A and A + I inverses, so all three '
+            + 'nonzero members are units. Associativity and distributivity are inherited from the '
+            + 'matrix ring and are never checked again; commutativity holds because every member '
+            + 'is a sum of powers of A. It is not ℤ/4 — characteristic 2 against 4, and a field\'s '
+            + 'characteristic must be prime — so a field is not determined by its size and ℤ/q is '
+            + 'a field only for prime q. The unit counts separate them: q − 1 for a field of size '
+            + 'q against pᵏ − pᵏ⁻¹ for ℤ/pᵏ, so 3 against 2 at four and 8 against 6 at nine, a '
+            + 'gap of pᵏ⁻¹ − 1 that vanishes exactly at k = 1, where ℤ/p is the field',
+        },
+      },
+    ],
+  },
 ]
 
 /*
- * EMPTY, AND THE EMPTINESS IS THE ASSERTION.
+ * ONE ENTRY, AND THE PREDICTION THAT PRODUCED IT NAMED THE WRONG CONCEPT.
  *
- * Both of the promoted node's `needs` point OUTSIDE this subject: `groups` is a
- * concept of `operations-and-axioms` and `polynomial-arithmetic` one of
- * `rational-expressions`. An authored ontology may name only concepts it
- * contains — `ontologyProblems` reports an unknown endpoint otherwise — so
- * neither edge can live here, and both are `links` entries on
- * `ABSTRACT_ALGEBRA`, filed with the area that OWNED the departing node rather
- * than with either subject holding a far end.
+ * This array was `[]` at the founding, because both of `rings`' `needs` point
+ * OUTSIDE this subject — `groups` into `operations-and-axioms`,
+ * `polynomial-arithmetic` into `rational-expressions` — and an authored ontology
+ * may name only concepts it contains, `ontologyProblems` reporting an unknown
+ * endpoint otherwise. Both of those are still `links` entries on
+ * `ABSTRACT_ALGEBRA`, filed with the area that OWNED the departing node, and
+ * neither moves here: this promotion does not touch them.
  *
- * This array becomes non-empty when a SECOND concept of this subject is authored
- * and the first is its prerequisite, which on the map means `fields` — whose
- * `needs` is `ideals-and-quotient-rings`, still a node, so the subject needs that
- * one first. Until then the right value is `[]` and not a candidate edge: a
- * `candidate_prerequisite` here would be imported structure held for review, and
- * there is nothing to review.
+ * THE FOUNDING SAID THIS ARRAY WOULD FILL "when a SECOND concept of this subject
+ * is authored and the first is its prerequisite, which on the map means
+ * `fields`". The condition was right and the concept was wrong. `fields` needs
+ * `ideals-and-quotient-rings` and that is what came, so the second concept is
+ * the node BELOW the one predicted, and the edge is `rings` → it. Worth
+ * recording rather than quietly correcting: a prediction about which node is
+ * next was made by reading the subject's `covers` ("the concept this subject
+ * expects to take next" is `fields` there too), and the map's own `needs` chain
+ * answers it better than the prose does. Read the chain.
+ *
+ * THE OTHER HALF OF THE ARRIVING NODE'S `needs` IS STILL STRANDED.
+ * `modular-arithmetic` is a concept of `congruences-and-residues`, so that edge
+ * cannot live here either and is the SEVENTH `links` entry on
+ * `ABSTRACT_ALGEBRA`. So this promotion both fills this array for the first time
+ * and adds to that list — one `needs` in, one out, which is what the readiness
+ * recipe calls a strand cost of one rather than of two.
+ *
+ * ── THE SECOND ENTRY, AND THE FIRST PROMOTION HERE THAT STRANDED NOTHING ──
+ *
+ * `fields` arrived at the eighty-third with ONE `needs`, and it pointed at
+ * `ideals-and-quotient-rings` — a concept of this subject. So the whole of that
+ * node's edge burden lands in this array, no `links` entry is needed anywhere,
+ * and `ABSTRACT_ALGEBRA`'s list is untouched at seven. That is a strand cost of
+ * ZERO, the first in this subject and the thing that made this node the cheapest
+ * filing on the map rather than merely a ready one.
+ *
+ * THE OTHER THREE EDGE-BEARING FIELDS WERE EMPTY ON THE DEPARTING NODE, checked
+ * on the node before the deletion rather than inferred from the suites passing
+ * afterwards: its fields were `id`, `match`, `name`, `is`, `needs` and `terms`,
+ * so there was no `confusedWith` to re-declare and no `exercises` or
+ * `encompasses` credit edge to lose. The previous promotion's note is worth
+ * reading beside that, because it is the one that found something — a destroyed
+ * `exercises` edge with nowhere expressible to go — and the check is the same
+ * check either way.
+ *
+ * NOTHING WAS HANDED BACK EITHER. All seven `links` entries on
+ * `ABSTRACT_ALGEBRA` were re-read against the arriving node: they name
+ * `binary-operations` twice, `subgroups-and-cosets`, `group-actions`, `rings`
+ * twice and `ideals-and-quotient-rings`. No far end is `fields`, so none of the
+ * seven becomes an ordinary `needs` here. That case is real and no test catches
+ * it — `composeAtlas` would emit the same edge twice and say nothing.
+ *
+ * WHAT IS STILL OUTSIDE THIS ARRAY is the one edge pointing the other way:
+ * `polynomial-rings` declares `needs: ['fields', 'polynomial-division']` and is
+ * still a node of `ABSTRACT_ALGEBRA`. An edge is owned by the node that DECLARES
+ * it, so that one resolves in `composeAtlas` untouched and is not this
+ * promotion's to file. Its consequence is elsewhere: `polynomial-rings` is now a
+ * ROOT of that area and is READY, both of its `needs` being authored.
  */
-const EDGES: ConceptEdge[] = []
+const EDGES: ConceptEdge[] = [
+  {
+    id: 'rings->ideals-and-quotient-rings',
+    from: 'rings',
+    to: 'ideals-and-quotient-rings',
+    kind: 'prerequisite',
+    promotedBy: 'author:rings-and-fields',
+    rationale:
+      'THE WORD "IDEAL" IS A DEMAND ABOUT A RING\'S TWO OPERATIONS AND SAYS NOTHING WITHOUT '
+      + 'THEM. An ideal is an additive subgroup absorbing multiplication by the whole ring, so '
+      + 'the dependent concept\'s opening move — check the additive half, check closure under '
+      + 'multiplication, then demand absorption — is the prerequisite\'s own definition walked '
+      + 'through in order, and its first worked example re-uses that concept\'s three rings as '
+      + 'its three candidates. Three further pieces are load-bearing rather than cited. THE '
+      + 'ONE-SIDEDNESS IS THE PREREQUISITE\'S OWN OMISSION CASHED IN: multiplication was not '
+      + 'asked to commute, so left and right absorption are separate demands, and the '
+      + 'upper-triangular matrices — a subring absorbing from neither side — are only an example '
+      + 'because that concept kept the 2×2 matrices in the definition. The factor of 2 in the '
+      + 'check count is the same factor it paid on distributivity, for the same reason. THE '
+      + 'FAULTS A QUOTIENT ACQUIRES ARE ITS UNITS AND ZERO DIVISORS: the dependent concept\'s '
+      + 'third point turns on ℤ having no zero divisors while ℤ/12 has seven, which is that '
+      + 'concept\'s own count, and on the non-units of ℤ/8 being an ideal while those of ℤ/12 '
+      + 'are not — a claim that needs "unit" to already mean something. AND THE PAYOFF IS STATED '
+      + 'IN ITS VOCABULARY: the quotient by a maximal ideal is a ring with no non-units left, '
+      + 'which is only a result if the rarity of units was the prerequisite\'s subject, and it '
+      + 'was. Taken the other way round, a learner meets a condition on products in a structure '
+      + 'whose second operation has not been introduced, and "absorbs multiplication" is a '
+      + 'phrase rather than a demand they could check.',
+  },
+  {
+    id: 'ideals-and-quotient-rings->fields',
+    from: 'ideals-and-quotient-rings',
+    to: 'fields',
+    kind: 'prerequisite',
+    promotedBy: 'author:rings-and-fields',
+    rationale:
+      'THE PREREQUISITE ALREADY PROVED THE DEPENDENT\'S DEFINING CONDITION FOR ℤ/n AND STOPPED '
+      + 'THERE IN TERMS. Its last subgoal establishes that ℤ/n is a field exactly when n is '
+      + 'prime, by Bézout, and then says outright that WHICH fields these are and what else a '
+      + 'field can be is `fields`\' question. So the dependent opens where the prerequisite '
+      + 'closed, and the first thing it does is re-use that result as the one case of its own '
+      + 'definition the learner has already seen. Three further pieces are load-bearing rather '
+      + 'than cited. THE UNIT COUNT THE WHOLE THIRD POINT TURNS ON IS THE PREREQUISITE\'S: '
+      + 'pᵏ − pᵏ⁻¹ for ℤ/pᵏ, counted there as everything outside the single maximal ideal (p), '
+      + 'is what a field\'s pᵏ − 1 is placed beside — 3 against 2 at four members, 8 against 6 '
+      + 'at nine — and the gap pᵏ⁻¹ − 1 vanishing at k = 1 is what explains why nothing below '
+      + 'had to tell the two rings apart. Without that count there is no contrast to draw and '
+      + 'the dependent\'s headline claim, that a field is not determined by its size, has no '
+      + 'arithmetic behind it. THE PREREQUISITE\'S OWN TWO SEPARATE PROOFS BECOME ONE RESULT '
+      + 'HERE: it showed "no zero divisors" by Euclid\'s lemma and "every nonzero class '
+      + 'invertible" by Bézout and got the primes both times, and the dependent\'s first point '
+      + 'explains why one argument would have done — on a FINITE commutative ring the two '
+      + 'conditions coincide, x ↦ ax being injective when a is not a zero divisor and an '
+      + 'injective self-map of a finite set being onto. That is a remark about the prerequisite '
+      + 'and is unsayable without it. AND ℤ/4 IS THE PREREQUISITE\'S RING, not a new example: '
+      + 'the dependent needs a non-field with four members to set beside the four-member field, '
+      + 'and the units of ℤ/pᵏ at p = 2, k = 2 are exactly what the prerequisite\'s third task '
+      + 'counts. AND THE PREREQUISITE\'S OWN BOUNDARY BOUNDS WHAT THE DEPENDENT MAY CITE. Its '
+      + 'subject puts irreducibility in `polynomial-rings` and the vector-space reading of an '
+      + 'extension in `field-extensions`, both still nodes of `abstract-algebra`, so the '
+      + 'dependent may not construct a general finite field. It therefore EXHIBITS the '
+      + 'four-member one as a closed subset of the 2×2 matrices over ℤ/2 — a ring `rings` '
+      + 'established — and takes the prime-power sizes as given rather than proving them. Taken '
+      + 'the other way round, a learner meets "every nonzero member is a unit" with no reason '
+      + 'to find that remarkable: the rarity of units is the layer below\'s subject, and the '
+      + 'single modulus for which it fails to be rare is the layer below\'s theorem.',
+  },
+]
 
 export const RINGS_AND_FIELDS: ConceptOntology = {
   subject,

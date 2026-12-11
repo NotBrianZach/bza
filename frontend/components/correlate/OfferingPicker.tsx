@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   Accessibility, AlertTriangle, Atom, BookOpen, ChevronDown, Clapperboard, Dumbbell, Footprints,
   Frame, Hand, Leaf, Loader2, Mountain, Music2, Plus, Repeat2, Search, Send, Sigma, Trash2, X,
@@ -62,6 +62,7 @@ export default function OfferingPicker({
   dj,
   customDjs = [],
   onSwitchDj,
+  afterMedia,
   disabled,
   onSubmit,
 }: {
@@ -87,6 +88,24 @@ export default function OfferingPicker({
   customDjs?: Dj[]
   /** Absent means the board is not offering the switch, and the line is not drawn. */
   onSwitchDj?: (id: string) => void
+  /**
+   * The host's own reply-side block, rendered between the medium tabs and the
+   * rest of the form.
+   *
+   * A slot and not a sibling because the position is the whole point and neither
+   * end of it was reachable from outside. What goes in here is about the ANSWER —
+   * what may come back, what you predict will — and it has two neighbours it has
+   * to stay between: the medium tabs, because the composer's heading should be
+   * followed by the choice the turn actually starts with rather than by a readout
+   * about its consequences, and the submit button at the bottom of this form,
+   * because a statement about the reply belongs on the near side of the control
+   * that posts the move. Rendering it above this component satisfies the second
+   * and breaks the first; below it satisfies neither.
+   *
+   * Takes `space-y-3` from the stack like every other section, so the host
+   * passing a fragment of two blocks gets them spaced as siblings here.
+   */
+  afterMedia?: ReactNode
   disabled?: boolean
   onSubmit: (draft: MoveDraft) => void
 }) {
@@ -369,6 +388,13 @@ export default function OfferingPicker({
             : `${stillHidden} more — muted, so they cannot answer back yet`}
         </button>
       )}
+
+      {/* The host's reply-side block. Below the tabs and their expander rather
+          than above them, so that what the player chose to offer in is settled
+          before anything describes what can come back to it — the row is read as
+          a consequence of the tab, and above it, it would be a readout of a
+          choice not yet made. See `afterMedia`. */}
+      {afterMedia}
 
       {/* ── WHO IS ANSWERING THIS, GIVEN WHAT YOU JUST PICKED ──────────────
           The medium tabs are the loudest choice on this form, and until now the

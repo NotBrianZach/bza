@@ -1641,8 +1641,161 @@ export const REGIONS: Region[] = [
     // note above, where the condition was explicitly NOT met, the next run out
     // of this area should expect to re-read `area` and `because` together rather
     // than patch a third time. This region is at its second turnover.
+    //
+    // THE EIGHTY-SECOND SPENT THE NESTING SLOT EXACTLY AS THE PARAGRAPH ABOVE
+    // SAID IT WOULD, one promotion later and for the second time in this
+    // region's history. `ideals-and-quotient-rings` went into `rings-and-fields`,
+    // so `authored` is unchanged at two, and the refill was forced rather than
+    // weighed — an anchor is required to be a node of `area`. This region's
+    // third turnover, and its second of the nesting slot.
+    //
+    // THE SLOT IS THE NESTING SLOT, by the forty-fourth's arithmetic: `because`
+    // ends in three clauses and the three anchors are one each, so `fields`
+    // serves "structure", the departed node served "nesting" and `galois-theory`
+    // serves "what is preserved when you map one hierarchy onto another". A
+    // refill has to name a nesting.
+    //
+    // THE PARAGRAPH ABOVE NAMED TWO CANDIDATES AND BOTH ARE THE WRONG ONES,
+    // because it looked only at the nodes standing directly BEHIND the departing
+    // anchor. An anchor has to be a node of `area` and nothing more, so the
+    // candidate set is this area's remaining six, not the two that happened to
+    // depend on the node that left. Taking the clause seriously over all six:
+    // `unique-factorisation-domains` is "where unique factorisation survives and
+    // where it fails", a CLASSIFICATION; `polynomial-rings` is irreducibility
+    // playing the role of primality, an ANALOGY; `representation-theory` maps a
+    // group onto matrices, which is the third clause and is held. None of those
+    // three is a nesting at all.
+    //
+    // `field-extensions` IS THE REFILL AND IT IS THE ONLY NESTING LEFT ON THE
+    // AREA. "Building a bigger field by adjoining a root, and measuring the
+    // result as a vector space over the smaller one" is one object sitting
+    // inside another with a NUMBER saying how far apart they are — nesting
+    // stated outright, and the degree measuring it is more than the departed
+    // anchor offered, a quotient having no such index. It is also the only
+    // remaining node whose `is` describes two objects at different levels at
+    // all, so this is a fit established by exhausting the alternatives rather
+    // than by preferring one.
+    //
+    // AND THE DURABILITY IS THREE PROMOTIONS, WHICH IS THE BEST THIS REGION HAS
+    // HAD SINCE `galois-theory`. It needs `polynomial-rings` and
+    // `basis-and-dimension`; the second is authored, and the first needs
+    // `fields` and `polynomial-division`. So the chain from written material is
+    // `fields`, then `polynomial-rings`, then this — three departures from this
+    // area before the slot can empty again, and no single promotion can make it
+    // ready.
+    //
+    // BUT THE SAME PROMOTION THINNED THE STRUCTURE SLOT TO ONE, AND THAT IS THE
+    // REAL COST RATHER THAN THE REFILL. `fields`' only `needs` is the node that
+    // just left, so it is READY now and was not an hour ago. The argument above
+    // Hasspab — no anchor is durable while sitting one step above authored
+    // material, because a durable node's gate is the area's own cheapest next
+    // filing — therefore applies to this region for the THIRD time, and this
+    // time it arrives at a slot the promotion did not empty. A departure can
+    // spend one slot and thin another in the same move when the node it takes is
+    // another anchor's sole prerequisite, which is a shape none of the previous
+    // turnovers had.
+    //
+    // THE THREE ANCHORS NOW LIE ON ONE CHAIN, IN ORDER, which is new and is the
+    // thing a successor most needs. `fields` → `polynomial-rings` →
+    // `field-extensions` → `galois-theory`: the structure anchor gates the
+    // nesting anchor gates the mapping anchor, with one unanchored node between
+    // each pair. Every earlier anchor list here had members on separate
+    // branches. The consequence is that the slots can only be spent in that
+    // order and the region has a predictable three-promotion life — the next
+    // departure from this area empties structure, the one after that cannot
+    // reach nesting until `polynomial-rings` has gone, and mapping is last. That
+    // is a stronger guarantee than any individual durability figure, and it is
+    // also a single point of failure: one run promoting straight down the chain
+    // turns over all three.
+    //
+    // SO THE TENTH-TURNOVER INSTRUCTION IS DISCHARGED RATHER THAN DEFERRED, and
+    // the outcome is that `area` and `because` both stand. Re-read together, as
+    // the seventy-seventh's note asks: `area` is `abstract-algebra`, and all
+    // three anchors are nodes of it, which is the only thing `armatureProblems`
+    // demands and the only thing that could have gone stale. The area is at SIX
+    // nodes with NINE departures, territory fifteen, so it is ten clear of the
+    // stub floor and in no danger of the merge question that made the Runeforger
+    // note's version of this instruction urgent — every AREAS-wide floor site
+    // now reads territory. And `because` ends in three clauses that are each
+    // still served by a node of this area, by the paragraphs above. Nothing is
+    // redefined to suit the only candidate left, because for once there were
+    // five candidates and one of them fitted.
+    //
+    // THE EIGHTY-THIRD SPENT THE STRUCTURE SLOT ONE PROMOTION AFTER THE
+    // PARAGRAPH ABOVE PREDICTED IT, which is the fourth turnover in this region
+    // and the first of this slot. `fields` went into `rings-and-fields`, so
+    // `authored` is unchanged at two for the second promotion running, and the
+    // refill was again forced rather than weighed — an anchor must be a node of
+    // `area`, and this one is no longer one.
+    //
+    // THE CLAUSE THAT CAME FREE IS "STRUCTURE", NOT NESTING, so the ranking the
+    // paragraph above did is not reusable and this is fresh work rather than a
+    // contradiction of it. That ranking asked which remaining node is a NESTING
+    // and answered `field-extensions`; the question now is which is a STRUCTURE.
+    // The three nodes not already holding a slot are
+    // `unique-factorisation-domains`, `polynomial-rings` and
+    // `representation-theory`, the last of which serves the mapping clause
+    // `galois-theory` holds and is excluded for that reason alone.
+    //
+    // `unique-factorisation-domains` IS THE REFILL, AND THE TEST IS THE ONE THE
+    // DEPARTING ANCHOR ITSELF PASSED. `fields`' `is` was "every nonzero element
+    // invertible" — a demand the WHOLE object either meets or fails, which is
+    // what makes a node a statement about structure rather than about an
+    // example. "Where unique factorisation survives and where it fails" is the
+    // same shape: a property a ring has or lacks, with the classes it sorts
+    // rings into — Euclidean, principal-ideal, unique-factorisation — being
+    // exactly the hierarchy of internal composition the `because` asks for.
+    // `polynomial-rings` fails that test and fails it on its own wording:
+    // "polynomials over a field as a Euclidean domain, with irreducibility
+    // playing the role of primality" is a claim about ONE ring and an analogy
+    // between two, which is why the paragraph above called it an analogy when it
+    // was ranking for nesting. The fit is established by the departing anchor's
+    // own criterion rather than by exhausting the alternatives, which is a
+    // stronger argument than the last refill had.
+    //
+    // THE DURABILITY IS ZERO AND THERE WAS NO CANDIDATE WITH ANY, which is the
+    // cost and has to be said plainly. `unique-factorisation-domains` needs
+    // `ideals-and-quotient-rings` and `prime-factorisation`, both authored, so
+    // it is READY now; and the same promotion made `polynomial-rings` ready too,
+    // its `fields` having just been authored and `polynomial-division` already
+    // being written. So every node of this area that is not already an anchor is
+    // ready, and whichever had been chosen the slot could empty at the very next
+    // promotion out of here. The argument above Hasspab — no anchor is durable
+    // while sitting one step above authored material — applies to this region for
+    // the fourth time and now applies to it STRUCTURALLY: the area has five
+    // nodes, three of them anchors, and the two that are not are both ready.
+    //
+    // AND THE ONE-CHAIN GUARANTEE THE PARAGRAPH ABOVE ESTABLISHED LASTED EXACTLY
+    // ONE PROMOTION, which is worth recording because it was offered as stronger
+    // than any durability figure. That note found all three anchors lying on one
+    // prerequisite chain in order — `fields` → `polynomial-rings` →
+    // `field-extensions` → `galois-theory` — and concluded the slots could only
+    // be spent in that order. The chain is now broken at its base: the new
+    // structure anchor is not on it, `unique-factorisation-domains` depending on
+    // the authored layer and on `prime-factorisation` rather than on anything
+    // between here and `galois-theory`. The reason is not that the note was
+    // wrong but that it generalised from the one slot it was filling: a refill
+    // has to serve the clause that came free, and the clause that came free was
+    // not the one the chain had a node for. The surviving half of the guarantee
+    // is real and narrower — `field-extensions` still gates `galois-theory` and
+    // `polynomial-rings` still gates both, so the nesting and mapping slots
+    // retain their order and their two-promotion and three-promotion cover.
+    // The structure slot is simply outside that ordering now, and the
+    // consequence is that this region can lose structure and nesting in either
+    // order rather than in one.
+    //
+    // `area` AND `because` BOTH STAND, re-read together as the seventy-seventh's
+    // instruction requires. `area` is `abstract-algebra` and all three anchors
+    // are nodes of it, which is the only thing `armatureProblems` demands.
+    // `because` ends in three clauses and each is served by a node of this area
+    // by the paragraphs above. The area is at FIVE nodes with TEN departures,
+    // territory fifteen, so it is ten clear of the stub floor every AREAS-wide
+    // site now reads — but the node count is now AT the old literal, and
+    // atlas-structures.ts records in terms that this is the last departure from
+    // here free of the merge question. That is where a successor should look
+    // first, not here.
     authored: ['operations-and-axioms', 'rings-and-fields'],
-    anchors: ['fields', 'ideals-and-quotient-rings', 'galois-theory'],
+    anchors: ['unique-factorisation-domains', 'field-extensions', 'galois-theory'],
     because: 'The Choir rules by the collective respect of the other kulns, and Morrenian philosophy holds a society together through "local cohesion and understood hierarchical responsibilities". Structure, nesting, and what is preserved when you map one hierarchy onto another.',
   },
   {
