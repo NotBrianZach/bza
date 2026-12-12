@@ -146,6 +146,29 @@ export interface Dj {
   voice: string
   /** True for a DJ the player wrote. Set by the browser layer, never here. */
   custom?: boolean
+  /**
+   * For a fork of a built-in: take that built-in's PLACE in the player's list,
+   * rather than sitting beside it under the same name.
+   *
+   * ── WHY THE CHOICE EXISTS AT ALL ──────────────────────────────────────────
+   *
+   * `normalizeDj` derives the id from the name, so a fork that keeps its name
+   * becomes `custom:the-calculator` and cannot shadow `cambridge`. That ID
+   * guarantee is deliberate and is NOT what this relaxes — two personas can
+   * still never be one row in the registry, and nothing about the prompt or the
+   * stored `tuning.dj` changes.
+   *
+   * What it relaxes is the DISPLAY consequence of that guarantee: saving "The
+   * Calculator, who also knows about art" left two entries both reading "The
+   * Calculator" in the picker, one of them the thing you had just decided you did
+   * not want. Telling them apart meant renaming yours, which is the wrong tax —
+   * the whole point of the edit was to keep that character.
+   *
+   * So the save asks, and this records the answer. `allDjs` hides a built-in
+   * whose name a custom one has claimed this way; `false` keeps both and is what
+   * a deliberate rename produces.
+   */
+  overrides?: boolean
 }
 
 export const DJS: Dj[] = [
@@ -913,6 +936,77 @@ export function djHomeLabel(dj: Dj | null | undefined): string {
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
 }
 
+/**
+ * The same persona, at home in these media as well — the in-place modification.
+ *
+ * ── WHY THIS IS NOT A FORK ──────────────────────────────────────────────────
+ *
+ * "The Calculator but also for Art" was once answered as a COPY, on the reasoning
+ * that the alternative was "a per-game `knows` override threaded through four
+ * readers". The threading is what made it expensive, and it turns out not to be
+ * needed: `CorrelationBoard` already resolves the partner through one `useMemo`,
+ * and `knows` never reaches the prompt — no code path narrows an opening by it,
+ * which is the promise `DJ_REACH` makes. So widening it at the single resolution
+ * point hands every downstream reader the modified persona with no signature
+ * changed anywhere: `suggestDjsForReply`, `djHomeLabel`, `partnerMutedMedia` and
+ * `personaShares` all take a `Dj` and are none the wiser.
+ *
+ * The fork still exists and is still the way to KEEP a modification. This is the
+ * unsaved one, and `choosePartner` drops it the moment the partner changes.
+ *
+ * ── AN EMPTY `knows` IS LEFT ALONE, AND THAT IS THE TRAP HERE ───────────────
+ *
+ * `djKnows` reads an empty `knows` as at-home-ANYWHERE. So "teaching" artwork to
+ * a persona with no declared home would replace "at home with whatever is on the
+ * table" with "at home in artwork" — a NARROWING, written as a widening, and it
+ * would silently start suppressing suggestions everywhere else. A persona with no
+ * home has nothing to be taught because there is nowhere it is not already.
+ */
+export function withKnows(
+  dj: Dj | null | undefined,
+  extra: MediumId[] | null | undefined,
+): Dj | null {
+  if (!dj) return null
+  if (dj.knows.length === 0) return dj
+  const add = (extra ?? []).filter(m => !dj.knows.includes(m))
+  if (add.length === 0) return dj
+  return { ...dj, knows: [...dj.knows, ...add] }
+}
+
+/**
+ * The roster as a PICKER should show it: minus any built-in whose name one of
+ * the player's own has taken over.
+ *
+ * ── WHY THIS IS NOT DONE IN `allDjs` ────────────────────────────────────────
+ *
+ * Because `allDjs` is what the board resolves `tuning.dj` against. Hiding a
+ * built-in there would make a game that stored `cambridge` find nothing, fall
+ * through to the deterministic session pick, and be answered by a different
+ * character than the one it saved — a silent partner swap, which is the one thing
+ * this whole area is careful never to do. The first draft of the override did
+ * exactly that.
+ *
+ * So the ids keep resolving and only the LIST changes, which is all the override
+ * was ever for: saving "The Calculator, who also knows about art" produced two
+ * rows both reading "The Calculator", one of them the version just rejected, and
+ * the only way to tell them apart was to rename yours — a tax on the one thing
+ * the edit was for.
+ *
+ * `keepId` is always listed even when it would be hidden, because a `<select>`
+ * whose value matches no option renders blank. The panel already relies on this
+ * for its medium filter and explains the stray row in a line underneath.
+ *
+ * Matched by NAME rather than by a recorded ancestor, because the name is what
+ * the player is choosing between — two rows reading the same thing is the
+ * problem, whatever either was forked from. `normalizeDj` only sets the flag when
+ * the name really is a built-in's, so nothing is hidden by accident.
+ */
+export function listedDjs(djs: Dj[], keepId?: string | null): Dj[] {
+  const claimed = new Set(djs.filter(d => d.custom && d.overrides).map(d => d.name))
+  if (claimed.size === 0) return djs
+  return djs.filter(d => d.custom || !claimed.has(d.name) || d.id === keepId)
+}
+
 /** Every persona at home in at least one of these media. Order is roster order. */
 export function djsKnowingAny(media: MediumId[], extra: Dj[] = []): Dj[] {
   return [...DJS, ...extra].filter(d => d.knows.some(m => media.includes(m)))
@@ -994,6 +1088,61 @@ export function suggestDjsFor(
 }
 
 /**
+ * Who to offer when the player has named the media they want BACK, best first,
+ * uncapped — or empty for "the one you have can answer that".
+ *
+ * ── WHY THIS IS NOT `suggestDjsFor` IN A LOOP ───────────────────────────────
+ *
+ * The offer side asks about ONE medium, because a move is played in exactly one.
+ * A reply request is a list, and `ReplyCategories` is explicit that the list is
+ * an ENUM the reply picks one medium from rather than a set that all comes back.
+ * So the partner is adequate the moment they are at home in ANY of the asked
+ * media: the reply can land in that one and the request is honoured in full.
+ *
+ * Requiring all of them would be the stricter test and the wrong one. Asking for
+ * "music or art" under a music partner would recruit somebody new to fix an
+ * answer that was never going to be wrong — and every click on this row widens
+ * the list, so the stricter reading would make the row get *louder* the less
+ * specific the request became.
+ *
+ * ── WHY AN EMPTY REQUEST IS SILENT ──────────────────────────────────────────
+ *
+ * Not a guard — a statement. No request hands the turn `owedMedia`'s enum, which
+ * is the standing tuning, and `choosePartner` already joined the partner to that
+ * at the moment they were picked. There is nothing here left to correct, so the
+ * ordinary case says nothing. That is the same bet `suggestDjsFor` makes: a line
+ * that shows up when it is not needed gets learned and then ignored on the turn
+ * it would have helped.
+ */
+export function suggestDjsForReply(
+  asked: MediumId[],
+  current: Dj | null | undefined,
+  extra: Dj[] = [],
+): Dj[] {
+  /*
+   * The same two silences `suggestDjsFor` keeps, for the same reasons. A game
+   * with no partner is playing the engine as it was before personas existed, and
+   * a persona the player wrote is never second-guessed on the strength of a
+   * `knows` array they chose not to fill in — `djKnows` reads an empty one as
+   * at-home-anywhere, so a custom partner on duty silences this entirely.
+   */
+  if (!current) return []
+  if (asked.length === 0) return []
+  if (asked.some(m => djKnows(current, m))) return []
+
+  /*
+   * `djKnows` for the player's own and `djsKnowingAny` — which tests `knows`
+   * directly — for the built-ins, exactly as `suggestDjsFor` splits them. An
+   * untagged persona of theirs is offered for every medium because that is what
+   * an empty `knows` says; a homeless one is never put forward as the *right*
+   * one, since nobody but its author knows what it is about.
+   */
+  const mine = extra.filter(d => d.id !== current.id && asked.some(m => djKnows(d, m)))
+  const theirs = djsKnowingAny(asked).filter(d => d.id !== current.id)
+  return [...mine, ...theirs]
+}
+
+/**
  * How the media group for a picker: the family a persona shares with its pair.
  *
  * Derived from the roster rather than declared beside `MEDIA`, because the thing
@@ -1066,6 +1215,8 @@ export function normalizeDj(input: {
   knows?: unknown
   /** Optional, and the empty case is meaningful too: no voice of its own. */
   voice?: unknown
+  /** Whether this fork takes the place of the built-in it shares a name with. */
+  overrides?: unknown
 }): Dj | null {
   const text = (v: unknown, max: number): string =>
     typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''
@@ -1123,6 +1274,15 @@ export function normalizeDj(input: {
       ? input.voice
       : '',
     custom: true,
+    /*
+     * Only meaningful when the name really is a built-in's, so it is stored only
+     * then. A stray `overrides: true` on a name nothing shares would be a flag
+     * that hides nothing, and `allDjs` would have to match on names anyway — two
+     * places deciding the same thing, which is how they come to disagree.
+     */
+    ...(input.overrides === true && DJS.some(d => d.name === name)
+      ? { overrides: true }
+      : {}),
   }
 }
 

@@ -41,7 +41,15 @@ export function getCustomDjs(): Dj[] {
   }
 }
 
-/** Every DJ this browser can offer: the built-ins, then the player's own. */
+/**
+ * Every DJ this browser can offer: the built-ins, then the player's own.
+ *
+ * COMPLETE on purpose, overrides included. This list is what the board RESOLVES
+ * `tuning.dj` against, so filtering it is not a display tweak — a game pointing
+ * at `cambridge` would find nothing, fall through to the deterministic
+ * session pick, and be answered by a different character than the one it stored.
+ * `overrides` is applied by `listedDjs` at the pickers instead. See `Dj.overrides`.
+ */
 export function allDjs(): Dj[] {
   return [...DJS, ...getCustomDjs()]
 }
@@ -67,6 +75,15 @@ export function saveCustomDj(input: {
    * back out on the next read was writable by hand in between.
    */
   knows?: string[]
+  /**
+   * Take the place of the built-in of the same name, rather than sit beside it.
+   *
+   * The caller's answer to the question the save asks when a fork keeps its
+   * original name. Validated in `normalizeDj` against the roster, so a `true`
+   * here on an invented name is dropped rather than stored as a flag that hides
+   * nothing.
+   */
+  overrides?: boolean
 }): Dj | null {
   const dj = normalizeDj(input)
   if (!dj) return null

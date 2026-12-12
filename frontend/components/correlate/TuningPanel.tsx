@@ -12,7 +12,7 @@ import {
   CONTINUATION_HINTS, CONTINUATION_LABELS, CONTINUATION_OFF, CONTINUATION_STOPS,
 } from '@/lib/correlate/continuation'
 import { facetsFor, scopableMedia, selectedOptions, type Scopes } from '@/lib/correlate/scope'
-import { djHomeLabel, djKnows, type Dj } from '@/lib/correlate/djs'
+import { DJS, djHomeLabel, djKnows, listedDjs, withKnows, type Dj } from '@/lib/correlate/djs'
 import { allDjs, removeCustomDj, saveCustomDj } from '@/lib/djStore'
 import {
   FOLLOW_PARTNER, VOICE_CHOICES, followsPartner, getVoice, speakingVoice,
@@ -103,7 +103,17 @@ export default function TuningPanel({
   const [writing, setWriting] = useState(false)
   const [draft, setDraft] = useState<{
     name: string; from: string; is: string; brief: string; knows: MediumId[]
-  }>({ name: '', from: '', is: '', brief: '', knows: [] })
+    /**
+     * For a fork keeping a built-in's name: take its place in the list, rather
+     * than sit beside it under the same name. See `Dj.overrides`.
+     *
+     * Defaults TRUE when a built-in is forked, because keeping the name is the
+     * default — the player opened this to keep that character, and the version
+     * they just edited is the one they want under it. A rename makes the question
+     * moot and the flag is dropped in `normalizeDj`.
+     */
+    overrides: boolean
+  }>({ name: '', from: '', is: '', brief: '', knows: [], overrides: false })
   const [saveMiss, setSaveMiss] = useState('')
   /**
    * The roster, grouped by what each persona is at home in.
@@ -135,9 +145,14 @@ export default function TuningPanel({
      * whose `value` matches no option renders blank, so filtering the current
      * partner out would silently make the control claim nobody is answering.
      */
+    /* `listedDjs` FIRST, so a built-in whose name one of theirs has taken over
+       is gone before the medium filter runs. It keeps the selected one for the
+       same reason this filter does, and the two have to agree about that or the
+       select renders blank on a partner both of them dropped. */
+    const listed = listedDjs(djs, tuning.dj)
     const shown = djFilter
-      ? djs.filter(d => djKnows(d, djFilter) || d.id === tuning.dj)
-      : djs
+      ? listed.filter(d => djKnows(d, djFilter) || d.id === tuning.dj)
+      : listed
     const groups: { label: string; djs: Dj[] }[] = []
     for (const d of shown) {
       const label = d.custom ? 'Yours' : djHomeLabel(d)
@@ -159,8 +174,33 @@ export default function TuningPanel({
    * and "nothing selected" are three different offers and they were previously
    * two `djs.find(...)` calls apart.
    */
-  const selectedDj = djs.find(d => d.id === tuning.dj) ?? null
+  /*
+   * Widened by `tuning.djKnows`, so every one of those five places sees the
+   * partner as the game actually has them — taught whatever the reply row asked
+   * for. The board does the same thing to `onDuty` at its own resolution point;
+   * this is the selected-by-id path, which is a different lookup for the same
+   * object and would otherwise show the pristine built-in while the composer
+   * showed the modified one.
+   *
+   * It matters most at the fork form below: the draft prefills from here, so the
+   * taught media arrive already ticked and saving is what makes them permanent.
+   * Prefilling from the unmodified roster entry would quietly discard the
+   * modification at the exact moment the player was trying to keep it.
+   */
+  const selectedDj = withKnows(djs.find(d => d.id === tuning.dj) ?? null, tuning.djKnows)
   const myDj = selectedDj?.custom ? selectedDj : null
+  /**
+   * The media this partner has been taught but not saved, for the notice.
+   *
+   * Read off the roster entry rather than off `selectedDj`, which is already
+   * widened — asking the widened one what it was taught would always answer
+   * nothing.
+   */
+  const taught = useMemo(() => {
+    const base = djs.find(d => d.id === tuning.dj)
+    if (!base || base.knows.length === 0) return []
+    return (tuning.djKnows ?? []).filter(m => !base.knows.includes(m))
+  }, [djs, tuning.dj, tuning.djKnows])
   /** Which medium's facets are expanded. One at a time — twelve open at once is a wall. */
   const [openScope, setOpenScope] = useState<MediumId | null>(null)
   const summary = useMemo(() => tuningSummary(tuning, media), [tuning, media])
@@ -419,12 +459,22 @@ export default function TuningPanel({
                     for, arrived at from the other direction. */}
                 <button
                   onClick={() => {
+                    /* `selectedDj` is widened by `tuning.djKnows`, so a partner
+                       taught artwork by the reply row opens this form with
+                       artwork already ticked. That is the whole save path for the
+                       in-place modification: the thing the player wants to keep
+                       is already in the draft, and Save makes it permanent. */
                     setDraft(selectedDj
                       ? {
                         name: selectedDj.name, from: selectedDj.from, is: selectedDj.is,
                         brief: selectedDj.brief, knows: selectedDj.knows,
+                        /* A fork of a BUILT-IN defaults to taking its place.
+                           Editing one of their own is not a fork at all — it
+                           replaces itself by id, and `normalizeDj` would drop the
+                           flag anyway unless the name matched a built-in. */
+                        overrides: !selectedDj.custom,
                       }
-                      : { name: '', from: '', is: '', brief: '', knows: [] })
+                      : { name: '', from: '', is: '', brief: '', knows: [], overrides: false })
                     setWriting(w => !w)
                     setSaveMiss('')
                   }}
@@ -536,6 +586,51 @@ export default function TuningPanel({
                       ? 'Tap any they are especially for — or leave it blank and they are offered for everything.'
                       : 'Offered when you pick those.'}
                   </p>
+                  {/* ── OVERRIDE THE NAME, OR TAKE A NEW ONE ─────────────────
+                      Shown only while the draft name is still a BUILT-IN's,
+                      because that is the only case where the answer changes
+                      anything: a rename settles it by itself, and a persona of
+                      their own already replaces itself by id.
+
+                      The question is asked because the alternative was asking it
+                      silently. A fork keeping its name saves as
+                      `custom:the-calculator`, which cannot shadow `cambridge` —
+                      a guarantee worth keeping — and the DISPLAY consequence was
+                      two rows both reading "The Calculator", one of them the
+                      version just rejected. The only way out was renaming yours,
+                      which taxes exactly what the edit was for.
+
+                      Still a pair of radio-ish buttons rather than a silent
+                      default, because "my list no longer offers the original" is
+                      a real consequence and somebody should have said yes to it.
+                      Nothing is destroyed either way: `overrides` is a display
+                      rule over `DJS`, which is a module constant and cannot be
+                      edited, so unticking it brings the original straight back. */}
+                  {DJS.some(d => d.name === draft.name.trim()) && (
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1 flex-wrap">
+                        {([true, false] as const).map(on => (
+                          <button
+                            key={String(on)}
+                            onClick={() => setDraft(d => ({ ...d, overrides: on }))}
+                            disabled={disabled}
+                            className={`text-[10px] px-1.5 py-0.5 rounded-full border transition-colors disabled:opacity-50 ${
+                              draft.overrides === on
+                                ? 'border-gray-400 dark:border-gray-400 text-gray-800 dark:text-gray-100 font-medium'
+                                : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-gray-400'
+                            }`}
+                          >
+                            {on ? `Use mine as ${draft.name.trim()}` : 'Keep both'}
+                          </button>
+                        ))}
+                      </div>
+                      <p className="text-[10px] text-gray-400 dark:text-gray-500">
+                        {draft.overrides
+                          ? `Your version takes ${draft.name.trim()}'s place in the list. Untick, or rename, to keep the original too.`
+                          : `Both will be listed as ${draft.name.trim()} — rename yours to tell them apart.`}
+                      </p>
+                    </div>
+                  )}
                   {saveMiss && (
                     <p className="text-[10px] text-amber-600 dark:text-amber-400">{saveMiss}</p>
                   )}
@@ -570,6 +665,26 @@ export default function TuningPanel({
                     </button>
                   </div>
                 </div>
+              )}
+
+              {/* ── TAUGHT, AND NOT YET SAVED ────────────────────────────────
+                  The one notice this feature genuinely needs. The modification
+                  is real and is already shaping replies, and it is also the only
+                  state here that can vanish without the player doing anything to
+                  it: `choosePartner` drops it on any change of partner, which is
+                  correct — media taught to The Calculator say nothing about the
+                  Steelworker — and is a surprise unless somebody said so first.
+
+                  Keyed on `taught` and not on `tuning.djKnows`, so it disappears
+                  the moment the media become part of a saved persona rather than
+                  lingering as a warning about something already permanent. */}
+              {taught.length > 0 && !writing && (
+                <p className="text-[10px] text-amber-600 dark:text-amber-400 mt-1 leading-relaxed">
+                  {selectedDj?.name} has picked up{' '}
+                  {taught.map(m => getMedium(m)?.plural ?? m).join(', ')} for this game, from what
+                  you asked for. Choosing a different partner drops that —{' '}
+                  {myDj ? `save ${myDj.name}` : `save a copy of ${selectedDj?.name}`} to keep it.
+                </p>
               )}
 
               {tuning.dj && !writing && (

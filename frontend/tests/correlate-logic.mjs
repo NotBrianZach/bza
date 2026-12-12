@@ -120,8 +120,8 @@ const { KNOWLEDGE_MEDIA, isKnowledge, inScope, trimExtract, firstSentence } = M.
 const {
   DJS, DJ_IDS, DEFAULT_DJ_ID, getDj, normalizeDj, djForSession, djBrief,
   DJ_BRIEF_MAX, DJ_REACH,
-  djKnows, djsFor, djsKnowingAny, suggestDjFor, suggestDjsFor, SWITCHES_OFFERED,
-  djHomeLabel, djFamilies,
+  djKnows, djsFor, djsKnowingAny, suggestDjFor, suggestDjsFor, suggestDjsForReply,
+  SWITCHES_OFFERED, djHomeLabel, djFamilies, withKnows, listedDjs,
 } = M.djs
 const {
   englishLabel, plainText, visibleHtml, looksLikeArtwork, formFromCategories, namesAHistoricalYear,
@@ -164,6 +164,7 @@ const {
   NOTES_MAX, readingLengths, restateTuning, CORE_MEDIUM_SHARE,
   choosePartner, partnerMutedMedia, PARTNER_MEDIUM_SHARE,
   homeMedia, sharesAreStarting, personaShares,
+  askFor, askedMedia,
 } = M.tuning
 const {
   stationRefusal, stationSeed, isStationTurn, STATION_LOOKAHEAD, STATION_BASIS,
@@ -5357,6 +5358,404 @@ t('a dozen of theirs still leaves room for nobody else', (() => {
   const offered = suggestDjsFor('artwork', getDj('kingston'), many).slice(0, SWITCHES_OFFERED)
   return offered.length === SWITCHES_OFFERED && offered.every(d => d.custom)
 })())
+
+group('and the same offer on the reply side, where the request is a list')
+/*
+ * `suggestDjsForReply` is the reply-side twin of `suggestDjsFor`, and the reason
+ * it is a separate function rather than a loop is the disjunction below.
+ *
+ * It answers the half of the mismatch that had no switch at all. The medium tabs
+ * have offered one since they existed; the "What can come back" row had the same
+ * mismatch and is the WORSE half, because `replyIn` outranks the mute. Asking for
+ * artworks under The Calculator — `knows: ['theorem', 'phenomenon']` — does not
+ * fail and does not fall back. An artwork comes back, read by a partner with
+ * nothing to say about one. On the offer side the share arithmetic would at least
+ * have stopped it.
+ */
+t('a partner at home in none of the asked media is offered a switch',
+  suggestDjsForReply(['artwork'], getDj('cambridge')).length > 0)
+/*
+ * THE DISJUNCTION, and it is the whole design decision. `ReplyCategories` is
+ * explicit that the asked list is an ENUM the reply picks ONE medium from, so the
+ * partner is adequate the moment they can answer in any single one of them.
+ *
+ * Stated as the pair, because the direction is what matters: every click on that
+ * row WIDENS the list, so under the stricter all-of reading the row would get
+ * louder the less specific the request became — a switch offered for "music or
+ * art" to somebody who already knows music, over an answer that was never going
+ * to be wrong.
+ */
+t('but adding one they DO know silences it, because the list is an enum', (() => {
+  const narrow = suggestDjsForReply(['artwork'], getDj('cambridge'))
+  const widened = suggestDjsForReply(['artwork', 'theorem'], getDj('cambridge'))
+  return narrow.length > 0 && widened.length === 0
+})())
+/*
+ * Both halves in one assertion, and the first half is load-bearing: `.every` over
+ * an empty list is true, so the soundness half alone would pass just as happily
+ * if the function were `() => []`. The media are restricted to the ones the
+ * partner is NOT at home in, since those are exactly the ones an offer is owed
+ * for — asking about the rest would be asserting the silence twice.
+ */
+t('everybody offered can really answer what was asked, and somebody always is',
+  ALL_MEDIUM_IDS.filter(m => !djKnows(getDj('cambridge'), m)).every((m) => {
+    const offer = suggestDjsForReply([m], getDj('cambridge'))
+    return offer.length > 0 && offer.every(d => djKnows(d, m))
+  }),
+  ALL_MEDIUM_IDS.filter(m => !djKnows(getDj('cambridge'), m)
+    && suggestDjsForReply([m], getDj('cambridge')).length === 0).join(','))
+/*
+ * The three silences. The first is this row's ORDINARY state and the one that
+ * keeps it readable — an empty request hands the turn `owedMedia`'s enum, which
+ * is the standing tuning, and `choosePartner` already joined the partner to that
+ * when they were picked. Nothing is left to correct, so nothing is said.
+ */
+t('no request at all is silent, which is the common case',
+  suggestDjsForReply([], getDj('cambridge')).length === 0)
+t('no partner is not a mismatch',
+  suggestDjsForReply(['artwork'], null).length === 0)
+// An empty `knows` reads as at-home-anywhere, so this falls out of the
+// disjunction rather than needing its own branch — but it is the rule that a
+// persona the player wrote is never second-guessed, so it is pinned by name.
+t('and a persona the player wrote is never corrected',
+  suggestDjsForReply(['artwork', 'theorem'], MINE, [MINE]).length === 0)
+t('theirs still comes first here too',
+  suggestDjsForReply(['artwork'], getDj('cambridge'), [MINE])[0]?.id === MINE.id)
+t('a tagged one of theirs is offered only where it claimed', (() => {
+  const asked = suggestDjsForReply(['artwork'], getDj('cambridge'), [MY_PAINTER])
+  const elsewhere = suggestDjsForReply(['stretch'], getDj('cambridge'), [MY_PAINTER])
+  return asked.some(d => d.id === MY_PAINTER.id)
+    && !elsewhere.some(d => d.id === MY_PAINTER.id)
+})())
+t('the partner on duty is never offered as a switch to itself',
+  suggestDjsForReply(['artwork'], MY_PAINTER, [MY_PAINTER])
+    .every(d => d.id !== MY_PAINTER.id))
+// Uncapped, like the offer side, so the component can slice and still report
+// what it hid. A capped list that says nothing reads as the whole list.
+t('and it is uncapped, so the hidden remainder stays computable',
+  suggestDjsForReply(['music'], getDj('cambridge')).length > SWITCHES_OFFERED,
+  String(suggestDjsForReply(['music'], getDj('cambridge')).length))
+/*
+ * The join to the tuning, stated against the REAL starting tuning rather than a
+ * fixture — the defect `choosePartner` closed was a property of what a new game
+ * is created with, so a fixture would prove something about arithmetic instead.
+ *
+ * This is why the switch goes through `choosePartner` and not a spread. The
+ * request is per-turn and `tuning.dj` persists, so a door that set `dj` alone
+ * would honour this turn and leave the next one back under the mute.
+ */
+t('taking the offered switch unmutes what was asked for, not just this turn', (() => {
+  const start = startingTuning(ALL_MEDIA, [])
+  const offered = suggestDjsForReply(['artwork'], getDj('cambridge'))[0]
+  if (!offered) return false
+  const after = choosePartner(start, offered, ALL_MEDIA)
+  return mutedMedia(start, ['artwork']).includes('artwork')
+    && !mutedMedia(after, ['artwork']).includes('artwork')
+})())
+
+group('the reply request is one state with the partner, and it persists')
+/*
+ * The request used to be `CorrelationBoard`'s `useState`, cleared when a move
+ * landed. `dj` and `shares` both persist and are joined to each other
+ * (`choosePartner`), so it was the one third of what the player asks of their
+ * partner that evaporated: pick a partner for art, watch the mute lift for art,
+ * play a turn, and the request is gone while the other two halves of the same
+ * decision are still there. That is the tuning disagreeing with itself one turn
+ * later, not a conservative default.
+ *
+ * Against the real `startingTuning` throughout, for the reason the block above
+ * gives: the defect is a property of what a new game is created with.
+ */
+t('asking for a muted medium lifts the mute in the same write', (() => {
+  const after = askFor(TAG_START, ['artwork'], ALL_MEDIA)
+  return mutedMedia(TAG_START, ['artwork']).includes('artwork')
+    && !mutedMedia(after, ['artwork']).includes('artwork')
+    && shareOf(after, 'artwork') === PARTNER_MEDIUM_SHARE
+})())
+/*
+ * The reason this lift is not optional. `replyIn` outranks the mute for one turn,
+ * so the per-turn version could hold a request and a mute on the same medium and
+ * let both expire. A STORED request beside a stored mute contradicts itself on
+ * every turn forever, and the mute is the one failure in this engine nobody can
+ * see — it returns a perfectly good answer in another medium with no error.
+ */
+t('so a standing request and a standing mute cannot coexist', ALL_MEDIA.every((m) => {
+  const after = askFor(TAG_START, [m], ALL_MEDIA)
+  return !mutedMedia(after, [m]).includes(m)
+}))
+// A floor, not a preference: asking for artwork should make artwork keep coming
+// back, not silently rewrite a game's whole weighting.
+t('and it is a floor, so a medium already above it is left alone',
+  shareOf(askFor(TAG_START, ['music'], ALL_MEDIA), 'music') === shareOf(TAG_START, 'music'))
+t('withdrawing the request leaves every share where it is', (() => {
+  const asked = askFor(TAG_START, ['artwork'], ALL_MEDIA)
+  const cleared = askFor(asked, [], ALL_MEDIA)
+  return askedMedia(cleared, ALL_MEDIA).length === 0
+    && shareOf(cleared, 'artwork') === PARTNER_MEDIUM_SHARE
+})())
+t('a medium this deployment cannot serve is dropped, not stored',
+  askedMedia(askFor(TAG_START, ['artwork', 'nonsense'], ALL_MEDIA), ALL_MEDIA).join() === 'artwork')
+
+/*
+ * ── IT PERSISTS, WHICH MEANS IT SURVIVES THE COERCION POINT ───────────────
+ *
+ * `normalizeTuning` is what every stored row, request body and preset goes
+ * through. A field that round-trips here is a field that persists; one that does
+ * not is a control that works until the page is reloaded, which is the version of
+ * this feature that would have looked finished.
+ */
+t('the request round-trips through the single coercion point', (() => {
+  const asked = askFor(TAG_START, ['artwork', 'theorem'], ALL_MEDIA)
+  const reloaded = normalizeTuning(JSON.parse(JSON.stringify(asked)), ALL_MEDIA)
+  return askedMedia(reloaded, ALL_MEDIA).join() === 'artwork,theorem'
+})())
+// Filtered rather than refused, unlike a body `replyIn`, because this is a row
+// being read back and possibly written by a deployment that served a medium this
+// one does not. See the route: refusing would make the game unopenable.
+t('and a stored id this deployment cannot serve is filtered, not thrown',
+  askedMedia(normalizeTuning({ replyIn: ['artwork', 'nonsense'] }, ALL_MEDIA), ALL_MEDIA)
+    .join() === 'artwork')
+// Absent rather than present-and-empty, so the two spellings of "no request"
+// cannot drift apart in assertions downstream.
+t('and nothing surviving leaves the field absent rather than empty',
+  normalizeTuning({ replyIn: ['nonsense'] }, ALL_MEDIA).replyIn === undefined)
+
+/*
+ * ── BOTH DIRECTIONS, AND NEITHER DISCARDS THE OTHER ───────────────────────
+ *
+ * This is what "one coherent state" has to mean in practice. Writing either half
+ * must leave the other half standing, or the join is just the old bug pointing
+ * the other way.
+ */
+t('picking a partner leaves a standing request intact', (() => {
+  const asked = askFor(TAG_START, ['artwork'], ALL_MEDIA)
+  const then = choosePartner(asked, getDj('cambridge'), ALL_MEDIA)
+  return askedMedia(then, ALL_MEDIA).join() === 'artwork' && then.dj === 'cambridge'
+})())
+/*
+ * And it cannot re-mute what was asked for. `personaShares` rewrites the whole
+ * weighting when the shares are still the starting ones, which is the one path
+ * that could silently undo a lift — it never mutes, and this is the assertion
+ * that keeps it that way for this field specifically.
+ */
+t('and cannot re-mute it, by either of choosePartner\'s two branches',
+  ALL_MEDIA.every(m => DJS.every((d) => {
+    const after = choosePartner(askFor(TAG_START, [m], ALL_MEDIA), d, ALL_MEDIA)
+    return !mutedMedia(after, [m]).includes(m)
+  })))
+t('and asking for something does not swap the partner out from under you',
+  askFor(choosePartner(TAG_START, getDj('cambridge'), ALL_MEDIA), ['artwork'], ALL_MEDIA)
+    .dj === 'cambridge')
+t('the request reaches the reply enum, which is the point of storing it', (() => {
+  const asked = askFor(TAG_START, ['artwork'], ALL_MEDIA)
+  return owedMedia(asked, TAG_REPLYABLE, []).includes('artwork')
+})())
+
+/*
+ * ── AND IT READS AS A CHANGE, WHICH IS WHAT MAKES IT NOT SILENT ───────────
+ *
+ * The objection the per-turn version was defending against was that a stored
+ * request could "silently govern a second turn nobody asked it to". The answer is
+ * not to forget it — it is for every control that asks "has the player changed
+ * anything" to say yes, so the reset that withdraws it is reachable.
+ */
+t('a standing request is not a neutral tuning',
+  isNeutral(DEFAULT_TUNING) && !isNeutral({ ...DEFAULT_TUNING, replyIn: ['artwork'] }))
+t('nor a starting one, so the reset button is reachable',
+  isStarting(TAG_START, ALL_MEDIA) && !isStarting(askFor(TAG_START, ['artwork'], ALL_MEDIA), ALL_MEDIA))
+// Which is also the withdrawal of last resort: "Back to the default" rebuilds
+// from startingTuning, and a rebuilt default carries no request.
+t('and going back to the default withdraws it',
+  startingTuning(ALL_MEDIA).replyIn === undefined
+  && startingTuning(ALL_MEDIA, ['gesture']).replyIn === undefined)
+
+group('the partner is modified in place rather than swapped')
+/*
+ * Asking for a medium the partner is not at home in had exactly one answer: a
+ * switch row offering somebody else. That is still offered and still never
+ * applied automatically — `DJ_REACH` says any persona may reach into any medium,
+ * so a mismatch is worth surfacing and not worth overruling. But it was the ONLY
+ * answer, and the commoner wish is the other one: keep this character and let
+ * them talk about art too.
+ *
+ * `tuning.djKnows` is that modification, applied at `CorrelationBoard`'s one
+ * partner memo through `withKnows`. The decision that chose a fork instead called
+ * an override "threaded through four readers"; there is no threading because
+ * there is one resolution point, and `knows` never reaches the prompt.
+ */
+t('a taught medium widens the persona the readers are handed',
+  djKnows(withKnows(getDj('cambridge'), ['artwork']), 'artwork')
+  && !djKnows(getDj('cambridge'), 'artwork'))
+/*
+ * THE TRAP. `djKnows` reads an EMPTY `knows` as at-home-ANYWHERE, so "teaching"
+ * artwork to a persona with no declared home would replace "at home with
+ * whatever is on the table" with "at home in artwork" — a NARROWING written as a
+ * widening, which would silently start suppressing suggestions everywhere else.
+ * A persona with no home has nothing to be taught because there is nowhere it is
+ * not already.
+ */
+t('but a persona with no declared home is left alone, not narrowed', (() => {
+  const widened = withKnows(MINE, ['artwork'])
+  return widened.knows.length === 0
+    && ALL_MEDIUM_IDS.every(m => djKnows(widened, m))
+})())
+t('teaching something already known changes nothing',
+  withKnows(getDj('cambridge'), ['theorem']) === getDj('cambridge'))
+t('and the roster entry is never mutated', (() => {
+  withKnows(getDj('cambridge'), ['artwork'])
+  return !getDj('cambridge').knows.includes('artwork')
+})())
+
+/*
+ * ── ASKING TEACHES, AND THAT IS WHAT REPLACES THE SWAP ────────────────────
+ *
+ * The last assertion in this block is the one the feature rests on: once the
+ * partner has been taught, the switch row goes quiet. If it did not, the player
+ * would be offered a replacement for a partner who can now answer them, which is
+ * the noise `suggestDjsForReply`'s silences exist to prevent.
+ */
+/*
+ * `PICKED` and not `TAG_START`: only the GAME's own partner is taught. The board
+ * resolves a partner off the session id whenever `tuning.dj` is empty — the
+ * commonest case — but the turn route reads `partner = tuning.dj ? … : null`, so
+ * an unpicked one is display-only and shapes no reply. See the two assertions
+ * after the switch-row one.
+ */
+const PICKED = choosePartner(TAG_START, getDj('cambridge'), ALL_MEDIA)
+/* What the panel's save produces from a partner taught artwork: the same name,
+   the taught medium baked in, a derived id that differs from the built-in's. */
+const FORK_FOR_SAVE = normalizeDj({
+  name: 'The Calculator', brief: 'You prefer the counterexample.',
+  knows: ['theorem', 'phenomenon', 'artwork'],
+})
+t('asking teaches the partner a medium they were not at home in',
+  (askFor(PICKED, ['artwork'], ALL_MEDIA, getDj('cambridge')).djKnows ?? []).join() === 'artwork')
+t('and does not record one they already knew',
+  askFor(PICKED, ['theorem'], ALL_MEDIA, getDj('cambridge')).djKnows === undefined)
+t('and teaches nothing to a partner with no declared home', (() => {
+  const mine = choosePartner(TAG_START, MINE, ALL_MEDIA)
+  return askFor(mine, ['artwork'], ALL_MEDIA, MINE).djKnows === undefined
+})())
+// Omitted rather than guessed: a caller with no partner resolved should pass
+// nothing, and nothing must not be read as "teach it to whoever".
+t('and nothing at all when no partner is handed over',
+  askFor(PICKED, ['artwork'], ALL_MEDIA).djKnows === undefined)
+t('so the switch row goes quiet, because the partner can now answer', (() => {
+  const after = askFor(PICKED, ['artwork'], ALL_MEDIA, getDj('cambridge'))
+  const taught = withKnows(getDj('cambridge'), after.djKnows)
+  return suggestDjsForReply(['artwork'], getDj('cambridge')).length > 0
+    && suggestDjsForReply(['artwork'], taught).length === 0
+})())
+/*
+ * A resolved-but-UNPICKED partner is not taught, and this is the pair that pins
+ * it. The alternative was to pin `tuning.dj` to the resolved persona, which would
+ * write a partner choice the player never made — the same class of error as
+ * swapping one out from under them. The switch row is still offered in that
+ * state, and taking it writes `tuning.dj`, which is the existing deliberate way
+ * an unpicked partner becomes a real one.
+ */
+t('a partner the game has not actually picked is not taught',
+  TAG_START.dj === undefined
+  && askFor(TAG_START, ['artwork'], ALL_MEDIA, getDj('cambridge')).djKnows === undefined)
+t('and asking does not quietly pick one either',
+  (askFor(TAG_START, ['artwork'], ALL_MEDIA, getDj('cambridge')).dj ?? null) === null)
+// The other half of the same join: a taught medium is a medium the partner may be
+// weighted for, so the share floor follows it exactly as a chosen persona's does.
+t('and the taught medium counts as home for the share floor',
+  homeMedia(withKnows(getDj('cambridge'), ['artwork']), ALL_MEDIA).includes('artwork'))
+t('so the panel stops reporting it as stranded', (() => {
+  const taught = withKnows(getDj('cambridge'), ['artwork'])
+  return partnerMutedMedia(PICKED, getDj('cambridge'), ALL_MEDIA).includes('artwork') === false
+    || !partnerMutedMedia(askFor(PICKED, ['artwork'], ALL_MEDIA, taught), taught, ALL_MEDIA)
+      .includes('artwork')
+})())
+
+/*
+ * ── IT BELONGS TO THE PARTNER, SO CHANGING PARTNER DROPS IT ───────────────
+ *
+ * Teaching The Calculator about art says nothing about the Steelworker, and
+ * carrying it across would invent a modification nobody made to a persona nobody
+ * was editing. This is the stated cost of an unsaved change and the whole reason
+ * the save exists.
+ */
+const TAUGHT = askFor(PICKED, ['artwork'], ALL_MEDIA, getDj('cambridge'))
+t('swapping partner drops the modification',
+  choosePartner(TAUGHT, getDj('kingston'), ALL_MEDIA).djKnows === undefined)
+// Compared on the id, so re-picking the one already selected is not a reset: a
+// player clicking their current partner has changed nothing and should lose
+// nothing.
+t('but re-picking the same partner is not a swap and keeps it',
+  (choosePartner(TAUGHT, getDj('cambridge'), ALL_MEDIA).djKnows ?? []).join() === 'artwork')
+t('and clearing the partner drops it too',
+  choosePartner(TAUGHT, null, ALL_MEDIA).djKnows === undefined)
+/*
+ * Saving needs no special case, and this is the assertion that says so: the
+ * panel's save selects the new fork, whose id differs from the built-in's, so the
+ * same `choosePartner` that handles a swap clears the unsaved modification in the
+ * write that makes it permanent.
+ */
+t('and saving it as a fork clears the unsaved copy, with no special case', (() => {
+  const saved = choosePartner(TAUGHT, FORK_FOR_SAVE, ALL_MEDIA)
+  return saved.djKnows === undefined
+    && saved.dj === FORK_FOR_SAVE.id
+    && djKnows(FORK_FOR_SAVE, 'artwork')
+})())
+// Withdrawing a request is not unlearning: a partner who can talk about art is
+// not a worse partner the moment you stop asking for it.
+t('withdrawing the request does not unteach it',
+  (askFor(TAUGHT, [], ALL_MEDIA, getDj('cambridge')).djKnows ?? []).join() === 'artwork')
+t('the modification survives the coercion point like the request does',
+  (normalizeTuning(JSON.parse(JSON.stringify(TAUGHT)), ALL_MEDIA).djKnows ?? []).join() === 'artwork')
+t('and a stored id this deployment cannot serve is filtered out of it',
+  normalizeTuning({ djKnows: ['nonsense'] }, ALL_MEDIA).djKnows === undefined)
+
+group('a fork may take the built-in\'s name, or a new one')
+/*
+ * `normalizeDj` derives the id from the name, so a fork keeping its name is
+ * `custom:the-calculator` and cannot shadow `cambridge`. That ID guarantee is
+ * deliberate and is NOT what `overrides` relaxes. What it relaxes is the DISPLAY
+ * consequence: two rows both reading "The Calculator", one of them the version
+ * just rejected, with renaming yours the only way out — a tax on exactly what the
+ * edit was for.
+ */
+const FORK = normalizeDj({
+  name: 'The Calculator', brief: 'You prefer the counterexample.', knows: ['theorem', 'artwork'],
+  overrides: true,
+})
+t('a fork keeping the name still cannot shadow the built-in by id',
+  FORK.id === 'custom:the-calculator' && getDj('cambridge').id === 'cambridge')
+t('the flag is kept when the name really is a built-in\'s', FORK.overrides === true)
+// Dropped rather than stored, so `listedDjs` cannot be asked to hide something
+// that does not exist — two places deciding one thing is how they disagree.
+t('and dropped when it is not',
+  normalizeDj({ name: 'Nobody At All', brief: 'You wait.', overrides: true }).overrides === undefined)
+t('the overridden built-in leaves the picker',
+  !listedDjs([...DJS, FORK]).some(d => d.id === 'cambridge'))
+t('and its replacement is still in it',
+  listedDjs([...DJS, FORK]).some(d => d.id === FORK.id))
+t('every other built-in stays',
+  listedDjs([...DJS, FORK]).filter(d => !d.custom).length === DJS.length - 1)
+t('keeping both is the other answer, and it hides nothing', (() => {
+  const beside = normalizeDj({ name: 'The Calculator', brief: 'You prefer the counterexample.' })
+  return beside.overrides === undefined
+    && listedDjs([...DJS, beside]).some(d => d.id === 'cambridge')
+})())
+// A `<select>` whose value matches no option renders blank, so a game still
+// pointing at the overridden built-in must keep seeing it listed.
+t('and the partner on duty is listed even when it would be hidden',
+  listedDjs([...DJS, FORK], 'cambridge').some(d => d.id === 'cambridge'))
+t('with no overrides at all the list is untouched',
+  listedDjs([...DJS, MINE]).length === DJS.length + 1)
+/*
+ * THE BUG THE FIRST DRAFT HAD, kept as an assertion because it is invisible until
+ * it bites. The override was applied in `allDjs`, which is what the board
+ * RESOLVES `tuning.dj` against — so a game storing `cambridge` found nothing,
+ * fell through to the deterministic session pick, and was answered by a different
+ * character than the one it saved. A silent partner swap, which is the one thing
+ * this whole area is careful never to do.
+ */
+t('resolution is not filtered, so a stored partner still resolves',
+  getDj('cambridge', [FORK]).id === 'cambridge')
 
 group('what a persona is at home in, in the words the tabs already use')
 /*

@@ -16,15 +16,15 @@ import {
   replyMediaAlong, siblingsOf, subtreeSize, worldFor, type TurnGraph,
 } from '@/lib/correlate/graph'
 import {
-  choosePartner, continuationOf, isStarting, mutedMedia, normalizeTuning, owedMedia, radioOf,
-  stationOf, startingTuning, DEFAULT_TUNING,
+  askedMedia, askFor, choosePartner, continuationOf, isStarting, mutedMedia, normalizeTuning,
+  owedMedia, radioOf, stationOf, startingTuning, DEFAULT_TUNING,
   type Tuning,
 } from '@/lib/correlate/tuning'
 import {
   isSelfReply, radioRefusal, selfRepliesLeft, selfReplyRefusal, shouldAutoRadio,
   RADIO_HINT, RADIO_LABEL,
 } from '@/lib/correlate/continuation'
-import { djForSession, djsKnowingAny, type Dj } from '@/lib/correlate/djs'
+import { djForSession, djsKnowingAny, listedDjs, withKnows, type Dj } from '@/lib/correlate/djs'
 import { speakingVoice } from '@/lib/correlate/voices'
 import { allDjs, getChosenDjId, saveCustomDj, setChosenDjId } from '@/lib/djStore'
 import {
@@ -549,27 +549,35 @@ export default function CorrelationBoard({
   )
 
   /**
-   * The media asked for by name, for the next turn only.
+   * The media asked for by name — now READ OFF THE TUNING rather than held here.
    *
-   * Per-turn and not stored in the tuning, because that is what `replyIn` is: a
-   * share is a standing statement about proportions and this is a request about
-   * one answer. Cleared when a move lands, so it cannot silently govern a second
-   * turn nobody asked it to.
+   * ── IT USED TO BE `useState`, AND THAT WAS THE BUG ────────────────────────
+   *
+   * It was per-turn state, cleared when a move landed and when the player
+   * navigated, because "a share is a standing statement about proportions and
+   * this is a request about one answer". But `dj` and `shares` both persist and
+   * are joined to each other (`choosePartner`), so this was the one third of what
+   * the player asks of their partner that evaporated — pick a partner for art,
+   * watch the mute lift for art, play a turn, and the request is gone while the
+   * other two halves of the same decision are still there. One field of three
+   * forgetting is not a conservative default; it is the tuning disagreeing with
+   * itself one turn later.
+   *
+   * So it lives in `tuning.replyIn`, written through `askFor` the way the partner
+   * is written through `choosePartner`, and it persists with the game and reaches
+   * the server on every turn exactly as the other two do.
+   *
+   * Intersected with `replyable` on the way out, not merely read: a stored row
+   * can name a medium this game cannot answer in — a game switch changes
+   * `replyMediaFor` under a request that was legal when it was made — and the row
+   * must not light a pill it is not rendering.
    *
    * A list and not one medium because `ReplyCategories` builds it a click at a
-   * time — a click allows one more medium, a double-click narrows to one alone.
-   * Empty means no request, which is the ordinary case and NOT the same as every
-   * medium being in it: empty hands the turn `owedMedia`'s enum, and a full list
-   * would hand it the whole replyable set and step over the tuning's mutes.
+   * time. Empty means no request, which is the ordinary case and NOT the same as
+   * every medium being in it: empty hands the turn `owedMedia`'s enum, and a full
+   * list would hand it the whole replyable set and step over the tuning's mutes.
    */
-  const [askReplyIn, setAskReplyIn] = useState<MediumId[]>([])
-
-  /*
-   * Dropped when the player moves to another turn. A request aimed at answering
-   * the offering on the table is not a request about wherever they navigated to,
-   * and carrying it would apply a one-turn instruction to a different turn.
-   */
-  useEffect(() => { setAskReplyIn([]) }, [focusId])
+  const askReplyIn = useMemo(() => askedMedia(tuning, replyable), [tuning, replyable])
 
   /**
    * The branch's own load-bearing media, for everything that needs to know what
@@ -796,10 +804,26 @@ export default function CorrelationBoard({
      * explicitly allows, not a reason to have no character at all.
      */
     const atHome = djsKnowingAny(media)
-    return pool.find(d => d.id === tuning.dj)
+    const resolved = pool.find(d => d.id === tuning.dj)
       ?? pool.find(d => d.id === chosenDjId)
       ?? djForSession(session.id, atHome.length > 0 ? atHome : pool.filter(d => !d.custom))
-  }, [djs, tuning.dj, chosenDjId, session.id, media])
+    /*
+     * THE ONE PLACE THE IN-PLACE MODIFICATION IS APPLIED.
+     *
+     * `tuning.djKnows` holds the media this game's partner has been taught by
+     * being asked for them. Widening here rather than at each reader is what
+     * makes the whole feature cheap: everything downstream of this memo —
+     * `suggestDjsForReply`, `djHomeLabel`, `choosePartner`, `partnerMutedMedia`,
+     * the panel's `onDuty` — takes a `Dj` and is handed the modified one with no
+     * signature changed and no second code path to keep in step.
+     *
+     * The earlier decision that chose a fork over an override called the override
+     * "threaded through four readers". There is no threading because there is one
+     * resolution point, and `knows` never reaches the prompt, so a widened
+     * persona cannot say anything a forked one would not.
+     */
+    return withKnows(resolved, tuning.djKnows)
+  }, [djs, tuning.dj, tuning.djKnows, chosenDjId, session.id, media])
 
   // Kept in step here rather than set at the picker, so a DJ restored from
   // storage on a reload is carried too — not only one chosen by hand this
@@ -1509,13 +1533,18 @@ export default function CorrelationBoard({
         ...draft,
         prediction: prediction.trim() || undefined,
         switchTo: armedSwitch ?? undefined,
-        /* The media picked in `ReplyCategories`, if any. The server validates
-           every one against `replyMediaFor(media)` and 400s on a medium this game
-           cannot answer in, which the row cannot offer — so a value here is
-           always one it will accept. Omitted when empty rather than sent as `[]`:
-           an empty list and an absent one mean the same thing to the route, and
-           sending one would make "no request" look like a request. */
-        ...(askReplyIn.length > 0 ? { replyIn: askReplyIn } : {}),
+        /* No `replyIn` here on purpose, and it is not an omission.
+           `ReplyCategories` now writes `tuning.replyIn`, and `postTurn` sends the
+           whole tuning, so the request already reaches the route — sending it
+           twice would make the body and the tuning two sources for one field,
+           with the body winning, which is exactly the shape that lets a stale
+           snapshot quietly beat the live value.
+
+           The body channel is left to the callers that genuinely have a ONE-TURN
+           request and no composer to express it in: the self-reply row and the
+           voice path, each naming exactly one medium. That is the case the
+           per-turn field was built for and it still works, because the route
+           reads the body first and falls back to the tuning. */
       })
       absorb(data)
       // Remembered before focus moves, and only for a turn that landed: a move
@@ -1526,12 +1555,11 @@ export default function CorrelationBoard({
       // branch is still the old game — and making the player re-arm to try
       // again would be charging them for the engine's own rule.
       if (data.turn?.legal) setArmedSwitch(null)
-      /* Cleared on a legal turn, on the same reasoning as the armed switch: the
-         request was about one answer and it got one. An illegal turn is on
-         nobody's path and produced no answer, so the ask survives for the retry
-         rather than having to be built up click by click again for a refusal that
-         was the engine's rule and not the player's mistake. */
-      if (data.turn?.legal) setAskReplyIn([])
+      /* NOT cleared on a legal turn any more, which is the point of storing it.
+         The old line read "the request was about one answer and it got one" —
+         true of the per-turn field and the whole thing being fixed: a standing
+         request stands until the player withdraws it, through the pills or the
+         "asking for X only" link, both of which stay on screen saying so. */
       track('correlate_turn_played', {
         // The game actually played, which is the branch's and not the session's.
         // `startedAs` keeps the old field's meaning available rather than
@@ -2570,7 +2598,12 @@ export default function CorrelationBoard({
                       className="text-[11px] bg-transparent text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600 rounded-full px-2 py-1 focus:outline-none"
                       aria-label="Who is picking"
                     >
-                      {djs.map(d => (
+                      {/* `listedDjs`, like the panel's picker: a built-in whose
+                          name one of theirs has taken over should not be offered
+                          here either, or the two choosers disagree about who
+                          exists. `djs` itself stays complete — it is what the
+                          partner memo above RESOLVES against. */}
+                      {listedDjs(djs, tuning.dj).map(d => (
                         <option key={d.id} value={d.id}>{d.name} — {d.from}</option>
                       ))}
                       <option value="__write__">Write your own…</option>
@@ -3189,8 +3222,42 @@ export default function CorrelationBoard({
                          reason. */
                       muted={mutedMedia(tuning, replyable)}
                       asked={askReplyIn}
+                      /* The FIFTH door onto `tuning.dj`, and the first on the
+                         reply side. The other four — the empty-table chooser, the
+                         medium tabs' switch row, the panel's select and the
+                         panel's save-your-own — are all about what you OFFER or
+                         who you want in general. This one is about what you asked
+                         to get back, which is the half `replyIn` can override the
+                         mute for and so the half where a mismatched partner was
+                         reachable without any share standing in the way.
+
+                         `choosePartner` rather than a spread, like all four
+                         others. A door that set `dj` without lifting the mute
+                         would be the exact bug `choosePartner` exists to close,
+                         re-opened at a new surface. */
+                      dj={dj}
+                      customDjs={djs.filter(d => d.custom)}
+                      onSwitchDj={id => {
+                        setChosenDj(id); setChosenDjId(id)
+                        changeTuning(choosePartner(tuning, djs.find(d => d.id === id), media, coreMedia))
+                        track('correlate_dj_switched', { dj: id, at: 'reply_categories' })
+                      }}
                       onAsk={(next, changed) => {
-                        setAskReplyIn(next)
+                        /* `askFor`, not a spread — the tag-side twin of
+                           `choosePartner` on the partner side. It also lifts the
+                           mute off every named medium, which a per-turn request
+                           never needed: `replyIn` outranks the mute for one turn,
+                           so the contradiction used to expire. A STORED request
+                           sitting next to a stored mute on the same medium would
+                           contradict itself on every turn forever.
+
+                           `dj` is handed over so the partner is MODIFIED IN
+                           PLACE — taught any asked medium they were not at home
+                           in — rather than swapped. The switch row below still
+                           offers somebody else and still waits to be clicked;
+                           this is the answer for the commoner wish, which is to
+                           keep playing with this one. */
+                        changeTuning(askFor(tuning, next, media, dj))
                         track('correlate_reply_in_asked', {
                           medium: changed.medium,
                           // Which pill it was, so "asked for something the

@@ -656,20 +656,62 @@ export async function POST(req: NextRequest) {
    * to be a caller bug and announces itself, while one bad entry silently
    * narrows the enum to the rest and looks honoured.
    */
-  const requestedReplyIn = body?.replyIn
-  const askedReplyIn = requestedReplyIn === undefined
-    ? []
-    : Array.isArray(requestedReplyIn) ? requestedReplyIn : [requestedReplyIn]
+  /*
+   * TWO SOURCES, AND THE BODY IS THE NARROWER ONE.
+   *
+   * `tuning.replyIn` is the STANDING request — written by the composer's reply
+   * row through `askFor`, stored with the game, and joined to the shares so a
+   * standing request and a standing mute cannot contradict each other. It arrives
+   * here inside the tuning like `dj` and `shares` do.
+   *
+   * The body's `replyIn` is the ONE-TURN request, and it still exists because two
+   * callers genuinely have one and no composer to express it in: the self-reply
+   * row and the voice path, each naming exactly one medium. Standing back and
+   * letting the partner answer its own offering is the one move with no other
+   * handle on it.
+   *
+   * Body wins when present, because the later and more specific statement should.
+   * `=== undefined` and not a falsy test, so a deliberate `[]` in the body reads
+   * as "this turn, no request" and can suppress the standing one for one turn —
+   * which is the only way a caller could express that, and costs nothing to
+   * honour.
+   */
   const replyable = replyMediaFor(media)
-  const unanswerable = askedReplyIn.filter(m => !replyable.includes(m))
-  if (unanswerable.length > 0) {
-    return err(
-      `This game cannot answer in ${
-        unanswerable.map(m => getMedium(m)?.plural ?? m).join(', ')
-      }. It can answer in: ${replyable.join(', ')}.`,
-      400,
-    )
+  const requestedReplyIn = body?.replyIn
+
+  /*
+   * A BODY request is validated and refused; a STORED one is filtered. Same
+   * field, two arrival paths, and the asymmetry is load-bearing rather than
+   * sloppy.
+   *
+   * A body request is being made right now by a caller that can be told it is
+   * impossible, and telling it is the right answer — a request the engine cannot
+   * honour should say so rather than look honoured.
+   *
+   * A stored request is a row being read back, and 400ing on it would be a HARD
+   * LOCKOUT: `replyable` is `replyMediaFor(media)` and a game switch changes it,
+   * so a request that was legal when it was made can become unanswerable without
+   * the player touching anything — and then every single turn fails on a field
+   * nobody is currently asking anything with. The game would be unplayable with
+   * no way to reach the control that caused it. `normalizeTuning` filters for the
+   * same reason one layer up; this is the narrower filter, because `replyable` is
+   * a subset of `media` and normalize cannot see it.
+   */
+  if (requestedReplyIn !== undefined) {
+    const asked = Array.isArray(requestedReplyIn) ? requestedReplyIn : [requestedReplyIn]
+    const unanswerable = asked.filter(m => !replyable.includes(m))
+    if (unanswerable.length > 0) {
+      return err(
+        `This game cannot answer in ${
+          unanswerable.map(m => getMedium(m)?.plural ?? m).join(', ')
+        }. It can answer in: ${replyable.join(', ')}.`,
+        400,
+      )
+    }
   }
+  const askedReplyIn = requestedReplyIn === undefined
+    ? (tuning.replyIn ?? []).filter(m => replyable.includes(m))
+    : Array.isArray(requestedReplyIn) ? requestedReplyIn : [requestedReplyIn]
   /*
    * De-duplicated, because the enum reaches the model as a list of choices and
    * the same medium twice reads there as weighting rather than as a repeat. A

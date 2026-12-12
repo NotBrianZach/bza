@@ -528,6 +528,80 @@ export interface Tuning {
    * `weights` object only when `shares` is absent.
    */
   shares: Partial<Record<MediumId, number>>
+  /**
+   * The media the player has asked to be answered in, or absent for "no request".
+   *
+   * ── WHY THIS IS STORED, HAVING BEEN PER-TURN ──────────────────────────────
+   *
+   * It began as `CorrelationBoard`'s own `useState`, cleared when a move landed
+   * and when the player navigated, on the reasoning that a share is a standing
+   * statement about proportions while this is a request about one answer — and
+   * that a stored one could "silently govern a second turn nobody asked it to".
+   *
+   * The objection was right about silence and wrong about scope. `dj` and
+   * `shares` already persist and are already joined to each other
+   * (`choosePartner`), so the request was the one third of what the player asks
+   * of their partner that evaporated — you could pick a partner for art, have the
+   * mute lifted for art, and still be back to whatever the shares said on the
+   * next turn. That is not a safer default; it is the same field disagreeing with
+   * itself one turn later.
+   *
+   * So it is stored, and the silence is answered where it was actually created:
+   * `ReplyCategories` keeps the asked pills lit and the "asking for X only" link
+   * on screen for as long as the request stands, which is the whole turn-by-turn
+   * display the per-turn version never needed and never had. A standing request
+   * you can see is a different object from one you cannot.
+   *
+   * ── IT DOES NOT SWALLOW THE ONE-TURN REQUEST ──────────────────────────────
+   *
+   * The turn route still reads `replyIn` off the request body FIRST and falls
+   * back to this. The self-reply row and the voice path each name exactly one
+   * medium for exactly one turn and have no composer to express it in, which is
+   * the case the per-turn field was built for; that case keeps working unchanged.
+   * Body beats stored because the narrower statement is the later one.
+   *
+   * Absent and `[]` mean the same thing — no request, which hands the turn
+   * `owedMedia`'s enum. They are NOT the same as naming every replyable medium:
+   * that would be a request, and it would step over the mutes.
+   */
+  replyIn?: MediumId[]
+  /**
+   * Media the CURRENT partner has been taught, for this game only.
+   *
+   * ── THE PARTNER IS MODIFIED IN PLACE, NOT SWAPPED ─────────────────────────
+   *
+   * Asking to be answered in a medium the partner is not at home in used to have
+   * exactly one answer: a switch row offering somebody else. That is still
+   * offered, and still never applied automatically — `DJ_REACH` says any persona
+   * may reach into any medium, so a mismatch is worth surfacing and not worth
+   * overruling. But it was the only answer, and the commoner wish is the other
+   * one: keep this character and let them talk about art too.
+   *
+   * So the ask widens the partner's `knows` here instead, and
+   * `CorrelationBoard`'s partner `useMemo` applies it through `withKnows`. Every
+   * downstream reader — `suggestDjsForReply`, `djHomeLabel`, `partnerMutedMedia`,
+   * `personaShares` — takes a `Dj` and gets the modified one without knowing this
+   * field exists. That single resolution point is why this is cheap now; the
+   * decision that chose a fork instead called an override "threaded through four
+   * readers", and threading is what it avoids.
+   *
+   * ── IT BELONGS TO THE PARTNER, SO CHANGING PARTNER CLEARS IT ──────────────
+   *
+   * `choosePartner` deletes it whenever the id moves. Teaching The Calculator
+   * about art says nothing about the Steelworker, and carrying it across would
+   * make a modification nobody made to a persona nobody was editing — the one
+   * thing worse than losing it. So swapping away and back resets the partner,
+   * deliberately, and the way to keep a modification is to save it as a fork.
+   *
+   * Saving needs no special case: the panel's save selects the new persona, whose
+   * id differs, so `choosePartner` clears this in the same write that makes the
+   * modification permanent.
+   *
+   * Stored on the TUNING and not in the browser, because it is a fact about this
+   * game rather than about this browser — the same reason `dj` is a tuning field
+   * and `chosenDjId` is not.
+   */
+  djKnows?: MediumId[]
   axes: Partial<Record<TuningAxisId, number>>
   /**
    * Which region of each medium the partner may reach into — see ./scope.ts.
@@ -918,6 +992,24 @@ export function choosePartner(
   const next: Tuning = { ...tuning, dj: dj?.id ?? null }
 
   /*
+   * A taught medium belongs to the partner who was taught it, so changing the
+   * partner drops it. Teaching The Calculator about art says nothing about the
+   * Steelworker, and carrying it over would invent a modification nobody made to
+   * a persona nobody was editing.
+   *
+   * This is also what makes "swap away and swap back resets it" true, which is
+   * the stated cost of an unsaved modification — and the whole reason the save
+   * exists. Compared on the ID so re-selecting the SAME partner is not a reset: a
+   * player clicking their current partner in the panel has changed nothing and
+   * should lose nothing.
+   *
+   * It needs no special case for the save, either. The panel's save selects the
+   * new fork, whose id differs, so the modification is cleared by the same write
+   * that bakes it into a persona.
+   */
+  if ((dj?.id ?? null) !== (tuning.dj ?? null)) delete next.djKnows
+
+  /*
    * The persona-shaped default, where it is still ours to set. See
    * `personaShares` — this is the branch that makes picking somebody actually
    * change what comes back, rather than merely making it possible.
@@ -932,6 +1024,117 @@ export function choosePartner(
   next.shares = { ...tuning.shares }
   for (const m of lift) next.shares[m] = PARTNER_MEDIUM_SHARE
   return next
+}
+
+/**
+ * Ask to be answered in these media — the other direction of the same join.
+ *
+ * ── WHY ASKING LIFTS THE MUTE ───────────────────────────────────────────────
+ *
+ * `choosePartner` exists because `dj` and `shares` were independent and nothing
+ * joined them, so picking somebody for mathematics left mathematics at zero.
+ * A STORED `replyIn` has exactly that defect available to it, and worse: a
+ * standing request for artwork sitting next to a standing mute on artwork is a
+ * tuning that contradicts itself on every turn forever. The per-turn version
+ * could live with the contradiction because `replyIn` outranks the mute for the
+ * one turn and then both went away. A stored one cannot.
+ *
+ * So asking lifts, to the same `PARTNER_MEDIUM_SHARE` floor and on the same
+ * reasoning: `startingTuning` writes explicit zeroes for eleven media at
+ * creation, so a deliberate mute and a default one are the same stored value and
+ * no inspection separates them. A player naming a medium by hand is a later and
+ * more specific act than whatever zeroed it.
+ *
+ * A floor and not a preference — 15, not 100. Asking for artwork should make
+ * artwork possible and keep coming back, not silently rewrite a game's whole
+ * weighting, and a medium already above the floor is left exactly where it is.
+ *
+ * ── IT MODIFIES THE PARTNER IN PLACE, AND NEVER SWAPS THEM ──────────────────
+ *
+ * Given the partner, it also teaches them any asked medium they were not already
+ * at home in (`tuning.djKnows`). That is the answer to "I asked for art and my
+ * partner knows theorems" that keeps the character: the commoner wish is to go on
+ * playing with this one, not to be handed somebody else.
+ *
+ * Swapping is still OFFERED and still never applied here. `suggestDjsForReply`
+ * puts the alternatives on screen and the player takes one or does not;
+ * `DJ_REACH` means any persona may reach into any medium, so a mismatch is worth
+ * surfacing and not worth overruling. Doing it automatically would replace who
+ * is answering on the strength of one click, which is the single most
+ * disorienting thing this join could do.
+ *
+ * The modification is UNSAVED: `choosePartner` drops it when the partner
+ * changes, so swapping away and back resets it, and the way to keep it is the
+ * panel's fork. Omit `dj` and nothing is taught — which is what a caller with no
+ * partner resolved should pass, rather than a guess. Only the GAME's own partner
+ * is taught, never a resolved-but-unpicked one; see the branch below for why.
+ *
+ * ── WHAT IT DELIBERATELY DOES NOT TOUCH ─────────────────────────────────────
+ *
+ * Clearing the request (`[]`) leaves every share where it is, for the reason
+ * `choosePartner(tuning, null)` leaves them: withdrawing a request is not a
+ * reason to re-mute media the game has been playing in. It leaves the taught
+ * media alone too — withdrawing a request is not unlearning, and a partner who
+ * can talk about art is not a worse partner the moment you stop asking for it.
+ */
+export function askFor(
+  tuning: Tuning,
+  asked: MediumId[],
+  media: MediumId[],
+  dj?: Dj | null,
+): Tuning {
+  const want = [...new Set(asked.filter(m => media.includes(m)))]
+  const next: Tuning = { ...tuning }
+  if (want.length === 0) {
+    delete next.replyIn
+    return next
+  }
+  next.replyIn = want
+
+  const lift = want.filter(m => shareOf(tuning, m) === MUTED_SHARE)
+  if (lift.length > 0) {
+    next.shares = { ...tuning.shares }
+    for (const m of lift) next.shares[m] = PARTNER_MEDIUM_SHARE
+  }
+
+  /*
+   * ONLY THE GAME'S OWN PARTNER IS TAUGHT, and the test is `dj.id === tuning.dj`
+   * rather than merely "a partner was handed over".
+   *
+   * `CorrelationBoard` resolves a partner off the session id whenever `tuning.dj`
+   * is empty, which is the commonest case — but the turn route reads
+   * `partner = tuning.dj ? … : null`, so a resolved-but-unpicked persona is
+   * display-only and shapes no reply at all. Teaching one would record a
+   * modification to somebody the server never sees, and "modify the partner
+   * settings in place" has nothing to modify when the panel reads "the game's own
+   * — no character added".
+   *
+   * The alternative was to PIN `tuning.dj` to the resolved persona here, making
+   * the implicit partner explicit. Rejected: writing a partner choice the player
+   * did not make is the same class of error as swapping one out from under them,
+   * which is the move this whole direction exists to avoid. The switch row is
+   * still offered in that state, and taking it writes `tuning.dj` — which is the
+   * existing, deliberate way an unpicked partner becomes a real one.
+   *
+   * It also makes `choosePartner`'s id comparison exactly right: a modification
+   * is only ever recorded against the id the tuning already carries, so "did the
+   * partner change" and "whose modification is this" cannot answer differently.
+   *
+   * A persona with an EMPTY `knows` teaches nothing either — `djKnows` reads it as
+   * at-home-anywhere already, and recording media would turn "anywhere" into
+   * "only these" the moment `withKnows` applied them. `withKnows` refuses that
+   * too; this avoids storing a field whose only effect would be to be ignored.
+   */
+  if (dj && dj.id === tuning.dj && dj.knows.length > 0) {
+    const teach = want.filter(m => !dj.knows.includes(m) && !(next.djKnows ?? []).includes(m))
+    if (teach.length > 0) next.djKnows = [...(next.djKnows ?? []), ...teach]
+  }
+  return next
+}
+
+/** The media asked for that this deployment can serve, or empty for no request. */
+export function askedMedia(tuning: Tuning, media: MediumId[]): MediumId[] {
+  return (tuning.replyIn ?? []).filter(m => media.includes(m))
 }
 
 /** The media this persona is at home in that this deployment can actually serve. */
@@ -1045,7 +1248,46 @@ export function normalizeTuning(raw: unknown, media: MediumId[]): Tuning {
   const src = raw as {
     shares?: unknown; weights?: unknown; axes?: unknown; scopes?: unknown
     continuation?: unknown; radio?: unknown; station?: unknown; notes?: unknown; voice?: unknown
-    dj?: unknown
+    dj?: unknown; replyIn?: unknown; djKnows?: unknown
+  }
+
+  /*
+   * The standing reply request, filtered against this deployment's media rather
+   * than merely type-checked.
+   *
+   * An id this deployment cannot serve is dropped instead of 400ing, which is the
+   * opposite of what the turn route does with a body `replyIn` — and the
+   * difference is the arrival path, not a disagreement. A body is a request being
+   * made right now by a caller who can be told it is impossible; this is a STORED
+   * row being read back, possibly written by an older deployment that served a
+   * medium this one does not. Refusing it would make a game unopenable on the
+   * strength of a field nobody is currently asking anything with.
+   *
+   * Left absent when nothing survives, so `replyIn` is never a present-but-empty
+   * array — the two mean the same thing and one spelling is easier to assert on.
+   */
+  if (Array.isArray(src.replyIn)) {
+    const asked = [...new Set(src.replyIn.filter(
+      (m): m is MediumId => typeof m === 'string' && media.includes(m as MediumId),
+    ))]
+    if (asked.length > 0) out.replyIn = asked
+  }
+
+  /*
+   * What the current partner has been taught, filtered the same way and left
+   * absent when nothing survives.
+   *
+   * Not cross-checked against `dj` here, even though it is meaningless without
+   * one. `normalizeTuning` has no roster — it validates `dj` by id pattern alone
+   * — so it cannot tell which media a persona already knew, and a stored pair
+   * where the partner has since been cleared is harmless: `withKnows` is a no-op
+   * on a null partner, and the next `choosePartner` deletes the field.
+   */
+  if (Array.isArray(src.djKnows)) {
+    const taught = [...new Set(src.djKnows.filter(
+      (m): m is MediumId => typeof m === 'string' && media.includes(m as MediumId),
+    ))]
+    if (taught.length > 0) out.djKnows = taught
   }
 
   /*
@@ -1170,6 +1412,18 @@ export function isNeutral(tuning: Tuning): boolean {
     && isUnscoped(tuning.scopes ?? {})
     // A chosen DJ reaches the prompt, so a tuning carrying one says something.
     && !tuning.dj
+    /*
+     * A standing reply request passes the same test the DJ does, and more
+     * directly than anything else in here: it becomes `answerIn`, which IS the
+     * reply enum the interpreter is handed. A tuning that narrows the set of
+     * media an answer may be in is not saying nothing.
+     *
+     * It is NOT in `describeTuning` for the matching reason — `answerIn` already
+     * carries it to the prompt as the enum, and describing it in prose as well
+     * would hand the model the same instruction twice with two chances to
+     * disagree with itself.
+     */
+    && (tuning.replyIn ?? []).length === 0
     // Included because this function's contract is "says nothing to the
     // interpreter", and a note is the most direct thing in here that speaks to it.
     // `continuation` is excluded on exactly the same test and gets the opposite
@@ -1218,6 +1472,19 @@ export function isStarting(tuning: Tuning, media: MediumId[], coreMedia: MediumI
   if (stationOf(tuning) !== stationOf(start)) return false
   if (!isUnscoped(tuning.scopes ?? {})) return false
   if ((tuning.notes ?? '').trim() !== start.notes) return false
+  /*
+   * Compared against `start` rather than tested for emptiness, even though
+   * `startingTuning` never sets one. That keeps this function a comparison all
+   * the way down — if a game's own default ever did come with a standing request,
+   * a player who had not touched it would still read as unmodified, which is this
+   * function's whole promise.
+   *
+   * It matters that this is here: "Back to the default" rebuilds from
+   * `startingTuning` and so withdraws the request, which is right — but a reset
+   * button that stayed hidden while a request stood would leave the player no way
+   * to reach the state it restores.
+   */
+  if ((tuning.replyIn ?? []).join(',') !== (start.replyIn ?? []).join(',')) return false
   if (media.some(m => shareOf(tuning, m) !== shareOf(start, m))) return false
   return ALL_AXIS_IDS.every(id => axisValue(tuning, id) === axisValue(start, id))
 }
