@@ -267,6 +267,28 @@ You can also discuss their suggested feed and their maths practice when the sect
   if (!apiKey) return NextResponse.json({ error: 'No AI API key configured' }, { status: 500 })
 
   /**
+   * The output budget. Was 1024, which searching broke.
+   *
+   * Measured against production on 2026-12-13, first live turn after the search
+   * tool shipped: asked for a reading sequence on the astrolabe, the librarian
+   * made its two searches, correctly judged the results to be essay-mill pages
+   * and shop listings, and was cut off mid-sentence — "Nothing there is" — with
+   * `additions: []`. A correct refusal, truncated into an unreadable one.
+   *
+   * 1024 was right for a chat turn and is not right for this one. The default
+   * model is a reasoning model whose thinking counts against the same budget
+   * (`CHAT_MODEL` falls back to the `MODEL_PIN`, deepseek flash, which is also
+   * documented as thinking up to whatever cap it is given), and a turn that
+   * searched has twenty candidates with snippets to sort before it writes a
+   * word. The answer is the part that gets squeezed out.
+   *
+   * It applies to every round rather than only the ones after a tool result:
+   * the round that decides WHETHER to search reasons about the same question,
+   * and a truncated tool call is a worse failure than a truncated sentence.
+   */
+  const MAX_ANSWER_TOKENS = 2048
+
+  /**
    * One model call: the provider fallback, the tool retry, and the billing.
    *
    * ── WHY A TOOL-LESS RETRY SITS INSIDE THE FALLBACK CHAIN ─────────────────
@@ -304,7 +326,7 @@ You can also discuss their suggested feed and their maths practice when the sect
       method: 'POST',
       headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model, max_tokens: 1024, messages: convo,
+        model, max_tokens: MAX_ANSWER_TOKENS, messages: convo,
         ...(withTools && roundTools ? { tools: roundTools, tool_choice: 'auto' } : {}),
         ...(or ? { usage: { include: true } } : {}),
       }),
