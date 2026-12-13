@@ -444,8 +444,25 @@ export async function runSearch(userId: string, rawQuery: string): Promise<strin
     results = await search(userId, query)
   } catch (e) {
     if (e instanceof SearchUnavailable) {
-      return `The web search is unavailable (${e.message}). Tell them you could not look, `
-        + 'rather than answering as though you had.'
+      /*
+       * THE PROVIDER'S REASON GOES TO THE LOG, NOT INTO THE ANSWER.
+       *
+       * It used to be interpolated into the tool result, and a tool result is
+       * reader-facing by one short hop — the model writes its answer from it.
+       * Observed live on 2026-12-13, when the Jina account ran out of credit
+       * mid-session: the librarian told the reader, accurately and uselessly,
+       * that the search failed because of an "account balance". Whose? Theirs,
+       * as far as anyone reading it can tell. It is the operator's, it is not
+       * their problem, and it is not information they can act on.
+       *
+       * The model is still told the truth — that it could not look and must not
+       * answer as though it had — which is the part that governs what it says.
+       * The diagnosable half stays where the person who can fix it will look.
+       */
+      console.error('[librarian] web search unavailable:', e.message)
+      return 'The web search did not run — it is unavailable right now. Tell them you could '
+        + 'not look, plainly and without a reason they cannot act on, and answer from what you '
+        + 'already have rather than as though you had searched.'
     }
     throw e
   }
