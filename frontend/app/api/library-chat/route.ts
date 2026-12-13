@@ -424,6 +424,21 @@ You can also discuss their suggested feed and their maths practice when the sect
           ? `this message has already used its ${MAX_SEARCHES_PER_TURN} searches`
           : 'searching needs a signed-in reader to bill it to'}. `
           + 'Answer from what you have and say that you stopped looking.'
+      } else if (name === PROPOSE_TOOL && canAdd && additions.length >= MAX_PROPOSALS) {
+        /*
+         * The cap, named as the cap.
+         *
+         * The round gate above stops a FOURTH round reaching for the tool, but
+         * a model answering "pull together a reading sequence" emits its calls
+         * in parallel inside ONE message — so the cap is hit here, several
+         * calls into a single round, and this is the only place that can say
+         * so. Rolling it into the validation message below would tell the model
+         * its url was malformed when the url was fine, and the prose it then
+         * wrote would be wrong about the wrong thing.
+         */
+        result = `Not offered: ${MAX_PROPOSALS} is the most that can be put forward in one `
+          + 'message and that many are already there. Say what the next ones in the sequence '
+          + 'would be in your answer, and offer them if they ask.'
       } else if (name === PROPOSE_TOOL && canAdd) {
         /*
          * Validated HERE, at the moment of the call, rather than once at the

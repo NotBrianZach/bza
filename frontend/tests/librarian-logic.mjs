@@ -575,6 +575,16 @@ test('the prompt forbids claiming an addition that has not happened', () => {
   assert(/button/i.test(said), 'it is not told that the proposal is a button')
 })
 
+test('the cap on proposals is stated, not silently enforced', () => {
+  // "Pull together a reading sequence" is a first-class ask and the one that
+  // reaches the cap, so the model has to know the number. Unstated, it promises
+  // six texts and the reader gets four buttons — prose and buttons disagreeing,
+  // which is the single thing this feature is arranged to prevent.
+  const said = A.describeAcquisition({ canSearch: true, canAdd: true })
+  assert(said.includes(String(A.MAX_PROPOSALS)), 'the proposal cap is not in the prompt')
+  assert(/sequence/i.test(said), 'nothing tells it that a sequence wants an order')
+})
+
 test('a surface that cannot add is told to hand over a link instead', () => {
   const said = A.describeAcquisition({ canSearch: true, canAdd: false })
   assert(/\/upload/.test(said), 'the reader-sidebar case must point somewhere real')

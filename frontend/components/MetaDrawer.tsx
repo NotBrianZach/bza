@@ -680,8 +680,9 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
                         'What themes connect my books?',
                         // Trailing space and no question mark on purpose: this
                         // one is a half-written sentence to finish, not a
-                        // question to send. The subject is the reader's.
-                        'Find me something to read about ',
+                        // question to send. The subject is the reader's, and
+                        // it is the same text the home page's button seeds.
+                        'Pull together a reading sequence on ',
                         'What have I read about machine learning?',
                         'How do my books relate to each other?',
                       ].map(s => (

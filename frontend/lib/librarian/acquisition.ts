@@ -213,7 +213,18 @@ export function describeAcquisition(opts: { canSearch: boolean; canAdd: boolean 
       'Only offer a URL that leads to the text itself: a Gutenberg or archive copy, a paper, '
       + 'an article, a wiki page. Not a bookshop, not a review, not a search page, not a '
       + 'paywall you cannot see behind. If the best you can find is a page ABOUT the text, say '
-      + 'that instead of offering it. One or two proposals is a recommendation; six is a dump.',
+      + 'that instead of offering it.',
+      '',
+      'ASKED FOR A SEQUENCE, GIVE A SEQUENCE. "Pull together a reading sequence on X" wants '
+      + 'several texts in an ORDER, not a pile: call the tool once per text in reading order, '
+      + 'and in your answer say what each one needs you to have read first and what it adds. '
+      + 'Use what is already in their library as the starting point where it belongs there — a '
+      + 'sequence that begins with a book they have read is a better sequence, and you can see '
+      + 'which those are. For anything else, one or two is a recommendation and six is a dump.',
+      '',
+      `You can offer at most ${MAX_PROPOSALS} per message, so do not promise a longer list than `
+      + 'that — the ones past the limit are refused and the reader sees no button for them. '
+      + 'If the sequence is genuinely longer, give the first few and say what comes after.',
     )
   } else if (opts.canSearch) {
     lines.push(

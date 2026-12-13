@@ -1642,15 +1642,24 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                                  button cannot know what they want to read, and
                                  sending a generic "find me something" would
                                  spend a 20-second web search on a question
-                                 nobody asked. */
-                              setMetaDrawerSeed('Find me something to read about ')
+                                 nobody asked.
+
+                                 A SEQUENCE rather than a text, because that is
+                                 the thing this librarian can do that a search
+                                 box cannot: it already holds the library and
+                                 the practice state, so it can put the three or
+                                 four it finds in an order and say what each one
+                                 needs you to have read first. "Find me
+                                 something" asks it to be a worse search
+                                 engine. */
+                              setMetaDrawerSeed('Pull together a reading sequence on ')
                               setMetaDrawerOpen(true)
                             }}
                             className="btn btn-secondary text-sm whitespace-nowrap"
-                            title="Ask the librarian to find something and add it for you"
+                            title="Ask the librarian to pull together a reading sequence and add it for you"
                           >
                             <BookOpen size={16} className="mr-1.5" />
-                            Find one with the librarian
+                            Pull together a reading sequence
                           </button>
                         )}
                       </div>
