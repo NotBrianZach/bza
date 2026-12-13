@@ -646,6 +646,32 @@ test('a text already on the shelf is not offered again', () => {
     'the dedupe refused an unrelated text')
 })
 
+test('an answer that promises a button is spotted, and ordinary prose is not', () => {
+  // The live turn this exists for: with the search account out of credit, the
+  // librarian wrote a good four-step sequence, said "buttons below", and had
+  // never called the proposal tool at all. The route re-asks when this fires
+  // and nothing was offered.
+  for (const said of [
+    "I've put buttons on the two I'm confident about — buttons below.",
+    'Press the button below to add it.',
+    'I can add them to your library if you like.',
+    'Click below to add this one.',
+  ]) {
+    assert(A.claimsAButton(said), `missed a promised button: "${said}"`)
+  }
+
+  // And must NOT fire on prose about a link in the answer itself, or about
+  // adding in general — each false positive is a wasted model call.
+  for (const said of [
+    'Click the Wikipedia link above for the transmission history.',
+    'You could add a book like this through Upload.',
+    'Middlemarch connects to three things you have already read.',
+    '',
+  ]) {
+    assert(!A.claimsAButton(said), `wrongly flagged ordinary prose: "${said}"`)
+  }
+})
+
 test('a batch is capped and deduped against itself', () => {
   const many = Array.from({ length: A.MAX_PROPOSALS + 3 }, (_, i) => ({
     url: `https://example.com/${i}`, title: `Book ${i}`, why: '', contentType: 'essay',

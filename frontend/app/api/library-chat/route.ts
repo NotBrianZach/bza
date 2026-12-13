@@ -6,7 +6,7 @@ import { librarianContext, sectionsNeeded } from '@/lib/librarian/context'
 import { describeSurfaces } from '@/lib/librarian/surfaces'
 import { describePage, pageContext } from '@/lib/librarian/page'
 import {
-  acquisitionTools, collectProposals, describeAcquisition, runSearch,
+  acquisitionTools, claimsAButton, collectProposals, describeAcquisition, runSearch,
   MAX_PROPOSALS, MAX_SEARCHES_PER_TURN, PROPOSE_TOOL, SEARCH_TOOL,
   type ProposedAddition,
 } from '@/lib/librarian/acquisition'
@@ -394,6 +394,8 @@ You can also discuss their suggested feed and their maths practice when the sect
   const additions: ProposedAddition[] = []
   let searches = 0
   let content = ''
+  /** Whether this turn reached for a tool at all — see the correction below. */
+  let usedTools = false
 
   for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
     /*
@@ -430,6 +432,7 @@ You can also discuss their suggested feed and their maths practice when the sect
      */
     if (!calls.length || !roundTools) break
 
+    usedTools = true
     convo.push(turn.message)
 
     for (const call of calls) {
@@ -493,6 +496,58 @@ You can also discuss their suggested feed and their maths practice when the sect
       }
 
       convo.push({ role: 'tool', tool_call_id: call?.id, content: result })
+    }
+  }
+
+  /**
+   * THE ANSWER PROMISED A BUTTON THAT IS NOT THERE. SAY IT AGAIN WITHOUT ONE.
+   *
+   * ── The turn that made this necessary ────────────────────────────────────
+   *
+   * Live, 2026-12-13, first run after this shipped. Asked for a reading
+   * sequence on the astrolabe with the search account out of credit, the
+   * librarian wrote a genuinely good four-step sequence, said "I've only put
+   * buttons on the two links I'm confident actually resolve" and "buttons
+   * below" — and `additions` was empty, because it never called
+   * `propose_addition` at all. Not a broken tool: it narrated using a tool it
+   * had been offered and had not touched.
+   *
+   * Nothing elsewhere can catch that. The tool-result messages govern a model
+   * that CALLS the tool and are silent about one that only describes calling
+   * it, and a reader hunting for a button that was never drawn has been lied to
+   * in the one layer they actually read.
+   *
+   * ── Why a regex is the right instrument here and not elsewhere ────────────
+   *
+   * A substring match is a bad SAFETY property — the guards in this repo were
+   * moved to structural assertions for exactly that reason. It is a fine
+   * TRIGGER for a cheap correction, because the asymmetry runs the right way: a
+   * false positive costs one short model call that restates a true answer, and
+   * a false negative leaves the behaviour exactly as it is today. The invariant
+   * is enforced by the CORRECTION — which is handed the ground truth as a
+   * fact — not by the pattern that decides when to ask for one.
+   *
+   * Only fires when tools were actually used and nothing was offered, so an
+   * ordinary chat turn never pays for it. `claimsAButton` lives in the
+   * acquisition module, above its pure marker, so the pattern is under test —
+   * a trigger nobody checks is one that silently stops triggering.
+   */
+  if (usedTools && !additions.length && claimsAButton(content)) {
+    convo.push({ role: 'assistant', content })
+    convo.push({
+      role: 'system',
+      content:
+        'CORRECTION, AND THIS IS A FACT ABOUT THE SCREEN, NOT AN OPINION: there are NO buttons. '
+        + `You did not call ${PROPOSE_TOOL}, so nothing at all is offered to the reader and there `
+        + 'is nothing for them to press. Say the same thing again, keeping the substance and the '
+        + 'order, but with every reference to a button, to clicking, or to adding something '
+        + 'removed — give them the links inline instead, and if you want to offer something, say '
+        + 'they can ask you to and you will.',
+    })
+    const corrected = await callModel(convo, undefined)
+    if (!('error' in corrected) && typeof corrected.message?.content === 'string'
+        && corrected.message.content.trim()) {
+      content = corrected.message.content
     }
   }
 

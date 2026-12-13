@@ -383,6 +383,30 @@ export function collectProposals(
   return { additions, dropped }
 }
 
+/**
+ * Does this answer tell the reader to press something?
+ *
+ * Used by the route to decide whether an answer that offered NOTHING needs
+ * saying again — see the correction pass there for the live turn that made it
+ * necessary, where the librarian wrote "buttons below" having never called the
+ * tool.
+ *
+ * A bare `click` is deliberately absent. "Click the Wikipedia link" is ordinary
+ * prose about a link in the answer itself, and matching it would spend a
+ * correction call on a turn that said nothing untrue. The same goes for "add" on
+ * its own, which appears in every sentence about adding things to a library in
+ * general.
+ *
+ * This is a TRIGGER and not a guard, which is the only reason a pattern match is
+ * acceptable here at all: a false positive costs one short model call that
+ * restates a true answer, and a false negative leaves today's behaviour. What
+ * enforces the invariant is the correction itself, which is handed the fact.
+ */
+export function claimsAButton(text: string): boolean {
+  return /\bbuttons?\b|\bclick (?:it|them|below|to add)|\badd (?:it|them|these|those)\b/i
+    .test(text ?? '')
+}
+
 /*
  * ── EVERYTHING ABOVE THIS LINE IS PURE ───────────────────────────────────
  *
