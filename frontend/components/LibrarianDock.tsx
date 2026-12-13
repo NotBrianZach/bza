@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { BookOpen, Loader2, Send, X } from 'lucide-react'
 import PersonaAvatar, { type AvatarState } from './PersonaAvatar'
+import AddProposal, { type Proposal } from './librarian/AddProposal'
 import { getModelChoice, getPersonaInfo, getPersonaPrompt } from '@/lib/persona'
 import { pageContext } from '@/lib/librarian/page'
 import { authedFetch } from '@/lib/authedFetch'
@@ -43,7 +44,15 @@ import { supabase } from '@/lib/supabase'
  * strip: advertising a thing that answers 401 is worse than not advertising it.
  */
 
-interface Msg { role: 'user' | 'assistant'; content: string }
+/**
+ * `additions` hangs off the assistant turn that made them, not off the panel.
+ *
+ * So the buttons stay with the sentence that explains them. A single list on
+ * the panel would, three messages later, be offering a text in answer to a
+ * question nobody can still see — and each card keeps its own added/failed
+ * state, which only makes sense next to the turn it belongs to.
+ */
+interface Msg { role: 'user' | 'assistant'; content: string; additions?: Proposal[] }
 
 /** Where the dock keeps its open/closed state, so it survives a navigation. */
 const OPEN_KEY = 'bza-librarian-open'
@@ -255,11 +264,28 @@ export default function LibrarianDock() {
           // surfaces now get different blind notices for the same path and a
           // silent default is the wrong place for that distinction to live.
           surface: 'dock',
+          // This dock renders the proposal cards, so the librarian may offer
+          // an addition from here. See the `canAdd` note on the route: the
+          // capability is claimed by the surface that has the button, because
+          // a tool offered to a surface without one produces "I've added it"
+          // and nothing added.
+          canAdd: true,
         }),
       })
       const data = await res.json()
       if (data.error) { setError(data.error); return }
-      setMessages(m => [...m, { role: 'assistant', content: data.content ?? '' }])
+      const said = (data.content ?? '').trim()
+      const additions: Proposal[] | undefined = Array.isArray(data.additions) && data.additions.length
+        ? data.additions
+        : undefined
+      setMessages(m => [...m, {
+        role: 'assistant',
+        // A turn that put a text forward and said nothing is legitimate — the
+        // card carries its own title and reason. A turn with neither is not,
+        // and says so rather than rendering an empty bubble.
+        content: said || (additions ? '' : 'No answer came back.'),
+        additions,
+      }])
     } catch {
       setError('That did not go through. Try again.')
     } finally {
@@ -371,7 +397,8 @@ export default function LibrarianDock() {
       <div className="flex-1 overflow-y-auto px-3 py-2 space-y-2">
         {messages.length === 0 && (
           <p className="text-[11px] text-gray-400 dark:text-gray-500 leading-relaxed">
-            Ask about {here.label}, your library, your feed or your practice.
+            Ask about {here.label}, your library, your feed or your practice — or ask it to find
+            something new, and it will search and offer to add it.
             {/* The limitation stated to the person as well as to the model. The
                 prompt stops it inventing; this stops them asking a question it
                 is going to have to refuse. */}
@@ -381,13 +408,22 @@ export default function LibrarianDock() {
         {messages.map((m, i) => (
           <div key={i} className={m.role === 'user' ? 'text-right' : 'flex items-start gap-1.5'}>
             {m.role === 'assistant' && <DockFace state="idle" size="sm" />}
-            <p className={`inline-block text-xs leading-relaxed whitespace-pre-wrap rounded-xl px-2.5 py-1.5 ${
-              m.role === 'user'
-                ? 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900 text-left'
-                : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
-            }`}>
-              {m.content}
-            </p>
+            {/* The bubble and its proposals in one column, so the cards sit
+                under the sentence rather than beside the avatar. */}
+            <div className={m.role === 'user' ? '' : 'min-w-0 flex-1'}>
+              {m.content && (
+                <p className={`inline-block text-xs leading-relaxed whitespace-pre-wrap rounded-xl px-2.5 py-1.5 ${
+                  m.role === 'user'
+                    ? 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900 text-left'
+                    : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
+                }`}>
+                  {m.content}
+                </p>
+              )}
+              {m.additions?.map(a => (
+                <AddProposal key={a.url} proposal={a} compact />
+              ))}
+            </div>
           </div>
         ))}
         {busy && (

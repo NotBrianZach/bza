@@ -5,6 +5,11 @@ import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 import { librarianContext, sectionsNeeded } from '@/lib/librarian/context'
 import { describeSurfaces } from '@/lib/librarian/surfaces'
 import { describePage, pageContext } from '@/lib/librarian/page'
+import {
+  acquisitionTools, collectProposals, describeAcquisition, runSearch,
+  MAX_PROPOSALS, MAX_SEARCHES_PER_TURN, PROPOSE_TOOL, SEARCH_TOOL,
+  type ProposedAddition,
+} from '@/lib/librarian/acquisition'
 
 /**
  * The librarian.
@@ -44,13 +49,22 @@ interface BookContext {
   title: string
   summary?: string
   content_type?: string
+  /**
+   * Where this book was imported from, when it was imported from anywhere.
+   *
+   * Not shown to the model and not part of the prompt — it exists so a proposed
+   * addition can be checked against what is already on the shelf. Optional
+   * because most books have no source url at all (an uploaded PDF has none) and
+   * because the dock sends no book list whatsoever.
+   */
+  sourceUrl?: string
 }
 
 export async function POST(req: NextRequest) {
   const {
     messages, books, concepts, personaPrompt,
     model: requestModel, provider: requestProvider,
-    includeFeed, includePractice, pathname, surface, reading,
+    includeFeed, includePractice, pathname, surface, reading, canAdd,
   }: {
     messages: ChatMessage[]
     books: BookContext[]
@@ -109,6 +123,17 @@ export async function POST(req: NextRequest) {
      * thing a model fills in for itself.
      */
     reading?: { bookId: number; page?: number }
+    /**
+     * Whether THIS surface can execute an addition the librarian proposes.
+     *
+     * Declared by the caller, never defaulted on. The add is performed by the
+     * client — see the reasoning in lib/librarian/acquisition.ts — so a surface
+     * that does not render the proposal UI must not be offered the tool, or the
+     * librarian says "I've added it" and nothing is anywhere. The home drawer
+     * and the floating dock pass true; the reader's sidebar does not, and gets
+     * told to hand over a link instead.
+     */
+    canAdd?: boolean
   } = await req.json()
 
   if (!messages?.length) return NextResponse.json({ error: 'messages required' }, { status: 400 })
@@ -179,6 +204,18 @@ export async function POST(req: NextRequest) {
       'their library is the main reason they are asking you from inside it.'
     : ''
 
+  /**
+   * What this turn is allowed to go and do, as opposed to say.
+   *
+   * `canSearch` is the user id and not a flag: `search` bills the asker through
+   * `logUnitCall` and takes the id as a required argument, because there is no
+   * such thing as an unattributed paid search. So an anonymous caller — who
+   * cannot be billed and has no library to add to either — gets neither tool and
+   * no mention of them, which is the behaviour this route has always had.
+   */
+  const canSearch = !!userId
+  const tools = acquisitionTools({ canSearch, canAdd: !!canAdd })
+
   const systemPrompt = `You are a reading assistant helping a user explore and connect ideas across their personal library.${personaLine}
 
 Their library (${books.length} text${books.length !== 1 ? 's' : ''}):
@@ -186,6 +223,7 @@ ${bookList}
 
 ${conceptList ? `Relevant concepts from their library:\n${conceptList}\n` : ''}${extraContext ? `\n${extraContext}\n` : ''}${readingLine ? `\n${readingLine}\n` : ''}${page ? `\n${describePage(page)}\n` : ''}
 ${describeSurfaces()}
+${describeAcquisition({ canSearch, canAdd: !!canAdd })}
 
 Help them find connections between books, recall what they've read, explore ideas, and think deeper. When referencing content, cite the book title and page number. Keep responses concise and conversational.
 
@@ -228,28 +266,206 @@ You can also discuss their suggested feed and their maths practice when the sect
 
   if (!apiKey) return NextResponse.json({ error: 'No AI API key configured' }, { status: 500 })
 
-  let aiRes = await fetch(apiUrl, {
-    method: 'POST',
-    headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: modelId, max_tokens: 1024, messages: aiMessages, ...(useOpenRouter ? { usage: { include: true } } : {}) }),
-  })
-
-  // Fallback: if OpenRouter fails, try OpenAI
-  if (!aiRes.ok && useOpenRouter && openaiKey) {
-    aiRes = await fetch('https://api.openai.com/v1/chat/completions', {
+  /**
+   * One model call: the provider fallback, the tool retry, and the billing.
+   *
+   * ── WHY A TOOL-LESS RETRY SITS INSIDE THE FALLBACK CHAIN ─────────────────
+   *
+   * `CHAT_MODEL` is a pin (`deepseek/deepseek-v4.1-flash-1017`) and the model
+   * is also overridable per user from settings, so the set of models this route
+   * reaches is not knowable from here. Some of them do not do tool calls, and a
+   * provider's answer to `tools` on a model that cannot is a 4xx on the whole
+   * request — the librarian would stop answering at all, for everybody on that
+   * model, the moment this shipped.
+   *
+   * That is not hypothetical here. This exact route was broken in production on
+   * 2026-12-09 by `usage: { include: true }`, a field OpenRouter wants and
+   * OpenAI rejects with a 400; tsc, lint and the guard suite were all green.
+   * So the request that carries a new field retries once without it, and a
+   * reader on a tool-less model gets the librarian they had yesterday instead
+   * of an error.
+   *
+   * A model-capability allowlist was the alternative and was rejected: it would
+   * be a copy of a fact that lives at two providers and changes without notice,
+   * and when it went stale it would fail in this same total way.
+   *
+   * Every successful call is billed, including the mid-loop ones. A turn that
+   * searched and then answered is three model calls plus a Jina query, and a
+   * route that booked only the last of them would make the expensive shape of
+   * this feature the invisible one.
+   */
+  const callModel = async (
+    convo: unknown[],
+    roundTools: unknown[] | undefined,
+  ): Promise<{ message: any } | { error: string }> => {
+    const send = (
+      url: string, key: string, model: string, or: boolean, withTools: boolean,
+    ) => fetch(url, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${openaiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'gpt-4o-mini', max_tokens: 1024, messages: aiMessages }),
+      headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model, max_tokens: 1024, messages: convo,
+        ...(withTools && roundTools ? { tools: roundTools, tool_choice: 'auto' } : {}),
+        ...(or ? { usage: { include: true } } : {}),
+      }),
     })
+
+    const attempts: { url: string; key: string; model: string; or: boolean; withTools: boolean }[] = [
+      { url: apiUrl, key: apiKey, model: modelId, or: useOpenRouter, withTools: true },
+    ]
+    // The tool-less retry, on the same provider and model. Only worth making
+    // when there were tools to drop.
+    if (roundTools) {
+      attempts.push({ url: apiUrl, key: apiKey, model: modelId, or: useOpenRouter, withTools: false })
+    }
+    // The pre-existing OpenAI fallback, unchanged in effect: if OpenRouter is
+    // down, gpt-4o-mini answers. It keeps the tools because it has always
+    // supported them — this attempt is for a provider outage, not a capability.
+    if (useOpenRouter && openaiKey) {
+      attempts.push({
+        url: 'https://api.openai.com/v1/chat/completions',
+        key: openaiKey, model: 'gpt-4o-mini', or: false, withTools: true,
+      })
+    }
+
+    let lastStatus = 0
+    let lastBody: any = {}
+    for (const a of attempts) {
+      const res = await send(a.url, a.key, a.model, a.or, a.withTools)
+      if (res.ok) {
+        const data = await res.json()
+        if (userId) await logProviderCall(userId, data, { model: a.model, endpoint: 'library-chat' })
+        return { message: data.choices?.[0]?.message ?? {} }
+      }
+      lastStatus = res.status
+      lastBody = await res.json().catch(() => ({}))
+    }
+    return { error: lastBody?.error?.message ?? `AI error (${lastStatus})` }
   }
 
-  if (!aiRes.ok) {
-    const err = await aiRes.json().catch(() => ({}))
-    return NextResponse.json({ error: (err as any)?.error?.message ?? `AI error (${aiRes.status})` }, { status: 500 })
+  /**
+   * The urls and titles already on this reader's shelf, so nothing is offered
+   * twice.
+   *
+   * Both, because neither alone is enough: a search engine hands back a
+   * different copy of the same public-domain text under a different url, and a
+   * reader can rename a book to something a title match would never see. The
+   * dock sends an empty book list by design (it has not loaded the library),
+   * so there the dedupe genuinely cannot run — the proposal still names what it
+   * is, and a reader who already owns it declines it.
+   */
+  const have = books?.map(b => b.sourceUrl).filter((u): u is string => !!u) ?? []
+  const haveTitles = books?.map(b => b.title).filter(Boolean) ?? []
+
+  /**
+   * How many assistant turns may reach for a tool before the librarian is made
+   * to answer in prose.
+   *
+   * Three, which is one search, a second search when the first missed, and a
+   * round to put something forward. The cap is not about correctness but about
+   * the clock: a Jina query took 23.5s and 9.9s when measured, and this is the
+   * one caller of it that somebody is sitting and waiting for.
+   */
+  const MAX_TOOL_ROUNDS = 3
+
+  const convo: any[] = [...aiMessages]
+  const additions: ProposedAddition[] = []
+  let searches = 0
+  let content = ''
+
+  for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
+    /*
+     * Rebuilt per round rather than hoisted, so a turn that has spent its
+     * searches can still put a text forward. Hoisting it made the two caps one
+     * cap, and the shape that produced was a librarian that found something on
+     * its last search and then had no way to offer it.
+     *
+     * The final round offers nothing, which is what forces prose out of a model
+     * that would otherwise keep calling.
+     */
+    const roundTools = round < MAX_TOOL_ROUNDS
+      ? acquisitionTools({
+          canSearch: canSearch && searches < MAX_SEARCHES_PER_TURN,
+          canAdd: !!canAdd && additions.length < MAX_PROPOSALS,
+        })
+      : undefined
+
+    const turn = await callModel(convo, roundTools)
+    if ('error' in turn) return NextResponse.json({ error: turn.error }, { status: 500 })
+
+    const calls: any[] = turn.message?.tool_calls ?? []
+    // Kept whenever it is there, not only on the last round: a model that
+    // explains itself and then calls a tool has already said the useful part,
+    // and dropping it left the reader with buttons and no sentence.
+    if (typeof turn.message?.content === 'string' && turn.message.content.trim()) {
+      content = turn.message.content
+    }
+    /*
+     * `!roundTools` ends it as surely as an empty call list. A model can emit a
+     * tool call in a round where none were offered, and running one would spend
+     * a paid search whose result nothing would ever read — this loop is over,
+     * so there is no further call to feed it to.
+     */
+    if (!calls.length || !roundTools) break
+
+    convo.push(turn.message)
+
+    for (const call of calls) {
+      const name = call?.function?.name
+      let args: any = {}
+      try { args = JSON.parse(call?.function?.arguments ?? '{}') } catch { args = {} }
+
+      let result: string
+      if (name === SEARCH_TOOL && canSearch && searches < MAX_SEARCHES_PER_TURN) {
+        searches++
+        result = await runSearch(userId!, String(args?.query ?? ''))
+      } else if (name === SEARCH_TOOL) {
+        result = `No search was made: ${canSearch
+          ? `this message has already used its ${MAX_SEARCHES_PER_TURN} searches`
+          : 'searching needs a signed-in reader to bill it to'}. `
+          + 'Answer from what you have and say that you stopped looking.'
+      } else if (name === PROPOSE_TOOL && canAdd) {
+        /*
+         * Validated HERE, at the moment of the call, rather than once at the
+         * end — so a rejection can be told to the model while it can still act
+         * on it. Validating afterwards produced the one bad outcome this whole
+         * design is arranged against: prose promising a button, and no button.
+         */
+        const { additions: ok } = collectProposals([args], {
+          // Both lists grown with what this turn has already accepted, not just
+          // seeded from the shelf. Two tool calls in one message proposing two
+          // copies of the same text is the ordinary case, not an edge one.
+          have: [...have, ...additions.map(a => a.url)],
+          haveTitles: [...haveTitles, ...additions.map(a => a.title)],
+        })
+        if (ok.length) {
+          additions.push(...ok)
+          result = `Offered to the reader as a button for "${ok[0].title}". It is NOT in their `
+            + 'library yet. Mention that you can add it, not that you have.'
+        } else {
+          result = 'Not offered: the url must be http(s) and lead to the text itself, the title '
+            + 'must not be empty, the type must be one of the listed ones, and it must not '
+            + 'already be on their shelf. Do not tell them you offered it. Say what you found '
+            + 'and give them the link in your answer instead.'
+        }
+      } else if (name === PROPOSE_TOOL) {
+        result = 'Nothing was offered: this surface cannot add to the library. Give them the '
+          + 'link and point at [Upload](/upload) instead.'
+      } else {
+        result = `Unknown tool "${name}". Answer in prose.`
+      }
+
+      convo.push({ role: 'tool', tool_call_id: call?.id, content: result })
+    }
   }
 
-  const data = await aiRes.json()
-  const content = data.choices?.[0]?.message?.content ?? ''
-  if (userId) await logProviderCall(userId, data, { model: modelId, endpoint: 'library-chat' })
-  return NextResponse.json({ content })
+  /*
+   * `additions` rides alongside the prose rather than inside it.
+   *
+   * A url in a sentence is a thing to copy into the upload page; a url in this
+   * array is a button. Both are returned because the prose is what says WHY and
+   * the button is what acts, and a surface that cannot render the buttons still
+   * gets an answer it can show (see `canAdd`).
+   */
+  return NextResponse.json({ content, additions })
 }

@@ -71,8 +71,11 @@ const GROUPS: {
     // No "Library" link: the library is this page, and the band renders it
     // directly below. It used to point at /dashboard, which held an earlier,
     // smaller version of what is here now.
+    // "Add a book" is no longer here. It is a BUTTON in the band body, beside
+    // the librarian's version of the same action — see the block that renders
+    // them. Leaving it in this row as well would be the same destination
+    // offered twice, a few centimetres apart.
     links: [
-      { label: 'Add a book', href: '/upload' },
       { label: 'Reader settings', href: '/settings' },
     ],
     empty: 'Nothing here yet — add a book to get started.',
@@ -290,6 +293,15 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
   const [cardSizes, setCardSizes] = useState<CardSizes>(DEFAULT_CARD_SIZES)
   const [metaDrawerOpen, setMetaDrawerOpen] = useState(false)
   const [metaDrawerTab, setMetaDrawerTab] = useState<'chat' | null>(null)
+  /**
+   * The question the drawer should open with, when something opened it to ask
+   * one.
+   *
+   * Cleared by every other opener for the same reason `metaDrawerTab` is: the
+   * drawer is kept mounted and toggled, so a value left standing would arrive
+   * with the next person who opened it for something else entirely.
+   */
+  const [metaDrawerSeed, setMetaDrawerSeed] = useState<string | null>(null)
   const [searchResults, setSearchResults] = useState<Array<{ bookId: number; bookTitle: string; page: number; snippet: string }>>([])
   const [searching, setSearching] = useState(false)
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -344,6 +356,9 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
     const claim = (e: Event) => {
       e.preventDefault()
       setMetaDrawerTab('chat')
+      // Cleared, so somebody who pressed the corner button does not find
+      // "Find me something to read about" waiting in the box.
+      setMetaDrawerSeed(null)
       setMetaDrawerOpen(true)
     }
     window.addEventListener('bza:open-librarian', claim)
@@ -1030,7 +1045,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                     /* Cleared, so the drawer's own button lands where it
                        always did rather than on whatever the dock last asked
                        for. */
-                    onClick={() => { setMetaDrawerTab(null); setMetaDrawerOpen(o => !o) }}
+                    onClick={() => { setMetaDrawerTab(null); setMetaDrawerSeed(null); setMetaDrawerOpen(o => !o) }}
                     title="Librarian"
                     className={`btn btn-secondary text-sm flex items-center gap-1.5 relative ${metaDrawerOpen ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-300 text-indigo-700 dark:text-indigo-300' : ''}`}
                   >
@@ -1074,12 +1089,19 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                 )}
               </div>
 
-              {/* Add button — always visible */}
-              <Link href="/upload" className="btn btn-primary text-sm sm:text-base whitespace-nowrap">
-                <Plus size={18} className="mr-1 sm:mr-2" />
-                <span className="hidden sm:inline">Add</span>
-                <span className="sm:hidden">Add</span>
-              </Link>
+              {/* THE "ADD" BUTTON WAS HERE, and it was the most prominent
+                  control on the page.
+
+                  Adding a text is a Read-band action: it puts a book on the
+                  shelf the Read band renders, and it does nothing for Play or
+                  Learn. Sitting in the page header it read as the one thing
+                  this app is for, to a reader whose next move might as well
+                  have been a correlation game or a problem set.
+
+                  It has not been dropped — it has moved to where the thing it
+                  acts on lives, as a pair of buttons under the Read heading,
+                  which is also where the librarian's version of it could go
+                  and the header had no room for. See the band body below. */}
 
               {/* Mobile hamburger menu */}
               <div className="relative sm:hidden">
@@ -1095,7 +1117,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                     <div className="absolute right-0 top-full mt-1 z-50 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg py-2 min-w-[200px]">
                       {isAuthenticated && (
                         <button
-                          onClick={() => { setMetaDrawerTab(null); setMetaDrawerOpen(o => !o); setMobileMenuOpen(false) }}
+                          onClick={() => { setMetaDrawerTab(null); setMetaDrawerSeed(null); setMetaDrawerOpen(o => !o); setMobileMenuOpen(false) }}
                           className="w-full text-left px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2"
                         >
                           <BookOpen size={15} /> Librarian
@@ -1588,6 +1610,51 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
 
                 {open && (
                   <div className="pb-6">
+                    {/*
+                      * THE TWO WAYS TO PUT SOMETHING ON THE SHELF.
+                      *
+                      * Buttons rather than two more entries in the quick-link
+                      * row below, and only in this band. The row below is
+                      * navigation — "here is where that lives" — and these two
+                      * are the actions the band exists to make possible. The
+                      * `Add a book` link that used to be in that row is gone,
+                      * because the same destination offered twice four
+                      * centimetres apart is the duplicate-search-box problem
+                      * this page already had once.
+                      *
+                      * The librarian one is signed-in only, and so is the
+                      * drawer it opens: MetaDrawer is mounted under
+                      * `isAuthenticated` and the chat answers 401 without a
+                      * session. A button that opened nothing would be worse
+                      * than no button.
+                      */}
+                    {group.id === 'read' && (
+                      <div className="flex flex-wrap items-center gap-2 mb-4 pl-8">
+                        <Link href="/upload" className="btn btn-primary text-sm whitespace-nowrap">
+                          <Plus size={16} className="mr-1.5" />
+                          Add a book
+                        </Link>
+                        {isAuthenticated === true && (
+                          <button
+                            onClick={() => {
+                              setMetaDrawerTab('chat')
+                              /* Half a sentence, left for them to finish. The
+                                 button cannot know what they want to read, and
+                                 sending a generic "find me something" would
+                                 spend a 20-second web search on a question
+                                 nobody asked. */
+                              setMetaDrawerSeed('Find me something to read about ')
+                              setMetaDrawerOpen(true)
+                            }}
+                            className="btn btn-secondary text-sm whitespace-nowrap"
+                            title="Ask the librarian to find something and add it for you"
+                          >
+                            <BookOpen size={16} className="mr-1.5" />
+                            Find one with the librarian
+                          </button>
+                        )}
+                      </div>
+                    )}
                     {/* Quick links only when open. On a collapsed row they would
                         compete with the heading for the same click. */}
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-5 pl-8">
@@ -1664,6 +1731,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
           onClose={() => setMetaDrawerOpen(false)}
           dueCardCount={dueCardCount}
           openOnTab={metaDrawerTab}
+          seedChat={metaDrawerSeed}
         />
       )}
     </div>

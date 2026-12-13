@@ -256,7 +256,13 @@ export function FileTab({
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
           Content Type
         </label>
-        <div className="grid grid-cols-5 gap-2">
+        {/* 2 / 3 / 5 by width. A flat `grid-cols-5` gave each cell ~56px on a
+            390px phone, which is narrower than "Biography" — so the label and
+            its description overlapped the neighbouring cell and the row read as
+            garbled text rather than as ten choices. Every other grid in the app
+            is already responsive; these three (here and twice in UrlTab) were
+            the outliers rendering the same CONTENT_TYPE_OPTIONS. */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
           {CONTENT_TYPE_OPTIONS.map(({ value, label, desc }) => (
             <button
               key={value}

@@ -13,6 +13,7 @@ import PersonaAvatar from './PersonaAvatar'
 // WikiUpdate import removed — Updates section deleted
 import type { Flashcard } from '@/lib/queries/flashcards'
 import { authedFetch } from '@/lib/authedFetch'
+import AddProposal, { type Proposal } from './librarian/AddProposal'
 
 interface MetaDrawerProps {
   books: Book[]
@@ -32,11 +33,32 @@ interface MetaDrawerProps {
    * and toggled, so a value latched at mount would work exactly once.
    */
   openOnTab?: Tab | null
+  /**
+   * Text to put in the chat box on open, for a caller that opened the drawer
+   * with a job in mind.
+   *
+   * Put in the box and NOT sent. The home page's "Find one for me" button
+   * cannot know what the reader wants to read, so it opens the chat with the
+   * question half-written and the subject left to them. Sending a generic
+   * "find me something" on their behalf would spend a web search — 20 seconds
+   * and real money — on a question nobody asked.
+   */
+  seedChat?: string | null
 }
 
 type Tab = 'knowledge' | 'quiz' | 'insights' | 'chat' | 'problems' | 'history'
 
-interface ChatMessage { role: 'user' | 'assistant'; content: string }
+interface ChatMessage {
+  role: 'user' | 'assistant'
+  content: string
+  /**
+   * Texts the librarian offered to add, hanging off the turn that offered
+   * them. See the same note in components/LibrarianDock.tsx: the buttons
+   * belong beside the sentence that explains them, and each card owns its own
+   * added/failed state.
+   */
+  additions?: Proposal[]
+}
 
 interface Concept {
   id: number
@@ -339,7 +361,7 @@ function CrossBookProblems({ books }: { books: Book[] }) {
   )
 }
 
-export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openOnTab }: MetaDrawerProps) {
+export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openOnTab, seedChat }: MetaDrawerProps) {
   const [activeTab, setActiveTab] = useState<Tab>('knowledge')
   const [knowledgeSub, setKnowledgeSub] = useState<'concepts' | 'connections'>('concepts')
   const [concepts, setConcepts] = useState<Concept[]>([])
@@ -375,6 +397,19 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
   useEffect(() => {
     if (isOpen && openOnTab) setActiveTab(openOnTab)
   }, [isOpen, openOnTab])
+
+  /**
+   * The half-written question, for a caller that opened the drawer to ask one.
+   *
+   * Guarded on an EMPTY box, same reason the tab effect is guarded on the way
+   * in: somebody who has already started typing is mid-thought, and a prop
+   * re-render that overwrote it would lose their words. A conversation already
+   * under way is left alone too — the seed is an opening move.
+   */
+  useEffect(() => {
+    if (isOpen && seedChat && !chatInput && chatMessages.length === 0) setChatInput(seedChat)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, seedChat])
 
   // Load concepts when Map or Connections tab first activated
   useEffect(() => {
@@ -522,20 +557,39 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
       setConceptsLoaded(true)
     }
     const relevantConcepts = findRelevantConcepts(text)
-    const bookContext = books.map(b => ({ id: b.id, title: b.title, summary: b.summary, content_type: b.content_type }))
+    /*
+     * `sourceUrl` rides along and is not part of the prompt. The route uses it
+     * to refuse a proposed addition the reader already has — see the dedupe in
+     * lib/librarian/acquisition.ts — and this is the only surface that can
+     * supply it, because it is the only one that has already loaded the
+     * library to render it.
+     */
+    const bookContext = books.map(b => ({
+      id: b.id, title: b.title, summary: b.summary, content_type: b.content_type,
+      sourceUrl: b.source_url,
+    }))
     try {
       const personaPrompt = (() => { try { const r = localStorage.getItem('bza-persona'); if (!r) return undefined; const p = JSON.parse(r); return p.id !== 'none' ? p.prompt : undefined } catch { return undefined } })()
       const res = await authedFetch('/api/library-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: nextMessages, books: bookContext, concepts: relevantConcepts, personaPrompt, ...(() => { try { const c = JSON.parse(localStorage.getItem('bza-model-choices') ?? '{}'); const m = c.libraryChat; if (!m) return {}; return { model: m, provider: m.includes('/') ? 'openrouter' : 'openai' } } catch { return {} } })() }),
+        body: JSON.stringify({ messages: nextMessages, books: bookContext, concepts: relevantConcepts, personaPrompt, canAdd: true, ...(() => { try { const c = JSON.parse(localStorage.getItem('bza-model-choices') ?? '{}'); const m = c.libraryChat; if (!m) return {}; return { model: m, provider: m.includes('/') ? 'openrouter' : 'openai' } } catch { return {} } })() }),
       })
       const data = await res.json()
       if (!res.ok) {
         setChatMessages(msgs => [...msgs, { role: 'assistant', content: data.error ?? 'Something went wrong.' }])
         return
       }
-      setChatMessages(msgs => [...msgs, { role: 'assistant', content: data.content || 'No response.' }])
+      const additions: Proposal[] | undefined = Array.isArray(data.additions) && data.additions.length
+        ? data.additions
+        : undefined
+      setChatMessages(msgs => [...msgs, {
+        role: 'assistant',
+        // 'No response.' only when there is nothing at all. A turn that put a
+        // text forward and left the card to speak for itself has responded.
+        content: data.content || (additions ? '' : 'No response.'),
+        additions,
+      }])
       chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
     } catch {
       setChatMessages(msgs => [...msgs, { role: 'assistant', content: 'Network error — please try again.' }])
@@ -620,10 +674,14 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
                     <div className="mb-3"><PersonaAvatar state="idle" size="lg" /></div>
                     <MessageSquare size={36} className="mb-3 text-gray-300" />
                     <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Chat with your library</p>
-                    <p className="text-xs mt-1">Ask anything about your books — connections between them, things you&apos;ve read, or ideas to explore.</p>
+                    <p className="text-xs mt-1">Ask anything about your books — connections between them, things you&apos;ve read, or ideas to explore. It can also go and find something new and offer to add it.</p>
                     <div className="mt-4 space-y-2 w-full max-w-xs">
                       {[
                         'What themes connect my books?',
+                        // Trailing space and no question mark on purpose: this
+                        // one is a half-written sentence to finish, not a
+                        // question to send. The subject is the reader's.
+                        'Find me something to read about ',
                         'What have I read about machine learning?',
                         'How do my books relate to each other?',
                       ].map(s => (
@@ -643,14 +701,26 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
                     {msg.role === 'assistant' && (
                       <PersonaAvatar state={chatLoading && i === chatMessages.length - 1 && !msg.content ? 'thinking' : 'idle'} size="sm" inline />
                     )}
-                    <div className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm leading-relaxed ${
-                      msg.role === 'user'
-                        ? 'bg-indigo-600 text-white rounded-br-sm'
-                        : 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-bl-sm'
-                    }`}>
-                      {msg.content || (chatLoading && i === chatMessages.length - 1 ? (
-                        <span className="flex items-center gap-1 text-gray-400"><Loader2 size={12} className="animate-spin" /> Thinking…</span>
-                      ) : '')}
+                    {/* The bubble and the proposal cards in one column, so a
+                        text put forward sits under the sentence that explains
+                        it. The width cap moves here from the bubble: a card
+                        squeezed into 80% of a 440px drawer wraps its URL to
+                        four lines. */}
+                    <div className="max-w-[80%] min-w-0">
+                      {(msg.content || (chatLoading && i === chatMessages.length - 1)) && (
+                        <div className={`rounded-2xl px-3 py-2 text-sm leading-relaxed ${
+                          msg.role === 'user'
+                            ? 'bg-indigo-600 text-white rounded-br-sm'
+                            : 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-bl-sm'
+                        }`}>
+                          {msg.content || (
+                            <span className="flex items-center gap-1 text-gray-400"><Loader2 size={12} className="animate-spin" /> Thinking…</span>
+                          )}
+                        </div>
+                      )}
+                      {msg.additions?.map(a => (
+                        <AddProposal key={a.url} proposal={a} />
+                      ))}
                     </div>
                   </div>
                 ))}

@@ -1,0 +1,196 @@
+'use client'
+
+import { useState } from 'react'
+import Link from 'next/link'
+import { BookPlus, Check, ExternalLink, Loader2 } from 'lucide-react'
+import { classifyImport } from '@/lib/classifyImport'
+import { importMarkdownAsBook } from '@/components/upload/importMarkdown'
+import type { ContentType } from '@/components/upload/types'
+
+/**
+ * A text the librarian found, and the button that puts it on the shelf.
+ *
+ * ── Why the ADD happens here and not in the route ─────────────────────────
+ *
+ * `importMarkdownAsBook` is the only audited way into the library: the
+ * synthetic File the upload path expects, the anonymous/signed-in split, the
+ * cover and the compression score fired without blocking. Every upload tab goes
+ * through it. A server-side copy — which is what "the model adds it" would
+ * require — would be a second way in, and it would drift from this one the week
+ * after it was written. So the route returns a proposal as data and this
+ * component performs the same import the Paste tab performs.
+ *
+ * The pressing is also the consent. The search behind the proposal is
+ * `s.jina.ai`, which returns ten results for a query made of invented words,
+ * and the fetch this button makes spends the reader's quota. Neither is a thing
+ * to do on a model's say-so. See lib/librarian/acquisition.ts for the whole
+ * argument.
+ *
+ * ── It is used by two surfaces and owned by neither ───────────────────────
+ *
+ * The home drawer and the floating dock both render it. It keeps its own busy,
+ * error and done state rather than lifting any of it, because the only thing
+ * either parent needs to know is nothing: an addition that succeeded is a row
+ * in the library, which both of them re-read on their own schedule.
+ */
+
+export interface Proposal {
+  url: string
+  title: string
+  why: string
+  contentType: ContentType
+}
+
+/**
+ * What /api/fetch-url can come back with, narrowed to what this can use.
+ *
+ * Three of its six shapes are not a text to read, and each one gets its own
+ * sentence below rather than a shared "could not import". A feed and a PDF are
+ * both perfectly good things to have found — they just finish somewhere else in
+ * this app, and saying which is the difference between a dead end and a
+ * redirection.
+ */
+type Fetched =
+  | { type: 'webpage'; title?: string; markdown: string }
+  | { type: 'youtube'; title?: string; markdown: string }
+  | { type: 'wikipedia'; title?: string; markdown: string; revid?: number }
+  | { type: 'rss' }
+  | { type: 'pdf' }
+
+/**
+ * The content type to file it under.
+ *
+ * `classifyImport` sees the fetched type and the host, which are facts, and the
+ * proposal's own answer is a judgement made from the title and the snippet. The
+ * facts win where there are any — a Wikipedia article is one however it was
+ * found, a Hacker News URL is a thread whatever it links to.
+ *
+ * 'essay' is the exception and is treated as no answer at all, because
+ * `classifyImport` returns it BOTH as a positive answer (a transcript) and as
+ * its default for any page it has no rule for, and the two are
+ * indistinguishable from out here. Letting the default win would quietly refile
+ * a paper the librarian correctly identified as a paper.
+ */
+function fileAs(fetchType: string, url: string, proposed: ContentType): ContentType {
+  const derived = classifyImport({ fetchType, sourceUrl: url })
+  if (!derived || derived === 'essay') return proposed
+  return derived as ContentType
+}
+
+export default function AddProposal({ proposal, compact = false }: {
+  proposal: Proposal
+  /** The dock is 22rem wide and the drawer is not. Type scale only. */
+  compact?: boolean
+}) {
+  const [busy, setBusy] = useState<null | 'fetching' | 'importing'>(null)
+  const [error, setError] = useState('')
+  const [addedId, setAddedId] = useState<number | null>(null)
+
+  const add = async () => {
+    setError('')
+    setBusy('fetching')
+    try {
+      /*
+       * Plain `fetch`, matching UrlTab. /api/fetch-url identifies the caller
+       * from COOKIES (`billableUser`) and not from the bearer token, so an
+       * Authorization header would be decoration — and a reader who looked at
+       * it would reasonably conclude the attribution depended on it.
+       */
+      const res = await fetch('/api/fetch-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: proposal.url }),
+      })
+      const data = await res.json() as Fetched & { error?: string }
+      if (!res.ok) throw new Error(data.error ?? 'Could not fetch that page')
+
+      if (data.type === 'rss') {
+        throw new Error('That address is a feed, not a single text. Feeds belong in the '
+          + 'suggested feed — add it under Settings → Feeds.')
+      }
+      if (data.type === 'pdf') {
+        throw new Error('That is a PDF, which needs the extraction step on the upload page. '
+          + 'Open Upload and paste the link there.')
+      }
+      if (!data.markdown?.trim()) throw new Error('Nothing readable came back from that page')
+
+      setBusy('importing')
+      const { id } = await importMarkdownAsBook({
+        markdown: data.markdown,
+        // The fetched title beats the proposed one: it is the page's own, and
+        // the proposal's was written before anybody had read the page. Falls
+        // back when the fetch returns none.
+        title: (data.title?.trim() || proposal.title).slice(0, 200),
+        contentType: fileAs(data.type, proposal.url, proposal.contentType),
+        // The librarian renders nothing signed out, so this component is never
+        // reached by an anonymous reader and the local-storage branch is
+        // unreachable from here. Stated rather than defaulted, so it is clear
+        // this is a decision and not an omission.
+        useLocalStorage: false,
+        source: 'librarian',
+        sourceUrl: proposal.url,
+        wikiRevid: data.type === 'wikipedia' && data.revid ? String(data.revid) : undefined,
+      })
+      setAddedId(id)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not add that')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const text = compact ? 'text-[11px]' : 'text-xs'
+
+  return (
+    <div className="mt-1.5 rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/30 px-2.5 py-2">
+      <p className={`font-semibold text-gray-800 dark:text-gray-100 ${compact ? 'text-xs' : 'text-sm'} leading-snug`}>
+        {proposal.title}
+      </p>
+      {proposal.why && (
+        <p className={`${text} text-gray-600 dark:text-gray-300 mt-0.5 leading-relaxed`}>{proposal.why}</p>
+      )}
+      {/* The source, shown and clickable before anything is spent. A reader who
+          recognises the host can decline without paying for the fetch, and one
+          who does not can go and look. */}
+      <a
+        href={proposal.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`${text} text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1 mt-1 break-all`}
+      >
+        {proposal.url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)}
+        <ExternalLink size={10} className="flex-shrink-0" />
+      </a>
+
+      {addedId !== null ? (
+        <div className="mt-2 flex items-center gap-2">
+          <span className={`${text} text-green-700 dark:text-green-400 inline-flex items-center gap-1`}>
+            <Check size={12} /> Added
+          </span>
+          <Link
+            href={`/books/${addedId}`}
+            className={`${text} font-medium text-indigo-600 dark:text-indigo-400 hover:underline`}
+          >
+            Open it →
+          </Link>
+        </div>
+      ) : (
+        <button
+          onClick={add}
+          disabled={!!busy}
+          className={`mt-2 inline-flex items-center gap-1.5 ${text} font-medium px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-50 transition-colors`}
+        >
+          {busy ? <Loader2 size={12} className="animate-spin" /> : <BookPlus size={12} />}
+          {/* Named steps rather than one spinner. The fetch can take twenty
+              seconds on a JS-heavy page and the import is quick, so "Reading
+              the page…" is the difference between waiting and wondering. */}
+          {busy === 'fetching' ? 'Reading the page…' : busy === 'importing' ? 'Adding…' : 'Add to library'}
+        </button>
+      )}
+
+      {error && (
+        <p className={`${text} text-amber-700 dark:text-amber-400 mt-1.5 leading-relaxed`}>{error}</p>
+      )}
+    </div>
+  )
+}

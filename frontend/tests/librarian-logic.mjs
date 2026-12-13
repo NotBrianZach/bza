@@ -136,9 +136,57 @@ function buildSurfaces() {
   return require(join(outDir, 'surfaces.js'))
 }
 
+/**
+ * lib/librarian/acquisition.ts, in a slice — the pure half, above `runSearch`.
+ *
+ * Same technique and same reason as `build()`: the module imports
+ * `lib/plans/websearch`, which reaches `s.jina.ai`, and a test that had to make
+ * a real query would cost 23 seconds and real money and would therefore be
+ * skipped — leaving the warnings this feature's safety rests on unguarded.
+ *
+ * The slice is taken by MARKER so it cannot drift silently. `ADDABLE_TYPES` is
+ * annotated against a type that lives in another module, so the slice is given
+ * a local stand-in for it; the point of that annotation is to break the BUILD
+ * when a content type is removed, which `npm run test:types` is what checks.
+ */
+function buildAcquisition() {
+  const src = readFileSync(join(FRONTEND, 'lib', 'librarian', 'acquisition.ts'), 'utf8')
+  const start = src.indexOf('export const ADDABLE_TYPES')
+  const end = src.indexOf('export async function runSearch')
+  if (start < 0 || end < 0 || end <= start) {
+    console.error(
+      'FATAL: could not find the pure section of lib/librarian/acquisition.ts.\n' +
+      'Expected `export const ADDABLE_TYPES` above `export async function runSearch`.\n' +
+      'Everything pure lives above that marker on purpose — see the comment there.\n' +
+      'If the layout changed, update this harness; do not delete the checks.',
+    )
+    process.exit(1)
+  }
+  const file = join(outDir, 'acquisition.ts')
+  // Stand-ins for the two types the slice refers to and cannot see. Both are
+  // structural-only here; their real job is to break `npm run test:types` when
+  // the shapes they name change, which is a different check from this one.
+  const prelude = 'type ContentType = string\n'
+    + 'interface SearchResult { title: string; url: string; snippet: string }\n'
+  writeFileSync(file, prelude + src.slice(start, end))
+
+  const tsc = join(FRONTEND, 'node_modules', 'typescript', 'bin', 'tsc')
+  try {
+    execFileSync(process.execPath, [tsc, file, '--outDir', outDir, '--module', 'commonjs',
+      '--target', 'es2020', '--moduleResolution', 'node', '--esModuleInterop', '--skipLibCheck'],
+      { cwd: FRONTEND, stdio: 'pipe' })
+  } catch (e) {
+    const out = `${e.stdout ?? ''}${e.stderr ?? ''}`
+    if (out.trim()) console.error(out.trim())
+  }
+  const require = createRequire(import.meta.url)
+  return require(join(outDir, 'acquisition.js'))
+}
+
 const M = build()
 const P = buildPage()
 const S = buildSurfaces()
+const A = buildAcquisition()
 
 // ── harness ──────────────────────────────────────────────────────────────────
 
@@ -471,6 +519,138 @@ test('and ordinary talk about books still does not', () => {
   ]) {
     assert(!M.sectionsNeeded([user(phrase)]).practice, `wrongly triggered practice: "${phrase}"`)
   }
+})
+
+// ═══════════════════════════════════════════════════════════════════════════
+// acquisition — finding material, and offering to shelve it
+// ═══════════════════════════════════════════════════════════════════════════
+
+test('no tools at all is undefined, never an empty array', () => {
+  // `tools: []` is accepted by one provider and rejected by the other. This
+  // route has already been taken down in production once by a request field
+  // only OpenRouter would take (`usage: { include: true }`, 2026-12-09), with
+  // tsc, lint and the guard suite all green. The absent key is the shape both
+  // have always accepted, so an anonymous caller must get `undefined`.
+  eq(A.acquisitionTools({ canSearch: false, canAdd: false }), undefined)
+})
+
+test('each capability brings exactly its own tool', () => {
+  const search = A.acquisitionTools({ canSearch: true, canAdd: false })
+  eq(search.length, 1)
+  eq(search[0].function.name, A.SEARCH_TOOL)
+
+  const add = A.acquisitionTools({ canSearch: false, canAdd: true })
+  eq(add.length, 1)
+  eq(add[0].function.name, A.PROPOSE_TOOL)
+
+  eq(A.acquisitionTools({ canSearch: true, canAdd: true }).length, 2)
+})
+
+test('the proposal tool can only name content types the library accepts', () => {
+  const [tool] = A.acquisitionTools({ canSearch: false, canAdd: true })
+  const named = tool.function.parameters.properties.contentType.enum
+  for (const t of named) {
+    assert(A.ADDABLE_TYPES.includes(t), `${t} is offered to the model but is not addable`)
+  }
+  // Neither is reachable from a web search: manga needs the image pipeline and
+  // a chat_book is a transcript the extension imports. A model that can name
+  // them will, and the insert is where that would surface.
+  assert(!named.includes('manga'), 'manga must not be proposable')
+  assert(!named.includes('chat_book'), 'chat_book must not be proposable')
+})
+
+test('the prompt carries the warning that the search cannot miss', () => {
+  const said = A.describeAcquisition({ canSearch: true, canAdd: false })
+  // Not a substring check on one sentence: what matters is that the text says
+  // results are not evidence AND tells it to say so. Both halves, because the
+  // first alone reads as a caveat and the second is the instruction.
+  assert(/cannot fail|not evidence|nonsense/i.test(said), 'the never-misses warning is gone')
+  assert(/found nothing|say plainly|discard/i.test(said), 'it is not told to report a miss')
+})
+
+test('the prompt forbids claiming an addition that has not happened', () => {
+  const said = A.describeAcquisition({ canSearch: true, canAdd: true })
+  assert(/never ['"]?I have added/i.test(said) || /not ['"]?I have added/i.test(said),
+    'nothing stops it saying it has already added the text')
+  assert(/button/i.test(said), 'it is not told that the proposal is a button')
+})
+
+test('a surface that cannot add is told to hand over a link instead', () => {
+  const said = A.describeAcquisition({ canSearch: true, canAdd: false })
+  assert(/\/upload/.test(said), 'the reader-sidebar case must point somewhere real')
+  assert(!/propose_addition/.test(said), 'a tool it does not have must not be named')
+})
+
+test('no capabilities, no prose', () => {
+  // An anonymous caller gets neither tool, so a paragraph about searching would
+  // be describing a thing that cannot happen — the exact shape surfaces.ts
+  // exists to stop.
+  eq(A.describeAcquisition({ canSearch: false, canAdd: false }), '')
+})
+
+test('rendered results always say they are unjudged', () => {
+  const rendered = A.renderResults('wimbulation', [
+    { title: 'A Treatise on the Astrolabe', url: 'https://en.wikipedia.org/wiki/Astrolabe', snippet: 'An astrolabe is…' },
+  ])
+  assert(/UNJUDGED|unjudged/.test(rendered), 'the warning did not travel with the results')
+  assert(rendered.includes('https://en.wikipedia.org/wiki/Astrolabe'), 'the url must be there to be offered')
+})
+
+test('an empty result set is reported as the rarity it is', () => {
+  const rendered = A.renderResults('wimbulation', [])
+  assert(/nothing at all/i.test(rendered), 'an empty search must be distinguishable from a bad one')
+})
+
+test('a proposal must be http(s), titled, and of a known type', () => {
+  const good = { url: 'https://standardebooks.org/x', title: 'Middlemarch', why: 'because', contentType: 'fiction' }
+  assert(A.normaliseProposal(good), 'a good proposal was rejected')
+
+  for (const bad of [
+    { ...good, url: 'ftp://example.com/x' },
+    { ...good, url: 'javascript:alert(1)' },
+    { ...good, url: 'gutenberg.org/x' },          // no scheme — unfetchable
+    { ...good, url: '' },
+    { ...good, title: '   ' },
+    { ...good, contentType: 'manga' },            // not addable
+    { ...good, contentType: 'novel' },            // not a content type at all
+    null,
+    'https://example.com',
+  ]) {
+    eq(A.normaliseProposal(bad), null, `accepted a bad proposal: ${JSON.stringify(bad)}`)
+  }
+})
+
+test('a text already on the shelf is not offered again', () => {
+  const p = { url: 'https://Example.com/Middlemarch/', title: 'Middlemarch', why: '', contentType: 'fiction' }
+  // Scheme, www., a trailing slash and the fragment are the four ways the same
+  // page comes back spelled differently from a search engine.
+  eq(A.normaliseProposal(p, { have: ['http://www.example.com/Middlemarch#part1'] }), null,
+    'the url dedupe missed a respelling')
+  // And the title, because the same public-domain text is served from a dozen
+  // addresses no url match would connect.
+  eq(A.normaliseProposal(p, { haveTitles: ['The Middlemarch'] }), null,
+    'the title dedupe missed a leading article')
+  // Neither may over-match: a different book by the same author is a different
+  // book, and refusing to offer it is a failure the reader cannot see.
+  assert(A.normaliseProposal(p, { haveTitles: ['Daniel Deronda'], have: ['https://example.com/other'] }),
+    'the dedupe refused an unrelated text')
+})
+
+test('a batch is capped and deduped against itself', () => {
+  const many = Array.from({ length: A.MAX_PROPOSALS + 3 }, (_, i) => ({
+    url: `https://example.com/${i}`, title: `Book ${i}`, why: '', contentType: 'essay',
+  }))
+  const capped = A.collectProposals(many)
+  eq(capped.additions.length, A.MAX_PROPOSALS)
+  // Reported, not silently truncated — the route tells the model, which is the
+  // only way its prose can agree with the buttons the reader can see.
+  eq(capped.dropped, 3)
+
+  const twice = A.collectProposals([
+    { url: 'https://example.com/a', title: 'A', why: '', contentType: 'essay' },
+    { url: 'https://www.example.com/a/', title: 'A', why: '', contentType: 'essay' },
+  ])
+  eq(twice.additions.length, 1, 'the same text twice in one message was offered twice')
 })
 
 // ── report ───────────────────────────────────────────────────────────────────

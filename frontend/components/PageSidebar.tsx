@@ -5,8 +5,9 @@ import { Book } from '@/types'
 import { MessageCircle, Bookmark, Users, Image, X, Send, AlertCircle, BookOpen, GraduationCap } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { ensureSession } from '@/lib/anonAuth'
-import { getPersonaPrompt, getPersonaInfo, personaSpeak, isAutoReadEnabled, setAutoRead, getModelChoice } from '@/lib/persona'
+import { getPersonaPrompt, getPersonaInfo, personaSpeak, isAutoReadEnabled, setAutoRead, getModelChoice, setModelChoice, MODEL_DEFAULTS } from '@/lib/persona'
 import { authedFetch } from '@/lib/authedFetch'
+import ModelPicker from './ModelPicker'
 import PersonaAvatar from './PersonaAvatar'
 import type { AvatarState } from './PersonaAvatar'
 import { chatQueries, UserPrefs } from '@/lib/queries'
@@ -415,6 +416,43 @@ function ChatPanelContent({
   }
 
   const isLibrary = contextMode === 'library'
+
+  /*
+   * The model, picked here as well as in Settings.
+   *
+   * ONE PICKER, TWO PREFERENCES, and the scope decides which. Book scope goes
+   * to `/api/chat` reading `getModelChoice('chat')`; library scope goes to
+   * `/api/library-chat` reading `getModelChoice('libraryChat')`. Those are
+   * genuinely different jobs — one sees a page, the other sees every book —
+   * and already had separate stored choices, so the control follows the scope
+   * rather than introducing a third key that neither send path reads.
+   *
+   * The send paths are deliberately NOT changed to use this state. They call
+   * `getModelChoice` at send time, `setModelChoice` writes the same storage,
+   * and the getter also applies the retirement remap — so they are already
+   * correct, and routing them through a second copy would only add a way for
+   * the two to disagree. This state exists to render the label.
+   *
+   * Seeded from the defaults and read in an effect for the hydration reason
+   * written up in ChatBookCreator: `localStorage` does not exist when Next
+   * prerenders a client component on the server.
+   */
+  const [modelChoices, setModelChoices] = useState<Record<string, string>>({
+    chat: MODEL_DEFAULTS.chat.model,
+    libraryChat: MODEL_DEFAULTS.libraryChat.model,
+  })
+  useEffect(() => {
+    setModelChoices({
+      chat: getModelChoice('chat').model,
+      libraryChat: getModelChoice('libraryChat').model,
+    })
+  }, [])
+
+  const modelFeature = isLibrary ? 'libraryChat' : 'chat'
+  const chooseModel = (modelId: string) => {
+    setModelChoices(prev => ({ ...prev, [modelFeature]: modelId }))
+    setModelChoice(modelFeature, modelId)
+  }
 
   /**
    * Load the library thread the first time somebody looks at it.
@@ -878,6 +916,18 @@ function ChatPanelContent({
         )}
 
         <div className="flex-1" />
+
+        {/* The model, beside the thing that decides WHAT it sees.
+
+            This row already answers "how much of the book rides along"; the
+            model is the other half of the same question and had only lived in
+            Settings, two navigations away from the conversation it governs.
+            Compact because it is the third control in a 24px row.
+
+            It moves with the scope — see `modelFeature` — so switching to
+            library scope shows the librarian's model, not the reader's. */}
+        <ModelPicker compact value={modelChoices[modelFeature]} onChange={chooseModel} />
+
         {getPersonaInfo() && (
           <label className="flex items-center gap-1 text-[10px] text-gray-500 dark:text-gray-400 cursor-pointer select-none">
             <input type="checkbox" checked={autoRead} onChange={toggleAutoRead} className="rounded" style={{ width: 12, height: 12 }} />

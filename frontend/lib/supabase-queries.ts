@@ -1084,8 +1084,19 @@ export const PICTUREBOOK_PRESETS: Record<PicturebookPreset, { label: string; des
 export type PicturebookProvider = 'openrouter' | 'webgpu' | 'local'
 
 export const OPENROUTER_IMAGE_MODELS = [
-  { id: 'openai/gpt-5-image', label: 'GPT-5 Image', cost: '~$0.04' },
-  { id: 'openai/gpt-5-image-mini', label: 'GPT-5 Image Mini', cost: '~$0.02' },
+  /*
+   * `openai/gpt-5-image` and `openai/gpt-5-image-mini` were here and are both
+   * 404 as of 2026-12-13 — "no provider serves this model anymore". Removed
+   * rather than replaced because OpenAI has no cheaper image tier left on
+   * OpenRouter to replace them with: `openai/gpt-image-1-mini` is 404 too, and
+   * `gpt-5-image-2`, `gpt-5.4-image` and `gpt-5.4-image-2-mini` all answer
+   * "is not a valid model ID". `gpt-5.4-image-2` below is the survivor.
+   *
+   * Note the 400 and the 404 mean opposite things and it is easy to misread
+   * one as the other: "not a valid model ID" is OpenRouter saying the string
+   * names nothing, while the 404 is a real id with no provider behind it.
+   * Neither can be called; only the 404 was ever callable.
+   */
   { id: 'openai/gpt-5.4-image-2', label: 'GPT-5.4 Image 2', cost: '~$0.06' },
   { id: 'google/gemini-2.5-flash-image', label: 'Gemini 2.5 Flash Image', cost: '~$0.003' },
   { id: 'google/gemini-3-pro-image-preview', label: 'Gemini 3 Pro Image', cost: '~$0.01' },
@@ -1102,7 +1113,13 @@ export const OPENROUTER_IMAGE_MODELS = [
   // model". The rest of this list was confirmed reachable on the same day.
   // Note these do NOT appear in OpenRouter's /api/v1/models, which carries the
   // text catalogue only; absence from it says nothing about an image model.
-  { id: 'microsoft/mai-image-2.5', label: 'MAI Image 2.5', cost: '~$0.03' },
+  //
+  // 2.5 → 2.6 on 2026-12-13. This one did not go quiet, it ANSWERED with the
+  // replacement: "was deprecated by Microsoft on Nov 27, 2026. Use model
+  // microsoft/mai-image-2.6 (GA) or microsoft/mai-image-2.7 (public preview)
+  // instead." Both were confirmed with a live call; GA is the one taken.
+  // Worth reading error bodies rather than just status codes for exactly this.
+  { id: 'microsoft/mai-image-2.6', label: 'MAI Image 2.6', cost: '~$0.03' },
 ] as const
 
 export const TRANSLATE_MODELS = [
@@ -1115,7 +1132,13 @@ export const TRANSLATE_MODELS = [
   { id: 'anthropic/claude-sonnet-4-5', label: 'Claude Sonnet 4.5', cost: '~$0.01/page' },
   { id: 'openai/gpt-4o-mini', label: 'GPT-4o Mini', cost: '~$0.0002/page' },
   { id: 'openai/gpt-5-mini', label: 'GPT-5 Mini', cost: '~$0.005/page' },
-  { id: 'google/gemini-2.5-flash', label: 'Gemini 2.5 Flash', cost: '~$0.0003/page' },
+  /* 2.5-flash is 404 as of 2026-12-13 and was dead in TWO lists — this one and
+     the Settings grid. Fixing the one you were looking at is how the second
+     survives; check-models.mjs names every list an id appears in, and that
+     line is the thing to read. The cost is stated honestly rather than carried
+     over: 3.8-flash is $0.75/1M prompt against 2.5-flash's $0.25, so the old
+     ~$0.0003 would have been a 3x understatement. */
+  { id: 'google/gemini-3.8-flash', label: 'Gemini 3.8 Flash', cost: '~$0.0008/page' },
   { id: 'meta-llama/llama-4-maverick', label: 'Llama 4 Maverick', cost: '~$0.0005/page' },
   { id: 'mistralai/mistral-large-2512', label: 'Mistral Large', cost: '~$0.001/page' },
   /*
@@ -1127,12 +1150,25 @@ export const TRANSLATE_MODELS = [
    * model". Offering a model that cannot be called is worse than offering
    * fewer, so they are gone rather than relabelled.
    *
-   * Magnum V4 is the one that still answers, which is why it is alone here.
-   * This category needs re-checking with live calls when it is next touched:
-   * these models come and go from OpenRouter faster than the rest, and nothing
-   * in the build would notice them going.
+   * Magnum V4 was the one that still answered, and on 2026-12-13 it stopped —
+   * so this category has now turned over COMPLETELY twice. That is the
+   * strongest evidence in the file for the note above: these ids come and go
+   * faster than the rest and nothing in the build notices.
+   *
+   * Two now, not one, because a sole survivor is what made the last two
+   * failures user-visible — when it goes, the category has nothing. Both were
+   * confirmed on 2026-12-13 by actually translating a sentence into French,
+   * not merely by resolving:
+   *
+   *   dolphin-mistral-24b-venice-edition   "Le chat s'est assis."
+   *   cydonia-24b-v4.1                     "Le chat s'est assis."
+   *
+   * Dolphin Venice is a successor id, not a resurrection — the Dolphin Venice
+   * that 404'd above was a different slug. Do not read its presence as the old
+   * one coming back.
    */
-  { id: 'anthracite-org/magnum-v4-72b', label: 'Magnum V4 72B (uncensored)', cost: '~$0.006/page' },
+  { id: 'cognitivecomputations/dolphin-mistral-24b-venice-edition', label: 'Dolphin Venice 24B (uncensored)', cost: '~$0.0002/page' },
+  { id: 'thedrummer/cydonia-24b-v4.1', label: 'Cydonia 24B (uncensored)', cost: '~$0.0003/page' },
 ] as const
 
 export const TTS_MODELS = [

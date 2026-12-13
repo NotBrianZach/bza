@@ -389,7 +389,7 @@ export function UrlTab({
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Content Type</label>
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
               {CONTENT_TYPE_OPTIONS.map(({ value, label, desc }) => (
                 <button key={value} type="button" onClick={() => onContentTypeChange(value)}
                   className={`p-2.5 rounded-lg border-2 text-left transition-colors text-sm ${contentType === value ? 'border-primary-500 bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-300' : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 text-gray-700 dark:text-gray-300'}`}>
@@ -564,7 +564,7 @@ export function UrlTab({
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Content Type</label>
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
               {CONTENT_TYPE_OPTIONS.map(({ value, label, desc }) => (
                 <button key={value} type="button" onClick={() => onContentTypeChange(value)}
                   className={`p-2.5 rounded-lg border-2 text-left transition-colors text-sm ${contentType === value ? 'border-primary-500 bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-300' : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 text-gray-700 dark:text-gray-300'}`}>

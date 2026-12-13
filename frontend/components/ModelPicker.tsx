@@ -114,11 +114,24 @@ export default function ModelPicker({
   onChange,
   label = 'Model',
   disabled = false,
+  compact = false,
 }: {
   value: string
   onChange: (modelId: string) => void
   label?: string
   disabled?: boolean
+  /**
+   * Shrink the trigger to a name in a toolbar, and hang the panel off its
+   * right edge.
+   *
+   * For the reader's chat sidebar, where the control shares one 24px row with
+   * a context selector and a speech toggle and there is no room for a labelled
+   * full-width button. The PANEL is deliberately unchanged — it is the same
+   * list, the same search and the same width, because the compact form is
+   * about where the control sits, not about offering less of the catalogue in
+   * a narrow place.
+   */
+  compact?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const [models, setModels] = useState<ChatModelOption[] | null>(null)
@@ -174,6 +187,12 @@ export default function ModelPicker({
     }
   }, [models, value])
 
+  /** "Claude Haiku 4.5" out of "Anthropic: Claude Haiku 4.5" — for `compact`. */
+  const shortName = useMemo(() => {
+    const i = selected.name.indexOf(': ')
+    return i > 0 ? selected.name.slice(i + 2) : selected.name
+  }, [selected])
+
   const listed = useMemo(() => {
     const all = models ?? []
     /* The selection first, and only synthesised when genuinely absent — so the
@@ -192,27 +211,50 @@ export default function ModelPicker({
   }, [models, query, selected, value])
 
   return (
-    <div ref={rootRef} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen(o => !o)}
-        disabled={disabled}
-        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-left text-xs hover:border-gray-300 dark:hover:border-gray-600 disabled:opacity-50"
-      >
-        <span className="text-gray-400 shrink-0">{label}</span>
-        <span className="flex-1 min-w-0 truncate font-medium text-gray-900 dark:text-gray-100">
-          {selected.name}
-        </span>
-        {selected.free && (
-          <span className="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300">
-            free
+    <div ref={rootRef} className={compact ? 'relative' : 'relative'}>
+      {compact ? (
+        /* The name only. `shortName` and not `selected.name` because every
+           entry is prefixed with its vendor — "Anthropic: Claude Haiku 4.5" —
+           and in a row this size the prefix is the part that gets truncated
+           away, leaving the vendor and nothing that identifies the model. */
+        <button
+          type="button"
+          onClick={() => setOpen(o => !o)}
+          disabled={disabled}
+          title={`Model: ${selected.name}`}
+          className="flex items-center gap-0.5 max-w-[11rem] text-[10px] text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-100 disabled:opacity-50"
+        >
+          <span className="text-[10px]">⚡</span>
+          <span className="truncate">{shortName}</span>
+          <ChevronDown size={11} className="shrink-0 text-gray-400" />
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setOpen(o => !o)}
+          disabled={disabled}
+          className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-left text-xs hover:border-gray-300 dark:hover:border-gray-600 disabled:opacity-50"
+        >
+          <span className="text-gray-400 shrink-0">{label}</span>
+          <span className="flex-1 min-w-0 truncate font-medium text-gray-900 dark:text-gray-100">
+            {selected.name}
           </span>
-        )}
-        <ChevronDown size={14} className="shrink-0 text-gray-400" />
-      </button>
+          {selected.free && (
+            <span className="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300">
+              free
+            </span>
+          )}
+          <ChevronDown size={14} className="shrink-0 text-gray-400" />
+        </button>
+      )}
 
       {open && (
-        <div className="absolute z-30 mt-1 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg">
+        <div className={`absolute z-50 mt-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg ${
+          /* Right-anchored and fixed-width when compact: the trigger is a few
+             characters wide, so `w-full` would be a panel too narrow to read
+             and `left-0` would push it off the sidebar's right edge. */
+          compact ? 'right-0 w-72' : 'w-full'
+        }`}>
           <div className="flex items-center gap-2 px-2.5 py-2 border-b border-gray-100 dark:border-gray-700">
             <Search size={13} className="text-gray-400 shrink-0" />
             <input

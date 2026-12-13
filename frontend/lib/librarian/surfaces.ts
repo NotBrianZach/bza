@@ -70,7 +70,15 @@ export const SURFACES: Surface[] = [
   {
     name: 'Upload',
     path: '/upload',
-    is: 'Add a book, article or PDF. Also where the public-domain classics are picked from.',
+    is: 'Add a book, article or PDF. Also where the public-domain classics are picked from. '
+      // Stated here as well as in `describeAcquisition`, because the two answer
+      // different questions. That one governs what the librarian may DO; this
+      // is the entry a reader's "how do I add something?" lands on, and leaving
+      // it out would mean sending them to the upload page to do by hand the
+      // thing they were already talking to the only tool that can do it for
+      // them.
+      + 'The librarian can also search for something and offer to add it, from the chat on the '
+      + 'home page or the one in the corner of any page — ask it to find you something.',
   },
   {
     name: 'Suggested feed',

@@ -139,6 +139,23 @@ export default function AiModelsSection() {
                 <span className="text-xs font-medium text-gray-700 dark:text-gray-300">{label}</span>
                 <p className="text-[10px] text-gray-400">{desc}</p>
               </div>
+              {/* What is actually selected, when it is not one of the seven.
+
+                  This grid is a curated shortlist, but the full OpenRouter
+                  catalogue is now reachable from the reader's chat sidebar and
+                  the Chat tab of the upload modal — and those write the SAME
+                  stored choice this grid reads. Without this line, a reader
+                  who picked Gemini 3.1 Flash Lite in the sidebar comes here
+                  and sees no button highlighted, which reads as "no model
+                  chosen" rather than "chosen, just not from this row". */}
+              {choices[key] && !AI_MODELS.some(m => m.id === choices[key]) && (
+                <span
+                  title={choices[key]}
+                  className="shrink-0 ml-2 max-w-[12rem] truncate text-[10px] text-indigo-600 dark:text-indigo-400"
+                >
+                  using {choices[key]}
+                </span>
+              )}
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
               {AI_MODELS.map(m => (

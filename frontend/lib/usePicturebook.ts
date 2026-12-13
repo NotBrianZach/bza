@@ -63,14 +63,22 @@ export function usePicturebook(bookId: number): UsePicturebookReturn {
     /*
      * Use an uncensored model for permissive presets.
      *
-     * Was `nousresearch/hermes-3-llama-3.1-405b`, which went 404 on OpenRouter
-     * — "no provider serves this model". Choosing Romantic or Horror therefore
+     * THIRD id in this one line. `nousresearch/hermes-3-llama-3.1-405b` went
+     * 404, was replaced by `anthracite-org/magnum-v4-72b`, and that went 404
+     * too on 2026-12-13. Each time, choosing Romantic or Horror silently
      * selected a model that could not be called, and the failure arrived at
-     * generation time rather than at the click. Magnum V4 is the uncensored
-     * model in TRANSLATE_MODELS that still answers; the other five in that
-     * group were 404 too and have been removed.
+     * generation time rather than at the click — which is why nobody noticed
+     * until somebody ran scripts/check-models.mjs.
+     *
+     * Dolphin Venice is the current one, confirmed by a live translation call.
+     * It is first in TRANSLATE_MODELS' uncensored group, which now carries two
+     * entries precisely so this line has somewhere to go next time.
+     *
+     * If you are here because this 404'd again: the fix is the id below AND
+     * the group in lib/supabase-queries.ts, which a reader of either file
+     * alone will miss.
      */
-    if (p === 'romantic' || p === 'horror') setAnalysisModel('anthracite-org/magnum-v4-72b')
+    if (p === 'romantic' || p === 'horror') setAnalysisModel('cognitivecomputations/dolphin-mistral-24b-venice-edition')
     else if (p === 'custom') { /* keep current model selection */ }
     /* Still V3 rather than the V4 now offered elsewhere: this is a default
        that runs without anyone choosing it, and V4's ~40 tokens of preamble
