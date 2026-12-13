@@ -10,6 +10,7 @@
  */
 
 import { useEffect, useState } from 'react'
+import { liveModelId } from '@/lib/persona'
 
 /**
  * The models offered per feature.
@@ -30,13 +31,25 @@ import { useEffect, useState } from 'react'
  * `anthropic/claude-sonnet-4` used to sit here as "Best quality" and had gone
  * 404 — "no longer available on OpenRouter: no provider serves this model".
  * Anyone who picked it got an error, so it is now Sonnet 5.
+ *
+ * AND IT HAPPENED AGAIN, to the model next to it. `google/gemini-2.5-flash`
+ * was "Google, fast" and returned the identical message on 2026-12-12 — a
+ * one-click dead button, same as the last one, found the same way. The fix is
+ * `google/gemini-3.8-flash`, confirmed with a live call: $0.75/$3.75 per
+ * million against 2.5-flash's old slot, 1M context.
+ *
+ * Twice in one list is the argument for the script rather than for vigilance.
+ * `OPENROUTER_API_KEY=… node scripts/check-models.mjs` reads the ids straight
+ * out of this literal and calls every one. It is not in `npm test` on purpose
+ * — network, a key, a fraction of a cent — so it only helps if somebody runs
+ * it. Run it when touching this list.
  */
 const AI_MODELS = [
   { id: 'gpt-4o-mini', label: 'GPT-4o Mini', provider: 'openai', desc: 'Fast & cheap', tier: 'free' },
   { id: 'gpt-4o', label: 'GPT-4o', provider: 'openai', desc: 'Smarter, slower', tier: 'free' },
   { id: 'anthropic/claude-haiku-4-5', label: 'Claude Haiku 4.5', provider: 'openrouter', desc: 'Fast, great at reading', tier: 'free' },
   { id: 'anthropic/claude-sonnet-5', label: 'Claude Sonnet 5', provider: 'openrouter', desc: 'Best quality', tier: 'free' },
-  { id: 'google/gemini-2.5-flash', label: 'Gemini 2.5 Flash', provider: 'openrouter', desc: 'Google, fast', tier: 'free' },
+  { id: 'google/gemini-3.8-flash', label: 'Gemini 3.8 Flash', provider: 'openrouter', desc: 'Google, fast', tier: 'free' },
   /*
    * DeepSeek, via OpenRouter. Both carry a 1M context and cost a fraction of
    * the rest — Flash is $0.05/$0.20 per million against Haiku's $1/$5.
@@ -73,7 +86,34 @@ export default function AiModelsSection() {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
-      if (raw) setChoices(prev => ({ ...prev, ...JSON.parse(raw) }))
+      if (!raw) return
+      const stored = JSON.parse(raw) as Record<string, string>
+
+      /*
+       * Repair retired ids on the way in, and WRITE THE REPAIR BACK.
+       *
+       * `liveModelId` already covers every read that goes through
+       * `getModelChoice`, but MetaDrawer parses this key inline for its
+       * library-chat call and does not. Rewriting the stored dict here fixes
+       * that reader too, for anyone who opens this page — which is cheap
+       * insurance against the next death, since one more line in
+       * RETIRED_MODELS then repairs everybody rather than only the call paths
+       * that happen to use the getter.
+       *
+       * Written only when something actually changed, so a normal visit does
+       * not touch storage.
+       */
+      const repaired: Record<string, string> = {}
+      let changed = false
+      for (const [feature, id] of Object.entries(stored)) {
+        const live = liveModelId(id)
+        repaired[feature] = live
+        if (live !== id) changed = true
+      }
+      if (changed) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(repaired)) } catch { /* ignore */ }
+      }
+      setChoices(prev => ({ ...prev, ...repaired }))
     } catch { /* ignore */ }
   }, [])
 

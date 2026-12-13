@@ -4,7 +4,9 @@ import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { AlertCircle, MessageSquare, Loader2, Save } from 'lucide-react'
 import { PromptInput } from '../PromptInput'
+import ModelPicker from '../ModelPicker'
 import { booksQueries } from '@/lib/queries'
+import { MODEL_DEFAULTS, getModelChoice, setModelChoice } from '@/lib/persona'
 import { supabase } from '@/lib/supabase'
 import { saveLocalBook, saveBookContent } from '@/lib/localStorage'
 
@@ -24,6 +26,28 @@ export function ChatBookCreator({ useLocalStorage, onSuccess }: { useLocalStorag
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+
+  /*
+   * The model this conversation runs on, remembered across visits.
+   *
+   * Seeded from the module default and then read from storage in an effect,
+   * rather than `useState(() => getModelChoice(…).model)`. A lazy initialiser
+   * would run twice with two different answers: `localStorage` does not exist
+   * when Next prerenders this on the server, so the server render would get the
+   * default and the hydration render the stored id — a mismatch on the picker's
+   * own label. The effect pattern is the one AiModelsSection uses for the same
+   * key, and it settles before anyone can type.
+   */
+  const [model, setModel] = useState(MODEL_DEFAULTS.chatBook.model)
+  useEffect(() => { setModel(getModelChoice('chatBook').model) }, [])
+
+  const chooseModel = (modelId: string) => {
+    setModel(modelId)
+    /* Persisted on pick, not on send — the point is that choosing is enough,
+       and a conversation abandoned before its first message should still have
+       moved the default. */
+    setModelChoice('chatBook', modelId)
+  }
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -63,7 +87,11 @@ export function ChatBookCreator({ useLocalStorage, onSuccess }: { useLocalStorag
           'Content-Type': 'application/json',
           ...(session?.access_token ? { 'Authorization': `Bearer ${session.access_token}` } : {}),
         },
-        body: JSON.stringify({ messages: historyMsgs }),
+        /* `model` was absent here, so every conversation ran on the route's
+           own fallback and the picker would have been decorative. The route
+           has no allowlist — it forwards whatever arrives — which is why the
+           picker offers only ids the key says are callable. */
+        body: JSON.stringify({ messages: historyMsgs, model }),
       })
 
       if (!response.ok) {
@@ -180,6 +208,18 @@ export function ChatBookCreator({ useLocalStorage, onSuccess }: { useLocalStorag
         placeholder="Conversation title (auto-generated from first message)"
         className="input text-sm mb-3"
       />
+
+      {/* Model. Above the transcript rather than beside the send button,
+          because it is a decision made once per conversation and a control
+          that sits next to Send reads as part of sending.
+
+          Not disabled while a reply streams: switching mid-conversation is
+          legitimate — the history is replayed on every request, so the next
+          turn simply runs on the new model — and the only thing a change
+          cannot do is rewrite the turn already in flight. */}
+      <div className="mb-3">
+        <ModelPicker value={model} onChange={chooseModel} />
+      </div>
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-3 space-y-3 mb-3" style={{ maxHeight: 360 }}>
