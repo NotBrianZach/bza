@@ -1,3 +1,4 @@
+import { turnWriter } from '@/lib/correlate/commit'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { getUserFromToken } from '@/lib/apiQuota'
@@ -86,6 +87,8 @@ export async function POST(req: NextRequest) {
   if (!sessionId) return err('sessionId is required', 400)
 
   const db = serviceClient()
+  const write = await turnWriter(db, req, userId, sessionId, body)
+  if (write instanceof NextResponse) return write
 
   const [sessionResult, turnsResult] = await Promise.all([
     ((db.from('listen_sessions') as any)
@@ -101,11 +104,13 @@ export async function POST(req: NextRequest) {
       )
       .eq('session_id', sessionId)
       .order('turn_index', { ascending: true })
-      .limit(MAX_TURNS) as any),
+      .limit(MAX_TURNS + 1) as any),
   ])
 
+  if (sessionResult.error || turnsResult.error) return err('Could not read game history', 503)
   const session = sessionResult?.data
   if (!session) return err('Session not found', 404)
+  if (turnsResult.data.length > MAX_TURNS) return err('History exceeds the supported length', 409)
   if (session.status !== 'active') return err('This game is finished', 409)
 
   const tuning = normalizeTuning(session.tuning, session.media ?? [])
@@ -201,9 +206,8 @@ export async function POST(req: NextRequest) {
       })
     }
 
-    const turnIndex = graph.order.length
-    const { data: turn, error: turnErr } = await ((db.from('listen_turns') as any)
-      .insert({
+    const turnIndex = (graph.order.at(-1)?.turn_index ?? -1) + 1
+    return write(session.updated_at, {
         session_id: sessionId,
         user_id: userId,
         turn_index: turnIndex,
@@ -232,35 +236,7 @@ export async function POST(req: NextRequest) {
         link_note: null,
         tuning,
         legal: true,
-      })
-      .select()
-      .single() as any)
-
-    if (turnErr) return err(`Could not record that turn: ${turnErr.message}`, 500)
-
-    /**
-     * Separate from the insert, for the reason the turn route spells out: this
-     * is a derived cache of the row above, so running them together would let a
-     * failed insert still bump the count.
-     *
-     * `world_state` is deliberately untouched. Nothing was established — no
-     * facts, no delta — so the world after a station turn is the world before
-     * it, and writing the same value back would make `updated_at` on the world
-     * mean "a song played".
-     */
-    const { data: updated } = await ((db.from('listen_sessions') as any)
-      .update({
-        turn_count: graph.order.length + 1,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', sessionId)
-      .eq('user_id', userId)
-      .select()
-      .single() as any)
-
-    return NextResponse.json({
-      turn,
-      session: updated ?? session,
+    }, {}, {
       // Where the pairing came from, for the UI to attribute the run. Not stored
       // on the row: it is a property of the lookup, not of the pair.
       fromArtist: result.fromArtist,

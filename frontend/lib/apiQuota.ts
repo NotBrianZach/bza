@@ -105,13 +105,8 @@ export async function logUsage(
      * work and two users converting the same document should both be
      * charged.
      *
-     * NOT race-proof on its own. This is check-then-insert, so two polls
-     * landing inside the same window can still both pass the check; it
-     * closes the reload/retry case, which is the one that actually happens,
-     * and narrows the race to milliseconds. A UNIQUE index on
-     * (user_id, (request_metadata->>'ref')) WHERE request_metadata ? 'ref'
-     * is what would make it airtight, and that needs a migration against a
-     * table this module does not own.
+     * Migration 86 closes the race between a lookup and an insert.
+     * Keep the lookup for retries that already have a receipt.
      */
     ref?: string
   },
@@ -133,7 +128,7 @@ export async function logUsage(
     }
 
     const provider = meta.provider ?? (meta.model.includes('/') ? 'openrouter' : 'openai')
-    await (db.from('api_usage') as any).insert({
+    const { error } = await (db.from('api_usage') as any).insert({
       user_id: userId,
       api_provider: provider,
       model: meta.model,
@@ -181,5 +176,6 @@ export async function logUsage(
           }
         : {}),
     })
-  } catch {}
+    if (error && !(tokens?.ref && error.code === '23505')) console.error('usage write failed', error.code)
+  } catch { console.error('usage write unavailable') }
 }

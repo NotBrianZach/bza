@@ -734,9 +734,9 @@ test('clustering stays fast as the corpus grows', () => {
   }))
   const once = n => {
     const corpus = mk(n)
-    const t0 = process.cpuUsage()
+    const t0 = performance.now()
     M.cluster.clusterStories(corpus)
-    return process.cpuUsage(t0).user / 1000
+    return performance.now() - t0
   }
   /**
    * Best of three, on a corpus big enough to measure.
