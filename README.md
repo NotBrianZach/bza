@@ -135,3 +135,7 @@ that produced it.
 
 A clone is a perfectly good way to read, build and run the code. Writing it
 back is a `templedb` workflow, not a pull request.
+
+## Notebook and experimental work
+
+See the [engineering handoff](docs/BZA_WORKSTREAMS.md) for the notebook flow, turn transaction, offline tests and research prototypes.
