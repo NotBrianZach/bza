@@ -88,6 +88,7 @@ export const correlateQueries = {
      * not a limit, it is a suggestion with extra steps.
      */
     turnLimit?: number,
+    shareable = true,
   ): Promise<CorrelationSession> {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) throw new Error('Sign in to start a game')
@@ -145,7 +146,7 @@ export const correlateQueries = {
          * every link that was out there. Default-on moves which way that switch
          * starts; it does not remove it.
          */
-        share_token: shareToken(),
+        share_token: shareable ? shareToken() : null,
       })
       .select()
       .single()

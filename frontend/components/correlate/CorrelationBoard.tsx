@@ -1,4 +1,6 @@
 'use client'
+import { requestKeys } from '@/lib/correlate/requestKey'
+import NoteReturn from '@/components/NoteReturn'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -693,6 +695,19 @@ export default function CorrelationBoard({
    * the same server-side rules. Returns the new turn, or null when nothing was
    * recorded.
    */
+  const requests = useRef(requestKeys())
+  const submit = useCallback(async (endpoint: string, payload: Record<string, unknown>) => {
+    const body = JSON.stringify(payload)
+    const request = requests.current.start(endpoint + body)
+    const res = await authedFetch(endpoint, {
+      method: 'POST',
+      headers: { 'Idempotency-Key': request.key, 'Content-Type': 'application/json' },
+      body,
+    })
+    const data = await res.json()
+    if (res.status < 500) request.finish()
+    return { res, data }
+  }, [])
   const postTurn = useCallback(async (payload: Record<string, unknown>) => {
     /*
      * A custom DJ's brief lives in this browser, and `tuning.dj` carries only
@@ -704,24 +719,19 @@ export default function CorrelationBoard({
      * would be the worst version of this feature.
      */
     const custom = customDjRef.current
-    const res = await authedFetch('/api/correlate/turn', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        sessionId: session.id,
-        tuning,
-        ...(custom ? { customDj: custom } : {}),
-        ...payload,
-      })
+    const { res, data } = await submit('/api/correlate/turn', {
+      sessionId: session.id,
+      tuning,
+      ...(custom ? { customDj: custom } : {}),
+      ...payload,
     })
-    const data = await res.json()
     if (!res.ok) {
       const failure: any = new Error(data.error ?? 'That turn did not go through')
       failure.problems = Array.isArray(data.problems) ? data.problems : []
       throw failure
     }
     return data
-  }, [session.id, tuning])
+  }, [submit, session.id, tuning])
 
   /**
    * ── THE OPENING ───────────────────────────────────────────────────────────
@@ -858,7 +868,7 @@ export default function CorrelationBoard({
    * offering it asked from.
    */
   const absorb = useCallback((data: any, takeFocus = true) => {
-    setTurns(t => [...t, data.turn])
+    setTurns(t => t.some(row => row.id === data.turn.id) ? t : [...t, data.turn])
     // Play continues from what just happened, whether or not the player had gone
     // back to take this turn. An illegal move established nothing, so the table
     // stays where it was.
@@ -1390,18 +1400,13 @@ export default function CorrelationBoard({
 
     stationBusy.current = true
     try {
-      const res = await authedFetch('/api/correlate/station', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sessionId: session.id,
-          parentTurnId: from,
-          // Asked for once the neighbourhood is exhausted, which is what an
-          // empty answer means. See the note on `drift` in lib/offerings/music.
-          drift: stationEmpties.current > 0,
-        }),
+      const { data } = await submit('/api/correlate/station', {
+        sessionId: session.id,
+        parentTurnId: from,
+        // Asked for once the neighbourhood is exhausted, which is what an
+        // empty answer means. See the note on `drift` in lib/offerings/music.
+        drift: stationEmpties.current > 0,
       })
-      const data = await res.json()
       if (data.error) throw new Error(data.error)
 
       if (data.exhausted || !data.turn) {
@@ -1454,7 +1459,7 @@ export default function CorrelationBoard({
     } finally {
       stationBusy.current = false
     }
-  }, [
+  }, [submit,
     station, stationBlocked, player.lookahead, session.id, session.status,
     absorb, branch.mode, stopStation,
     // Not read for its value — it exists to make a retry re-run this pass.
@@ -2455,6 +2460,7 @@ export default function CorrelationBoard({
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-6">
+      <NoteReturn turn={focusTurn} owner={session.user_id} game={session.id} />
       <BoardHeader
         session={session}
         /* The branch's game. `session.mode` travels inside `session`, so the
@@ -3158,6 +3164,7 @@ export default function CorrelationBoard({
                   it as the new game's move is how a player gets a 400 for a
                   field they were never shown. */}
               <OfferingPicker
+                noteOwner={session.user_id} gameId={session.id}
                 media={media}
                 /* So the tabs can say which media can answer back. The board
                    already computes this for the self-reply row's "asking for it
