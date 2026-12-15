@@ -1,0 +1,1477 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Overtones • BZA</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #202d32;
+        background: #f6f3e9;
+        font:
+          16px/1.48 system-ui,
+          sans-serif;
+        --ink: #202d32;
+        --red: #ae4029;
+        --line: #c9c7ba;
+        --paper: #fffdf5;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button {
+        background: none;
+        border: 0;
+        padding: 0;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #17699d;
+        outline-offset: 4px;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.45;
+      }
+      header,
+      main,
+      footer {
+        width: min(1120px, 92%);
+        margin: auto;
+      }
+      header,
+      nav,
+      .row,
+      .bar,
+      .foot,
+      .logo,
+      .hero,
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      header,
+      .bar,
+      .foot,
+      .hero {
+        justify-content: space-between;
+      }
+      header {
+        padding: 20px 0;
+        border-bottom: 1px solid #aeafa4;
+      }
+      nav {
+        gap: 24px;
+      }
+      nav button {
+        font-size: 15px;
+        font-weight: 600;
+        padding: 8px 0;
+        border-bottom: 2px solid transparent;
+      }
+      nav button.active {
+        border-color: var(--red);
+        color: var(--red);
+      }
+      .logo {
+        font: bold 31px Georgia;
+        letter-spacing: -1.4px;
+        gap: 9px;
+      }
+      .logo svg {
+        width: 43px;
+        height: 39px;
+      }
+      main {
+        min-height: 70vh;
+        padding: 32px 0;
+      }
+      .hero {
+        margin: 14px 0 25px;
+        align-items: end;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font:
+          normal clamp(35px, 4.6vw, 60px)/1.06 Georgia,
+          serif;
+        letter-spacing: -0.04em;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: 32px;
+      }
+      h3 {
+        font: bold 21px Georgia;
+      }
+      p {
+        max-width: 70ch;
+      }
+      h1 + p,
+      h2 + p,
+      h3 + p {
+        margin-top: 10px;
+      }
+      .muted,
+      small {
+        color: #526365;
+      }
+      .kicker,
+      .id,
+      summary,
+      .score {
+        font:
+          700 12px/1.5 ui-monospace,
+          monospace;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+      .kicker {
+        color: var(--red);
+      }
+      .id {
+        color: #455858;
+      }
+      .pill,
+      .primary,
+      .listen,
+      select {
+        border-radius: 30px;
+        padding: 10px 18px;
+        border: 1px solid #9caaa6;
+        background: var(--paper);
+        font-size: 14px;
+        font-weight: 620;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .primary {
+        background: var(--ink);
+        color: #fffdf5;
+        border-color: var(--ink);
+        padding: 13px 24px;
+      }
+      .pill:hover,
+      .listen:hover,
+      select:hover {
+        border-color: var(--ink);
+        background: #ebe7d9;
+      }
+      .primary:hover:enabled {
+        background: #355456;
+      }
+      .link {
+        color: var(--red);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .pill.on,
+      .on {
+        background: #194f4c;
+        color: white;
+      }
+      .on:hover {
+        background: #245e58;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+      }
+      .card {
+        border: 1px solid #b9bdb2;
+        border-radius: 13px;
+        background: var(--paper);
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 3px 0 #2221;
+        min-width: 0;
+      }
+      .card.pick:hover {
+        border-color: #414e51;
+        transform: translateY(-2px);
+      }
+      .card.chosen {
+        outline: 3px solid #1b625b;
+        outline-offset: 2px;
+      }
+      .choose {
+        display: block;
+        text-align: left;
+        width: 100%;
+      }
+      .card .bar {
+        padding: 12px 14px;
+        gap: 4px;
+      }
+      .art {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .artwrap {
+        position: relative;
+      }
+      .num {
+        font: bold 19px Georgia;
+        display: inline-grid;
+        place-items: center;
+        border: 1px solid #adbaaf;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+      }
+      .chosen .num {
+        background: #1b625b;
+        color: white;
+      }
+      .listen {
+        padding: 8px 13px;
+        font-size: 13px;
+      }
+      .listen.playing {
+        background: #194f4c;
+        color: white;
+      }
+      .caption {
+        padding: 13px 15px;
+        min-height: 72px;
+        font-size: 14px;
+      }
+      .verse {
+        font: italic 18px/1.35 Georgia;
+        min-height: 99px;
+      }
+      .card .foot {
+        padding: 10px 13px;
+        border-top: 1px solid #dddcd2;
+        gap: 7px;
+      }
+      .actions {
+        margin: 24px 0;
+        justify-content: flex-end;
+      }
+      .actions .hint {
+        margin-right: auto;
+      }
+      .hint {
+        font-size: 14px;
+        color: #516161;
+      }
+      .panel,
+      details {
+        padding: 19px 22px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: #eeebdf;
+        margin: 16px 0;
+      }
+      .panel > * + *,
+      details > * + * {
+        margin-top: 13px;
+      }
+      summary {
+        cursor: pointer;
+      }
+      details[open] > summary {
+        margin-bottom: 12px;
+      }
+      .rules {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      .rules button {
+        padding: 15px;
+        text-align: left;
+        border: 1px solid #a4a99e;
+        border-radius: 10px;
+        background: #fffdf6;
+      }
+      .rules button.on {
+        background: #194f4c;
+      }
+      .rules button:hover {
+        border-color: #194f4c;
+      }
+      .rules small {
+        display: block;
+        color: inherit;
+        margin-top: 5px;
+      }
+      .steps {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .steps i {
+        height: 5px;
+        width: 34px;
+        background: #d4d3c7;
+        border-radius: 3px;
+      }
+      .steps i.done {
+        background: #bb4d33;
+      }
+      .banner {
+        background: #1c393c;
+        color: #fcf5df;
+        padding: 26px;
+        border-radius: 14px;
+        margin: 16px 0;
+      }
+      .banner .kicker {
+        color: #f0be7a;
+      }
+      .banner p {
+        color: #ebefdf;
+      }
+      .banner .link {
+        color: #fff;
+      }
+      .focus,
+      .split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        align-items: center;
+      }
+      .focus {
+        grid-template-columns: 210px 1fr;
+      }
+      .focus .art {
+        border-radius: 8px;
+      }
+      .cover {
+        text-align: center;
+        max-width: 620px;
+        margin: 7vh auto;
+        padding: 32px;
+      }
+      .cover > * {
+        margin: 20px auto;
+      }
+      .diagram {
+        width: 100%;
+        max-height: 445px;
+      }
+      .token {
+        background: #ffe6b1;
+        padding: 3px 7px;
+        border-radius: 4px;
+      }
+      .rack {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 9px;
+      }
+      .rack button {
+        background: #fffdf5;
+        border: 1px solid #b5b9af;
+        border-radius: 10px;
+        padding: 12px 3px;
+        font: 600 17px monospace;
+      }
+      .rack button:hover {
+        border-color: var(--red);
+      }
+      .rack .art {
+        border-radius: 5px;
+        margin: 0 auto 7px;
+        width: 88%;
+      }
+      .score {
+        font-size: 14px;
+      }
+      .good {
+        color: #146357;
+      }
+      .bad {
+        color: #9f3b24;
+      }
+      .counter {
+        border-left: 4px solid #b14e30;
+        padding: 8px 15px;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 16px 0 35px;
+        font-size: 13px;
+      }
+      a {
+        color: inherit;
+      }
+      .mono {
+        font-family: monospace;
+      }
+      .small {
+        font-size: 13px;
+      }
+      label {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      input[type='checkbox'] {
+        width: 18px;
+        height: 18px;
+      }
+      input[type='text'] {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #9ea99e;
+        border-radius: 8px;
+      }
+      .wide {
+        max-width: 780px;
+        margin: 25px auto;
+      }
+      .wide p {
+        margin: 12px 0;
+      }
+      .status {
+        min-height: 21px;
+      }
+      dialog {
+        color: inherit;
+        background: #faf7ed;
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        max-width: min(92vw, 610px);
+        padding: 26px;
+      }
+      dialog::backdrop {
+        background: #12262999;
+      }
+      dialog p {
+        margin: 14px 0;
+      }
+      button svg {
+        pointer-events: none;
+      }
+      @media (max-width: 850px) {
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .split {
+          grid-template-columns: 1fr;
+        }
+        .diagram {
+          max-height: 310px;
+        }
+        main {
+          padding-top: 21px;
+        }
+        header {
+          gap: 8px;
+        }
+        nav {
+          gap: 15px;
+        }
+        .logo {
+          font-size: 27px;
+        }
+        .actions {
+          gap: 10px;
+        }
+        .hero {
+          margin-bottom: 19px;
+        }
+        .focus {
+          grid-template-columns: 150px 1fr;
+        }
+      }
+      @media (max-width: 560px) {
+        body {
+          font-size: 15px;
+        }
+        header {
+          padding: 12px 0;
+        }
+        nav {
+          width: 100%;
+          justify-content: space-between;
+        }
+        nav button {
+          font-size: 14px;
+          padding: 5px 0;
+        }
+        .grid {
+          gap: 10px;
+        }
+        .card .bar,
+        .card .foot,
+        .caption {
+          padding: 8px;
+        }
+        .card .foot {
+          gap: 6px;
+        }
+        .card .id {
+          font-size: 10px;
+        }
+        .caption {
+          font-size: 13px;
+          min-height: 68px;
+        }
+        .verse {
+          font-size: 15px;
+        }
+        .listen {
+          font-size: 12px;
+          padding: 7px 10px;
+        }
+        .num {
+          width: 25px;
+          height: 25px;
+          font-size: 16px;
+        }
+        .steps i {
+          width: 20px;
+        }
+        .row,
+        .hero {
+          gap: 10px;
+        }
+        .hero p {
+          font-size: 14px;
+        }
+        .panel,
+        details,
+        .banner {
+          padding: 15px;
+        }
+        .focus {
+          grid-template-columns: 1fr;
+        }
+        .focus .art {
+          max-width: 175px;
+        }
+        .rules {
+          grid-template-columns: 1fr;
+        }
+        .rules button {
+          padding: 10px;
+        }
+        .rules small {
+          display: inline;
+          margin-left: 8px;
+        }
+        .actions .hint {
+          width: 100%;
+        }
+        .pill,
+        select {
+          padding: 9px 13px;
+        }
+        .cover {
+          padding: 10px;
+        }
+        .primary {
+          padding: 12px 16px;
+        }
+        .score {
+          font-size: 12px;
+        }
+      }
+
+      main:focus {
+        outline: none;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .choose {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .choose .bar {
+        width: 100%;
+      }
+      .poem {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        flex: 1;
+        aspect-ratio: 300/212;
+        width: 100%;
+        padding: 5% 9%;
+        font: italic clamp(16px, 1.65vw, 23px)/1.28 Georgia;
+      }
+      .poem strong {
+        font: normal 48px/0.57 Georgia;
+        margin-top: 10px;
+      }
+      .poem span {
+        display: block;
+      }
+      .card .art {
+        flex: 1;
+      }
+      .listen {
+        font-family: system-ui, sans-serif;
+      }
+      .kicker {
+        letter-spacing: 0.055em;
+      }
+      .pick .choose {
+        cursor: pointer;
+      }
+      @media (max-width: 560px) {
+        .poem {
+          font-size: 15px;
+          line-height: 1.18;
+          padding: 5% 7%;
+        }
+        .poem strong {
+          font-size: 34px;
+        }
+        .steps i {
+          width: 12px;
+        }
+        .bar {
+          gap: 7px;
+        }
+        .kicker {
+          font-size: 11px;
+        }
+        .steps {
+          display: none;
+        }
+        .card .art {
+          min-height: 108px;
+        }
+        .choose .bar {
+          flex-wrap: nowrap;
+        }
+        .actions {
+          margin: 16px 0;
+        }
+        .card .foot {
+          min-height: 54px;
+        }
+        .hero {
+          margin-top: 9px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <svg viewBox="0 0 48 40" aria-hidden="true">
+          <g fill="none" stroke="#ae4029" stroke-width="3.6">
+            <circle cx="14" cy="24" r="11" />
+            <circle cx="24" cy="19" r="13" />
+            <circle cx="33" cy="14" r="12" />
+          </g></svg
+        >Overtones
+      </div>
+      <nav aria-label="Game">
+        <button data-a="relay">Relay</button><button data-a="lattice">Lattice</button
+        ><button data-a="studio">Studio</button><button data-a="help">How to play</button>
+      </nav>
+    </header>
+    <main id="app" tabindex="-1"></main>
+    <footer>
+      <div class="bar">
+        <span>Overtones &nbsp; / &nbsp; BZA sound games</span
+        ><button class="link" data-a="privacy">Local records</button>
+      </div>
+      <div id="status" class="status" role="status"></div>
+    </footer>
+    <dialog id="modal"></dialog>
+    <script>
+      'use strict'
+      const $ = (id) => document.getElementById(id),
+        app = $('app'),
+        modal = $('modal')
+      const traits = ['Direction', 'Rhythm', 'Volume'],
+        values = [
+          ['falling', 'rising'],
+          ['even', 'paired'],
+          ['fading', 'swelling'],
+        ]
+      const letters = 'ABCD',
+        range = (n) => Array.from({ length: n }, (_, i) => i),
+        pool = range(8)
+      const bit = (x, i) => (x >> i) & 1,
+        binary = (x) =>
+          range(3)
+            .map((i) => bit(x, i))
+            .join(''),
+        name = (x) => traits.map((_, i) => values[i][bit(x, i)]).join(' · ')
+      const count = (x) => range(3).reduce((s, i) => s + bit(x, i), 0)
+      const day = Math.floor(Date.now() / 86400000)
+      function random(seed) {
+        let n = seed >>> 0
+        return () => {
+          n = (Math.imul(n, 1664525) + 1013904223) >>> 0
+          return n / 4294967296
+        }
+      }
+      function shuffle(xs, r) {
+        let a = xs.slice()
+        for (let i = a.length - 1; i > 0; i--) {
+          let j = Math.floor(r() * (i + 1))
+          ;[a[i], a[j]] = [a[j], a[i]]
+        }
+        return a
+      }
+      const choice = (a, r) => a[Math.floor(r() * a.length)]
+      const btn = (a, s, cls = 'pill', dis = false) =>
+        `<button class="${cls}" data-a="${a}" ${dis ? 'disabled' : ''}>${s}</button>`
+      const hero = (t, p) => `<div class="hero"><div><h1>${t}</h1><p class="muted">${p}</p></div></div>`
+      const radio = (a, s, v) => btn(a, s, 'pill' + (v ? ' on' : ''))
+      const word = (x, i) => values[i][bit(x, i)]
+      function notes(x) {
+        return range(6).map((i) => ({
+          time: (x & 2 ? Math.floor(i / 2) * 2 + (i % 2) * 0.52 : i) * 0.36,
+          pitch: x & 1 ? i : 5 - i,
+          power: x & 4 ? i : 5 - i,
+        }))
+      }
+      let ac,
+        voices = [],
+        timer
+      function hush() {
+        clearTimeout(timer)
+        voices.forEach((o) => {
+          try {
+            o.stop()
+          } catch {}
+        })
+        voices = []
+        document.querySelectorAll('.playing').forEach((el) => {
+          el.classList.remove('playing')
+          el.textContent = '▶︎ Listen'
+        })
+      }
+      async function play(x, el) {
+        const stop = el.classList.contains('playing')
+        hush()
+        if (stop) return
+        try {
+          ac ??= new AudioContext()
+          await ac.resume()
+          hush()
+          el.classList.add('playing')
+          el.textContent = '■ Stop'
+          for (const n of notes(x)) {
+            const t = ac.currentTime + 0.04 + n.time,
+              g = ac.createGain(),
+              o = ac.createOscillator()
+            o.frequency.value = [261.63, 293.66, 329.63, 392, 440, 523.25][n.pitch]
+            o.type = 'triangle'
+            g.gain.setValueAtTime(0.0001, t)
+            g.gain.exponentialRampToValueAtTime(0.024 * 1.6 ** n.power, t + 0.017)
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32)
+            o.connect(g).connect(ac.destination)
+            o.start(t)
+            o.stop(t + 0.34)
+            voices.push(o)
+          }
+          timer = setTimeout(hush, 2330)
+        } catch {
+          say('Sound unavailable. Read the shape by height, spacing and size.')
+        }
+      }
+      const listen = (x) => btn('sound:' + x, '▶︎ Listen', 'listen')
+      function verse(x) {
+        return (
+          (x & 2 ? 'In pairs, ' : 'Step by steady step, ') +
+          (x & 1 ? 'the larks climb' : 'the leaves descend') +
+          (x & 4 ? ' as a whisper turns to thunder.' : ' as thunder softens to a whisper.')
+        )
+      }
+      const palettes = [
+        ['#f5d4b7', '#ad412b', '#472f35'],
+        ['#bcd8d1', '#155956', '#173742'],
+        ['#f2dfa0', '#965122', '#4a392b'],
+        ['#cccfe6', '#504b8e', '#2e3159'],
+      ]
+      function art(x, i = 0, type = 0) {
+        const [bg, ink, dark] = palettes[i % 4],
+          ns = notes(x)
+        const pos = ns.map((n) => [36 + (n.time / ns[5].time) * 228, 164 - n.pitch * 23, 8 + n.power * 2.4])
+        return `<svg class="art" viewBox="0 0 300 212" role="img" aria-label="${name(x)}"><rect width="300" height="212" fill="${bg}"/>
+ ${range(6)
+   .map((j) => `<path d="M16 ${49 + j * 23}h268" stroke="${dark}" opacity=".13" stroke-dasharray="2 4"/>`)
+   .join('')}
+ ${type === 1 ? `<path d="M${pos.map(([a, b]) => a + ',' + b).join(' L')}" fill="none" stroke="${ink}" stroke-width="1.5"/>` : ''}
+ ${pos
+   .map(
+     (
+       [a, b, r],
+       j,
+     ) => `<g transform="translate(${a} ${b})"><path d="M0 ${181 - b}V0" stroke="${dark}" opacity=".55"/>
+ ${type === 2 ? `<path d="M0 ${-r}L${r} 0 0 ${r} ${-r} 0Z" fill="${ink}"/><path d="M0 ${-r * 0.5}L${r * 0.5} 0 0 ${r * 0.5} ${-r * 0.5} 0Z" fill="${bg}"/>` : type === 1 ? `<circle r="${r}" fill="${bg}" stroke="${ink}" stroke-width="3"/><circle r="${r * 0.5}" fill="${ink}"/>` : `<circle r="${r}" fill="${ink}"/><path d="M${-r} 0a${r} ${r} 0 0 0 ${2 * r} 0" fill="${dark}" opacity=".5"/>`}
+ <circle cy="${181 - b}" r="2" fill="${dark}"/></g>`,
+   )
+   .join('')}
+ <path d="M15 181H285" stroke="${dark}" opacity=".35"/><path d="M15 20h12m-6 -6v12M273 20h12m-6 -6v12" stroke="${dark}"/></svg>`
+      }
+      function card(x, i, media, action, selected = false) {
+        const typ = ['Print', 'Melody', 'Verse'][media]
+        return `<article class="card ${action ? 'pick' : ''} ${selected ? 'chosen' : ''}"><button type="button" class="choose" data-a="${action || 'sound:' + x}" aria-pressed="${selected}">
+ <span class="bar"><span class="num">${letters[i]}</span><span class="id">${typ} ${selected ? '✓' : ''}</span></span>
+ ${media === 2 ? `<span class="poem" style="background:${palettes[i][0]}"><strong aria-hidden="true" style="color:${palettes[i][1]}">“</strong><span>${verse(x)}</span></span>` : art(x, i, media)}
+ </button><div class="foot">${media === 2 ? '<span class="id">Read aloud</span>' : listen(x)}${action ? btn(action, selected ? 'Selected' : 'Choose', 'link') : ''}</div></article>`
+      }
+      function say(s) {
+        $('status').textContent = s
+      }
+      function show(s, mode = 'relay', scroll = true) {
+        hush()
+        app.innerHTML = s
+        document
+          .querySelectorAll('nav button')
+          .forEach((b) => b.classList.toggle('active', b.dataset.a === mode))
+        if (scroll) {
+          window.scrollTo(0, 0)
+          app.focus({ preventScroll: true })
+        }
+        say('')
+      }
+      function dialog(title, body) {
+        modal.innerHTML = `<div class="bar"><h2>${title}</h2>${btn('close', 'Close')}</div>` + body
+        if (!modal.open) modal.showModal()
+      }
+
+      // The only information a translator gets is one incoming object and four options.
+      function options(x, r) {
+        return shuffle(
+          [
+            x,
+            ...shuffle(
+              pool.filter((a) => a !== x),
+              r,
+            ).slice(0, 3),
+          ],
+          r,
+        )
+      }
+      function bot(input, choices, r) {
+        return choices
+          .map((x) => ({
+            x,
+            score:
+              range(3).reduce((s, i) => s + (bit(input, i) === bit(x, i) ? 1 : 0) * (0.5 + r()), 0) +
+              r() * 0.88,
+          }))
+          .sort((a, b) => b.score - a.score)[0].x
+      }
+      function exhibits(x, k, r) {
+        const [a, b] = range(3)
+          .filter((i) => i !== k)
+          .map((i) => 1 << i)
+        return shuffle([x, x ^ a, x ^ b, x ^ 7], r)
+      }
+      function odd(xs, mask) {
+        const p = xs.map((x) => count(x & mask) % 2),
+          n = p.reduce((s, x) => s + x, 0)
+        return n === 1 || n === 3 ? p.indexOf(n === 1 ? 1 : 0) : -1
+      }
+      let game,
+        stage,
+        selected = -1,
+        players = 1,
+        pending = 1,
+        attempts = [],
+        studioX = 5,
+        studioK = 0
+      function seedGame(seed, source, axis) {
+        const r = random(Math.imul(seed, 2654435761) ^ 0x5a31bc)
+        return {
+          seed,
+          source: source ?? choice(pool, r),
+          axis: axis ?? choice(range(3), r),
+          chain: [],
+          roles: players,
+          authors: ['Source'],
+          custom: source !== undefined,
+        }
+      }
+      function begin(seed = day, x, k) {
+        game = seedGame(seed, x, k)
+        attempts = []
+        game.chain = [game.source]
+        advance()
+      }
+      function advance() {
+        while (game.chain.length < 3) {
+          const i = game.chain.length,
+            v = game.chain.at(-1),
+            r = random((game.seed * 7919 + i * 3571) >>> 0)
+          game.choices = options(v, r)
+          if (players > i) {
+            stage = 'pass'
+            selected = -1
+            render()
+            return
+          }
+          game.chain.push(bot(v, game.choices, r))
+          game.authors.push('Bot')
+        }
+        const r = random(game.seed ^ 0xabcbdafa),
+          v = game.chain[2]
+        game.board = exhibits(v, game.axis, r)
+        game.odd = odd(game.board, 1 << game.axis)
+        game.targets = options(game.source, r)
+        stage = players === 1 ? 'odd' : 'pass'
+        selected = -1
+        render()
+      }
+      const legend = `<details><summary>Reading the cards</summary><p>Read left to right. Height is pitch, spacing is rhythm, and size is volume. Close pairs sound like a heartbeat. A verse describes the same three changes in words. Color and ornament never count.</p><p>For example, six evenly spaced dots climbing and shrinking mean rising pitch, even timing and fading volume.</p></details>`
+      const roles = () =>
+        `<div class="row">${[1, 2, 3].map((i) => radio('players:' + i, ['Solo', '2 players', '3 players'][i - 1], pending === i)).join('')}</div>`
+      const topLine = (n, label) =>
+        `<div class="bar"><div class="kicker">${game.custom ? 'Studio puzzle' : game.seed === day ? 'Daily · ' + new Date(day * 86400000).toISOString().slice(5, 10).replace('-', ' / ') : 'Free play'} &nbsp; / &nbsp; ${label}</div><div class="row">${n === 1 ? btn('setup', players === 1 ? 'Solo · 2 bots ▾' : players + ' players ▾') : ''}<div class="steps" aria-label="Step ${n} of 3">${range(
+          3,
+        )
+          .map((i) => `<i class="${i < n ? 'done' : ''}"></i>`)
+          .join('')}</div></div></div>`
+      function showCards(xs, media) {
+        return (
+          '<div class="grid">' +
+          xs
+            .map((x, i) =>
+              card(x, i, typeof media === 'number' ? media : media[i], 'pick:' + i, selected === i),
+            )
+            .join('') +
+          '</div>'
+        )
+      }
+      const confirmRow = (s, h) =>
+        `<div class="actions"><span class="hint">${h}</span>${btn('commit', s + ' &nbsp; →', 'primary', selected < 0)}</div>`
+      function render(scroll = true) {
+        const g = game,
+          chain = g.chain,
+          v = chain.at(-1)
+        if (stage === 'pass') {
+          const who = ['', 'Player 1 · Printmaker', 'Player 2 · Poet', 'Player ' + players + ' · Detective'][
+            chain.length
+          ]
+          return show(
+            `<section class="cover"><div class="kicker">Pass the device</div><h1>${who}</h1><p>${chain.length === 3 ? 'Find the odd card, infer the rule, then identify the tune that started the chain.' : 'Only look at the signal passed to you. Choose its closest translation, then hand off the device.'}</p>${btn('reveal', 'I’m ready →', 'primary')}<p class="hint">${players === 2 ? 'The poet is a local bot.' : ''}</p></section>`,
+          )
+        }
+        if (stage === 'translate') {
+          const print = chain.length === 1
+          return show(
+            `<div class="kicker">Player ${chain.length} / ${print ? 'Printmaker' : 'Poet'}</div>${hero(print ? 'Turn sound into a print.' : 'Turn the print into verse.', 'Preserve pitch direction, rhythm and volume. The next player sees only what you choose.')}
+ <div class="banner focus">${print ? '<div>' + listen(v) + '</div>' : art(v, 1)}<div><h2>${print ? 'Incoming melody' : 'Incoming print'}</h2>${print ? '<details style="color:#202d32"><summary>Visual score</summary>' + art(v, 0, 1) + '</details>' : '<p>Which line captures the movement?</p>'}</div></div>
+ ${showCards(g.choices, print ? 0 : 2)}${confirmRow('Pass it on', 'Choose one translation.')}${legend}`,
+            'relay',
+            scroll,
+          )
+        }
+        if (stage === 'odd' || stage === 'rule') {
+          let isOdd = stage === 'odd'
+          const desc = isOdd
+            ? 'Three cards share one trait. Find the exception. Compare pitch direction, rhythm and volume.'
+            : 'Which trait separates your pick from the other three? You’ll see the answer after the final round.'
+          const ruleChoices = traits
+            .map(
+              (t, i) =>
+                `<button data-a="pick:${i}" aria-pressed="${selected === i}" class="${selected === i ? 'on' : ''}"><b>${t}</b><small>${values[i].join(' or ')}</small></button>`,
+            )
+            .join('')
+          return show(
+            topLine(isOdd ? 1 : 2, isOdd ? 'The impostor' : 'The hidden rule') +
+              hero(isOdd ? 'Which one doesn’t belong?' : 'What ties the others together?', desc) +
+              `<div class="grid">${g.board.map((x, i) => card(x, i, [0, 1, 2, 0][i], isOdd ? 'pick:' + i : null, i === (isOdd ? selected : g.guess))).join('')}</div>` +
+              (isOdd
+                ? ''
+                : '<p class="id" style="margin:20px 0 9px">Your exception · ' +
+                  letters[g.guess] +
+                  '</p><div class="rules">' +
+                  ruleChoices +
+                  '</div>') +
+              confirmRow(
+                isOdd ? 'Lock in' : 'Name the rule',
+                isOdd
+                  ? 'Height = pitch · spacing = rhythm · size = volume'
+                  : 'One point each for the card and the rule.',
+              ) +
+              legend +
+              (isOdd
+                ? `<div class="bar"><div class="row">${btn('new', 'Shuffle puzzle', 'link')}${btn('daily', 'Daily', 'link')}</div><small>Round 3 traces the verse back to its tune.</small></div>`
+                : ''),
+            'relay',
+            scroll,
+          )
+        }
+        if (stage === 'recover')
+          return show(
+            topLine(3, 'Semantic telephone') +
+              hero(
+                'Which tune started it?',
+                'A melody became a print, then a verse. Use the final verse to recover the original. A translator may have lost a detail.',
+              ) +
+              `<div class="banner"><div class="kicker">The last handoff</div><h2 style="margin-top:10px">“${verse(v)}”</h2></div>` +
+              showCards(g.targets, 1) +
+              confirmRow('Reveal the chain', 'Each melody differs in at least one trait.') +
+              legend,
+            'relay',
+            scroll,
+          )
+        if (stage === 'result') results()
+      }
+      function commit() {
+        if (selected < 0) return
+        const g = game
+        if (stage === 'translate') {
+          g.authors.push(g.branch ? 'Your variation' : 'Player ' + g.chain.length)
+          g.chain.push(g.choices[selected])
+          advance()
+          return
+        }
+        if (stage === 'odd') {
+          g.guess = selected
+          stage = 'rule'
+        } else if (stage === 'rule') {
+          g.rule = selected
+          stage = 'recover'
+        } else if (stage === 'recover') {
+          g.recovered = g.targets[selected]
+          stage = 'result'
+          g.score = Number(g.guess === g.odd) + Number(g.rule === g.axis) + Number(g.recovered === g.source)
+          attempts.push({ chain: g.chain.slice(), score: g.score })
+          record()
+        }
+        selected = -1
+        render()
+      }
+      function lost(a, b) {
+        const changes = traits.filter((_, i) => bit(a, i) !== bit(b, i))
+        return changes.length ? 'Changed ' + changes.join(', ').toLowerCase() : 'All three traits survived'
+      }
+      function interval(board, except) {
+        const xs = board.filter((_, i) => i !== except)
+        const lo = xs.reduce((a, b) => a & b),
+          hi = xs.reduce((a, b) => a | b)
+        const members = pool.filter((x) => (lo & x) === lo && (x | hi) === hi)
+        return { xs, lo, hi, members, missing: members.find((x) => !xs.includes(x)) }
+      }
+      function completion() {
+        const { xs, lo, hi } = interval(game.board, game.odd)
+        const pattern = range(3)
+          .map((i) => (bit(lo, i) === bit(hi, i) ? bit(lo, i) : '·'))
+          .join('')
+        const offer = shuffle(
+          pool.filter((x) => !xs.includes(x) && !game.board.includes(x)),
+          random(game.seed),
+        )
+        return `<details><summary>Bonus · Complete the lattice interval</summary>
+ <p>Take the three good cards. Each code records rising, paired and swelling, in that order. A zero means the opposite. Which missing tune belongs in their smallest interval?</p>
+ <div class="mono">${xs.map(binary).join(' &nbsp; ')}<br>Meet ∧ &nbsp; ${binary(lo)} · keep shared 1s<br>Join ∨ &nbsp; ${binary(hi)} · keep all 1s</div>
+ <p>Look for a code that contains every 1 in the meet and no extra 1s beyond the join.</p>
+ <div class="row">${offer.map((x) => btn('complete:' + x, binary(x), 'pill mono')).join('')}</div>
+ <p id="feedback" role="status"></p>
+ <details><summary>Show a hint</summary><p>Both bounds agree on the fixed bit. The dots in <b class="mono">${pattern}</b> can each be 0 or 1.</p></details></details>`
+      }
+      function results() {
+        const g = game,
+          [x, y, z] = g.chain
+        const verdict = (ok, s) => `<p class="${ok ? 'good' : 'bad'}">${ok ? '✓' : '×'} &nbsp;${s}</p>`
+        const chain = [x, y, z]
+          .map(
+            (v, i) =>
+              `<div><p class="id">${['', 'Print · ', 'Verse · '][i] + g.authors[i]}</p>${i === 2 ? '<p class="verse">“' + verse(v) + '”</p>' : art(v, i, i ? 0 : 1)}<p>${name(v)}</p><small>${i ? lost(g.chain[i - 1], v) : 'Original melody'}</small></div>`,
+          )
+          .join('')
+        show(`<div class="kicker">Relay complete · ${g.score}/3</div>${hero(['A signal went astray.', 'You caught a thread.', 'Nearly in tune.', 'Perfect ear.'][g.score], 'The odd card and hidden rule describe the delivered signal. The last point depends on the original.')}
+ <div class="panel">${verdict(g.guess === g.odd, 'Card ' + letters[g.odd] + ' was ' + word(g.board[g.odd], g.axis) + '. The others were ' + word(z, g.axis) + '. You chose ' + letters[g.guess] + '.')}
+ ${verdict(g.rule === g.axis, 'The rule was ' + traits[g.axis].toLowerCase() + '. You chose ' + traits[g.rule].toLowerCase() + '.')}
+ ${verdict(g.recovered === x, 'Original tune ' + letters[g.targets.indexOf(x)] + ' · you chose ' + letters[g.targets.indexOf(g.recovered)] + '.')}<div class="row">${listen(x)}<small>Original</small>${g.recovered !== x ? listen(g.recovered) + '<small>Your pick</small>' : ''}</div></div>
+ <div class="bar"><h2>The handoffs</h2>${btn('new', 'Next puzzle →', 'primary')}</div>
+ <div class="rules panel">${chain}</div>
+ <div class="row">${btn('branch:1', 'Branch from tune')}${btn('branch:2', 'Branch from print')}${btn('challenge', 'Challenge the rule')}${btn('setup', 'Change players', 'link')}</div>
+ <p class="hint" style="margin-top:12px">Branches let you replace a translation and replay the detective round with the same original. Previous scores stay visible.</p>
+ <div class="panel">${attempts.map((a, i) => `<p class="mono">Path ${i + 1} · ${a.chain.map(binary).join(' → ')} · ${a.score}/3 ${btn('restore:' + i, 'Inspect', 'link')}</p>`).join('')}</div>
+ <div id="alt"></div>${completion()}`)
+      }
+      function challenge() {
+        $('alt').innerHTML =
+          `<div class="panel"><h2>Find another exception</h2><p>Try a rule about two traits. For each card ask whether the two bits match. Can you isolate a different card?</p>
+ <p class="mono">${game.board.map((x, i) => letters[i] + ' ' + binary(x)).join(' · ')}</p><small>Left to right, 1 means rising, paired, swelling. Zero means the opposite.</small>
+ <div class="row">${[3, 5, 6].map((m) => btn('xor:' + m, traits.filter((_, i) => m & (1 << i)).join(' + '))).join('')}</div><p id="counter" role="status"></p></div>`
+        $('alt').scrollIntoView({ block: 'nearest' })
+      }
+      function setup() {
+        dialog(
+          'Who’s playing?',
+          `<p>Share one device. Only the current player should see their screen. Local bots translate using weighted trait matching with a little noise.</p>${roles()}<p>${['', 'You investigate after two bots translate.', 'Player 1 makes a print. A bot writes the verse. Player 2 investigates.', 'Player 1 makes a print, Player 2 writes the verse, Player 3 investigates.'][pending]}</p><div class="row">${btn('restart', 'Start this puzzle', 'primary')}${btn('daily', 'Daily puzzle')}</div>`,
+        )
+      }
+      function studio() {
+        show(
+          `<div class="wide"><div class="kicker">Puzzle studio</div>${hero('Set a trap for a friend.', 'Choose the source tune and the trait that gives away the impostor. The two translations can still change the tune.')}
+ <div class="split"><div>${art(studioX, 1, 1)}<p>${listen(studioX)}</p></div><div>${traits.map((t, i) => `<p class="id">${t}</p><div class="row">${values[i].map((w, j) => radio('set:' + i + ':' + j, w, bit(studioX, i) === j)).join('')}</div>`).join('')}</div></div>
+ <div class="panel"><h3>Secret rule</h3><div class="row">${traits.map((t, i) => radio('axis:' + i, t, i === studioK)).join('')}</div></div>
+ <div class="row">${btn('custom', 'Play my puzzle', 'primary')}${btn('share', 'Share puzzle')}</div><p class="hint">A puzzle code carries three source bits and the rule. Share the code with anyone who has this game.</p><div class="row"><label>Enter code <input id="code" style="width:100px" type="text" maxlength="4" placeholder="1012"></label>${btn('load', 'Load')}</div><p id="invalid" role="status"></p></div>`,
+          'studio',
+        )
+      }
+
+      // Boolean lattice of subsets of {rising, paired, swelling}. Edges add one trait.
+      function combine(a, b, op) {
+        return op === 'join' ? a | b : a & b
+      }
+      function shortest(start, goal, rack) {
+        const q = [[start, []]],
+          seen = new Set([start])
+        for (const [x, path] of q) {
+          if (x === goal) return path
+          for (const b of rack)
+            for (const op of ['join', 'meet']) {
+              const y = combine(x, b, op)
+              if (!seen.has(y)) {
+                seen.add(y)
+                q.push([y, [...path, { op, b, y }]])
+              }
+            }
+        }
+        return null
+      }
+      function puzzle(seed) {
+        const r = random(seed * 197 + 856),
+          target = seed % 3 === 0 ? 3 : 2
+        for (let i = 0; i < 200; i++) {
+          const [x, y, ...others] = shuffle(pool, r),
+            rack = others.slice(0, 3)
+          const path = shortest(x, y, rack)
+          if (path?.length === target) return { x, y, rack, path }
+        }
+        const rack = [1, 2, 4]
+        return { x: 0, y: 7, rack, path: shortest(0, 7, rack) }
+      }
+      let level = 0,
+        L = puzzle(day),
+        moves = [],
+        op = 'join',
+        hint = false
+      function diagram(x, y) {
+        const at = [
+          [220, 332],
+          [78, 235],
+          [220, 235],
+          [78, 123],
+          [362, 235],
+          [220, 123],
+          [362, 123],
+          [220, 26],
+        ]
+        const edges = pool.flatMap((i) =>
+          range(3)
+            .filter((j) => !bit(i, j))
+            .map((j) => [i, i | (1 << j)]),
+        )
+        const lines = edges
+          .map(
+            ([a, b]) =>
+              `<line x1="${at[a][0]}" y1="${at[a][1]}" x2="${at[b][0]}" y2="${at[b][1]}" stroke="#97a5a2" stroke-width="2"/>`,
+          )
+          .join('')
+        return `<svg viewBox="0 0 440 360" class="diagram" role="img" aria-label="Boolean lattice. Current ${binary(x)}, target ${binary(y)}">${lines}${pool
+          .map(
+            (i) => `<g transform="translate(${at[i]})">
+ ${i === y ? '<rect x="-45" y="-25" width="90" height="50" rx="25" fill="none" stroke="#ae4029" stroke-width="3" stroke-dasharray="5 3"/>' : ''}
+ <rect x="-39" y="-19" width="78" height="38" rx="19" fill="${i === x ? '#1b625b' : i === y ? '#f7d6b6' : '#fffdf5'}" stroke="#617579"/>
+ <text text-anchor="middle" y="6" font-size="19" font-family="monospace" fill="${i === x ? 'white' : '#202d32'}">${binary(i)}</text></g>`,
+          )
+          .join('')}</svg>`
+      }
+      function lattice(scroll = true) {
+        const x = moves.at(-1)?.y ?? L.x,
+          y = L.y,
+          won = x === y,
+          path = shortest(x, y, L.rack)
+        const hintText = path?.length
+          ? 'Try ' + path[0].op + ' with ' + binary(path[0].b) + '.'
+          : 'This position cannot reach the target. Undo a move.'
+        show(
+          `<div class="bar"><span class="kicker">Puzzle ${level + 1} / Boolean lattice</span><span class="score">Moves ${moves.length} · Par ${L.path.length}</span></div>
+ ${hero(won ? 'You reached the target.' : 'Make the target tune.', 'Start at the green node. Combine your tune with a tile to reach the dashed orange node. Tiles can be reused.')}
+ <div class="split"><div>${diagram(x, y)}<div class="row" style="justify-content:center">${listen(x)} <b>Current ${binary(x)}</b> ${listen(y)} <b>Goal ${binary(y)}</b></div></div>
+ <div class="panel">${
+   won
+     ? `<h2>${moves.length === L.path.length ? 'Shortest path!' : 'Solved in ' + moves.length + ' moves'}</h2><p>${name(y)}</p>${btn('next', 'Next lattice →', 'primary')}`
+     : `
+ <h3>1. Choose an operation</h3><div class="row">${radio('op:join', '∨ Join', op === 'join')}${radio('op:meet', '∧ Meet', op === 'meet')}</div>
+ <p>${op === 'join' ? 'Keep every 1 present in either tune. This can only move upward.' : 'Keep only the 1s present in both tunes. This can only move downward.'}</p>
+ <h3>2. Play a tile</h3><div class="rack">${L.rack.map((b, i) => `<button data-a="tile:${b}" ${combine(x, b, op) === x ? 'disabled' : ''}>${art(b, i)}${binary(b)}</button>`).join('')}</div>
+ <p class="hint">Dimmed tiles leave the tune unchanged. ${path ? '' : 'Undo to get back on track.'}</p>`
+ }
+ <div class="row">${btn('undo', 'Undo', 'pill', !moves.length)}${btn('reset', 'Restart')}${won ? '' : btn('hint', 'Hint', 'link')}</div>
+ ${hint && !won ? '<p class="counter">' + hintText + '</p>' : ''}
+ <div class="mono">${binary(L.x) + moves.map((m) => ' ' + (m.op === 'join' ? '∨' : '∧') + ' ' + binary(m.b) + ' → ' + binary(m.y)).join('')}</div></div></div>
+ <div class="panel"><h3>How to read a tune</h3><div class="rules">${traits.map((t, i) => `<div><b>${i + 1}. ${t}</b><p>0 = ${values[i][0]} · 1 = ${values[i][1]}</p></div>`).join('')}</div><p>Every pair has a unique least common upper bound (join) and greatest common lower bound (meet). For example, 100 ∨ 010 gives 110, while 100 ∧ 010 gives 000. The order describes inclusion of traits, not musical quality.</p></div>`,
+          'lattice',
+          scroll,
+        )
+      }
+      function consent() {
+        try {
+          return localStorage.getItem('overtones-consent') === 'yes'
+        } catch {
+          return false
+        }
+      }
+      function logs() {
+        try {
+          return JSON.parse(localStorage.getItem('overtones-rounds') || '[]')
+        } catch {
+          return []
+        }
+      }
+      function record() {
+        if (!consent()) return
+        const g = game
+        try {
+          localStorage.setItem(
+            'overtones-rounds',
+            JSON.stringify(
+              [
+                ...logs(),
+                {
+                  version: 1,
+                  date: new Date().toISOString().slice(0, 10),
+                  seed: g.seed,
+                  players: g.roles,
+                  authors: g.authors,
+                  chain: g.chain,
+                  exhibits: g.board,
+                  odd: g.odd,
+                  guess: g.guess,
+                  rule: g.axis,
+                  ruleGuess: g.rule,
+                  recovered: g.recovered,
+                  points: g.score,
+                  attempt: attempts.length,
+                },
+              ].slice(-100),
+            ),
+          )
+        } catch {
+          say('Local history is unavailable.')
+        }
+      }
+      function privacy() {
+        dialog(
+          'Local records',
+          `<p>By default the game keeps rounds only in this tab’s memory. If everyone agrees, store up to 100 completed rounds in this browser. The record includes the day, puzzle, role count, choices and score. No names or recordings. Nothing is uploaded.</p><p>Saved rounds · ${logs().length}</p><div class="row">${btn('opt', consent() ? 'Stop saving' : 'Start saving', 'primary')}${btn('export', 'Export JSON', 'pill', !logs().length)}${btn('erase', 'Clear records', 'link')}</div>`,
+        )
+      }
+      function help() {
+        dialog(
+          'How to play',
+          `<p><b>Relay.</b> One player translates a melody into a print. Another reads the print and chooses a verse. Pass the screen between turns. The detective gets a puzzle built from the last signal, then sees the verse. Use the player selector to share a device. In solo mode local bots handle both translations.</p>
+ <p><b>Find the impostor.</b> Three cards agree on one property. Check direction, spacing and size from left to right. Color has no meaning. Read the verse as instructions for a tune.</p>
+ <p><b>Name the rule.</b> Which property makes your card the exception? Then recover the first tune from the final verse. Earn one point for each correct answer. Try another rule or branch the chain after the reveal.</p>
+ <p><b>Lattice.</b> Build a target tune by combining traits. Each green position is a set of active bits. Join adds traits and meet filters them.</p>
+ <p><b>Studio.</b> Set your own daily-style challenge and send its four-digit code to a friend. The daily puzzle changes at midnight UTC.</p>${btn('setup', 'Choose players', 'primary')}`,
+        )
+      }
+      function resetPuzzle(x, k) {
+        const seed = 893 + x * 71 + k * 223
+        begin(seed, x, k)
+      }
+      function dispatch(a, el) {
+        const [key, val, extra] = a.split(':'),
+          i = Number(val),
+          g = game
+        if (key === 'sound') return play(i, el)
+        if (key === 'close') return modal.close()
+        if (key === 'help') return help()
+        if (key === 'privacy') return privacy()
+        if (key === 'opt' || key === 'erase') {
+          try {
+            if (key === 'opt') localStorage.setItem('overtones-consent', consent() ? 'no' : 'yes')
+            else localStorage.removeItem('overtones-rounds')
+            privacy()
+          } catch {
+            modal.close()
+            say('Browser storage unavailable.')
+          }
+          return
+        }
+        if (key === 'export') {
+          const a = document.createElement('a')
+          a.download = 'overtones.json'
+          a.href = URL.createObjectURL(
+            new Blob([JSON.stringify(logs(), null, 2)], { type: 'application/json' }),
+          )
+          a.click()
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+          return
+        }
+        if (key === 'setup') {
+          pending = players
+          return setup()
+        }
+        if (key === 'players') {
+          pending = i
+          return setup()
+        }
+        if (key === 'daily' || key === 'restart') {
+          if (modal.open) players = pending
+          modal.close()
+          if (key === 'daily') return begin()
+          return g.custom ? resetPuzzle(g.source, g.axis) : begin(g.seed)
+        }
+        if (key === 'relay') return render()
+        if (key === 'new') return begin(Math.floor(Math.random() * 2147483647))
+        if (key === 'pick') {
+          selected = i
+          render(false)
+          const b = app.querySelector('[data-a="pick:' + i + '"]')
+          if (b) b.focus({ preventScroll: true })
+          return
+        }
+        if (key === 'commit') return commit()
+        if (key === 'reveal') {
+          stage = g.chain.length === 3 ? 'odd' : 'translate'
+          return render()
+        }
+        if (key === 'branch') {
+          g.chain = g.chain.slice(0, i)
+          g.choices = options(g.chain.at(-1), random(g.seed + attempts.length + i))
+          g.authors = g.authors.slice(0, i)
+          g.branch = true
+          stage = 'translate'
+          selected = -1
+          return render()
+        }
+        if (key === 'restore')
+          return dialog(
+            'Path ' + (i + 1),
+            attempts[i].chain
+              .map(
+                (x, j) =>
+                  `<p>${['Melody', 'Print', 'Verse'][j]} · ${name(x)}</p>${j === 2 ? verse(x) : listen(x)}`,
+              )
+              .join(''),
+          )
+        if (key === 'complete') {
+          const { lo, hi, missing } = interval(g.board, g.odd)
+          $('feedback').textContent =
+            i === missing
+              ? 'Exactly. ' +
+                binary(i) +
+                ' is ' +
+                name(i) +
+                '. You completed a four-element square in the cube.'
+              : (i & lo) !== lo
+                ? 'That drops a required 1 from the meet. Try again.'
+                : 'That adds a 1 outside the join. Try again.'
+          return
+        }
+        if (key === 'challenge') return challenge()
+        if (key === 'xor') {
+          const index = odd(g.board, i)
+          $('counter').textContent =
+            index < 0
+              ? 'This splits the cards evenly. No exception.'
+              : 'Card ' +
+                letters[index] +
+                ' is the exception under this rule. Its bits ' +
+                (count(g.board[index] & i) % 2 ? 'differ' : 'match') +
+                ' while all three others do the opposite. Your original score stays the same.'
+          return
+        }
+        if (key === 'studio') return studio()
+        if (key === 'set') {
+          studioX = (studioX & ~(1 << i)) | (Number(extra) << i)
+          return studio()
+        }
+        if (key === 'axis') {
+          studioK = i
+          return studio()
+        }
+        if (key === 'custom') return resetPuzzle(studioX, studioK)
+        if (key === 'share') {
+          const code = binary(studioX) + studioK,
+            url = location.protocol === 'file:' ? code : location.href.split('#')[0] + '#' + code
+          dialog(
+            'Puzzle ' + code,
+            `<p>Send this code to a friend. Anyone with a copy of Overtones can enter it in Studio.</p><input type="text" id="share" readonly>`,
+          )
+          $('share').value = url
+          $('share').select()
+          return
+        }
+        if (key === 'load') {
+          const s = $('code').value.trim()
+          if (!loadCode(s))
+            $('invalid').textContent = 'Use three binary digits and a final digit from 0 to 2.'
+          return
+        }
+        if (key === 'lattice') return lattice()
+        if (key === 'op') {
+          op = val
+          hint = false
+          return lattice(false)
+        }
+        if (key === 'tile') {
+          const x = moves.at(-1)?.y ?? L.x
+          moves.push({ op, b: i, y: combine(x, i, op) })
+        } else if (key === 'undo') moves.pop()
+        else if (key === 'next') {
+          level++
+          L = puzzle(day + level)
+          moves = []
+          op = 'join'
+        } else if (key === 'reset') moves = []
+        else if (key === 'hint') {
+          hint = true
+          return lattice(false)
+        } else return
+        hint = false
+        lattice(false)
+      }
+      function loadCode(s) {
+        if (!/^[01]{3}[012]$/.test(s)) return false
+        resetPuzzle(parseInt(s.slice(0, 3).split('').reverse().join(''), 2), Number(s[3]))
+        return true
+      }
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-a]')
+        if (b && !b.disabled) dispatch(b.dataset.a, b)
+      })
+      modal.addEventListener('close', hush)
+      if (!loadCode(location.hash.slice(1))) begin()
+    </script>
+  </body>
+</html>
