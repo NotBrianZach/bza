@@ -1,5 +1,7 @@
 'use client'
 
+import { noteId, storeFor } from '@/lib/notebook'
+import { MATHEMATICS } from '@/lib/concepts/atlas'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   Accessibility, AlertTriangle, Atom, BookOpen, ChevronDown, Clapperboard, Dumbbell, Footprints,
@@ -53,6 +55,7 @@ export interface MoveDraft {
  * has to go to find it.
  */
 export default function OfferingPicker({
+  noteOwner, gameId,
   media,
   mutedMedia,
   relations,
@@ -66,6 +69,8 @@ export default function OfferingPicker({
   disabled,
   onSubmit,
 }: {
+  noteOwner?: string
+  gameId?: string
   media: MediumId[]
   /**
    * The media the tuning has silenced, so the tabs can say which of them can
@@ -184,6 +189,19 @@ export default function OfferingPicker({
     setTitle(''); setSteps(['']); setIntent('shown')
     setFraming('')
   }, [medium])
+
+  // Only a user-confirmed atlas term may reach catalogue search.
+  const seeded = useRef(false)
+  useEffect(() => {
+    if (seeded.current || !noteOwner || !media.includes('theorem')) return
+    const note = storeFor(noteOwner).get(noteId())
+    if (!note || note.game !== gameId) return
+    const concept = MATHEMATICS.concepts.find(c => c.id === note.concept)
+    if (!concept) return
+    if (medium !== 'theorem') { setShowMuted(true); setMedium('theorem'); return }
+    seeded.current = true
+    setQ(concept.scope.hint || concept.name)
+  }, [medium, media, noteOwner, gameId])
 
   // Composed media have nothing to search, so the same endpoint hands back their
   // vocabulary instead — starting points, not a closed list.

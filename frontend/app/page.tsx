@@ -1162,7 +1162,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
             </div>
           </div>
 
-          {/* Compact stat strip */}
+          {(isAuthenticated || books.length > 0) && (
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-gray-500 dark:text-gray-400">
             <span className="flex items-center gap-1.5">
               <BookOpen size={14} className="text-gray-400" />
@@ -1201,54 +1201,31 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                 Free
               </Link>
             )}
-          </div>
+          </div>)}
         </div>
       </div>
 
-      {/* Hero section for non-authenticated users */}
+      <nav aria-label="Activities" className="container mx-auto px-4 flex flex-wrap gap-x-6 gap-y-2 py-3 text-sm font-medium">
+        {(isAuthenticated || books.length > 0) && <Link href="/upload">Add a text</Link>}
+        <Link href="/play">Play</Link>
+        <Link href="/learn">Learn math</Link>
+        <Link href="/notebook">Notebook</Link>
+      </nav>
       {isAuthenticated === false && books.length === 0 && (
-        <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 text-white">
-          <div className="container mx-auto px-4 py-7 text-center max-w-3xl">
-            <h1 className="text-2xl sm:text-3xl font-bold mb-1.5">Read smarter with AI</h1>
-            <p className="text-sm text-white/80 mb-4 max-w-lg mx-auto">
-              Upload any book, article, or PDF — explanations, problem sets, flashcards, and audiobook narration in one place.
-            </p>
-            <div className="flex flex-wrap justify-center gap-2.5 mb-4">
-              <a
-                href="/auth/signup"
-                onClick={() => track('upgrade_clicked', { source: 'hero-signup' })}
-                className="px-4 py-1.5 bg-white text-indigo-700 rounded-full font-semibold text-sm hover:bg-gray-100 transition-colors shadow"
-              >
-                Get Started Free
-              </a>
-              <a href="/auth/login" className="px-4 py-1.5 bg-white/10 text-white rounded-full font-semibold text-sm hover:bg-white/20 transition-colors border border-white/20">
-                Sign In
-              </a>
-            </div>
-            {/* One wrapping row of chips, not a 2×3 grid: the grid was the bulk
-                of the banner's height and the copy above already says it. */}
-            <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-white/85">
-              {[
-                { icon: '📖', label: 'AI chat' },
-                { icon: '📝', label: 'Problem sets' },
-                { icon: '🎭', label: 'Persona librarians' },
-                { icon: '🔊', label: 'Narration' },
-                { icon: '🌐', label: 'Translation' },
-                { icon: '🧠', label: 'Flashcards' },
-              ].map(f => (
-                <span key={f.label} className="flex items-center gap-1">
-                  <span>{f.icon}</span>
-                  <span>{f.label}</span>
-                </span>
-              ))}
+        <section className="border-y border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
+          <div className="container mx-auto px-4 py-7">
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">What are you reading?</h2>
+            <p className="mt-2 mb-5 max-w-xl">Bring a PDF or an article. Select a passage to explore its ideas and save your own notes.</p>
+            <div className="flex flex-wrap gap-4 items-center">
+              <Link href="/upload" className="btn btn-primary">Add your first text</Link>
+              <Link href="/play" className="text-sm underline">Try a game with music and art</Link>
             </div>
           </div>
-        </div>
+        </section>
       )}
-
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-6">
         {/* Free Tier Notice */}
-        {!isAuthenticated && (
+        {!isAuthenticated && books.length > 0 && (
           <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <div className="flex items-start gap-3">
               <HardDrive className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
@@ -1610,30 +1587,8 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
 
                 {open && (
                   <div className="pb-6">
-                    {/*
-                      * THE TWO WAYS TO PUT SOMETHING ON THE SHELF.
-                      *
-                      * Buttons rather than two more entries in the quick-link
-                      * row below, and only in this band. The row below is
-                      * navigation — "here is where that lives" — and these two
-                      * are the actions the band exists to make possible. The
-                      * `Add a book` link that used to be in that row is gone,
-                      * because the same destination offered twice four
-                      * centimetres apart is the duplicate-search-box problem
-                      * this page already had once.
-                      *
-                      * The librarian one is signed-in only, and so is the
-                      * drawer it opens: MetaDrawer is mounted under
-                      * `isAuthenticated` and the chat answers 401 without a
-                      * session. A button that opened nothing would be worse
-                      * than no button.
-                      */}
-                    {group.id === 'read' && (
+                    {group.id === 'read' && isAuthenticated && (
                       <div className="flex flex-wrap items-center gap-2 mb-4 pl-8">
-                        <Link href="/upload" className="btn btn-primary text-sm whitespace-nowrap">
-                          <Plus size={16} className="mr-1.5" />
-                          Add a book
-                        </Link>
                         {isAuthenticated === true && (
                           <button
                             onClick={() => {

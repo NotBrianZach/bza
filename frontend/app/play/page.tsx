@@ -312,6 +312,16 @@ function PlayPageInner() {
             </p>
           </div>
         </div>
+        <a
+          href="/overtones.html"
+          className="my-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-700/30 bg-teal-50 px-5 py-4 text-teal-950 hover:border-teal-700 dark:bg-teal-950 dark:text-teal-50"
+        >
+          <span>
+            <strong className="block text-lg">Overtones</strong>
+            <span className="text-sm">Follow a melody through a print and a verse, or build a tune on a lattice. Solo or pass and play.</span>
+          </span>
+          <span className="font-semibold">Play offline →</span>
+        </a>
         {/* What used to be here: two bullets stating the loop, a line pointing at
             the game cards, and the two registry cards below — sixty lines of prose
             above the first thing on the page anybody could click.

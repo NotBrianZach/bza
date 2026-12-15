@@ -1,5 +1,6 @@
 'use client'
 
+import { fresh, notebook, storeFor } from '@/lib/notebook'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { Book } from '@/types'
@@ -263,18 +264,28 @@ export default function BookPage() {
   return (
     <div style={{ position: 'fixed', inset: 0, display: 'flex', overflow: 'hidden' }}>
       {/* Text selection → create flashcard toolbar */}
-      {selection && isAuthenticated && (
+      {selection && (
         <div
           ref={selectionToolbarRef}
           style={{
             position: 'fixed',
-            left: `${selection.x}px`,
-            top: `${selection.y}px`,
+            left: '50%',
+            width: 'max-content', maxWidth: '94vw', flexWrap: 'wrap',
+            top: `${Math.max(120,selection.y)}px`,
             transform: 'translate(-50%, -100%)',
             zIndex: 9999,
           }}
           className="flex items-center gap-1 bg-gray-900 dark:bg-gray-700 text-white rounded-lg shadow-lg px-2 py-1.5"
         >
+          <button className="text-xs font-medium px-2 py-1" onClick={async () => {
+            const note = fresh(book.title, selection.text, bookId, currentPage)
+            try {
+              const { data } = await supabase.auth.getSession()
+              storeFor(data.session?.user.id ?? 'local').draft(note)
+              router.push(notebook(note.id))
+            } catch { alert('Could not keep this selection. Check browser storage.') }
+          }}>Explore in notebook</button>
+          {isAuthenticated && <>
           <button
             onClick={handleCreateCard}
             disabled={creatingCard}
@@ -320,6 +331,7 @@ export default function BookPage() {
           >
             <FileCode size={12} /> Page Source
           </button>
+          </>}
           {isAuthenticated && (
             <>
               <span className="text-gray-600 dark:text-gray-500 text-xs">|</span>

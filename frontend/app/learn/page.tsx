@@ -1,4 +1,5 @@
 'use client'
+import NoteReturn from '@/components/NoteReturn'
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -798,6 +799,7 @@ export default function LearnPage() {
 
   return (
     <main className='min-h-screen bg-gray-950 text-gray-100'>
+      <NoteReturn />
       <header className='border-b border-gray-800 bg-gray-900'>
         <div className='mx-auto flex max-w-4xl items-center gap-3 px-4 py-3'>
           <Link href='/' className='text-gray-400 hover:text-gray-200'>
