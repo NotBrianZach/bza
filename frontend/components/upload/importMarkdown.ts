@@ -3,6 +3,7 @@ import { maybeAutoCover } from '@/lib/queries/images'
 import { maybeAutoScore } from '@/lib/queries/scores'
 import { saveLocalBook, saveBookContent } from '@/lib/localStorage'
 import { track } from '@/lib/analytics'
+import { emitBookAdded } from '@/lib/libraryEvents'
 import type { ContentType } from './types'
 
 /**
@@ -74,6 +75,14 @@ export async function importMarkdownAsBook(opts: {
     })
     saveBookContent(newBook.id, fileText)
     track('book_upload', { source: `${opts.source}-local`, content_type: opts.contentType })
+    /*
+     * Announced on BOTH paths. The anonymous shelf is read from local storage
+     * rather than from the database, so it is exactly as stale as the
+     * signed-in one after an add — and a fix that only covered the signed-in
+     * case would be invisible in testing and broken for the readers least
+     * likely to report it.
+     */
+    emitBookAdded(newBook.id)
     return { id: newBook.id }
   }
 
@@ -86,5 +95,6 @@ export async function importMarkdownAsBook(opts: {
   maybeAutoCover(book.id, title)
   booksQueries.getContent(book.file_path).then(c => maybeAutoScore(book.id, c)).catch(() => {})
   track('book_upload', { source: `${opts.source}-remote`, content_type: opts.contentType })
+  emitBookAdded(book.id)
   return { id: book.id }
 }

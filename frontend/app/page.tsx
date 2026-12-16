@@ -10,6 +10,7 @@ import { chipForType, labelForType } from '@/lib/contentTypes'
 import { track } from '@/lib/analytics'
 import { booksQueries } from '@/lib/queries'
 import { getLocalBooks, deleteLocalBook, getStorageUsage } from '@/lib/localStorage'
+import { onBookAdded } from '@/lib/libraryEvents'
 import BookCard from '@/components/BookCard'
 import Link from 'next/link'
 import { Plus, BookOpen, Image as ImageIcon, HardDrive, CreditCard, Search, GraduationCap, Clock, SlidersHorizontal, Eye, EyeOff, ChevronUp, ChevronDown, Trash2, Calculator, Download, Settings, Menu, LayoutGrid, List, Loader2, Shuffle, Sigma, ArrowRight } from 'lucide-react'
@@ -364,6 +365,32 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
     window.addEventListener('bza:open-librarian', claim)
     return () => window.removeEventListener('bza:open-librarian', claim)
   }, [])
+
+  /**
+   * ── THE SHELF RE-READS ITSELF WHEN SOMETHING IS ADDED TO IT ──────────────
+   *
+   * Adding a book from anywhere on this page used to require a reload to see
+   * it. Two surfaces were already wired with an `onBookAdded` prop and kept
+   * working; the ones that were not are the librarian's proposal cards, which
+   * are rendered by the floating dock — and the dock is mounted by the ROOT
+   * LAYOUT, so it is not a descendant of this page and there is no prop path
+   * to it from here. The event is what crosses that gap. See
+   * lib/libraryEvents.ts.
+   *
+   * It re-reads rather than splicing the new row in. `emitBookAdded` carries
+   * an id and not a book, on purpose: the cover and the compression score are
+   * still being written when it fires, and a spliced row would show the book
+   * without either and never correct itself.
+   *
+   * `booksQueries.list()` is a network read, but `upload` has already emptied
+   * the cache by this point, so the read was going to happen on the next load
+   * anyway — this only moves it earlier. The local-storage branch costs
+   * nothing at all.
+   */
+  useEffect(() => onBookAdded(() => {
+    if (isAuthenticated) booksQueries.list().then(setBooks).catch(() => {})
+    else setBooks(getLocalBooks())
+  }), [isAuthenticated])
 
   useEffect(() => {
     checkAuthAndLoadData()

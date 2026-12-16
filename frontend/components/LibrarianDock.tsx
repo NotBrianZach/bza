@@ -7,7 +7,7 @@ import PersonaAvatar, { type AvatarState } from './PersonaAvatar'
 import AddProposal, { type Proposal } from './librarian/AddProposal'
 import { getModelChoice, getPersonaInfo, getPersonaPrompt } from '@/lib/persona'
 import { pageContext } from '@/lib/librarian/page'
-import { authedFetch } from '@/lib/authedFetch'
+import { askLibrarian } from '@/lib/librarian/stream'
 import { supabase } from '@/lib/supabase'
 
 /**
@@ -52,7 +52,28 @@ import { supabase } from '@/lib/supabase'
  * question nobody can still see — and each card keeps its own added/failed
  * state, which only makes sense next to the turn it belongs to.
  */
-interface Msg { role: 'user' | 'assistant'; content: string; additions?: Proposal[] }
+/**
+ * `status` and `pending` are the turn-in-progress half of the same message.
+ *
+ * The assistant's bubble is pushed as soon as the question is sent, EMPTY, and
+ * then filled. It is not a second kind of thing on the screen and deliberately
+ * not a separate "thinking" row below the list: the proposal cards arrive
+ * before the prose does, and a card that appeared in a temporary row and then
+ * moved into a message would be a NEW React element with fresh state — so a
+ * reader who pressed "Add to library" during the wait would watch it revert to
+ * an unpressed button the moment the answer landed, and quite reasonably press
+ * it again. One message, filled in place, keeps every card mounted exactly
+ * once for the whole turn.
+ */
+interface Msg {
+  role: 'user' | 'assistant'
+  content: string
+  additions?: Proposal[]
+  /** What the librarian is doing right now. Cleared when the turn ends. */
+  status?: string
+  /** True while this turn is still running. */
+  pending?: boolean
+}
 
 /** Where the dock keeps its open/closed state, so it survives a navigation. */
 const OPEN_KEY = 'bza-librarian-open'
@@ -236,16 +257,29 @@ export default function LibrarianDock() {
     const text = input.trim()
     if (!text || busy) return
     const next: Msg[] = [...messages, { role: 'user', content: text }]
-    setMessages(next)
+    /*
+     * The reply's own slot, claimed before the request is made.
+     *
+     * Every update below addresses this index rather than appending, which is
+     * what lets a status line, then a card, then the prose all land in one
+     * bubble without anything being unmounted in between. `next.length` is its
+     * index because `next` is the list as it stands with the question on the
+     * end — nothing else can be inserted meanwhile, since `busy` gates `send`.
+     */
+    const replyAt = next.length
+    setMessages([...next, { role: 'assistant', content: '', pending: true, status: 'Thinking…' }])
     setInput('')
     setError('')
     setBusy(true)
+
+    /** Change this turn's reply, wherever it has got to. */
+    const patchReply = (patch: Partial<Msg>) =>
+      setMessages(m => m.map((msg, i) => (i === replyAt ? { ...msg, ...patch } : msg)))
+
     try {
       const choice = getModelChoice('libraryChat')
-      const res = await authedFetch('/api/library-chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const answer = await askLibrarian(
+        {
           messages: next,
           // The dock carries no book list of its own, and that is not an
           // oversight to fix later: the home drawer passes one because it has
@@ -270,24 +304,41 @@ export default function LibrarianDock() {
           // a tool offered to a surface without one produces "I've added it"
           // and nothing added.
           canAdd: true,
-        }),
-      })
-      const data = await res.json()
-      if (data.error) { setError(data.error); return }
-      const said = (data.content ?? '').trim()
-      const additions: Proposal[] | undefined = Array.isArray(data.additions) && data.additions.length
-        ? data.additions
-        : undefined
-      setMessages(m => [...m, {
-        role: 'assistant',
+        },
+        {
+          onStatus: status => patchReply({ status }),
+          /*
+           * Appended rather than replaced, and deduped on the url, because the
+           * `done` event carries the full list as well. The two agree by
+           * construction on the server, so this is belt-and-braces — but the
+           * cost of being wrong is a card drawn twice with two "Add" buttons
+           * for one text, and that is a cost paid by the reader.
+           */
+          onProposal: proposal => setMessages(m => m.map((msg, i) => {
+            if (i !== replyAt) return msg
+            const have = msg.additions ?? []
+            return have.some(a => a.url === proposal.url)
+              ? msg
+              : { ...msg, additions: [...have, proposal] }
+          })),
+        },
+      )
+      const said = answer.content.trim()
+      const additions: Proposal[] | undefined = answer.additions.length ? answer.additions : undefined
+      patchReply({
         // A turn that put a text forward and said nothing is legitimate — the
         // card carries its own title and reason. A turn with neither is not,
         // and says so rather than rendering an empty bubble.
         content: said || (additions ? '' : 'No answer came back.'),
         additions,
-      }])
-    } catch {
-      setError('That did not go through. Try again.')
+        status: undefined,
+        pending: false,
+      })
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'That did not go through. Try again.')
+      // The empty reply goes with it. Leaving a blank bubble above the error
+      // would read as the librarian having answered with nothing.
+      setMessages(m => m.filter((_, i) => i !== replyAt))
     } finally {
       setBusy(false)
     }
@@ -407,7 +458,7 @@ export default function LibrarianDock() {
         )}
         {messages.map((m, i) => (
           <div key={i} className={m.role === 'user' ? 'text-right' : 'flex items-start gap-1.5'}>
-            {m.role === 'assistant' && <DockFace state="idle" size="sm" />}
+            {m.role === 'assistant' && <DockFace state={m.pending ? 'thinking' : 'idle'} size="sm" />}
             {/* The bubble and its proposals in one column, so the cards sit
                 under the sentence rather than beside the avatar. */}
             <div className={m.role === 'user' ? '' : 'min-w-0 flex-1'}>
@@ -420,18 +471,29 @@ export default function LibrarianDock() {
                   {m.content}
                 </p>
               )}
+              {/* ── WHAT IT IS DOING, IN THE REPLY'S OWN BUBBLE ───────────
+                  A turn that searches runs for the better part of a minute,
+                  and the spinner that used to cover it said only that
+                  something was happening. The sentence comes from the server
+                  as the step begins, so it is a report rather than a guess —
+                  including the search QUERY, which is the one thing a reader
+                  might want to interrupt. `aria-live` because somebody not
+                  watching the corner of the screen should still be told. */}
+              {m.pending && (
+                <p
+                  className="inline-flex items-center gap-1.5 text-[11px] text-gray-500 dark:text-gray-400 rounded-xl bg-gray-100 dark:bg-gray-700 px-2.5 py-1.5"
+                  aria-live="polite"
+                >
+                  <Loader2 size={11} className="animate-spin flex-shrink-0" />
+                  <span className="min-w-0 break-words">{m.status || 'Thinking…'}</span>
+                </p>
+              )}
               {m.additions?.map(a => (
                 <AddProposal key={a.url} proposal={a} compact />
               ))}
             </div>
           </div>
         ))}
-        {busy && (
-          <div className="flex items-center gap-1.5">
-            <DockFace state="thinking" size="sm" />
-            <Loader2 size={12} className="animate-spin text-gray-400" />
-          </div>
-        )}
         {error && <p className="text-[11px] text-amber-600 dark:text-amber-400">{error}</p>}
         <div ref={endRef} />
       </div>

@@ -6,7 +6,7 @@ import { MessageCircle, Bookmark, Users, Image, X, Send, AlertCircle, BookOpen, 
 import { supabase } from '@/lib/supabase'
 import { ensureSession } from '@/lib/anonAuth'
 import { getPersonaPrompt, getPersonaInfo, personaSpeak, isAutoReadEnabled, setAutoRead, getModelChoice, setModelChoice, MODEL_DEFAULTS } from '@/lib/persona'
-import { authedFetch } from '@/lib/authedFetch'
+import { askLibrarian } from '@/lib/librarian/stream'
 import ModelPicker from './ModelPicker'
 import PersonaAvatar from './PersonaAvatar'
 import type { AvatarState } from './PersonaAvatar'
@@ -325,6 +325,17 @@ function ChatPanelContent({
    * costs nothing. The book thread's own persistence is untouched.
    */
   const [libMessages, setLibMessages] = useState<any[]>([])
+  /**
+   * What the librarian is doing, for library scope only.
+   *
+   * Held beside the message list rather than on a message, unlike the drawer
+   * and the dock. Those two draw proposal cards DURING the wait and so need
+   * somewhere stable to mount them; this surface draws none (`canAdd` is not
+   * sent) and its list is shared with page scope's streaming chat, which has
+   * its own ideas about message shape. One string next to the existing typing
+   * indicator is the whole change here.
+   */
+  const [libStatus, setLibStatus] = useState('')
   const [libConversationId, setLibConversationId] = useState<number | null>(null)
   const [libLoaded, setLibLoaded] = useState(false)
   const [libBooks, setLibBooks] = useState<LibraryBook[] | null>(null)
@@ -533,12 +544,15 @@ function ChatPanelContent({
   }
 
   /**
-   * Library scope: the librarian answers, over a single JSON reply.
+   * Library scope: the librarian answers, over one turn that reports itself.
    *
-   * No streaming, because /api/library-chat does not stream — and faking a
-   * stream by revealing a finished string would make the two scopes look
-   * identical while one of them cannot be stopped mid-answer. The thinking
-   * avatar covers the wait, same as the dock.
+   * The ANSWER still arrives whole — unlike page scope, which streams tokens —
+   * because the route's reply is assembled after a tool loop rather than
+   * generated straight through, and revealing a finished string a word at a
+   * time would make the two scopes look identical while only one of them can
+   * actually be stopped mid-sentence. What streams here is what the librarian
+   * is DOING: a turn that searches runs the better part of a minute, and three
+   * bouncing dots for that long is indistinguishable from a hang.
    */
   const sendToLibrarian = async (finalText: string) => {
     const stamp = Date.now()
@@ -547,14 +561,14 @@ function ChatPanelContent({
     }]
     setLibMessages(next)
     setIsSending(true)
+    setLibStatus('Thinking…')
     setError(null)
     try {
+      setLibStatus('Looking over your library…')
       const books = await loadLibrary()
       const choice = getModelChoice('libraryChat')
-      const res = await authedFetch('/api/library-chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const answer = await askLibrarian(
+        {
           messages: next.map(m => ({ role: m.role, content: m.content })),
           books,
           concepts: [],
@@ -566,15 +580,14 @@ function ChatPanelContent({
           pathname: `/books/${book.id}`,
           surface: 'reader',
           reading: { bookId: book.id, page: currentPageRef.current },
-        }),
-      })
-      const data = await res.json()
-      if (!res.ok || data.error) {
-        setError(data.error ?? `Error ${res.status}`)
-        setLibMessages(next)
-        return
-      }
-      const content = data.content || 'No response.'
+          // No `canAdd`, as before: this surface draws no proposal cards, so
+          // `onProposal` is not passed either. Offering the tool to a surface
+          // that cannot execute it is the "I've added it" failure the route's
+          // own note describes.
+        },
+        { onStatus: setLibStatus },
+      )
+      const content = answer.content || 'No response.'
       const replyId = `lib-bot-${stamp}`
       setLibMessages(m => [...m, {
         id: replyId, role: 'assistant', content, created_at: new Date().toISOString(),
@@ -612,10 +625,15 @@ function ChatPanelContent({
         // The thread is on screen and correct; only the saving failed. Raising
         // it here would put an error under a reply that actually arrived.
       }
-    } catch {
-      setError('Network error — please try again.')
+    } catch (e) {
+      // The route's own words when it has any. "Network error" was its answer
+      // to a 500 as well as to a dropped connection, which sent people to
+      // check their wifi over a quota message.
+      setError(e instanceof Error ? e.message : 'Network error — please try again.')
+      setLibMessages(next)
     } finally {
       setIsSending(false)
+      setLibStatus('')
     }
   }
 
@@ -1035,8 +1053,18 @@ function ChatPanelContent({
             {isSending && !view.some(m => m.streaming) && (
               <div className="flex gap-2 justify-start items-end">
                 <PersonaAvatar state="thinking" size="sm" inline />
-                <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2.5 flex gap-1 items-center">
-                  {[0, 150, 300].map(delay => (
+                {/* The dots stay for page scope, where the wait is a few
+                    seconds and there is nothing to report. Library scope says
+                    what it is doing instead — including the search query —
+                    because the wait there is up to a minute and is the one
+                    people were reloading through. */}
+                <div
+                  className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2.5 flex gap-1.5 items-center max-w-[85%]"
+                  aria-live="polite"
+                >
+                  {libStatus ? (
+                    <span className="text-xs text-gray-500 dark:text-gray-400 break-words">{libStatus}</span>
+                  ) : [0, 150, 300].map(delay => (
                     <span
                       key={delay}
                       className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"

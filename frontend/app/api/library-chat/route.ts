@@ -60,11 +60,48 @@ interface BookContext {
   sourceUrl?: string
 }
 
+/**
+ * One line of the progress stream, when the caller asked for one.
+ *
+ * ── WHY THIS ROUTE STREAMS AT ALL ─────────────────────────────────────────
+ *
+ * A turn here is not a chat turn. "Pull together a reading sequence on X"
+ * reaches for two searches at about twenty seconds each, four model rounds and
+ * a possible correction pass, and the reader watched all of it behind a 12px
+ * spinner with no way to tell a slow answer from a dead one. The answer is
+ * worth the wait; the silence is not.
+ *
+ * NDJSON rather than SSE, because every consumer is `fetch` in this app's own
+ * code and none of them wants `EventSource`'s reconnection, its event names or
+ * its `data:` framing. One JSON object per line is the whole protocol, and a
+ * client that cannot parse a line can skip it.
+ *
+ * `addition` duplicates what `done` carries, deliberately. A card drawn the
+ * moment the librarian commits to it is the strongest possible signal that the
+ * wait is going somewhere, and a client that ignores the event still gets the
+ * full list at the end. The two are built from the SAME array, so they cannot
+ * disagree.
+ *
+ * THE STREAM IS OPT-IN. A caller that sends no `stream` flag gets exactly the
+ * single JSON body this route has always returned — see the end of POST. Three
+ * surfaces call this route and they do not all have to move at once.
+ */
+type TurnEvent =
+  | { type: 'status'; text: string }
+  | { type: 'addition'; proposal: ProposedAddition }
+  | { type: 'done'; content: string; additions: ProposedAddition[] }
+  | { type: 'error'; error: string }
+
+/** What a turn comes back with, before it is either streamed or serialised. */
+type TurnResult =
+  | { ok: true; content: string; additions: ProposedAddition[] }
+  | { ok: false; error: string; status: number }
+
 export async function POST(req: NextRequest) {
   const {
     messages, books, concepts, personaPrompt,
     model: requestModel, provider: requestProvider,
-    includeFeed, includePractice, pathname, surface, reading, canAdd,
+    includeFeed, includePractice, pathname, surface, reading, canAdd, stream,
   }: {
     messages: ChatMessage[]
     books: BookContext[]
@@ -134,6 +171,16 @@ export async function POST(req: NextRequest) {
      * told to hand over a link instead.
      */
     canAdd?: boolean
+    /**
+     * Whether to answer as a progress stream instead of one JSON body.
+     *
+     * Opt-in per request and not per deployment, which is what lets the three
+     * surfaces move independently and what makes the fallback in
+     * lib/librarian/stream.ts a real fallback rather than a dead branch: a
+     * client that asks for a stream and reaches a worker that predates this
+     * still gets a usable answer.
+     */
+    stream?: boolean
   } = await req.json()
 
   if (!messages?.length) return NextResponse.json({ error: 'messages required' }, { status: 400 })
@@ -143,6 +190,22 @@ export async function POST(req: NextRequest) {
     const quotaErr = await checkQuota(userId)
     if (quotaErr) return NextResponse.json({ error: quotaErr }, { status: 429 })
   }
+
+  /*
+   * ── FROM HERE DOWN IS ONE TURN, AND IT IS A FUNCTION SO IT CAN BE EITHER
+   *    AWAITED OR STREAMED ───────────────────────────────────────────────
+   *
+   * Everything above is validation that belongs in an HTTP status code: a
+   * missing message is a 400 and an exhausted quota is a 429, and neither is
+   * improved by being delivered as the first line of a 200 stream. Everything
+   * below can only fail in ways the reader reads as prose, so it is wrapped
+   * once here rather than returned from twenty places twice.
+   *
+   * `emit` is a no-op on the non-streaming path. The turn does not know or
+   * care which it is on, which is the property that keeps the two from
+   * drifting — there is one implementation of the loop, not two.
+   */
+  const runTurn = async (emit: (e: TurnEvent) => void): Promise<TurnResult> => {
 
   /**
    * The feed and practice sections, for a signed-in user who asked for them.
@@ -165,6 +228,10 @@ export async function POST(req: NextRequest) {
    * still wins over both — a caller that says no means no.
    */
   const page = pathname ? pageContext(pathname, surface ?? 'dock') : null
+  // Named for what it is doing, not for the module doing it. This can be two
+  // rounds of database reads over the feed and the practice state, and it is
+  // the first thing that takes any real time.
+  emit({ type: 'status', text: 'Looking over your library…' })
   const extraContext = userId
     ? await librarianContext(userId, {
         feed: includeFeed ?? (needed.feed || !!page?.wants.feed),
@@ -214,7 +281,6 @@ export async function POST(req: NextRequest) {
    * no mention of them, which is the behaviour this route has always had.
    */
   const canSearch = !!userId
-  const tools = acquisitionTools({ canSearch, canAdd: !!canAdd })
 
   const systemPrompt = `You are a reading assistant helping a user explore and connect ideas across their personal library.${personaLine}
 
@@ -264,7 +330,7 @@ You can also discuss their suggested feed and their maths practice when the sect
   const apiKey = useOpenRouter ? openrouterKey : openaiKey
   const modelId = requestModel || (useOpenRouter ? CHAT_MODEL : 'gpt-4o-mini')
 
-  if (!apiKey) return NextResponse.json({ error: 'No AI API key configured' }, { status: 500 })
+  if (!apiKey) return { ok: false, error: 'No AI API key configured', status: 500 }
 
   /**
    * The output budget. Was 1024, which searching broke.
@@ -414,8 +480,17 @@ You can also discuss their suggested feed and their maths practice when the sect
         })
       : undefined
 
+    /*
+     * Two words, chosen so the reader can tell the rounds apart without being
+     * told how this loop works. The first round is the librarian reading the
+     * question; every round after it is the librarian reading something that
+     * came back, which is the part that takes the time and the part a person
+     * watching a spinner has no way to guess at.
+     */
+    emit({ type: 'status', text: round === 0 ? 'Thinking…' : 'Thinking it over…' })
+
     const turn = await callModel(convo, roundTools)
-    if ('error' in turn) return NextResponse.json({ error: turn.error }, { status: 500 })
+    if ('error' in turn) return { ok: false, error: turn.error, status: 500 }
 
     const calls: any[] = turn.message?.tool_calls ?? []
     // Kept whenever it is there, not only on the last round: a model that
@@ -443,7 +518,26 @@ You can also discuss their suggested feed and their maths practice when the sect
       let result: string
       if (name === SEARCH_TOOL && canSearch && searches < MAX_SEARCHES_PER_TURN) {
         searches++
-        result = await runSearch(userId!, String(args?.query ?? ''))
+        const query = String(args?.query ?? '')
+        /*
+         * The QUERY is shown, not "searching the web".
+         *
+         * This is the longest single wait in the turn — twenty-three seconds
+         * and nine seconds, measured — and it is also the step most likely to
+         * be going somewhere the reader did not intend. Seeing the words the
+         * librarian chose is what lets them stop it and ask differently
+         * instead of waiting out a search for the wrong thing.
+         */
+        emit({ type: 'status', text: query ? `Searching the web for “${query}”…` : 'Searching the web…' })
+        result = await runSearch(userId!, query, n => emit({
+          type: 'status',
+          // The count comes from the same call that produced the results, so
+          // this cannot claim a number the model was not given. Zero is said
+          // plainly rather than hidden — see the "the search cannot fail"
+          // argument in lib/librarian/acquisition.ts for why a reader seeing
+          // the count matters more here than it would elsewhere.
+          text: n === 1 ? 'Reading 1 result…' : `Reading ${n} results…`,
+        }))
       } else if (name === SEARCH_TOOL) {
         result = `No search was made: ${canSearch
           ? `this message has already used its ${MAX_SEARCHES_PER_TURN} searches`
@@ -480,6 +574,20 @@ You can also discuss their suggested feed and their maths practice when the sect
         })
         if (ok.length) {
           additions.push(...ok)
+          /*
+           * The card is streamed the moment the proposal is ACCEPTED, which is
+           * this line and not the end of the turn.
+           *
+           * It is pushed from inside the same `if` that pushes to `additions`,
+           * so a proposal the validator rejected cannot be drawn and an
+           * accepted one cannot be missed. That matters more than it looks:
+           * "I have offered you four texts" with three cards underneath is the
+           * same class of lie as the button that was never drawn, and the two
+           * would be produced by exactly the same mistake — a second list,
+           * built somewhere else, out of step with this one.
+           */
+          for (const p of ok) emit({ type: 'addition', proposal: p })
+          emit({ type: 'status', text: `Offering “${ok[0].title}”…` })
           result = `Offered to the reader as a button for "${ok[0].title}". It is NOT in their `
             + 'library yet. Mention that you can add it, not that you have.'
         } else {
@@ -533,6 +641,10 @@ You can also discuss their suggested feed and their maths practice when the sect
    * a trigger nobody checks is one that silently stops triggering.
    */
   if (usedTools && !additions.length && claimsAButton(content)) {
+    // Said in the reader's terms rather than the mechanism's. "Checking what
+    // it actually offered" is true and is the only honest way to explain why
+    // an answer that looked finished is taking another few seconds.
+    emit({ type: 'status', text: 'Checking what it actually offered…' })
     convo.push({ role: 'assistant', content })
     convo.push({
       role: 'system',
@@ -559,5 +671,72 @@ You can also discuss their suggested feed and their maths practice when the sect
    * the button is what acts, and a surface that cannot render the buttons still
    * gets an answer it can show (see `canAdd`).
    */
-  return NextResponse.json({ content, additions })
+  return { ok: true, content, additions }
+
+  } // end runTurn
+
+  /*
+   * ── THE OLD CONTRACT, UNCHANGED, FOR ANYBODY WHO DID NOT ASK ─────────────
+   *
+   * One JSON body with `content` and `additions`, which is what this route has
+   * always answered and what the reader's sidebar still expects. `() => {}` is
+   * the whole of the difference: the turn emits into nothing.
+   */
+  if (!stream) {
+    const result = await runTurn(() => {})
+    return result.ok
+      ? NextResponse.json({ content: result.content, additions: result.additions })
+      : NextResponse.json({ error: result.error }, { status: result.status })
+  }
+
+  /*
+   * ── THE PROGRESS STREAM ──────────────────────────────────────────────────
+   *
+   * Always HTTP 200, including when the turn fails. A failure arrives as the
+   * last line of the stream instead, because the status code is written when
+   * the headers go out — which is before the first model call, let alone
+   * before a search — and there is no way to take it back afterwards. The
+   * client reads `{type:'error'}` and throws, so the two paths produce the
+   * same thing where it is read.
+   *
+   * Everything is inside the try, and `close()` is in the `finally`. A stream
+   * that is never closed is the one failure mode that cannot be recovered from
+   * the client: the reader watches a spinner until the platform times the
+   * connection out, which is strictly worse than the single spinner this
+   * whole change exists to replace.
+   */
+  const encoder = new TextEncoder()
+  const body = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      // A reader who navigated away has already closed the socket; the enqueue
+      // throws and there is nothing useful to do about it. The turn itself is
+      // allowed to run to the end regardless, because its paid calls have been
+      // made and billed either way.
+      const send = (e: TurnEvent) => {
+        try { controller.enqueue(encoder.encode(JSON.stringify(e) + '\n')) } catch {}
+      }
+      try {
+        const result = await runTurn(send)
+        send(result.ok
+          ? { type: 'done', content: result.content, additions: result.additions }
+          : { type: 'error', error: result.error })
+      } catch (e) {
+        console.error('[library-chat] turn threw:', e)
+        send({ type: 'error', error: 'The librarian stopped before it finished answering.' })
+      } finally {
+        controller.close()
+      }
+    },
+  })
+
+  return new Response(body, {
+    headers: {
+      'Content-Type': 'application/x-ndjson; charset=utf-8',
+      // Against a proxy that would otherwise hold the whole body back and
+      // deliver it in one piece at the end — which would leave the reader with
+      // today's silence and this route paying for a stream nobody sees.
+      'Cache-Control': 'no-cache, no-transform',
+      'X-Accel-Buffering': 'no',
+    },
+  })
 }

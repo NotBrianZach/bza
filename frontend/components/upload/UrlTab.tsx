@@ -4,17 +4,17 @@ import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Youtube, Rss, Globe, Check, FileText, BookOpen } from 'lucide-react'
 import { authedFetch } from '@/lib/authedFetch'
-import { booksQueries } from '@/lib/queries'
 import { classifyImport } from '@/lib/classifyImport'
-import { maybeAutoCover } from '@/lib/queries/images'
-import { maybeAutoScore } from '@/lib/queries/scores'
 import { supabase } from '@/lib/supabase'
 import { isSupadataUrl } from '@/lib/supadata'
 import { importMarkdownAsBook } from './importMarkdown'
+import { base64ByteLength, importPdfAsBook } from './importPdf'
 /* `saveLocalBook`/`saveBookContent` went with the extracted body — the
    anonymous path lives in ./importMarkdown now, and this file no longer
-   touches localStorage at all. */
-import { track } from '@/lib/analytics'
+   touches localStorage at all. `booksQueries`, `maybeAutoCover`,
+   `maybeAutoScore` and `track` went the same way when the PDF branch moved to
+   ./importPdf: between the two helpers, nothing in this file creates a book
+   itself any more. */
 import { PdfMethodSelector } from './PdfMethodSelector'
 import {
   ContentType,
@@ -239,25 +239,34 @@ export function UrlTab({
     setIsUploading(true)
     setProgress(0)
     try {
-      const binary = atob(fetchResult.data)
-      const bytes = new Uint8Array(binary.length)
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
-      const blob = new Blob([bytes], { type: 'application/pdf' })
-      const pdfFile = new File([blob], fetchResult.filename, { type: 'application/pdf' })
-      const book = await booksQueries.upload(pdfFile, {
+      /*
+       * The body of this moved to ./importPdf when the librarian's proposal
+       * card wanted it too — the same move `handleImportMarkdown` made to
+       * ./importMarkdown, for the same reason and with the same split. What
+       * stayed is this component's own: the two progress displays, the error
+       * surface and where to go next.
+       *
+       * `sourceUrl` is new and was simply missing. Every other import path in
+       * this file records where the text came from; the PDF one did not, so a
+       * paper imported by URL had no `source_url` — which is the column the
+       * librarian's duplicate check reads, so it would cheerfully offer the
+       * reader a paper they already had.
+       */
+      const { id } = await importPdfAsBook({
+        data: fetchResult.data,
+        filename: fetchResult.filename,
         title: title.trim(),
-        articleType: contentType,
+        contentType,
         processingMethod,
+        sourceUrl: urlInput.trim() || undefined,
+        source: 'pdf',
         onStatus: s => { setUploadLabel(STATUS_LABELS_SHORT[s] ?? 'Processing...'); advanceProgress(s) },
         onProgress: pct => {
           if (progressTimerRef.current) { clearInterval(progressTimerRef.current); progressTimerRef.current = null }
           setProgress(prev => Math.max(prev, 15 + Math.round(pct * 55 / 100)))
         },
       })
-      maybeAutoCover(book.id, title.trim())
-      booksQueries.getContent(book.file_path).then(c => maybeAutoScore(book.id, c)).catch(() => {})
-      track('book_upload', { source: 'pdf', content_type: contentType })
-      onSuccess ? onSuccess() : (router.push(`/books/${book.id}`), router.refresh())
+      onSuccess ? onSuccess() : (router.push(`/books/${id}`), router.refresh())
     } catch (err: any) {
       onError(err.message || 'Import failed')
     } finally {
@@ -403,7 +412,7 @@ export function UrlTab({
             method={processingMethod}
             onChange={setProcessingMethod}
             isPro={isPro}
-            fileSizeBytes={Math.round(fetchResult.data.length * 3 / 4)}
+            fileSizeBytes={base64ByteLength(fetchResult.data)}
           />
           <button
             type="button"

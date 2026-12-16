@@ -5,7 +5,8 @@ import Link from 'next/link'
 import { BookPlus, Check, ExternalLink, Loader2 } from 'lucide-react'
 import { classifyImport } from '@/lib/classifyImport'
 import { importMarkdownAsBook } from '@/components/upload/importMarkdown'
-import type { ContentType } from '@/components/upload/types'
+import { importPdfAsBook } from '@/components/upload/importPdf'
+import { STATUS_LABELS_SHORT, type ContentType } from '@/components/upload/types'
 
 /**
  * A text the librarian found, and the button that puts it on the shelf.
@@ -55,7 +56,7 @@ type Fetched =
   | { type: 'youtube'; title?: string; markdown: string }
   | { type: 'wikipedia'; title?: string; markdown: string; revid?: number }
   | { type: 'rss' }
-  | { type: 'pdf' }
+  | { type: 'pdf'; data: string; filename: string; title?: string }
 
 /**
  * The content type to file it under.
@@ -85,9 +86,22 @@ export default function AddProposal({ proposal, compact = false }: {
   const [busy, setBusy] = useState<null | 'fetching' | 'importing'>(null)
   const [error, setError] = useState('')
   const [addedId, setAddedId] = useState<number | null>(null)
+  /**
+   * What the PDF extractor is up to, and how far through.
+   *
+   * Only ever set on the PDF branch. The other shapes are one request and one
+   * insert and are over in a second or two, where a progress bar would be
+   * noise; a PDF conversion runs for minutes and `booksQueries.upload` already
+   * reports named stages through `onStatus`, so the card shows them rather
+   * than inventing a spinner that says nothing.
+   */
+  const [stage, setStage] = useState('')
+  const [pct, setPct] = useState(0)
 
   const add = async () => {
     setError('')
+    setStage('')
+    setPct(0)
     setBusy('fetching')
     try {
       /*
@@ -108,9 +122,44 @@ export default function AddProposal({ proposal, compact = false }: {
         throw new Error('That address is a feed, not a single text. Feeds belong in the '
           + 'suggested feed — add it under Settings → Feeds.')
       }
+      /**
+       * ── A PDF IS ADDED HERE NOW, NOT SENT TO THE UPLOAD PAGE ────────────
+       *
+       * This branch used to throw: "That is a PDF, which needs the extraction
+       * step on the upload page. Open Upload and paste the link there." Which
+       * was true in the sense that the extraction step lives there, and false
+       * in every sense a reader cares about — the button was offered, they
+       * pressed it, and what they got was homework. A paper is the single most
+       * likely thing for a librarian asked to build a reading sequence to find,
+       * so the shape that failed was the feature's main case.
+       *
+       * The extraction step is `booksQueries.upload` with a processing method,
+       * and it is now reachable from here through the same helper the upload
+       * tab uses — see components/upload/importPdf.ts for why that is a shared
+       * module and not eight copied lines.
+       *
+       * The method is left at the default (Jina). A picker here would be the
+       * upload page's PdfMethodSelector rendered inside a 22rem chat card, and
+       * the reader who wants Mathpix for a maths-heavy paper is the reader who
+       * already knows to go to the upload page and ask for it.
+       */
       if (data.type === 'pdf') {
-        throw new Error('That is a PDF, which needs the extraction step on the upload page. '
-          + 'Open Upload and paste the link there.')
+        setBusy('importing')
+        const { id } = await importPdfAsBook({
+          data: data.data,
+          filename: data.filename,
+          // Same precedence as the markdown path below: the fetched name beats
+          // the proposed one, because the proposal's title was written before
+          // anybody had seen the file.
+          title: (data.title?.trim() || proposal.title).slice(0, 200),
+          contentType: fileAs(data.type, proposal.url, proposal.contentType),
+          source: 'librarian',
+          sourceUrl: proposal.url,
+          onStatus: s => setStage(STATUS_LABELS_SHORT[s] ?? 'Processing…'),
+          onProgress: setPct,
+        })
+        setAddedId(id)
+        return
       }
       if (!data.markdown?.trim()) throw new Error('Nothing readable came back from that page')
 
@@ -183,9 +232,28 @@ export default function AddProposal({ proposal, compact = false }: {
           {busy ? <Loader2 size={12} className="animate-spin" /> : <BookPlus size={12} />}
           {/* Named steps rather than one spinner. The fetch can take twenty
               seconds on a JS-heavy page and the import is quick, so "Reading
-              the page…" is the difference between waiting and wondering. */}
-          {busy === 'fetching' ? 'Reading the page…' : busy === 'importing' ? 'Adding…' : 'Add to library'}
+              the page…" is the difference between waiting and wondering.
+              `stage` overrides both on the PDF branch, where the extractor
+              reports where it has got to and the whole thing runs for
+              minutes — see `onStatus` above. */}
+          {busy === 'importing' && stage
+            ? stage
+            : busy === 'fetching' ? 'Reading the page…' : busy === 'importing' ? 'Adding…' : 'Add to library'}
         </button>
+      )}
+
+      {/* The bar is for the PDF branch alone, which is the only one with a
+          percentage to report. It appears once there is something true to say
+          rather than sitting at zero for the first half-minute. */}
+      {busy && pct > 0 && (
+        <div className="mt-1.5">
+          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1 overflow-hidden">
+            <div
+              className="bg-indigo-500 h-1 rounded-full transition-all duration-1000"
+              style={{ width: `${Math.min(100, Math.round(pct))}%` }}
+            />
+          </div>
+        </div>
       )}
 
       {error && (

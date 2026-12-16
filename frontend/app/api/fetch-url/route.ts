@@ -64,15 +64,51 @@ function decodeEntities(s: string): string {
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(parseInt(n)))
 }
 
-function htmlToMarkdown(html: string): string {
-  let h = html
+/**
+ * The page furniture, removed before anything looks at the page.
+ *
+ * Pulled out of `htmlToMarkdown` so that `extractArticleBody` can strip it
+ * FIRST and then measure what is left. Measuring a candidate container that
+ * still contains its own navigation rewards the wrapper that holds the whole
+ * page, which is the opposite of what the scoring there is for.
+ */
+function stripChrome(html: string): string {
+  return html
+    .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<svg[\s\S]*?<\/svg>/gi, '')
     .replace(/<nav[\s\S]*?<\/nav>/gi, '')
     .replace(/<header[\s\S]*?<\/header>/gi, '')
     .replace(/<footer[\s\S]*?<\/footer>/gi, '')
     .replace(/<aside[\s\S]*?<\/aside>/gi, '')
     .replace(/<form[\s\S]*?<\/form>/gi, '')
+}
+
+function htmlToMarkdown(html: string): string {
+  let h = stripChrome(html)
+
+  /**
+   * ── PREFORMATTED TEXT IS SET ASIDE AND PUT BACK AT THE END ───────────────
+   *
+   * Because the very last step of this function strips the leading whitespace
+   * off every line, and inside a <pre> that whitespace IS the content. There
+   * was no <pre> handling at all before, so a code listing arrived as its text
+   * with the indentation intact — which markdown then read as an indented code
+   * block, by accident and only sometimes. Fencing it makes that deliberate,
+   * and the placeholder is what keeps the dedent below from undoing it.
+   *
+   * The placeholder carries no markdown characters and no whitespace, so
+   * nothing between here and the restore can split or reinterpret it.
+   */
+  const pres: string[] = []
+  h = h.replace(/<pre[^>]*>([\s\S]*?)<\/pre>/gi, (_, inner: string) => {
+    const code = decodeEntities(String(inner).replace(/<[^>]+>/g, '')).replace(/^\n+|\s+$/g, '')
+    if (!code) return ''
+    pres.push(code)
+    return `\n\nPREBLOCK${pres.length - 1}ENDPRE\n\n`
+  })
+
   h = h
     .replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, '\n\n# $1\n\n')
     .replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, '\n\n## $1\n\n')
@@ -86,8 +122,49 @@ function htmlToMarkdown(html: string): string {
     .replace(/<b[^>]*>([\s\S]*?)<\/b>/gi, '**$1**')
     .replace(/<em[^>]*>([\s\S]*?)<\/em>/gi, '*$1*')
     .replace(/<i[^>]*>([\s\S]*?)<\/i>/gi, '*$1*')
+    .replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, (_, c: string) =>
+      // Only inline code reaches this — the block kind was set aside above.
+      // A backtick inside the text would close the span early, so it goes.
+      '`' + String(c).replace(/<[^>]+>/g, '').replace(/`/g, '') + '`')
     .replace(/<[^>]+>/g, '')
-  return decodeEntities(h).replace(/\n{3,}/g, '\n\n').trim()
+
+  h = decodeEntities(h)
+
+  /**
+   * ── THE DEDENT, WHICH IS THE WHOLE REASON THIS FUNCTION WAS TOUCHED ──────
+   *
+   * Every converter above captures a tag's inner HTML verbatim, and in real
+   * source that inner HTML is indented:
+   *
+   *     <p class="fc-medium">
+   *         <b>MathOverflow</b> is part of Stack Overflow's open communities…
+   *     </p>
+   *
+   * becomes a line starting with eight spaces. Four or more is an INDENTED
+   * CODE BLOCK in markdown, so the reader rendered that paragraph in a
+   * monospace box, horizontally scrollable, with the `**` printed as literal
+   * asterisks. Measured on book 697 (a MathOverflow import, 2026-12-16) — the
+   * text was fine and the only thing wrong with it was the whitespace in front.
+   *
+   * It is a whole-line strip rather than a count-the-minimum dedent because
+   * nothing this function emits is meaningfully indented: the list markers and
+   * the blockquote arrows are written at column zero above, and the one
+   * construct where leading space carries meaning is held in `pres` until
+   * after this line runs.
+   */
+  // The non-breaking space is spelled as an escape on purpose: it is
+  // invisible in this source and is exactly what an `&nbsp;`-padded line
+  // decodes to, so a literal one here would read as a typo and be tidied away.
+  h = h.split('\n')
+    .map(line => line.replace(/^[ \t\u00a0]+/, '').replace(/[ \t\u00a0]+$/, ''))
+    .join('\n')
+
+  h = h.replace(/\n{3,}/g, '\n\n').trim()
+
+  return h.replace(/PREBLOCK(\d+)ENDPRE/g, (whole, i: string) => {
+    const code = pres[Number(i)]
+    return code === undefined ? whole : '```\n' + code + '\n```'
+  })
 }
 
 function extractMeta(html: string): { title: string; description: string } {
@@ -106,13 +183,162 @@ function extractMeta(html: string): { title: string; description: string } {
   return { title, description }
 }
 
-function extractArticleBody(html: string): string {
-  return (
-    html.match(/<article[^>]*>([\s\S]*?)<\/article>/i)?.[1] ||
-    html.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] ||
-    html.match(/<div[^>]*(?:class|id)="[^"]*(?:article|content|post|entry|story|body)[^"]*"[^>]*>([\s\S]{200,}?)<\/div>/i)?.[1] ||
-    html
-  )
+/**
+ * Where the matching close tag is, counting nesting.
+ *
+ * `openEnd` is the index just past the opening tag. Returns -1 when the
+ * element is never closed, which real pages do often enough that the callers
+ * all treat it as "no candidate here" rather than as an error.
+ *
+ * This is the piece the old extractor did not have, and the absence of it is
+ * most of why it failed: `([\s\S]*?)</div>` stops at the FIRST close tag, which
+ * for any container holding a single child element is the child's.
+ */
+function closeTagIndex(html: string, tag: string, openEnd: number): number {
+  const re = new RegExp(`<${tag}\\b[^>]*>|</${tag}\\s*>`, 'gi')
+  re.lastIndex = openEnd
+  let depth = 1
+  let m: RegExpExecArray | null
+  while ((m = re.exec(html)) !== null) {
+    if (m[0][1] === '/') {
+      if (--depth === 0) return m.index
+    } else if (!/\/>$/.test(m[0])) {
+      depth++
+    }
+  }
+  return -1
+}
+
+/** Roughly how much of a fragment a person would actually read. */
+function visibleTextLength(fragment: string): number {
+  return stripChrome(fragment).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().length
+}
+
+/**
+ * Class and id words that mean "this holds the text" and "this is furniture".
+ *
+ * Matched as WORDS rather than as substrings, which is the second half of the
+ * MathOverflow failure: the old pattern asked whether `content` appeared
+ * anywhere in the class attribute, and `dialog-content` contains it. Splitting
+ * on non-alphanumerics and comparing whole tokens is what tells
+ * `dialog-content` (a hidden topbar menu) from `post-content` (the answer).
+ *
+ * The negative list wins over the positive one wherever both match, because a
+ * container is named for what it is and the furniture words are the specific
+ * ones — `article-nav` is navigation about an article, not an article.
+ *
+ * `comment` and `answer` are deliberately NOT furniture. On a forum thread —
+ * a content type this app imports and renders — the replies are the text.
+ */
+const BODY_WORDS = new Set([
+  'article', 'articlebody', 'content', 'contents', 'post', 'posts', 'postbody',
+  'entry', 'story', 'storybody', 'body', 'main', 'question', 'answer', 'answers',
+  'text', 'markdown', 'prose', 'richtext', 'blogpost', 'page',
+])
+const CHROME_WORDS = new Set([
+  'nav', 'navbar', 'navigation', 'menu', 'submenu', 'dropdown', 'modal', 'dialog',
+  'popup', 'overlay', 'lightbox', 'banner', 'cookie', 'consent', 'gdpr',
+  'sidebar', 'aside', 'footer', 'header', 'masthead', 'topbar', 'toolbar',
+  'breadcrumb', 'breadcrumbs', 'pagination', 'paging', 'share', 'sharing',
+  'social', 'subscribe', 'newsletter', 'signup', 'signin', 'login', 'promo',
+  'ad', 'ads', 'advert', 'advertisement', 'sponsor', 'sponsored', 'widget',
+  'tooltip', 'skip', 'hidden', 'offscreen', 'sr', 'related', 'recommended',
+  'recirc', 'trending', 'paywall', 'search', 'searchbar', 'filter', 'tagmenu',
+])
+
+function classifyContainer(attrs: string): 'body' | 'chrome' | 'neutral' {
+  const names = [
+    ...attrs.matchAll(/\b(?:class|id)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi),
+  ].map(m => m[1] ?? m[2] ?? m[3] ?? '').join(' ')
+  const words = names.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+  if (words.some(w => CHROME_WORDS.has(w))) return 'chrome'
+  if (words.some(w => BODY_WORDS.has(w))) return 'body'
+  return 'neutral'
+}
+
+/**
+ * Which rule found the body, so the caller can decide how much to trust it.
+ *
+ * NOT exported. Next validates the export list of a route file and rejects
+ * anything that is not a handler or a known config key, so a type exported
+ * from here fails the build rather than being erased quietly.
+ */
+type BodySource = 'article' | 'main' | 'div' | 'page'
+
+/**
+ * The part of the page that is the text, and how confidently.
+ *
+ * ── WHAT THIS REPLACED, AND THE IMPORT THAT PAID FOR IT ───────────────────
+ *
+ * Four alternatives tried in order, the third of which was
+ *
+ *     <div ... (?:class|id)="[^"]*(?:article|content|post|entry|story|body)[^"]*"
+ *     ...>([\s\S]{200,}?)</div>
+ *
+ * — first match wins, substring match on the class, and a non-greedy run to
+ * the first `</div>`. Every one of those three is wrong on its own, and on
+ * mathoverflow.net all three went wrong together. The first container whose
+ * class contained `content` was `<div class="dialog-content">`, a hidden menu
+ * in the top bar; the non-greedy run stopped at the first inner `</div>`; and
+ * the 257 characters that came back ("184 communities for the curious…") were
+ * over the 200-character floor below, so the Jina fallback never ran and the
+ * reader got a book whose entire text was a navigation panel. Book 697,
+ * imported 2026-12-16 and reproduced from the live page.
+ *
+ * So: candidates are collected rather than raced, closed by a BALANCED scan
+ * rather than at the first close tag, filtered on whole class WORDS rather
+ * than substrings, and the one with the most readable text wins. Largest-wins
+ * is safe here only because chrome is stripped before measuring — otherwise
+ * the outermost wrapper, which contains everything including the navigation,
+ * would win every time.
+ */
+function extractArticleBody(html: string): { body: string; source: BodySource } {
+  const clean = stripChrome(html)
+
+  /** The biggest `<article>`/`<main>`, which on a feed page is the post. */
+  const biggestOf = (tag: string): string | null => {
+    const open = new RegExp(`<${tag}\\b[^>]*>`, 'gi')
+    let best: string | null = null
+    let bestLen = 0
+    let m: RegExpExecArray | null
+    while ((m = open.exec(clean)) !== null) {
+      const start = m.index + m[0].length
+      const end = closeTagIndex(clean, tag, start)
+      if (end < 0) continue
+      const fragment = clean.slice(start, end)
+      const len = visibleTextLength(fragment)
+      if (len > bestLen) { best = fragment; bestLen = len }
+      // Nested same-tag elements are inside this one and already considered by
+      // the scan below; skipping past avoids re-measuring each of them.
+      open.lastIndex = end
+    }
+    return bestLen >= 200 ? best : null
+  }
+
+  const article = biggestOf('article')
+  if (article) return { body: article, source: 'article' }
+  const main = biggestOf('main')
+  if (main) return { body: main, source: 'main' }
+
+  let best: string | null = null
+  let bestLen = 0
+  const divOpen = /<div\b([^>]*)>/gi
+  let m: RegExpExecArray | null
+  while ((m = divOpen.exec(clean)) !== null) {
+    if (classifyContainer(m[1]) !== 'body') continue
+    const start = m.index + m[0].length
+    const end = closeTagIndex(clean, 'div', start)
+    if (end < 0) continue
+    const fragment = clean.slice(start, end)
+    const len = visibleTextLength(fragment)
+    if (len > bestLen) { best = fragment; bestLen = len }
+    // Deliberately NOT skipping to `end` here, unlike the tag scan above: a
+    // `content` div very often wraps a `post` div that is the better answer,
+    // and that inner one is only reachable by continuing through.
+  }
+  if (best && bestLen >= 200) return { body: best, source: 'div' }
+
+  return { body: clean, source: 'page' }
 }
 
 // ─── Jina Reader fallback ─────────────────────────────────────────────────────
@@ -173,7 +399,7 @@ async function fetchViaWayback(url: string): Promise<{ title: string; markdown: 
   if (!res.ok) throw new Error(`Wayback Machine fetch failed: ${res.status}`)
   const body = await res.text()
   const meta = extractMeta(body)
-  const markdown = htmlToMarkdown(extractArticleBody(body))
+  const markdown = htmlToMarkdown(extractArticleBody(body).body)
   if (markdown.length < 100) throw new Error('Insufficient content from Wayback Machine snapshot')
   return { title: meta.title || 'Article', markdown }
 }
@@ -1010,10 +1236,31 @@ export async function POST(req: NextRequest) {
       const meta = extractMeta(body)
       title = meta.title
       description = meta.description
-      markdown = htmlToMarkdown(extractArticleBody(body))
+      const extracted = extractArticleBody(body)
+      markdown = htmlToMarkdown(extracted.body)
 
-      // If we got very little content, try Jina anyway
-      if (markdown.length < 200) throw new Error('Insufficient content from direct fetch')
+      /**
+       * ── THE FLOOR IS HIGHER WHEN THE CONTAINER WAS A GUESS ───────────────
+       *
+       * A flat 200 was the last thing standing between the MathOverflow import
+       * and a Jina read that would have been correct: 257 characters of a
+       * navigation panel cleared it, so the fallback never ran and a book was
+       * created out of page furniture.
+       *
+       * `<article>` and `<main>` are DECLARATIONS by the page about where its
+       * text is, and a page that declares a short article usually has one — a
+       * link post, a note — so those keep the old floor and stay cheap. The div
+       * rule and the whole-page fallback are this file GUESSING, and a guess
+       * that produced only a few hundred characters out of a page of HTML has
+       * almost certainly found a caption or a menu. Those are held to 500,
+       * which the dialog panel would have failed by half.
+       *
+       * The cost of being wrong in the new direction is one r.jina.ai read on a
+       * genuinely short page — metered, and it returns the whole page anyway.
+       * The cost of being wrong in the old direction is a book nobody can read.
+       */
+      const floor = extracted.source === 'article' || extracted.source === 'main' ? 200 : 500
+      if (markdown.length < floor) throw new Error('Insufficient content from direct fetch')
     } catch {
       // Fallback 1: Jina Reader — handles paywalls, JS rendering, bot blocks
       try {

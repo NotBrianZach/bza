@@ -435,7 +435,21 @@ export function claimsAButton(text: string): boolean {
  * chat message is neither, and the rest of the context — their books, their
  * feed, their practice — is still there to answer from.
  */
-export async function runSearch(userId: string, rawQuery: string): Promise<string> {
+export async function runSearch(
+  userId: string,
+  rawQuery: string,
+  /**
+   * How many candidates came back, for a caller showing the reader progress.
+   *
+   * Called from inside, after the provider answers and before the results are
+   * rendered, so the number reported is the number the model is about to be
+   * handed — there is no second count anywhere that could disagree with it.
+   * Not called at all when the search did not run, which is why the route says
+   * nothing rather than "0 results" in that case: no search and an empty
+   * search are different facts and only one of them is about the web.
+   */
+  onResults?: (count: number) => void,
+): Promise<string> {
   const query = (rawQuery ?? '').trim()
   if (!query) return 'No query was given, so no search was made.'
 
@@ -467,5 +481,6 @@ export async function runSearch(userId: string, rawQuery: string): Promise<strin
     throw e
   }
 
+  onResults?.(results.length)
   return renderResults(query, results)
 }

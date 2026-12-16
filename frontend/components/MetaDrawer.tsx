@@ -12,7 +12,7 @@ import Link from 'next/link'
 import PersonaAvatar from './PersonaAvatar'
 // WikiUpdate import removed — Updates section deleted
 import type { Flashcard } from '@/lib/queries/flashcards'
-import { authedFetch } from '@/lib/authedFetch'
+import { askLibrarian } from '@/lib/librarian/stream'
 import AddProposal, { type Proposal } from './librarian/AddProposal'
 
 interface MetaDrawerProps {
@@ -58,6 +58,15 @@ interface ChatMessage {
    * added/failed state.
    */
   additions?: Proposal[]
+  /**
+   * What the librarian is doing right now, while this turn is still running.
+   *
+   * The reply is pushed EMPTY when the question is sent and filled in place —
+   * see the same note in components/LibrarianDock.tsx for why the cards cannot
+   * live in a separate "thinking" row and be moved here afterwards.
+   */
+  status?: string
+  pending?: boolean
 }
 
 interface Concept {
@@ -544,11 +553,20 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
     const text = chatInput.trim()
     if (!text || chatLoading) return
     const nextMessages: ChatMessage[] = [...chatMessages, { role: 'user', content: text }]
-    setChatMessages(nextMessages)
+    /*
+     * The reply's slot, claimed before anything is fetched — including the
+     * concept load below, which is a database read the reader was also
+     * watching a blank screen through.
+     */
+    const replyAt = nextMessages.length
+    setChatMessages([...nextMessages, { role: 'assistant', content: '', pending: true, status: 'Thinking…' }])
     setChatInput('')
     setChatLoading(true)
+    const patchReply = (patch: Partial<ChatMessage>) =>
+      setChatMessages(msgs => msgs.map((m, i) => (i === replyAt ? { ...m, ...patch } : m)))
     // Load concepts if not yet loaded
     if (!conceptsLoaded && bookIds.length > 0) {
+      patchReply({ status: 'Reading your concept notes…' })
       const { data } = await supabase
         .from('key_concepts')
         .select('id, book_id, term, concept_type, explanation, first_page, books(id, title)')
@@ -570,29 +588,37 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
     }))
     try {
       const personaPrompt = (() => { try { const r = localStorage.getItem('bza-persona'); if (!r) return undefined; const p = JSON.parse(r); return p.id !== 'none' ? p.prompt : undefined } catch { return undefined } })()
-      const res = await authedFetch('/api/library-chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: nextMessages, books: bookContext, concepts: relevantConcepts, personaPrompt, canAdd: true, ...(() => { try { const c = JSON.parse(localStorage.getItem('bza-model-choices') ?? '{}'); const m = c.libraryChat; if (!m) return {}; return { model: m, provider: m.includes('/') ? 'openrouter' : 'openai' } } catch { return {} } })() }),
-      })
-      const data = await res.json()
-      if (!res.ok) {
-        setChatMessages(msgs => [...msgs, { role: 'assistant', content: data.error ?? 'Something went wrong.' }])
-        return
-      }
-      const additions: Proposal[] | undefined = Array.isArray(data.additions) && data.additions.length
-        ? data.additions
-        : undefined
-      setChatMessages(msgs => [...msgs, {
-        role: 'assistant',
+      const answer = await askLibrarian(
+        { messages: nextMessages, books: bookContext, concepts: relevantConcepts, personaPrompt, canAdd: true, ...(() => { try { const c = JSON.parse(localStorage.getItem('bza-model-choices') ?? '{}'); const m = c.libraryChat; if (!m) return {}; return { model: m, provider: m.includes('/') ? 'openrouter' : 'openai' } } catch { return {} } })() },
+        {
+          onStatus: status => patchReply({ status }),
+          // Deduped on the url because `done` carries the full list too. See
+          // the same note in LibrarianDock: one text, one button.
+          onProposal: proposal => setChatMessages(msgs => msgs.map((m, i) => {
+            if (i !== replyAt) return m
+            const have = m.additions ?? []
+            return have.some(a => a.url === proposal.url) ? m : { ...m, additions: [...have, proposal] }
+          })),
+        },
+      )
+      const additions: Proposal[] | undefined = answer.additions.length ? answer.additions : undefined
+      patchReply({
         // 'No response.' only when there is nothing at all. A turn that put a
         // text forward and left the card to speak for itself has responded.
-        content: data.content || (additions ? '' : 'No response.'),
+        content: answer.content || (additions ? '' : 'No response.'),
         additions,
-      }])
+        status: undefined,
+        pending: false,
+      })
       chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-    } catch {
-      setChatMessages(msgs => [...msgs, { role: 'assistant', content: 'Network error — please try again.' }])
+    } catch (e) {
+      // The failure replaces the empty reply rather than being appended under
+      // it, so the thread never shows a blank bubble followed by an apology.
+      patchReply({
+        content: e instanceof Error ? e.message : 'Network error — please try again.',
+        status: undefined,
+        pending: false,
+      })
     } finally {
       setChatLoading(false)
     }
@@ -700,7 +726,7 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
                 {chatMessages.map((msg, i) => (
                   <div key={i} className={`flex gap-2 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                     {msg.role === 'assistant' && (
-                      <PersonaAvatar state={chatLoading && i === chatMessages.length - 1 && !msg.content ? 'thinking' : 'idle'} size="sm" inline />
+                      <PersonaAvatar state={msg.pending ? 'thinking' : 'idle'} size="sm" inline />
                     )}
                     {/* The bubble and the proposal cards in one column, so a
                         text put forward sits under the sentence that explains
@@ -708,15 +734,28 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
                         squeezed into 80% of a 440px drawer wraps its URL to
                         four lines. */}
                     <div className="max-w-[80%] min-w-0">
-                      {(msg.content || (chatLoading && i === chatMessages.length - 1)) && (
+                      {msg.content && (
                         <div className={`rounded-2xl px-3 py-2 text-sm leading-relaxed ${
                           msg.role === 'user'
                             ? 'bg-indigo-600 text-white rounded-br-sm'
                             : 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-bl-sm'
                         }`}>
-                          {msg.content || (
-                            <span className="flex items-center gap-1 text-gray-400"><Loader2 size={12} className="animate-spin" /> Thinking…</span>
-                          )}
+                          {msg.content}
+                        </div>
+                      )}
+                      {/* The step, named, instead of a bare "Thinking…" for
+                          the whole minute a searching turn takes. It comes
+                          from the server as each step begins — see the
+                          progress stream in app/api/library-chat/route.ts. */}
+                      {msg.pending && (
+                        <div
+                          className="rounded-2xl rounded-bl-sm px-3 py-2 text-sm bg-gray-100 dark:bg-gray-800"
+                          aria-live="polite"
+                        >
+                          <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
+                            <Loader2 size={12} className="animate-spin flex-shrink-0" />
+                            <span className="min-w-0 break-words">{msg.status || 'Thinking…'}</span>
+                          </span>
                         </div>
                       )}
                       {msg.additions?.map(a => (

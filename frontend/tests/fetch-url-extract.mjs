@@ -1,0 +1,270 @@
+#!/usr/bin/env node
+/**
+ * Unit checks for the HTML→markdown half of /api/fetch-url.
+ *
+ * ── WHY THIS SUITE EXISTS ─────────────────────────────────────────────────
+ *
+ * Because the import that created book 697 was green by every check this repo
+ * had. tsc passed, lint passed, the route answered 200, the client created a
+ * book, and what the reader opened was a hidden navigation panel from the top
+ * of a MathOverflow page rendered as a code listing. Nothing in the pipeline
+ * asks whether the text is the text.
+ *
+ * These functions are pure — html in, markdown out — so that question is
+ * answerable offline and cheaply, and the three failures that combined to
+ * produce 697 are each asserted on their own below. The fixtures are synthetic
+ * and deliberately small: a test that fetched mathoverflow.net would assert
+ * today's HTML and start failing for reasons that have nothing to do with this
+ * file, which is the shape of test that gets deleted rather than fixed.
+ *
+ * ── HOW IT REACHES THEM ───────────────────────────────────────────────────
+ *
+ * A slice of the route compiled on its own, the same trick
+ * tests/librarian-logic.mjs plays on context.ts. The route imports
+ * `@supabase/ssr` and three `@/lib` modules at module scope and none of them
+ * are reachable from these functions, so slicing is cheaper than mapping them.
+ *
+ * The slice is taken BY MARKER. If the markers move or are renamed this exits
+ * loudly instead of testing a stale copy.
+ *
+ * Run: node tests/fetch-url-extract.mjs      (from frontend/)
+ */
+
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const FRONTEND = resolve(fileURLToPath(new URL('.', import.meta.url)), '..')
+const outDir = mkdtempSync(join(tmpdir(), 'fetch-url-extract-'))
+
+const START_MARKER = 'function decodeEntities'
+const END_MARKER = '// ─── Jina Reader fallback'
+
+function build() {
+  const path = join(FRONTEND, 'app', 'api', 'fetch-url', 'route.ts')
+  const src = readFileSync(path, 'utf8')
+  const start = src.indexOf(START_MARKER)
+  const end = src.indexOf(END_MARKER)
+  if (start < 0 || end < 0 || end <= start) {
+    console.error(
+      `FATAL: could not find the HTML-helper section in ${path}.\n` +
+      `Expected \`${START_MARKER}\` followed by \`${END_MARKER}\`.\n` +
+      'If those were renamed, update this harness — do not delete the checks.\n' +
+      'They cover the three defects that produced book 697 (a MathOverflow\n' +
+      'import whose entire text was a hidden top-bar menu).',
+    )
+    process.exit(1)
+  }
+
+  const slice = src.slice(start, end)
+  const file = join(outDir, 'extract.ts')
+  writeFileSync(
+    file,
+    slice + '\nexport { htmlToMarkdown, extractArticleBody, classifyContainer, closeTagIndex }\n',
+  )
+
+  const tsc = join(FRONTEND, 'node_modules', 'typescript', 'bin', 'tsc')
+  try {
+    execFileSync(process.execPath, [
+      tsc, file,
+      '--outDir', outDir,
+      '--module', 'commonjs',
+      '--target', 'es2020',
+      '--moduleResolution', 'node',
+      '--esModuleInterop',
+      '--skipLibCheck',
+    ], { cwd: FRONTEND, stdio: 'pipe' })
+  } catch (e) {
+    const out = `${e.stdout ?? ''}${e.stderr ?? ''}`
+    if (out.trim()) console.error(out.trim())
+  }
+  return createRequire(import.meta.url)(join(outDir, 'extract.js'))
+}
+
+const { htmlToMarkdown, extractArticleBody, classifyContainer, closeTagIndex } = build()
+
+let failures = 0
+function check(name, cond, detail) {
+  if (cond) { console.log(`  ok   ${name}`); return }
+  failures++
+  console.log(`  FAIL ${name}${detail ? `\n       ${detail}` : ''}`)
+}
+
+/** Lines markdown would render as an indented code block. */
+const indentedLines = md => md.split('\n').filter(l => /^(?: {4,}|\t)/.test(l)).length
+
+const md = html => htmlToMarkdown(extractArticleBody(html).body)
+
+// ───────────────────────────────────────────────────────────────────────────
+console.log('\nthe book-697 page shape')
+// ───────────────────────────────────────────────────────────────────────────
+
+/**
+ * The failing page, reduced to the three features that mattered.
+ *
+ * A `dialog-content` div appears FIRST and holds just over 200 characters of
+ * menu; the question itself is further down in a `post-text` div and is
+ * wrapped in a child div, so the old non-greedy `</div>` scan could not have
+ * reached its end even if it had chosen it. Both are indented the way real
+ * HTML is.
+ */
+const SE_PAGE = `<!DOCTYPE html><html><head><title>A question</title></head><body>
+  <div class="topbar">
+    <div class="dialog-content">
+      <h4 class="bold">184 communities for the curious</h4>
+      <p class="fc-medium">
+        <b>MathOverflow</b> is part of Stack Overflow's open communities: specialist
+        spaces where curiosity is welcome, knowledge is shared freely, and the best
+        answers rise to the top and are preserved for everybody who comes later.
+      </p>
+      <p>Find your community</p>
+    </div>
+  </div>
+  <div id="mainbar">
+    <div class="post-text">
+      <p>
+        Last week, in brief: on December 7th a resolution of a number of important
+        conjectures in number theory was announced, most notably the abc conjecture.
+      </p>
+      <div class="inner-wrapper">
+        <p>
+          <b>Question:</b> how does the one theory compare to the other, and how close
+          are the notions introduced in each of them to one another in practice?
+        </p>
+      </div>
+    </div>
+  </div>
+</body></html>`
+
+const se = extractArticleBody(SE_PAGE)
+const seMd = htmlToMarkdown(se.body)
+
+check(
+  'the hidden top-bar dialog is not mistaken for the article',
+  !/184 communities/.test(seMd),
+  `got: ${JSON.stringify(seMd.slice(0, 120))}`,
+)
+check(
+  'the question body is what comes back',
+  /abc conjecture/.test(seMd) && /how does the one theory compare/.test(seMd),
+  `got: ${JSON.stringify(seMd.slice(0, 160))}`,
+)
+check(
+  'the container is closed by a balanced scan, so a nested div does not end it',
+  /notions introduced in each of them/.test(seMd),
+  'the text after the inner <div> was dropped — closeTagIndex stopped early',
+)
+check(
+  'nothing in it reads as an indented code block',
+  indentedLines(seMd) === 0,
+  `${indentedLines(seMd)} indented line(s): ${JSON.stringify(seMd.split('\n').filter(l => /^(?: {4,}|\t)/.test(l))[0])}`,
+)
+check(
+  'bold survives as bold rather than as literal asterisks in a code box',
+  seMd.includes('**Question:**'),
+  `got: ${JSON.stringify(seMd.slice(0, 200))}`,
+)
+
+// ───────────────────────────────────────────────────────────────────────────
+console.log('\nclass and id words')
+// ───────────────────────────────────────────────────────────────────────────
+
+/*
+ * Whole words, not substrings. `dialog-content` containing `content` is the
+ * single judgement that let a menu become a book, so it is asserted directly
+ * rather than only through the page above.
+ */
+check('dialog-content is furniture', classifyContainer(' class="dialog-content"') === 'chrome')
+check('post-content is the body', classifyContainer(' class="post-content"') === 'body')
+check('article-nav is furniture, not an article', classifyContainer(' class="article-nav"') === 'chrome')
+check('a bare wrapper is neutral', classifyContainer(' class="wrap-outer"') === 'neutral')
+check('id works as well as class', classifyContainer(' id="content" data-x="1"') === 'body')
+/*
+ * The cost of whole-word matching, stated rather than discovered later:
+ * `mainbar` is Stack Exchange's name for the column that holds the question,
+ * and it is NOT `main`. It reads as neutral, the scan skips it, and the inner
+ * `post-text` div is what wins instead — which is the right answer anyway.
+ * Adding `mainbar` here would be one site's vocabulary in a general rule, and
+ * the substring matching that would have caught it is the defect this fixes.
+ */
+check('a compound like mainbar is neutral, deliberately', classifyContainer(' id="mainbar"') === 'neutral')
+check('single-quoted attributes are read', classifyContainer(" class='entry-body'") === 'body')
+check(
+  'a comment thread is content, because a forum thread is a content type here',
+  classifyContainer(' class="comment-body"') === 'body',
+)
+
+// ───────────────────────────────────────────────────────────────────────────
+console.log('\nbalanced close scanning')
+// ───────────────────────────────────────────────────────────────────────────
+
+{
+  const h = '<div class="a">one<div>two</div>three</div>tail'
+  const open = h.indexOf('>') + 1
+  const end = closeTagIndex(h, 'div', open)
+  check('the outer div closes after the inner one', h.slice(open, end) === 'one<div>two</div>three',
+    `got ${JSON.stringify(h.slice(open, end))}`)
+}
+check('an unclosed element reports -1 rather than guessing',
+  closeTagIndex('<div class="a">forever', 'div', 15) === -1)
+
+// ───────────────────────────────────────────────────────────────────────────
+console.log('\nwhitespace, which is the whole of the rendering bug')
+// ───────────────────────────────────────────────────────────────────────────
+
+check(
+  'a tab-indented paragraph does not become a code block',
+  indentedLines(htmlToMarkdown('<main><p>\n\t\t\t\tPlain prose that happens to sit inside indented source.\n\t\t\t</p></main>')) === 0,
+)
+check(
+  'an &nbsp;-padded line does not become a code block either',
+  indentedLines(htmlToMarkdown('<main><p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Prose padded with non-breaking spaces.</p></main>')) === 0,
+)
+check(
+  'a real <pre> keeps its indentation, fenced',
+  (() => {
+    const out = htmlToMarkdown('<main><pre><code>def f():\n    return 1\n</code></pre></main>')
+    return out.includes('```') && out.includes('    return 1')
+  })(),
+  `got: ${JSON.stringify(htmlToMarkdown('<main><pre><code>def f():\n    return 1\n</code></pre></main>'))}`,
+)
+check(
+  'an HTML comment does not leak into the text',
+  !htmlToMarkdown('<main><p>Visible prose.</p><!-- How to Do Great Work --></main>').includes('How to Do Great Work'),
+)
+
+// ───────────────────────────────────────────────────────────────────────────
+console.log('\nwhich rule found the body')
+// ───────────────────────────────────────────────────────────────────────────
+
+/*
+ * `source` is not cosmetic: the route sets the thin-content floor from it —
+ * 200 when the page DECLARED where its text is, 500 when this file guessed.
+ * A 257-character guess clearing a 200 floor is exactly what stopped the Jina
+ * fallback from running on the page that produced book 697.
+ */
+const LONG = 'The declared body of this page, long enough to clear every floor. '.repeat(8)
+check('<article> is reported as declared', extractArticleBody(`<body><article><p>${LONG}</p></article></body>`).source === 'article')
+check('<main> is reported as declared', extractArticleBody(`<body><main><p>${LONG}</p></main></body>`).source === 'main')
+check('a class guess is reported as a guess', extractArticleBody(`<body><div class="post"><p>${LONG}</p></div></body>`).source === 'div')
+check('nothing recognisable falls back to the page', extractArticleBody(`<body><p>${LONG}</p></body>`).source === 'page')
+check(
+  'a page whose only candidate is a short menu is NOT reported as a div find',
+  extractArticleBody('<body><div class="content"><p>Short menu.</p></div></body>').source === 'page',
+  'a sub-200 candidate must not be returned as a confident find',
+)
+
+/*
+ * The biggest declared element wins, not the first. A blog index is a column
+ * of <article> teasers; taking the first one imports the teaser.
+ */
+check(
+  'the largest <article> wins, not the first',
+  md(`<body><article><p>A teaser.</p></article><article><p>${LONG}</p></article></body>`).includes('clear every floor'),
+)
+
+console.log(failures === 0 ? '\nall checks passed\n' : `\n${failures} check(s) failed\n`)
+process.exit(failures === 0 ? 0 : 1)

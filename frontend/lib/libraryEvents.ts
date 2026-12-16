@@ -1,0 +1,85 @@
+/**
+ * "A book just arrived." — announced by whoever put it there, heard by
+ * whoever is showing the shelf.
+ *
+ * ── THE PROBLEM ───────────────────────────────────────────────────────────
+ *
+ * The home page loads the library once, on mount. Everything that adds a book
+ * from somewhere else on that same page — the librarian's proposal card in the
+ * floating dock, the same card in the drawer, the upload modal reached from a
+ * feed strip — added it to the database and to nothing the reader could see.
+ * The shelf updated on the next full page load, so the honest instruction was
+ * "add it, then reload", and that is what people were doing.
+ *
+ * Two surfaces already solved this the direct way, with an `onBookAdded` prop
+ * threaded down from the page. That works where there is a prop to thread. It
+ * does not work for `LibrarianDock`, which is mounted by the ROOT LAYOUT and
+ * is therefore not a descendant of the page at all — there is no path for a
+ * callback to travel, on any page. And it scales badly in the middle cases: a
+ * card nested four components deep needs four components to know about a
+ * concern none of them have.
+ *
+ * ── WHY A DOM EVENT AND NOT A STORE ───────────────────────────────────────
+ *
+ * Because the fact being communicated is a fact about the whole tab, and the
+ * parties are in different React trees. A context cannot span the layout and
+ * the page; a module-level emitter would work but would be a second,
+ * hand-rolled copy of something the platform already provides, with its own
+ * subscriber leaks to get wrong. `window` is the one object both trees share.
+ *
+ * ── IT CARRIES AN ID AND NOTHING ELSE ─────────────────────────────────────
+ *
+ * Deliberately not the new `Book` row. A listener that wanted to splice a book
+ * into its list from this payload would be trusting a shape assembled at the
+ * emit site, and the two emit sites create rows by different routes — the
+ * markdown path and the PDF path fill different columns. Re-reading is one
+ * query, it is correct by construction, and it also picks up the cover and the
+ * compression score that are still being written in the background when this
+ * fires. The id is here for a listener that wants to know WHICH book (to
+ * highlight it, to navigate to it), not to avoid the read.
+ *
+ * ── SERVER-SAFE ───────────────────────────────────────────────────────────
+ *
+ * Both functions no-op without a `window`. `importMarkdownAsBook` is only ever
+ * called from the client today, but it is an ordinary module with no
+ * `'use client'` of its own, and a module that throws when imported during a
+ * server render fails in a way that is very hard to read.
+ */
+
+/** The event name. Namespaced like the dock's handoff event. */
+export const BOOK_ADDED_EVENT = 'bza:book-added'
+
+export interface BookAddedDetail {
+  /** The new book's id. A row id signed in, a `Date.now()` signed out. */
+  id: number
+}
+
+/** Say that a book was added, from whichever surface added it. */
+export function emitBookAdded(id: number): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.dispatchEvent(new CustomEvent<BookAddedDetail>(BOOK_ADDED_EVENT, { detail: { id } }))
+  } catch {
+    // An environment without CustomEvent is one where nothing is listening
+    // either. The import itself has already succeeded, which is the part that
+    // matters; a failure to announce it must never fail the add.
+  }
+}
+
+/**
+ * Listen for added books. Returns the unsubscribe function.
+ *
+ * Shaped to be returned straight out of a `useEffect`, because the common
+ * mistake with a raw `addEventListener` in React is a handler that is removed
+ * with a different function reference than it was added with — and then the
+ * shelf re-reads itself once per remount, forever.
+ */
+export function onBookAdded(handler: (detail: BookAddedDetail) => void): () => void {
+  if (typeof window === 'undefined') return () => {}
+  const listener = (e: Event) => {
+    const detail = (e as CustomEvent<BookAddedDetail>).detail
+    handler(detail ?? { id: 0 })
+  }
+  window.addEventListener(BOOK_ADDED_EVENT, listener)
+  return () => window.removeEventListener(BOOK_ADDED_EVENT, listener)
+}
