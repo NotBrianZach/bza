@@ -330,6 +330,99 @@ Last week, in brief: a resolution of the abc conjecture was announced.`
   check('and its title is not taken from that line', title === 'Article', `got ${JSON.stringify(title)}`)
 }
 
+// ───────────────────────────────────────────────────────────────────────────
+console.log('\ntrimming Jina\'s chrome to the article\'s own heading')
+// ───────────────────────────────────────────────────────────────────────────
+
+/*
+ * The measured shape of the failure: the question began at 25% of the
+ * response, which at 420 characters to a page is page ELEVEN of the book. A
+ * reader opens on page one, so what they got was a sign-up form.
+ */
+{
+  const CHROME = `Title: How are the two recent AI-developed approaches to diophantine problems related?
+
+Markdown Content:
+# ![Image 1: site logo](https://mathoverflow.net/Img/icon-48.png)**Join MathOverflow**
+
+By clicking “Sign up”, you agree to our terms of service.
+
+Sign up with Google
+
+# OR
+
+Email Password Sign up
+
+#### 184 communities for the curious
+
+*   [Tour Start here for a quick overview](https://mathoverflow.net/tour)
+*   [Help Center Detailed answers](https://mathoverflow.net/help)
+
+# How are the two recent AI-developed approaches to diophantine problems related?
+
+Last week, in brief: a resolution of the abc conjecture was announced, generated
+with help from an assistant. The Lean files were published without commentary,
+which is why the question of how the two frameworks relate is still open and is
+the thing this thread is actually about. ${'Further discussion follows. '.repeat(12)}`
+
+  const { markdown } = parseJinaReader(CHROME)
+  check('the sign-up modal is gone', !markdown.includes('Sign up with Google'),
+    `got ${JSON.stringify(markdown.slice(0, 80))}`)
+  check('the community menu is gone', !markdown.includes('184 communities'))
+  check('the book opens on the article\'s own heading',
+    markdown.startsWith('# How are the two recent'), `got ${JSON.stringify(markdown.slice(0, 80))}`)
+  check('and the article is all still there', markdown.includes('abc conjecture'))
+}
+
+/*
+ * ── THE GUARD THAT MATTERS MOST ──────────────────────────────────────────
+ *
+ * A title echoed near the FOOT of a page — a colophon, a see-also, a "related"
+ * list — would otherwise cut the whole document away and leave a stub. That is
+ * a worse failure than the chrome this removes and a far quieter one: the
+ * import succeeds, the book exists, and it is empty.
+ */
+{
+  const body = `Markdown Content:
+${'The article itself, at length, saying a great many things. '.repeat(40)}
+
+### An Article About Something Particular
+
+See also the discussion elsewhere.`
+  const withTitle = 'Title: An Article About Something Particular\n\n' + body
+  const { markdown } = parseJinaReader(withTitle)
+  check(
+    'a title echoed at the foot does not throw the document away',
+    markdown.includes('at length, saying a great many things'),
+    `kept only ${markdown.length} chars: ${JSON.stringify(markdown.slice(0, 80))}`,
+  )
+}
+
+{
+  const short = parseJinaReader('Title: News\n\nMarkdown Content:\nLead paragraph here.\n\n# News\n\nSecond part.')
+  check('a short title is too undistinctive to cut on (so nothing is cut)',
+    short.markdown.startsWith('Lead paragraph here.'), `got ${JSON.stringify(short.markdown.slice(0, 60))}`)
+}
+
+{
+  const dup = `Title: A Distinctive Long Article Title
+
+Markdown Content:
+Chrome at the top.
+
+# A Distinctive Long Article Title
+
+${'First body, which is the real one. '.repeat(20)}
+
+# A Distinctive Long Article Title
+
+Second echo near the end.`
+  const { markdown } = parseJinaReader(dup)
+  check('the FIRST matching heading wins, not a later echo',
+    markdown.includes('First body, which is the real one'), `got ${JSON.stringify(markdown.slice(0, 80))}`)
+  check('and the chrome above it is still gone', !markdown.includes('Chrome at the top'))
+}
+
 check(
   'with no stated title, the first heading that has words in it is used',
   parseJinaReader('Markdown Content:\n# ![logo](a.png)\n\n## Real Heading\n\nBody text here.').title === 'Real Heading',

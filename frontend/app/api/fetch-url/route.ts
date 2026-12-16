@@ -395,6 +395,69 @@ function headingTitle(markdown: string): string | null {
  * "Title: Of Mice and Men" keeps its first line and gets its title from a
  * heading, which is the behaviour this route has always had.
  */
+/**
+ * Everything above the article's own heading is furniture. Drop it.
+ *
+ * ── THE SECOND HALF OF THE SAME COMPLAINT ─────────────────────────────────
+ *
+ * Fixing the title above left the BODY still wrong. Measured against the live
+ * route on 2026-12-16, the MathOverflow import on this path opened like this:
+ *
+ *     # ![Image 1: site logo](…/icon-48.png)**Join MathOverflow**
+ *     By clicking "Sign up", you agree to our terms of service…
+ *     Sign up with Google
+ *     # OR
+ *     Email   Password   Sign up
+ *
+ * — a sign-up modal, then a navigation list, then "184 communities for the
+ * curious" at character 1028. The question itself began at character 4502 of
+ * 18110: twenty-five per cent in, which at 420 characters to a page is page
+ * ELEVEN. The reader opens a book on page one, so what they would have got is
+ * a form.
+ *
+ * `extractArticleBody` cannot help here. Jina returns MARKDOWN, so by the time
+ * this route sees it there is no `<div>` left to pick.
+ *
+ * ── WHY THE TITLE IS THE RIGHT KNIFE ──────────────────────────────────────
+ *
+ * Because Jina has just told us what the page is called, and a page's own
+ * heading for itself is where its text begins. That is one general fact about
+ * documents rather than a list of selectors for sites somebody has to keep up
+ * to date — and the alternative, a boilerplate-phrase blocklist, would be
+ * exactly such a list, wrong for every site nobody thought of.
+ *
+ * ── THREE GUARDS, EACH FOR A WAY IT COULD CUT TOO MUCH ────────────────────
+ *
+ * A short title is not distinctive: "OR" is a heading on the page above, and
+ * on a page titled "News" every nav link would match. Twelve characters is the
+ * floor.
+ *
+ * The FIRST match wins, so a "related questions" list repeating the title near
+ * the foot cannot be chosen over the real one.
+ *
+ * And the remainder has to be at least a third of what came in. A title
+ * echoed near the end — a colophon, a see-also — would otherwise throw the
+ * document away and leave a stub, which is a worse failure than the chrome
+ * this removes and a much quieter one.
+ */
+function trimToTitleHeading(markdown: string, title: string): string {
+  const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  const want = key(title)
+  if (want.length < 12) return markdown
+
+  for (const m of markdown.matchAll(/^#{1,3}\s+(.+)$/gm)) {
+    const text = m[1]
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/[*_`]/g, '')
+      .trim()
+    if (key(text) !== want) continue
+    const rest = markdown.slice(m.index ?? 0)
+    return rest.length * 3 >= markdown.length ? rest : markdown
+  }
+  return markdown
+}
+
 function parseJinaReader(raw: string): { title: string; markdown: string } {
   const lines = raw.split('\n')
   const header: Record<string, string> = {}
@@ -413,9 +476,15 @@ function parseJinaReader(raw: string): { title: string; markdown: string } {
     if (key === 'markdown content') { i++; framed = true; break }
   }
 
-  const markdown = (framed ? lines.slice(i).join('\n') : raw).trim()
-  const title = (framed && header['title']) || headingTitle(markdown) || 'Article'
-  return { title, markdown }
+  const body = (framed ? lines.slice(i).join('\n') : raw).trim()
+  const title = (framed && header['title']) || headingTitle(body) || 'Article'
+  /*
+   * Only trimmed when Jina framed the response. An unframed body is not
+   * necessarily from Jina at all — see the note on `framed` above — and the
+   * title there was guessed from a heading, so cutting to that same heading
+   * would be reasoning in a circle.
+   */
+  return { title, markdown: framed ? trimToTitleHeading(body, title) : body }
 }
 
 /**
