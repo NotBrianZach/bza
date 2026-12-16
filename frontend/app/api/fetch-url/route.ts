@@ -458,6 +458,37 @@ function trimToTitleHeading(markdown: string, title: string): string {
   return markdown
 }
 
+/**
+ * A list marker followed by a RUN of spaces, which markdown reads as code.
+ *
+ * ── THE SAME BUG AS THE SCREENSHOT, ARRIVING BY THE OTHER DOOR ────────────
+ *
+ * `htmlToMarkdown`'s dedent cannot catch this one, because these lines do not
+ * begin with whitespace — they begin with a bullet:
+ *
+ *     *     [We've made an update to our Privacy Policy…](https://meta…)
+ *
+ * A list item's content is measured from after its marker, so `*` plus five
+ * spaces puts the content five columns past where it belongs, and four is the
+ * threshold for an indented code block. The reader drew it as a monospace box
+ * with a horizontal scrollbar — the exact shape that was reported, two pages
+ * into the re-imported book, after the original cause had been fixed.
+ *
+ * Found by screenshotting the re-import rather than by reading the markdown:
+ * the obvious check, `/^(?: {4,}|\t)/`, reports ZERO indented lines on this
+ * document because every one of them starts with `*`.
+ *
+ * Only the run after the marker is collapsed. Leading whitespace BEFORE a
+ * marker is how nesting is expressed and is left exactly as it is.
+ *
+ * Jina-path only. `htmlToMarkdown` writes its own markers with a single space,
+ * so there is nothing there to normalise and no reason to run this over output
+ * this file produced itself.
+ */
+function normaliseListIndent(markdown: string): string {
+  return markdown.replace(/^([ \t]*)([*+-]|\d{1,9}[.)])[ \t]{2,}(?=\S)/gm, '$1$2 ')
+}
+
 function parseJinaReader(raw: string): { title: string; markdown: string } {
   const lines = raw.split('\n')
   const header: Record<string, string> = {}
@@ -484,7 +515,10 @@ function parseJinaReader(raw: string): { title: string; markdown: string } {
    * title there was guessed from a heading, so cutting to that same heading
    * would be reasoning in a circle.
    */
-  return { title, markdown: framed ? trimToTitleHeading(body, title) : body }
+  return {
+    title,
+    markdown: framed ? normaliseListIndent(trimToTitleHeading(body, title)) : body,
+  }
 }
 
 /**

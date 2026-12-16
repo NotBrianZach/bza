@@ -423,6 +423,50 @@ Second echo near the end.`
   check('and the chrome above it is still gone', !markdown.includes('Chrome at the top'))
 }
 
+// ───────────────────────────────────────────────────────────────────────────
+console.log('\nlist markers followed by a run of spaces')
+// ───────────────────────────────────────────────────────────────────────────
+
+/*
+ * The screenshot's defect arriving by the other door, found by LOOKING at the
+ * re-imported book rather than by measuring its markdown. The obvious check —
+ * does any line start with four spaces — reports zero on this input, because
+ * every offending line starts with `*`. A list item's content is measured from
+ * after its marker, so five spaces there is an indented code block, and the
+ * reader drew a monospace box with a horizontal scrollbar.
+ */
+{
+  const LIST = `Title: An Article With A Long Enough Title
+
+Markdown Content:
+# An Article With A Long Enough Title
+
+${'Body prose to clear the one-third guard. '.repeat(20)}
+
+*     [We've made an update to our Privacy Policy](https://meta.stackexchange.com/q/1)
+*     [Developer Story update: more sources](https://meta.stackexchange.com/q/2)
+*   [Privacy Policy](https://stackoverflow.com/legal/privacy-policy)
+  -     a nested item, indented by its own leading space
+1.     an ordered item`
+
+  const { markdown } = parseJinaReader(LIST)
+  const offenders = markdown.split('\n').filter(l => /^[ \t]*(?:[*+-]|\d+[.)])[ \t]{2,}\S/.test(l))
+  check('no list marker is left with a run of spaces after it', offenders.length === 0,
+    `still offending: ${JSON.stringify(offenders[0] ?? '')}`)
+  check('the bullet and its link survive', markdown.includes('* [We’ve made an update to our Privacy Policy]')
+    || markdown.includes("* [We've made an update to our Privacy Policy]"),
+    `got ${JSON.stringify(markdown.split('\n').find(l => l.includes('Privacy Policy')) ?? '')}`)
+  // Three spaces was already legal and rendered fine; it is normalised anyway.
+  // Collapsing every run rather than only the illegal ones keeps the rule one
+  // sentence long — "a marker is followed by one space" — instead of a
+  // threshold somebody has to remember is four.
+  check('a legal three-space run is collapsed too, for one rule rather than two',
+    markdown.includes('* [Privacy Policy](https://stackoverflow.com/legal/privacy-policy)'))
+  check('nesting is expressed by LEADING whitespace and is preserved',
+    markdown.includes('  - a nested item'), `got ${JSON.stringify(markdown.split('\n').find(l => l.includes('nested')) ?? '')}`)
+  check('ordered markers are normalised too', markdown.includes('1. an ordered item'))
+}
+
 check(
   'with no stated title, the first heading that has words in it is used',
   parseJinaReader('Markdown Content:\n# ![logo](a.png)\n\n## Real Heading\n\nBody text here.').title === 'Real Heading',
