@@ -41,7 +41,14 @@ const FRONTEND = resolve(fileURLToPath(new URL('.', import.meta.url)), '..')
 const outDir = mkdtempSync(join(tmpdir(), 'fetch-url-extract-'))
 
 const START_MARKER = 'function decodeEntities'
-const END_MARKER = '// ─── Jina Reader fallback'
+/*
+ * Ends at the first function that touches the network, which is the line
+ * everything above is pure on. `parseJinaReader` sits just inside the Jina
+ * section and just above `fetchViaJina` precisely so it lands on this side of
+ * it — it is the only part of that path that can be checked without spending a
+ * paid r.jina.ai read.
+ */
+const END_MARKER = 'async function fetchViaJina'
 
 function build() {
   const path = join(FRONTEND, 'app', 'api', 'fetch-url', 'route.ts')
@@ -63,7 +70,7 @@ function build() {
   const file = join(outDir, 'extract.ts')
   writeFileSync(
     file,
-    slice + '\nexport { htmlToMarkdown, extractArticleBody, classifyContainer, closeTagIndex }\n',
+    slice + '\nexport { htmlToMarkdown, extractArticleBody, classifyContainer, closeTagIndex, parseJinaReader }\n',
   )
 
   const tsc = join(FRONTEND, 'node_modules', 'typescript', 'bin', 'tsc')
@@ -84,7 +91,9 @@ function build() {
   return createRequire(import.meta.url)(join(outDir, 'extract.js'))
 }
 
-const { htmlToMarkdown, extractArticleBody, classifyContainer, closeTagIndex } = build()
+const {
+  htmlToMarkdown, extractArticleBody, classifyContainer, closeTagIndex, parseJinaReader,
+} = build()
 
 let failures = 0
 function check(name, cond, detail) {
@@ -264,6 +273,67 @@ check(
 check(
   'the largest <article> wins, not the first',
   md(`<body><article><p>A teaser.</p></article><article><p>${LONG}</p></article></body>`).includes('clear every floor'),
+)
+
+// ───────────────────────────────────────────────────────────────────────────
+console.log('\nthe Jina fallback\'s header block')
+// ───────────────────────────────────────────────────────────────────────────
+
+/*
+ * The real response, trimmed. Captured from r.jina.ai on 2026-12-16 for the
+ * same MathOverflow URL — Stack Exchange answers the Cloudflare egress IP
+ * inconsistently, so this page reaches BOTH extraction paths in production and
+ * both have to produce a readable book.
+ */
+const JINA = `Title: How are the two recent AI-developed approaches to diophantine problems related?
+
+URL Source: https://mathoverflow.net/questions/519718/how-are-the-two-recent-ai-developed-approaches
+
+Markdown Content:
+# ![Image 1: site logo](https://mathoverflow.net/Content/Sites/mathoverflow/Img/icon-48.png?v=6c00)**Join MathOverflow**
+
+By clicking “Sign up”, you agree to our terms of service.
+
+# How are the two recent AI-developed approaches to diophantine problems related?
+
+Last week, in brief: a resolution of the abc conjecture was announced.`
+
+{
+  const { title, markdown } = parseJinaReader(JINA)
+  check(
+    'the stated title wins over the first heading',
+    title === 'How are the two recent AI-developed approaches to diophantine problems related?',
+    `got ${JSON.stringify(title)}`,
+  )
+  check(
+    'a book is never named after a logo image',
+    !title.includes('![') && !title.includes('icon-48'),
+    `got ${JSON.stringify(title)}`,
+  )
+  check(
+    'the header block does not become page one',
+    !markdown.startsWith('Title:') && !markdown.includes('Markdown Content:'),
+    `got ${JSON.stringify(markdown.slice(0, 60))}`,
+  )
+  check('the document itself survives intact', markdown.includes('abc conjecture'))
+}
+
+/*
+ * No `Markdown Content:` means the framing was never there, so nothing is
+ * stripped and nothing is believed. A page that genuinely opens with a line
+ * reading "Title: …" keeps it.
+ */
+{
+  const plain = 'Title: Of Mice and Men\n\nTwo men walked in single file down the path.'
+  const { title, markdown } = parseJinaReader(plain)
+  check('an unframed response is left exactly as it is', markdown === plain, `got ${JSON.stringify(markdown)}`)
+  check('and its title is not taken from that line', title === 'Article', `got ${JSON.stringify(title)}`)
+}
+
+check(
+  'with no stated title, the first heading that has words in it is used',
+  parseJinaReader('Markdown Content:\n# ![logo](a.png)\n\n## Real Heading\n\nBody text here.').title === 'Real Heading',
+  `got ${JSON.stringify(parseJinaReader('Markdown Content:\n# ![logo](a.png)\n\n## Real Heading\n\nBody text here.').title)}`,
 )
 
 console.log(failures === 0 ? '\nall checks passed\n' : `\n${failures} check(s) failed\n`)

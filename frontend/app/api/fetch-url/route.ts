@@ -346,6 +346,79 @@ function extractArticleBody(html: string): { body: string; source: BodySource } 
 // Handles paywalls, JS-heavy sites, and bot-blocked domains.
 
 /**
+ * The first heading with words in it, for when Jina sends no `Title:`.
+ *
+ * Images are dropped and links are reduced to their text before measuring,
+ * because the heading that fails here fails by being made entirely of
+ * furniture: `# ![Image 1: site logo](…/icon-48.png)` is a heading in the
+ * markdown sense and is not a title in any sense a reader would accept.
+ */
+function headingTitle(markdown: string): string | null {
+  for (const m of markdown.matchAll(/^#{1,2}\s+(.+)$/gm)) {
+    const text = m[1]
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/[*_`]/g, '')
+      .trim()
+    if (text.length >= 3) return text
+  }
+  return null
+}
+
+/**
+ * r.jina.ai's answer, split into the title it states and the text it fetched.
+ *
+ * ── THE BUG THIS FIXES, FOUND BY CALLING PRODUCTION ───────────────────────
+ *
+ * Jina does not return bare markdown. It returns a short header block —
+ * `Title:`, `URL Source:`, sometimes `Published Time:` — then `Markdown
+ * Content:` and the document. This file ignored all of it and took the title
+ * from the first `# ` heading in the whole response.
+ *
+ * On mathoverflow.net that first heading is the site logo and a sign-up modal,
+ * so the proposed book was called
+ * `![Image 1: site logo](https://…/icon-48.png)**Join MathOverflow**` — while
+ * three lines above it Jina had written the real title out in full. The header
+ * block also became page one of every Jina-imported book, which is how
+ * `Markdown Content:` came to be the first thing a reader saw.
+ *
+ * Measured against the live endpoint on 2026-12-16, after the floor change
+ * below started routing this page to Jina at all: Stack Exchange answers
+ * Cloudflare's egress IP inconsistently, so the same URL takes the direct path
+ * one minute and this one the next. Both have to produce a readable book.
+ *
+ * ── THE STRIP ONLY HAPPENS WHEN THE MARKER IS FOUND ───────────────────────
+ *
+ * `Markdown Content:` is what proves the leading `Key: value` lines were
+ * Jina's framing rather than the document's own first paragraph. Without it
+ * nothing is removed and nothing is believed — a page that genuinely opens
+ * "Title: Of Mice and Men" keeps its first line and gets its title from a
+ * heading, which is the behaviour this route has always had.
+ */
+function parseJinaReader(raw: string): { title: string; markdown: string } {
+  const lines = raw.split('\n')
+  const header: Record<string, string> = {}
+  let i = 0
+  let framed = false
+
+  // Capped rather than open-ended: a document made entirely of `Key: value`
+  // lines is a document, not a header, and walking all of it to decide that
+  // would be the slowest possible way to learn nothing.
+  for (; i < lines.length && i < 12; i++) {
+    if (!lines[i].trim()) continue
+    const m = lines[i].match(/^([A-Z][A-Za-z ]{1,24}):\s*(.*)$/)
+    if (!m) break
+    const key = m[1].toLowerCase()
+    header[key] = m[2].trim()
+    if (key === 'markdown content') { i++; framed = true; break }
+  }
+
+  const markdown = (framed ? lines.slice(i).join('\n') : raw).trim()
+  const title = (framed && header['title']) || headingTitle(markdown) || 'Article'
+  return { title, markdown }
+}
+
+/**
  * `userId` is required — pass null explicitly for an anonymous caller.
  *
  * ── BILLED HERE, NOT AT THE CALL SITES ────────────────────────────────────
@@ -378,9 +451,11 @@ async function fetchViaJina(
   await logUnitCall(userId, 'jinaRead', 1, {
     model: 'jina-reader', endpoint: 'webpage', provider: 'jina',
   })
-  const markdown = (await res.text()).trim()
+  // The length check moved BELOW the parse. It is asking whether there is a
+  // document here, and Jina's header block is about 200 characters of framing
+  // that would answer yes on its own.
+  const { title, markdown } = parseJinaReader(await res.text())
   if (markdown.length < 100) throw new Error('Jina Reader returned no content for this URL')
-  const title = markdown.match(/^#\s+(.+)/m)?.[1]?.trim() ?? 'Article'
   return { title, markdown }
 }
 
