@@ -30,70 +30,17 @@
  * Run: node tests/fetch-url-extract.mjs      (from frontend/)
  */
 
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { buildExtractors } from './_extractSlice.mjs'
 
-const FRONTEND = resolve(fileURLToPath(new URL('.', import.meta.url)), '..')
-const outDir = mkdtempSync(join(tmpdir(), 'fetch-url-extract-'))
-
-const START_MARKER = 'function decodeEntities'
 /*
- * Ends at the first function that touches the network, which is the line
- * everything above is pure on. `parseJinaReader` sits just inside the Jina
- * section and just above `fetchViaJina` precisely so it lands on this side of
- * it — it is the only part of that path that can be checked without spending a
- * paid r.jina.ai read.
+ * The slice, the markers and the tsc invocation live in ./_extractSlice.mjs,
+ * because tests/reader-render.mjs needs exactly the same compiled functions to
+ * ask a different question of them. Two copies would be two places for the
+ * marker to go stale, and only one of them would be noticed.
  */
-const END_MARKER = 'async function fetchViaJina'
-
-function build() {
-  const path = join(FRONTEND, 'app', 'api', 'fetch-url', 'route.ts')
-  const src = readFileSync(path, 'utf8')
-  const start = src.indexOf(START_MARKER)
-  const end = src.indexOf(END_MARKER)
-  if (start < 0 || end < 0 || end <= start) {
-    console.error(
-      `FATAL: could not find the HTML-helper section in ${path}.\n` +
-      `Expected \`${START_MARKER}\` followed by \`${END_MARKER}\`.\n` +
-      'If those were renamed, update this harness — do not delete the checks.\n' +
-      'They cover the three defects that produced book 697 (a MathOverflow\n' +
-      'import whose entire text was a hidden top-bar menu).',
-    )
-    process.exit(1)
-  }
-
-  const slice = src.slice(start, end)
-  const file = join(outDir, 'extract.ts')
-  writeFileSync(
-    file,
-    slice + '\nexport { htmlToMarkdown, extractArticleBody, classifyContainer, closeTagIndex, parseJinaReader }\n',
-  )
-
-  const tsc = join(FRONTEND, 'node_modules', 'typescript', 'bin', 'tsc')
-  try {
-    execFileSync(process.execPath, [
-      tsc, file,
-      '--outDir', outDir,
-      '--module', 'commonjs',
-      '--target', 'es2020',
-      '--moduleResolution', 'node',
-      '--esModuleInterop',
-      '--skipLibCheck',
-    ], { cwd: FRONTEND, stdio: 'pipe' })
-  } catch (e) {
-    const out = `${e.stdout ?? ''}${e.stderr ?? ''}`
-    if (out.trim()) console.error(out.trim())
-  }
-  return createRequire(import.meta.url)(join(outDir, 'extract.js'))
-}
-
 const {
   htmlToMarkdown, extractArticleBody, classifyContainer, closeTagIndex, parseJinaReader,
-} = build()
+} = buildExtractors()
 
 let failures = 0
 function check(name, cond, detail) {

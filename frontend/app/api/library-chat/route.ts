@@ -6,7 +6,7 @@ import { librarianContext, sectionsNeeded } from '@/lib/librarian/context'
 import { describeSurfaces } from '@/lib/librarian/surfaces'
 import { describePage, pageContext } from '@/lib/librarian/page'
 import {
-  acquisitionTools, claimsAButton, collectProposals, describeAcquisition, runSearch,
+  acquisitionTools, claimsAButton, collectProposals, describeAcquisition, loadShelf, runSearch,
   MAX_PROPOSALS, MAX_SEARCHES_PER_TURN, PROPOSE_TOOL, SEARCH_TOOL,
   type ProposedAddition,
 } from '@/lib/librarian/acquisition'
@@ -205,6 +205,38 @@ export async function POST(req: NextRequest) {
    * care which it is on, which is the property that keeps the two from
    * drifting — there is one implementation of the loop, not two.
    */
+  /**
+   * Has the reader walked away?
+   *
+   * ── THIS IS ABOUT MONEY, NOT TIDINESS ─────────────────────────────────
+   *
+   * Aborting the fetch closes the socket, and without this check the turn
+   * carries on regardless: a second `s.jina.ai` query at about twenty seconds
+   * and real money, two more model calls, and a correction pass — all of it
+   * billed to the reader, all of it written to a connection nobody is reading.
+   * The stream made the waiting visible; this is what makes stopping mean
+   * something.
+   *
+   * Checked at the two places where the next thing is expensive — the top of
+   * a round, and immediately before a search — rather than continuously. A
+   * call already in flight is already paid for, so interrupting it would save
+   * nothing and lose the result.
+   *
+   * `req.signal` is aborted on client disconnect by the Workers runtime. If it
+   * ever is not, this reads false forever and the behaviour is exactly what it
+   * was before — the turn completes and nobody sees it, which is todays's
+   * behaviour and not a new failure.
+   */
+  const abandoned = () => req.signal?.aborted === true
+  const STOPPED: TurnResult = {
+    ok: false,
+    // 499 is nginx's "client closed request". Nothing reads this status — the
+    // caller has gone — but a status that says what happened is what makes a
+    // log line legible six months later.
+    status: 499,
+    error: 'The reader stopped this turn.',
+  }
+
   const runTurn = async (emit: (e: TurnEvent) => void): Promise<TurnResult> => {
 
   /**
@@ -442,8 +474,29 @@ You can also discuss their suggested feed and their maths practice when the sect
    * so there the dedupe genuinely cannot run — the proposal still names what it
    * is, and a reader who already owns it declines it.
    */
-  const have = books?.map(b => b.sourceUrl).filter((u): u is string => !!u) ?? []
-  const haveTitles = books?.map(b => b.title).filter(Boolean) ?? []
+  /*
+   * ── THE SHELF, NOT THE LIST THE CLIENT HAPPENED TO SEND ────────────────
+   *
+   * Both sources, merged. The client's list is what that surface has rendered
+   * and is free; the server read is the actual library and is one indexed
+   * query. Neither is redundant: the drawer's list can be capped or filtered,
+   * and the DOCK SENDS NONE AT ALL — which meant the dedupe did not run there,
+   * so the librarian would offer a reader a book already on their shelf and
+   * the only thing stopping it was them recognising the title.
+   *
+   * Read only when this surface can actually add something, because that is
+   * the only thing the result is used for. A turn that cannot offer anything
+   * has nothing to deduplicate and should not pay for the query.
+   */
+  const shelf = canAdd && userId ? await loadShelf(userId) : { urls: [], titles: [] }
+  const have = [
+    ...(books?.map(b => b.sourceUrl).filter((u): u is string => !!u) ?? []),
+    ...shelf.urls,
+  ]
+  const haveTitles = [
+    ...(books?.map(b => b.title).filter(Boolean) ?? []),
+    ...shelf.titles,
+  ]
 
   /**
    * How many assistant turns may reach for a tool before the librarian is made
@@ -487,6 +540,8 @@ You can also discuss their suggested feed and their maths practice when the sect
      * came back, which is the part that takes the time and the part a person
      * watching a spinner has no way to guess at.
      */
+    if (abandoned()) return STOPPED
+
     emit({ type: 'status', text: round === 0 ? 'Thinking…' : 'Thinking it over…' })
 
     const turn = await callModel(convo, roundTools)
@@ -516,6 +571,11 @@ You can also discuss their suggested feed and their maths practice when the sect
       try { args = JSON.parse(call?.function?.arguments ?? '{}') } catch { args = {} }
 
       let result: string
+      // The expensive one, and the one most worth not starting. A reader who
+      // has just read the FIRST query off the screen and decided it is wrong
+      // is stopping precisely here.
+      if (abandoned()) return STOPPED
+
       if (name === SEARCH_TOOL && canSearch && searches < MAX_SEARCHES_PER_TURN) {
         searches++
         const query = String(args?.query ?? '')

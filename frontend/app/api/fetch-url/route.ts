@@ -554,11 +554,24 @@ async function fetchViaJina(
   await logUnitCall(userId, 'jinaRead', 1, {
     model: 'jina-reader', endpoint: 'webpage', provider: 'jina',
   })
-  // The length check moved BELOW the parse. It is asking whether there is a
-  // document here, and Jina's header block is about 200 characters of framing
-  // that would answer yes on its own.
+  /**
+   * Is there a document here?
+   *
+   * The check moved BELOW the parse, because Jina's header block is about 200
+   * characters of framing that would answer yes on its own.
+   *
+   * The floor was 100, which is not a number that can distinguish a page from
+   * a cookie notice. Jina renders the WHOLE page and returns all of it — this
+   * same MathOverflow URL comes back at ~14,000 characters — so a response
+   * under a few hundred is a failure however it is spelled, and 100 only ever
+   * let one through. 400 is still generous: it is about two paragraphs, and a
+   * page with less than that to say is not one anybody wanted on their shelf.
+   *
+   * The error is deliberately the same sentence as before. It is true for both
+   * floors and it is what the caller shows the reader.
+   */
   const { title, markdown } = parseJinaReader(await res.text())
-  if (markdown.length < 100) throw new Error('Jina Reader returned no content for this URL')
+  if (markdown.length < 400) throw new Error('Jina Reader returned no content for this URL')
   return { title, markdown }
 }
 

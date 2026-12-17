@@ -484,3 +484,79 @@ export async function runSearch(
   onResults?.(results.length)
   return renderResults(query, results)
 }
+
+/**
+ * What is already on this reader's shelf, read from the server.
+ *
+ * ── THE HOLE THIS CLOSES ──────────────────────────────────────────────────
+ *
+ * The duplicate check has always run against the book list the CLIENT sent —
+ * and `LibrarianDock` sends `books: []`, on purpose and for a good reason: it
+ * is mounted by the root layout on every page, and fetching the whole library
+ * so that a closed button could be opened would be a read per page view for a
+ * feature most of them never use.
+ *
+ * The consequence was that from the dock the dedupe could not run at all. Not
+ * "ran badly" — did not run. The librarian would cheerfully offer a reader a
+ * text already sitting in their library, every time, and the only thing
+ * stopping it was the reader recognising the title.
+ *
+ * The route already knows the user id. One indexed query answers the question
+ * properly, and it answers it better than the client ever could: the drawer's
+ * list is what it happened to have rendered, which may be capped or filtered,
+ * while this is the shelf.
+ *
+ * ── TRASHED BOOKS ARE NOT ON THE SHELF ────────────────────────────────────
+ *
+ * `deleted_at` is excluded deliberately. Someone who threw a text away and is
+ * now asking for something like it should be offered it again — refusing on
+ * the grounds that they used to own it would be the dedupe second-guessing a
+ * decision they already made.
+ *
+ * ── THE EXPLICIT user_id IS THE ACCESS CONTROL ────────────────────────────
+ *
+ * This runs under the service-role client, where RLS is off and `auth.uid()`
+ * is null. The filter in the query is not an optimisation; it is the only
+ * thing standing between this and every reader's library. Same rule, and the
+ * same reason, as `match_books(match_user_id, …)` in lib/librarian/run.ts.
+ */
+export async function loadShelf(userId: string): Promise<{ urls: string[]; titles: string[] }> {
+  const empty = { urls: [], titles: [] }
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!url || !key || !userId) return empty
+
+  try {
+    const { createClient } = await import('@supabase/supabase-js')
+    const { serverData } = await import('@/lib/supabaseSchema')
+    const db = createClient(url, key, {
+      ...serverData,
+      auth: { persistSession: false, autoRefreshToken: false },
+    })
+    const { data, error } = await db
+      .from('books')
+      .select('title, source_url')
+      .eq('user_id', userId)
+      .is('deleted_at', null)
+      // A cap so one enormous library cannot make a chat turn slow. Dedupe
+      // degrades gracefully past it — the worst case is the behaviour that
+      // existed before this function did.
+      .limit(2000)
+    if (error) throw error
+
+    const rows = data ?? []
+    return {
+      urls: rows.map(r => r.source_url).filter((u): u is string => !!u),
+      titles: rows.map(r => r.title).filter((t): t is string => !!t),
+    }
+  } catch (e) {
+    /*
+     * A failed shelf read must not fail the chat turn. The cost of returning
+     * nothing is one duplicate offer the reader can decline; the cost of
+     * throwing is a librarian that stops answering because a dedupe query
+     * timed out.
+     */
+    console.error('[librarian] could not read the shelf for dedupe:', e)
+    return empty
+  }
+}

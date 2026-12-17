@@ -2,11 +2,11 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { Book } from '@/types'
-import { MessageCircle, Bookmark, Users, Image, X, Send, AlertCircle, BookOpen, GraduationCap } from 'lucide-react'
+import { MessageCircle, Bookmark, Users, Image, X, Send, Square, AlertCircle, BookOpen, GraduationCap } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { ensureSession } from '@/lib/anonAuth'
 import { getPersonaPrompt, getPersonaInfo, personaSpeak, isAutoReadEnabled, setAutoRead, getModelChoice, setModelChoice, MODEL_DEFAULTS } from '@/lib/persona'
-import { askLibrarian } from '@/lib/librarian/stream'
+import { askLibrarian, LibrarianCancelled } from '@/lib/librarian/stream'
 import ModelPicker from './ModelPicker'
 import PersonaAvatar from './PersonaAvatar'
 import type { AvatarState } from './PersonaAvatar'
@@ -336,6 +336,14 @@ function ChatPanelContent({
    * indicator is the whole change here.
    */
   const [libStatus, setLibStatus] = useState('')
+  /**
+   * The librarian turn in flight, so it can be stopped.
+   *
+   * Library scope ONLY. Page scope streams tokens from a different route and
+   * has its own lifetime; wiring one controller to both would mean a Stop
+   * button whose meaning changed with the scope switch.
+   */
+  const inFlightLib = useRef<AbortController | null>(null)
   const [libConversationId, setLibConversationId] = useState<number | null>(null)
   const [libLoaded, setLibLoaded] = useState(false)
   const [libBooks, setLibBooks] = useState<LibraryBook[] | null>(null)
@@ -563,6 +571,8 @@ function ChatPanelContent({
     setIsSending(true)
     setLibStatus('Thinking…')
     setError(null)
+    const controller = new AbortController()
+    inFlightLib.current = controller
     try {
       setLibStatus('Looking over your library…')
       const books = await loadLibrary()
@@ -585,7 +595,7 @@ function ChatPanelContent({
           // that cannot execute it is the "I've added it" failure the route's
           // own note describes.
         },
-        { onStatus: setLibStatus },
+        { onStatus: setLibStatus, signal: controller.signal },
       )
       const content = answer.content || 'No response.'
       const replyId = `lib-bot-${stamp}`
@@ -626,12 +636,17 @@ function ChatPanelContent({
         // it here would put an error under a reply that actually arrived.
       }
     } catch (e) {
-      // The route's own words when it has any. "Network error" was its answer
-      // to a 500 as well as to a dropped connection, which sent people to
-      // check their wifi over a quota message.
-      setError(e instanceof Error ? e.message : 'Network error — please try again.')
+      // A stopped turn is not an error and gets no message — the question
+      // simply stays in the thread unanswered, which is what happened.
+      if (!(e instanceof LibrarianCancelled)) {
+        // The route's own words when it has any. "Network error" was its answer
+        // to a 500 as well as to a dropped connection, which sent people to
+        // check their wifi over a quota message.
+        setError(e instanceof Error ? e.message : 'Network error — please try again.')
+      }
       setLibMessages(next)
     } finally {
+      if (inFlightLib.current === controller) inFlightLib.current = null
       setIsSending(false)
       setLibStatus('')
     }
@@ -1101,13 +1116,29 @@ function ChatPanelContent({
             disabled={isSending}
             className="input flex-1 text-sm"
           />
-          <button
-            type="submit"
-            disabled={!inputValue.trim() || isSending}
-            className="btn btn-primary px-3"
-          >
-            {isSending ? <div className="spinner" /> : <Send size={16} />}
-          </button>
+          {/* Stop, but only where there is something stoppable. Page scope
+              streams from another route with no cancellation wired, so it
+              keeps the spinner rather than growing a button that would not
+              work — a Stop that does nothing is worse than none. */}
+          {isSending && isLibrary ? (
+            <button
+              type="button"
+              onClick={() => inFlightLib.current?.abort()}
+              aria-label="Stop"
+              title="Stop"
+              className="btn btn-secondary px-3"
+            >
+              <Square size={16} fill="currentColor" />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={!inputValue.trim() || isSending}
+              className="btn btn-primary px-3"
+            >
+              {isSending ? <div className="spinner" /> : <Send size={16} />}
+            </button>
+          )}
         </form>
       </div>
     </div>

@@ -5,14 +5,14 @@ import { Book } from '@/types'
 import { supabase } from '@/lib/supabase'
 import {
   X, Search, BookOpen, Network, GraduationCap, BarChart2,
-  Loader2, ChevronRight, Hash, Clock, Layers, MessageSquare, Send,
+  Loader2, ChevronRight, Hash, Clock, Layers, MessageSquare, Send, Square,
   LayersIcon, Download, ChevronDown, RotateCcw, Maximize2, Minimize2, ClipboardList
 } from 'lucide-react'
 import Link from 'next/link'
 import PersonaAvatar from './PersonaAvatar'
 // WikiUpdate import removed — Updates section deleted
 import type { Flashcard } from '@/lib/queries/flashcards'
-import { askLibrarian } from '@/lib/librarian/stream'
+import { askLibrarian, LibrarianCancelled } from '@/lib/librarian/stream'
 import AddProposal, { type Proposal } from './librarian/AddProposal'
 
 interface MetaDrawerProps {
@@ -393,6 +393,14 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
   const [chatLoading, setChatLoading] = useState(false)
   const [maximized, setMaximized] = useState(false)
   const chatEndRef = useRef<HTMLDivElement>(null)
+  /**
+   * The librarian turn in flight, so the Stop button has something to abort.
+   *
+   * A ref rather than state: nothing renders from it — the button keys off
+   * `chatLoading` — and a re-render for a value only the stop handler reads
+   * would be the wrong shape. Same arrangement as components/LibrarianDock.
+   */
+  const inFlightChat = useRef<AbortController | null>(null)
 
   const bookIds = useMemo(() => books.map(b => b.id), [books])
 
@@ -559,6 +567,10 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
      * watching a blank screen through.
      */
     const replyAt = nextMessages.length
+    /* The turn in flight, so the Stop button has something to abort. A ref
+       because nothing renders from it — see the same note in LibrarianDock. */
+    const controller = new AbortController()
+    inFlightChat.current = controller
     setChatMessages([...nextMessages, { role: 'assistant', content: '', pending: true, status: 'Thinking…' }])
     setChatInput('')
     setChatLoading(true)
@@ -599,6 +611,7 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
             const have = m.additions ?? []
             return have.some(a => a.url === proposal.url) ? m : { ...m, additions: [...have, proposal] }
           })),
+          signal: controller.signal,
         },
       )
       const additions: Proposal[] | undefined = answer.additions.length ? answer.additions : undefined
@@ -612,17 +625,31 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
       })
       chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
     } catch (e) {
-      // The failure replaces the empty reply rather than being appended under
-      // it, so the thread never shows a blank bubble followed by an apology.
-      patchReply({
-        content: e instanceof Error ? e.message : 'Network error — please try again.',
-        status: undefined,
-        pending: false,
-      })
+      /*
+       * A stopped turn is not a failure and gets no message. Cards it had
+       * already put forward are kept — those were real offers the librarian
+       * had committed to, and the prose never arriving does not unmake them.
+       */
+      if (e instanceof LibrarianCancelled) {
+        patchReply({ status: undefined, pending: false, content: '' })
+        setChatMessages(msgs => msgs.filter((m, i) => i !== replyAt || !!m.additions?.length))
+      } else {
+        // The failure replaces the empty reply rather than being appended under
+        // it, so the thread never shows a blank bubble followed by an apology.
+        patchReply({
+          content: e instanceof Error ? e.message : 'Network error — please try again.',
+          status: undefined,
+          pending: false,
+        })
+      }
     } finally {
+      if (inFlightChat.current === controller) inFlightChat.current = null
       setChatLoading(false)
     }
   }
+
+  /** Stop the librarian turn in flight; also stops it spending server-side. */
+  const stopChat = () => { inFlightChat.current?.abort() }
 
   const TYPE_LABELS: Record<string, string> = {
     fiction: 'Fiction',
@@ -776,13 +803,28 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
                   disabled={chatLoading}
                   className="flex-1 min-w-0 input text-sm py-2 disabled:opacity-60"
                 />
-                <button
-                  onClick={sendChat}
-                  disabled={!chatInput.trim() || chatLoading}
-                  className="flex-shrink-0 p-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                >
-                  <Send size={15} />
-                </button>
+                {/* Send becomes Stop while a turn runs — the control a
+                    reader wants is the one already under their cursor, and a
+                    button merely disabled for a minute says "wait" where the
+                    honest answer is "you can stop this". */}
+                {chatLoading ? (
+                  <button
+                    onClick={stopChat}
+                    aria-label="Stop"
+                    title="Stop"
+                    className="flex-shrink-0 p-2 rounded-lg bg-gray-600 hover:bg-gray-700 text-white transition-colors"
+                  >
+                    <Square size={15} fill="currentColor" />
+                  </button>
+                ) : (
+                  <button
+                    onClick={sendChat}
+                    disabled={!chatInput.trim()}
+                    className="flex-shrink-0 p-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <Send size={15} />
+                  </button>
+                )}
               </div>
             </div>
           )}

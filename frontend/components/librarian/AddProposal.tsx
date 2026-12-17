@@ -161,7 +161,43 @@ export default function AddProposal({ proposal, compact = false }: {
         setAddedId(id)
         return
       }
-      if (!data.markdown?.trim()) throw new Error('Nothing readable came back from that page')
+      /**
+       * ── A FAILED EXTRACTION IS NOT A BOOK ───────────────────────────────
+       *
+       * This button is the one import nobody SEES before it happens. The
+       * upload page prints "14,706 characters extracted" above its own Add
+       * button, so a reader there can tell a whole article from a cookie
+       * notice and simply not press it. From a chat card there is nothing to
+       * look at: press, and whatever came back is on the shelf under a
+       * plausible title.
+       *
+       * That is how book 697 happened. 257 characters of a hidden navigation
+       * menu passed every check in the chain — the route answered 200, the
+       * classifier gave it a type, the upload wrote it, `total_pages` came
+       * out as 1 — and the reader opened a book whose entire text was
+       * "184 communities for the curious". Nothing was broken; nothing had
+       * asked whether this was a text.
+       *
+       * The floors in /api/fetch-url were raised for the two paths that
+       * produced it, but this is the layer that should refuse ANYWAY: it is
+       * the one that cannot be inspected first, it is downstream of all three
+       * extractors, and it does not have to guess which one ran.
+       *
+       * 500 characters is about two paragraphs. The message says what was
+       * found and where to look, because "that didn't work" leaves a reader
+       * with nothing to do and the page itself is one click away.
+       */
+      const MIN_IMPORTABLE = 500
+      const extracted = data.markdown?.trim() ?? ''
+      if (!extracted) throw new Error('Nothing readable came back from that page')
+      if (extracted.length < MIN_IMPORTABLE) {
+        throw new Error(
+          `Only ${extracted.length} characters came back from that page, which is a failed `
+          + 'read rather than a short text — adding it would put a navigation menu on your '
+          + 'shelf. Open the link to check, or try it on the Upload page, which can parse it '
+          + 'a different way.',
+        )
+      }
 
       setBusy('importing')
       const { id } = await importMarkdownAsBook({

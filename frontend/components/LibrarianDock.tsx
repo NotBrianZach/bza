@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { BookOpen, Loader2, Send, X } from 'lucide-react'
+import { BookOpen, Loader2, Send, Square, X } from 'lucide-react'
 import PersonaAvatar, { type AvatarState } from './PersonaAvatar'
 import AddProposal, { type Proposal } from './librarian/AddProposal'
 import { getModelChoice, getPersonaInfo, getPersonaPrompt } from '@/lib/persona'
 import { pageContext } from '@/lib/librarian/page'
-import { askLibrarian } from '@/lib/librarian/stream'
+import { askLibrarian, LibrarianCancelled } from '@/lib/librarian/stream'
 import { supabase } from '@/lib/supabase'
 
 /**
@@ -159,6 +159,14 @@ export default function LibrarianDock() {
    */
   const [tucked, setTucked] = useState(false)
   const lastY = useRef(0)
+  /**
+   * The turn in flight, so it can be stopped.
+   *
+   * A ref and not state: nothing renders from it (the Stop button keys off
+   * `busy`), and a re-render per keystroke for a value only the stop handler
+   * reads would be the wrong shape.
+   */
+  const inFlight = useRef<AbortController | null>(null)
 
   /**
    * ── THE DOCK GETS OUT OF THE WAY ON A PHONE ──────────────────────────────
@@ -276,6 +284,9 @@ export default function LibrarianDock() {
     const patchReply = (patch: Partial<Msg>) =>
       setMessages(m => m.map((msg, i) => (i === replyAt ? { ...msg, ...patch } : msg)))
 
+    const controller = new AbortController()
+    inFlight.current = controller
+
     try {
       const choice = getModelChoice('libraryChat')
       const answer = await askLibrarian(
@@ -321,6 +332,7 @@ export default function LibrarianDock() {
               ? msg
               : { ...msg, additions: [...have, proposal] }
           })),
+          signal: controller.signal,
         },
       )
       const said = answer.content.trim()
@@ -335,14 +347,33 @@ export default function LibrarianDock() {
         pending: false,
       })
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'That did not go through. Try again.')
-      // The empty reply goes with it. Leaving a blank bubble above the error
-      // would read as the librarian having answered with nothing.
-      setMessages(m => m.filter((_, i) => i !== replyAt))
+      /*
+       * A turn the reader stopped is not an error and says so by saying
+       * nothing. Any cards it had already put forward are KEPT — they were
+       * real offers, the librarian had committed to them, and withdrawing
+       * them because the prose never arrived would throw away the only part
+       * of the turn that was finished.
+       */
+      if (e instanceof LibrarianCancelled) {
+        patchReply({ status: undefined, pending: false, content: '' })
+        setMessages(m => m.filter((msg, i) =>
+          i !== replyAt || !!msg.additions?.length))
+      } else {
+        setError(e instanceof Error ? e.message : 'That did not go through. Try again.')
+        // The empty reply goes with it. Leaving a blank bubble above the error
+        // would read as the librarian having answered with nothing.
+        setMessages(m => m.filter((_, i) => i !== replyAt))
+      }
     } finally {
+      if (inFlight.current === controller) inFlight.current = null
       setBusy(false)
     }
   }, [input, busy, messages, pathname])
+
+  /** Stop the turn in flight. See the `signal` note in lib/librarian/stream.ts. */
+  const stop = useCallback(() => {
+    inFlight.current?.abort()
+  }, [])
 
   if (!signedIn || suppressed) return null
 
@@ -506,14 +537,33 @@ export default function LibrarianDock() {
           placeholder={`Ask about ${here.label}…`}
           className="flex-1 min-w-0 text-xs bg-transparent px-1.5 py-1 text-gray-700 dark:text-gray-200 placeholder-gray-400 focus:outline-none"
         />
-        <button
-          onClick={() => void send()}
-          disabled={busy || !input.trim()}
-          aria-label="Send"
-          className="p-1.5 rounded-full text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 disabled:opacity-30 transition-colors"
-        >
-          <Send size={13} />
-        </button>
+        {/* ── SEND BECOMES STOP ────────────────────────────────────────
+            One control in one place, because the thing a reader wants while
+            a turn is running is the thing that was under their cursor a
+            moment ago — and because a Send button that is merely disabled
+            for the better part of a minute says "wait" when the honest
+            answer is "you can stop this". Stopping closes the connection,
+            which the route reads between rounds, so it also stops the
+            second twenty-second search being paid for. */}
+        {busy ? (
+          <button
+            onClick={stop}
+            aria-label="Stop"
+            title="Stop"
+            className="p-1.5 rounded-full text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-100 transition-colors"
+          >
+            <Square size={13} fill="currentColor" />
+          </button>
+        ) : (
+          <button
+            onClick={() => void send()}
+            disabled={!input.trim()}
+            aria-label="Send"
+            className="p-1.5 rounded-full text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 disabled:opacity-30 transition-colors"
+          >
+            <Send size={13} />
+          </button>
+        )}
       </div>
     </div>
     </>

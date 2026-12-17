@@ -49,6 +49,29 @@ export interface LibrarianStreamOptions {
   onStatus?: (text: string) => void
   /** A card, the moment the librarian commits to it rather than at the end. */
   onProposal?: (proposal: Proposal) => void
+  /**
+   * Abort the turn.
+   *
+   * Aborting closes the connection, and the route checks `req.signal` between
+   * rounds and before each search — so this stops the SPENDING, not just the
+   * waiting. A turn that has been told to stop does not make its second
+   * twenty-second search.
+   */
+  signal?: AbortSignal
+}
+
+/**
+ * The turn was stopped by the reader, not by anything going wrong.
+ *
+ * A distinct type because the two want opposite treatment in the UI: a failure
+ * is an error message, and a cancellation is the absence of one. Callers that
+ * do not care can still read `.message`.
+ */
+export class LibrarianCancelled extends Error {
+  constructor() {
+    super('Stopped.')
+    this.name = 'LibrarianCancelled'
+  }
 }
 
 /** One line of the route's progress stream. See `TurnEvent` there. */
@@ -77,11 +100,21 @@ export async function askLibrarian(
   body: Record<string, unknown>,
   opts: LibrarianStreamOptions = {},
 ): Promise<LibrarianAnswer> {
-  const res = await authedFetch(ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...body, stream: true }),
-  })
+  let res: Response
+  try {
+    res = await authedFetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...body, stream: true }),
+      signal: opts.signal,
+    })
+  } catch (e) {
+    // An abort before the headers arrive surfaces here rather than in the read
+    // loop below, and `fetch` reports it as a DOMException named AbortError
+    // rather than as anything this module controls.
+    if (opts.signal?.aborted || (e as Error)?.name === 'AbortError') throw new LibrarianCancelled()
+    throw e
+  }
 
   /*
    * A non-2xx is JSON on both paths — the route answers 400/429/500 as a plain
@@ -132,7 +165,16 @@ export async function askLibrarian(
   }
 
   for (;;) {
-    const { done, value } = await reader.read()
+    let chunk: ReadableStreamReadResult<Uint8Array>
+    try {
+      chunk = await reader.read()
+    } catch (e) {
+      // The ordinary place an abort lands: mid-stream, with the socket closed
+      // under us. Anything else is a real transport failure and is re-thrown.
+      if (opts.signal?.aborted || (e as Error)?.name === 'AbortError') throw new LibrarianCancelled()
+      throw e
+    }
+    const { done, value } = chunk
     if (done) break
     buffer += decoder.decode(value, { stream: true })
     /*
@@ -148,6 +190,12 @@ export async function askLibrarian(
   handle(buffer)
 
   if (failure) throw new Error(failure)
+  /*
+   * A stream that ended because the reader stopped it is a cancellation, not
+   * the cut-off below. The distinction matters: one of them deserves an error
+   * message in the thread and the other deserves silence.
+   */
+  if (opts.signal?.aborted && !answer) throw new LibrarianCancelled()
   if (!answer) {
     /*
      * The stream ended without saying how it went. The honest reading is that
