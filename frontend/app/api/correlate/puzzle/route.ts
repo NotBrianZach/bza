@@ -13,6 +13,9 @@ import {
 } from '@/lib/correlate/puzzles'
 import { djBrief, djForSession, djsKnowingAny, getDj, normalizeDj, type Dj } from '@/lib/correlate/djs'
 import { resolveReply } from '@/lib/offerings'
+// Reaching into the provider module for one predicate, deliberately — see where
+// it is used. It is a named, tested export and the alternative is a second copy.
+import { answersQuery } from '@/lib/offerings/commons'
 import type { CorrelationTurn, MediumId, Offering } from '@/lib/correlate/types'
 import { serverData } from '@/lib/supabaseSchema'
 
@@ -351,6 +354,41 @@ export async function POST(req: NextRequest) {
         return err(e?.message ?? 'That catalogue could not be reached.', e?.status ?? 502)
       }
       if (!offering) { notFound.push(plan.query); continue }
+      /*
+       * IT HAS TO BE THE THING THAT WAS NAMED, not merely something.
+       *
+       * The stricter half of "every item has to resolve", and this mode is the
+       * one that cannot do without it. A catalogue that answers a query with a
+       * near-miss is survivable everywhere else in this section — a reply that
+       * drifted is still a record somebody can be answered with, and the reading
+       * beside it describes what actually arrived. Here the thread was committed
+       * against the works the setter *named*, so a substituted item makes the
+       * committed answer false about the set the player is shown, and the player
+       * is then asked to find a thread that is not there.
+       *
+       * Measured on production, 2026-12-17, laying real sets: "Boney M. —
+       * Rasputin" came back as a cover credited to Majestic, "Chardin — The Soap
+       * Bubble" came back as a different Chardin, and "Hamza El Din — Oud
+       * Tuning" came back as an unrelated pop track by Hamza. All three would
+       * have gone into a set whose thread was about something else entirely.
+       *
+       * `answersQuery` is the predicate lib/offerings/commons.ts already uses to
+       * stop its own provider answering anything with something — it requires the
+       * artist to appear and most of the title — and it rejects all three of the
+       * above. Reused rather than re-derived: a second copy of "does this record
+       * answer this query" is a second thing to be wrong, and this one is tested.
+       * It abstains when a query has nothing distinctive in it, which is the
+       * correct failure direction: a title too short to check is not evidence of
+       * a substitution.
+       */
+      if (!answersQuery(offering, plan.query)) {
+        console.warn(
+          `[correlate] set item drifted: asked "${plan.query}", got `
+          + `"${offering.title}${offering.attribution ? ` — ${offering.attribution}` : ''}"`,
+        )
+        notFound.push(`${plan.query} (the catalogue offered something else)`)
+        continue
+      }
       items.push(offering)
       exclude.add(offering.id)
     }

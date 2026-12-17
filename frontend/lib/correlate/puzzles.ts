@@ -256,6 +256,56 @@ export const PERCEIVABLE_RULE =
   'titles: that is a pun on the index, and the records themselves are not doing anything in common.'
 
 /**
+ * What a catalogue can actually be asked for, where that is not obvious.
+ *
+ * ── MEASURED, NOT ASSUMED ─────────────────────────────────────────────────
+ *
+ * Fourteen queries against the live providers on 2026-12-17, through
+ * /api/offerings/search on production:
+ *
+ *   | asked for                                  | year | found |
+ *   |--------------------------------------------|------|-------|
+ *   | Bosch — The Garden of Earthly Delights      | 1500 | 24    |
+ *   | Rembrandt — The Night Watch                 | 1642 | 13    |
+ *   | Hokusai — The Great Wave off Kanagawa       | 1831 | 18    |
+ *   | van Gogh — Sunflowers                       | 1888 | 24    |
+ *   | Munch — The Scream                          | 1893 | **0** |
+ *   | Picasso — Les Demoiselles d'Avignon         | 1907 | wrong record |
+ *   | Duchamp — Nude Descending a Staircase No. 2 | 1912 | wrong record |
+ *   | Hopper — Nighthawks                         | 1942 | **0** |
+ *   | Pollock — Autumn Rhythm                     | 1950 | **0** |
+ *   | Warhol — Electric Chair                     | 1964 | **0** |
+ *
+ * The artwork providers are open collections — the Cleveland Museum of Art and
+ * Wikimedia Commons — so what they hold is, in practice, what is out of
+ * copyright. Nothing from the twentieth century in that sample resolved at all.
+ * This is not a defect to route around; it is what the catalogue *is*, and a
+ * setter that does not know it will keep naming the most famous paintings of the
+ * last hundred years and keep having its sets refused.
+ *
+ * The two "wrong record" rows are a separate and worse problem and this constant
+ * does not fix them: the Picasso query returned an Iberian stone head and the
+ * Duchamp query returned a Muybridge motion study — thematic near-misses that
+ * cleared the resolver's relevance bar. For this mode that is poison rather than
+ * mere noise, because the thread was committed against the set the setter named
+ * and a silently substituted item makes the committed answer false about the set
+ * the player is shown. lib/offerings/music.ts verifies every candidate against
+ * its query for exactly this reason; the artwork resolver does not, and telling
+ * the setter to stay where the catalogue is strong is a mitigation rather than
+ * the fix.
+ */
+export const CATALOGUE_REACH: Record<string, string> = {
+  artwork:
+    'ABOUT THE ARTWORK CATALOGUE, BECAUSE IT DECIDES WHAT YOU CAN NAME.\n'
+    + 'It is open museum collections, so in practice it holds work that is out of copyright. '
+    + 'Paintings, prints, sculpture and photographs from before about 1900 are there in quantity and '
+    + 'resolve reliably. Famous twentieth-century work mostly is NOT: Munch\'s The Scream, Hopper\'s '
+    + 'Nighthawks, Pollock, Warhol and Picasso were all searched for and none of them came back. '
+    + 'Naming one does not get you a worse version of the set — it gets you no set at all, because '
+    + 'every item has to be found. Reach for the older collections, where this catalogue is deep.',
+}
+
+/**
  * Ask a DJ to lay a set and commit what it shares.
  *
  * Both halves in one call, deliberately. The thread has to be committed before
@@ -287,6 +337,30 @@ export function buildSetPrompt(opts: {
   const mediaLines = media
     .map(m => `  ${m} — ${getMedium(m)?.plural ?? m}`)
     .join('\n')
+
+  /*
+   * Rule 4 has to know how many media are actually on offer.
+   *
+   * The unconditional version — "reach across media where the thread genuinely
+   * runs across them" — is good advice when there is somewhere to reach and
+   * actively misleading when there is not. A new game starts at `music: 100`
+   * (see STARTING_SHARES), so the first set anybody ever asks for is offered one
+   * medium, and the first live round against production came back having named
+   * "Marcel Duchamp — Nude Descending a Staircase, No. 2" **as a record**: told
+   * to cross media and given only `music` to do it in, the model crossed anyway
+   * and filed a painting under the only id it had. The music catalogue
+   * understandably did not have it, so the set was refused and the player was
+   * told the records could not be found — true, and unhelpful about why.
+   */
+  const crossMediumRule = media.length > 1
+    ? `4. Reach across media where the thread genuinely runs across them. A set of ${size} records is `
+      + '   fine when the thread is a sound; a thread that is a gesture, a kind of attention or a '
+      + '   subject is better said by a painting and a song and a passage together, and that is where '
+      + '   this game is most itself. Never cross media for the sake of it.'
+    : `4. Every item in this set is ${getMedium(media[0])?.plural ?? media[0]} — that is the only `
+      + '   medium on offer here, so the thread has to be one that runs between things of the same '
+      + '   kind. Do NOT name something from another medium: there is no id for it, and it will be '
+      + '   looked up in the wrong catalogue and not found.'
 
   /*
    * The ramp. Not a number handed to a model, which would be read as a style
@@ -326,10 +400,7 @@ export function buildSetPrompt(opts: {
     '   repetition" is three threads and the player cannot name it.',
     '3. Do not say the thread in the framings. The framing tells the player which part of each item ' +
     '   is in play, which is necessary — but a framing that paraphrases the answer gives it away.',
-    `4. Reach across media where the thread genuinely runs across them. A set of ${size} records is ` +
-    '   fine when the thread is a sound; a thread that is a gesture, a kind of attention or a ' +
-    '   subject is better said by a painting and a song and a passage together, and that is where ' +
-    '   this game is most itself. Never cross media for the sake of it.',
+    crossMediumRule,
     '',
     ramp,
     '',
@@ -341,6 +412,7 @@ export function buildSetPrompt(opts: {
     'You may draw from these media, by id:',
     mediaLines,
     '',
+    ...(media.includes('artwork') ? [CATALOGUE_REACH.artwork, ''] : []),
     'Answer with JSON and nothing else:',
     '{',
     `  "items": [ ${Array.from({ length: size }, () =>
