@@ -14,6 +14,7 @@ import type { CorrelationClaim, CorrelationTurn } from '@/lib/correlate/types'
 import type { OfferingPlayer } from './useOfferingPlayer'
 import OfferingCard from './OfferingCard'
 import DiscussPanel from './DiscussPanel'
+import PuzzleBlock, { isPuzzleTurn } from './PuzzleBlock'
 import { useSelectionIn } from './useSelectionIn'
 
 /**
@@ -80,11 +81,63 @@ export default function TurnBlock({
   const { ref: textRef, selected, clear } = useSelectionIn<HTMLDivElement>()
   const [discussing, setDiscussing] = useState<string | null>(null)
 
+  /**
+   * Common Thread turns are a different shape and are rendered by their own
+   * component.
+   *
+   * Below the hooks rather than above them, for the reason the illegal-move
+   * branch further down gives for being there: hooks cannot sit after a return,
+   * and a component that returned before calling them on some turns and after on
+   * others would be calling a different number of hooks per render. The cost is
+   * one unused selection listener on a turn with no selectable prose, which is
+   * the same price that branch already pays.
+   *
+   * Above the illegal check, which is not an ordering accident either: neither
+   * puzzle route can write `legal: false`, so a Common Thread turn reaching the
+   * refused-move rendering would mean something upstream is wrong, and the
+   * honest thing is for it to render as what it is — a set with no move offering
+   * would otherwise go through `OfferingCard offering={null}`.
+   */
+  if (isPuzzleTurn(turn)) {
+    return (
+      <PuzzleBlock
+        turn={turn}
+        player={player}
+        accentText={accentText}
+        accentChip={accentChip}
+        isFocus={isFocus}
+        onFocus={onFocus}
+      />
+    )
+  }
+
   const alone = isSelfReply(turn)
   const byStation = isStationTurn(turn)
   const moveLabel = byStation
     ? 'playing on from'
     : alone ? 'it offered, to itself' : 'you offered'
+
+  /**
+   * The move, once the two shapes that do not have one are out of the way.
+   *
+   * `move_offering` is nullable — see the note on it in lib/correlate/types.ts —
+   * and everything from here down is written for an exchange, which has a record
+   * for a move by definition. Reaching this with null means a row whose shape
+   * this build does not recognise: a turn carrying neither a record, a set nor a
+   * guess. Said plainly rather than crashed on or silently skipped, because a
+   * missing exchange in the middle of a chain the player is reading is worth
+   * knowing about, and an empty `<li>` is the one rendering that hides it.
+   */
+  const move = turn.move_offering
+  if (!move) {
+    return (
+      <div className="rounded-2xl border border-dashed border-gray-300 dark:border-gray-600 p-4">
+        <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400">
+          Turn {turn.turn_index + 1} — this exchange cannot be read by this version of the board.
+        </p>
+      </div>
+    )
+  }
 
   if (!turn.legal) {
     return (
@@ -92,7 +145,7 @@ export default function TurnBlock({
         <p className="flex items-center gap-1.5 text-[11px] font-medium text-red-600 dark:text-red-400 mb-3">
           <SignalZero size={13} /> Turn {turn.turn_index + 1} — turned away, the connection did not hold
         </p>
-        <OfferingCard offering={turn.move_offering} player={player} label={moveLabel} compact />
+        <OfferingCard offering={move} player={player} label={moveLabel} compact />
         {turn.claimed_relation && (
           <p className="mt-2 text-[11px] text-red-500 dark:text-red-400">
             claimed <span className="font-medium">{RELATIONS[turn.claimed_relation]?.name ?? turn.claimed_relation}</span>
@@ -104,7 +157,7 @@ export default function TurnBlock({
     )
   }
 
-  const crossed = turn.reply_offering && turn.reply_offering.medium !== turn.move_offering.medium
+  const crossed = turn.reply_offering && turn.reply_offering.medium !== move.medium
   const linked = turn.link_turn_id ? graph.nodes.get(turn.link_turn_id)?.turn ?? null : null
 
   return (
@@ -141,7 +194,7 @@ export default function TurnBlock({
         )}
         {crossed && (
           <span className="flex items-center gap-1 text-[10px] text-gray-400 dark:text-gray-500">
-            {getMedium(turn.move_offering.medium)?.plural}
+            {getMedium(move.medium)?.plural}
             <ArrowRight size={9} />
             {getMedium(turn.reply_offering!.medium)?.plural}
           </span>
@@ -166,7 +219,7 @@ export default function TurnBlock({
           here is the label and the framing — it may have narrowed to one part of
           its own offering — and both of those survive the compact card. */}
       <OfferingCard
-        offering={turn.move_offering}
+        offering={move}
         player={player}
         label={moveLabel}
         compact={alone}
@@ -368,7 +421,7 @@ export default function TurnBlock({
 
       {discussing && (
         <DiscussPanel
-          move={turn.move_offering}
+          move={move}
           reply={turn.reply_offering}
           gameName={gameName}
           reading={turn.reading}

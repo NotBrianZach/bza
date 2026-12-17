@@ -21,7 +21,12 @@ import {
 /** A previous turn, trimmed to what the interpreter needs to stay consistent. */
 export interface TurnContext {
   turn_index: number
-  move_offering: Offering
+  /** Null on a turn whose move was not a record. Render it with `moveLine`. */
+  move_offering: Offering | null
+  /** Common Thread: the set this turn laid. */
+  set_offerings?: Offering[] | null
+  /** Common Thread: the prose this turn answered a set with. */
+  guess?: string | null
   reply_offering: Offering | null
   relation: RelationId | null
   reading: string | null
@@ -62,6 +67,44 @@ export interface TurnContext {
  * not catalogue trivia, it is what the thing is *about*, and the whole complaint
  * this fixes — readings that never touch what a work says — starts here.
  */
+/**
+ * What a turn's move *was*, for a log line: a record, a set, or a guess.
+ *
+ * Three shapes rather than one, because `move_offering` is nullable — see the
+ * note on it in ./types — and the two turns that carry none are not an edge case
+ * to be defended against but Common Thread's only two turn shapes.
+ *
+ * This matters in exactly one place that is not type-appeasement, and it is
+ * `buildClosingPrompt`: a Common Thread game can be finished like any other, and
+ * the closing reading is written from the line of turns. With a bare
+ * `offeringLine(t.move_offering)` that call would have thrown on the first set it
+ * reached, which is to say on every game of that mode that anybody closed.
+ *
+ * Declared here rather than taken from ./puzzles because that file imports
+ * `offeringLine` from this one, and the cycle would be real. The fields are read
+ * structurally for the same reason.
+ */
+export function moveLine(t: {
+  move_offering: Offering | null
+  set_offerings?: Offering[] | null
+  guess?: string | null
+}): string {
+  if (t.move_offering) return offeringLine(t.move_offering)
+
+  const items = t.set_offerings ?? []
+  if (items.length > 0) {
+    return `a set of ${items.length}, laid to be read for what runs through them:\n`
+      + items.map((o, i) => `      ${i + 1}. ${offeringLine(o)}`).join('\n')
+  }
+
+  // The thread it was ruled against is deliberately not here. Nothing that builds
+  // a prompt from a path has any business holding a committed answer, and on a
+  // ruled turn the reading beside this line already carries what was revealed.
+  if (t.guess) return `a guess at what that set shared: "${t.guess}"`
+
+  return 'nothing recorded'
+}
+
 export function offeringLine(o: Offering): string {
   const medium = getMedium(o.medium)
   const bits: string[] = [`[${medium?.plural ?? o.medium}]`]
@@ -563,7 +606,9 @@ export function buildSystemPrompt(...args: Parameters<typeof systemPromptParts>)
 /** One exchange on a branch the player is not standing on. */
 export interface ElsewhereContext {
   turn_index: number
-  move_offering: Offering
+  move_offering: Offering | null
+  set_offerings?: Offering[] | null
+  guess?: string | null
   reply_offering: Offering | null
   carried: string | null
 }
@@ -623,7 +668,7 @@ export function buildUserPrompt(opts: {
       // no part in. An interpreter shown its own offering attributed to the player
       // reads the branch as a conversation it was not having.
       const by = t.move_by === 'partner' ? 'you yourself offered' : 'player offered'
-      const lines = [`Turn ${t.turn_index}: ${by} ${offeringLine(t.move_offering)}`]
+      const lines = [`Turn ${t.turn_index}: ${by} ${moveLine(t)}`]
       // Which turns were a different game. Said per turn rather than as one
       // sentence about the boundary, because an interpreter reading a long path
       // needs to know of each exchange whether its rules were these rules.
@@ -646,8 +691,19 @@ export function buildUserPrompt(opts: {
         ? ` → ${t.reply_offering.title} (${getMedium(t.reply_offering.medium)?.plural ?? t.reply_offering.medium})`
         : ''
       const carried = t.carried ? ` · carried: ${t.carried}` : ''
-      return `Turn ${t.turn_index}: ${t.move_offering.title} ` +
-        `(${getMedium(t.move_offering.medium)?.plural ?? t.move_offering.medium})${reply}${carried}`
+      /* Deliberately not `moveLine`. This index is thin on purpose — a title and
+         a medium, enough to recognise an exchange and point at it — and a set
+         rendered in full here would be four offering lines from a branch the
+         interpreter is explicitly told not to reason from. */
+      const move = t.move_offering
+        ? `${t.move_offering.title} `
+          + `(${getMedium(t.move_offering.medium)?.plural ?? t.move_offering.medium})`
+        : t.set_offerings?.length
+          ? `a set of ${t.set_offerings.length}`
+          : t.guess
+            ? 'a guess at a set'
+            : 'nothing recorded'
+      return `Turn ${t.turn_index}: ${move}${reply}${carried}`
     }).join('\n')
     parts.push(
       `EXCHANGES ELSEWHERE (other branches — available to point at, not to reason from)\n${index}`,
@@ -1620,14 +1676,20 @@ export function buildSeedPrompt(opts: {
  */
 export function buildClaimPrompt(opts: {
   game: CorrelationGame
-  from: { turn_index: number; move_offering: Offering; reply_offering: Offering | null; reading: string | null; carried: string | null; relation: RelationId | null }
-  to: { turn_index: number; move_offering: Offering; reply_offering: Offering | null; reading: string | null; carried: string | null; relation: RelationId | null }
+  /* `move_offering` nullable and the two Common Thread fields alongside it, so a
+     `CorrelationTurn` is assignable. A claim cannot in practice be made in that
+     mode — its board renders no claim control, and no other game can be switched
+     into it — but a structural parameter type that a turn row does not satisfy is
+     a type error wherever a turn is passed, not only where one of those turns
+     is. */
+  from: { turn_index: number; move_offering: Offering | null; set_offerings?: Offering[] | null; guess?: string | null; reply_offering: Offering | null; reading: string | null; carried: string | null; relation: RelationId | null }
+  to: { turn_index: number; move_offering: Offering | null; set_offerings?: Offering[] | null; guess?: string | null; reply_offering: Offering | null; reading: string | null; carried: string | null; relation: RelationId | null }
   note: string
 }): string {
   const { game, from, to, note } = opts
 
   const describe = (t: typeof from) => [
-    `  move: ${offeringLine(t.move_offering)}`,
+    `  move: ${moveLine(t)}`,
     t.reply_offering ? `  answered with: ${offeringLine(t.reply_offering)}` : '  nothing came back',
     t.relation ? `  relation: ${t.relation}` : '',
     t.reading ? `  how it was read: ${t.reading}` : '',
@@ -1701,7 +1763,7 @@ export function buildClosingPrompt(opts: {
   const { game, world, line, elsewhereCount, reachedLimit } = opts
 
   const log = line.map(t => {
-    const bits = [`Turn ${t.turn_index}: ${offeringLine(t.move_offering)}`]
+    const bits = [`Turn ${t.turn_index}: ${moveLine(t)}`]
     if (t.relation) bits.push(`  relation: ${t.relation}`)
     if (t.reply_offering) bits.push(`  answered with ${offeringLine(t.reply_offering)}`)
     if (t.carried) bits.push(`  carried: ${t.carried}`)

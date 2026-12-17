@@ -75,7 +75,11 @@ export default function ClaimForm({
                 : 'bg-white/70 text-gray-600 hover:bg-white dark:bg-gray-800/70 dark:text-gray-300 dark:hover:bg-gray-800'
             }`}
           >
-            turn {t.turn_index + 1} · {t.reply_offering?.title ?? t.move_offering.title}
+            {/* `move_offering` is nullable — a turn whose move was a set or a
+                guess carries none. Unreachable from this form, which no puzzle
+                game renders, but the fallback is the board's own wording for the
+                same gap rather than a new one. */}
+            turn {t.turn_index + 1} · {t.reply_offering?.title ?? t.move_offering?.title ?? 'a move'}
           </button>
         ))}
       </div>

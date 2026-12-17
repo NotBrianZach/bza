@@ -16,6 +16,8 @@ import { isStationTurn, STATION_TURN_LINE } from '@/lib/correlate/station'
 import { playedUnder } from '@/lib/correlate/switching'
 import type { CorrelationSession, CorrelationTurn, Offering } from '@/lib/correlate/types'
 import OfferingCard from '@/components/correlate/OfferingCard'
+import PuzzleBlock, { isPuzzleTurn } from '@/components/correlate/PuzzleBlock'
+import { setItems } from '@/lib/correlate/puzzles'
 import { useOfferingPlayer, audioUrl } from '@/components/correlate/useOfferingPlayer'
 
 /**
@@ -84,7 +86,17 @@ export default function SharedChain({ token }: { token: string }) {
   const audible = useMemo(() => {
     const chain = line
       .filter(t => t.legal)
-      .flatMap(t => (isSelfReply(t) ? [t.reply_offering] : [t.move_offering, t.reply_offering]))
+      // A set contributes all of its items and neither offering column, both of
+      // which are null on it. Same clause as the board's `chain`, for the same
+      // reason: this list is what the play bar is built from, so a set left out
+      // is a shared puzzle whose records cannot be heard.
+      .flatMap(t => (
+        setItems(t).length > 0
+          ? setItems(t)
+          : isSelfReply(t)
+            ? [t.reply_offering]
+            : [t.move_offering, t.reply_offering]
+      ))
       .filter((o): o is Offering => !!o?.id)
     return chain.filter(o => !!audioUrl(o))
   }, [line])
@@ -255,13 +267,40 @@ function SharedTurn({ turn, sessionMode, activeMode, player, accentText }: {
   const byStation = isStationTurn(turn)
   const playedAs = playedUnder(turn, sessionMode, activeMode)?.name ?? null
 
+  /*
+   * Common Thread turns, rendered by the same component the board uses — no
+   * `onFocus`, which is what makes it read-only: the "answer this one" control is
+   * not drawn rather than drawn and inert.
+   *
+   * Sharing one of these games is the whole reason to bother. "Do you see what I
+   * see" is what migration 78 says the share link is for, and a set with a thread
+   * through it is the most directly shareable thing in the section — the reader
+   * can try to find it before scrolling to the ruling. Nothing unanswered leaks
+   * by being shared, because an open set's committed thread is not in any column
+   * this route can read.
+   */
+  if (isPuzzleTurn(turn)) {
+    return <PuzzleBlock turn={turn} player={player} accentText={accentText} />
+  }
+
+  const move = turn.move_offering
+  if (!move) {
+    return (
+      <div className="rounded-2xl border border-dashed border-gray-300 dark:border-gray-600 p-4">
+        <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400">
+          Turn {turn.turn_index + 1} — this exchange cannot be read by this version of the page.
+        </p>
+      </div>
+    )
+  }
+
   if (!turn.legal) {
     return (
       <div className="rounded-2xl border border-dashed border-red-200 dark:border-red-900/50 bg-red-50/50 dark:bg-red-950/20 p-4">
         <p className="flex items-center gap-1.5 text-[11px] font-medium text-red-600 dark:text-red-400 mb-3">
           <SignalZero size={13} /> Turn {turn.turn_index + 1} — turned away
         </p>
-        <OfferingCard offering={turn.move_offering} player={player} label="they offered" compact />
+        <OfferingCard offering={move} player={player} label="they offered" compact />
         {turn.narration && (
           <p className="mt-3 text-sm text-gray-500 dark:text-gray-400 leading-relaxed">{turn.narration}</p>
         )}
@@ -269,7 +308,7 @@ function SharedTurn({ turn, sessionMode, activeMode, player, accentText }: {
     )
   }
 
-  const crossed = turn.reply_offering && turn.reply_offering.medium !== turn.move_offering.medium
+  const crossed = turn.reply_offering && turn.reply_offering.medium !== move.medium
 
   return (
     <div className="space-y-3">
@@ -292,7 +331,7 @@ function SharedTurn({ turn, sessionMode, activeMode, player, accentText }: {
         )}
         {crossed && (
           <span className="flex items-center gap-1 text-[10px] text-gray-400 dark:text-gray-500">
-            {getMedium(turn.move_offering.medium)?.plural}
+            {getMedium(move.medium)?.plural}
             <ArrowRight size={9} />
             {getMedium(turn.reply_offering!.medium)?.plural}
           </span>
@@ -300,7 +339,7 @@ function SharedTurn({ turn, sessionMode, activeMode, player, accentText }: {
       </div>
 
       <OfferingCard
-        offering={turn.move_offering}
+        offering={move}
         player={player}
         label={byStation ? 'playing on from' : alone ? 'it offered, to itself' : 'they offered'}
         compact={alone}

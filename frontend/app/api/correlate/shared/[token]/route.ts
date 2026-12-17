@@ -83,7 +83,13 @@ export async function GET(
     .select(
       'id, turn_index, parent_turn_id, move_by, move_offering, reply_offering, relation, ' +
       'claimed_relation, reading, narration, carried, lost, facts, link_turn_id, link_note, ' +
-      'legal, mode, prediction, prediction_called, created_at',
+      'legal, mode, prediction, prediction_called, created_at, ' +
+      // Common Thread. Every one of these is public by the time a share link can
+      // show it: a set is what the player was shown, and `revealed_commonality`
+      // is written only at the moment it is ruled. The committed answer to a set
+      // nobody has answered yet is in `listen_puzzle_keys`, which this route
+      // cannot read and must never list here — see migration 85.
+      'set_offerings, guess, guess_verdict, revealed_commonality',
     )
     .eq('session_id', session.id)
     .order('turn_index', { ascending: true })

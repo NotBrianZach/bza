@@ -275,10 +275,26 @@ function GameCard({ game, available, onStart, starting, variants }: {
               </dd>
             </div>
           )}
+          {/*
+            The empty case is a sentence, not a blank.
+
+            `relations.map(...).join(', ')` on an empty list renders nothing, so a
+            game that permits no relation got a "Relations" label with silence
+            after it — which reads as a card that failed to load rather than as the
+            true and interesting fact about it. Common Thread is the one such game:
+            a guess is a description of a set, not a move of a kind, so there is
+            nothing for a relation to be. Said in the row's own voice rather than
+            by hiding the row, because a missing row on one card out of twelve is
+            the harder thing to notice.
+          */}
           <div className="flex gap-2 text-xs">
             <dt className="text-gray-400 dark:text-gray-500 flex-shrink-0 w-20">Relations</dt>
             <dd className="text-gray-700 dark:text-gray-300">
-              {relations.length === 7 ? 'All seven' : relations.map(r => RELATIONS[r].name).join(', ')}
+              {relations.length === 0
+                ? 'None — you name what you see, rather than what kind of move it is'
+                : relations.length === 7
+                  ? 'All seven'
+                  : relations.map(r => RELATIONS[r].name).join(', ')}
             </dd>
           </div>
           <div className="flex gap-2 text-xs">

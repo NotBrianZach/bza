@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
 import {
   AlertTriangle, Antenna, ArrowLeft, CornerDownRight, Dices, GitBranch, Globe2, Hourglass,
   Loader2, Pause, Play, Radio, Repeat, Shuffle, SkipBack, SkipForward,
@@ -8,7 +9,8 @@ import {
 import { authedFetch } from '@/lib/authedFetch'
 import { track } from '@/lib/analytics'
 import { correlateQueries } from '@/lib/queries/correlate'
-import { ACCENT_CLASSES, getGame, retiredGameName, wantsPrediction } from '@/lib/correlate/games'
+import { ACCENT_CLASSES, getGame, isPuzzle, retiredGameName, wantsPrediction } from '@/lib/correlate/games'
+import { SET_DEFAULT, openSet, setItems } from '@/lib/correlate/puzzles'
 import { getMedium, isComposed, replyMediaFor } from '@/lib/correlate/media'
 import { resolveRelations, spentRelations } from '@/lib/correlate/relations'
 import {
@@ -51,6 +53,7 @@ import { useVoiceControl } from './useVoiceControl'
 import BoardHeader from './BoardHeader'
 import BoardSidebar from './BoardSidebar'
 import ClaimForm from './ClaimForm'
+import GuessPanel from './GuessPanel'
 import ShareBar from './ShareBar'
 import TurnBlock from './TurnBlock'
 
@@ -407,7 +410,21 @@ export default function CorrelationBoard({
       // A self-reply's move *is* the previous turn's answer, so counting both
       // would put one record in the chain twice — audible as a stutter in the
       // playback queue and visible as a doubled entry in what was crossed.
-      .flatMap(t => (isSelfReply(t) ? [t.reply_offering] : [t.move_offering, t.reply_offering]))
+      //
+      // A Common Thread set contributes all of its items and neither of the two
+      // offering columns, both of which are null on it. Omitting them is not a
+      // cosmetic loss: this list is what feeds `audible`, so a set left out is a
+      // set whose songs have no play control, and a player asked what three
+      // records share without being able to hear them is being asked to reason
+      // about three titles. That is precisely the failure the knowledge media and
+      // `lookAt` in the turn route exist to avoid.
+      .flatMap(t => (
+        setItems(t).length > 0
+          ? setItems(t)
+          : isSelfReply(t)
+            ? [t.reply_offering]
+            : [t.move_offering, t.reply_offering]
+      ))
       .filter((o): o is Offering => !!o?.id),
     [path],
   )
@@ -1825,6 +1842,107 @@ export default function CorrelationBoard({
     }
   }, [claimFrom, claimTo, claimNote, session.id, branch.mode])
 
+  /**
+   * ── COMMON THREAD ─────────────────────────────────────────────────────────
+   *
+   * Two actions, and neither goes through `postTurn`: a set is not a move the
+   * client could post, and a guess is not an offering. See
+   * lib/correlate/puzzles.ts for why the mode has its own routes, and migration
+   * 85 for why the answer is not in this browser.
+   *
+   * `absorb` is shared with every other turn, though, and deliberately: both
+   * routes return `{ turn, session }` in the same shape the turn route does, so a
+   * set and a guess land in the board, take focus and update the session by the
+   * same path as an ordinary exchange. A second fold would be a second place for
+   * the board's idea of the chain to be wrong.
+   */
+  const [setSize, setSetSize] = useState(SET_DEFAULT)
+  const [laying, setLaying] = useState(false)
+  const [guess, setGuess] = useState('')
+  const [guessing, setGuessing] = useState(false)
+
+  /**
+   * The set this branch is standing on and has not answered.
+   *
+   * Read off the path rather than kept in state, which is the same decision the
+   * rest of this board makes about what is on the table: going back to an earlier
+   * turn has to change what the composer is for, and a flag set when a set was
+   * laid would still be true after the player navigated away from it.
+   */
+  const openSetTurn = useMemo(() => openSet(path), [path])
+
+  const laySet = useCallback(async () => {
+    setLaying(true)
+    setError('')
+    setNotice('')
+    try {
+      const custom = customDjRef.current
+      const res = await authedFetch('/api/correlate/puzzle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: session.id,
+          size: setSize,
+          tuning,
+          parentTurnId: focusId,
+          ...(dj ? { djId: dj.id } : {}),
+          ...(custom ? { customDj: custom } : {}),
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error ?? 'That set could not be laid')
+      /*
+       * A miss is a 200 with no turn, exactly as the opening route reports one —
+       * every record in a set has to be found or the committed thread is false
+       * about the set the player would be shown, so a partial set is refused
+       * rather than trimmed. Surfaced as a notice rather than an error because
+       * nothing went wrong; the catalogues simply did not have what was named.
+       */
+      if (!data.turn) {
+        setNotice('The records it reached for were not in the catalogues. Ask for another set.')
+        return
+      }
+      absorb(data)
+      track('correlate_set_laid', { game: branch.mode, size: setSize, setter: data.setter?.id })
+    } catch (e: any) {
+      setError(e?.message ?? 'That set could not be laid')
+    } finally {
+      setLaying(false)
+    }
+  }, [session.id, setSize, tuning, focusId, dj, absorb, branch.mode])
+
+  const submitGuess = useCallback(async (over?: string) => {
+    const said = (over ?? guess).trim()
+    if (!said || !openSetTurn) return null
+    setGuessing(true)
+    setError('')
+    try {
+      const res = await authedFetch('/api/correlate/guess', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: session.id,
+          setTurnId: openSetTurn.id,
+          guess: said,
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error ?? 'That could not be ruled on')
+      absorb(data)
+      setGuess('')
+      track('correlate_guess_ruled', { game: branch.mode, verdict: data.turn?.guess_verdict })
+      // Returned so the voice path can read the ruling out. Same reason
+      // `submitClaim` returns its claim: the answer IS the point of the action,
+      // and a hands-free player told only "ruling on that" has been told nothing.
+      return data.turn as CorrelationTurn
+    } catch (e: any) {
+      setError(e?.message ?? 'That could not be ruled on')
+      return null
+    } finally {
+      setGuessing(false)
+    }
+  }, [guess, openSetTurn, session.id, absorb, branch.mode])
+
   // ─────────────────────────────── voice ───────────────────────────────────
   //
   // The grammar is in lib/correlate/voice.ts and the microphone in
@@ -2375,9 +2493,48 @@ export default function CorrelationBoard({
             ? `${retired} has been retired, so this game cannot take another turn. Its ${session.turn_count} turn${plural} are still stored — nothing was deleted — but there is no interpreter left to read a new move.`
             : `This session names game "${session.mode}", which is not in the registry, so it cannot take another turn.`}
         </p>
+        {/*
+          "Nothing was deleted" was a reassurance with nothing behind it.
+
+          This screen said the turns were still stored and then showed none of
+          them, which was survivable while the only retired game was Night Radio
+          and nobody had a session of it. Retiring Duel, Investigation and
+          Navigation stranded twelve live games, one played the same day, so the
+          sentence had to become something the player can check.
+
+          The read-only view is the right surface and already exists: it renders
+          the line with no composer, no tuning and no way to take a turn, which is
+          exactly what a retired game is. Every session has had a `share_token`
+          since migration 78 — sharing is on from creation — so this is a link to
+          a page that works rather than a feature.
+
+          A relative href, not `shareUrl`: that is built further down, past this
+          return, and it reads `window.location.origin` for a value only the
+          clipboard needs. A path needs no origin and no `typeof window` guard.
+        */}
+        {session.share_token && (
+          <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mt-3">
+            <Link
+              href={`/play/shared/${session.share_token}`}
+              className="underline hover:no-underline"
+            >
+              Read the chain
+            </Link>
+            {' '}— the same turns, with nothing to press.
+          </p>
+        )}
+        {/*
+          Named per game rather than hardcoded to one.
+
+          This paragraph used to end "rather than by a radio operator", which was
+          a true and specific thing to say while Night Radio was the only retired
+          game and is a false one about three games that never had a dial. The
+          part that generalises is the first clause: Tag is the exchange every one
+          of these was a variation on, which is why it is the thing to suggest.
+        */}
         <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mt-3">
-          Tag is the closest thing to it — the same exchange, judged by whoever is paying attention
-          rather than by a radio operator.
+          Tag is the closest thing to it — the same exchange, judged by whoever is paying
+          attention.
         </p>
       </div>
     )
@@ -2560,8 +2717,17 @@ export default function CorrelationBoard({
                   The composer below is untouched and still the way to open it
                   yourself — this is an addition, not a replacement, and the
                   line under the button says so rather than leaving somebody to
-                  wonder whether they are allowed. */}
-              {dj && (
+                  wonder whether they are allowed.
+
+                  Not shown in a puzzle game, and the reason is that sentence: it
+                  is an addition to a composer that can open the game by hand,
+                  and Common Thread has no such composer. /api/correlate/open
+                  returns one offering for the board to play as the player's own
+                  move, which is two things this mode does not have — a move the
+                  player makes, and one record on the table. Its own panel
+                  further down is the only way in, and it is a replacement rather
+                  than an addition. */}
+              {dj && !isPuzzle(composerGame) && (
                 <div className="mt-4 pt-4 border-t border-gray-200/70 dark:border-gray-700/70">
                   <div className="flex items-center gap-2 flex-wrap">
                     <button
@@ -3083,7 +3249,57 @@ export default function CorrelationBoard({
             </div>
           )}
 
-          {!isOver && (
+          {/*
+            ── THE COMMON THREAD COMPOSER ──────────────────────────────────────
+            A replacement for the whole block below it, not a variant of it.
+            `OfferingPicker` asks which record, in which medium, framed how,
+            claiming what, and every one of those is the wrong question here: the
+            player chooses nothing and answers in prose. Keeping both and hiding
+            fields would have left a form whose every remaining control was
+            inapplicable.
+
+            `composerGame`, like everything else in the composer, so that a board
+            showing one game's chain is never showing another game's form. In this
+            mode the two cannot diverge — a puzzle game is unswitchable in both
+            directions, so there is no armed switch to resolve — but reading the
+            armed game is what makes that a consequence of the rule rather than a
+            coincidence this block depends on.
+          */}
+          {!isOver && isPuzzle(composerGame) && (
+            <GuessPanel
+              hasOpenSet={!!openSetTurn}
+              setSize={setSize}
+              onSetSize={setSetSize}
+              onLay={() => { void laySet() }}
+              laying={laying}
+              guess={guess}
+              onGuessChange={setGuess}
+              /* Wrapped rather than passed: `submitGuess` takes an optional
+                 override for the voice path, and a click event handed straight in
+                 would arrive as that argument — the same trap `submitClaim` is
+                 wrapped for. */
+              onSubmit={() => { void submitGuess() }}
+              guessing={guessing}
+              /*
+               * Null, and that is the honest value rather than a placeholder.
+               * The voice grammar in lib/correlate/voice.ts has no utterance for
+               * laying a set or saying a thread, so there is no phrase to print —
+               * and `VoiceHint` renders nothing for null, which is exactly right.
+               * Borrowing `voicePhrase('claim')` would print "claim that…" under
+               * a control that does not answer to it, which is worse than
+               * printing nothing: a hands-free player would say it and nothing
+               * would happen.
+               */
+              voicePhrase={null}
+              accentRing={accent.ring}
+              accentBg={accent.bg}
+              accentChip={accent.chip}
+              accentText={accent.text}
+              disabled={pending}
+            />
+          )}
+
+          {!isOver && !isPuzzle(composerGame) && (
             <div className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
               {/* Above the composer, because it is an alternative to the whole
                   of it rather than one more field in it. */}

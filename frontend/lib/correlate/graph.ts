@@ -175,18 +175,37 @@ export function defaultParent(graph: TurnGraph): CorrelationTurn | null {
 /**
  * What a turn leaves on the table: its reply, or its own move when no reply was
  * recorded. Nothing at all when the move was turned away.
+ *
+ * Null on both kinds of Common Thread turn, and correctly so rather than by
+ * accident. A set leaves no single offering on the table — it leaves a set, which
+ * is read with `setItems` and is not interchangeable with one record — and a
+ * guess leaves prose. Everything that keys off "is there something on the table"
+ * therefore answers no for that mode, which is what makes the switch out of it
+ * refuse even before `switchTier` is consulted. That belt-and-braces ordering is
+ * deliberate; see the turn-shape clause in ./switching.ts.
  */
 export function offeringOnTable(turn: CorrelationTurn | null): Offering | null {
   if (!turn || !turn.legal) return null
   return turn.reply_offering ?? turn.move_offering ?? null
 }
 
-/** Every offering id anywhere on a path, for the exclusion set. */
+/**
+ * Every offering id anywhere on a path, for the exclusion set.
+ *
+ * All three places a record can sit on a turn, and the third is easy to forget:
+ * a Common Thread set holds two to four of them in `set_offerings` and none in
+ * either of the other two columns. Leaving it out does not fail loudly — it
+ * produces a game whose fourth set quietly re-lays a record from its first, which
+ * reads as the setter having nothing to say rather than as a missing clause here.
+ */
 export function offeringIdsAlong(path: CorrelationTurn[]): string[] {
   const ids: string[] = []
   for (const t of path) {
     if (t.move_offering?.id) ids.push(t.move_offering.id)
     if (t.reply_offering?.id) ids.push(t.reply_offering.id)
+    for (const item of t.set_offerings ?? []) {
+      if (item?.id) ids.push(item.id)
+    }
   }
   return [...new Set(ids)]
 }

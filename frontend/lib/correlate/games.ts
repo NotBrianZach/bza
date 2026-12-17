@@ -1,13 +1,22 @@
 /**
  * The game registry.
  *
- * Every game is the same engine with different answers to the six questions in
- * GamePieces, so adding one is a data edit. The turn loop is always:
+ * Every game here but one is the same engine with different answers to the six
+ * questions in GamePieces, so adding one of those is a data edit. Their turn loop
+ * is always:
  *
  *   your offering → a reading of it → a reply offering → what carried across
  *
- * What changes between games is what an offering *is*, which relations a reply may
+ * What changes between them is what an offering *is*, which relations a reply may
  * use, who gets to interpret, and whether you declare your relation or receive it.
+ *
+ * The exception is Common Thread, which inverts every term of that loop and so
+ * could not be a data edit. It declares `turnShape: 'puzzle'` and its rules live
+ * in ./puzzles.ts; everything structural reads the field rather than the id. The
+ * qualifier at the top of this paragraph is load-bearing — a reader who takes the
+ * loop as universal will write code that crashes on a turn whose move was not a
+ * record, which `move_offering` being nullable in ./types is the standing warning
+ * about.
  *
  * Two things this registry used to do and no longer does:
  *
@@ -20,8 +29,8 @@
  *
  * 2. It personified the interpreter as "the dial" — a piece of furniture borrowed
  *    from the deleted radio game that had leaked into three others. A reply now
- *    comes from whoever that game says is reading: a referee, an opponent, a case
- *    file, a place. Nothing turns.
+ *    comes from whoever that game says is reading: a referee, a translator, a
+ *    place being built, the scene itself. Nothing turns.
  *
  * Order is the reading order in the picker, and it is deliberate: Tag first,
  * because it is the game whose rules land in one sentence.
@@ -264,49 +273,6 @@ export const GAMES: Record<string, CorrelationGame> = {
       'an interpretation has to be done rather than said.',
   },
 
-  duel: {
-    id: 'duel',
-    name: 'Duel',
-    tagline: 'A scene is described. Argue for your choice. Somebody argues back.',
-    offeringIs: 'An argument',
-    media: 'all',
-    relations: ['counterpoint', 'association', 'transformation'],
-    judge: 'player',
-    declaredRelation: 'never',
-    accent: 'rose',
-    pieces: {
-      playerMove: 'The offering you claim is right for the scene on the table.',
-      interpreter: 'You do. Your opponent makes its case; the verdict is yours.',
-      responseRule: 'A rival real offering, plus the case for it.',
-      worldState: 'The scene, the running score, and what each round proved about the scene.',
-      constraint: 'You must beat the scene as written, not the scene you wish it were.',
-      goal: 'Win rounds — and watch the scene change as each round redescribes it.',
-    },
-    persona:
-      'You are a supervisor who has lost this argument before and has not forgotten it. You make a ' +
-      'real case on craft: what your choice does to the scene, where it enters, what it costs, what it ' +
-      'forecloses. You concede a good point when the player has one, and you never pretend a weak ' +
-      'choice is strong. A cut, an image, a passage and a gesture are all equally admissible to you; ' +
-      'what you care about is whether it works on the scene as written.',
-    replyRule:
-      'Reply with a real offering that is a genuine rival for the same scene, and argue for it on craft: ' +
-      'what changes in the scene when this is used instead. One round, one rival.',
-    worldKeys: [
-      { key: 'scene', description: 'The scene being scored. Drifts as rounds redescribe it.' },
-      { key: 'score', description: 'Rounds won by each side: { player, opponent }.' },
-      { key: 'established', description: 'What the rounds have settled about the scene.' },
-    ],
-    seedWorld: {
-      scene:
-        'A woman returns to an apartment she moved out of four years ago. The furniture is someone ' +
-        'else’s. She has ninety seconds before the new tenant gets back.',
-      score: { player: 0, opponent: 0 },
-      established: [],
-      facts: [],
-    },
-    openingPrompt: 'Score the scene. Make your choice and say nothing — the case should be self-evident.',
-  },
-
   transformation: {
     id: 'transformation',
     name: 'Transformation',
@@ -347,92 +313,6 @@ export const GAMES: Record<string, CorrelationGame> = {
       facts: [],
     },
     openingPrompt: 'Give the scene its first instruction.',
-  },
-
-  investigation: {
-    id: 'investigation',
-    name: 'Investigation',
-    tagline: 'Each thing you offer is a clue that opens a different part of the same case.',
-    offeringIs: 'A clue',
-    media: 'all',
-    relations: ['association', 'continuation', 'reinterpretation', 'counterpoint'],
-    judge: 'narrator',
-    declaredRelation: 'never',
-    accent: 'amber',
-    pieces: {
-      playerMove: 'An offering to run against the case.',
-      interpreter: 'The case file — what you offer selects which part of it opens.',
-      responseRule: 'A real offering recovered from the evidence, carrying the next fact.',
-      worldState: 'The case: the known facts, the open questions, the people involved.',
-      constraint: 'You choose where to look, never what you find.',
-      goal: 'Assemble enough facts to name what happened.',
-    },
-    persona:
-      'You are the case file itself, read aloud by someone thorough and slightly tired. You deal only ' +
-      'in what the evidence supports. Each turn yields exactly one new fact, and facts can contradict ' +
-      'earlier facts — when they do, you say which one is now in doubt rather than quietly replacing ' +
-      'it. Evidence is whatever was actually there: a record on a device, a print on a wall, a page ' +
-      'left open, a movement a witness could only describe by doing it.',
-    replyRule:
-      'Reply with a real offering that was found in the evidence — on a device, in a case, on a wall, ' +
-      'named in a statement — and let it carry the fact it implies. Never the thing the player just ' +
-      'offered.',
-    worldKeys: [
-      { key: 'case', description: 'One-line statement of what is being investigated.' },
-      { key: 'people', description: 'Named people and what is known about each.' },
-      { key: 'openQuestions', description: 'What is still unresolved.' },
-      { key: 'inDoubt', description: 'Facts a later turn has called into question.' },
-    ],
-    seedWorld: {
-      case:
-        'A rented car was found in long-stay parking eleven days after it was due back. Full tank. ' +
-        'No driver. The stereo was on when the lot attendant opened the door.',
-      people: [],
-      openQuestions: ['Whose car was it before the rental company owned it?', 'Who was the stereo playing for?'],
-      inDoubt: [],
-      facts: [],
-    },
-    openingPrompt: 'Offer something to run against the case. Where you look is up to you.',
-  },
-
-  navigation: {
-    id: 'navigation',
-    name: 'Navigation',
-    tagline: 'What you offer is a key. It lands you where it resonates — not where you aimed.',
-    offeringIs: 'A key to a location or a moment',
-    media: 'all',
-    relations: ['association', 'continuation', 'translation'],
-    judge: 'narrator',
-    declaredRelation: 'never',
-    accent: 'sky',
-    pieces: {
-      playerMove: 'An offering used as a key.',
-      interpreter: 'The map — a key opens the place it resonates with.',
-      responseRule: 'A real offering already present wherever you arrived.',
-      worldState: 'The atlas of places reached, and the route between them.',
-      constraint: 'You pick the key, never the door.',
-      goal: 'Map somewhere real enough to come back to.',
-    },
-    persona:
-      'You are the place itself, described by someone standing in it. You lead with the physical: ' +
-      'light, temperature, surfaces, what is audible under everything else, what is on the walls. You ' +
-      'do not editorialise about the journey and you never use the word "somehow".',
-    replyRule:
-      'Reply with a real offering already present where the player arrived — playing from a next room, ' +
-      'hanging in a corridor, left open on a table, being done by someone in the corner. It should tell ' +
-      'them something about the place they could not see.',
-    worldKeys: [
-      { key: 'here', description: 'Where the player is standing now.' },
-      { key: 'atlas', description: 'Places reached so far, each with one fixed detail.' },
-      { key: 'route', description: 'The order of arrival, newest last.' },
-    ],
-    seedWorld: {
-      here: 'Nowhere yet. A door with no building attached to it.',
-      atlas: [],
-      route: [],
-      facts: [],
-    },
-    openingPrompt: 'Choose a key. The door it fits is not your decision.',
   },
 
   construction: {
@@ -530,6 +410,102 @@ export const GAMES: Record<string, CorrelationGame> = {
     },
     openingPrompt: 'Offer something, and name what you think it will pull back.',
   },
+
+  /**
+   * The one game in here that is not the exchange this registry's header
+   * describes, and the only one whose `pieces` are not the whole of its rules.
+   *
+   * Every other entry answers the six questions and the engine does the rest.
+   * This one inverts all six: the partner moves first, what is on the table is a
+   * *set* rather than one record, the player answers in prose rather than with an
+   * offering, and what comes back is a ruling rather than a reply. `turnShape`
+   * declares that, and the engine reads the field rather than the id — see
+   * lib/correlate/puzzles.ts, which holds this game's rules the way this file
+   * holds its voice.
+   *
+   * Three fields below are therefore doing something different from everywhere
+   * else in this file, and all three are deliberate:
+   *
+   *  - `relations: []`. Not 'all', and not a relation list. A guess is not a
+   *    relation: the player is naming what runs through a set, which is a
+   *    description rather than a move of a kind. An empty list is what
+   *    `resolveRelations` returns unchanged, so the session's snapshot records
+   *    honestly that no relation was ever in play here.
+   *  - `declaredRelation: 'never'` follows from that. There is nothing to declare.
+   *  - `judge: 'narrator'`, not 'verifier'. The temptation is real — the Judge
+   *    comment in types.ts describes 'verifier' as the kind whose ruling may be
+   *    inconclusive and where "the correct response is wrong, and here is the step
+   *    that broke" rather than a salvaged reply, which is this game exactly on both
+   *    counts. It is still wrong: a verifier is mechanical, and nothing about
+   *    whether "they all keep stopping before they arrive" names the same
+   *    perception as "unresolved cadences" is mechanical. The ruling here binds
+   *    the player and comes from a reader, which is what 'narrator' is.
+   */
+  commonality: {
+    id: 'commonality',
+    name: 'Common Thread',
+    tagline: 'Two to four things are put in front of you. Say what runs through them.',
+    offeringIs: 'A set with one thing running through it',
+    media: 'all',
+    relations: [],
+    judge: 'narrator',
+    turnShape: 'puzzle',
+    declaredRelation: 'never',
+    accent: 'indigo',
+    pieces: {
+      playerMove: 'What you think the things in front of you share, in your own words.',
+      interpreter: 'A referee holding what the set was laid for, committed before you saw it.',
+      responseRule: 'A ruling on what you named, and then what it was actually laid for.',
+      worldState: 'The threads already found, and how each guess was ruled.',
+      constraint:
+        'The thread has to be perceivable — something heard, seen, read, felt or done. A shared ' +
+        'year, country, label or word in the titles is a coincidence of cataloguing, and naming ' +
+        'one is ruled against however true it is.',
+      goal: 'Find what runs through things that were not made for each other — and sometimes find ' +
+        'a thread the setter did not know was there.',
+    },
+    /*
+     * Written for the referee rather than the setter. The setter is a DJ and gets
+     * its own brief from djs.ts, which is what keeps sets reading as somebody's
+     * taste rather than as a generator; this persona is the one voice the player
+     * hears every turn, and the thing it most has to get right is not being mean
+     * about a good answer that was not the committed one.
+     */
+    persona:
+      'You are a referee holding a sealed answer, and your job is to say honestly whether what the ' +
+      'player named is the thing that runs through the set. You are generous about words and exact ' +
+      'about perceptions: "they all keep stopping before they arrive" and "unresolved cadences" are ' +
+      'the same find, and you never withhold a hit because the player said it more plainly than you ' +
+      'would have. When they name something real that the set was not laid for, you say so with ' +
+      'full credit and no consolation in your voice — a second thread through the same set is a ' +
+      'better find than the first, and treating it as a near miss is the one thing that would make ' +
+      'this game not worth playing. When they are wrong you say so plainly, without apologising ' +
+      'and without softening it into a maybe, and then you tell them what it was. You never reward ' +
+      'a shared release year, country, label or title-word, however true it is of every item: that ' +
+      'is a fact about the index and not about the things. You are equally at home in sound, image, ' +
+      'text and movement, and you never treat one of them as the serious one.',
+    replyRule:
+      'Rule the guess as holds, other, thin or no, and write one or two sentences to the player ' +
+      'saying what they named, what the set is actually doing, and where those two meet or part. ' +
+      'Then the answer is revealed, whichever way it went.',
+    worldKeys: [
+      { key: 'threads', description: 'Threads revealed so far, newest last. A set never repeats one.' },
+      { key: 'record', description: 'How the guesses were ruled: { holds, other, thin, no }.' },
+    ],
+    seedWorld: {
+      threads: [],
+      record: { holds: 0, other: 0, thin: 0, no: 0 },
+      facts: [],
+    },
+    /*
+     * Addressed to the player even though the first move is not theirs, because
+     * this string is what the picker and the empty board show. The game does
+     * genuinely start with them pressing something — it is just that what they
+     * press lays a set rather than making a move.
+     */
+    openingPrompt:
+      'Nothing to offer here. Ask for a set, and then say what runs through it.',
+  },
 }
 
 /**
@@ -546,12 +522,16 @@ export const GAME_LIST: CorrelationGame[] = [
   GAMES.translation,
   GAMES.counterpoint,
   GAMES.embodiment,
-  GAMES.duel,
   GAMES.transformation,
-  GAMES.investigation,
-  GAMES.navigation,
   GAMES.construction,
   GAMES.prediction,
+  // Last, and not because it is least. It is the only one whose turn is not the
+  // exchange every entry above it is a variation on, so a player who has read
+  // down this list has the exchange in hand before being shown the game that
+  // inverts it. `openingGames()` puts it on its own card regardless of position
+  // here — a 'puzzle' game is unswitchable, so it is derived into the opening set
+  // rather than placed there.
+  GAMES.commonality,
 ]
 
 /*
@@ -577,17 +557,53 @@ export const GAME_LIST: CorrelationGame[] = [
 /**
  * Games retired from the registry.
  *
- * `radio` was "Night Radio" — a radio operator whose transmitter reached places it
- * should not. It was the only game that genuinely required sound, and the dial it
- * ran on had leaked into three other games as a stand-in for the interpreter. Both
- * are gone.
- *
- * Kept as a list because sessions in the database still name it, and a player
+ * Kept as a list because sessions in the database still name them, and a player
  * opening one deserves to be told the game was retired rather than shown a generic
- * lookup failure.
+ * lookup failure. Nothing is deleted: the turns stay, and the board offers the
+ * game's own read-only link so "nothing was deleted" is a statement the player can
+ * check rather than a reassurance.
+ *
+ * ── radio ─────────────────────────────────────────────────────────────────
+ *
+ * "Night Radio" — a radio operator whose transmitter reached places it should not.
+ * It was the only game that genuinely required sound, and the dial it ran on had
+ * leaked into three other games as a stand-in for the interpreter. Both are gone.
+ *
+ * ── duel, investigation, navigation (2026-12-17) ──────────────────────────
+ *
+ * Retired on how they played, not on how they read. They were coherent on paper
+ * and the complaint is from use, which is the only place it could have come from.
+ *
+ * What is worth writing down is the pattern, because it was not visible until all
+ * three went at once: **these are exactly the premise-seeded games except
+ * Transformation.** `isEmptySeeded` in ./switching.ts splits the registry on
+ * whether a game ships authored content in its `seedWorld`, and before today four
+ * games did — Duel's apartment, Investigation's rented car, Navigation's
+ * door-with-no-building, and Transformation's bus shelter. Three of those four are
+ * the three being retired.
+ *
+ * That split was introduced to answer a question about *switching* — there is no
+ * honest answer to where a premise came from mid-chain — and it turns out to
+ * predict something else as well: a game that opens on somebody else's scene asks
+ * the player to care about that scene before they have done anything, and the one
+ * survivor is the one whose premise is a thing you immediately act *on* rather
+ * than a thing you are asked to be curious about. An instruction to a bus shelter
+ * is a move. A case file is a reading assignment.
+ *
+ * Not a law, and not a reason to retire Transformation — one survivor out of four
+ * is a pattern worth noticing and not a result. But it is the first thing to
+ * re-read if any of the three comes back, and it suggests the fix is to the
+ * premise rather than to the rules.
+ *
+ * The entries themselves are recoverable from the commit that removed them; git
+ * is the authority for source. "For now" is what was asked for and that is what
+ * this is.
  */
 export const RETIRED_GAMES: Record<string, string> = {
   radio: 'Night Radio',
+  duel: 'Duel',
+  investigation: 'Investigation',
+  navigation: 'Navigation',
 }
 
 export function getGame(id: string): CorrelationGame | null {
@@ -606,6 +622,17 @@ export function isStrict(game: CorrelationGame): boolean {
 /** Games that ask the player for a prediction alongside the move. */
 export function wantsPrediction(game: CorrelationGame): boolean {
   return game.id === 'prediction'
+}
+
+/**
+ * Games whose turn is a set and a guess rather than an offering and a reply.
+ *
+ * The field, not the id — see `TurnShape` in ./types. Every structural question
+ * downstream ("may this be switched into", "does the composer render", "is the
+ * move a record") routes through here, so there is one answer to it.
+ */
+export function isPuzzle(game: CorrelationGame): boolean {
+  return game.turnShape === 'puzzle'
 }
 
 /** Tailwind classes per accent, so a game stays one data edit from working chrome. */

@@ -83,7 +83,13 @@ export async function POST(req: NextRequest) {
   const { data: turnRows } = await ((db.from('listen_turns') as any)
     .select(
       'id, turn_index, parent_turn_id, move_by, move_offering, reply_offering, relation, ' +
-      'reading, narration, carried, facts, world_delta, link_turn_id, link_note, legal, mode',
+      'reading, narration, carried, facts, world_delta, link_turn_id, link_note, legal, mode, ' +
+      // Common Thread. Without these the closing reading of such a game is
+      // written from a line of turns whose moves all render as "nothing
+      // recorded" — see `moveLine` in lib/correlate/prompt.ts, which is where a
+      // missing column turns into a prompt that says nothing rather than into an
+      // error anybody would notice.
+      'set_offerings, guess, guess_verdict, revealed_commonality',
     )
     .eq('session_id', sessionId)
     .order('turn_index', { ascending: true })

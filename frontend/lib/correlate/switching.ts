@@ -14,13 +14,25 @@
  *    which is the one form of this feature that really does break the promise
  *    `rules` makes — see the migration's header.
  *
- * 2. **`seedWorld` decides compatibility.** Seven games start as blank
- *    collections and the content arrives from play; four ship an authored
- *    premise the game is *about*. Switching into the first kind is clean — the
- *    world is supposed to start empty, so starting it empty is not a degraded
- *    version of anything. Switching into the second has no honest answer:
- *    inject Duel's apartment and a scene from 2022 arrives from nowhere
- *    mid-chain, drop it and Duel has nothing to score.
+ * 2. **`seedWorld` decides compatibility.** Most games start as blank
+ *    collections and the content arrives from play; a premise-seeded game ships
+ *    authored content the game is *about*. Switching into the first kind is
+ *    clean — the world is supposed to start empty, so starting it empty is not a
+ *    degraded version of anything. Switching into the second has no honest
+ *    answer: inject Transformation's bus shelter and a scene arrives from nowhere
+ *    mid-chain, drop it and Transformation has nothing to transform.
+ *
+ *    Transformation is the only one left, since Duel, Investigation and
+ *    Navigation were retired on 2026-12-17 — see `RETIRED_GAMES` in ./games,
+ *    which notes that those three were the premise-seeded set bar this one. The
+ *    rule is written for the class and not for the survivor; a tenth game with a
+ *    premise lands in the right tier by existing.
+ *
+ * 2b. **Turn shape decides it first.** A game that does not play the exchange at
+ *    all cannot be switched into or out of under any seeding, because the
+ *    handoff — "the last offering on the table becomes the opening move" — has no
+ *    meaning when what is on the table is a set, or when there is no opening move
+ *    to make. See the turn-shape clause in `switchTier`.
  *
  * 3. **The switch is a branch, so replay starts in the right place for free.**
  *    `worldFor` replays `world_delta` from the game's seed along the path
@@ -55,9 +67,8 @@ export const ENGINE_WORLD_KEYS = ['facts', 'mediaVisited'] as const
  *
  * The test is what a *premise* looks like, not what a type looks like:
  *
- *  - a non-empty string is authored prose (Duel's scene, Navigation's door)
- *  - a non-empty array is an authored list (Transformation's invariants,
- *    Investigation's open questions)
+ *  - a non-empty string is authored prose (Transformation's bus shelter)
+ *  - a non-empty array is an authored list (Transformation's invariants)
  *  - a number is a counter, never a premise — Prediction's `{hits: 0,
  *    misses: 0}` is an empty scoreboard, not content
  *  - null and empty collections are the blank the game is meant to start as
@@ -83,7 +94,8 @@ export function authoredSeedKeys(game: CorrelationGame): string[] {
 
 /**
  * True when the world starts as blank collections and the content arrives from
- * play. Seven of eleven, as of 2026-10-29.
+ * play. Eight of nine, as of 2026-12-17 — Transformation is the only exception,
+ * the other three premise-seeded games having been retired.
  *
  * Derived rather than listed, which is the point: a twelfth game with an
  * authored premise lands in tier 4 by existing, instead of by somebody
@@ -116,6 +128,17 @@ function ownKeys(game: CorrelationGame): string[] {
  *      between two already-running games, and each direction needs a decision
  *      about the destination's standing premise. Computed, deliberately not
  *      offered — see `switchTargets`.
+ *
+ *      **Currently unreachable, and left in deliberately.** Tier 3 needs two
+ *      distinct premise-seeded games and there is one, Duel having been retired
+ *      on 2026-12-17 — so this branch cannot fire, and with it `derivedSeedKeys`,
+ *      `derivedSeedSpec`, `switchSeed`, `buildSeedPrompt`, `normalizeSeed` and
+ *      step 3b of the turn route are all dead for want of a pair rather than for
+ *      want of correctness. Kept because the retirement is explicitly "for now"
+ *      and because the machinery is derived from the registry: a second
+ *      premise-seeded game, returning or new, re-opens the tier by existing and
+ *      needs none of it rewritten. A test asserts the emptiness so that it stays
+ *      a stated fact rather than quietly rotting.
  *  4 — **do not offer.** Any other switch into a premise-seeded game. There is
  *      no honest answer to where the premise came from.
  *
@@ -127,12 +150,42 @@ function ownKeys(game: CorrelationGame): string[] {
  * comes out tier 2 here. The reverse is tier 4, because Navigation ships a
  * door. The report's own seeding rule says so; its tier table grouped the pair
  * by world shape and contradicted itself. Deriving the tiers is what surfaced
- * it.
+ * it. (Navigation is retired, so this paragraph is now history — kept because
+ * the point it makes is about deriving tiers rather than about that pair, and it
+ * is the clearest worked example of the derivation catching a hand-written table
+ * being wrong.)
  */
 export function switchTier(fromId: string, toId: string): 1 | 2 | 3 | 4 | null {
   const from = getGame(fromId)
   const to = getGame(toId)
   if (!from || !to || from.id === to.id) return null
+
+  /*
+   * A switch across a change of turn shape is tier 4 in both directions, and it
+   * is the one kind of 4 that is not about a premise.
+   *
+   * The seeding rule below cannot see this. Common Thread's seed world is
+   * `{threads: [], record: {...0}, facts: []}` — empty collections and a zeroed
+   * counter, which `isAuthored` correctly reads as no premise at all — so without
+   * this it comes out tier 2 from Tag and gets offered as a variant of the
+   * exchange. It is the opposite of a variant.
+   *
+   * Neither direction has an honest form, and the asymmetry is worth naming
+   * because only one of them looks obviously broken:
+   *
+   *  - **into** a puzzle game, the tier-2 handoff says the last offering on the
+   *    table becomes the opening move. There is no opening move here, and one
+   *    record is not a set. There is also nowhere for a committed thread to come
+   *    from — a set the player has already seen cannot be laid for them.
+   *  - **out of** one, what is on the table is a set of up to four with an answer
+   *    attached, and the destination would be handed one record of it chosen by
+   *    nothing. (`offeringOnTable` returns null on a set turn, so this direction
+   *    is *already* refused downstream by the nothing-on-the-table rule. Relying
+   *    on that would be relying on an accident: it holds because a set turn
+   *    carries no `reply_offering`, which is a fact about storage, not a rule
+   *    anybody stated.)
+   */
+  if ((from.turnShape ?? 'exchange') !== (to.turnShape ?? 'exchange')) return 4
 
   if (isEmptySeeded(to)) {
     if (isEmptySeeded(from)) {
@@ -221,7 +274,7 @@ export function variantGames(): CorrelationGame[] {
   return GAME_LIST.filter(g => !opening.has(g.id))
 }
 
-/** Every game a player may create directly. All eleven, by two different routes. */
+/** Every game a player may create directly. All nine, by two different routes. */
 export function startableGames(): CorrelationGame[] {
   return [...openingGames(), ...variantGames()]
 }
@@ -230,9 +283,14 @@ export function startableGames(): CorrelationGame[] {
  * The destination's world keys that the source also keeps, and therefore has a
  * live value for.
  *
- * `duel` ↔ `transformation` is the whole of this today: both turn on `scene`,
- * and the scene the player has been playing is what crosses. Everything else in
+ * `duel` ↔ `transformation` was the whole of this: both turned on `scene`, and
+ * the scene the player had been playing was what crossed. Everything else in
  * either game's world is written *about* its own scene and cannot.
+ *
+ * With Duel retired there is no such pair, so this returns an empty list for
+ * every argument the engine can actually hand it. Still correct, still derived
+ * from `ownKeys`, and still the right answer the moment a second premise-seeded
+ * game exists — see the tier-3 note in `switchTier`.
  */
 export function carriedSeedKeys(fromId: string, toId: string): string[] {
   const from = getGame(fromId)
@@ -263,10 +321,14 @@ export function carriedSeedKeys(fromId: string, toId: string): string[] {
  * deltas onto one. The route makes the call; see `switchSeed` for where the
  * result goes, and `buildSeedPrompt` for what is asked.
  *
- * Empty for `transformation` → `duel`, which is the easy direction: Duel's only
- * authored key is `scene`, and `score` and `established` are supposed to start
+ * Empty for `transformation` → `duel`, which was the easy direction: Duel's only
+ * authored key was `scene`, and `score` and `established` were supposed to start
  * empty. That asymmetry is real and worth knowing — one direction of the only
  * tier-3 pair needed no new mechanism at all.
+ *
+ * Unreachable since Duel was retired, along with the rest of the tier-3 path.
+ * Everything in this comment describes machinery that works and currently has
+ * nothing to work on; see `switchTier`.
  */
 export function derivedSeedKeys(fromId: string, toId: string): string[] {
   const to = getGame(toId)

@@ -159,6 +159,46 @@ export interface Relation {
  */
 export type Judge = 'player' | 'narrator' | 'verifier'
 
+/**
+ * Whether a game plays the exchange, or inverts it.
+ *
+ *  - 'exchange'  your offering → a reading of it → a reply offering. Eleven of
+ *                twelve, and the thing games.ts means when it says adding a game
+ *                is a data edit.
+ *  - 'puzzle'    the partner lays a set, the player answers in prose, a referee
+ *                rules. Common Thread, and nothing else. See lib/correlate/puzzles.ts.
+ *
+ * Absent means 'exchange', because that is what every game written before this
+ * field existed is and because the default should be the shape the engine is
+ * built around.
+ *
+ * Declared as a field rather than inferred from the id for the same reason
+ * `openingGames()` is derived from `canSwitch` rather than listed: a thirteenth
+ * game that also inverts the exchange should land in the right place by setting
+ * one field, not by somebody remembering to add its id to a list somewhere. The
+ * structural reader is `switchTier` in lib/correlate/switching.ts, which refuses
+ * a switch between two games of different shape in both directions — there is no
+ * honest answer to what a set on the table becomes when you switch into Tag, and
+ * none to where a set comes from when you switch out of it.
+ */
+export type TurnShape = 'exchange' | 'puzzle'
+
+/**
+ * How a guess at a set's thread was ruled. Common Thread only.
+ *
+ * Four-valued, and `other` is the one that is not in `CorrelationClaim.verdict`.
+ * It means "not the thread the setter committed to, but what you named genuinely
+ * runs through every item" — a second real thread through the same set, which a
+ * three-valued verdict would file as a near miss. It is the best outcome the mode
+ * produces and a `thin` would be a lie about it.
+ *
+ * Declared here rather than in lib/correlate/puzzles.ts for the reason `Judge`
+ * one block down gives for itself: this is the enum, `CorrelationTurn` below has
+ * to name it, and a second copy living next to the engine that reads it is how
+ * two halves of a subsystem end up disagreeing about what a verdict is.
+ */
+export type PuzzleVerdict = 'holds' | 'other' | 'thin' | 'no'
+
 /** The six pieces every game has to answer for. */
 export interface GamePieces {
   /** What can I offer? */
@@ -216,6 +256,16 @@ export interface CorrelationGame {
   /** Relations a reply may use. 'all' means all seven. */
   relations: RelationId[] | 'all'
   judge: Judge
+  /**
+   * Whether this game plays the exchange or inverts it. Absent means 'exchange'.
+   *
+   * The one field in this interface that changes what the turn route does rather
+   * than what it says: a 'puzzle' game is not played through
+   * app/api/correlate/turn at all, because the move it would make real is a set
+   * and the answer it would read is prose. Its routes are
+   * app/api/correlate/puzzle (lay a set) and app/api/correlate/guess (rule one).
+   */
+  turnShape?: TurnShape
   declaredRelation: RelationDeclaration
   /**
    * Can the interpreter's judgement actually reject a move?
@@ -425,7 +475,28 @@ export interface CorrelationTurn {
    * written before migration 59, which means 'player'.
    */
   move_by: MoveBy | null
-  move_offering: Offering
+  /**
+   * The record the move was made with, or null when the move was not a record.
+   *
+   * Nullable since Common Thread, and nullable in Postgres since long before
+   * that — the column has accepted null since migration 52 and the type was the
+   * only thing claiming otherwise. Two kinds of turn carry none:
+   *
+   *  - a **set-laying** turn, whose move is `set_offerings` — a set of two to
+   *    four, which is not one offering and must not be made to look like one by
+   *    putting its first item here;
+   *  - a **guess** turn, whose move is `guess` — prose, which no record
+   *    expresses.
+   *
+   * Widening this rather than giving the puzzle turns a shape of their own is
+   * deliberate: they are turns, they sit on the branch, they travel in a share
+   * link, and every reader of this table should be made to say what it does with
+   * a turn whose move was not a record rather than crashing on the one case the
+   * type told it could not happen. `offeringOnTable` in lib/correlate/graph.ts
+   * already handled it correctly — which is the evidence the nullability was real
+   * and merely undeclared.
+   */
+  move_offering: Offering | null
   reply_offering: Offering | null
   reply_query: string | null
   /** The relation the reply actually used, as ruled. */
@@ -500,6 +571,38 @@ export interface CorrelationTurn {
    * describes making when `threadsUsed` became a real `relation` column.
    */
   prediction_called: boolean | null
+  /**
+   * Common Thread only: the set laid for the player to find the thread through.
+   *
+   * Two to four offerings, ordered, and non-null is exactly what makes this a
+   * set-laying turn — `isSetTurn` in lib/correlate/puzzles.ts is the one place
+   * that question is answered, and it reads this column rather than the session's
+   * mode. Mode is a property of a turn in this engine, so asking the session
+   * would be wrong on any chain that ever held a turn of something else.
+   *
+   * What the set was laid *for* is deliberately not here. See migration 85: the
+   * client reads this table directly with `select('*')` under RLS, so a committed
+   * answer stored on the row would be in the browser before the player guessed.
+   * It lives in `listen_puzzle_keys`, which has no grant to `authenticated` at
+   * all.
+   */
+  set_offerings?: Offering[] | null
+  /**
+   * Common Thread only: the player's guess at the thread, verbatim.
+   *
+   * Stored rather than consumed, for the reason `prediction` above is: the ruling
+   * beside it is uncheckable without the words it was ruling on.
+   */
+  guess?: string | null
+  guess_verdict?: PuzzleVerdict | null
+  /**
+   * Common Thread only: what the set turned out to have been laid for.
+   *
+   * Written onto the guess turn at the moment it is ruled, which is the moment
+   * the answer stops being a secret. Null while a set is open and null forever on
+   * a set nobody answered.
+   */
+  revealed_commonality?: string | null
   created_at: string
 }
 

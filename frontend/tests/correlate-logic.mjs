@@ -28,7 +28,7 @@
  */
 
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -54,6 +54,7 @@ function build() {
     join('lib', 'correlate', 'naming.ts'),
     join('lib', 'correlate', 'voices.ts'),
     join('lib', 'correlate', 'djs.ts'),
+    join('lib', 'correlate', 'puzzles.ts'),
     join('lib', 'offerings', 'composed.ts'),
     join('lib', 'offerings', 'shared.ts'),
     join('lib', 'offerings', 'knowledge.ts'),
@@ -97,6 +98,7 @@ function build() {
     naming:    require(join(outDir, 'correlate', 'naming.js')),
     voices:    require(join(outDir, 'correlate', 'voices.js')),
     djs:       require(join(outDir, 'correlate', 'djs.js')),
+    puzzles:   require(join(outDir, 'correlate', 'puzzles.js')),
     composed:  require(join(outDir, 'offerings', 'composed.js')),
     knowledge: require(join(outDir, 'offerings', 'knowledge.js')),
     commons:   require(join(outDir, 'offerings', 'commons.js')),
@@ -109,9 +111,9 @@ const {
   parseJsonObject, normalizeInterpretation, applyWorldDelta, offeringLine, sessionScope,
   describeRejection, salvageQueries, buildSystemPrompt, buildUserPrompt, buildRetryPrompt,
   buildSalvageAccountPrompt, buildSeedPrompt, buildSeedSystemPrompt, normalizeSeed, restateGame,
-  buildClaimPrompt, buildClosingPrompt, systemPromptParts,
+  buildClaimPrompt, buildClosingPrompt, systemPromptParts, moveLine,
 } = M.prompt
-const { GAME_LIST, GAMES, getGame, ACCENT_CLASSES, retiredGameName } = M.games
+const { GAME_LIST, GAMES, getGame, ACCENT_CLASSES, retiredGameName, isPuzzle } = M.games
 const {
   MEDIA, MEDIUM_LIST, ALL_MEDIUM_IDS, getMedium, isComposed, isPropositional,
   availableMedia, playableMedia, resolveMedia, replyMediaFor,
@@ -128,6 +130,11 @@ const {
   mentionsQuery, distinctiveTokens, answersQuery, splitNamed, namesOnlyModernYears,
 } = M.commons
 const { RELATIONS, RELATION_LIST, ALL_RELATION_IDS, relationPermitted, spentRelations, resolveRelations } = M.relations
+const {
+  COMMON_THREAD_ID, SET_MIN, SET_MAX, SET_DEFAULT, normalizeSetSize, VERDICTS, normalizeVerdict,
+  isSetTurn, isGuessTurn, setItems, openSet, threadsRevealed, foldRecord, setsLaid,
+  PERCEIVABLE_RULE, buildSetPrompt, buildRulingPrompt,
+} = M.puzzles
 const {
   buildGraph, pathTo, childrenOf, parentOf, siblingsOf, leavesOf, hasBranches, subtreeSize,
   defaultParent, offeringOnTable, offeringIdsAlong, relationsAlong, replyMediaAlong,
@@ -433,7 +440,25 @@ t('every game references only real media', GAME_LIST.every(g => resolveMedia(g.m
   GAME_LIST.filter(g => !resolveMedia(g.media).every(m => !!getMedium(m))).map(g => g.id).join(', '))
 t('every game references only real relations', GAME_LIST.every(g => resolveRelations(g.relations).every(r => !!RELATIONS[r])),
   GAME_LIST.filter(g => !resolveRelations(g.relations).every(r => !!RELATIONS[r])).map(g => g.id).join(', '))
-t('every game permits at least one relation', GAME_LIST.every(g => resolveRelations(g.relations).length > 0))
+/*
+ * Restated when Common Thread arrived, not relaxed. This used to read "every
+ * game permits at least one relation" and that was the right assertion for as
+ * long as every game was an exchange: a game whose reply may use no relation is
+ * a game whose reply cannot be ruled.
+ *
+ * A puzzle game is the exception and it has to be stated as one rather than
+ * dropped from the predicate, because the two halves say different things. An
+ * exchange with no relations is still a broken registry entry. A puzzle game
+ * with relations would be a different kind of wrong — a guess is a description
+ * of a set, not a move of a kind — so the second assertion is not a weakening of
+ * the first, it is the other half of the same rule.
+ */
+t('every exchange game permits at least one relation',
+  GAME_LIST.filter(g => !isPuzzle(g)).every(g => resolveRelations(g.relations).length > 0),
+  GAME_LIST.filter(g => !isPuzzle(g) && resolveRelations(g.relations).length === 0)
+    .map(g => g.id).join(', '))
+t('and a puzzle game permits none',
+  GAME_LIST.filter(isPuzzle).every(g => resolveRelations(g.relations).length === 0))
 t('a game that enforces its constraint exists', GAME_LIST.some(g => g.enforcesConstraint === true))
 t('enforcesConstraint is boolean-or-absent', GAME_LIST.every(g => g.enforcesConstraint === undefined || typeof g.enforcesConstraint === 'boolean'))
 t('an unknown game id yields null', getGame('no-such-game') === null)
@@ -450,8 +475,25 @@ t('no game mentions a dial', GAME_LIST.every(g => !dialMentions(g)),
   GAME_LIST.filter(dialMentions).map(g => g.id).join(', '))
 t('no game is named after a single medium', GAME_LIST.every(g => !/radio|listen/i.test(g.name)))
 t('the retired game is really gone', getGame('radio') === null)
-t('the retired game is still nameable', retiredGameName('radio') === 'Night Radio')
-t('a game in the registry is not also retired', GAME_LIST.every(g => retiredGameName(g.id) === null))
+t('every retired game is still nameable',
+  ['radio', 'duel', 'investigation', 'navigation']
+    .every(id => (retiredGameName(id) ?? '').length > 0),
+  ['radio', 'duel', 'investigation', 'navigation']
+    .filter(id => !retiredGameName(id)).join(', '))
+/*
+ * The invariant that makes the retirement safe, rather than a list of four ids.
+ *
+ * A game in both places is the failure mode with no symptom: `getGame` finds it,
+ * so the board plays on, and `retiredGameName` also answers, so nothing ever
+ * reaches the screen that says it was retired. Twelve live sessions name the
+ * three games retired on 2026-12-17, so this is the assertion standing between
+ * those players and a board that half-works.
+ */
+t('no game is both in the registry and retired',
+  GAME_LIST.every(g => retiredGameName(g.id) === null),
+  GAME_LIST.filter(g => retiredGameName(g.id)).map(g => g.id).join(', '))
+t('and every retired id is genuinely out of the registry',
+  ['radio', 'duel', 'investigation', 'navigation'].every(id => getGame(id) === null))
 t('an unretired unknown id has no name', retiredGameName('no-such-game') === null)
 /*
  * These three asserted a hard-coded FEATURED_GAME_IDS, which is gone. It was a
@@ -489,10 +531,28 @@ t('a same-medium answer is legal for every other relation',
 // crossing, because answering in the same medium is not a translation. That is
 // legitimate — but a game that forbids a same-medium answer must *tell the player*
 // in its constraint, or the restriction is a trap.
-const sameMediumGames = GAME_LIST.filter(g =>
+/*
+ * Asked only of the games that have relations, and that qualifier is a fix for a
+ * real vacuity rather than a convenience.
+ *
+ * `crossingOnlyGames` was "every game that permits no same-medium relation", and
+ * with `some()` over an empty list returning false, a game with NO relations fell
+ * into it — so Common Thread was being asserted to be a crossing-only game and
+ * then checked for a constraint sentence about changing medium, which it has no
+ * business containing. "Permits no same-medium answer" and "permits no answer of
+ * any kind" are not the same claim, and only the first is what this group is
+ * about.
+ *
+ * This is the `?? [] .every()` shape from the other direction: an emptiness that
+ * reads as a verdict rather than as an absence.
+ */
+const relationalGames = GAME_LIST.filter(g => resolveRelations(g.relations).length > 0)
+const sameMediumGames = relationalGames.filter(g =>
   resolveRelations(g.relations).some(r => !RELATIONS[r].requiresMediumChange))
-const crossingOnlyGames = GAME_LIST.filter(g => !sameMediumGames.includes(g))
-t('most games permit a same-medium answer', sameMediumGames.length === GAME_LIST.length - 1)
+const crossingOnlyGames = relationalGames.filter(g => !sameMediumGames.includes(g))
+t('a game with no relations is not a crossing-only game',
+  !crossingOnlyGames.some(isPuzzle))
+t('most games permit a same-medium answer', sameMediumGames.length === relationalGames.length - 1)
 t('only Translation requires a crossing on every relation',
   crossingOnlyGames.length === 1 && crossingOnlyGames[0].id === 'translation',
   crossingOnlyGames.map(g => g.id).join(', '))
@@ -609,7 +669,14 @@ const mkTurn = (o = {}) => ({
   user_id: 'u',
   turn_index: o.turn_index ?? 0,
   parent_turn_id: o.parent_turn_id ?? null,
-  move_offering: o.move_offering ?? off(`${o.id}-move`, o.medium ?? 'music'),
+  // `=== undefined`, not `??`, so that an explicit null is honoured — which it
+  // has to be, because a Common Thread turn genuinely carries none and `??`
+  // would have handed it a record anyway. Same check `reply_offering` on the
+  // next line has always used, and the same key-presence convention the turn
+  // route uses for `parentTurnId`.
+  move_offering: o.move_offering === undefined
+    ? off(`${o.id}-move`, o.medium ?? 'music')
+    : o.move_offering,
   reply_offering: o.reply_offering === undefined ? off(`${o.id}-reply`, o.replyMedium ?? 'music') : o.reply_offering,
   reply_query: null,
   relation: o.relation ?? 'association',
@@ -633,6 +700,15 @@ const mkTurn = (o = {}) => ({
   // written before the columns existed says, correctly.
   prediction: o.prediction ?? null,
   prediction_called: o.prediction_called ?? null,
+  // And 85. Null on all four is every turn of the eleven exchange games, and a
+  // set turn is identified by `set_offerings` being non-empty rather than by the
+  // session's mode. A fixture that wants a real set turn passes the items *and*
+  // `move_offering: null`, which is the row the laying route actually writes —
+  // see the `=== undefined` check above, which is what makes that null stick.
+  set_offerings: o.set_offerings ?? null,
+  guess: o.guess ?? null,
+  guess_verdict: o.guess_verdict ?? null,
+  revealed_commonality: o.revealed_commonality ?? null,
   legal: o.legal !== false,
   created_at: '',
 })
@@ -2550,11 +2626,33 @@ t('and the sceptic is a real counterweight to the game opening at friction 0',
  * about eleven remembered verdicts.
  */
 group('switching — the seeding split')
-t('seven games start empty and four ship a premise',
-  GAME_LIST.filter(isEmptySeeded).length === 7 && GAME_LIST.filter(g => !isEmptySeeded(g)).length === 4)
-t('and the four are the ones whose worlds are authored',
-  ['duel', 'transformation', 'investigation', 'navigation']
-    .every(id => !isEmptySeeded(GAMES[id])))
+t('eight games start empty and one ships a premise',
+  GAME_LIST.filter(isEmptySeeded).length === 8 && GAME_LIST.filter(g => !isEmptySeeded(g)).length === 1,
+  `${GAME_LIST.filter(isEmptySeeded).length} empty / ${GAME_LIST.filter(g => !isEmptySeeded(g)).length} premised`)
+/*
+ * Eight and one, and the eight is a coincidence of two changes on the same day:
+ * Common Thread arrived empty-seeded (+1) and the three retired games were all
+ * premise-seeded (-3), so the empty count held at eight while the premised count
+ * went from four to one. Worth saying because "still eight" otherwise reads as
+ * nothing having happened.
+ *
+ * The assertion below is what Common Thread's arrival made worth having at all:
+ * until it existed, "starts empty" and "is a variant of Tag you can switch into"
+ * were the same set, so nothing distinguished the seeding rule from the switching
+ * rule. They are now two rules that agree about every game but one.
+ */
+t('starting empty no longer implies you can switch into it from Tag',
+  GAME_LIST.some(g => isEmptySeeded(g) && g.id !== ENTRY_GAME_ID && !canSwitch(ENTRY_GAME_ID, g.id)))
+/*
+ * Was "and the four are the ones whose worlds are authored", naming duel,
+ * transformation, investigation and navigation. Three of those four were retired
+ * on 2026-12-17 — and that is the pattern `RETIRED_GAMES` in games.ts writes
+ * down, because it was not visible until they went at once: the games that did
+ * not work in play were the premise-seeded set bar this one.
+ */
+t('transformation is the one game whose world is authored',
+  !isEmptySeeded(GAMES.transformation)
+  && GAME_LIST.filter(g => !isEmptySeeded(g)).length === 1)
 t('a zeroed scoreboard is not a premise — prediction starts empty',
   isEmptySeeded(GAMES.prediction) && authoredSeedKeys(GAMES.prediction).length === 0)
 t('a standing invariant is one — transformation ships scene and invariants',
@@ -2563,6 +2661,73 @@ t('construction is empty-seeded despite being place-shaped',
   isEmptySeeded(GAMES.construction))
 t('every game declares facts or inherits it, and facts never counts as authored',
   GAME_LIST.every(g => !authoredSeedKeys(g).includes('facts')))
+
+/**
+ * ── TWO SYNTHETIC PREMISE-SEEDED GAMES ───────────────────────────────────────
+ *
+ * Tier 3 is "both games ship a premise and share a world key", and as of
+ * 2026-12-17 the registry has exactly one premise-seeded game: Duel,
+ * Investigation and Navigation were retired, leaving Transformation. A tier
+ * needing two distinct such games therefore cannot be reached from the registry
+ * at all.
+ *
+ * Everything below that used to be asserted through `duel ↔ transformation` is
+ * restated on these rather than deleted. The machinery — `carriedSeedKeys`,
+ * `derivedSeedKeys`, `derivedSeedSpec`, `switchSeed`, `buildSeedPrompt`,
+ * `normalizeSeed`, the tier-3 arm of `switchRefusal` and `switchChanges` — is
+ * unchanged and correct; what was retired is the pair it happened to be tested
+ * through. Deleting the tests would have deleted the only coverage of code that
+ * returns the moment a second premise-seeded game exists, and the registry is
+ * explicitly expected to get one back.
+ *
+ * Registered into `GAMES` and not into `GAME_LIST`, which is the part that makes
+ * this safe: every whole-registry assertion in this file iterates the list, so
+ * those still see exactly the nine real games, while `getGame(id)` — which is how
+ * all of the above reach a game — sees these too. They are removed at the end of
+ * the file.
+ *
+ * `_scorer` reproduces Duel's shape exactly: an authored scene, a zeroed
+ * scoreboard and an empty list. `_casebook` reproduces Investigation's: an
+ * authored premise under a key Transformation does not have, which is what makes
+ * "two premise-seeded games with no shared shape" expressible.
+ */
+GAMES._scorer = {
+  id: '_scorer', name: 'Scorer', tagline: 't', offeringIs: 'An argument',
+  media: 'all', relations: ['counterpoint'], judge: 'player', declaredRelation: 'never',
+  accent: 'rose',
+  pieces: {
+    playerMove: 'm', interpreter: 'i', responseRule: 'r', worldState: 'w',
+    constraint: 'c', goal: 'g',
+  },
+  persona: 'p', replyRule: 'r',
+  worldKeys: [
+    { key: 'scene', description: 'The scene being scored.' },
+    { key: 'score', description: 'Rounds won by each side.' },
+    { key: 'established', description: 'What the rounds have settled.' },
+  ],
+  seedWorld: {
+    scene: 'A woman returns to a room she gave up the lease on.',
+    score: { player: 0, opponent: 0 },
+    established: [],
+    facts: [],
+  },
+  openingPrompt: 'o',
+}
+GAMES._casebook = {
+  ...GAMES._scorer,
+  id: '_casebook', name: 'Casebook', accent: 'amber',
+  worldKeys: [{ key: 'case', description: 'What is being investigated.' }],
+  seedWorld: { case: 'A car came back eleven days late with a full tank.', facts: [] },
+}
+const SYNTHETIC_GAME_IDS = ['_scorer', '_casebook']
+
+group('switching — the synthetic pair is the shape the retired one had')
+t('both are premise-seeded',
+  !isEmptySeeded(GAMES._scorer) && !isEmptySeeded(GAMES._casebook))
+t('the scorer ships only its scene — a zeroed score is not a premise',
+  authoredSeedKeys(GAMES._scorer).join(',') === 'scene')
+t('and they are deliberately absent from the registry list',
+  !GAME_LIST.some(g => SYNTHETIC_GAME_IDS.includes(g.id)))
 
 group('switching — tiers')
 t('tag and chain carry verbatim, in both directions',
@@ -2573,19 +2738,36 @@ t('and they are the only tier-1 pair in the registry',
     .map(p => p.join('→')).sort().join(',') === 'chain→tag,tag→chain')
 t('tag to embodiment — the request that prompted this — is a clean handoff',
   switchTier('tag', 'embodiment') === 2)
-t('tag to duel is not offerable', switchTier('tag', 'duel') === 4)
-t('duel and transformation share a scene, so they are tier 3',
-  switchTier('duel', 'transformation') === 3 && switchTier('transformation', 'duel') === 3)
+t('tag to transformation is not offerable', switchTier('tag', 'transformation') === 4)
+t('two premise-seeded games sharing a scene are tier 3',
+  switchTier('_scorer', 'transformation') === 3 && switchTier('transformation', '_scorer') === 3)
 t('two premise-seeded games with no shared shape are still tier 4',
-  switchTier('investigation', 'duel') === 4)
+  switchTier('_casebook', '_scorer') === 4)
 /**
  * The documented deviation from the report, asserted so it cannot drift back
  * silently. The report's tier table listed navigation ↔ construction as tier 3
  * on the strength of both being place-shaped; its own seeding rule says
  * construction starts empty, which makes the switch into it ordinary.
+ *
+ * Restated on `_scorer` ↔ construction now that Navigation is retired. The claim
+ * was never about Navigation — it is that an empty-seeded destination makes the
+ * switch into it ordinary however place-shaped both ends look, and that the
+ * reverse is tier 4 because the source ships a premise. Both halves still hold,
+ * and the pair being asymmetric is the whole of the point.
  */
-t('into construction is clean, out of navigation is not — the pair is asymmetric',
-  switchTier('navigation', 'construction') === 2 && switchTier('construction', 'navigation') === 4)
+t('into construction is clean, out of a premise-seeded game is not — asymmetric',
+  switchTier('_scorer', 'construction') === 2 && switchTier('construction', '_scorer') === 4)
+/**
+ * The live registry, as distinct from the synthetic pair above. Stated so that
+ * the dead tier-3 path is a fact somebody asserted rather than code quietly
+ * rotting — and so that a second premise-seeded game arriving flips this
+ * assertion instead of slipping in unnoticed.
+ */
+t('no pair of real games is tier 3 today',
+  GAME_LIST.flatMap(a => GAME_LIST.map(b => [a.id, b.id]))
+    .every(([a, b]) => switchTier(a, b) !== 3))
+t('because exactly one real game is premise-seeded',
+  GAME_LIST.filter(g => !isEmptySeeded(g)).map(g => g.id).join(',') === 'transformation')
 t('a game cannot be switched into itself', switchTier('tag', 'tag') === null)
 t('an unknown id has no tier', switchTier('tag', 'nonesuch') === null && switchTier('nonesuch', 'tag') === null)
 t('every ordered pair resolves to a tier or to null, never undefined',
@@ -2614,9 +2796,10 @@ t('a game is never offered as a switch into itself',
   GAME_LIST.every(from => !switchTargets(from.id).some(to => to.id === from.id)))
 t('from tag there are six targets: the other six empty-seeded games',
   switchTargets('tag').length === 6 && switchTargets('tag').some(g => g.id === 'embodiment'))
-t('and duel is not among them', !switchTargets('tag').some(g => g.id === 'duel'))
+t('and no premise-seeded game is among them',
+  !switchTargets('tag').some(g => !isEmptySeeded(g)))
 t('tier 3 is offered now that the premise question has an answer',
-  switchTier('duel', 'transformation') === 3 && canSwitch('duel', 'transformation'))
+  switchTier('_scorer', 'transformation') === 3 && canSwitch('_scorer', 'transformation'))
 t('tier 4 is the only class that is never offered',
   GAME_LIST.flatMap(a => GAME_LIST.map(b => [a.id, b.id]))
     .filter(([a, b]) => switchTier(a, b) === 4)
@@ -2686,7 +2869,7 @@ t('arming a tier-1 switch keeps the path', (() => {
   return b.mode === 'chain' && b.switchedFrom === 'tag' && b.since === PRE_76
 })())
 t('an impossible switch is ignored rather than honoured', (() => {
-  const b = activeBranch(PRE_76, 'tag', 'duel')
+  const b = activeBranch(PRE_76, 'tag', 'transformation')
   return b.mode === 'tag' && b.switchedFrom === null
 })())
 t('arming the game already being played changes nothing',
@@ -2742,9 +2925,9 @@ t('with something on it too, of course',
  * another game is what tier 4 is refused for.
  */
 t('a tier-3 switch still needs a scene of your own to carry',
-  typeof switchRefusal('duel', 'transformation', { onTable: false }) === 'string')
+  typeof switchRefusal('_scorer', 'transformation', { onTable: false }) === 'string')
 t('and says so in terms of the scene rather than the table', (() => {
-  const why = switchRefusal('duel', 'transformation', { onTable: false })
+  const why = switchRefusal('_scorer', 'transformation', { onTable: false })
   return typeof why === 'string' && /no scene of yours/.test(why)
 })())
 t('every switch that needs a table is a tier-3 one',
@@ -2755,11 +2938,11 @@ t('every switch that needs a table is a tier-3 one',
 t('a self-reply is not the player’s turn to change the game in',
   typeof switchRefusal('tag', 'embodiment', { onTable: true, selfReply: true }) === 'string')
 t('a premise-seeded destination is refused by naming what it ships', (() => {
-  const why = switchRefusal('tag', 'duel', { onTable: true })
+  const why = switchRefusal('tag', 'transformation', { onTable: true })
   return typeof why === 'string' && why.includes('scene')
 })())
 t('a tier-3 pair is no longer refused',
-  switchRefusal('duel', 'transformation', { onTable: true }) === null)
+  switchRefusal('_scorer', 'transformation', { onTable: true }) === null)
 t('an unknown game is refused as unknown', (() => {
   const why = switchRefusal('tag', 'nonesuch', { onTable: true })
   return typeof why === 'string' && why.includes('nonesuch')
@@ -2805,25 +2988,30 @@ t('engine-maintained world keys are excluded from every shape comparison',
 /**
  * Tier 3 — the switch that needs part of its own seed written for it.
  *
- * The pair is `duel` ↔ `transformation` and it is **asymmetric**, which is the
+ * The pair is `_scorer` ↔ `transformation` and it is **asymmetric**, which is the
  * thing worth locking down: the scene crosses both ways, but only one direction
  * needs anything authored. Transformation's `invariants` is a statement about a
- * scene and its canned value is false of any other; Duel's remaining keys are a
- * zeroed score and an empty list, which are supposed to start that way.
+ * scene and its canned value is false of any other; the scorer's remaining keys
+ * are a zeroed score and an empty list, which are supposed to start that way.
+ *
+ * `_scorer` is the synthetic stand-in for the retired Duel and has its shape
+ * exactly — see where it is registered above. The asymmetry being asserted is a
+ * property of the shapes, not of those two games, which is why restating it on a
+ * fixture loses nothing.
  */
 group('switching — tier 3 carries a scene and authors the rest')
 t('the scene is what crosses, both ways',
-  carriedSeedKeys('duel', 'transformation').join(',') === 'scene' &&
-  carriedSeedKeys('transformation', 'duel').join(',') === 'scene')
+  carriedSeedKeys('_scorer', 'transformation').join(',') === 'scene' &&
+  carriedSeedKeys('transformation', '_scorer').join(',') === 'scene')
 t('into Transformation, invariants have to be written for the carried scene',
-  derivedSeedKeys('duel', 'transformation').join(',') === 'invariants')
-t('into Duel, nothing does — its other keys are meant to start empty',
-  derivedSeedKeys('transformation', 'duel').length === 0)
+  derivedSeedKeys('_scorer', 'transformation').join(',') === 'invariants')
+t('into the scorer, nothing does — its other keys are meant to start empty',
+  derivedSeedKeys('transformation', '_scorer').length === 0)
 t('so one direction of the only tier-3 pair needed no new mechanism at all',
-  derivedSeedKeys('transformation', 'duel').length === 0 &&
-  derivedSeedKeys('duel', 'transformation').length > 0)
+  derivedSeedKeys('transformation', '_scorer').length === 0 &&
+  derivedSeedKeys('_scorer', 'transformation').length > 0)
 t('the keys to author arrive with the destination’s own description of them', (() => {
-  const spec = derivedSeedSpec('duel', 'transformation')
+  const spec = derivedSeedSpec('_scorer', 'transformation')
   return spec.length === 1 && spec[0].key === 'invariants' && spec[0].description.length > 10
 })())
 t('nothing is ever asked for on a tier-1 or tier-2 switch',
@@ -2832,7 +3020,7 @@ t('nothing is ever asked for on a tier-1 or tier-2 switch',
     .every(([a, b]) => derivedSeedKeys(a, b).length === 0))
 
 group('switching — the seed a switch folds onto')
-const DUEL_WORLD = {
+const SCORER_WORLD = {
   scene: 'A woman stands in a stairwell she has already left once tonight.',
   score: { player: 2, opponent: 1 },
   established: ['The stairwell light is on a timer.'],
@@ -2845,24 +3033,24 @@ t('tier 1 likewise — it does not restart the fold, so there is no seed to buil
   JSON.stringify(switchSeed('tag', 'chain', { chain: ['a'] })) ===
   JSON.stringify(GAMES.chain.seedWorld))
 t('tier 3 takes the carried scene from the world as it stood', (() => {
-  const seed = switchSeed('duel', 'transformation', DUEL_WORLD, { invariants: ['She has not sat down.'] })
-  return seed.scene === DUEL_WORLD.scene
+  const seed = switchSeed('_scorer', 'transformation', SCORER_WORLD, { invariants: ['She has not sat down.'] })
+  return seed.scene === SCORER_WORLD.scene
 })())
 t('and the authored key, not the canned one', (() => {
-  const seed = switchSeed('duel', 'transformation', DUEL_WORLD, { invariants: ['She has not sat down.'] })
+  const seed = switchSeed('_scorer', 'transformation', SCORER_WORLD, { invariants: ['She has not sat down.'] })
   return seed.invariants.join('') === 'She has not sat down.' &&
     !seed.invariants.join('').includes('one man waiting')
 })())
 t('keys the destination owns and the source does not are left as seeded', (() => {
-  const seed = switchSeed('duel', 'transformation', DUEL_WORLD, { invariants: ['x'] })
+  const seed = switchSeed('_scorer', 'transformation', SCORER_WORLD, { invariants: ['x'] })
   return Array.isArray(seed.ledger) && seed.ledger.length === 0
 })())
 t('and the source’s own keys do not leak in — a score is not Transformation’s', (() => {
-  const seed = switchSeed('duel', 'transformation', DUEL_WORLD, { invariants: ['x'] })
+  const seed = switchSeed('_scorer', 'transformation', SCORER_WORLD, { invariants: ['x'] })
   return seed.score === undefined && seed.established === undefined
 })())
 t('the easy direction needs no authored input to come out right', (() => {
-  const seed = switchSeed('transformation', 'duel', { scene: 'A bus shelter, rewritten.', ledger: ['x'] })
+  const seed = switchSeed('transformation', '_scorer', { scene: 'A bus shelter, rewritten.', ledger: ['x'] })
   return seed.scene === 'A bus shelter, rewritten.' &&
     seed.score.player === 0 && seed.score.opponent === 0 && seed.ledger === undefined
 })())
@@ -2873,7 +3061,7 @@ t('the easy direction needs no authored input to come out right', (() => {
  * missing key can produce — i.e. that it is detectable.
  */
 t('a missing authored key falls back to the canned value, detectably',
-  switchSeed('duel', 'transformation', DUEL_WORLD, {}).invariants
+  switchSeed('_scorer', 'transformation', SCORER_WORLD, {}).invariants
     .join('').includes('one man waiting'))
 
 group('normalizeSeed — authored seed content, shape-checked')
@@ -2892,7 +3080,7 @@ t('a number where strings belong is a failure',
 t('a non-object is a failure', normalizeSeed(null, TF, ['invariants']) === null &&
   normalizeSeed(['a'], TF, ['invariants']) === null)
 t('a string key wants a non-empty string', (() => {
-  const d = GAMES.duel
+  const d = GAMES._scorer
   return normalizeSeed({ scene: 'A room.' }, d, ['scene']).scene === 'A room.' &&
     normalizeSeed({ scene: '   ' }, d, ['scene']) === null
 })())
@@ -2968,13 +3156,13 @@ t('no prediction, no block — an ordinary turn is unchanged',
 
 group('the seed prompt — authoring a premise for a scene that arrived')
 const SEED_PROMPT = buildSeedPrompt({
-  from: GAMES.duel,
+  from: GAMES._scorer,
   to: GAMES.transformation,
   carried: { scene: 'A woman stands in a stairwell she has already left once tonight.' },
   keys: GAMES.transformation.worldKeys.filter(k => k.key === 'invariants'),
 })
 t('the carried scene is in it', SEED_PROMPT.includes('stairwell'))
-t('it says where the scene came from', SEED_PROMPT.includes('Duel'))
+t('it says where the scene came from', SEED_PROMPT.includes('Scorer'))
 t('it asks for exactly the key that needs authoring',
   SEED_PROMPT.includes('"invariants"') && !SEED_PROMPT.includes('"ledger"'))
 t('it carries the destination’s own description of that key',
@@ -2989,11 +3177,11 @@ t('the canned premise is not in either half — that is the whole point',
 
 group('switching — what a tier-3 switch tells the player')
 t('it names what crosses over',
-  switchChanges('duel', 'transformation')[0].detail.includes('scene'))
+  switchChanges('_scorer', 'transformation')[0].detail.includes('scene'))
 t('and that the rest is written for it rather than arriving from nowhere',
-  /written for it/.test(switchChanges('duel', 'transformation')[0].detail))
+  /written for it/.test(switchChanges('_scorer', 'transformation')[0].detail))
 t('the easy direction says its empty keys start empty',
-  /from nothing/.test(switchChanges('transformation', 'duel')[0].detail))
+  /from nothing/.test(switchChanges('transformation', '_scorer')[0].detail))
 /**
  * The destination is named on purpose — "Embodiment's world is meant to begin
  * empty" is the informative sentence. What must not appear is any *other* game,
@@ -3194,9 +3382,28 @@ t('the default has real headroom now',
  */
 group('what gets a card, and what is a variant of it')
 t('Tag plus the games a game of Tag cannot become get the cards',
-  openingGames().map(g => g.id).join(',') === 'tag,duel,transformation,investigation,navigation')
-t('and that is exactly Tag plus the premise-seeded four',
-  openingGames().every(g => g.id === ENTRY_GAME_ID || !isEmptySeeded(g)))
+  openingGames().map(g => g.id).join(',')
+    === 'tag,transformation,commonality',
+  openingGames().map(g => g.id).join(','))
+/*
+ * Restated, and the restatement is the interesting part. This read "and that is
+ * exactly Tag plus the premise-seeded four", which was true while a premise was
+ * the only thing that could block a switch. There are now two reasons a game of
+ * Tag cannot become something, and the second has nothing to do with a world: a
+ * puzzle game is a different turn shape, so there is no honest answer to what the
+ * offering on the table becomes when you switch into it.
+ *
+ * Both reasons are named here rather than the predicate being loosened to
+ * `!canSwitch(...)`, which would have made the assertion a restatement of
+ * `openingGames()`' own implementation and therefore worth nothing.
+ */
+t('and that is exactly Tag, the premise-seeded four, and the one puzzle game',
+  openingGames().every(g =>
+    g.id === ENTRY_GAME_ID || !isEmptySeeded(g) || isPuzzle(g)))
+t('each of those three reasons actually accounts for something',
+  openingGames().some(g => g.id === ENTRY_GAME_ID)
+  && openingGames().some(g => !isEmptySeeded(g))
+  && openingGames().some(isPuzzle))
 t('the variants are the other six, every one empty-seeded',
   variantGames().length === 6 && variantGames().every(isEmptySeeded))
 t('every variant is reachable from Tag by switching as well as by starting',
@@ -3689,7 +3896,18 @@ t('a game that is not a target is refused rather than silently doing nothing',
  * conjured mid-chain" into a command that silently did nothing.
  */
 t('a premise-seeded game is not switchable from Tag, and so is not sayable',
-  pv('switch to duel') === null && !switchTargets('tag').some(g => g.id === 'duel'))
+  pv('switch to transformation') === null
+  && !switchTargets('tag').some(g => g.id === 'transformation'))
+/*
+ * The same rule reaching the other unswitchable class, which the grammar had no
+ * case for until there was one. A puzzle game is refused for a different reason
+ * from a premise — there is no opening move for a handoff to make — and the
+ * parser is right to refuse it by the same mechanism, because `switchTargets` is
+ * the one place that question is answered.
+ */
+t('and neither is a puzzle game, for its own reason',
+  pv('switch to common thread') === null
+  && !switchTargets('tag').some(g => g.id === 'commonality'))
 t('"play as" switches', pv('play as counterpoint')?.kind === 'switch')
 t('the longest matching name wins, so "chain" does not take "correlation chain"',
   (() => {
@@ -6090,6 +6308,341 @@ t('a one-word query matches itself', answersKnowledgeQuery(wikiPage('Axolotl'), 
  */
 t('a query with nothing distinctive in it abstains',
   answersKnowledgeQuery(wikiPage('Anything At All'), 'the one of it'))
+
+// ---------------------------------------------------------------------------
+// Common Thread
+// ---------------------------------------------------------------------------
+//
+// The one game whose rules are not in the registry, so the one game whose rules
+// are testable here at all. Everything above about the other eleven asserts the
+// shape of their data; this asserts behaviour.
+
+group('Common Thread — the registry entry')
+const CT = getGame(COMMON_THREAD_ID)
+t('the game exists', !!CT)
+t('it declares the puzzle turn shape', CT.turnShape === 'puzzle' && isPuzzle(CT))
+t('every other game is an exchange', GAME_LIST.filter(g => isPuzzle(g)).length === 1)
+t('it is in the picker list', GAME_LIST.some(g => g.id === COMMON_THREAD_ID))
+/*
+ * No relations, and empty rather than 'all'. A guess is a description of a set,
+ * not a move of a kind — see the registry entry. Asserted because `resolveRelations([])`
+ * returning `[]` unchanged is what makes a session's snapshot honest, and a later
+ * edit to that function could silently turn it into all seven.
+ */
+t('it is played with no relations', resolveRelations(CT.relations).length === 0)
+t('it declares nothing', CT.declaredRelation === 'never')
+/*
+ * The one assertion here about copy, and it is not a style check. The whole mode
+ * collapses into a metadata quiz if a filing coincidence counts, so the rule has
+ * to reach both the setter and the referee — and the referee is driven by
+ * `persona`, which is the only prompt input the registry owns.
+ */
+t('the referee is told that filing coincidences are not threads',
+  /release year|year, country|catalogue|title-word/i.test(CT.persona))
+
+group('Common Thread — a puzzle game cannot be switched into or out of')
+/*
+ * Not an incidental consequence of the seeding rule — the seed world here is
+ * empty collections and a zeroed counter, which `isEmptySeeded` correctly reads
+ * as no premise at all, so without the turn-shape clause this would come out
+ * tier 2 from Tag and be offered as a variant of the exchange.
+ */
+t('its seed world ships no premise', isEmptySeeded(CT))
+t('and it is still tier 4 from Tag', switchTier(ENTRY_GAME_ID, COMMON_THREAD_ID) === 4)
+t('and tier 4 back to Tag', switchTier(COMMON_THREAD_ID, ENTRY_GAME_ID) === 4)
+t('so no exchange game can switch into it',
+  GAME_LIST.filter(g => !isPuzzle(g)).every(g => !canSwitch(g.id, COMMON_THREAD_ID)))
+t('and it can switch into nothing', switchTargets(COMMON_THREAD_ID).length === 0)
+/*
+ * The payoff of the two assertions above: being unswitchable is exactly what
+ * `openingGames()` tests for, so the game lands on its own card by existing
+ * rather than by anybody listing it.
+ */
+t('which puts it on its own card', openingGames().some(g => g.id === COMMON_THREAD_ID))
+t('and not among the variants of Tag', !variantGames().some(g => g.id === COMMON_THREAD_ID))
+t('it is still startable', startableGames().some(g => g.id === COMMON_THREAD_ID))
+
+group('Common Thread — set size')
+t('the default is three', SET_DEFAULT === 3 && normalizeSetSize(undefined) === 3)
+t('below the floor clamps up', normalizeSetSize(1) === SET_MIN && normalizeSetSize(-4) === SET_MIN)
+t('above the ceiling clamps down', normalizeSetSize(9) === SET_MAX)
+t('a numeric string is read', normalizeSetSize('4') === 4)
+t('nonsense falls back to the default', normalizeSetSize('lots') === SET_DEFAULT)
+t('a fraction is rounded, not floored', normalizeSetSize(3.6) === 4)
+
+group('Common Thread — verdicts')
+t('exactly four', Object.keys(VERDICTS).length === 4)
+t('each is normalized', ['holds', 'other', 'thin', 'no'].every(v => normalizeVerdict(v) === v))
+t('an invented verdict is dropped', normalizeVerdict('maybe') === null)
+t('a missing verdict is null', normalizeVerdict(undefined) === null && normalizeVerdict(null) === null)
+/*
+ * The distinction the fourth verdict exists for. `other` has to count as a find —
+ * a second real thread through the same set is a better find than the first, and
+ * a three-valued verdict would have filed it with the misses. If this ever flips,
+ * the mode has quietly become "guess what the model was thinking".
+ */
+t('holds and other are both finds', VERDICTS.holds.found && VERDICTS.other.found)
+t('thin and no are not', !VERDICTS.thin.found && !VERDICTS.no.found)
+t('every verdict explains itself', Object.values(VERDICTS).every(v => v.label && v.means))
+
+group('Common Thread — reading the graph')
+const SET_A = [off('s1', 'music'), off('s2', 'artwork'), off('s3', 'theorem')]
+const setTurn = mkTurn({
+  id: 'set0', turn_index: 0, move_offering: null, reply_offering: null,
+  set_offerings: SET_A, relation: null, move_by: 'partner',
+})
+const guessTurn = mkTurn({
+  id: 'g0', turn_index: 1, parent_turn_id: 'set0', move_offering: null, reply_offering: null,
+  relation: null, guess: 'they all stop before they arrive', guess_verdict: 'holds',
+  revealed_commonality: 'unresolved cadences',
+})
+const plainTurn = mkTurn({ id: 'x0', turn_index: 0 })
+
+t('a set turn is one', isSetTurn(setTurn) && !isSetTurn(guessTurn) && !isSetTurn(plainTurn))
+t('a guess turn is one', isGuessTurn(guessTurn) && !isGuessTurn(setTurn) && !isGuessTurn(plainTurn))
+t('an empty set array is not a set', !isSetTurn(mkTurn({ id: 'e', set_offerings: [] })))
+t('a whitespace guess is not a guess', !isGuessTurn(mkTurn({ id: 'w', guess: '   ' })))
+t('items come back in order', setItems(setTurn).map(o => o.id).join(',') === 's1,s2,s3')
+t('a non-set turn has no items', setItems(plainTurn).length === 0 && setItems(null).length === 0)
+
+/*
+ * `openSet` reads the END of the path, not a search through it. Going back to an
+ * earlier set and laying a sibling is a branch, and on that branch the earlier set
+ * is the end — a search would have found the oldest unanswered set instead, which
+ * is not the one the player is standing on.
+ */
+t('an unanswered set at the end of the path is open', openSet([setTurn])?.id === 'set0')
+t('a set that has been answered is not open', openSet([setTurn, guessTurn]) === null)
+t('an empty path has no open set', openSet([]) === null)
+t('a set earlier on the path is not the open one',
+  openSet([setTurn, guessTurn, plainTurn]) === null)
+
+group('Common Thread — what the setter is told it has already used')
+/*
+ * Revealed threads only, and the distinction is not privacy — an unruled set's
+ * thread is not in any column this code can reach. It is that a thread nobody has
+ * been told cannot be "already used" from the player's side either.
+ */
+t('a revealed thread is listed',
+  threadsRevealed([setTurn, guessTurn]).join('|') === 'unresolved cadences')
+t('an unanswered set contributes nothing', threadsRevealed([setTurn]).length === 0)
+t('a guess with no reveal contributes nothing',
+  threadsRevealed([mkTurn({ id: 'gq', guess: 'something', guess_verdict: null })]).length === 0)
+t('order is oldest first', threadsRevealed([
+  setTurn,
+  mkTurn({ id: 'g1', guess: 'a', guess_verdict: 'no', revealed_commonality: 'first' }),
+  mkTurn({ id: 'g2', guess: 'b', guess_verdict: 'holds', revealed_commonality: 'second' }),
+]).join('|') === 'first|second')
+
+group('Common Thread — the tally is folded from the rows')
+t('an empty path is all zeroes', (() => {
+  const r = foldRecord([])
+  return r.holds === 0 && r.other === 0 && r.thin === 0 && r.no === 0
+})())
+t('each verdict is counted where it falls', (() => {
+  const r = foldRecord([
+    mkTurn({ id: 'a', guess: 'x', guess_verdict: 'holds' }),
+    mkTurn({ id: 'b', guess: 'x', guess_verdict: 'other' }),
+    mkTurn({ id: 'c', guess: 'x', guess_verdict: 'other' }),
+    mkTurn({ id: 'd', guess: 'x', guess_verdict: 'no' }),
+  ])
+  return r.holds === 1 && r.other === 2 && r.thin === 0 && r.no === 1
+})())
+t('a turn with no verdict is not counted',
+  foldRecord([setTurn, plainTurn]).holds === 0)
+t('an invented verdict in the row is not counted',
+  foldRecord([mkTurn({ id: 'j', guess_verdict: 'maybe' })].map(x => x)).no === 0)
+t('sets are counted', setsLaid([setTurn, guessTurn, setTurn]) === 2)
+
+group('Common Thread — set items join the exclusion set')
+/*
+ * The regression this guards is silent and slow. `offeringIdsAlong` is what stops
+ * a set re-laying a record the player has already met, and a set holds its records
+ * in neither of the two columns that function originally read — so the symptom of
+ * omitting the clause is a fourth set that quietly repeats something from the
+ * first, which reads as the setter having nothing to say rather than as a bug.
+ */
+t('all three items are excluded', (() => {
+  const ids = offeringIdsAlong([setTurn])
+  return ids.includes('s1') && ids.includes('s2') && ids.includes('s3')
+})())
+t('and so are the ordinary columns alongside them', (() => {
+  const ids = offeringIdsAlong([plainTurn, setTurn])
+  return ids.includes('x0-move') && ids.includes('x0-reply') && ids.includes('s2')
+})())
+t('a guess turn contributes no ids', offeringIdsAlong([guessTurn]).length === 0)
+
+group('Common Thread — a set leaves no single offering on the table')
+/*
+ * Null, and relied upon: it is what makes a switch out of this mode refuse before
+ * `switchTier` is even consulted, and what stops anything downstream treating one
+ * item of a set as "the thing being answered".
+ */
+t('a set turn puts nothing on the table', offeringOnTable(setTurn) === null)
+t('nor does a guess turn', offeringOnTable(guessTurn) === null)
+
+group('Common Thread — moveLine renders a set and a guess')
+t('an exchange still renders its record', moveLine(plainTurn).includes('x0-move'))
+t('a set says how many and names them all', (() => {
+  const line = moveLine(setTurn)
+  return /a set of 3/.test(line) && ['s1', 's2', 's3'].every(id => line.includes(id))
+})())
+t('a guess is quoted', moveLine(guessTurn).includes('stop before they arrive'))
+/*
+ * The ruling's own reveal is on the turn and belongs to the player; a prompt built
+ * from a path has no business restating it as part of the *move*. The reading
+ * beside it already carries what was revealed.
+ */
+t('and the reveal is not smuggled into the move line',
+  !moveLine(guessTurn).includes('unresolved cadences'))
+t('a turn with none of the three says so', moveLine(
+  mkTurn({ id: 'z', move_offering: null, reply_offering: null }),
+) === 'nothing recorded')
+/*
+ * The reason `moveLine` exists rather than a null check at each call site: a
+ * Common Thread game can be finished like any other, and the closing reading is
+ * written from the line of turns. A bare `offeringLine(t.move_offering)` threw
+ * there on the first set it reached.
+ */
+t('the closing prompt survives a line of puzzle turns', (() => {
+  const text = buildClosingPrompt({
+    game: CT, world: { threads: ['unresolved cadences'] }, line: [setTurn, guessTurn],
+    elsewhereCount: 0, reachedLimit: true,
+  })
+  return text.includes('a set of 3') && text.includes('stop before they arrive')
+})())
+
+group('Common Thread — the setter prompt')
+const setPrompt = size => buildSetPrompt({
+  game: CT, brief: 'You are somebody.', media: ['music', 'artwork'], size,
+  threads: ['unresolved cadences'], laid: 1,
+})
+t('it asks for the size it was given', setPrompt(4).includes('exactly 4'))
+t('it carries the perceivable rule', setPrompt(3).includes(PERCEIVABLE_RULE))
+t('it names the threads already used', setPrompt(3).includes('unresolved cadences'))
+t('it asks for a commitment in the same breath', setPrompt(3).includes('"commonality"'))
+/*
+ * The first rule, and the one that breaks sets: a thread true of two items out of
+ * three is unrecoverable from the player's side, because they will find the thread
+ * through the other two and be told they are wrong.
+ */
+t('it insists the thread hold for every item', /EVERY item/.test(setPrompt(3)))
+/*
+ * Asserted against the id list the prompt offers, not against the whole text.
+ * Rule 4 of the setter's instructions legitimately uses the word "gesture" in
+ * prose — "a thread that is a gesture, a kind of attention or a subject" — so a
+ * bare substring check over the prompt says the opposite of what it means.
+ */
+t('it only offers the media it was given', (() => {
+  const p = setPrompt(2)
+  return p.includes('  music — ') && p.includes('  artwork — ') && !p.includes('  gesture — ')
+})())
+t('a first set is told to be findable', buildSetPrompt({
+  game: CT, brief: 'b', media: ['music'], size: 3, threads: [], laid: 0,
+}).includes('first set'))
+t('and a later one is not', !buildSetPrompt({
+  game: CT, brief: 'b', media: ['music'], size: 3, threads: [], laid: 6,
+}).includes('first set'))
+
+group('Common Thread — the ruling prompt')
+const rulingPrompt = buildRulingPrompt({
+  items: SET_A, commonality: 'unresolved cadences', guess: 'they all stop before they arrive',
+})
+t('the set is in front of the referee', ['s1', 's2', 's3'].every(id => rulingPrompt.includes(id)))
+t('so is the committed thread', rulingPrompt.includes('unresolved cadences'))
+t('and the guess', rulingPrompt.includes('stop before they arrive'))
+t('all four verdicts are offered', ['holds', 'other', 'thin', 'no'].every(v =>
+  new RegExp(`\\b${v}\\b`).test(rulingPrompt)))
+t('it carries the same perceivable rule the setter was bound by',
+  rulingPrompt.includes(PERCEIVABLE_RULE))
+/*
+ * Two instructions that are the difference between a referee and a rubber stamp.
+ * The first stops a correct answer being withheld for being plainly worded; the
+ * second stops the committed thread being quietly rewritten to match the guess,
+ * which would make the whole commitment pointless.
+ */
+t('it forbids withholding a hit over wording', /more plainly than you would/.test(rulingPrompt))
+t('it forbids re-writing the committed thread', /do not quietly change/i.test(rulingPrompt))
+
+group('Common Thread — the answer is not reachable from the browser')
+/*
+ * STRUCTURAL, not a substring check on one file's prose.
+ *
+ * The entire secrecy of this mode rests on one fact: `listen_puzzle_keys` has RLS
+ * enabled and no policy, so only the service role can read it, and only the two
+ * puzzle routes hold one. A third reader appearing anywhere — a client query, a
+ * component, a share route widening its select — is the whole failure, and it is
+ * a failure that produces no error and no visible symptom except that the game
+ * stops working. So the assertion is over the tree rather than over a file.
+ *
+ * The allowance is named rather than pattern-matched, so adding a reader is a
+ * deliberate edit to this list and not something a wildcard quietly absorbs.
+ */
+const MAY_NAME_THE_KEY_TABLE = [
+  'app/api/correlate/puzzle/route.ts',          // writes it
+  'app/api/correlate/guess/route.ts',           // reads it, and is the only thing that does
+  'lib/correlate/puzzles.ts',                   // names it in prose only
+  'lib/correlate/types.ts',                     // names it in prose only
+  // Names it in prose only, and the comment is the point: it is the note beside
+  // that route's column list saying which Common Thread columns are safe to
+  // share and which table the unsafe one lives in. A share route widening its
+  // select is the most likely way this leaks, so the warning belongs there.
+  'app/api/correlate/shared/[token]/route.ts',
+  'tests/correlate-logic.mjs',                  // this file
+]
+function sourceFiles(dir, acc = []) {
+  for (const entry of readdirSync(dir)) {
+    if (entry === 'node_modules' || entry === '.next' || entry.startsWith('.')) continue
+    const full = join(dir, entry)
+    if (statSync(full).isDirectory()) sourceFiles(full, acc)
+    else if (/\.(ts|tsx|mjs)$/.test(entry)) acc.push(full)
+  }
+  return acc
+}
+const strayKeyReaders = sourceFiles(FRONTEND)
+  .filter(f => readFileSync(f, 'utf8').includes('listen_puzzle_keys'))
+  .map(f => f.slice(FRONTEND.length + 1).replace(/\\/g, '/'))
+  .filter(rel => !MAY_NAME_THE_KEY_TABLE.includes(rel))
+t('nothing outside the two puzzle routes names the key table',
+  strayKeyReaders.length === 0, strayKeyReaders.join(', '))
+
+/*
+ * The other half of the same guarantee, and the one a reviewer is most likely to
+ * break by accident: the laying route holds the committed thread in a local
+ * variable, and it must not put it in the response. Asserted against the
+ * response-building lines rather than the file, because the variable legitimately
+ * appears several times above them.
+ */
+const layRoute = readFileSync(join(FRONTEND, 'app/api/correlate/puzzle/route.ts'), 'utf8')
+const layLines = layRoute.split('\n')
+const layResponses = layLines
+  .map((line, i) => (line.trim().startsWith('return NextResponse.json({')
+    ? layLines.slice(i, i + 12).join('\n')
+    : null))
+  .filter(Boolean)
+/*
+ * Three: the error helper, the laid-a-set response, and the missed-the-catalogue
+ * response. Pinned as a count so that a fourth response added later has to come
+ * past this assertion rather than being waved through by an `every()` over
+ * whatever happened to be there.
+ */
+t('all three of the laying route\'s responses were found', layResponses.length === 3,
+  `found ${layResponses.length}`)
+t('and none returns any part of the committed thread',
+  layResponses.length > 0 && layResponses.every(w => !/commonality/.test(w)))
+
+/*
+ * The synthetic premise-seeded games come back out, and the assertion is that
+ * they do. A fixture that outlives its group is indistinguishable from a game
+ * somebody added, and the next person to read `GAMES` in a debugger should not
+ * find two entries this file invented.
+ */
+for (const id of SYNTHETIC_GAME_IDS) delete GAMES[id]
+t('the synthetic games are gone again',
+  SYNTHETIC_GAME_IDS.every(id => getGame(id) === null))
+t('and the registry is the nine real games',
+  Object.keys(GAMES).length === GAME_LIST.length && GAME_LIST.length === 9,
+  `${Object.keys(GAMES).length} in GAMES, ${GAME_LIST.length} in GAME_LIST`)
 
 rmSync(outDir, { recursive: true, force: true })
 
