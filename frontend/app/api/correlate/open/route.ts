@@ -6,7 +6,7 @@ import { serverData } from '@/lib/supabaseSchema'
 import { getGame } from '@/lib/correlate/games'
 import { getMedium, isComposed, playableMedia, availableMedia } from '@/lib/correlate/media'
 import { djBrief, djForSession, djsKnowingAny, getDj, type Dj, normalizeDj } from '@/lib/correlate/djs'
-import { parseJsonObject } from '@/lib/correlate/prompt'
+import { JSON_REASONING, parseJsonObject } from '@/lib/correlate/prompt'
 import { normalizeTuning, weightedReplyMedia } from '@/lib/correlate/tuning'
 import { resolveReply } from '@/lib/offerings'
 import type { MediumId, Offering } from '@/lib/correlate/types'
@@ -56,8 +56,25 @@ const MODEL = process.env.LISTEN_MODEL || process.env.CORRELATE_MODEL || 'anthro
 /** Short: one record, one framing, one line of reason. Not a reading. */
 const MAX_TOKENS = 400
 
-/** Same effort the turn route measured as the right trade. See its REASONING_EFFORT. */
-const REASONING_EFFORT = 'low'
+/*
+ * REASONING_EFFORT IS GONE, and it was the bug.
+ *
+ * It read "same effort the turn route measured as the right trade", which was a
+ * reasonable thing to copy and turned out to be the wrong inheritance: the turn
+ * route's measurement was taken at `max_tokens: 2800`, where `effort: 'low'`
+ * leaves real headroom. Four hundred does not. Measured against the live API on
+ * 2026-12-17, ten presses of this route as shipped: **4 of 10 returned usable
+ * JSON**, the rest coming back `finish_reason: 'length'` with empty content.
+ *
+ * That is the primary way into every game — an empty table asks the player to
+ * invent, and this button is the answer to that — failing more than half the
+ * time, and failing *quietly*: the parse fails, the attempt is counted as a
+ * catalogue miss, and the second attempt is told "that did not find anything in
+ * the catalogue", which is a sentence about a search that never happened.
+ *
+ * See `JSON_REASONING` in lib/correlate/prompt.ts for the measurement and for why
+ * the turn route still keeps its own setting.
+ */
 
 const TIMEOUT_MS = 30_000
 
@@ -219,7 +236,7 @@ export async function POST(req: NextRequest) {
             { role: 'user', content: userContent },
           ],
           max_tokens: MAX_TOKENS,
-          reasoning: { effort: REASONING_EFFORT },
+          reasoning: JSON_REASONING,
           // Makes OpenRouter return the real cost; see lib/apiCost.ts.
           ...(useOpenRouter ? { usage: { include: true } } : {}),
         }),

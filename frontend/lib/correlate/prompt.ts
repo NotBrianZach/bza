@@ -68,6 +68,59 @@ export interface TurnContext {
  * this fixes — readings that never touch what a work says — starts here.
  */
 /**
+ * The reasoning setting for any correlate route whose answer has to parse.
+ *
+ * ── THE MEASUREMENT ───────────────────────────────────────────────────────
+ *
+ * `CORRELATE_MODEL` is `deepseek/deepseek-v4.1-flash-1017`, and this model does
+ * not merely think *more* than it needs to — on an open-ended request it fails to
+ * converge and spends the entire completion budget on reasoning, returning
+ * `finish_reason: 'length'` and **empty content**. Measured against the live API
+ * on 2026-12-17, ten samples per setting, laying a set of three:
+ *
+ *   | reasoning        | usable JSON | latency    |
+ *   |------------------|-------------|------------|
+ *   | `effort: 'low'`  | **5 / 10**  | 9.0–49.2s  |
+ *   | disabled         | **10 / 10** | 1.4–2.3s   |
+ *
+ * The failures are not a function of how hard the request is. The same prompt
+ * that returned a clean set at `max_tokens: 2800` returned nothing on the next
+ * sample, and raising the cap to 3400 produced 3400 reasoning tokens and no
+ * content — so a bigger budget buys a longer failure, not a better answer.
+ *
+ * Four rulings on a fixed set, same comparison:
+ *
+ *   | reasoning        | correct verdicts |
+ *   |------------------|------------------|
+ *   | `effort: 'low'`  | 2 / 4 (two truncated to nothing) |
+ *   | disabled         | **4 / 4**, ~1s each              |
+ *
+ * Quality does not drop with it off — it rises, because a truncated answer has no
+ * quality at all. With reasoning disabled the referee correctly awarded `other`
+ * to a real second thread and explained why it was "a genuine second thread, not
+ * a near miss", which is exactly what the persona asks for and what the truncated
+ * attempts never got to say.
+ *
+ * ── WHY THE TURN ROUTE DOES NOT USE THIS ──────────────────────────────────
+ *
+ * app/api/correlate/turn keeps `effort: 'low'` deliberately and must keep it. Its
+ * own measurement found that with reasoning disabled it answered a move with the
+ * move itself — the one record `inPlay` forbids — so there the 3.6s is not really
+ * 3.6s, because that answer costs a retry. That reasoning is specific to choosing
+ * a *reply* against an exclusion set and does not reach the routes here, whose
+ * output is a set of search queries, a committed sentence, or a verdict from a
+ * closed list. Two different trades, measured separately, and this constant is
+ * deliberately not applied to that file.
+ *
+ * ── HOW TO USE IT ─────────────────────────────────────────────────────────
+ *
+ * Spread into the request body. `max_tokens` is then a bound on the *answer*
+ * rather than a budget a model can spend on itself, so it can be small and honest
+ * — a few hundred tokens of JSON.
+ */
+export const JSON_REASONING = { enabled: false } as const
+
+/**
  * What a turn's move *was*, for a log line: a record, a set, or a guess.
  *
  * Three shapes rather than one, because `move_offering` is nullable — see the

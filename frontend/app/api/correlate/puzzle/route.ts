@@ -4,7 +4,7 @@ import { logProviderCall } from '@/lib/apiCost'
 import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 import { getGame, isPuzzle } from '@/lib/correlate/games'
 import { availableMedia, getMedium, isComposed, playableMedia } from '@/lib/correlate/media'
-import { parseJsonObject } from '@/lib/correlate/prompt'
+import { JSON_REASONING, parseJsonObject } from '@/lib/correlate/prompt'
 import { buildGraph, defaultParent, offeringIdsAlong, pathTo } from '@/lib/correlate/graph'
 import { modeAlong } from '@/lib/correlate/switching'
 import { normalizeTuning, weightedReplyMedia } from '@/lib/correlate/tuning'
@@ -62,13 +62,18 @@ import { serverData } from '@/lib/supabaseSchema'
 const MODEL = process.env.LISTEN_MODEL || process.env.CORRELATE_MODEL || 'anthropic/claude-haiku-4-5'
 
 /**
- * Four records, four framings and a sentence. Wider than the opening route's 400
- * because it is up to four of what that route returns one of, plus the thread.
+ * Four records, four framings and a sentence — a bound on the answer, not a
+ * budget the model may spend on itself. See `JSON_REASONING`: with reasoning
+ * disabled the whole response measures ~500 characters, so this is generous.
+ *
+ * It was 900 *with* reasoning at `effort: 'low'`, which is how this route shipped
+ * broken: the model spent 900 of 900 completion tokens thinking and returned
+ * empty content, so every press reported "the records it reached for were not in
+ * the catalogues" — a sentence about a catalogue miss that had nothing to do with
+ * what went wrong. Raising the cap did not help; 3400 produced 3400 reasoning
+ * tokens and no answer.
  */
 const MAX_TOKENS = 900
-
-/** Same trade the turn route measured. See its REASONING_EFFORT. */
-const REASONING_EFFORT = 'low'
 
 const TIMEOUT_MS = 45_000
 
@@ -259,7 +264,7 @@ export async function POST(req: NextRequest) {
             { role: 'user', content: userContent },
           ],
           max_tokens: MAX_TOKENS,
-          reasoning: { effort: REASONING_EFFORT },
+          reasoning: JSON_REASONING,
           // OpenRouter only. Sending it to OpenAI is a 400 — see lib/apiCost.ts.
           ...(useOpenRouter ? { usage: { include: true } } : {}),
         }),

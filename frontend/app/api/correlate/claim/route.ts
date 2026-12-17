@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { logProviderCall } from '@/lib/apiCost'
 import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 import { getGame } from '@/lib/correlate/games'
-import { buildClaimPrompt, parseJsonObject } from '@/lib/correlate/prompt'
+import { JSON_REASONING, buildClaimPrompt, parseJsonObject } from '@/lib/correlate/prompt'
 import { buildGraph } from '@/lib/correlate/graph'
 import { activeBranch } from '@/lib/correlate/switching'
 import type { CorrelationTurn } from '@/lib/correlate/types'
@@ -151,6 +151,11 @@ export async function POST(req: NextRequest) {
         { role: 'user', content: buildClaimPrompt({ game, from, to, note }) },
       ],
       max_tokens: 700,
+      // See JSON_REASONING. This route sent no reasoning parameter at all, which
+      // means the provider default — and the default is unbounded, which is the
+      // one setting this model demonstrably cannot be trusted with on a response
+      // that has to parse.
+      reasoning: JSON_REASONING,
       // Makes OpenRouter return the real cost; see lib/apiCost.ts.
       ...(useOpenRouter ? { usage: { include: true } } : {}),
       // No `temperature`. Claude Sonnet 5 rejects a non-default value, so

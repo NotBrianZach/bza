@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { logProviderCall } from '@/lib/apiCost'
 import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 import { getGame, isPuzzle } from '@/lib/correlate/games'
-import { parseJsonObject } from '@/lib/correlate/prompt'
+import { JSON_REASONING, parseJsonObject } from '@/lib/correlate/prompt'
 import { buildGraph, childrenOf, pathTo } from '@/lib/correlate/graph'
 import { modeAlong } from '@/lib/correlate/switching'
 import {
@@ -215,6 +215,9 @@ export async function POST(req: NextRequest) {
           { role: 'user', content: buildRulingPrompt({ items, commonality, guess }) },
         ],
         max_tokens: MAX_TOKENS,
+        // See JSON_REASONING: unbounded reasoning on this model truncated two of
+        // four rulings to nothing, and disabling it made all four correct.
+        reasoning: JSON_REASONING,
         // OpenRouter only. Sending it to OpenAI is a 400 — see lib/apiCost.ts.
         ...(useOpenRouter ? { usage: { include: true } } : {}),
       }),

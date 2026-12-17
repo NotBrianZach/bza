@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { logProviderCall } from '@/lib/apiCost'
 import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 import { getGame } from '@/lib/correlate/games'
-import { buildClosingPrompt, parseJsonObject, type TurnContext } from '@/lib/correlate/prompt'
+import { JSON_REASONING, buildClosingPrompt, parseJsonObject, type TurnContext } from '@/lib/correlate/prompt'
 import {
   buildGraph, defaultParent, pathTo, worldFor,
 } from '@/lib/correlate/graph'
@@ -206,6 +206,8 @@ export async function POST(req: NextRequest) {
           // said *per turn*, and this is one piece of writing per game — a player
           // who asked for terse turns did not ask for a terse ending.
           max_tokens: 1200,
+          // See JSON_REASONING. Same unbounded default as the claim route had.
+          reasoning: JSON_REASONING,
           // Makes OpenRouter return the real cost; see lib/apiCost.ts.
           ...(useOpenRouter ? { usage: { include: true } } : {}),
           // No `temperature`. Claude Sonnet 5 rejects a non-default value, so
