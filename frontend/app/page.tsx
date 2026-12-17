@@ -24,12 +24,13 @@ import ReadingStreaks from '@/components/ReadingStreaks'
 import DiveBackIn from '@/components/DiveBackIn'
 import HomeFeedSection from '@/components/HomeFeedSection'
 import CorrelationGamesSection from '@/components/correlate/CorrelationGamesSection'
+import ConnectSection from '@/components/connect/ConnectSection'
 import MathPracticeSection from '@/components/concepts/MathPracticeSection'
 import SuggestedFeedSection from '@/components/suggest/SuggestedFeedSection'
 import { getPinnedFeeds, savePinnedFeeds, PinnedFeed } from '@/lib/pinnedFeeds'
 import { AUTO_COVER_KEY } from '@/lib/queries/images'
 
-type SectionId = 'streaks' | 'revisit' | 'diveback' | 'games' | 'practice' | 'books' | 'feeds' | 'suggested' | 'classics'
+type SectionId = 'streaks' | 'revisit' | 'diveback' | 'games' | 'practice' | 'books' | 'feeds' | 'suggested' | 'classics' | 'meet'
 
 /**
  * Read, Play, Learn — the three things this app does.
@@ -46,7 +47,7 @@ type SectionId = 'streaks' | 'revisit' | 'diveback' | 'games' | 'practice' | 'bo
  * concept for three items, and the Customize panel already labels which band
  * each section belongs to, which is the part that was actually confusing.
  */
-type GroupId = 'read' | 'play' | 'learn'
+type GroupId = 'read' | 'play' | 'learn' | 'connect'
 const GROUPS: {
   id: GroupId
   label: string
@@ -163,6 +164,21 @@ const GROUPS: {
     ],
     empty: 'Nothing due right now.',
   },
+  {
+    id: 'connect', label: 'Connect',
+    blurb: 'work out where a group should meet, and what to do when you get there',
+    /*
+     * The first band that is about more than one person.
+     *
+     * Read, Play and Learn are all somebody alone with a text. This one is a
+     * group deciding something together, and the hard part is not
+     * understanding anything — it is that "the midpoint" has three different
+     * answers depending on what the group means by fair, and somebody has to
+     * choose between them.
+     */
+    links: [{ label: 'Meeting planner', href: '/connect' }],
+    empty: 'Nothing planned.',
+  },
 ]
 const BAND_KEY = 'bza-home-band'
 /**
@@ -191,6 +207,7 @@ const SECTION_GROUP: Record<SectionId, GroupId> = {
   classics: 'read',
   games: 'play',
   practice: 'learn',
+  meet: 'connect',
 }
 interface SectionConfig { id: SectionId; label: string; visible: boolean }
 const DEFAULT_SECTIONS: SectionConfig[] = [
@@ -211,6 +228,10 @@ const DEFAULT_SECTIONS: SectionConfig[] = [
   // the end, so anyone with a stored layout gets this appended rather than
   // losing their order — no migration, and nobody has to clear localStorage.
   { id: 'practice', label: 'Maths Practice', visible: true },
+  // Connect's only section so far. getHomeLayout() sorts ids it has never
+  // seen to the END, so everybody with a stored layout gets this appended
+  // rather than losing their order — no migration, nobody clears anything.
+  { id: 'meet', label: 'Meet Halfway', visible: true },
   // Above "My Feeds": the digest is the answer to "what should I read", and the
   // pinned feeds are what you turn to after. getHomeLayout() sorts ids it has
   // never seen to the end, so anyone with a stored layout gets this appended
@@ -691,6 +712,10 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
           // Shown to signed-out visitors too: the games need no account to read
           // about, and the section hands off to /play, which makes an anonymous
           // session on load.
+          if (section.id === 'meet') return (
+            <ConnectSection key="meet" />
+          )
+
           if (section.id === 'games') return (
             <CorrelationGamesSection key="games" isAuthenticated={isAuthenticated} />
           )
