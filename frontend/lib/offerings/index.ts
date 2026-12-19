@@ -22,7 +22,6 @@ import { OfferingError } from './shared'
 import { lookupMusic, resolveMusic, searchMusic } from './music'
 import { lookupArtwork, resolveArtwork, searchArtwork } from './artwork'
 import { lookupPassage, resolvePassage, searchPassages } from './passage'
-import { lookupScene, resolveScene, searchScenes } from './scene'
 import { isKnowledge, lookupKnowledge, resolveKnowledge, searchKnowledge } from './knowledge'
 import { composeOffering, type ComposedInput } from './composed'
 import { composeOpen } from './open'
@@ -78,13 +77,14 @@ export async function searchOfferings(
   switch (medium) {
     case 'music':   return searchMusic(q, limit)
     case 'artwork': return searchArtwork(q, limit)
-    case 'scene':   return searchScenes(q, limit)
     case 'passage':
       if (!ctx.userId) throw new OfferingError('Sign in to offer a passage from your library.', 401, 'Your library')
       return searchPassages(ctx.userId, q, limit)
     default:
-      // The knowledge media share one resolver and differ only by scope, so they
-      // are matched by predicate rather than by four near-identical cases.
+      // Everything Wikipedia answers shares one resolver and differs only by scope,
+      // so it is matched by a predicate rather than by five near-identical cases.
+      // `scene` is in that set now and is NOT a knowledge medium — see the scope
+      // comment in ./knowledge.ts on why the predicate is a dispatch switch only.
       if (isKnowledge(medium)) return searchKnowledge(medium, q, limit)
       // Composed media have nothing to search. Returning empty rather than
       // throwing keeps a picker that asks every enabled medium simple.
@@ -107,7 +107,6 @@ export async function lookupOffering(
   switch (medium) {
     case 'music':   return lookupMusic(id)
     case 'artwork': return lookupArtwork(id)
-    case 'scene':   return lookupScene(id)
     case 'passage':
       if (!ctx.userId) return null
       return lookupPassage(ctx.userId, id)
@@ -202,7 +201,6 @@ export async function resolveReply(
   switch (plan.medium) {
     case 'music':   found = await resolveMusic(query, exclude); break
     case 'artwork': found = await resolveArtwork(query, exclude); break
-    case 'scene':   found = await resolveScene(query, exclude); break
     case 'passage':
       found = ctx.userId ? await resolvePassage(ctx.userId, query, exclude) : null
       break

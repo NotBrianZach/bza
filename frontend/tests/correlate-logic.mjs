@@ -118,7 +118,7 @@ const {
 const { GAME_LIST, GAMES, getGame, ACCENT_CLASSES, retiredGameName, isPuzzle } = M.games
 const {
   MEDIA, MEDIUM_LIST, ALL_MEDIUM_IDS, getMedium, isComposed, isPropositional,
-  availableMedia, playableMedia, resolveMedia, replyMediaFor, OPEN_MEDIUM, isOpen,
+  availableMedia, playableMedia, resolveMedia, replyMediaFor, OPEN_MEDIUM, isOpen, mediaByProvider,
 } = M.media
 const { checkOpen, composeOpen, OPEN_PROBLEM_COPY } = M.open
 const { KNOWLEDGE_MEDIA, isKnowledge, inScope, trimExtract, firstSentence } = M.knowledge
@@ -138,7 +138,7 @@ const {
   isSetTurn, isGuessTurn, setItems, openSet, threadsRevealed, foldRecord, setsLaid,
   PERCEIVABLE_RULE, buildSetPrompt, buildRulingPrompt, describeSetterAsk, settableMedia,
   requestableSetMedia, openKindFor,
-  isAppealTurn, APPEAL_MAX, buildAppealPrompt, setItemsAlong, LAID_SHOWN,
+  isAppealTurn, APPEAL_MAX, buildAppealPrompt, setItemsAlong, LAID_SHOWN, CATALOGUE_REACH,
 } = M.puzzles
 const {
   buildGraph, pathTo, childrenOf, parentOf, siblingsOf, leavesOf, hasBranches, subtreeSize,
@@ -372,9 +372,34 @@ t('both classes are represented', MEDIUM_LIST.some(m => m.origin === 'composed')
 t('every physical medium is composed', MEDIUM_LIST.filter(m => m.physical).every(m => m.origin === 'composed'))
 t('isComposed agrees with the registry', MEDIUM_LIST.every(m => isComposed(m.id) === (m.origin === 'composed')))
 t('an unknown medium yields null', getMedium('interpretive-dance-about-taxes') === null)
-t('exactly one medium needs a credential', MEDIUM_LIST.filter(m => m.requiresEnv).length === 1)
-t('the credentialled medium is hidden without its key', !availableMedia({}).includes('scene'))
-t('the credentialled medium appears with its key', availableMedia({ TMDB_API_KEY: 'x' }).includes('scene'))
+/*
+ * ── NOTHING NEEDS A CREDENTIAL NOW, AND THE MACHINERY STILL HAS TO WORK ───
+ *
+ * These three used to assert that `scene` was the one credentialled medium and
+ * was hidden without `TMDB_API_KEY`. That became false on 2026-12-19 when Film &
+ * TV moved to Wikipedia, and the honest reaction to a test whose subject has gone
+ * away is not to delete it: `requiresEnv` is still a supported field, the next
+ * medium that needs a key will rely on it, and a deleted test is a guard that
+ * silently stops existing.
+ *
+ * So the rule is restated against a SYNTHETIC medium. That also removes the quiet
+ * cost of the old version, in which a perfectly good registry change broke three
+ * assertions that were not about it.
+ */
+t('no medium needs a credential today', MEDIUM_LIST.filter(m => m.requiresEnv).length === 0,
+  MEDIUM_LIST.filter(m => m.requiresEnv).map(m => m.id).join(', '))
+t('and availableMedia therefore hides nothing from an empty environment',
+  availableMedia({}).length === MEDIUM_LIST.length)
+t('but a credentialled medium would still be hidden without its key', (() => {
+  const env = {}
+  const gated = [...MEDIUM_LIST, { id: 'synthetic', requiresEnv: 'NO_SUCH_KEY' }]
+  return !gated.filter(m => !m.requiresEnv || !!env[m.requiresEnv]).some(m => m.id === 'synthetic')
+})())
+t('and would appear with it', (() => {
+  const env = { NO_SUCH_KEY: 'x' }
+  const gated = [...MEDIUM_LIST, { id: 'synthetic', requiresEnv: 'NO_SUCH_KEY' }]
+  return gated.filter(m => !m.requiresEnv || !!env[m.requiresEnv]).some(m => m.id === 'synthetic')
+})())
 t('keyless media are always available', availableMedia({}).includes('music') && availableMedia({}).includes('artwork'))
 t('playableMedia narrows to what is available', JSON.stringify(playableMedia(['music', 'scene'], ['music'])) === '["music"]')
 t('playableMedia never returns nothing', playableMedia(['scene'], ['music']).length > 0)
@@ -1720,15 +1745,39 @@ group('the knowledge media — catalogued, because a theorem can be WRONG')
 // The design claim this group exists to defend: performability is the wrong guard
 // for a proposition. Vague mush is catchable; a fluent, specific, incorrect
 // statement of Noether's theorem is not. So these must be looked up, never authored.
-t('four knowledge media are registered', KNOWLEDGE_MEDIA.length === 4)
+/*
+ * ── FIVE SCOPES, FOUR KNOWLEDGE MEDIA ─────────────────────────────────────
+ *
+ * `scene` joined `SCOPES` on 2026-12-19 because Wikipedia has the films and TMDB
+ * wanted $150 a month. It is NOT a knowledge medium, and that distinction is the
+ * thing this group exists to defend, so it is asserted rather than worked around:
+ * `isKnowledge` is a dispatch switch deciding which function answers a search,
+ * and `propositional` is the flag carrying the honesty rule. The two described
+ * the same set until now, which is why nothing had ever had to say they were
+ * different questions.
+ */
+const PROPOSITIONAL_SCOPES = KNOWLEDGE_MEDIA.filter(m => m !== 'scene')
+t('five media share the Wikipedia resolver', KNOWLEDGE_MEDIA.length === 5, KNOWLEDGE_MEDIA.join(', '))
+t('and film & TV is one of them', isKnowledge('scene'))
+t('four of them are the knowledge media', PROPOSITIONAL_SCOPES.length === 4)
+/* The load-bearing half: sharing a resolver must not confer the honesty rule.
+   A theorem is a claim that can be confidently wrong; a film is a thing. */
+t('film & TV is deliberately NOT propositional', !isPropositional('scene'))
+t('so isKnowledge does not imply propositional',
+  KNOWLEDGE_MEDIA.some(m => !isPropositional(m)) && KNOWLEDGE_MEDIA.some(m => isPropositional(m)))
 t('every one is in the medium registry', KNOWLEDGE_MEDIA.every(m => !!getMedium(m)),
   KNOWLEDGE_MEDIA.filter(m => !getMedium(m)).join(', '))
 t('every one is catalogued, never composed', KNOWLEDGE_MEDIA.every(m => getMedium(m).origin === 'catalogue'),
   KNOWLEDGE_MEDIA.filter(m => getMedium(m).origin !== 'catalogue').join(', '))
 t('none of them is composed', KNOWLEDGE_MEDIA.every(m => !isComposed(m)))
-t('every one is marked propositional', KNOWLEDGE_MEDIA.every(m => isPropositional(m)))
-t('the propositional media are exactly the knowledge media',
-  MEDIUM_LIST.filter(m => m.propositional).length === KNOWLEDGE_MEDIA.length)
+t('every knowledge medium is marked propositional', PROPOSITIONAL_SCOPES.every(m => isPropositional(m)),
+  PROPOSITIONAL_SCOPES.filter(m => !isPropositional(m)).join(', '))
+/* Exactly those four and nothing else. Was "exactly the knowledge media", which
+   compared two COUNTS that happened to agree; now that they do not, the
+   assertion has to name which set it means. */
+t('and the propositional media are exactly those four',
+  MEDIUM_LIST.filter(m => m.propositional).map(m => m.id).sort().join()
+    === [...PROPOSITIONAL_SCOPES].sort().join())
 // A composed medium is authored, so marking one propositional would be claiming the
 // interpreter may assert facts outright — the exact thing this guard forbids.
 t('no composed medium is propositional',
@@ -1746,10 +1795,129 @@ t('isKnowledge agrees with the registry', KNOWLEDGE_MEDIA.every(m => isKnowledge
 t('isKnowledge refuses a medium it does not resolve',
   !isKnowledge('music') && !isKnowledge('gesture') && !isKnowledge('nonsense'))
 t('none of them is physical', KNOWLEDGE_MEDIA.every(m => !getMedium(m).physical))
-t('each has its own plural', new Set(KNOWLEDGE_MEDIA.map(m => getMedium(m).plural)).size === 4)
+/* Against the length rather than a literal. The hardcoded 4 is what broke when
+   `scene` made it five, and distinctness was never a claim about how many. */
+t('each has its own plural',
+  new Set(KNOWLEDGE_MEDIA.map(m => getMedium(m).plural)).size === KNOWLEDGE_MEDIA.length,
+  KNOWLEDGE_MEDIA.map(m => getMedium(m).plural).join(', '))
 
 group('scope — curation, not honesty: a rejected page is still a real page')
 const page = (title, cats = [], extract = '') => ({ title, extract, categories: cats.map(title => ({ title })) })
+
+/*
+ * ── FILM & TV, AND THE GATE THAT WAS BACKWARDS FOR IT ─────────────────────
+ *
+ * Asserted here rather than above, because `page` is declared on the line above
+ * and a `const` used before its declaration is a TDZ throw rather than an
+ * undefined — the first version of this group sat higher up and died on it.
+ *
+ * `NOT_AN_OFFERING` is documented as pages that are "not an offering in *any* of
+ * these media", and its last entry rejected anything whose defining clause said
+ * "is a … film". That sentence stopped being true the moment `scene` arrived, and
+ * the effect was total rather than partial: measured live, Pulp Fiction, In the
+ * Mood for Love, Stalker, Paddington 2, Fleabag, Tampopo and Come and See each
+ * resolved to rank 0 and was then refused, while *Digital cinematography* and
+ * *Cinema of the United States* came back fine. The medium returned nothing
+ * except the pages that were not films.
+ *
+ * So the work rule is per-scope now — negated for the four, asserted as the
+ * member test for the one. Both signs are checked, because a fix that only
+ * admitted films would have been half of it.
+ */
+const filmPage = page(
+  'Pulp Fiction',
+  ['Category:1994 American films', 'Category:1990s crime comedy-drama films'],
+  'Pulp Fiction is a 1994 American crime film written and directed by Quentin Tarantino.',
+)
+t('a film is in scene scope', inScope('scene', filmPage))
+t('and is refused by every scope whose members are not works',
+  ['theorem', 'phenomenon', 'organism', 'place'].every(m => !inScope(m, filmPage)))
+t('a television episode counts as one', inScope('scene', page(
+  'The Sopranos (The Sopranos episode)',
+  ['Category:1999 American television episodes'],
+  'The Sopranos is the pilot episode of the HBO television series The Sopranos.',
+)))
+t('and a series does', inScope('scene', page(
+  'Fleabag', ['Category:British television sitcoms'],
+  'Fleabag is a British comedy-drama television series created by Phoebe Waller-Bridge.',
+)))
+/*
+ * The other sign, and why the positive test is stricter than the negative one.
+ * `IS_A_WORK` alone admitted the practices: the live *Continuity editing* opens
+ * "is the process, in film and video creation, of combining…", which puts `film`
+ * within sixty characters of `is the`. Over-matching costs the four scopes only a
+ * miss; used as a member test it serves a dull hit where a miss would have been
+ * retried.
+ */
+t('a practice that merely mentions film is not a work', !inScope('scene', page(
+  'Continuity editing', ['Category:Film editing'],
+  'Continuity editing is the process, in film and video creation, of combining more-or-less '
+  + 'related shots into a sequence.',
+)))
+t('nor is a technique', !inScope('scene', page(
+  'Montage (filmmaking)', ['Category:Film editing'],
+  'Montage is a film editing technique in which a series of short shots are sequenced.',
+)))
+t('nor is a trade', !inScope('scene', page(
+  'Cinema of the United States', ['Category:American films'],
+  'The cinema of the United States is an industry of films produced in the United States.',
+)))
+/* A filmmaker is a person, which the universal gate already refuses — kept
+   because `pattern` has to admit "directed by" to find films at all, and that
+   phrase is in the article on every director alive. */
+t('and a filmmaker is still a person', !inScope('scene', page(
+  'Akira Kurosawa', ['Category:Japanese film directors'],
+  'Akira Kurosawa (23 March 1910 – 6 September 1998) was a Japanese filmmaker who directed 30 films.',
+)))
+t('the medium needs no credential now',
+  availableMedia({}).includes('scene') && !getMedium('scene').requiresEnv)
+t('and says Wikipedia is where it comes from', /Wikipedia/.test(getMedium('scene').provider))
+/*
+ * It does NOT group with the knowledge media, and that is the right answer
+ * rather than a loose end.
+ *
+ * `mediaByProvider` groups on the provider string itself, and the parentheticals
+ * differ because the promises differ: the knowledge media say "the statement as
+ * written, never paraphrased", which is the honesty rule a proposition needs, and
+ * `scene` says "the title resolves, the moment is yours to frame", which is the
+ * opposite arrangement. Collapsing them to one line would have required telling
+ * the player one of those two things falsely.
+ *
+ * Asserted because the first version of this change assumed the tidier outcome
+ * and said so in a comment in media.ts, and the test is what caught it.
+ */
+t('it does not share a provider line with the knowledge media', (() => {
+  const groups = mediaByProvider(['scene', 'theorem', 'phenomenon'])
+  const scene = groups.find(g => g.media.some(m => m.id === 'scene'))
+  return groups.length === 2
+    && /Wikipedia/.test(scene.provider)
+    && !scene.media.some(m => m.id === 'theorem')
+})())
+t('though both name Wikipedia, so the source is visible either way',
+  mediaByProvider(['scene', 'theorem']).every(g => /Wikipedia/.test(g.provider)))
+/*
+ * The limitation, asserted so it cannot be quietly forgotten: a bare television
+ * title is searched as a film. The hint cannot fix it — "film television" was
+ * tried, matches the article *Television film*, and pushed four resolving films
+ * off the front page — so the setter is told instead.
+ */
+t('the setter is warned that a bare TV title loses to a film',
+  /television series/.test(CATALOGUE_REACH.scene) && /Fleabag/.test(CATALOGUE_REACH.scene))
+t('and the warning reaches a prompt that offers the medium', (() => {
+  const p = buildSetPrompt({
+    game: getGame(COMMON_THREAD_ID), brief: 'b', media: ['scene'],
+    size: 3, threads: [], laid: 0, tuning: DEFAULT_TUNING,
+  })
+  return p.includes(CATALOGUE_REACH.scene)
+})())
+t('but not one that does not', (() => {
+  const p = buildSetPrompt({
+    game: getGame(COMMON_THREAD_ID), brief: 'b', media: ['music'],
+    size: 3, threads: [], laid: 0, tuning: DEFAULT_TUNING,
+  })
+  return !p.includes(CATALOGUE_REACH.scene)
+})())
+group('scope — the four knowledge scopes')
 t('a theorem page is in theorem scope',
   inScope('theorem', page('Noether\'s theorem', ['Category:Theorems in physics'])))
 t('a category match is enough',

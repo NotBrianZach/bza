@@ -105,11 +105,29 @@ export const MEDIA: Record<MediumId, Medium> = {
     name: 'scene',
     plural: 'Film & TV',
     origin: 'catalogue',
-    provider: 'TMDB (the title resolves, the moment is yours to frame)',
+    /*
+     * Wikipedia, not TMDB, as of 2026-12-19.
+     *
+     * TMDB wanted $150 a month for a commercial product, and `requiresEnv` meant
+     * the medium was hidden whenever the key was absent — which here was always,
+     * so Film & TV shipped and was never once served. Wikipedia has the films,
+     * costs nothing and needs no key, which is why it already backs four other
+     * media. See the `scene` scope in lib/offerings/knowledge.ts for what was
+     * measured before moving, and for why the answer was not "let the interpreter
+     * author films".
+     *
+     * It does NOT collapse into the knowledge media's provider line, and that is
+     * deliberate. `mediaByProvider` groups on this string, and the parentheticals
+     * differ because the promises do: those four say "the statement as written,
+     * never paraphrased", which is the rule a proposition needs, and this one says
+     * the title resolves and the moment is yours. One line would have meant telling
+     * the player one of the two falsely. An earlier draft of this comment claimed
+     * the tidier outcome and a test caught it.
+     */
+    provider: 'Wikipedia (the title resolves, the moment is yours to frame)',
     framingHint: 'Name the moment. A scene is not a catalogue entry, so you have to describe it.',
     searchPlaceholder: 'Search films and series…',
     physical: false,
-    requiresEnv: 'TMDB_API_KEY',
     icon: 'Clapperboard',
   },
 

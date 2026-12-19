@@ -477,6 +477,32 @@ export const CATALOGUE_REACH: Record<string, string> = {
     + 'Nighthawks, Pollock, Warhol and Picasso were all searched for and none of them came back. '
     + 'Naming one does not get you a worse version of the set — it gets you no set at all, because '
     + 'every item has to be found. Reach for the older collections, where this catalogue is deep.',
+  /*
+   * Measured against live Wikipedia on 2026-12-19, through the real resolver,
+   * after `scene` moved off TMDB. Twelve named works, twelve rank-0 hits:
+   * Pulp Fiction, In the Mood for Love, Stalker, Paddington 2, Tampopo, Come and
+   * See, Cinema Paradiso, Seven Samurai, Spirited Away, the Sopranos pilot, The
+   * Wire and a Chernobyl episode. Films are not the artwork catalogue's problem.
+   *
+   * The one real limitation is the one this text exists to pass on: a BARE
+   * television title loses to a film of a similar name, because the scope's search
+   * hint is `film` and nothing in "Fleabag" says otherwise — it came back as
+   * *Hexed (2026 film)*. "The Wire television series" resolved perfectly. Widening
+   * the hint to "film television" was tried and is worse in both directions: it
+   * matches the article *Television film* and pushed four films that had been
+   * resolving off the front page.
+   *
+   * So the fix is a sentence to the setter rather than a change to the hint.
+   */
+  scene:
+    'ABOUT THE FILM & TV CATALOGUE.\n'
+    + 'It is Wikipedia, so it is deep in both and has no copyright horizon — a 2019 series and a '
+    + '1927 silent both resolve. Name the work plainly and it is found.\n'
+    + 'ONE THING TO SAY EXPLICITLY: for television, add "television series" or name the episode. '
+    + 'A bare series title is searched as a film and loses to any film of a similar name — '
+    + '"Fleabag" came back as an unrelated 2026 film, while "The Wire television series" was exact. '
+    + 'An episode page is a better set item than a series page anyway, because this medium\'s '
+    + 'offering is a MOMENT and an episode is nearer to one than seven seasons are.',
 }
 
 /**
@@ -838,6 +864,7 @@ export function buildSetPrompt(opts: {
     mediaLines,
     '',
     ...(media.includes('artwork') ? [CATALOGUE_REACH.artwork, ''] : []),
+    ...(media.includes('scene') ? [CATALOGUE_REACH.scene, ''] : []),
     /*
      * LAST, and the position is the finding rather than a layout choice.
      *

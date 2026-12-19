@@ -17,7 +17,13 @@
  * being. No new class of honesty guard was needed — only the discipline of not
  * reaching for the wrong existing one.
  *
- * Four media, one resolver, because they differ by *scope* rather than by
+ * FIVE media now, and the fifth is not a knowledge medium — `scene` joined this
+ * file because Wikipedia has the films and TMDB wanted $150 a month, not because
+ * a film is a proposition. See the comment on its scope: `isKnowledge` is a
+ * dispatch switch, and `Medium.propositional` is the thing that carries the
+ * honesty rule these four have and it does not.
+ *
+ * Media sharing one resolver, because they differ by *scope* rather than by
  * mechanism. Each scope is a search hint plus a pattern that decides whether a page
  * belongs in it. The pattern is curation, not honesty: a page it rejects is still a
  * real page, it is just not a theorem, and saying "no theorem matched" is better
@@ -110,14 +116,97 @@ const NOT_AN_OFFERING: RegExp[] = [
   // and they are a someone.
   /\b(?:is|are|was|were)\s+(?:a|an|the)?\s*[^.]{0,40}?\b(?:people|peoples|ethnic group|tribe|confederation|dynasty|civilisation|civilization|empire)\b/i,
   /\b(?:peoples|tribes)\b/i,
-  // A made-up thing, or a work. "Geonosis is a desert planet in the fictional
-  // universe of Star Wars" matches the place scope on every word that matters.
+  // A made-up thing. "Geonosis is a desert planet in the fictional universe of
+  // Star Wars" matches the place scope on every word that matters.
   /\bfictional\b/i,
-  /\b(?:is|was)\s+(?:a|an|the)\s+[^.]{0,60}?\b(?:film|movie|novel|novella|album|single|video game|television series|TV series|sitcom|play|musical|opera|comic|manga|anime|episode|franchise)s?\b/i,
 ]
 
+/**
+ * A page about a WORK: a film, a novel, an album, an episode.
+ *
+ * ── IT USED TO BE IN THE LIST ABOVE, AND HAD TO COME OUT ──────────────────
+ *
+ * This was the last entry in `NOT_AN_OFFERING`, which is a list of pages that
+ * are "not an offering in *any* of these media" — and that sentence stopped being
+ * true the moment `scene` arrived. A film is not a theorem, a creature or a
+ * place, and it is exactly what Film & TV is looking for. Measured against live
+ * Wikipedia on 2026-12-19, with the rule still shared: *Pulp Fiction*, *In the
+ * Mood for Love*, *Stalker*, *Paddington 2*, *Fleabag*, *Tampopo* and *Come and
+ * See* all resolved to rank 0 and were then every one of them refused, while
+ * *Digital cinematography* and *Cinema of the United States* came back fine. The
+ * medium returned nothing except the pages that were not films.
+ *
+ * ── THE SAME REGEX, USED IN BOTH DIRECTIONS ──────────────────────────────
+ *
+ * One definition of "this page is about a work", negated for the four scopes
+ * whose members are not works and asserted as the member test for the one whose
+ * members are. That is better than a second list: a looser "does the word *film*
+ * appear" test was tried first and admitted *Academy Award for Best Film
+ * Editing*, *Cinema of the United States* and *Remakes of films by Akira
+ * Kurosawa*, all of which contain the vocabulary and none of which is a work.
+ *
+ * The construction is what carries it. "X is a 1994 American crime film" and "is
+ * the pilot episode of" are a page SAYING WHAT IT IS; an article that merely
+ * mentions films says it somewhere else in the sentence.
+ */
+const IS_A_WORK =
+  /\b(?:is|was)\s+(?:a|an|the)\s+[^.]{0,60}?\b(?:film|movie|novel|novella|album|single|video game|television series|TV series|sitcom|play|musical|opera|comic|manga|anime|episode|franchise)s?\b/i
+
+/**
+ * A process, a trade or an institution named with a work-word inside it.
+ *
+ * ── WHY THE POSITIVE USE IS STRICTER THAN THE NEGATIVE ONE ────────────────
+ *
+ * `IS_A_WORK` alone matched *Continuity editing* — "is the predominant style of
+ * film editing" puts `film` within sixty characters of `is the`, which is all the
+ * regex asks. That costs the four knowledge scopes nothing: over-matching there
+ * only excludes a page they did not want anyway, and a false exclusion is a miss,
+ * which this file is explicit about preferring. Used as `scene`'s MEMBER test the
+ * same looseness is a false inclusion, and a dull hit gets served where a miss
+ * would have been retried.
+ *
+ * So the asymmetry is deliberate and is the point: the sign of the test changes
+ * what a mistake costs, so the positive use carries one extra condition. The work
+ * word has to END the noun phrase — "a 1994 American crime film written and
+ * directed by" keeps it, "a style of film editing" does not.
+ */
+const IS_A_PRACTICE =
+  /\b(?:is|was)\s+(?:a|an|the)\s+(?:[a-z-]+\s+){0,3}?(?:process|style|technique|method|practice|art|craft|field|discipline|industry|term|concept|movement|theory|approach|convention)\b/i
+
+function namesAWork(title: string, opening: string): boolean {
+  const subject = `${title}. ${opening}`
+  if (!IS_A_WORK.test(subject)) return false
+  /*
+   * Measured, twice, and the second measurement is why this reads the way it
+   * does. The first version keyed on the word AFTER the work word — "film
+   * editing", "film industry" — which caught *Continuity editing* as Wikipedia's
+   * first sentence had it in a synthetic fixture and not as the live article
+   * actually opens: "is the process, in film and video creation, of combining
+   * more-or-less related shots". There is no modified work word there at all.
+   *
+   * The reliable signal is the noun immediately after the copula, because that is
+   * where a page says what KIND of thing it is. A work says "is a 1994 American
+   * crime film"; a practice says "is the process", "is the predominant style",
+   * "is a technique". Three adjectives of slack, which covers "is the predominant
+   * style" and "is a widely used technique" without reaching the next clause.
+   *
+   * Checked against the OPENING only, not the title. A film whose title contains
+   * one of these words is still a film, and the defining clause is where the
+   * page commits.
+   */
+  return !IS_A_PRACTICE.test(opening)
+}
+
 const NOT_AN_OFFERING_CATEGORY =
-  /\b\d{4} (?:births|deaths)\b|^Living people$|\b\d{4} films\b|^Fictional |\bfictional\b/i
+  /\b\d{4} (?:births|deaths)\b|^Living people$|^Fictional |\bfictional\b/i
+
+/**
+ * Categories that mark a work, split out of the line above for the reason
+ * `IS_A_WORK` is split out of the list above it: `Category:1994 films` is
+ * disqualifying for four of these media and is the strongest possible signal for
+ * the fifth.
+ */
+const WORK_CATEGORY = /\b\d{4} films\b|\bfilms?\b|\btelevision series\b/i
 
 interface Scope {
   /** Appended to a query that carries no signal of its own, to bias relevance. */
@@ -141,6 +230,15 @@ interface Scope {
    * sentence available.
    */
   rejects: RegExp
+  /**
+   * True for the one scope whose members ARE works — `scene`.
+   *
+   * Everything else here is refused when it turns out to be a film, a novel or an
+   * album, and `inScope` asks this before applying that refusal rather than
+   * keeping the rule in the universal list it used to live in. Absent means false,
+   * so the four knowledge scopes say nothing and keep the behaviour they had.
+   */
+  admitsWorks?: boolean
   /**
    * Whether a page is about a *member* of this scope, given its title and its
    * first sentence.
@@ -292,6 +390,67 @@ function namesAPlace(title: string, opening: string): boolean {
 }
 
 const SCOPES: Record<string, Scope> = {
+  /*
+   * ── FILM & TV, AND WHY IT IS IN THIS FILE AT ALL ──────────────────────────
+   *
+   * It used to be TMDB, keyed on `TMDB_API_KEY`, and `availableMedia` hid the
+   * medium whenever the key was absent — which on this deployment was always, so
+   * the medium shipped and was never once served. The key is $150 a month for a
+   * commercial product, which this is.
+   *
+   * The alternative that suggests itself is to let the interpreter author films,
+   * and it is the wrong one: this is the medium where an invention is most
+   * dangerous, because a fluent, specific, confidently wrong film is the
+   * invented-track failure wearing a new costume and nothing downstream can catch
+   * it. The catalogue miss is the only guard there is.
+   *
+   * Wikipedia has the films. Measured through this resolver on 2026-12-19 —
+   * twelve named works, twelve rank-0 hits, each with categories and a thumbnail:
+   * Pulp Fiction, In the Mood for Love, Stalker (1979), Paddington 2, Tampopo,
+   * Come and See, Cinema Paradiso, Seven Samurai, Spirited Away, the Sopranos
+   * pilot, The Wire and a Chernobyl episode. Ten vocabulary queries — Continuity
+   * editing, film editing, cinematography, film industry, film theory, montage,
+   * Cinema of the United States, New Hollywood, Hollywood, Akira Kurosawa —
+   * returned either nothing or a real film of that name, which is the correct
+   * answer to an ambiguous word.
+   *
+   * That is better coverage than the artwork catalogue manages for its own
+   * medium, where nothing twentieth-century resolves at all (see
+   * `CATALOGUE_REACH` in lib/correlate/puzzles.ts, whose `scene` entry carries
+   * the one limitation worth telling a setter about: a bare television title is
+   * searched as a film and loses to one).
+   *
+   * ── IT IS NOT A KNOWLEDGE MEDIUM, IT ONLY SHARES THEIR RESOLVER ───────────
+   *
+   * `isKnowledge` is true of it now, and that predicate is a dispatch switch and
+   * nothing more — it decides which function answers a search. What makes the
+   * other four propositional is `Medium.propositional` in the registry, which
+   * this one does NOT set and must not: a theorem is a claim that can be
+   * confidently wrong, and a film is a thing. The "name it, never write out what
+   * it says" instruction those four carry would be meaningless here.
+   *
+   * The Sopranos resolving to an episode rather than the series is the behaviour
+   * wanted rather than a near miss: this medium's offering is a MOMENT, and an
+   * episode is nearer to one than a seven-season series is.
+   */
+  scene: {
+    hint: 'film',
+    pattern: /\bfilms?\b|\bmovie|motion picture|television (?:series|episode|film|programme|program|special)|\bminiseries\b|\bsitcom\b|\banime\b|telenovela|web series|screenplay|directed by|\bepisodes?\b/i,
+    rejects: /^(?:film|films|the film|cinema|movie|movies|motion picture|motion pictures|filmmaking|film ?making|film industry|film production|film theory|film criticism|film genre|genre|television|television series|television show|television programme|television program|tv|tv series|tv show|broadcasting|animation|animated cartoon|anime|cartoon|documentary|documentary film|screenwriting|screenplay|script|cinematography|film editing|montage|director|film director|filmmaker|actor|acting|cast|scene|scenes|shot|sequence|trailer|streaming media|video on demand|box office|hollywood)$/i,
+    /*
+     * The member test matters more here than for the other catalogued media,
+     * because the pattern has to admit "directed by" — the single most reliable
+     * signal a page is about a film — and that phrase appears in the article on
+     * every director, every studio and every film festival. The title-and-opening
+     * test is what keeps those out: *Akira Kurosawa* is "a Japanese filmmaker",
+     * and a filmmaker is not a work.
+     */
+    admitsWorks: true,
+    member: namesAWork,
+    // The registry's `framingHint` says the same thing at more length. This is
+    // the default written onto the offering when nobody framed it.
+    framing: 'The moment, named in words',
+  },
   theorem: {
     hint: 'mathematics theorem',
     pattern: /theorem|lemma|corollar|conjectur|identit|inequalit|axiom|paradox|mathemat|algebra|geometr|topolog|number theory|calculus|probabilit|set theory|proof/i,
@@ -437,6 +596,17 @@ export function inScope(
   if (NOT_AN_OFFERING.some(p => p.test(subject))) return false
   if (categories.some(c => NOT_AN_OFFERING_CATEGORY.test(c))) return false
 
+  /*
+   * A work is disqualifying for four of these media and is the whole subject of
+   * the fifth, so this one question is asked per scope rather than globally. See
+   * `IS_A_WORK`, which is the same regex the `scene` scope uses as its member
+   * test — the only difference between the two media groups here is the sign.
+   */
+  if (!scope.admitsWorks) {
+    if (IS_A_WORK.test(subject)) return false
+    if (categories.some(c => WORK_CATEGORY.test(c))) return false
+  }
+
   const haystack = [title, page.extract ?? '', ...categories].join(' \n ')
   if (!scope.pattern.test(haystack)) return false
 
@@ -491,6 +661,7 @@ function mapPage(medium: MediumId, page: any): Offering | null {
 
 /** What `context` on the card and `offeringLine` in the prompt show for these. */
 const KIND_LABEL: Record<string, string> = {
+  scene: 'film & TV',
   theorem: 'mathematics',
   phenomenon: 'science',
   organism: 'living thing',
