@@ -141,6 +141,7 @@ export function moveLine(t: {
   move_offering: Offering | null
   set_offerings?: Offering[] | null
   guess?: string | null
+  appeal?: string | null
 }): string {
   if (t.move_offering) return offeringLine(t.move_offering)
 
@@ -154,6 +155,19 @@ export function moveLine(t: {
   // a prompt from a path has any business holding a committed answer, and on a
   // ruled turn the reading beside this line already carries what was revealed.
   if (t.guess) return `a guess at what that set shared: "${t.guess}"`
+
+  /*
+   * After the guess, because an appeal turn has no guess on it and would fall
+   * straight through to "nothing recorded" — which is this function's own stated
+   * failure mode, named in the close route's comment: a missing column here turns
+   * into a prompt that says nothing rather than into an error anybody notices.
+   *
+   * Described as an argument rather than quoted as a move, because that is what
+   * it is. The guess it disputes is on the turn before this one in the same path,
+   * so a reading built from the path has both; repeating it here would make one
+   * exchange read as two attempts at the set.
+   */
+  if (t.appeal) return `an argument that the ruling on that guess was wrong: "${t.appeal}"`
 
   return 'nothing recorded'
 }

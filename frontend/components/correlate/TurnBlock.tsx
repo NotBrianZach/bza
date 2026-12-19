@@ -7,7 +7,8 @@ import {
 } from 'lucide-react'
 import { getMedium } from '@/lib/correlate/media'
 import { RELATIONS } from '@/lib/correlate/relations'
-import type { TurnGraph } from '@/lib/correlate/graph'
+import { childrenOf, type TurnGraph } from '@/lib/correlate/graph'
+import { isAppealTurn, isGuessTurn, normalizeVerdict } from '@/lib/correlate/puzzles'
 import { isSelfReply } from '@/lib/correlate/continuation'
 import { isStationTurn, STATION_TURN_LINE } from '@/lib/correlate/station'
 import type { CorrelationClaim, CorrelationTurn } from '@/lib/correlate/types'
@@ -30,7 +31,7 @@ import { useSelectionIn } from './useSelectionIn'
  */
 export default function TurnBlock({
   turn, graph, player, accentText, accentChip, isFocus, onFocus, playedAs,
-  claims = [], graphIndexOf, onClaim, gameName,
+  claims = [], graphIndexOf, onClaim, gameName, onAppeal, appealing,
 }: {
   turn: CorrelationTurn
   graph: TurnGraph
@@ -57,6 +58,19 @@ export default function TurnBlock({
   graphIndexOf?: (id: string) => number | null
   /** Open the claim form from this turn. Absent when a claim is not possible here. */
   onClaim?: () => void
+  /**
+   * Argue with the ruling on this turn. Absent when arguing is not possible —
+   * which the board decides by not passing it, the same way `onFocus` withholds
+   * the answer control from a read-only rendering.
+   *
+   * The board owns the absence because the one part of the question this
+   * component cannot answer is whether the game is still live; everything else —
+   * is this a ruled guess, has it been argued already — is a fact about the graph
+   * and is decided below, where the graph is.
+   */
+  onAppeal?: (guessTurnId: string, argument: string) => void
+  /** True while THIS ruling is being argued, not while any of them is. */
+  appealing?: boolean
 }) {
   /**
    * Whose move this was.
@@ -99,6 +113,23 @@ export default function TurnBlock({
    * would otherwise go through `OfferingCard offering={null}`.
    */
   if (isPuzzleTurn(turn)) {
+    /*
+     * Whether this ruling can still be argued with — two facts about the graph
+     * and nothing about the session.
+     *
+     * A ruled guess, and no child carrying an argument. The second clause is the
+     * one-appeal rule and it is asked here rather than in `PuzzleBlock` because
+     * `PuzzleBlock` is handed one row: a component that was given the graph only
+     * to answer this would be given it only to answer this.
+     *
+     * Written against the verdict rather than against being a guess turn, because
+     * a guess row exists only once a ruling has been written onto it and an
+     * unruled one would have nothing to dispute. Both routes already guarantee
+     * that; the check states it rather than relying on it.
+     */
+    const appealable = isGuessTurn(turn)
+      && normalizeVerdict(turn.guess_verdict) !== null
+      && !childrenOf(graph, turn.id).some(isAppealTurn)
     return (
       <PuzzleBlock
         turn={turn}
@@ -107,6 +138,9 @@ export default function TurnBlock({
         accentChip={accentChip}
         isFocus={isFocus}
         onFocus={onFocus}
+        appealable={appealable}
+        onAppeal={onAppeal}
+        appealing={appealing}
       />
     )
   }

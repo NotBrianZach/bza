@@ -239,6 +239,34 @@ export function isGuessTurn(turn: CorrelationTurn): boolean {
   return typeof turn.guess === 'string' && turn.guess.trim().length > 0
 }
 
+/**
+ * A turn that argued with the ruling on its parent.
+ *
+ * Read off the column, like `isSetTurn` and `isGuessTurn` above and for the rule
+ * this file follows throughout: a row either carries an argument or it does not,
+ * and asking the graph instead would make the answer depend on how much of the
+ * tree a caller happened to load.
+ *
+ * It is NOT a guess turn and the two predicates are deliberately disjoint — an
+ * appeal leaves `guess` null, because the guess being argued about has not moved
+ * and lives on the parent row. Anything that wants "what did the player name
+ * here" wants the parent; anything that wants "what verdict stands" wants this.
+ */
+export function isAppealTurn(turn: CorrelationTurn): boolean {
+  return typeof turn.appeal === 'string' && turn.appeal.trim().length > 0
+}
+
+/**
+ * How long an argument may be.
+ *
+ * Longer than a guess, which is capped at 400 because past that it is a *list* of
+ * guesses and a referee handed six candidate threads will find one defensible.
+ * An argument has the opposite failure: it is one claim with reasons under it, so
+ * the cap is there to stop an essay rather than to stop a list, and it is set
+ * where two or three real paragraphs fit and a wall of text does not.
+ */
+export const APPEAL_MAX = 1200
+
 /** The items on a set turn, or an empty list on anything else. */
 export function setItems(turn: CorrelationTurn | null): Offering[] {
   return turn && isSetTurn(turn) ? turn.set_offerings as Offering[] : []
@@ -281,9 +309,34 @@ export function threadsRevealed(path: CorrelationTurn[]): string[] {
  */
 export function foldRecord(path: CorrelationTurn[]): Record<PuzzleVerdict, number> {
   const record: Record<PuzzleVerdict, number> = { holds: 0, other: 0, thin: 0, no: 0 }
+  /*
+   * ── ONE SET, ONE OUTCOME, THE LATEST ONE ──────────────────────────────────
+   *
+   * Summing every verdict was right while a set could carry at most one. An
+   * appealed set carries two — the original ruling on the guess turn and the
+   * re-ruling on its child — and both are real rows that both have to survive,
+   * because the original is half of what the player disputed. Counting both would
+   * make one set contribute twice to a tally of how the player is doing, and a
+   * player who appealed a `no` into a `holds` would read as having answered two
+   * sets, one wrongly.
+   *
+   * So an appeal REPLACES rather than adds. Looked up by `parent_turn_id` rather
+   * than by position, even though a path is an ancestor chain in which the parent
+   * is always the element before: the lookup says what the rule is, and the
+   * position says what the data structure happens to be. See migration 86.
+   */
   for (const turn of path) {
     const verdict = normalizeVerdict(turn.guess_verdict)
-    if (verdict) record[verdict] += 1
+    if (!verdict) continue
+    if (isAppealTurn(turn)) {
+      const parent = path.find(t => t.id === turn.parent_turn_id)
+      const overturned = parent ? normalizeVerdict(parent.guess_verdict) : null
+      // Guarded rather than assumed. An appeal whose parent is not on this path
+      // cannot happen through the route, and a decrement on a count of zero would
+      // put a negative number in front of the player if it ever did.
+      if (overturned && record[overturned] > 0) record[overturned] -= 1
+    }
+    record[verdict] += 1
   }
   return record
 }
@@ -871,4 +924,138 @@ export function buildRulingPrompt(opts: {
     '',
     'The ruling is the part the player is owed. Write it to them, not about them.',
   ].join('\n')
+}
+
+/**
+ * Re-rule a guess, with the player's argument against the first ruling in front
+ * of the referee.
+ *
+ * ── WHAT MAKES THIS HARD, AND WHY IT IS NOT A SECOND GUESS ────────────────
+ *
+ * The player has seen the answer. `revealed_commonality` is written onto the
+ * guess turn at the moment it is ruled, win or lose, because a mode that withheld
+ * the answer on a miss would be one where being wrong teaches nothing — and that
+ * means by the time anybody appeals, the committed thread is on the board and in
+ * the player's hands.
+ *
+ * So the one thing this prompt has to refuse is the argument that is really a new
+ * guess: "actually what I meant was <the revealed thread>". That is not a dispute
+ * about a ruling, it is the answer being typed in after the fact, and it is the
+ * exact cheat the guess route's one-ruling-per-set check was built to stop. The
+ * refusal is stated here rather than guarded in code because no code can tell a
+ * restatement from a reading — only something that has both sentences in front of
+ * it can.
+ *
+ * The honest dispute is narrow and worth having: the player claims the words they
+ * ALREADY SAID deserved a different verdict, and the referee reads those same
+ * words again knowing what they were pointing at. A referee ruling in one pass on
+ * one sentence of prose gets the grain wrong sometimes, which the four verdicts
+ * concede by existing.
+ *
+ * ── IT MAY GO DOWN, AND IS TOLD SO ────────────────────────────────────────
+ *
+ * Said explicitly, and the reason is a measured failure mode of the first version
+ * rather than a stance: a referee told only "reconsider" reconsiders upward, every
+ * time, because an argument is an argument. Naming the downward move as available
+ * is what makes the re-reading a reading rather than a concession — and it is what
+ * makes the button honest, since the interface warns about exactly this.
+ *
+ * ── THE ORIGINAL RULING IS SHOWN, NOT HIDDEN ──────────────────────────────
+ *
+ * The alternative — re-rule blind, from the set and the guess alone — was the
+ * first thing tried and it is worse, because it is not an appeal: it answers "what
+ * would a second referee have said", which is a coin, not a judgement, and gives
+ * the player no reason to have written anything. The argument is a reply TO a
+ * ruling and is unreadable without it.
+ */
+export function buildAppealPrompt(opts: {
+  items: Offering[]
+  commonality: string
+  /** The guess as it was made. It is not re-made and cannot be. */
+  guess: string
+  /** The verdict being disputed. */
+  verdict: PuzzleVerdict
+  /** The ruling the player is arguing with, verbatim. */
+  ruling: string
+  /** What the player said against it. */
+  appeal: string
+  /** `tuning.notes` as it stood on the SET turn — see `buildRulingPrompt`. */
+  direction?: string
+}): string {
+  const { items, commonality, guess, verdict, ruling } = opts
+  const appeal = (opts.appeal ?? '').trim().replace(/\s+/g, ' ').slice(0, APPEAL_MAX)
+  const direction = (opts.direction ?? '').trim().replace(/\s+/g, ' ').slice(0, NOTES_MAX)
+
+  return [
+    'You ruled on a guess. The player disagrees and has said why. Rule again.',
+    '',
+    'THE SET',
+    ...items.map((o, i) => `  ${i + 1}. ${offeringLine(o)}`),
+    '',
+    'THE THREAD IT WAS LAID FOR, committed before the player saw the set:',
+    `  ${commonality}`,
+    '',
+    'WHAT THE PLAYER NAMED — fixed, and not re-made by anything below:',
+    `  ${guess}`,
+    '',
+    'HOW YOU RULED IT:',
+    `  ${verdict} — ${ruling}`,
+    '',
+    'WHAT THE PLAYER SAYS AGAINST THAT:',
+    `  ${appeal}`,
+    '',
+    direction
+      ? 'WHAT THE PLAYER ASKED THE SETTER FOR, BEFORE ANY OF THIS:\n'
+        + `  "${direction}"\n`
+        + '  Shown for the one reason it was shown the first time: a guess that merely names the '
+        + 'subject the player supplied has not found a thread, and an argument that it did does not '
+        + 'make it one. It is not grounds for leniency.'
+      : '',
+    PERCEIVABLE_RULE,
+    '',
+    'THE ONE THING THIS IS NOT.',
+    '',
+    'The player has already been told what the set was laid for — the thread above is in their '
+    + 'hands, which is why they can argue about it at all. So an argument that amounts to "what I '
+    + 'meant was <the committed thread>" is not a dispute, it is the answer read back after the '
+    + 'fact, and it earns nothing: the words being ruled on are the ones in WHAT THE PLAYER NAMED '
+    + 'and those cannot change. Ask whether THOSE words deserved a different verdict. If the '
+    + 'argument is mostly a restatement of the revealed thread, say so plainly and leave the '
+    + 'verdict where it was.',
+    '',
+    'WHAT A GOOD ARGUMENT LOOKS LIKE, so you can recognise one.',
+    '',
+    '  · The words they used mean more than you read them as meaning, and they show which part of '
+    + '    the set they were pointing at.',
+    '  · What they named does run through every item, including the one you thought it missed, and '
+    + '    they say how it runs through that one.',
+    '  · You and they are describing the same perception in different vocabularies, and they '
+    + '    demonstrate the overlap rather than asserting it.',
+    '  · The grain was wrong rather than the region — what they named is not weaker than what is '
+    + '    there, and they show what it does that your reading left out.',
+    '',
+    'INSISTENCE IS NOT AN ARGUMENT. "It obviously does" and a restated guess with more adjectives '
+    + 'are the same submission twice, and a referee that moves on volume is not a referee. Being '
+    + 'annoyed is not evidence, and neither is being right about a different set.',
+    '',
+    'YOU MAY MOVE IT EITHER WAY, INCLUDING DOWN. Re-reading in good faith sometimes shows a first '
+    + 'ruling was generous — a guess you called `other` that holds for only two of three items was '
+    + 'always `thin`, and saying so now is more honest than leaving it. Do not go looking for a '
+    + 'reason to lower it, and do not refuse to when the re-reading finds one. Leaving the verdict '
+    + 'exactly where it was is a full answer and often the right one.',
+    '',
+    'RULE IT AS ONE OF THE SAME FOUR.',
+    '',
+    '  holds — they named the thread it was laid for, in whatever words.',
+    '  other — not that thread, but what they named genuinely runs through EVERY item.',
+    '  thin  — the right region, the wrong grain, or true of the set but barely.',
+    '  no    — it does not run through the set.',
+    '',
+    'Answer with JSON and nothing else:',
+    '{"verdict":"holds|other|thin|no","ruling":"<one or two sentences to the player: what you make '
+    + 'of their argument, and why the verdict moved or did not>"}',
+    '',
+    'Address the argument they actually made. A re-ruling that repeats the first ruling without '
+    + 'answering them is the thing this exists to stop, whether or not the verdict changes.',
+  ].filter(Boolean).join('\n')
 }

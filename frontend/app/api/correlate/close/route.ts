@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
       // recorded" — see `moveLine` in lib/correlate/prompt.ts, which is where a
       // missing column turns into a prompt that says nothing rather than into an
       // error anybody would notice.
-      'set_offerings, guess, guess_verdict, revealed_commonality',
+      'set_offerings, guess, guess_verdict, revealed_commonality, appeal',
     )
     .eq('session_id', sessionId)
     .order('turn_index', { ascending: true })

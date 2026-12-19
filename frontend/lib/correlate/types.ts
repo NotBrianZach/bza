@@ -618,6 +618,22 @@ export interface CorrelationTurn {
    * a set nobody answered.
    */
   revealed_commonality?: string | null
+  /**
+   * Common Thread only: the player's argument against the ruling on the parent
+   * turn, verbatim.
+   *
+   * Non-null is what identifies an appeal turn — `isAppealTurn` in
+   * ./puzzles.ts is the one place that question is answered, the same way
+   * `set_offerings` answers "is this a set" and `guess` answers "is this a
+   * guess". An appeal carries its own `guess_verdict`, which is a RE-RULING of
+   * the parent's guess and may be worse than the verdict it replaces.
+   *
+   * `guess` stays null here and so does `revealed_commonality`. The guess being
+   * argued about has not moved — it is on the parent row — and the thread was
+   * revealed there too, so writing either again would make one exchange look
+   * like two to everything that folds the path. See migration 86.
+   */
+  appeal?: string | null
   created_at: string
 }
 

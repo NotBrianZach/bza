@@ -123,7 +123,20 @@ export async function POST(req: NextRequest) {
       .select(
         'id, turn_index, parent_turn_id, move_by, move_offering, reply_offering, relation, '
         + 'reading, narration, carried, lost, facts, world_delta, link_turn_id, link_note, '
-        + 'legal, mode, tuning, set_offerings, guess, guess_verdict, revealed_commonality',
+        /*
+         * `appeal` is here for `foldRecord`, which is easy to miss.
+         *
+         * This route does not appeal anything and does not care whether one
+         * exists on the set it is ruling — an appeal hangs off a guess turn, not
+         * off a set, so the one-ruling check below never sees one. What it does
+         * do is fold the tally over the whole path, and a path reaching this set
+         * can run through an EARLIER set's guess and the argument that followed
+         * it. `foldRecord` tells an appeal from a guess by reading this column:
+         * unselected, it comes back undefined, the appeal reads as an ordinary
+         * verdict, and that earlier set quietly counts twice in the record the
+         * player is shown. Nothing errors.
+         */
+        + 'legal, mode, tuning, set_offerings, guess, guess_verdict, revealed_commonality, appeal',
       )
       .eq('session_id', sessionId)
       .order('turn_index', { ascending: true })

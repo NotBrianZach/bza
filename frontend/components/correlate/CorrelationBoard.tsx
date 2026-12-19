@@ -1884,6 +1884,17 @@ export default function CorrelationBoard({
   const [laying, setLaying] = useState(false)
   const [guess, setGuess] = useState('')
   const [guessing, setGuessing] = useState(false)
+  /**
+   * WHICH ruling is being argued, not whether one is.
+   *
+   * A boolean would spin every appeal control on the path at once, and this is the
+   * one action in the mode that can be launched from any turn in the chain rather
+   * than only from the composer at the bottom — several rulings can be visible and
+   * only one of them is in flight. Holding the id is also what stops a second
+   * argument being sent while the first is still being ruled, without a separate
+   * guard.
+   */
+  const [appealingId, setAppealingId] = useState<string | null>(null)
 
   /**
    * The set this branch is standing on and has not answered.
@@ -1977,6 +1988,49 @@ export default function CorrelationBoard({
       setGuessing(false)
     }
   }, [guess, openSetTurn, session.id, absorb, branch.mode])
+
+  /**
+   * Argue with a ruling, and have it ruled again.
+   *
+   * Takes the turn id rather than reading a focused one, because this action is
+   * not about the turn the next move answers: a player can scroll back and argue
+   * with something three sets ago, and the route only needs the ruled turn and the
+   * argument. That is also why there is no local draft here — the text lives in
+   * the one `PuzzleBlock` that is open, which is the only place it is visible.
+   *
+   * No `setGuess('')`-style reset on success either. There is nothing to reset:
+   * the control is removed from that turn entirely once the appeal lands, because
+   * `TurnBlock` recomputes `appealable` from the graph `absorb` just updated and
+   * the new row is the appeal child that makes it false.
+   */
+  const submitAppeal = useCallback(async (guessTurnId: string, argument: string) => {
+    const said = argument.trim()
+    if (!said || appealingId) return
+    setAppealingId(guessTurnId)
+    setError('')
+    try {
+      const res = await authedFetch('/api/correlate/appeal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId: session.id, guessTurnId, appeal: said }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error ?? 'That could not be ruled on')
+      absorb(data)
+      track('correlate_appeal_ruled', {
+        game: branch.mode,
+        // Both ends, because the interesting number here is not how appeals land
+        // but whether arguing moves anything — and `was === verdict` is the
+        // outcome the warning on the button is about.
+        was: data.was,
+        verdict: data.turn?.guess_verdict,
+      })
+    } catch (e: any) {
+      setError(e?.message ?? 'That could not be ruled on')
+    } finally {
+      setAppealingId(null)
+    }
+  }, [appealingId, session.id, absorb, branch.mode])
 
   // ─────────────────────────────── voice ───────────────────────────────────
   //
@@ -3171,6 +3225,14 @@ export default function CorrelationBoard({
                           ? undefined
                           : () => { setClaimFrom(turn.id); setClaimTo(null); setClaimNote('') }
                       }
+                      // Withheld rather than disabled on a finished game, which is
+                      // what `onClaim` does one line up and for the same reason: a
+                      // control that is present and refuses is worse than one that
+                      // was never offered. Whether the ruling is ARGUABLE — ruled,
+                      // and not argued already — is decided in `TurnBlock`, which
+                      // has the graph; this prop answers only "is the game live".
+                      onAppeal={isOver ? undefined : submitAppeal}
+                      appealing={appealingId === turn.id}
                     />
                   </li>
                 ))}

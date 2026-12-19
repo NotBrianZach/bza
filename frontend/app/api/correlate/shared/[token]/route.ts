@@ -89,7 +89,7 @@ export async function GET(
       // is written only at the moment it is ruled. The committed answer to a set
       // nobody has answered yet is in `listen_puzzle_keys`, which this route
       // cannot read and must never list here — see migration 85.
-      'set_offerings, guess, guess_verdict, revealed_commonality',
+      'set_offerings, guess, guess_verdict, revealed_commonality, appeal',
     )
     .eq('session_id', session.id)
     .order('turn_index', { ascending: true })
