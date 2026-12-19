@@ -212,7 +212,43 @@ export async function POST(req: NextRequest) {
         model: modelId,
         messages: [
           { role: 'system', content: game.persona },
-          { role: 'user', content: buildRulingPrompt({ items, commonality, guess }) },
+          {
+            role: 'user',
+            content: buildRulingPrompt({
+              items,
+              commonality,
+              guess,
+              /*
+               * OFF THE SET TURN'S OWN SNAPSHOT, not off the session.
+               *
+               * Every turn carries the tuning it was played under — that is what
+               * the column is for — and `setTurn.tuning` is therefore the
+               * direction this set was actually commissioned with. The session's
+               * current tuning is a different fact: the player may have rewritten
+               * the direction, or cleared it, between laying the set and
+               * answering it. Ruling against a subject they have since stopped
+               * asking for would be ruling on a game nobody played, and on a
+               * branch it would be worse — going back to an earlier set and
+               * guessing again must be judged by what that set was laid for.
+               *
+               * Read straight off the row rather than through `normalizeTuning`.
+               * The only field wanted is a string the laying route already
+               * normalised and stored, and re-normalising would need this
+               * deployment's medium list for no benefit to the one key being
+               * read. `buildRulingPrompt` caps and collapses it again anyway,
+               * which is the guard that matters for a stored value.
+               *
+               * The cast is the price of a pre-existing drift rather than a
+               * shortcut: `SessionTuning` in lib/correlate/types.ts says it is
+               * "structurally identical" to the registry's `Tuning` and is not —
+               * it declares five of the dozen keys and has never carried `notes`.
+               * Widening it to admit this one field would leave the same comment
+               * wrong about the other six, so the narrow cast says what is being
+               * read and the declaration keeps its existing problem.
+               */
+              direction: (setTurn.tuning as { notes?: unknown } | null)?.notes as string | undefined,
+            }),
+          },
         ],
         max_tokens: MAX_TOKENS,
         // See JSON_REASONING: unbounded reasoning on this model truncated two of

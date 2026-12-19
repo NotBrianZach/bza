@@ -566,6 +566,39 @@ export interface Tuning {
    */
   replyIn?: MediumId[]
   /**
+   * The media a Common Thread SET may be drawn from, or absent for "no request".
+   *
+   * ── WHY NOT `replyIn` ─────────────────────────────────────────────────────
+   *
+   * They are the same shape and the same gesture — a player naming media by hand
+   * rather than by proportion — and reusing the one field would still have been
+   * wrong, because the two mean different things in the only mode where both
+   * could be set. `replyIn` is "answer my move in this", and a set answers no
+   * move: it is the opening position, laid before the player has done anything.
+   * A stored `replyIn` of `artwork` read as a set request would also silently
+   * change what the eleven exchange games do with the same row, since
+   * `owedMedia` and `askedMedia` already read it.
+   *
+   * So it is its own key, with its own normalisation, and the one thing it
+   * copies deliberately is the precedence: a body value beats this, for the
+   * reason stated on `replyIn` — the narrower statement is the later one.
+   *
+   * ── IT OUTRANKS A MUTE, AND DOES NOT LIFT IT ──────────────────────────────
+   *
+   * Naming a medium here is a request about sets, not an edit to the shares, so
+   * the route honours it even where the share is zero and the stored weighting is
+   * left alone. That is the same answer `replyIn` gives a one-turn ask and the
+   * opposite of what `askFor` does, which lifts the mute permanently because a
+   * partner taught a medium should stay taught. A player who muted music and then
+   * asked for a set of records has said something about this set; they have not
+   * changed their mind about the game.
+   *
+   * Absent and `[]` mean the same thing — no request, so the set is drawn from
+   * whatever the shares leave open. They are NOT the same as naming every
+   * settable medium, which is a request and steps over the mutes.
+   */
+  setIn?: MediumId[]
+  /**
    * Media the CURRENT partner has been taught, for this game only.
    *
    * ── THE PARTNER IS MODIFIED IN PLACE, NOT SWAPPED ─────────────────────────
@@ -1137,6 +1170,42 @@ export function askedMedia(tuning: Tuning, media: MediumId[]): MediumId[] {
   return (tuning.replyIn ?? []).filter(m => media.includes(m))
 }
 
+/**
+ * The media a set has been asked to be drawn from, narrowed to what is on offer.
+ *
+ * `askedMedia`'s twin, and intentionally the same two lines: the caller hands the
+ * list it can actually serve and gets back the intersection, so a stored row
+ * naming a medium this deployment dropped degrades to "no request" rather than to
+ * an impossible one. The Common Thread route passes its *settable* list here,
+ * which is how `passage` and the composed media get excluded without
+ * `normalizeTuning` having to know this mode exists.
+ */
+export function setMedia(tuning: Tuning, media: MediumId[]): MediumId[] {
+  return (tuning.setIn ?? []).filter(m => media.includes(m))
+}
+
+/**
+ * Record which media a set should be drawn from. Empty clears the request.
+ *
+ * Deliberately NOT `askFor`'s shape, and the difference is the mute. `askFor`
+ * lifts a muted share to `PARTNER_MEDIUM_SHARE` permanently, because a partner
+ * asked to answer in a medium has been taught it and should stay taught. A set
+ * request is a statement about sets: the route honours it over a mute without
+ * editing the weighting, so a player who muted music, asked for one set of
+ * records, and cleared the request is back exactly where they were. See the
+ * field comment on `setIn`.
+ */
+export function setFrom(tuning: Tuning, asked: MediumId[], media: MediumId[]): Tuning {
+  const want = [...new Set(asked.filter(m => media.includes(m)))]
+  const next: Tuning = { ...tuning }
+  if (want.length === 0) {
+    delete next.setIn
+    return next
+  }
+  next.setIn = want
+  return next
+}
+
 /** The media this persona is at home in that this deployment can actually serve. */
 export function homeMedia(dj: Dj | null | undefined, media: MediumId[]): MediumId[] {
   // An empty `knows` is "at home with whatever is on the table" (see `djKnows`),
@@ -1248,7 +1317,7 @@ export function normalizeTuning(raw: unknown, media: MediumId[]): Tuning {
   const src = raw as {
     shares?: unknown; weights?: unknown; axes?: unknown; scopes?: unknown
     continuation?: unknown; radio?: unknown; station?: unknown; notes?: unknown; voice?: unknown
-    dj?: unknown; replyIn?: unknown; djKnows?: unknown
+    dj?: unknown; replyIn?: unknown; setIn?: unknown; djKnows?: unknown
   }
 
   /*
@@ -1271,6 +1340,25 @@ export function normalizeTuning(raw: unknown, media: MediumId[]): Tuning {
       (m): m is MediumId => typeof m === 'string' && media.includes(m as MediumId),
     ))]
     if (asked.length > 0) out.replyIn = asked
+  }
+
+  /*
+   * The standing set request. Same coercion as `replyIn` above, for the same
+   * reason, and deliberately NOT narrowed to settable media here.
+   *
+   * A composed medium or `passage` cannot be in a set — see `settableMedia` in
+   * ./puzzles.ts — but that is a fact about Common Thread and this function
+   * serves every game and knows about none of them. Filtering here would make a
+   * stored row quietly disagree with what the player set, and the route already
+   * intersects against its own settable list before using it. The same division
+   * `scopes` observes: normalise the shape, let the consumer decide what it can
+   * act on.
+   */
+  if (Array.isArray(src.setIn)) {
+    const asked = [...new Set(src.setIn.filter(
+      (m): m is MediumId => typeof m === 'string' && media.includes(m as MediumId),
+    ))]
+    if (asked.length > 0) out.setIn = asked
   }
 
   /*
@@ -1424,6 +1512,13 @@ export function isNeutral(tuning: Tuning): boolean {
      * disagree with itself.
      */
     && (tuning.replyIn ?? []).length === 0
+    /*
+     * And a standing set request, on exactly the same test and with exactly the
+     * same exclusion from `describeTuning`: it narrows the media a set may be
+     * drawn from, which reaches the setter as the list in its instructions rather
+     * than as prose.
+     */
+    && (tuning.setIn ?? []).length === 0
     // Included because this function's contract is "says nothing to the
     // interpreter", and a note is the most direct thing in here that speaks to it.
     // `continuation` is excluded on exactly the same test and gets the opposite
@@ -1485,6 +1580,7 @@ export function isStarting(tuning: Tuning, media: MediumId[], coreMedia: MediumI
    * to reach the state it restores.
    */
   if ((tuning.replyIn ?? []).join(',') !== (start.replyIn ?? []).join(',')) return false
+  if ((tuning.setIn ?? []).join(',') !== (start.setIn ?? []).join(',')) return false
   if (media.some(m => shareOf(tuning, m) !== shareOf(start, m))) return false
   return ALL_AXIS_IDS.every(id => axisValue(tuning, id) === axisValue(start, id))
 }

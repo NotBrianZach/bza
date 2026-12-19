@@ -3,6 +3,8 @@
 import { Layers, Loader2, Send } from 'lucide-react'
 import { SET_MAX, SET_MIN } from '@/lib/correlate/puzzles'
 import { NOTES_MAX } from '@/lib/correlate/tuning'
+import { getMedium } from '@/lib/correlate/media'
+import type { MediumId } from '@/lib/correlate/types'
 import { VoiceHint } from './VoiceBar'
 
 /**
@@ -27,6 +29,10 @@ export default function GuessPanel({
   laying,
   direction,
   onDirectionChange,
+  settable,
+  setIn,
+  onSetInChange,
+  mutedSettable,
   guess,
   onGuessChange,
   onSubmit,
@@ -55,6 +61,24 @@ export default function GuessPanel({
    */
   direction: string
   onDirectionChange: (next: string) => void
+  /**
+   * Every medium a set could be drawn from — `settableMedia` of the session's
+   * media, computed from the same exported function the route narrows with, so
+   * the control cannot offer something the route would then drop.
+   */
+  settable: MediumId[]
+  /** The media named for the next set, or empty for "whatever the shares leave". */
+  setIn: MediumId[]
+  onSetInChange: (next: MediumId[]) => void
+  /**
+   * Which of `settable` sit at a muted share.
+   *
+   * Shown rather than hidden, and labelled, because the request outranks the mute
+   * — a player can pick a muted medium and get it. Hiding them would make the one
+   * case this control exists for look impossible: a new game mutes everything but
+   * music, so a picker that dropped muted media would offer exactly one chip.
+   */
+  mutedSettable: MediumId[]
   guess: string
   onGuessChange: (next: string) => void
   onSubmit: () => void
@@ -97,10 +121,62 @@ export default function GuessPanel({
           is load-bearing here — what this game wants is *more than one*, which is
           not a thing that list can say.
         */}
-        <p className="text-[11px] text-gray-400 dark:text-gray-500 leading-relaxed mb-3">
-          Sets are records unless you widen the media in the panel. A thread that runs from a
-          painting to a song is where this game is most itself.
-        </p>
+        {/* ── WHAT THE SET MAY BE MADE OF ────────────────────────────────────
+            This used to be a sentence — "sets are records unless you widen the
+            media in the panel" — which was true and was the wrong answer. The
+            panel it pointed at holds twelve proportion sliders governing a whole
+            game; what a player wants here is "this set, from these", and the
+            sentence asked them to express a one-set wish as a permanent change to
+            the weighting.
+
+            Muted media are offered, not hidden. The request outranks the mute on
+            the server, and hiding them would leave a new game showing a single
+            chip — `STARTING_SHARES` is `{music: 100}` — which is the exact case
+            the control exists for.
+
+            Empty means no request, which is why there is no "all" chip: naming
+            every medium is a request and would step over the mutes, while naming
+            none hands the set back to the shares. The two are different and the
+            line below says which is in force. */}
+        {settable.length > 1 && (
+          <div className="mb-3">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-[11px] text-gray-500 dark:text-gray-400">made of</span>
+              {settable.map(m => {
+                const on = setIn.includes(m)
+                const muted = mutedSettable.includes(m)
+                return (
+                  <button
+                    key={m}
+                    onClick={() => onSetInChange(
+                      on ? setIn.filter(x => x !== m) : [...setIn, m],
+                    )}
+                    disabled={laying || disabled}
+                    title={muted && !on
+                      ? `${getMedium(m)?.plural ?? m} are muted for this game — picking them here asks for them anyway, for this set, without changing the weighting.`
+                      : undefined}
+                    className={`text-[11px] px-2 py-1 rounded-full transition-colors ${
+                      on
+                        ? `${accentChip} font-medium`
+                        : `bg-white/70 hover:bg-white dark:bg-gray-800/70 dark:hover:bg-gray-800 ${
+                          muted
+                            ? 'text-gray-400 dark:text-gray-500 line-through decoration-1'
+                            : 'text-gray-600 dark:text-gray-300'
+                        }`
+                    } disabled:opacity-40`}
+                  >
+                    {getMedium(m)?.plural ?? m}
+                  </button>
+                )
+              })}
+            </div>
+            <p className="text-[10px] text-gray-400 dark:text-gray-500 leading-relaxed mt-1">
+              {setIn.length > 0
+                ? 'Just these, for this set and the next, until you clear it. Overrides the panel’s weighting — including anything muted.'
+                : 'Nothing picked, so the panel’s weighting decides. A thread that runs from a painting to a song is where this game is most itself.'}
+            </p>
+          </div>
+        )}
 
         {/* ── WHERE THE SETS SHOULD GO ───────────────────────────────────────
             The opposite judgement from the size control below, reached on the

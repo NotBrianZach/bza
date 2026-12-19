@@ -3,13 +3,13 @@ import { createClient } from '@supabase/supabase-js'
 import { logProviderCall } from '@/lib/apiCost'
 import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 import { getGame, isPuzzle } from '@/lib/correlate/games'
-import { availableMedia, getMedium, isComposed, playableMedia } from '@/lib/correlate/media'
+import { availableMedia, getMedium, playableMedia } from '@/lib/correlate/media'
 import { JSON_REASONING, parseJsonObject } from '@/lib/correlate/prompt'
 import { buildGraph, defaultParent, offeringIdsAlong, pathTo } from '@/lib/correlate/graph'
 import { modeAlong } from '@/lib/correlate/switching'
-import { normalizeTuning, weightedReplyMedia } from '@/lib/correlate/tuning'
+import { normalizeTuning, setMedia, weightedReplyMedia } from '@/lib/correlate/tuning'
 import {
-  buildSetPrompt, isSetTurn, normalizeSetSize, setsLaid, threadsRevealed,
+  buildSetPrompt, isSetTurn, normalizeSetSize, setsLaid, settableMedia, threadsRevealed,
 } from '@/lib/correlate/puzzles'
 import { djBrief, djForSession, djsKnowingAny, getDj, normalizeDj, type Dj } from '@/lib/correlate/djs'
 import { resolveReply } from '@/lib/offerings'
@@ -106,19 +106,6 @@ function err(message: string, status: number) {
   return NextResponse.json({ error: message }, { status })
 }
 
-/**
- * The media a set may be drawn from.
- *
- * The same two exclusions the opening route makes, for the same two reasons.
- * Composed media are out because a set item has to survive being stored and read
- * back as a record, and `passage` is out because it searches the player's own
- * books — a set built partly from your shelf is a different feature with its own
- * consent question attached.
- */
-function settableMedia(media: MediumId[]): MediumId[] {
-  return media.filter(m => !isComposed(m) && m !== 'passage')
-}
-
 export async function POST(req: NextRequest) {
   const [userId, body] = await Promise.all([
     getUserFromToken(req.headers.get('authorization')),
@@ -127,6 +114,8 @@ export async function POST(req: NextRequest) {
     sessionId?: string
     size?: number
     parentTurnId?: string | null
+    /** The media THIS set may be drawn from. See where it is resolved. */
+    setIn?: MediumId[]
     tuning?: unknown
     djId?: string
     customDj?: { name?: string; from?: string; is?: string; brief?: string }
@@ -216,7 +205,41 @@ export async function POST(req: NextRequest) {
    * to lay a set of records, not a reason to lay nothing.
    */
   const weighted = settableMedia(weightedReplyMedia(tuning, media))
-  const choices = weighted.length > 0 ? weighted : media
+
+  /*
+   * ── THE PLAYER MAY NAME THE MEDIA OUTRIGHT ────────────────────────────────
+   *
+   * Before this, the only way to get a set of paintings was to re-weight the
+   * shares and hope: `STARTING_SHARES` is `{music: 100}`, so every new game's
+   * sets are records, and the control that said otherwise was a slider governing
+   * proportions across a whole game. "This set, from these" had no expression at
+   * all — in the one mode where the player makes no move and so has no other
+   * handle on what arrives.
+   *
+   * Body first, then the stored request, which is `replyIn`'s precedence and for
+   * the reason stated on it: the narrower statement is the later one. Both are
+   * intersected against `media` rather than trusted, so naming a medium this
+   * deployment cannot serve, or one a set cannot hold, degrades to no request.
+   *
+   * ── IT REPLACES THE WEIGHTING, AND OUTRANKS A MUTE ────────────────────────
+   *
+   * Not intersected with `weighted`, which is the whole point. A share is a
+   * statement about proportion over a game and this is a statement about one set,
+   * so a player who asked for artwork gets artwork even though artwork sits at
+   * zero — the same answer `replyIn` gives a one-turn ask. Intersecting would
+   * make the control silently do nothing in precisely the case it exists for,
+   * which is the failure mode the four-stop weights had.
+   *
+   * What it does NOT do is edit the shares, unlike `askFor`. The request stands
+   * until the player clears it and the weighting is exactly where they left it.
+   */
+  const askedSet = Array.isArray(body?.setIn)
+    ? media.filter(m => (body!.setIn as MediumId[]).includes(m))
+    : setMedia(tuning, media)
+
+  const choices = askedSet.length > 0
+    ? askedSet
+    : weighted.length > 0 ? weighted : media
 
   const size = normalizeSetSize(body?.size)
 
@@ -358,11 +381,45 @@ export async function POST(req: NextRequest) {
     const notFound: string[] = []
     for (const plan of plans.slice(0, size)) {
       let offering: Offering | null = null
+      /*
+       * Why the scope miss is captured per item rather than read off a counter.
+       *
+       * `resolveReply` already distinguishes the two failures for the caller — see
+       * `onScopeMiss` in lib/offerings — and the distinction is the entire value
+       * of it here. Both resolve to null, but they call for opposite corrections
+       * on the retry: "the catalogue did not have it" tells a setter to name
+       * something else, which is the wrong advice when what it named existed and
+       * was simply outside the player's scope. Told the generic reason, a setter
+       * re-proposes the same record in different words; told the real one, it
+       * moves.
+       */
+      let scopeMiss = ''
       try {
         offering = await resolveReply(
           { medium: plan.medium, query: plan.query, framing: plan.framing },
           [...exclude],
-          { userId },
+          {
+            userId,
+            /*
+             * ── A SCOPE NOW BITES ON A SET ITEM ───────────────────────────────
+             *
+             * It did not before: this route passed only `userId`, so every facet
+             * the player had chosen was ignored for sets while being enforced on
+             * every exchange turn in the same game. A player scoped to artwork
+             * before 1900 got whatever the catalogue returned.
+             *
+             * There is no salvage stage here to relax it at, which is the one
+             * real difference from the turn route, and it is the right difference
+             * rather than a gap: salvage exists because the engine guarantees a
+             * legal turn carries a real reply, and this route makes no such
+             * guarantee — a set that cannot be built is reported as a miss and
+             * the player presses again. So a scope is simply enforced, and the
+             * cost of asking for too narrow a one is a refusal the player can
+             * see, not a set that quietly ignores them.
+             */
+            scopes: tuning.scopes,
+            onScopeMiss: why => { scopeMiss = why },
+          },
         )
       } catch (e: any) {
         // A refusing or rate-limited catalogue is not a failed set, it is a busy
@@ -370,7 +427,10 @@ export async function POST(req: NextRequest) {
         // condition that has not changed.
         return err(e?.message ?? 'That catalogue could not be reached.', e?.status ?? 502)
       }
-      if (!offering) { notFound.push(plan.query); continue }
+      if (!offering) {
+        notFound.push(scopeMiss ? `${plan.query} (${scopeMiss})` : plan.query)
+        continue
+      }
       /*
        * IT HAS TO BE THE THING THAT WAS NAMED, not merely something.
        *

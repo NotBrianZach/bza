@@ -65,9 +65,10 @@
 import type {
   CorrelationGame, CorrelationTurn, MediumId, Offering, PuzzleVerdict,
 } from './types'
-import { getMedium } from './media'
+import { getMedium, isComposed } from './media'
 import { offeringLine } from './prompt'
 import { NOTES_MAX, TUNING_AXES, axisValue, type Tuning, type TuningAxisId } from './tuning'
+import { describeScopes } from './scope'
 
 /* Re-exported so a caller that only deals with this mode has one import. The
    declaration lives in ./types beside `Judge`, for the reason that file gives. */
@@ -87,6 +88,26 @@ export const COMMON_THREAD_ID = 'commonality'
  */
 export const SET_MIN = 2
 export const SET_MAX = 4
+
+/**
+ * The media a set may be drawn from, out of whatever is otherwise on offer.
+ *
+ * Two exclusions, the same two the opening route makes. Composed media are out
+ * because a set item has to survive being stored and read back as a record, and
+ * `passage` is out because it searches the player's own books — a set built
+ * partly from your shelf is a different feature with its own consent question
+ * attached.
+ *
+ * Lives here rather than in the route because the medium picker needs the same
+ * answer: a control offering `stretch` would be offering something the route
+ * then silently drops, which is the worst of the three available behaviours. The
+ * route kept its own copy while nothing else needed one; the moment a second
+ * caller appeared, one definition read by both is the only arrangement in which
+ * the control and the route cannot disagree.
+ */
+export function settableMedia(media: MediumId[]): MediumId[] {
+  return media.filter(m => !isComposed(m) && m !== 'passage')
+}
 
 /**
  * Three, and the middle is not the reason.
@@ -396,7 +417,7 @@ const SET_AXIS_STOPS: Partial<Record<TuningAxisId, [string, string, string, stri
  * subject used as a filing category, which `PERCEIVABLE_RULE` already forbids,
  * and this says so at the point where it would happen.
  */
-export function describeSetterAsk(tuning: Tuning): string {
+export function describeSetterAsk(tuning: Tuning, media: MediumId[] = []): string {
   const lines: string[] = []
 
   for (const id of Object.keys(SET_AXIS_STOPS) as TuningAxisId[]) {
@@ -428,14 +449,37 @@ export function describeSetterAsk(tuning: Tuning): string {
     )
   }
 
-  if (lines.length === 0) return ''
-
-  return 'WHAT THE PLAYER HAS ASKED OF YOU\n'
+  const asked = lines.length === 0 ? '' : 'WHAT THE PLAYER HAS ASKED OF YOU\n'
     + 'They set this and may change it before the next set, so it is the current instruction\n'
     + 'rather than a standing rule. It governs what you reach for. It does not loosen anything\n'
     + 'above: a thread still has to be perceivable, still has to be true of every item, and a\n'
     + 'shared subject is still a shared shelf.\n\n'
     + lines.join('\n')
+
+  /*
+   * The scopes, reused verbatim from ./scope.ts rather than restated.
+   *
+   * The opposite call from `SET_AXIS_STOPS` above, and the two are worth reading
+   * together because the test is the same one. An axis stop is a sentence about
+   * answering a move, and a setter has no move — so borrowing it hands the model
+   * an instruction about a thing that is not there. A facet is a sentence about
+   * what a resolved offering may be: "Era: before 1900" is the same requirement
+   * whether the offering is a reply or a set item, so there is nothing to
+   * restate, and a second copy would be a second thing to drift.
+   *
+   * `describeScopes` says "a reply outside this is discarded" on an enforced
+   * facet. That is the one word in it that belongs to the other shape, and it is
+   * true here in every sense that matters: the route treats a scope miss as a
+   * catalogue miss, so the item IS discarded and the set is re-laid. Rewording it
+   * would mean forking the function to change one noun.
+   *
+   * Now ACTUALLY ENFORCED on a set, which it was not before: the route passes
+   * `scopes` into `resolveReply`, so a checked facet discards a drifting item the
+   * same way `answersQuery` discards a substituted one.
+   */
+  const scoping = describeScopes(tuning.scopes ?? {}, media)
+
+  return [asked, scoping].filter(Boolean).join('\n\n')
 }
 
 /**
@@ -573,7 +617,7 @@ export function buildSetPrompt(opts: {
      * Here it sits directly above the output schema, which is as close to the
      * answer as this prompt can put anything.
      */
-    describeSetterAsk(tuning),
+    describeSetterAsk(tuning, media),
     '',
     'Answer with JSON and nothing else:',
     '{',
@@ -604,8 +648,44 @@ export function buildRulingPrompt(opts: {
   items: Offering[]
   commonality: string
   guess: string
+  /**
+   * The direction the player gave the setter, if they gave one — `tuning.notes`
+   * as it stood ON THE SET TURN, not as it stands now.
+   *
+   * ── IT IS HERE TO MAKE THE REFEREE STRICTER, NOT KINDER ───────────────────
+   *
+   * The first instinct is to keep this away from the referee entirely, and the
+   * reason is sound: `notes` govern what the partner reaches for and never what
+   * makes a connection hold, so a player writing "lean nautical" must not buy a
+   * more generous ruling. Every other use of the field in this codebase carries
+   * that fence.
+   *
+   * What the fence misses is that withholding it does not produce a neutral
+   * referee — it produces a blind one, and blindness here costs the player the
+   * one ruling they are most owed. A player asked for something nautical, was
+   * handed three sea songs, and guessed "they are all about the sea". Without
+   * this the referee sees a sentence that is perfectly true of all three items
+   * and rules `other` on it, awarding a real second thread. With it, the referee
+   * can see that the player has recited the subject they themselves supplied,
+   * which is a fact about the filing and not a thread anybody found. The honest
+   * verdict is `no`, and only a referee that knows what was asked for can reach
+   * it.
+   *
+   * So the direction arrives with exactly one permission attached and it is a
+   * restricting one: recognise the handed subject, rule against a guess that
+   * only names it. It confers nothing else — it is not grounds for leniency, not
+   * grounds for `other`, and not something to mention unless the guess leaned on
+   * it. The prompt says all three.
+   *
+   * From the SET turn's snapshot deliberately. A direction edited between laying
+   * and guessing was not the direction this set was laid under, and ruling
+   * against a subject the player has since stopped asking for would be ruling on
+   * a game nobody played.
+   */
+  direction?: string
 }): string {
   const { items, commonality, guess } = opts
+  const direction = (opts.direction ?? '').trim().replace(/\s+/g, ' ').slice(0, NOTES_MAX)
 
   return [
     'A set was laid for a player, who has named what they think runs through it. Rule on it.',
@@ -619,6 +699,28 @@ export function buildRulingPrompt(opts: {
     'WHAT THE PLAYER NAMED:',
     `  ${guess}`,
     '',
+    /*
+     * Before the four verdicts, because it bears on which of them is honest, and
+     * fenced as tightly as the permission it carries. The wording does three jobs
+     * in order: says what the direction was, says the one thing knowing it lets
+     * the referee do, and shuts the other doors — because a referee handed a
+     * player's own request without that last clause reads it as something to
+     * please.
+     */
+    direction
+      ? 'WHAT THE PLAYER ASKED THE SETTER FOR, BEFORE ANY OF THIS:\n'
+        + `  "${direction}"\n`
+        + '  You are shown this for ONE reason: a guess that merely names the subject the player '
+        + 'themselves supplied has not found a thread. "They are all about the sea" is not a find '
+        + 'when the player asked for something nautical — it is the brief read back, which is a '
+        + 'fact about how the set was commissioned, and `no` is the honest ruling on it however '
+        + 'true it is of every item. That is the whole of what this permits. It is not a reason to '
+        + 'be lenient, not a reason to award `other`, and not a reason to withhold a verdict the '
+        + 'guess has otherwise earned — a player who asked for something nautical and then named '
+        + 'what those three particular records are actually doing has done the hard thing, and '
+        + 'having asked for the subject takes nothing away from it. Do not mention the direction '
+        + 'in your ruling unless the guess leaned on it.'
+      : '',
     PERCEIVABLE_RULE,
     '',
     'RULE IT AS ONE OF FOUR.',

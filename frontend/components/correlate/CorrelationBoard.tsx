@@ -10,7 +10,7 @@ import { authedFetch } from '@/lib/authedFetch'
 import { track } from '@/lib/analytics'
 import { correlateQueries } from '@/lib/queries/correlate'
 import { ACCENT_CLASSES, getGame, isPuzzle, retiredGameName, wantsPrediction } from '@/lib/correlate/games'
-import { SET_DEFAULT, openSet, setItems } from '@/lib/correlate/puzzles'
+import { SET_DEFAULT, openSet, setItems, settableMedia } from '@/lib/correlate/puzzles'
 import { getMedium, isComposed, replyMediaFor } from '@/lib/correlate/media'
 import { resolveRelations, spentRelations } from '@/lib/correlate/relations'
 import {
@@ -19,7 +19,7 @@ import {
 } from '@/lib/correlate/graph'
 import {
   askedMedia, askFor, choosePartner, continuationOf, isStarting, mutedMedia, normalizeTuning,
-  owedMedia, radioOf, stationOf, startingTuning, DEFAULT_TUNING,
+  owedMedia, radioOf, setFrom, setMedia, stationOf, startingTuning, DEFAULT_TUNING,
   type Tuning,
 } from '@/lib/correlate/tuning'
 import {
@@ -545,6 +545,17 @@ export default function CorrelationBoard({
    */
   /** Media the partner can answer in, which is what `replyIn` may name. */
   const replyable = useMemo(() => replyMediaFor(media), [media])
+
+  /**
+   * What a Common Thread set may be made of, for the picker on `GuessPanel`.
+   *
+   * Memoised on `media` alone because that is all it reads — the picker shows
+   * muted media too, so this list does not narrow as the tuning changes, and
+   * recomputing it per tuning edit would churn the chips while somebody is
+   * clicking them. Which of these are muted is a separate question, asked
+   * separately at the call site.
+   */
+  const settableSetMedia = useMemo(() => settableMedia(media), [media])
 
   /**
    * The reply enum for the next turn, and the history it is computed from.
@@ -3290,6 +3301,28 @@ export default function CorrelationBoard({
                */
               direction={tuning.notes ?? ''}
               onDirectionChange={next => changeTuning({ ...tuning, notes: next })}
+              /*
+               * `settableMedia` imported from lib/correlate/puzzles, which is
+               * also what the laying route narrows with. One definition read by
+               * both: a chip for `stretch` would be offering something the route
+               * silently drops, and a control that lies about what it can do is
+               * worse than one that is missing.
+               *
+               * Off the session's media rather than `replyable`. A set is not a
+               * reply — `replyMediaFor` exists to express an asymmetric exchange,
+               * and the first thing that happens here is the partner laying
+               * something, so the question is what this game is PLAYED in.
+               */
+              settable={settableSetMedia}
+              setIn={setMedia(tuning, settableSetMedia)}
+              /*
+               * `setFrom` rather than a spread, so clearing the last chip deletes
+               * the key instead of storing `[]`. Absent and empty mean the same
+               * thing to the route, and one spelling is easier to assert on —
+               * the same contract `askFor` keeps for `replyIn`.
+               */
+              onSetInChange={next => changeTuning(setFrom(tuning, next, settableSetMedia))}
+              mutedSettable={mutedMedia(tuning, settableSetMedia)}
               guess={guess}
               onGuessChange={setGuess}
               /* Wrapped rather than passed: `submitGuess` takes an optional

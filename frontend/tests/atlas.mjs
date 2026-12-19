@@ -27744,7 +27744,36 @@ const P78_COVERS = P78_FLAT(OPERATIONS_AND_AXIOMS.subject.covers)
 
 const P78_READY = AREAS.flatMap(a => a.nodes)
   .filter(n => (n.needs ?? []).every(id => isTeachable(MATHEMATICS, id)))
-const P78_AREA_SIZE = id => AREAS.find(a => a.nodes.some(n => n.id === id)).nodes.length
+/*
+ * P78_AREA_SIZE READS TERRITORY, RULED 2026-12-12 ON QUESTION 5b642ca9c665.
+ *
+ * It read raw `nodes.length` from the seventy-eighth until that date, and it was
+ * the last un-migrated reading of the floor in this file. When the AREAS-wide
+ * territory migration landed, every floor SITE moved to `STUB_FLOOR_TERRITORY` —
+ * nodes still mapped PLUS nodes that departed because their content got written.
+ * This filter was missed because it is not an assertion, so nothing went red. It
+ * silently stopped returning candidates instead, which is how the eighty-third
+ * promotion could put `abstract-algebra`'s three remaining ready nodes behind a
+ * guard while leaving that area ten clear of every floor it is actually checked
+ * against.
+ *
+ * THE RULING, in one line: a filter named for the floor measures what the floor
+ * measures. It is restated through the floor's OWN helper rather than by
+ * re-deriving the sum, for the reason the thirty-eighth gave about the stub
+ * check — a later change to what the floor measures must not leave this reading
+ * the old rule.
+ *
+ * WHAT THIS IS NOT. The floor literal is still five and `STUB_FLOOR_TERRITORY`
+ * still enforces it AREAS-wide, so no area may become a stub. No area boundary
+ * moved and no remnant was merged. The two PER-AREA figures written as `===`
+ * deliberately — `linear-algebra`'s in this file and the one argued at
+ * atlas-structures.ts:196-204 — are untouched and still bind, so the merge
+ * conversation they exist to force is still owed and `c2853a056451` is still
+ * open. What changed is only that an area is no longer treated as drained while
+ * it holds ten departures' worth of territory.
+ */
+const P78_AREA_SIZE = id =>
+  STUB_FLOOR_TERRITORY(AREAS.find(a => a.nodes.some(n => n.id === id)))
 const P78_PAST_FLOOR = P78_READY.filter(n => P78_AREA_SIZE(n.id) > 5)
 const P78_ANCHORED = n => ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(n.id))
 
