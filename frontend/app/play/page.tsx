@@ -18,6 +18,7 @@ import type { CorrelationSession, MediumId } from '@/lib/correlate/types'
 import CorrelationBoard from '@/components/correlate/CorrelationBoard'
 import ExampleChain from '@/components/correlate/ExampleChain'
 import GamePicker from '@/components/correlate/GamePicker'
+import { getSetRequest } from '@/lib/setStore'
 
 export const dynamic = 'force-dynamic'
 
@@ -113,7 +114,12 @@ function PlayPageInner() {
     setStarting(id)
     setError('')
     try {
-      const session = await correlateQueries.createSession(id, media, undefined, turnLimit)
+      // `getSetRequest()` so a new game opens with whatever media the last Common
+      // Thread set was asked for — see lib/setStore.ts on why that is remembered
+      // when nothing else about a tuning is. Passed from BOTH entry points; a
+      // test asserts it, because remembering here and not on the home page is a
+      // feature that works depending on which button you pressed.
+      const session = await correlateQueries.createSession(id, media, undefined, turnLimit, getSetRequest())
       track('correlate_game_started', { game: id, from: 'play', turnLimit: turnLimit ?? null })
       setSessions(s => [session, ...s])
       router.push(`/play?game=${session.id}`)

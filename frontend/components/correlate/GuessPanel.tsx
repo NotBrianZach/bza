@@ -35,6 +35,9 @@ export default function GuessPanel({
   mutedSettable,
   setKind,
   onSetKindChange,
+  djs,
+  djId,
+  onDjChange,
   guess,
   onGuessChange,
   onSubmit,
@@ -97,6 +100,28 @@ export default function GuessPanel({
    */
   setKind: string
   onSetKindChange: (next: string) => void
+  /**
+   * Who may be asked to lay the set — `listedDjs` of everything this browser
+   * knows, which is what the board's other two pickers are given.
+   *
+   * The personas were always laying these sets: the route resolves one per set
+   * and stamps it on the key row, so a set could be read back as somebody's taste
+   * from the day the mode shipped. What it could not be was CHOSEN, because the
+   * only picker lives inside the "Open it for me" block and this mode does not
+   * get one. That is the gap this closes, and it is a display gap rather than an
+   * engine one.
+   */
+  djs: { id: string; name: string; from: string }[]
+  /**
+   * The chosen persona, or null for "nobody in particular".
+   *
+   * Null is the default and is NOT the same as nobody laying the set. The route
+   * falls back to a deterministic per-session pick, which is what stops a set
+   * being a roll — so null means "the game picks", and the copy under the control
+   * says so rather than leaving somebody to think the field does nothing.
+   */
+  djId: string | null
+  onDjChange: (id: string | null) => void
   guess: string
   onGuessChange: (next: string) => void
   onSubmit: () => void
@@ -183,13 +208,35 @@ export default function GuessPanel({
                       : muted && !on
                         ? `${getMedium(m)?.plural ?? m} are muted for this game — picking them here asks for them anyway, for this set, without changing the weighting.`
                         : undefined}
+                    /*
+                     * THREE unselected styles, not two, and the third is the fix
+                     * for a chip row that read as two things being already on.
+                     *
+                     * `muted` means "this game's weighting has it at zero" and is
+                     * drawn struck through. The open medium has no share at all,
+                     * so `mutedMedia` never returns it and it fell into the
+                     * remaining branch — the one that means "live and available"
+                     * — where it sat next to `music` as the only other un-struck
+                     * chip. On a new game, whose shares are `{music: 100}`, that
+                     * is five struck chips and two plain ones, and the two plain
+                     * ones look picked.
+                     *
+                     * It cannot borrow the muted style either: a struck-through
+                     * chip says the weighting has turned this off, and nothing
+                     * has turned this off — there is no weighting that could.
+                     * So it gets its own: dimmed like a muted one, because it is
+                     * not part of the live mix, and un-struck because it was
+                     * never excluded from it.
+                     */
                     className={`text-[11px] px-2 py-1 rounded-full transition-colors ${
                       on
                         ? `${accentChip} font-medium`
                         : `bg-white/70 hover:bg-white dark:bg-gray-800/70 dark:hover:bg-gray-800 ${
-                          muted
-                            ? 'text-gray-400 dark:text-gray-500 line-through decoration-1'
-                            : 'text-gray-600 dark:text-gray-300'
+                          m === OPEN_MEDIUM
+                            ? 'text-gray-400 dark:text-gray-500 italic'
+                            : muted
+                              ? 'text-gray-400 dark:text-gray-500 line-through decoration-1'
+                              : 'text-gray-600 dark:text-gray-300'
                         }`
                     } disabled:opacity-40`}
                   >
@@ -304,6 +351,46 @@ export default function GuessPanel({
           lays it, and putting it there would have meant widening a shape that
           eleven other games read.
         */}
+        {/* ── WHOSE TASTE ─────────────────────────────────────────────────────
+            Below the direction and above the size, which puts the three controls
+            in the order of what they govern: what the set may be made of, what it
+            should be about, who picks it, how many. Whose taste is the only one
+            of the four that is a person, so it reads oddly first and naturally
+            here, next to the button it affects.
+
+            Nothing selected by default. The route's deterministic per-session
+            pick stands until somebody chooses, and the line below says that in
+            as many words — a control that looked unset while quietly selecting
+            somebody would be the interface disagreeing with the game, and a set
+            with nobody behind it is a roll, which is the thing the personas exist
+            to prevent. */}
+        {djs.length > 0 && (
+          <div className="flex items-center gap-2 mb-3 flex-wrap">
+            <span className="text-[11px] text-gray-500 dark:text-gray-400">laid by</span>
+            <select
+              value={djId ?? ''}
+              onChange={e => onDjChange(e.target.value || null)}
+              disabled={laying || disabled}
+              className="text-[11px] bg-transparent text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600 rounded-full px-2 py-1 focus:outline-none disabled:opacity-40"
+              aria-label="Whose taste lays the set"
+            >
+              <option value="">whoever this game picked</option>
+              {djs.map(d => (
+                <option key={d.id} value={d.id}>{d.name} — {d.from}</option>
+              ))}
+            </select>
+            {djId && (
+              <button
+                onClick={() => onDjChange(null)}
+                disabled={laying || disabled}
+                className="text-[10px] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 underline underline-offset-2 disabled:opacity-40"
+              >
+                hand it back
+              </button>
+            )}
+          </div>
+        )}
+
         <div className="flex items-center gap-1.5 mb-3">
           <span className="text-[11px] text-gray-500 dark:text-gray-400">how many</span>
           {Array.from({ length: SET_MAX - SET_MIN + 1 }, (_, i) => SET_MIN + i).map(n => (

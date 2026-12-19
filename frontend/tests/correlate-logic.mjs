@@ -6809,6 +6809,71 @@ t('and asking for it adds nothing else', (() => {
 })())
 
 /*
+ * ── IT MUST NOT LOOK PICKED ───────────────────────────────────────────────
+ *
+ * The chip row has three unselected states and used to have two. `mutedMedia`
+ * answers "does this game's weighting have it at zero", and the open medium has
+ * no share for it to answer about — so it fell into the remaining branch, the one
+ * meaning "live and available", and sat next to `music` as the only other
+ * un-struck chip. A new game's shares are `{music: 100}`, so that read as five
+ * struck chips and two already on.
+ *
+ * It cannot borrow the muted style either: struck through says the weighting
+ * turned this off, and no weighting could. Hence a third branch, asserted here
+ * because the whole bug was two states being asked to describe three.
+ */
+t('the open medium is never reported as muted', (() => {
+  // Not because of a special case — it has no share, and the chip row is handed
+  // the SETTABLE list for this question precisely so it is never asked.
+  const started = startingTuning(['music', 'artwork'], [])
+  return !mutedMedia(started, settableMedia(['music', 'artwork'])).includes(OPEN_MEDIUM)
+})())
+t('so the chip row draws it as neither live nor muted', (() => {
+  const src = readFileSync(join(FRONTEND, 'components/correlate/GuessPanel.tsx'), 'utf8')
+  // Its branch comes before the muted test, so it cannot fall through to either
+  // of the two styles that would be a claim about a share it does not have.
+  const chip = src.slice(src.indexOf('transition-colors ${'), src.indexOf('disabled:opacity-40`}'))
+  return chip.includes('OPEN_MEDIUM') && chip.indexOf('OPEN_MEDIUM') < chip.indexOf(': muted')
+    && !/OPEN_MEDIUM[\s\S]{0,80}line-through/.test(chip)
+})())
+
+/*
+ * ── THE LAST REQUEST IS THE NEXT GAME'S DEFAULT ───────────────────────────
+ *
+ * `startingTuning` carries no request, which is right for every field it governs
+ * and wrong for this one: the media a set may be drawn from is closer to a
+ * standing taste than to a decision about one game, and re-ticking two chips at
+ * the top of every game teaches people the control is not worth using.
+ *
+ * The memory is in lib/setStore.ts, browser-side, for the reason djStore is. What
+ * is asserted here is the part that can go wrong silently: both entry points have
+ * to pass it, or the feature works depending on which button was pressed.
+ */
+group('Common Thread — the last set request is remembered')
+for (const rel of [
+  'app/play/page.tsx',
+  'components/correlate/CorrelationGamesSection.tsx',
+]) {
+  const src = readFileSync(join(FRONTEND, rel), 'utf8')
+  t(`${rel} passes the remembered request when it creates a game`,
+    /createSession\([^)]*getSetRequest\(\)/.test(src.replace(/\n/g, ' ')))
+}
+t('and the query layer only applies it to a game that lays sets', (() => {
+  // Inert in the engine for the other eleven and visible in the interface:
+  // `isStarting` compares `setKind`, so a brand-new game of Tag would read as
+  // modified and offer to reset a change nobody made.
+  const src = readFileSync(join(FRONTEND, 'lib/queries/correlate.ts'), 'utf8')
+  return /!isPuzzle\(def\)/.test(src)
+})())
+t('a remembered kind survives a round trip through the tuning coercion', (() => {
+  // The store's own normalisation is localStorage-side and untestable here; what
+  // this covers is that the value it hands over is one the registry keeps.
+  const start = startingTuning(['music', 'artwork'], [])
+  const applied = setKindFrom(setFrom(start, [OPEN_MEDIUM], requestableSetMedia(['music'])), 'knots')
+  return applied.setIn.join() === OPEN_MEDIUM && applied.setKind === 'knots'
+})())
+
+/*
  * ── THE KIND, AND WHY BOTH HALVES ARE REQUIRED ────────────────────────────
  *
  * The chip names the medium; the field names the kind. Either alone is not a
@@ -7244,6 +7309,52 @@ t('moveLine describes an argument rather than recording nothing',
   /argument that the ruling on that guess was wrong/.test(moveLine(appealRow)))
 t('and still describes a guess as a guess',
   /a guess at what that set shared/.test(moveLine(guessRow)))
+
+/*
+ * ── WHOSE TASTE LAYS THE SET ──────────────────────────────────────────────
+ *
+ * The personas were always doing this work — the laying route resolves one per
+ * set and stamps it on the key row — and there was no way to see or choose it,
+ * because the only picker lives inside the "Open it for me" block that this mode
+ * deliberately does not get. The gap was a display gap, not an engine one.
+ *
+ * Nothing is preselected. Null means the route's deterministic per-session pick
+ * stands, which is what keeps a set somebody's taste rather than a roll — so the
+ * control has to say that rather than looking unset while quietly selecting
+ * somebody.
+ */
+group('Common Thread — the setter can be chosen')
+const guessPanelSrc = readFileSync(join(FRONTEND, 'components/correlate/GuessPanel.tsx'), 'utf8')
+t('the composer offers the personas', /aria-label="Whose taste lays the set"/.test(guessPanelSrc))
+t('with nothing selected by default', /<option value="">/.test(guessPanelSrc))
+t('and says who lays it when nobody is chosen',
+  /whoever this game picked/.test(guessPanelSrc))
+/*
+ * Through `choosePartner`, like the board's other two pickers, and that is not
+ * interchangeable with setting `tuning.dj` by hand: picking The Calculator on a
+ * default tuning otherwise leaves mathematics and science at zero and the one
+ * medium left is music. See `partnerMutedMedia`.
+ */
+t('picking one joins them to the shares rather than only naming them', (() => {
+  const src = readFileSync(join(FRONTEND, 'components/correlate/CorrelationBoard.tsx'), 'utf8')
+  const call = src.slice(src.indexOf('onDjChange={'), src.indexOf('onDjChange={') + 700)
+  return /choosePartner\(/.test(call)
+})())
+t('and clearing it hands the game back the choice', (() => {
+  /*
+   * `choosePartner(tuning, undefined, …)` is how the join is undone — by the
+   * function that made it, so the taught media go with the partner.
+   *
+   * The id has to be a REAL one and the "before" has to be asserted. The first
+   * version of this used an invented id, which `normalizeTuning` drops: it was
+   * then asserting that a tuning with no partner has no partner, and would have
+   * passed against a `choosePartner` that did nothing at all.
+   */
+  const picked = choosePartner(DEFAULT_TUNING, getDj('kingston'), ['music', 'artwork'], [])
+  if (picked.dj !== 'kingston') return false
+  const cleared = choosePartner(picked, undefined, ['music', 'artwork'], [])
+  return !cleared.dj
+})())
 
 group('Common Thread — the ruling prompt')
 const rulingPrompt = buildRulingPrompt({

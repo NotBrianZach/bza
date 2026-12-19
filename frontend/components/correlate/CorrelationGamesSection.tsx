@@ -11,6 +11,7 @@ import { ACCENT_CLASSES, getGame } from '@/lib/correlate/games'
 import { openingGames } from '@/lib/correlate/switching'
 import { getMedium, resolveMedia } from '@/lib/correlate/media'
 import type { CorrelationSession, MediumId } from '@/lib/correlate/types'
+import { getSetRequest } from '@/lib/setStore'
 
 /**
  * Correlation games, on the front page.
@@ -84,7 +85,9 @@ export default function CorrelationGamesSection({
     setStarting(gameId)
     setError('')
     try {
-      const session = await correlateQueries.createSession(gameId, media)
+      // The remembered set request, same as /play. See lib/setStore.ts, and the
+      // note at that call site on why both of them pass it.
+      const session = await correlateQueries.createSession(gameId, media, undefined, undefined, getSetRequest())
       track('correlate_game_started', { game: gameId, from: 'home' })
       router.push(`/play?game=${session.id}`)
     } catch (e: any) {

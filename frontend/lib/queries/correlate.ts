@@ -1,8 +1,11 @@
 import { supabase } from '../supabase'
-import { getGame } from '../correlate/games'
+import { getGame, isPuzzle } from '../correlate/games'
 import { resolveMedia } from '../correlate/media'
 import { resolveRelations } from '../correlate/relations'
-import { normalizeTuning, startingTuning, type Tuning } from '../correlate/tuning'
+import {
+  normalizeTuning, setFrom, setKindFrom, startingTuning, type Tuning,
+} from '../correlate/tuning'
+import { requestableSetMedia } from '../correlate/puzzles'
 import { MAX_AUTO_TITLE } from '../correlate/naming'
 import type {
   CorrelationClaim, CorrelationSession, CorrelationTurn, MediumId,
@@ -88,6 +91,22 @@ export const correlateQueries = {
      * not a limit, it is a suggestion with extra steps.
      */
     turnLimit?: number,
+    /**
+     * What a Common Thread set should be drawn from, carried over from the last
+     * game this browser played — `getSetRequest()` in lib/setStore.ts.
+     *
+     * Passed in rather than read here, which is the division `djStore` keeps: this
+     * module is the query layer and runs in the browser, but it has no business
+     * knowing that a preference lives in localStorage. It is handed a request and
+     * applies it.
+     *
+     * Optional, and absent behaves exactly as before. That is deliberate rather
+     * than lax — a caller that forgets simply creates a game with no standing
+     * request, which is the old behaviour and not a broken one. Both call sites
+     * pass it, and a test asserts they do, because the failure of only one passing
+     * it is a feature that works from one entry point and not the other.
+     */
+    setRequest?: { setIn?: MediumId[]; setKind?: string },
   ): Promise<CorrelationSession> {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) throw new Error('Sign in to start a game')
@@ -120,7 +139,41 @@ export const correlateQueries = {
         // constant, since that list is already an intersection with what this
         // deployment can serve. It is written at creation and never applied
         // afterwards, so a game in progress keeps whatever it has.
-        tuning: startingTuning(media, def.coreMedia ?? []),
+        /*
+         * The remembered set request is folded in HERE, on top of the default,
+         * rather than inside `startingTuning` — that function is the registry's
+         * answer to "what is a new game of these media", and a browser's history
+         * is not part of that answer. It is also why this is applied through
+         * `setFrom` and `setKindFrom` instead of being spread in: those narrow
+         * against this session's own media and delete the keys rather than
+         * storing empties, so a remembered request for a medium this game does
+         * not play lands as no request at all instead of as a request nothing
+         * can serve.
+         *
+         * `requestableSetMedia` and not `media`, because the open medium is
+         * absent from every list derived from `MEDIUM_LIST` and would otherwise
+         * be the one thing that could never be remembered.
+         */
+        tuning: ((): Tuning => {
+          const start = startingTuning(media, def.coreMedia ?? [])
+          const asked = setRequest?.setIn ?? []
+          const kind = setRequest?.setKind ?? ''
+          /*
+           * Only a game that lays sets, and the guard is not tidiness.
+           *
+           * `setIn` and `setKind` are read by exactly one route, and writing them
+           * onto a game that has no sets would be inert in the engine and visible
+           * in the interface: `isStarting` compares both fields, so a brand-new
+           * game of Tag would read as modified and show a reset button for a
+           * change nobody made. A remembered Common Thread preference is not a
+           * fact about Tag.
+           */
+          if (!isPuzzle(def) || (asked.length === 0 && !kind)) return start
+          return setKindFrom(
+            setFrom(start, asked, requestableSetMedia(media)),
+            kind,
+          )
+        })(),
         // Omitted rather than written as null when open-ended, so the column's
         // default is the thing that decides and there is one fewer way for a
         // client to accidentally assert "no limit" as a value.

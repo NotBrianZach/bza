@@ -31,6 +31,7 @@ import {
 import { djForSession, djsKnowingAny, listedDjs, withKnows, type Dj } from '@/lib/correlate/djs'
 import { speakingVoice } from '@/lib/correlate/voices'
 import { allDjs, getChosenDjId, saveCustomDj, setChosenDjId } from '@/lib/djStore'
+import { setSetRequest } from '@/lib/setStore'
 import {
   stationRefusal, STATION_BASIS, STATION_HINT, STATION_LABEL, STATION_LOOKAHEAD,
 } from '@/lib/correlate/station'
@@ -3400,6 +3401,38 @@ export default function CorrelationBoard({
                * something, so the question is what this game is PLAYED in.
                */
               settable={askableSetMedia}
+              /* ── WHOSE TASTE LAYS THE SET ──────────────────────────────────
+                 The personas were always doing the work here — the laying route
+                 resolves one on every set and stamps it on the key row, so a set
+                 could already be read back as somebody's taste. What was missing
+                 was any way to SEE or choose it: the picker lives inside the
+                 "Open it for me" block, which this mode does not get, for the
+                 reason stated there. So the same list is offered here, in the one
+                 composer this mode has.
+
+                 `listedDjs` rather than `djs`, which is what the other two
+                 pickers use: a built-in whose name one of the player's own has
+                 taken over must not be offered twice, or the pickers disagree
+                 about who exists. `djs` itself stays complete, because that is
+                 what the partner memo resolves `tuning.dj` against. */
+              djs={listedDjs(djs, tuning.dj)}
+              /* Absent, not preselected. `tuning.dj` is unset on a new game and
+                 the route then falls back to its deterministic per-session pick,
+                 which is the existing behaviour and is deliberately left alone —
+                 "nobody in particular" means the game chooses, not that nothing
+                 does. A set has to be laid by somebody. */
+              djId={tuning.dj ?? null}
+              onDjChange={id => {
+                /* Through `choosePartner`, like the other pickers, which also
+                   lifts the mute off the media this persona knows — picking the
+                   Calculator on a default tuning otherwise leaves mathematics at
+                   zero and the one medium left is music. Clearing goes through
+                   the same function with `undefined`, so the join is undone by
+                   the thing that made it. */
+                changeTuning(choosePartner(tuning, djs.find(d => d.id === id), media, coreMedia))
+                if (id) { setChosenDj(id); setChosenDjId(id) }
+                track('correlate_dj_chosen', { dj: id ?? 'none', from: 'puzzle' })
+              }}
               setIn={setMedia(tuning, askableSetMedia)}
               /*
                * `setFrom` rather than a spread, so clearing the last chip deletes
@@ -3407,7 +3440,22 @@ export default function CorrelationBoard({
                * thing to the route, and one spelling is easier to assert on —
                * the same contract `askFor` keeps for `replyIn`.
                */
-              onSetInChange={next => changeTuning(setFrom(tuning, next, askableSetMedia))}
+              /*
+               * Remembered as well as stored, and the two are different stores
+               * for different lifetimes: `changeTuning` puts it on this session's
+               * row, `setSetRequest` puts it in this browser so the NEXT game
+               * opens with it. See lib/setStore.ts on why this one field carries
+               * over when nothing else about a tuning does.
+               *
+               * Written from `next` rather than read back off the tuning, because
+               * `changeTuning` is asynchronous as far as this handler is
+               * concerned — reading `tuning.setIn` on the following line would
+               * remember the value before the click.
+               */
+              onSetInChange={next => {
+                changeTuning(setFrom(tuning, next, askableSetMedia))
+                setSetRequest({ setIn: next, setKind: setKindOf(tuning) })
+              }}
               mutedSettable={mutedMedia(tuning, settableSetMedia)}
               /*
                * The kind, and its own handler — `setKindFrom` deliberately does
@@ -3416,7 +3464,10 @@ export default function CorrelationBoard({
                * not tick the chip. The reasoning is on `setKindFrom`.
                */
               setKind={setKindOf(tuning)}
-              onSetKindChange={next => changeTuning(setKindFrom(tuning, next))}
+              onSetKindChange={next => {
+                changeTuning(setKindFrom(tuning, next))
+                setSetRequest({ setIn: setMedia(tuning, askableSetMedia), setKind: next })
+              }}
               guess={guess}
               onGuessChange={setGuess}
               /* Wrapped rather than passed: `submitGuess` takes an optional
