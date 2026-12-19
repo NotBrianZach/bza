@@ -2,8 +2,8 @@
 
 import { useMemo } from 'react'
 import { Antenna, CornerDownRight, GitBranch, Link2, Pause, Play, SignalZero } from 'lucide-react'
-import { getMedium } from '@/lib/correlate/media'
 import { childrenOf, pathTo, type TurnGraph } from '@/lib/correlate/graph'
+import { turnLabel, turnMedium } from '@/lib/correlate/naming'
 import type { CorrelationTurn, Offering } from '@/lib/correlate/types'
 import { audioUrl } from './useOfferingPlayer'
 
@@ -81,7 +81,10 @@ export default function BranchMap({
         {rows.map(({ turn, depth }) => {
           const focused = turn.id === focusId
           const onCurrentPath = onPath.has(turn.id)
-          const medium = turn.reply_offering?.medium ?? turn.move_offering?.medium
+          // `turnMedium` rather than the two offering columns, which a set turn
+          // answers with neither — see it in lib/correlate/naming.ts. Null for a
+          // guess or an argument, which are prose and have no medium.
+          const medium = turnMedium(turn)
           /**
            * The reply first, because the reply is what the turn produced.
            *
@@ -97,7 +100,7 @@ export default function BranchMap({
                 onClick={() => turn.legal && onFocus(turn.id)}
                 disabled={!turn.legal}
                 title={turn.legal
-                  ? `Answer turn ${turn.turn_index + 1}: ${label(turn)}`
+                  ? `Answer turn ${turn.turn_index + 1}: ${turnLabel(turn)}`
                   : 'This move was turned away — there is nothing there to answer'}
                 style={{ paddingLeft: `${0.25 + depth * 0.75}rem` }}
                 className={`min-w-0 flex-1 flex items-center gap-1.5 pr-2 py-1 rounded-lg text-left transition-colors ${
@@ -125,13 +128,13 @@ export default function BranchMap({
                     aria-label="played by the station"
                   />
                 )}
-                <span className="text-[11px] truncate text-gray-600 dark:text-gray-300">{label(turn)}</span>
+                <span className="text-[11px] truncate text-gray-600 dark:text-gray-300">{turnLabel(turn)}</span>
                 {turn.link_turn_id && (
                   <Link2 size={10} className="flex-shrink-0 ml-auto text-gray-400 dark:text-gray-500" />
                 )}
                 {medium && (
                   <span className="text-[9px] uppercase tracking-wide text-gray-300 dark:text-gray-600 flex-shrink-0 ml-auto">
-                    {getMedium(medium)?.plural ?? medium}
+                    {medium}
                   </span>
                 )}
               </button>
@@ -229,11 +232,17 @@ function audible(turn: CorrelationTurn): Offering | null {
   return null
 }
 
-function label(turn: CorrelationTurn): string {
-  const move = turn.move_offering?.title ?? 'an offering'
-  const reply = turn.reply_offering?.title
-  return reply ? `${move} → ${reply}` : move
-}
+/*
+ * `turnLabel` moved to lib/correlate/naming.ts.
+ *
+ * It was a private function here that read `move_offering.title` and fell back to
+ * the string "an offering", which made every row of a Common Thread game read
+ * "an offering" — a set carries its items in `set_offerings`, and a guess and an
+ * appeal carry prose. Three of the five turn shapes had no label at all.
+ *
+ * It left this file because the rule is now five-way and capped, and .tsx is
+ * outside the harness that covers this logic. See the comment on it there.
+ */
 
 /**
  * The marker that says a row was the station's rather than an exchange.

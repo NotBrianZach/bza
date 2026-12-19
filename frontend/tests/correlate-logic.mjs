@@ -160,6 +160,7 @@ const {
 } = M.voice
 const {
   autoTitleFor, isDefaultTitle, MAX_AUTO_TITLE, announcementFor, shouldIdent, IDENT_EVERY,
+  turnLabel, TURN_LABEL_MAX, turnMedium,
 } = M.naming
 const {
   VOICE_CHOICES, VOICE_IDS, getVoice,
@@ -4414,6 +4415,125 @@ t('the first move names the game', named() === 'Idioteque')
 t('a long title is cut rather than refused',
   named({ moveTitle: 'x'.repeat(400) })?.length === MAX_AUTO_TITLE)
 t('surrounding space is not part of the name', named({ moveTitle: '  Idioteque  ' }) === 'Idioteque')
+
+/*
+ * ── WHAT A SINGLE TURN IS CALLED IN THE TREE ──────────────────────────────
+ *
+ * `turnLabel` was a private function inside BranchMap.tsx that read
+ * `move_offering.title` and fell back to the string "an offering". That is right
+ * for an exchange turn and silently useless for a Common Thread one: a set keeps
+ * its items in `set_offerings`, a guess keeps prose, an appeal keeps prose, and
+ * all three leave `move_offering` null — so every row of a Common Thread game
+ * read "an offering", in a panel whose stated job is to let a player "recognise a
+ * turn and get back to it".
+ *
+ * It is in lib/ now so these can exist at all; a .tsx component is outside this
+ * harness. Five shapes and a cap is more rule than belongs anywhere untested.
+ */
+group('what a turn is called')
+const labelledSet = { set_offerings: [off('a', 'music'), off('b', 'artwork'), off('c', 'theorem')] }
+t('a set is named by its items', (() => {
+  const l = turnLabel(labelledSet)
+  return l.startsWith('a set of 3:') && l.includes('a') && l.includes('b')
+})())
+/* The count leads so a set stays distinguishable from an exchange once the cap
+   has eaten the tail, which on three real record titles it usually will. */
+t('and says how many before it says which', turnLabel(labelledSet).startsWith('a set of 3'))
+t('a guess is named by what was said',
+  turnLabel({ guess: 'they all stop before they arrive' })
+    === 'said: they all stop before they arrive')
+t('an argument is named as an argument, not as a guess', (() => {
+  const l = turnLabel({ appeal: 'it runs through the third one too', guess: null })
+  return l.startsWith('argued:') && !l.startsWith('said:')
+})())
+t('an exchange is still the two titles and an arrow',
+  turnLabel({ move_offering: off('Idioteque'), reply_offering: off('Teardrop') })
+    === 'Idioteque → Teardrop')
+t('and a move with no reply is just the move',
+  turnLabel({ move_offering: off('Idioteque') }) === 'Idioteque')
+/* The string this whole change is about. It should now be unreachable from any
+   turn a route can write — nothing in the engine produces a row with none of the
+   five. */
+t('nothing is called "an offering" any more', [
+  labelledSet,
+  { guess: 'g' },
+  { appeal: 'a' },
+  { move_offering: off('x') },
+  {},
+].every(turn => !turnLabel(turn).includes('an offering')))
+t('and a row with nothing on it says so rather than crashing',
+  turnLabel({}) === 'a turn with nothing on it')
+
+/*
+ * The cap, which is the half that was asked for. Three of the five shapes carry
+ * prose — a guess runs to 400 characters and an argument to 1200 — and both reach
+ * this label and the tooltip that quotes it.
+ */
+t('a long guess is cut to the cap',
+  turnLabel({ guess: 'x '.repeat(400) }).length <= TURN_LABEL_MAX + 1)
+t('and a long argument is', turnLabel({ appeal: 'y '.repeat(900) }).length <= TURN_LABEL_MAX + 1)
+t('and a set of four long titles is', (() => {
+  const long = { set_offerings: Array.from({ length: 4 }, (_, i) => off(`${'t'.repeat(40)}${i}`)) }
+  return turnLabel(long).length <= TURN_LABEL_MAX + 1
+})())
+/* Cut at a word boundary with an ellipsis, not mid-word — a label that ends
+   half-way through a word reads as a rendering bug rather than as a cap. */
+t('the cut lands on a word boundary', (() => {
+  // Comfortably past the cap. The first version of this used a string of 84
+  // characters against a cap of 90, so nothing was clipped and the assertion was
+  // about a label that had never been cut.
+  const words = ('alpha bravo charlie delta echo foxtrot golf hotel india juliett '
+    + 'kilo lima mike november oscar papa quebec romeo sierra tango').trim()
+  const l = turnLabel({ guess: words })
+  if (!l.endsWith('…')) return false
+  // Everything before the ellipsis has to be a whole-word prefix of what went in,
+  // which is the actual property — "ends with …" alone would pass a label cut
+  // through the middle of "charlie".
+  const kept = l.slice('said: '.length, -1)
+  const all = words.split(' ')
+  return kept.split(' ').every((w, i) => w === all[i])
+})())
+t('a label inside the cap is untouched and gains no ellipsis',
+  !turnLabel({ move_offering: off('Idioteque') }).includes('…'))
+/* Whitespace is collapsed on the way in, so a guess typed across three lines is
+   one line in a tree of fifty rows. */
+t('newlines in prose are collapsed',
+  turnLabel({ guess: 'they all\n\n  stop' }) === 'said: they all stop')
+
+/*
+ * ── AND WHAT THE MEDIUM COLUMN BESIDE IT SAYS ─────────────────────────────
+ *
+ * It read `reply_offering?.medium ?? move_offering?.medium`, which a set turn
+ * answers with neither — so a row holding three paintings showed no medium at
+ * all, in the one game where what a set is MADE OF is a thing the player picked.
+ *
+ * "mixed" is the interesting answer rather than a shrug: the setter's own
+ * cross-medium rule calls a thread "better said by a painting and a song and a
+ * passage together" the place this game "is most itself", so a row marked mixed
+ * is a row marked interesting.
+ */
+group('and what the medium column says')
+t('a set of one medium is named by it',
+  turnMedium({ set_offerings: [off('a', 'music'), off('b', 'music')] }) === 'Music')
+t('a set across media is mixed',
+  turnMedium({ set_offerings: [off('a', 'music'), off('b', 'artwork')] }) === 'mixed')
+t('three of the same are still named by it', turnMedium({
+  set_offerings: [off('a', 'theorem'), off('b', 'theorem'), off('c', 'theorem')],
+}) === 'Mathematics')
+/* Prose has no medium, and inventing one would be the column claiming something
+   about a turn with nothing of the kind on it. */
+t('a guess has no medium', turnMedium({ guess: 'they all stop' }) === null)
+t('nor does an argument', turnMedium({ appeal: 'it does though' }) === null)
+t('an exchange still reads from the reply first', turnMedium({
+  move_offering: off('m', 'music'), reply_offering: off('r', 'artwork'),
+}) === 'Art')
+t('and falls back to the move when nothing came back',
+  turnMedium({ move_offering: off('m', 'music') }) === 'Music')
+t('an empty turn has none', turnMedium({}) === null)
+/* The registry's plural, not the raw id — the column is what a player reads, and
+   `scene` is "Film & TV" to them. */
+t('it is the registry plural rather than the id',
+  turnMedium({ move_offering: off('m', 'scene') }) === 'Film & TV')
 
 group('and the cases where it must not')
 /*

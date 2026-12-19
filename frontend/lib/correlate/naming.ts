@@ -11,7 +11,16 @@
  * part is a rule about when NOT to act, and a rule about restraint is exactly
  * the kind that gets quietly dropped during a refactor unless something asserts
  * it.
+ *
+ * `turnLabel` at the bottom is what a single TURN is called, which is a different
+ * question with the same answer to "why here": it used to live in the component
+ * that draws the tree, where nothing could test it, and it was wrong about three
+ * of the five turn shapes for exactly that long.
  */
+
+import type { CorrelationTurn } from './types'
+import { getMedium } from './media'
+import { isAppealTurn, isGuessTurn, setItems } from './puzzles'
 
 /**
  * Whether a title is still the one `createSession` assigns by default.
@@ -138,4 +147,126 @@ export function autoTitleFor(opts: {
   const name = (opts.moveTitle ?? '').trim()
   if (!name) return null
   return name.slice(0, MAX_AUTO_TITLE)
+}
+
+/**
+ * The longest a turn's label may be.
+ *
+ * Generous enough for two record titles and an arrow, which is what an exchange
+ * row has always shown — the cap is not here to shorten those. It is here because
+ * three of the five turn shapes carry PROSE: a guess runs to 400 characters, an
+ * argument to 1200, and both of them reach this label. Uncapped, one appealed
+ * turn puts a paragraph in a tree of fifty rows and in the tooltip that quotes it.
+ *
+ * Smaller than `MAX_AUTO_TITLE`, deliberately. A game's title is read once, on a
+ * row of its own; a turn label is read fifty times in a column two inches wide.
+ */
+export const TURN_LABEL_MAX = 90
+
+/**
+ * Cut a label to length without cutting a word in half.
+ *
+ * Same shape as `trimExtract` in lib/offerings/knowledge.ts and for the same
+ * reason — a label that ends mid-word reads as a rendering bug rather than as a
+ * label that was too long.
+ */
+function clip(text: string, max = TURN_LABEL_MAX): string {
+  const flat = text.replace(/\s+/g, ' ').trim()
+  if (flat.length <= max) return flat
+  return `${flat.slice(0, max).replace(/\s+\S*$/, '')}…`
+}
+
+/**
+ * What a turn is called in the tree.
+ *
+ * ── WHY IT IS NOT JUST THE TWO OFFERING TITLES ANY MORE ───────────────────
+ *
+ * It used to be `move_offering.title → reply_offering.title`, with the string
+ * "an offering" standing in whenever the move had no record. That was fine for
+ * eleven games and silently useless for the twelfth: a Common Thread set carries
+ * its items in `set_offerings` and nothing in `move_offering`, a guess carries
+ * prose, and an appeal carries prose — so EVERY row of a Common Thread game read
+ * "an offering", and a panel whose stated job is to let a player "recognise a
+ * turn and get back to it" could not distinguish a set of three paintings from
+ * the ruling on a guess about them.
+ *
+ * ── THE VOCABULARY IS THE BOARD'S ─────────────────────────────────────────
+ *
+ * "said" and "argued" are the words `PuzzleBlock` already puts above those two
+ * blocks, and "a set of 3" is its chip. Inventing a second vocabulary for the
+ * same three things would make the tree and the log disagree about what happened,
+ * which is worse than either wording on its own.
+ *
+ * ── HERE RATHER THAN IN THE COMPONENT ─────────────────────────────────────
+ *
+ * It was a private function in `BranchMap.tsx`, which is a .tsx component and
+ * therefore outside the one test harness that covers this logic. The rule it
+ * encodes is now five-way and has a length cap, which is exactly the kind of
+ * thing that should be asserted rather than eyeballed.
+ */
+export function turnLabel(turn: CorrelationTurn): string {
+  const items = setItems(turn)
+  if (items.length > 0) {
+    // The items ARE the identity of a set. The count leads so that a set is
+    // distinguishable from an exchange at a glance even once `clip` has eaten the
+    // tail, which on three record titles it usually will.
+    return clip(`a set of ${items.length}: ${items.map(o => o.title).join(' · ')}`)
+  }
+
+  // Before the guess branch: an appeal leaves `guess` null, so the order does not
+  // strictly matter — but it reads as the more specific case and `isGuessTurn`
+  // being false here is a fact about the column rather than about the ordering.
+  if (isAppealTurn(turn)) return clip(`argued: ${turn.appeal}`)
+  if (isGuessTurn(turn)) return clip(`said: ${turn.guess}`)
+
+  const move = turn.move_offering?.title
+  const reply = turn.reply_offering?.title
+  if (move && reply) return clip(`${move} → ${reply}`)
+  if (move) return clip(move)
+  /*
+   * Nothing to name it after. Unreachable through either route today — an
+   * exchange turn always carries a move and the three puzzle shapes are handled
+   * above — and kept as a sentence about the row rather than a crash, because the
+   * tree is also used to read games written by older deployments.
+   */
+  return 'a turn with nothing on it'
+}
+
+/**
+ * What the medium column beside a turn says, or null for no chip at all.
+ *
+ * ── A SET HAS MEDIA, AND HAD NONE ─────────────────────────────────────────
+ *
+ * The column read `reply_offering?.medium ?? move_offering?.medium`, which a set
+ * turn answers with neither — so a row showing three paintings showed no medium,
+ * in the one game where what a set is MADE OF is a thing the player chose.
+ *
+ * ── "MIXED" IS THE INTERESTING ANSWER, NOT A FALLBACK ─────────────────────
+ *
+ * A set drawn from one medium gets that medium's name. A set drawn from several
+ * gets "mixed", and that is the label worth having rather than a shrug: the
+ * prompt's own cross-medium rule says a thread "better said by a painting and a
+ * song and a passage together" is "where this game is most itself", so a row
+ * marked mixed is a row marked interesting. Listing two or three plurals was the
+ * alternative and does not fit — the column is nine pixels and uppercase.
+ *
+ * Null rather than a word for a guess or an argument. Those are prose and have no
+ * medium, and inventing one would be the column claiming something about a turn
+ * that has nothing of the kind on it.
+ */
+export function turnMedium(turn: CorrelationTurn): string | null {
+  const items = setItems(turn)
+  if (items.length > 0) {
+    const distinct = [...new Set(items.map(o => o.medium))]
+    if (distinct.length === 1) return getMedium(distinct[0])?.plural ?? distinct[0]
+    return 'mixed'
+  }
+
+  /*
+   * Reply before move, which is the order the row already used and is right for
+   * the same reason the play button uses it: the reply is what the turn produced.
+   */
+  const medium = turn.reply_offering?.medium ?? turn.move_offering?.medium
+  if (!medium) return null
+  return getMedium(medium)?.plural ?? medium
 }
