@@ -179,11 +179,21 @@ export function offeringLine(o: Offering): string {
 
   if (o.steps?.length) bits.push(`· steps: ${o.steps.join(' / ')}`)
   if (o.intent) bits.push(`· ${o.intent}`)
-  // For a text medium the words *are* the offering, so they have to be here: an
-  // interpreter given only "Noether's theorem" reasons about a title and guesses at
-  // the content, which is the failure the knowledge media exist to avoid. Composed
-  // media are excluded because their steps are already printed above.
-  if (o.perceptible.kind === 'text' && !isComposed(o.medium)) {
+  /*
+   * For a text medium the words *are* the offering, so they have to be here: an
+   * interpreter given only "Noether's theorem" reasons about a title and guesses
+   * at the content, which is the failure the knowledge media exist to avoid.
+   *
+   * Conditioned on the STEPS rather than on `isComposed`, which is what it used
+   * to ask. The two agreed for as long as every composed medium had steps, and
+   * the open medium broke that: it is composed, carries no steps because a recipe
+   * is not an action, and keeps its whole content in the text body. Asking the
+   * old question dropped that body — so a referee ruling on a set of knots was
+   * shown four titles and nothing else, and would have had to invent what it was
+   * ruling on. Asking about steps says the actual rule, which was always "do not
+   * print the content twice".
+   */
+  if (o.perceptible.kind === 'text' && !o.steps?.length) {
     bits.push(`\n    text: ${o.perceptible.body}`)
   }
   // Same principle, for the medium that ships a synopsis instead of its text. On

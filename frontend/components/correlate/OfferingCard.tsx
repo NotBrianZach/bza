@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import {
   Accessibility, Atom, BookOpen, Clapperboard, Dumbbell, ExternalLink, Footprints, Frame,
-  Hand, Leaf, Loader2, Mountain, Music2, Pause, Play, Sigma, Youtube,
+  Hand, Leaf, Loader2, Mountain, Music2, Pause, Play, Shapes, Sigma, Youtube,
 } from 'lucide-react'
 import Link from 'next/link'
 import { authedFetch } from '@/lib/authedFetch'
@@ -12,9 +12,16 @@ import type { Offering } from '@/lib/correlate/types'
 import { audioUrl, type OfferingPlayer } from './useOfferingPlayer'
 import ConceptTrail from './ConceptTrail'
 
+/*
+ * Every `Medium.icon` in the registry, and the fallback below is why this has to
+ * stay complete rather than mostly complete: an unmapped name resolves to the
+ * music note, so a missing entry does not break — it mislabels, which is worse.
+ * `Shapes` is the open medium's, and the only one here whose medium never
+ * appears in a picker; an offering already laid in it still has to render.
+ */
 const ICONS: Record<string, any> = {
   Music2, Frame, BookOpen, Clapperboard, Sigma, Atom, Leaf, Mountain,
-  Hand, Footprints, Accessibility, Dumbbell,
+  Hand, Footprints, Accessibility, Dumbbell, Shapes,
 }
 
 /**

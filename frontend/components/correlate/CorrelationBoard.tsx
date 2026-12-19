@@ -10,8 +10,10 @@ import { authedFetch } from '@/lib/authedFetch'
 import { track } from '@/lib/analytics'
 import { correlateQueries } from '@/lib/queries/correlate'
 import { ACCENT_CLASSES, getGame, isPuzzle, retiredGameName, wantsPrediction } from '@/lib/correlate/games'
-import { SET_DEFAULT, openSet, setItems, settableMedia } from '@/lib/correlate/puzzles'
-import { getMedium, isComposed, replyMediaFor } from '@/lib/correlate/media'
+import {
+  SET_DEFAULT, openSet, requestableSetMedia, setItems, settableMedia,
+} from '@/lib/correlate/puzzles'
+import { getMedium, isComposed, OPEN_MEDIUM, replyMediaFor } from '@/lib/correlate/media'
 import { resolveRelations, spentRelations } from '@/lib/correlate/relations'
 import {
   buildGraph, childrenOf, defaultParent, offeringOnTable, pathTo, relationsAlong,
@@ -19,8 +21,8 @@ import {
 } from '@/lib/correlate/graph'
 import {
   askedMedia, askFor, choosePartner, continuationOf, isStarting, mutedMedia, normalizeTuning,
-  owedMedia, radioOf, setFrom, setMedia, stationOf, startingTuning, DEFAULT_TUNING,
-  type Tuning,
+  owedMedia, radioOf, setFrom, setKindFrom, setKindOf, setMedia, stationOf, startingTuning,
+  DEFAULT_TUNING, type Tuning,
 } from '@/lib/correlate/tuning'
 import {
   isSelfReply, radioRefusal, selfRepliesLeft, selfReplyRefusal, shouldAutoRadio,
@@ -556,6 +558,17 @@ export default function CorrelationBoard({
    * separately at the call site.
    */
   const settableSetMedia = useMemo(() => settableMedia(media), [media])
+
+  /**
+   * The same list the chip row offers: settable, plus the open medium.
+   *
+   * Kept separate from `settableSetMedia` above rather than replacing it, because
+   * the two answer different questions and both are asked here —
+   * `mutedSettable` is about shares and the open medium has none, so asking it
+   * about the requestable list would hand the chip row a medium it would have to
+   * decide was muted. See `requestableSetMedia` in lib/correlate/puzzles.
+   */
+  const askableSetMedia = useMemo(() => requestableSetMedia(media), [media])
 
   /**
    * The reply enum for the next turn, and the history it is computed from.
@@ -1910,7 +1923,18 @@ export default function CorrelationBoard({
        * nothing went wrong; the catalogues simply did not have what was named.
        */
       if (!data.turn) {
-        setNotice('The records it reached for were not in the catalogues. Ask for another set.')
+        /*
+         * Which miss it was. The old sentence named the catalogues
+         * unconditionally, and with the open medium in play that is sometimes
+         * simply false — a set of recipes never touches a catalogue, so its only
+         * way to miss is the setter writing a category instead of a particular.
+         * Told the wrong reason, a player re-presses expecting a different result
+         * from the same request; told this one, they can see that narrowing the
+         * kind is the thing that would help.
+         */
+        setNotice(setMedia(tuning, askableSetMedia).includes(OPEN_MEDIUM)
+          ? 'It could not write a full set in that kind. Ask again, or say the kind more narrowly.'
+          : 'The records it reached for were not in the catalogues. Ask for another set.')
         return
       }
       absorb(data)
@@ -1920,7 +1944,7 @@ export default function CorrelationBoard({
     } finally {
       setLaying(false)
     }
-  }, [session.id, setSize, tuning, focusId, dj, absorb, branch.mode])
+  }, [session.id, setSize, tuning, focusId, dj, absorb, branch.mode, askableSetMedia])
 
   const submitGuess = useCallback(async (over?: string) => {
     const said = (over ?? guess).trim()
@@ -2807,7 +2831,7 @@ export default function CorrelationBoard({
                         <input
                           value={draftDj.from}
                           onChange={e => setDraftDj(d => ({ ...d, from: e.target.value }))}
-                          placeholder="From (optional) — e.g. Hull, 2004"
+                          placeholder="From — e.g. Hull, 2004"
                           className="flex-1 min-w-0 text-[11px] px-2 py-1 rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800"
                         />
                       </div>
@@ -3313,16 +3337,24 @@ export default function CorrelationBoard({
                * and the first thing that happens here is the partner laying
                * something, so the question is what this game is PLAYED in.
                */
-              settable={settableSetMedia}
-              setIn={setMedia(tuning, settableSetMedia)}
+              settable={askableSetMedia}
+              setIn={setMedia(tuning, askableSetMedia)}
               /*
                * `setFrom` rather than a spread, so clearing the last chip deletes
                * the key instead of storing `[]`. Absent and empty mean the same
                * thing to the route, and one spelling is easier to assert on —
                * the same contract `askFor` keeps for `replyIn`.
                */
-              onSetInChange={next => changeTuning(setFrom(tuning, next, settableSetMedia))}
+              onSetInChange={next => changeTuning(setFrom(tuning, next, askableSetMedia))}
               mutedSettable={mutedMedia(tuning, settableSetMedia)}
+              /*
+               * The kind, and its own handler — `setKindFrom` deliberately does
+               * not touch `setIn` and `setFrom` deliberately does not touch the
+               * kind, so unticking the chip keeps what was typed and typing does
+               * not tick the chip. The reasoning is on `setKindFrom`.
+               */
+              setKind={setKindOf(tuning)}
+              onSetKindChange={next => changeTuning(setKindFrom(tuning, next))}
               guess={guess}
               onGuessChange={setGuess}
               /* Wrapped rather than passed: `submitGuess` takes an optional

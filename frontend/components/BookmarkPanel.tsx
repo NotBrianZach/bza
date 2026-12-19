@@ -94,7 +94,7 @@ export default function BookmarkPanel({ book, currentPage, onNavigate }: Bookmar
             />
             <input
               type="text"
-              placeholder="Note (optional)"
+              placeholder="Note"
               value={formData.note}
               onChange={e => setFormData({ ...formData, note: e.target.value })}
               className="input w-full text-sm"

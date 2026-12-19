@@ -544,7 +544,7 @@ export default function TuningPanel({
                     <input
                       value={draft.from}
                       onChange={e => setDraft(d => ({ ...d, from: e.target.value }))}
-                      placeholder="From (optional) — e.g. Hull, 2004"
+                      placeholder="From — e.g. Hull, 2004"
                       className="flex-1 min-w-0 text-[11px] px-2 py-1 rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800"
                     />
                   </div>

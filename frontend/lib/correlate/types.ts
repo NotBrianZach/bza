@@ -34,6 +34,15 @@ export type MediumId =
   | 'phenomenon'
   | 'organism'
   | 'place'
+  // The open medium, and the one entry here that is not a kind of thing. Every
+  // id above names what the offering IS; this one says only that the player
+  // named the kind themselves — recipes, buildings, chess games, knots — and no
+  // catalogue here holds it. It is therefore the only medium with no resolver,
+  // no share, no persona at home in it and no place in `MEDIUM_LIST`, which is
+  // what keeps it out of every picker and every tuning slider. Common Thread
+  // admits it as a set REQUEST and composes the items; see `OPEN_MEDIUM` in
+  // lib/correlate/media.ts for the whole of why it is shaped this way.
+  | 'other'
 
 /**
  * How an offering comes into being, and therefore what stops it being a lie.
@@ -50,6 +59,12 @@ export type MediumId =
  *                 a composed offering must carry ordered, concrete steps and a
  *                 framing, because vague mush is the composed-medium equivalent
  *                 of an invented track.
+ *
+ * The open medium `other` is composed and does NOT carry steps, which is the one
+ * exception and not a loophole: steps are what make an *action* doable by a
+ * second person, and a recipe or a building is not an action. Its guard is the
+ * same guard in the shape its content allows — a title, a concrete body, a
+ * framing — and it is `checkOpen` in lib/offerings/open.ts.
  */
 export type OfferingOrigin = 'catalogue' | 'library' | 'composed'
 
@@ -626,6 +641,20 @@ export interface ReplyPlan {
     title: string
     steps: string[]
     intent: ActionIntent
+  }
+  /**
+   * The open medium only: the authored thing, with no steps.
+   *
+   * Its own key rather than a loosening of `composed`, because the two have
+   * different guards and a shared key would have to satisfy the looser one.
+   * `composed.steps` is what makes an action doable by a second person and is
+   * required; `open.body` is what makes a named thing a particular one and is
+   * required. A single optional-steps shape would let a gesture through with no
+   * steps, which is the exact failure performability exists to catch.
+   */
+  open?: {
+    title: string
+    body: string
   }
   /** Which part of the reply is in play. Required either way. */
   framing: string

@@ -9,7 +9,8 @@ import { buildGraph, defaultParent, offeringIdsAlong, pathTo } from '@/lib/corre
 import { modeAlong } from '@/lib/correlate/switching'
 import { normalizeTuning, setMedia, weightedReplyMedia } from '@/lib/correlate/tuning'
 import {
-  buildSetPrompt, isSetTurn, normalizeSetSize, setsLaid, settableMedia, threadsRevealed,
+  buildSetPrompt, isSetTurn, normalizeSetSize, openKindFor, OPEN_MEDIUM, requestableSetMedia,
+  setsLaid, settableMedia, threadsRevealed,
 } from '@/lib/correlate/puzzles'
 import { djBrief, djForSession, djsKnowingAny, getDj, normalizeDj, type Dj } from '@/lib/correlate/djs'
 import { resolveReply } from '@/lib/offerings'
@@ -116,6 +117,11 @@ export async function POST(req: NextRequest) {
     parentTurnId?: string | null
     /** The media THIS set may be drawn from. See where it is resolved. */
     setIn?: MediumId[]
+    /**
+     * The kind of thing, when `setIn` names the open medium. Body-first like
+     * `setIn` itself, and falling back to `tuning.setKind` for the same reason.
+     */
+    setKind?: string
     tuning?: unknown
     djId?: string
     customDj?: { name?: string; from?: string; is?: string; brief?: string }
@@ -233,13 +239,56 @@ export async function POST(req: NextRequest) {
    * What it does NOT do is edit the shares, unlike `askFor`. The request stands
    * until the player clears it and the weighting is exactly where they left it.
    */
+  /*
+   * ── THE OPEN MEDIUM IS ADMISSIBLE HERE AND NOWHERE ELSE ───────────────────
+   *
+   * Narrowed against `requestableSetMedia(media)` rather than `media`, which is
+   * the same list plus `other`. That one id has no catalogue and no share, so it
+   * is absent from `MEDIUM_LIST` and therefore from everything derived from it —
+   * including `media` two lines up. Intersecting against `media` would have
+   * dropped the request silently, and silently is the operative word: the player
+   * would have typed a kind, picked the chip, pressed the button and been handed
+   * a set of records with no indication that anything had been ignored.
+   *
+   * It is admitted only as a REQUEST. `weighted` below is untouched, so a set
+   * nobody asked a kind for is never drawn from it.
+   */
+  const requestable = requestableSetMedia(media)
   const askedSet = Array.isArray(body?.setIn)
-    ? media.filter(m => (body!.setIn as MediumId[]).includes(m))
-    : setMedia(tuning, media)
+    ? requestable.filter(m => (body!.setIn as MediumId[]).includes(m))
+    : setMedia(tuning, requestable)
 
   const choices = askedSet.length > 0
     ? askedSet
     : weighted.length > 0 ? weighted : media
+
+  /*
+   * The kind, body-first over the stored field, which is `setIn`'s precedence
+   * and is here for the same reason: the narrower statement is the later one.
+   *
+   * Resolved through `openKindFor` rather than read off either source, because
+   * the request is BOTH halves — the chip and the kind — and that function is the
+   * one place that says so. A stored kind with the chip unticked contributes
+   * nothing to this set, and the field is still kept: see `setKind`.
+   */
+  const openKind = openKindFor(
+    typeof body?.setKind === 'string' ? { ...tuning, setKind: body.setKind } : tuning,
+    choices,
+  )
+
+  /*
+   * A kind asked for with nothing to write it in is a request that cannot be
+   * served, and it is refused rather than quietly downgraded.
+   *
+   * The case is narrow — the player ticked `other`, ticked nothing else, and left
+   * the kind empty — and a downgrade would hand them a set of records drawn from
+   * the weighting, which is the one thing they had said they did not want. Every
+   * other unservable combination degrades, because in every other one there is
+   * still a medium to lay from.
+   */
+  if (choices.length === 1 && choices[0] === OPEN_MEDIUM && !openKind) {
+    return err('Say what kind of thing the set should be made of, or pick a medium.', 400)
+  }
 
   const size = normalizeSetSize(body?.size)
 
@@ -279,6 +328,7 @@ export async function POST(req: NextRequest) {
      * that it belongs next to what it governs. See `describeSetterAsk`.
      */
     tuning,
+    openKind,
   })
 
   const useOpenRouter = !!process.env.OPENROUTER_API_KEY
@@ -336,9 +386,17 @@ export async function POST(req: NextRequest) {
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     const userContent = attempt === 1
       ? `Lay a set of ${size}.`
-      : `These were not found in the catalogue: ${missed.join('; ')}. Lay the set again — keep the `
-        + 'thread if you can still carry it with records that exist, or choose a different thread. '
-        + 'Name plainer records this time.'
+      /*
+       * "Could not be used" rather than "not found in the catalogue", because
+       * with the open medium in play the two stopped being the same thing. A
+       * refused open item exists perfectly well and was written badly, and each
+       * entry in `missed` already carries its own reason — telling a setter its
+       * cathedral was not in the catalogue, when the catalogue was never asked,
+       * sends the next attempt to replace an item that did not need replacing.
+       */
+      : `These could not be used: ${missed.join('; ')}. Lay the set again — keep the thread if you `
+        + 'can still carry it, or choose a different one. Name plainer records this time, and say '
+        + 'more plainly what any written item actually is.'
 
     const data = await ask(userContent)
     if (!data) return err('The setter could not be reached just now.', 502)
@@ -347,15 +405,33 @@ export async function POST(req: NextRequest) {
     const commonality = typeof parsed?.commonality === 'string'
       ? parsed.commonality.trim().slice(0, COMMONALITY_MAX)
       : ''
-    const plans: { medium: MediumId; query: string; framing: string }[] =
+    /*
+     * Two item shapes, and the filter admits either — a catalogued item needs a
+     * query, an open one needs a title and a body instead. Kept as one list
+     * rather than two, because a set may mix them and everything downstream
+     * (the exclusion set, the ordering, the size check) is about the set.
+     *
+     * An open item with no `open` object fails the filter and is counted as a
+     * short answer, which re-asks. That is the right failure: the shape is stated
+     * twice in the prompt, and a setter that sent `query` for an open item named
+     * something to look up in a medium nothing catalogues.
+     */
+    const plans: { medium: MediumId; query: string; framing: string; open?: { title: string; body: string } }[] =
       Array.isArray(parsed?.items)
         ? parsed.items
             .map((raw: any) => ({
               medium: typeof raw?.medium === 'string' ? raw.medium as MediumId : null,
               query: typeof raw?.query === 'string' ? raw.query.trim() : '',
               framing: typeof raw?.framing === 'string' ? raw.framing.trim() : '',
+              open: raw?.open && typeof raw.open === 'object'
+                ? {
+                  title: typeof raw.open.title === 'string' ? raw.open.title.trim() : '',
+                  body: typeof raw.open.body === 'string' ? raw.open.body.trim() : '',
+                }
+                : undefined,
             }))
-            .filter((p: any) => p.medium && choices.includes(p.medium) && p.query)
+            .filter((p: any) => p.medium && choices.includes(p.medium)
+              && (p.medium === OPEN_MEDIUM ? p.open?.title && p.open?.body : p.query))
         : []
 
     /*
@@ -396,10 +472,13 @@ export async function POST(req: NextRequest) {
       let scopeMiss = ''
       try {
         offering = await resolveReply(
-          { medium: plan.medium, query: plan.query, framing: plan.framing },
+          { medium: plan.medium, query: plan.query, framing: plan.framing, open: plan.open },
           [...exclude],
           {
             userId,
+            // Only the open medium reads this, and only to store it. See
+            // `OfferingContext.openKind`.
+            openKind,
             /*
              * ── A SCOPE NOW BITES ON A SET ITEM ───────────────────────────────
              *
@@ -427,8 +506,24 @@ export async function POST(req: NextRequest) {
         // condition that has not changed.
         return err(e?.message ?? 'That catalogue could not be reached.', e?.status ?? 502)
       }
+      /*
+       * What to call the item that failed, in the retry message.
+       *
+       * An open item has no query — the whole of what the setter chose is its
+       * title — so the catalogue wording would name nothing. It also cannot miss
+       * for the catalogue's reasons: the only way `resolveReply` returns null for
+       * one is `checkOpen` refusing it, which means a category or a body too thin
+       * to be about a particular. Saying so is what lets the next attempt fix it;
+       * "not found in the catalogue" would send it looking for a different thing
+       * when the thing was fine and the writing was not.
+       */
+      const named = plan.medium === OPEN_MEDIUM ? (plan.open?.title ?? '(untitled)') : plan.query
       if (!offering) {
-        notFound.push(scopeMiss ? `${plan.query} (${scopeMiss})` : plan.query)
+        notFound.push(
+          plan.medium === OPEN_MEDIUM
+            ? `${named} (a category rather than one particular thing, or too thin to say which)`
+            : scopeMiss ? `${named} (${scopeMiss})` : named,
+        )
         continue
       }
       /*
@@ -458,7 +553,19 @@ export async function POST(req: NextRequest) {
        * correct failure direction: a title too short to check is not evidence of
        * a substitution.
        */
-      if (!answersQuery(offering, plan.query)) {
+      /*
+       * Skipped for the open medium, because there is nothing for it to compare.
+       *
+       * `answersQuery` asks "did the catalogue answer this query with the record
+       * it names" — and an open item was not answered by anybody: the title that
+       * would be the query IS the offering's title, by construction in
+       * `composeOpen`, so the predicate would be comparing a string to itself.
+       * The substitution it guards against cannot happen in a medium where
+       * nothing is substituted; what CAN go wrong here is an invention, and no
+       * predicate catches that. See the note in lib/offerings/open.ts, which says
+       * so rather than implying this check covers it.
+       */
+      if (plan.medium !== OPEN_MEDIUM && !answersQuery(offering, plan.query)) {
         console.warn(
           `[correlate] set item drifted: asked "${plan.query}", got `
           + `"${offering.title}${offering.attribution ? ` — ${offering.attribution}` : ''}"`,

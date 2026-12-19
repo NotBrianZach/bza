@@ -65,14 +65,21 @@
 import type {
   CorrelationGame, CorrelationTurn, MediumId, Offering, PuzzleVerdict,
 } from './types'
-import { getMedium, isComposed } from './media'
+import { getMedium, isComposed, OPEN_MEDIUM } from './media'
 import { offeringLine } from './prompt'
-import { NOTES_MAX, TUNING_AXES, axisValue, type Tuning, type TuningAxisId } from './tuning'
+import {
+  NOTES_MAX, SET_KIND_MAX, TUNING_AXES, axisValue, type Tuning, type TuningAxisId,
+} from './tuning'
 import { describeScopes } from './scope'
 
 /* Re-exported so a caller that only deals with this mode has one import. The
    declaration lives in ./types beside `Judge`, for the reason that file gives. */
 export type { PuzzleVerdict }
+
+/* Likewise. `OPEN_MEDIUM` is declared in ./media because ./tuning needs it too
+   and this file already imports ./tuning, but every caller that names it is a
+   caller of this mode — see `requestableSetMedia`. */
+export { OPEN_MEDIUM } from './media'
 
 /** The registry id. Exported so nothing has to spell it. */
 export const COMMON_THREAD_ID = 'commonality'
@@ -107,6 +114,49 @@ export const SET_MAX = 4
  */
 export function settableMedia(media: MediumId[]): MediumId[] {
   return media.filter(m => !isComposed(m) && m !== 'passage')
+}
+
+/**
+ * The media a set may be REQUESTED in: the settable ones, plus the open medium.
+ *
+ * ── WHY THIS IS A SECOND FUNCTION AND NOT A LINE IN THE FIRST ─────────────
+ *
+ * Because `settableMedia` answers "what may the WEIGHTING draw a set from", and
+ * the open medium must never be one of those answers. It has no share, so a
+ * weighting cannot reach it; it has no catalogue, so a set drawn from it by
+ * default would be three authored things nobody asked for. Appending it inside
+ * `settableMedia` would have put it in `weighted` — the fallback the route uses
+ * when there is no request at all — which is precisely the one place it must not
+ * appear, and would also have made it read as muted in the chip row, since
+ * `mutedMedia` asks about shares and it has none.
+ *
+ * So: the weighting may reach seven media, and a player may ask for eight. The
+ * eighth is reachable only by being named, which is the whole contract of a
+ * medium that exists because somebody typed what it is.
+ *
+ * Both the chip row and the laying route narrow with this one, for the reason
+ * `settableMedia` gives about the two never being allowed to disagree.
+ */
+export function requestableSetMedia(media: MediumId[]): MediumId[] {
+  return [...settableMedia(media), OPEN_MEDIUM]
+}
+
+/**
+ * The kind the setter is to write items in, or '' when it is not being asked for.
+ *
+ * Both halves have to be true: the chip names the open medium AND the player
+ * typed a kind. Either alone is not a request — a chip with no kind would ask a
+ * setter to compose "something", which is the vaguest instruction in the file and
+ * would produce the category-not-a-thing failure `checkOpen` exists to refuse,
+ * and a kind with no chip is a field the player has filled in and not yet used.
+ *
+ * Capped here as well as in `normalizeTuning`, because this is the function
+ * standing between the field and a prompt and a cap enforced only at the storage
+ * boundary is a cap that a body value walks around.
+ */
+export function openKindFor(tuning: Tuning, asked: MediumId[]): string {
+  if (!asked.includes(OPEN_MEDIUM)) return ''
+  return (tuning.setKind ?? '').replace(/\s+/g, ' ').trim().slice(0, SET_KIND_MAX)
 }
 
 /**
@@ -518,11 +568,36 @@ export function buildSetPrompt(opts: {
    * filtered out, which costs no tokens.
    */
   tuning: Tuning
+  /**
+   * The kind of thing the player named, when they asked for the open medium.
+   *
+   * Empty unless both halves of that request are present — `openKindFor` is what
+   * decides, and the route passes its result rather than the raw field, so a
+   * stored kind nobody is currently asking with cannot reach this prompt.
+   */
+  openKind?: string
 }): string {
   const { game, brief, media, size, threads, laid, tuning } = opts
+  const openKind = (opts.openKind ?? '').trim()
+  const open = openKind !== '' && media.includes(OPEN_MEDIUM)
 
+  /*
+   * The open medium names the player's kind rather than its registry plural.
+   *
+   * "other — Something else" is true and useless: it is the label the registry
+   * carries for a medium whose whole content is supplied per request, so a setter
+   * told that gets no instruction at all. The kind is the instruction.
+   *
+   * Dropped from the list entirely when there is no kind, which is the same
+   * subtraction `openKindFor` performs one layer up and is repeated here because
+   * this function is also reachable from the tests with a hand-built argument
+   * list: an `other` line with nothing after the dash is worse than no line.
+   */
   const mediaLines = media
-    .map(m => `  ${m} — ${getMedium(m)?.plural ?? m}`)
+    .filter(m => m !== OPEN_MEDIUM || open)
+    .map(m => (m === OPEN_MEDIUM
+      ? `  ${m} — ${openKind} (the player named this kind; nothing here catalogues it, so you write the items)`
+      : `  ${m} — ${getMedium(m)?.plural ?? m}`))
     .join('\n')
 
   /*
@@ -539,15 +614,28 @@ export function buildSetPrompt(opts: {
    * understandably did not have it, so the set was refused and the player was
    * told the records could not be found — true, and unhelpful about why.
    */
+  const soleMedium = media[0]
   const crossMediumRule = media.length > 1
     ? `4. Reach across media where the thread genuinely runs across them. A set of ${size} records is `
       + '   fine when the thread is a sound; a thread that is a gesture, a kind of attention or a '
       + '   subject is better said by a painting and a song and a passage together, and that is where '
       + '   this game is most itself. Never cross media for the sake of it.'
-    : `4. Every item in this set is ${getMedium(media[0])?.plural ?? media[0]} — that is the only `
-      + '   medium on offer here, so the thread has to be one that runs between things of the same '
-      + '   kind. Do NOT name something from another medium: there is no id for it, and it will be '
-      + '   looked up in the wrong catalogue and not found.'
+    /*
+     * The open medium gets its own version of the single-medium rule, because the
+     * standard one closes with "it will be looked up in the wrong catalogue and
+     * not found" — and for this medium there is no catalogue to be the right one.
+     * A setter told that about a set of knots has been given a warning it cannot
+     * act on and a false picture of what happens to its answer, which is the
+     * failure the standard version was itself written to fix.
+     */
+    : soleMedium === OPEN_MEDIUM
+      ? `4. Every item in this set is ${openKind}, which the player named. Nothing here `
+        + '   catalogues those, so you are writing them rather than naming records to look up, and '
+        + '   the thread has to be one that runs between things of that one kind.'
+      : `4. Every item in this set is ${getMedium(soleMedium)?.plural ?? soleMedium} — that is the only `
+        + '   medium on offer here, so the thread has to be one that runs between things of the same '
+        + '   kind. Do NOT name something from another medium: there is no id for it, and it will be '
+        + '   looked up in the wrong catalogue and not found.'
 
   /*
    * The ramp. Not a number handed to a model, which would be read as a style
@@ -631,6 +719,40 @@ export function buildSetPrompt(opts: {
     'record. Every one of them has to be found or the set is not laid at all — your thread was ' +
     'committed against the whole set, so a missing item makes it false. Name records plainly and ' +
     'name real ones. A confident invention is the one unrecoverable mistake here.',
+    /*
+     * ── THE SECOND ITEM SHAPE, AND WHY IT IS SAID AFTER THE FIRST ─────────────
+     *
+     * Appended rather than branched, so a mixed set — two records and one knot —
+     * has both shapes in front of it at once. Branching on `open` would have
+     * meant choosing which shape to show, and the commonest open request is
+     * exactly the mixed one: the player adds a kind to the media they already had
+     * rather than replacing them, because the chips are a multi-select.
+     *
+     * After the catalogue instruction rather than before it, because it is the
+     * exception and reads as one. "A confident invention is the one unrecoverable
+     * mistake here" is the line immediately above, and this block has to be read
+     * as narrowing that rather than contradicting it — the invention that is
+     * unrecoverable is the one presented as a record, and an item written openly
+     * in a kind the player named is not presented as anything.
+     */
+    ...(open ? [
+      '',
+      `ITEMS IN "${OPEN_MEDIUM}" ARE WRITTEN, NOT SEARCHED, and they take a different shape:`,
+      `  {"medium":"${OPEN_MEDIUM}","open":{"title":"<the particular thing>",`
+      + '"body":"<what it actually is, two or three sentences, concrete>"},'
+      + '"framing":"<which part of it is in play>"}',
+      '',
+      `There is no catalogue of ${openKind}, which is why the player asked by typing. So:`,
+      '  · The title names ONE PARTICULAR THING, never the category. "A dome on squinches" is '
+      + 'not an item; "the dome of the Hagia Sophia" is.',
+      '  · The body says what is specifically true of that one, and is refused if it is too thin '
+      + 'to be about a particular — a set of three categories is a set with no items in it.',
+      '  · Do NOT dress an invention as a famous particular. Nothing can check these, which is '
+      + 'exactly why the honest move is to write openly rather than to assert a provenance, a '
+      + 'date or an attribution you are not sure of. The player is shown these as composed.',
+      `  · Every item you give this medium must actually be ${openKind}. The player asked for a `
+      + 'kind, and an item outside it is the same broken set as a thread true of only two.',
+    ] : []),
   ].filter(Boolean).join('\n')
 }
 

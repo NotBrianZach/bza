@@ -148,7 +148,7 @@ export default function PracticeChat({
           value={question}
           onChange={e => setQuestion(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !busy) ask('hint') }}
-          placeholder='Ask something specific (optional) — then pick how much help you want'
+          placeholder='Ask something specific — then pick how much help you want'
           className='min-w-0 flex-1 rounded border border-gray-700 bg-transparent px-2 py-1 text-xs text-gray-200 outline-none placeholder:text-gray-600'
         />
         <button

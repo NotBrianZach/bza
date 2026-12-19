@@ -681,7 +681,7 @@ export default function BookCard({ book, onDelete, onPinToggled, onRenamed, onRe
               <textarea
                 value={pb.guidance}
                 onChange={e => pb.setGuidance(e.target.value)}
-                placeholder="Custom instructions (optional): e.g. 'focus on landscapes', 'anime-style characters', 'include the dog in every scene'..."
+                placeholder="Custom instructions: e.g. 'focus on landscapes', 'anime-style characters', 'include the dog in every scene'..."
                 className="input text-xs w-full resize-none mb-2"
                 rows={2}
               />

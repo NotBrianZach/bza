@@ -501,7 +501,7 @@ export default function CharacterPanel({ book, currentPage, onCorrect, onGenerat
                         {addMentionId === character.id && (
                           <div className="flex gap-1.5 mb-2" onClick={e => e.stopPropagation()}>
                             <input type="number" value={newMentionPage} onChange={e => setNewMentionPage(e.target.value)} className="w-14 text-xs input py-1" placeholder="Page" />
-                            <input type="text" value={newMentionEvidence} onChange={e => setNewMentionEvidence(e.target.value)} className="flex-1 text-xs input py-1" placeholder="Evidence quote (optional)" />
+                            <input type="text" value={newMentionEvidence} onChange={e => setNewMentionEvidence(e.target.value)} className="flex-1 text-xs input py-1" placeholder="Evidence quote" />
                             <button
                               onClick={async () => { if (!newMentionPage) return; await characterQueries.addMention(character.id, parseInt(newMentionPage), newMentionEvidence || undefined); setAddMentionId(null); loadCharacters() }}
                               className="text-xs px-2 py-1 bg-purple-600 text-white rounded"

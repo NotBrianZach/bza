@@ -58,6 +58,7 @@ function build() {
     join('lib', 'offerings', 'composed.ts'),
     join('lib', 'offerings', 'shared.ts'),
     join('lib', 'offerings', 'knowledge.ts'),
+    join('lib', 'offerings', 'open.ts'),
     join('lib', 'offerings', 'commons.ts'),
     join('lib', 'offerings', 'music.ts'),
     // Not a correlate module, but the preset picker and the /play game search
@@ -101,6 +102,7 @@ function build() {
     puzzles:   require(join(outDir, 'correlate', 'puzzles.js')),
     composed:  require(join(outDir, 'offerings', 'composed.js')),
     knowledge: require(join(outDir, 'offerings', 'knowledge.js')),
+    open:      require(join(outDir, 'offerings', 'open.js')),
     commons:   require(join(outDir, 'offerings', 'commons.js')),
     music:     require(join(outDir, 'offerings', 'music.js')),
   }
@@ -116,8 +118,9 @@ const {
 const { GAME_LIST, GAMES, getGame, ACCENT_CLASSES, retiredGameName, isPuzzle } = M.games
 const {
   MEDIA, MEDIUM_LIST, ALL_MEDIUM_IDS, getMedium, isComposed, isPropositional,
-  availableMedia, playableMedia, resolveMedia, replyMediaFor,
+  availableMedia, playableMedia, resolveMedia, replyMediaFor, OPEN_MEDIUM, isOpen,
 } = M.media
+const { checkOpen, composeOpen, OPEN_PROBLEM_COPY } = M.open
 const { KNOWLEDGE_MEDIA, isKnowledge, inScope, trimExtract, firstSentence } = M.knowledge
 const {
   DJS, DJ_IDS, DEFAULT_DJ_ID, getDj, normalizeDj, djForSession, djBrief,
@@ -134,6 +137,7 @@ const {
   COMMON_THREAD_ID, SET_MIN, SET_MAX, SET_DEFAULT, normalizeSetSize, VERDICTS, normalizeVerdict,
   isSetTurn, isGuessTurn, setItems, openSet, threadsRevealed, foldRecord, setsLaid,
   PERCEIVABLE_RULE, buildSetPrompt, buildRulingPrompt, describeSetterAsk, settableMedia,
+  requestableSetMedia, openKindFor,
 } = M.puzzles
 const {
   buildGraph, pathTo, childrenOf, parentOf, siblingsOf, leavesOf, hasBranches, subtreeSize,
@@ -171,7 +175,7 @@ const {
   NOTES_MAX, readingLengths, restateTuning, CORE_MEDIUM_SHARE,
   choosePartner, partnerMutedMedia, PARTNER_MEDIUM_SHARE,
   homeMedia, sharesAreStarting, personaShares,
-  askFor, askedMedia, setFrom, setMedia,
+  askFor, askedMedia, setFrom, setMedia, setKindOf, setKindFrom, SET_KIND_MAX,
 } = M.tuning
 const {
   stationRefusal, stationSeed, isStationTurn, STATION_LOOKAHEAD, STATION_BASIS,
@@ -6738,6 +6742,269 @@ t('nor can a passage from your own books',
 t('and everything else survives', (() => {
   const out = settableMedia(['music', 'artwork', 'theorem', 'passage', 'stretch'])
   return out.includes('music') && out.includes('artwork') && out.includes('theorem')
+})())
+
+/*
+ * ── THE OPEN MEDIUM ───────────────────────────────────────────────────────
+ *
+ * A kind of thing the player names, which nothing here catalogues. It is the one
+ * medium that is deliberately absent from `MEDIUM_LIST`, and that absence is load
+ * bearing in both directions: it is what keeps a medium with no catalogue out of
+ * every picker, every tuning slider and every persona's reach, and it is what
+ * makes `getMedium` resolving it necessary rather than redundant — an item
+ * already laid in it still has to render, and every card reaches for its name
+ * through that one function.
+ *
+ * The first test is the one that would otherwise rot. `lib/offerings/open.ts`
+ * writes the id out as a literal instead of importing `OPEN_MEDIUM`, because
+ * every module in that directory bar `index.ts` reaches lib/correlate through
+ * `import type` only and this harness is what that buys. The file says so; this
+ * is what makes saying so true.
+ */
+group('Common Thread — the open medium')
+t('the literal in lib/offerings/open.ts still agrees with OPEN_MEDIUM',
+  composeOpen({
+    kind: 'knots', title: 'the bowline', framing: 'the loop',
+    body: 'A fixed loop that will not slip under load and can still be untied after it has been '
+      + 'loaded, which is the pair of properties almost nothing else has.',
+  }).offering.medium === OPEN_MEDIUM)
+t('it is not in the picker order', !MEDIUM_LIST.some(m => m.id === OPEN_MEDIUM))
+t('nor in every-medium, which is what `all` resolves to',
+  !ALL_MEDIUM_IDS.includes(OPEN_MEDIUM) && !resolveMedia('all').includes(OPEN_MEDIUM))
+t('nor in what a deployment can serve, however many keys it has',
+  !availableMedia({ TMDB_API_KEY: 'x' }).includes(OPEN_MEDIUM))
+/*
+ * And yet it resolves. A set laid in it months ago has to keep rendering, which is
+ * the whole reason it is in the registry at all rather than being a bare string.
+ */
+t('but getMedium resolves it, so a laid item still renders',
+  getMedium(OPEN_MEDIUM) !== null && getMedium(OPEN_MEDIUM).icon === 'Shapes')
+t('isOpen is true of it and of nothing else',
+  isOpen(OPEN_MEDIUM) && ALL_MEDIUM_IDS.every(m => !isOpen(m)))
+/*
+ * The two lists, and the reason there are two. `settableMedia` answers "what may
+ * the WEIGHTING draw a set from" and must never answer with this one — it has no
+ * share, so a weighting cannot reach it, and a set drawn from it by default would
+ * be three authored things nobody asked for. `requestableSetMedia` answers "what
+ * may be NAMED" and always ends with it.
+ */
+t('the weighting can never reach it', (() => {
+  // Not a special case in `settableMedia`: it is composed, and composed media
+  // were already out. Asserted anyway, because the exclusion is now load bearing
+  // for a second reason and a refactor that relaxed the composed rule would
+  // silently open the weighting to it.
+  const weighted = settableMedia(['music', 'artwork', OPEN_MEDIUM])
+  return !weighted.includes(OPEN_MEDIUM)
+})())
+t('but a player may always ask for it', (() => {
+  const askable = requestableSetMedia(['music', 'artwork'])
+  return askable[askable.length - 1] === OPEN_MEDIUM
+})())
+t('even in a game narrowed to one medium, which is the new game',
+  requestableSetMedia(['music']).length === 2)
+t('and asking for it adds nothing else', (() => {
+  const askable = requestableSetMedia(['music', 'passage', 'stretch'])
+  return askable.join() === `music,${OPEN_MEDIUM}`
+})())
+
+/*
+ * ── THE KIND, AND WHY BOTH HALVES ARE REQUIRED ────────────────────────────
+ *
+ * The chip names the medium; the field names the kind. Either alone is not a
+ * request. A chip with no kind would ask a setter to compose "something", which is
+ * the vaguest instruction in the file; a kind with no chip is a field the player
+ * has filled in and not yet used.
+ */
+t('a kind with no chip asks for nothing',
+  openKindFor(tuned({ setKind: 'recipes' }), ['music']) === '')
+t('a chip with no kind asks for nothing',
+  openKindFor(tuned({}), ['music', OPEN_MEDIUM]) === '')
+t('both together ask for the kind',
+  openKindFor(tuned({ setKind: 'recipes' }), ['music', OPEN_MEDIUM]) === 'recipes')
+/*
+ * The one id admitted past the deployment filter, and the one place it is. The
+ * filter asks "can this deployment serve it" from `availableMedia`, which is built
+ * from `MEDIUM_LIST` — so the honest answer for this medium is "no", and dropping
+ * it on that answer would discard the one request a player makes by typing rather
+ * than by choosing, on every single load.
+ */
+t('a stored request for it survives normalizeTuning', (() => {
+  const t2 = normalizeTuning({ setIn: [OPEN_MEDIUM] }, ['music'])
+  return t2.setIn.join() === OPEN_MEDIUM
+})())
+t('while an id this deployment really cannot serve is still dropped', (() => {
+  const t2 = normalizeTuning({ setIn: ['artwork', OPEN_MEDIUM] }, ['music'])
+  return t2.setIn.join() === OPEN_MEDIUM
+})())
+t('and setMedia keeps it when narrowed with the askable list',
+  setMedia(tuned({ setIn: [OPEN_MEDIUM] }), requestableSetMedia(['music'])).join() === OPEN_MEDIUM)
+/* The kind is normalised the way `notes` is — collapsed, trimmed, capped — and is
+   absent rather than empty when it comes back blank, so a cleared field is one
+   shape and not two. */
+t('the kind is collapsed and trimmed', setKindOf(tuned({ setKind: '  mid-century   bridges ' })) === 'mid-century bridges')
+t('and capped', setKindOf(tuned({ setKind: 'x'.repeat(SET_KIND_MAX + 40) })).length === SET_KIND_MAX)
+t('and absent rather than empty when blank', !('setKind' in tuned({ setKind: '   ' })))
+t('setKindFrom records one', setKindFrom(DEFAULT_TUNING, 'knots').setKind === 'knots')
+t('and clearing it deletes the key', !('setKind' in setKindFrom(setKindFrom(DEFAULT_TUNING, 'knots'), '')))
+/*
+ * The two halves are edited independently, which is the behaviour the panel rests
+ * on: unticking the chip keeps what was typed, and typing does not tick the chip.
+ * A control that cleared the text on every untick would lose the field's contents
+ * to a misclick; one that ticked itself on a keystroke would start asking for
+ * something on the strength of a character.
+ */
+t('unticking the chip keeps the kind', (() => {
+  const askable = requestableSetMedia(['music'])
+  const asked = setFrom(setKindFrom(DEFAULT_TUNING, 'knots'), [OPEN_MEDIUM], askable)
+  const unticked = setFrom(asked, [], askable)
+  return unticked.setKind === 'knots' && !('setIn' in unticked)
+})())
+t('and typing a kind does not tick the chip',
+  !('setIn' in setKindFrom(DEFAULT_TUNING, 'knots')))
+/* It counts as a modification even with the chip unticked, on the same test the
+   standing request passes: "Back to the default" withdraws it, so a reset button
+   that stayed hidden would leave no way to reach the state it restores. */
+t('a typed kind is not a freshly started tuning', (() => {
+  const start = startingTuning(['music', 'artwork'], [])
+  return !isStarting(setKindFrom(start, 'knots'), ['music', 'artwork'], [])
+})())
+
+/*
+ * ── WHAT GUARDS AN ITEM, NOW THAT NEITHER OF THE OTHER TWO CAN ────────────
+ *
+ * There is no catalogue to miss against and no body to perform, so the guard is
+ * the same structural bargain in the shape this content takes: a title, a body
+ * concrete enough to be about one particular thing, and a framing. The failure it
+ * exists to catch is the category — "a Gothic cathedral" rather than "the west
+ * front at Chartres" — because a set of three categories is a set with no items
+ * in it and the player cannot recover from one.
+ */
+const OPEN_OK = {
+  kind: 'buildings',
+  title: 'the dome of the Hagia Sophia',
+  body: 'A shallow dome on pendentives, ringed at its base by forty windows so that the masonry '
+    + 'above them appears to rest on light rather than on anything structural.',
+  framing: 'The ring of windows, not the dome.',
+}
+t('a title, a concrete body and a framing is enough', checkOpen(OPEN_OK).length === 0)
+t('a category is refused for being too thin to be a particular',
+  checkOpen({ ...OPEN_OK, body: 'A Gothic cathedral.' }).join() === 'thin-body')
+t('an unnamed thing is refused', checkOpen({ ...OPEN_OK, title: '  ' }).includes('no-title'))
+t('and an unframed one, because nothing else can tell the player which part is in play',
+  checkOpen({ ...OPEN_OK, framing: '' }).includes('no-framing'))
+t('an empty body is its own problem, not the thin one',
+  checkOpen({ ...OPEN_OK, body: '' }).join() === 'no-body')
+t('every problem has copy', Object.keys(OPEN_PROBLEM_COPY).length === 4
+  && Object.values(OPEN_PROBLEM_COPY).every(s => typeof s === 'string' && s.length > 10))
+/* The refusal shape has to match `composeOffering`'s, because the set route
+   handles a refusal from either by putting the item on the not-found list and
+   re-asking — the two are interchangeable at that one call site. */
+t('a refusal comes back as a result, not a throw', (() => {
+  const built = composeOpen({ ...OPEN_OK, body: 'A dome.' })
+  return built.ok === false && Array.isArray(built.problems)
+})())
+
+const openItem = composeOpen(OPEN_OK).offering
+t('it is composed, which is what the UI renders it as', openItem.origin === 'composed')
+t('with no author to credit', openItem.attribution === null)
+/*
+ * No steps and no intent, and this is the exception the `OfferingOrigin` comment
+ * carries: steps are what make an ACTION doable by a second person, and a
+ * building is not an action. Asserted rather than left implicit because
+ * `offeringLine` now keys off exactly this.
+ */
+t('and no steps, because a building is not an action', openItem.steps === undefined)
+t('nor an intent', openItem.intent === undefined)
+t('its content is the text, which is the only honest rendering',
+  openItem.perceptible.kind === 'text' && openItem.perceptible.body === OPEN_OK.body)
+t('the kind it was asked for is kept on it', openItem.meta.kind === 'buildings')
+/*
+ * The kind is NOT in the id, and the exclusion set is why: two sets asked for in
+ * different kinds that both name the Hagia Sophia are the same offering, and a
+ * player who has already met it should not meet it again for having typed
+ * "domes" the second time.
+ */
+t('but not in its id, so the same thing in two kinds collides', (() => {
+  const other = composeOpen({ ...OPEN_OK, kind: 'domes' }).offering
+  return other.id === openItem.id && !openItem.id.includes('buildings')
+})())
+
+/*
+ * ── THE REGRESSION THIS MEDIUM CAUSED, AND THE FIX ────────────────────────
+ *
+ * `offeringLine` used to withhold the text body of any composed medium, on the
+ * reasoning that its steps had already printed the content. True of all four
+ * physical media and false of this one, which has no steps and keeps its whole
+ * content in the body — so a referee ruling on a set of knots was shown four
+ * titles and nothing else, and would have had to invent what it was ruling on.
+ * The condition now asks about the steps, which is what the rule always was.
+ */
+t('an open item shows the referee what it actually is',
+  offeringLine(openItem).includes('forty windows'))
+t('while a composed action still does not print its content twice', (() => {
+  const gesture = {
+    medium: 'gesture', id: 'composed:gesture:x', title: 'The interrupted reach',
+    attribution: null, framing: 'the stopping',
+    steps: ['Extend one arm forward at chest height', 'Stop it dead two thirds out'],
+    intent: 'invited',
+    perceptible: { kind: 'text', body: '1. Extend one arm forward at chest height' },
+    sourceUrl: null, origin: 'composed', meta: {},
+  }
+  const line = offeringLine(gesture)
+  return line.includes('steps:') && !line.includes('text:')
+})())
+
+/*
+ * ── WHAT THE SETTER IS TOLD ───────────────────────────────────────────────
+ *
+ * The kind is the instruction. "other — Something else" is the registry's label
+ * for a medium whose entire content is supplied per request, so a setter told
+ * that has been told nothing — and the second item shape has to be in front of it
+ * or it will send a search for something nothing catalogues.
+ */
+const openPrompt = buildSetPrompt({
+  game: getGame(COMMON_THREAD_ID), brief: 'a brief', media: ['music', OPEN_MEDIUM],
+  size: 3, threads: [], laid: 0, tuning: DEFAULT_TUNING, openKind: 'knots',
+})
+t('the kind is what the medium line says', openPrompt.includes('knots'))
+t('and not the registry plural, which would be useless',
+  !openPrompt.includes('Something else'))
+t('the written-item shape is in front of it', /"open"\s*:\s*\{"title"/.test(openPrompt))
+t('it is told these are written rather than searched', /WRITTEN, NOT SEARCHED/.test(openPrompt))
+t('and told to name one particular thing rather than the category',
+  /ONE PARTICULAR THING/.test(openPrompt))
+/*
+ * The honesty instruction, and the only guard there is against an invention —
+ * nothing downstream can check one. It has to say "write openly" rather than
+ * "name real ones", which is the instruction the catalogued half gets and is
+ * unfollowable here.
+ */
+t('it is told not to dress an invention as a famous particular',
+  /Do NOT dress an invention/.test(openPrompt))
+/* The catalogue instruction is still there, because a set may mix the two: the
+   chips are a multi-select and the commonest open request adds a kind to the
+   media the player already had. */
+t('the catalogue shape survives beside it, because a set may mix them',
+  /"query"/.test(openPrompt) && /confident invention/.test(openPrompt))
+t('a prompt with no kind carries no open block at all', (() => {
+  const plain = buildSetPrompt({
+    game: getGame(COMMON_THREAD_ID), brief: 'a brief', media: ['music', OPEN_MEDIUM],
+    size: 3, threads: [], laid: 0, tuning: DEFAULT_TUNING,
+  })
+  return !/WRITTEN, NOT SEARCHED/.test(plain) && !plain.includes(`  ${OPEN_MEDIUM} —`)
+})())
+/*
+ * Rule 4's single-medium branch gets its own version, because the standard one
+ * closes with "it will be looked up in the wrong catalogue and not found" — and
+ * for this medium there is no catalogue to be the right one. A setter told that
+ * about a set of knots has a warning it cannot act on.
+ */
+t('a set that is only the open medium is not warned about catalogues', (() => {
+  const only = buildSetPrompt({
+    game: getGame(COMMON_THREAD_ID), brief: 'a brief', media: [OPEN_MEDIUM],
+    size: 3, threads: [], laid: 0, tuning: DEFAULT_TUNING, openKind: 'knots',
+  })
+  return !/wrong catalogue/.test(only) && /Nothing here .*catalogues those/.test(only)
 })())
 
 /*

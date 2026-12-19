@@ -629,7 +629,7 @@ export default function SuggestPage() {
                 <input
                   value={newRegion}
                   onChange={e => setNewRegion(e.target.value)}
-                  placeholder="region (optional)"
+                  placeholder="region"
                   className="w-32 rounded border border-gray-300 px-2 py-1 text-xs dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100"
                 />
                 <button

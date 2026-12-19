@@ -2,8 +2,8 @@
 
 import { Layers, Loader2, Send } from 'lucide-react'
 import { SET_MAX, SET_MIN } from '@/lib/correlate/puzzles'
-import { NOTES_MAX } from '@/lib/correlate/tuning'
-import { getMedium } from '@/lib/correlate/media'
+import { NOTES_MAX, SET_KIND_MAX } from '@/lib/correlate/tuning'
+import { getMedium, OPEN_MEDIUM } from '@/lib/correlate/media'
 import type { MediumId } from '@/lib/correlate/types'
 import { VoiceHint } from './VoiceBar'
 
@@ -33,6 +33,8 @@ export default function GuessPanel({
   setIn,
   onSetInChange,
   mutedSettable,
+  setKind,
+  onSetKindChange,
   guess,
   onGuessChange,
   onSubmit,
@@ -62,9 +64,15 @@ export default function GuessPanel({
   direction: string
   onDirectionChange: (next: string) => void
   /**
-   * Every medium a set could be drawn from — `settableMedia` of the session's
+   * Every medium a set may be asked for — `requestableSetMedia` of the session's
    * media, computed from the same exported function the route narrows with, so
    * the control cannot offer something the route would then drop.
+   *
+   * That is the *requestable* list and not the settable one, so it ends with the
+   * open medium, which the weighting can never reach and a player can always ask
+   * for. The difference is stated on both functions; the short of it is that one
+   * answers "what may be drawn from by proportion" and this one answers "what may
+   * be named", and only the second is a question about a control.
    */
   settable: MediumId[]
   /** The media named for the next set, or empty for "whatever the shares leave". */
@@ -79,6 +87,16 @@ export default function GuessPanel({
    * music, so a picker that dropped muted media would offer exactly one chip.
    */
   mutedSettable: MediumId[]
+  /**
+   * `tuning.setKind` — the kind of thing the player typed, for the open medium.
+   *
+   * Passed whether or not the chip is on, because the field keeps what was typed
+   * across an untick: see `setKindFrom` on why the two halves of the request are
+   * edited independently. Whether it is being ACTED on is `openKindFor`'s
+   * question and the route's, not this control's.
+   */
+  setKind: string
+  onSetKindChange: (next: string) => void
   guess: string
   onGuessChange: (next: string) => void
   onSubmit: () => void
@@ -134,10 +152,18 @@ export default function GuessPanel({
             chip — `STARTING_SHARES` is `{music: 100}` — which is the exact case
             the control exists for.
 
+            The last chip is the open medium, and it is last because it is the
+            only one that is not a kind of thing: every chip before it names
+            something with a catalogue behind it, and that one asks the player to
+            name the kind themselves. It carries no share and so can never be
+            muted, which is why the muted branch below never reaches it.
+
             Empty means no request, which is why there is no "all" chip: naming
             every medium is a request and would step over the mutes, while naming
-            none hands the set back to the shares. The two are different and the
-            line below says which is in force. */}
+            none hands the set back to the shares. The two are different, and the
+            line below is shown only in the first case — "nothing picked" is
+            already legible from the chips, so saying it was a sentence earning
+            its keep by restating the control it sits under. */}
         {settable.length > 1 && (
           <div className="mb-3">
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -152,9 +178,11 @@ export default function GuessPanel({
                       on ? setIn.filter(x => x !== m) : [...setIn, m],
                     )}
                     disabled={laying || disabled}
-                    title={muted && !on
-                      ? `${getMedium(m)?.plural ?? m} are muted for this game — picking them here asks for them anyway, for this set, without changing the weighting.`
-                      : undefined}
+                    title={m === OPEN_MEDIUM
+                      ? 'Name a kind of thing nothing here catalogues — recipes, buildings, chess games. The setter writes the items instead of looking them up, so you are shown them as composed rather than as records.'
+                      : muted && !on
+                        ? `${getMedium(m)?.plural ?? m} are muted for this game — picking them here asks for them anyway, for this set, without changing the weighting.`
+                        : undefined}
                     className={`text-[11px] px-2 py-1 rounded-full transition-colors ${
                       on
                         ? `${accentChip} font-medium`
@@ -170,11 +198,47 @@ export default function GuessPanel({
                 )
               })}
             </div>
-            <p className="text-[10px] text-gray-400 dark:text-gray-500 leading-relaxed mt-1">
-              {setIn.length > 0
-                ? 'Just these, for this set and the next, until you clear it. Overrides the panel’s weighting — including anything muted.'
-                : 'Nothing picked, so the panel’s weighting decides. A thread that runs from a painting to a song is where this game is most itself.'}
-            </p>
+            {/* ── THE OPEN MEDIUM'S OWN FIELD ──────────────────────────────
+                Shown on the chip rather than beside it, because the chip alone
+                asks for nothing: a set "made of something else" with no kind
+                named is the vaguest instruction this control could send, and the
+                route refuses it outright when it is the only thing picked. The
+                field appearing on the tick is what makes the second half of the
+                request discoverable at the moment it becomes necessary.
+
+                Its contents survive an untick — see `setKindFrom`. A player who
+                unticks to lay one set of records has not said they stopped
+                caring about recipes, and retyping it would be the control
+                forgetting something they can see it was told. */}
+            {setIn.includes(OPEN_MEDIUM) && (
+              <div className="mt-2">
+                <input
+                  type="text"
+                  value={setKind}
+                  onChange={e => onSetKindChange(e.target.value)}
+                  disabled={laying || disabled}
+                  maxLength={SET_KIND_MAX}
+                  placeholder="a kind of thing — recipes, bridges, chess games, knots…"
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-[13px] text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 disabled:opacity-50"
+                />
+                <p className="text-[10px] text-gray-400 dark:text-gray-500 leading-relaxed mt-1">
+                  {setKind.trim()
+                    /* Said once, here, and not on the cards: a player who asked
+                       for this knows they asked. Repeating "composed" on every
+                       item would be the interface apologising for a thing the
+                       player chose. */
+                    ? 'Nothing here catalogues these, so the setter writes them — you will be shown them as composed, not as records. It cannot check whether one is real.'
+                    : 'Say what kind, or this asks for nothing.'}
+                </p>
+              </div>
+            )}
+
+            {setIn.length > 0 && (
+              <p className="text-[10px] text-gray-400 dark:text-gray-500 leading-relaxed mt-1">
+                Just these, for this set and the next, until you clear it. Overrides the panel’s
+                weighting — including anything muted.
+              </p>
+            )}
           </div>
         )}
 
@@ -204,9 +268,7 @@ export default function GuessPanel({
             nothing typed here can reach it. */}
         <div className="mb-3">
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[11px] text-gray-500 dark:text-gray-400">
-              where these should go <span className="text-gray-400 dark:text-gray-500">(optional)</span>
-            </span>
+            <span className="text-[11px] text-gray-500 dark:text-gray-400">prompt</span>
             <span className={`text-[10px] ml-auto ${direction ? accentText : 'text-gray-400 dark:text-gray-500'}`}>
               {direction ? `${direction.length}/${NOTES_MAX}` : 'anything'}
             </span>

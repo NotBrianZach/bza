@@ -57,7 +57,7 @@
 
 import { DJ_IDS, type Dj } from './djs'
 import type { MediumId } from './types'
-import { getMedium } from './media'
+import { getMedium, OPEN_MEDIUM } from './media'
 import {
   CONTINUATION_LABELS, CONTINUATION_OFF, MAX_SELF_REPLIES, type ContinuationDepth,
 } from './continuation'
@@ -599,6 +599,34 @@ export interface Tuning {
    */
   setIn?: MediumId[]
   /**
+   * The kind of thing a set should be drawn from, when `setIn` includes the open
+   * medium — "recipes", "chess games", "knots".
+   *
+   * ── WHY THIS IS NOT A MEDIUM ID ───────────────────────────────────────────
+   *
+   * Because a player can name a kind nothing in the registry holds, which is the
+   * whole of the feature. Every other entry in `setIn` is an id with a catalogue,
+   * a share and a resolver behind it; `other` has none of those, so it carries no
+   * information beyond "the player typed something", and the something has to
+   * live somewhere. Folding it into the id — `other:recipes` — would have put a
+   * free-text string into the one field every medium check in the codebase
+   * compares by equality.
+   *
+   * ── IT IS MEANINGLESS WITHOUT THE CHIP, AND STORED ANYWAY ─────────────────
+   *
+   * A kind with no `other` in `setIn` is ignored by the route, and is kept rather
+   * than deleted for the same reason `djKnows` survives a cleared partner: a
+   * player who unticks the chip, lays a set of records and reticks it has not
+   * said they changed their mind about recipes, and retyping it would be the
+   * control forgetting something the player can see it was told. The route
+   * decides what it can act on; this field only has to not lose it.
+   *
+   * Capped at `SET_KIND_MAX` on the way in. It reaches a prompt, so an uncapped
+   * one is a prompt injection surface and not merely untidy — the same reasoning
+   * `notes` carries.
+   */
+  setKind?: string
+  /**
    * Media the CURRENT partner has been taught, for this game only.
    *
    * ── THE PARTNER IS MODIFIED IN PLACE, NOT SWAPPED ─────────────────────────
@@ -738,6 +766,20 @@ export interface Tuning {
 
 /** How much of the player's own instruction reaches the interpreter. */
 export const NOTES_MAX = 600
+
+/**
+ * How long the open medium's kind may be — see `setKind`.
+ *
+ * An order of magnitude under `NOTES_MAX`, and the gap is the point rather than
+ * caution. `notes` is a paragraph of direction and is meant to read like one;
+ * this field answers "a kind of WHAT" and the honest answers are one to three
+ * words. Sixty characters admits "mid-century office buildings" and refuses a
+ * sentence, which matters because a sentence here would be a second `notes`
+ * arriving through a field the referee never sees — the direction is shown to
+ * the referee precisely so a player cannot be awarded their own subject back,
+ * and a kind long enough to carry a subject would route around that.
+ */
+export const SET_KIND_MAX = 60
 
 /**
  * The voice a game is born with.
@@ -1206,6 +1248,32 @@ export function setFrom(tuning: Tuning, asked: MediumId[], media: MediumId[]): T
   return next
 }
 
+/** The kind a set should be drawn from, or '' when none was named. */
+export function setKindOf(tuning: Tuning): string {
+  return (tuning.setKind ?? '').trim()
+}
+
+/**
+ * Record the kind. Empty clears it.
+ *
+ * Deliberately independent of `setFrom`, so unticking the chip does not erase
+ * what was typed and typing a kind does not tick the chip. They are two halves of
+ * one request and a player edits them one at a time — a control that cleared the
+ * text on every untick would lose the field's contents to a misclick, and one
+ * that ticked itself as soon as a character was typed would start asking for
+ * something on the strength of a keystroke.
+ */
+export function setKindFrom(tuning: Tuning, kind: string): Tuning {
+  const want = kind.replace(/\s+/g, ' ').trim().slice(0, SET_KIND_MAX)
+  const next: Tuning = { ...tuning }
+  if (!want) {
+    delete next.setKind
+    return next
+  }
+  next.setKind = want
+  return next
+}
+
 /** The media this persona is at home in that this deployment can actually serve. */
 export function homeMedia(dj: Dj | null | undefined, media: MediumId[]): MediumId[] {
   // An empty `knows` is "at home with whatever is on the table" (see `djKnows`),
@@ -1317,7 +1385,7 @@ export function normalizeTuning(raw: unknown, media: MediumId[]): Tuning {
   const src = raw as {
     shares?: unknown; weights?: unknown; axes?: unknown; scopes?: unknown
     continuation?: unknown; radio?: unknown; station?: unknown; notes?: unknown; voice?: unknown
-    dj?: unknown; replyIn?: unknown; setIn?: unknown; djKnows?: unknown
+    dj?: unknown; replyIn?: unknown; setIn?: unknown; setKind?: unknown; djKnows?: unknown
   }
 
   /*
@@ -1356,9 +1424,31 @@ export function normalizeTuning(raw: unknown, media: MediumId[]): Tuning {
    */
   if (Array.isArray(src.setIn)) {
     const asked = [...new Set(src.setIn.filter(
-      (m): m is MediumId => typeof m === 'string' && media.includes(m as MediumId),
+      /*
+       * `OPEN_MEDIUM` is admitted past the deployment filter, and it is the only
+       * id that is.
+       *
+       * The filter asks "can this deployment serve it", answered from
+       * `availableMedia`, which is built from `MEDIUM_LIST` — and the open medium
+       * is deliberately not in that list, because it has no catalogue to serve
+       * from and no business in any picker. So the honest answer to the question
+       * as asked is "no", and dropping it on that answer would silently discard
+       * the one request a player makes by typing rather than by choosing, on
+       * every single load.
+       *
+       * Every deployment can serve it: there is nothing to serve. See `isOpen`.
+       */
+      (m): m is MediumId => typeof m === 'string'
+        && (media.includes(m as MediumId) || m === OPEN_MEDIUM),
     ))]
     if (asked.length > 0) out.setIn = asked
+  }
+
+  // The kind. Normalised like `notes` — collapsed, trimmed, capped — and left
+  // absent when it comes back empty, so a cleared field is one shape and not two.
+  if (typeof src.setKind === 'string') {
+    const kind = src.setKind.replace(/\s+/g, ' ').trim().slice(0, SET_KIND_MAX)
+    if (kind) out.setKind = kind
   }
 
   /*
@@ -1581,6 +1671,11 @@ export function isStarting(tuning: Tuning, media: MediumId[], coreMedia: MediumI
    */
   if ((tuning.replyIn ?? []).join(',') !== (start.replyIn ?? []).join(',')) return false
   if ((tuning.setIn ?? []).join(',') !== (start.setIn ?? []).join(',')) return false
+  // The kind counts even with the chip unticked, which is the same judgement the
+  // field itself is kept on: it is something the player typed, "Back to the
+  // default" withdraws it, and a reset button that stayed hidden would leave them
+  // no way to reach the state it restores.
+  if (setKindOf(tuning) !== setKindOf(start)) return false
   if (media.some(m => shareOf(tuning, m) !== shareOf(start, m))) return false
   return ALL_AXIS_IDS.every(id => axisValue(tuning, id) === axisValue(start, id))
 }

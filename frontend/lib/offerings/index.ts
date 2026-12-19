@@ -6,14 +6,15 @@
  * that stays true is for the failure to be ordinary and visible rather than
  * papered over. A catalogued medium fails by finding no match; a composed medium
  * fails performability; a library medium fails because the reader has never read
- * anything like it. All three end up in the same place — a recorded miss.
+ * anything like it; the open medium fails by naming a category instead of a
+ * thing. All four end up in the same place — a recorded miss.
  *
  * Adding a medium means a registry entry in lib/correlate/media.ts plus a case
  * here. Nothing else in the engine learns about it.
  */
 
 import type { MediumId, Offering, ReplyPlan } from '@/lib/correlate/types'
-import { getMedium, isComposed } from '@/lib/correlate/media'
+import { getMedium, isComposed, isOpen } from '@/lib/correlate/media'
 import {
   applyScopeToQuery, describeScopeMiss, satisfiesScope, type Scopes,
 } from '@/lib/correlate/scope'
@@ -24,9 +25,11 @@ import { lookupPassage, resolvePassage, searchPassages } from './passage'
 import { lookupScene, resolveScene, searchScenes } from './scene'
 import { isKnowledge, lookupKnowledge, resolveKnowledge, searchKnowledge } from './knowledge'
 import { composeOffering, type ComposedInput } from './composed'
+import { composeOpen } from './open'
 
 export { OfferingError } from './shared'
 export { composeOffering, checkPerformability, vocabularyFor, PROBLEM_COPY } from './composed'
+export { composeOpen, checkOpen, OPEN_PROBLEM_COPY } from './open'
 
 /** Everything a resolver might need that is not the query itself. */
 export interface OfferingContext {
@@ -53,6 +56,16 @@ export interface OfferingContext {
    * told the generic one, it rewrites the same reply.
    */
   onScopeMiss?: (reason: string) => void
+  /**
+   * The open medium only: the kind of thing the player asked for.
+   *
+   * Carried here rather than on the plan because it is a property of the
+   * *request*, not of the item — every item in one set shares it, and the
+   * interpreter is told it rather than choosing it. Same division `scopes`
+   * observes for the same reason: what the caller narrowed, not what the model
+   * proposed.
+   */
+  openKind?: string
 }
 
 /** Search a medium for offerings a player can choose from. */
@@ -137,6 +150,30 @@ export async function resolveReply(
     console.warn(`[correlate] reply out of scope: ${why}`)
     ctx.onScopeMiss?.(why)
     return null
+  }
+
+  /*
+   * BEFORE the composed branch, which it would otherwise fall into.
+   *
+   * `isComposed` is true of the open medium — it has no catalogue, so it could
+   * hardly be anything else — and the branch below requires `plan.composed.steps`
+   * and performability-checks them. An item in a kind the player named is not an
+   * action and has no steps, so every one of them would have failed that check
+   * and come back as a miss. Ordered above rather than excluded below, so the
+   * reason sits where the mistake would be made.
+   */
+  if (isOpen(plan.medium)) {
+    if (!plan.open) return null
+    const built = composeOpen({
+      kind: ctx.openKind ?? '',
+      title: plan.open.title,
+      body: plan.open.body,
+      framing: plan.framing,
+    })
+    // A refusal here is a miss, exactly as an unperformable gesture is: the
+    // setter wrote a category rather than a thing, so the item has not been
+    // written yet and the caller should ask again.
+    return built.ok ? inScope(built.offering) : null
   }
 
   if (isComposed(plan.medium)) {

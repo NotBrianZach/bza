@@ -221,6 +221,66 @@ export const MEDIA: Record<MediumId, Medium> = {
     physical: true,
     icon: 'Dumbbell',
   },
+
+  // ── The open medium ───────────────────────────────────────────────────────
+  //
+  // The one entry in this registry that is not on offer anywhere. It is absent
+  // from MEDIUM_LIST deliberately, which is what keeps it out of every picker,
+  // every tuning slider, every persona's `knows` and `resolveMedia('all')` — a
+  // medium with no catalogue cannot be searched and a medium with no share
+  // cannot be weighted, so appearing in any of those would be a control that
+  // lies. It is here at all so that `getMedium` resolves it: an offering already
+  // laid in it has to render, and every card, prompt line and share link reaches
+  // for its name and icon through that one function.
+  //
+  // What a player can do with it is ask for one Common Thread set to be drawn
+  // from a kind of thing they name themselves. The kind travels beside the
+  // request as `tuning.setKind`; see `OPEN_MEDIUM` below for why the kind is not
+  // folded into the id, and lib/offerings/open.ts for what guards an item.
+  other: {
+    id: 'other',
+    name: 'thing',
+    plural: 'Something else',
+    origin: 'composed',
+    provider: 'composed (a kind of thing you named, written on the spot)',
+    framingHint: 'Which part of it is in play — nobody else can guess that here.',
+    // Never shown: this medium has no picker. Present because the interface
+    // requires it, and honest about why rather than left as a plausible string
+    // somebody later tries to make appear.
+    searchPlaceholder: 'Not searchable — nothing holds these.',
+    physical: false,
+    icon: 'Shapes',
+  },
+}
+
+/**
+ * The open medium's id, for the two callers that must name it.
+ *
+ * A constant rather than the literal, because both places that mention it are
+ * places where it is the exception to a rule stated right there — the set
+ * request admits it where nothing else admits an unlisted medium, and
+ * `normalizeTuning` keeps it where it drops every id this deployment cannot
+ * serve. A named import makes those two lines greppable from here; `'other'` as
+ * a bare string in a filter does not.
+ *
+ * It lives in this file and not in ./puzzles.ts, where it is mostly used,
+ * because ./tuning.ts needs it too and puzzles.ts already imports tuning.ts.
+ * Re-exported from puzzles.ts for callers that only deal with the mode.
+ */
+export const OPEN_MEDIUM: MediumId = 'other'
+
+/**
+ * True for the one medium that has no catalogue AND no steps.
+ *
+ * `isComposed` is already true of it, and is the wrong question at every site
+ * that asks this one: the four physical media are composed and are guarded by
+ * performability, which an item in this medium cannot satisfy and should not be
+ * asked to. Anything branching on "can I search for this" wants `isComposed`;
+ * anything branching on "is this an action somebody performs" wants this
+ * negated.
+ */
+export function isOpen(id: string): boolean {
+  return id === OPEN_MEDIUM
 }
 
 /**
