@@ -3272,6 +3272,24 @@ export default function CorrelationBoard({
               onSetSize={setSetSize}
               onLay={() => { void laySet() }}
               laying={laying}
+              /*
+               * `tuning.notes` itself, through `changeTuning`, and not a second
+               * piece of state beside it.
+               *
+               * Which means this control and the tuning panel's "in their own
+               * words" box are one field with two doors: type in either and the
+               * other shows it, because both are reading the same place. That is
+               * the point rather than a compromise — the setter is told one thing
+               * once, and a player who later finds the panel does not discover a
+               * rival instruction they have to reconcile.
+               *
+               * `changeTuning` persists on every keystroke, which is what the
+               * panel's own textarea already does. Fire-and-forget by its own
+               * comment, and `laySet` sends the live `tuning` in its body anyway,
+               * so losing the race costs a save and never a direction.
+               */
+              direction={tuning.notes ?? ''}
+              onDirectionChange={next => changeTuning({ ...tuning, notes: next })}
               guess={guess}
               onGuessChange={setGuess}
               /* Wrapped rather than passed: `submitGuess` takes an optional

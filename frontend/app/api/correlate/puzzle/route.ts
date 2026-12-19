@@ -239,6 +239,23 @@ export async function POST(req: NextRequest) {
     size,
     threads: threadsRevealed(path),
     laid: setsLaid(path),
+    /*
+     * THE WHOLE TUNING, not just the media narrowing it has already done above.
+     *
+     * This route normalised `tuning`, used it to pick `choices`, stamped it on the
+     * turn row — and then built a prompt that never mentioned it. So the player's
+     * own words, which every one of the other eleven games puts in front of its
+     * partner through `describeTuning`, reached the one mode where the player has
+     * no move to steer with instead. Three settings and a sentence all behaved as
+     * though they were unset.
+     *
+     * `buildSetPrompt` takes the object rather than a pre-rendered string so that
+     * which parts of a tuning a setter can act on is decided in puzzles.ts beside
+     * the prompt text, not here — it is two of the seven axes plus the player's
+     * own words, and the reasoning for the five that are left out is long enough
+     * that it belongs next to what it governs. See `describeSetterAsk`.
+     */
+    tuning,
   })
 
   const useOpenRouter = !!process.env.OPENROUTER_API_KEY

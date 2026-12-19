@@ -2,6 +2,7 @@
 
 import { Layers, Loader2, Send } from 'lucide-react'
 import { SET_MAX, SET_MIN } from '@/lib/correlate/puzzles'
+import { NOTES_MAX } from '@/lib/correlate/tuning'
 import { VoiceHint } from './VoiceBar'
 
 /**
@@ -24,6 +25,8 @@ export default function GuessPanel({
   onSetSize,
   onLay,
   laying,
+  direction,
+  onDirectionChange,
   guess,
   onGuessChange,
   onSubmit,
@@ -41,6 +44,17 @@ export default function GuessPanel({
   onSetSize: (next: number) => void
   onLay: () => void
   laying: boolean
+  /**
+   * `tuning.notes` — the player's own words about where the sets should go.
+   *
+   * Named `direction` at this boundary and not `notes`, because what the field
+   * is called to a player and what it is called in storage are different
+   * questions and this is the only control in the mode that answers both. The
+   * board passes `tuning.notes` straight in; see its comment on why this is the
+   * same field the tuning panel edits rather than a second one.
+   */
+  direction: string
+  onDirectionChange: (next: string) => void
   guess: string
   onGuessChange: (next: string) => void
   onSubmit: () => void
@@ -87,6 +101,61 @@ export default function GuessPanel({
           Sets are records unless you widen the media in the panel. A thread that runs from a
           painting to a song is where this game is most itself.
         </p>
+
+        {/* ── WHERE THE SETS SHOULD GO ───────────────────────────────────────
+            The opposite judgement from the size control below, reached on the
+            same test, and the two sitting next to each other is the clearest
+            statement of what that test is.
+
+            Set size is a fact about the puzzle, so it lives here and nowhere
+            else. A direction IS a disposition of whoever lays the set — it is
+            `tuning.notes`, the same field the tuning panel edits, and this is a
+            second door onto it rather than a second field. Two fields would be
+            two things the setter is told with two chances to disagree, and the
+            panel's copy is already wired through `describeTuning` to every other
+            game.
+
+            It is duplicated onto this control anyway, because in this mode the
+            panel is the wrong place to *discover* it. The other eleven games let
+            a player steer by playing a move; here the first thing that happens is
+            somebody else's set, so a player who never opens the right-hand panel
+            has no way to say "make it about X" and no reason to suspect there is
+            one. The field that exists and cannot be found is the whole of the
+            problem this solves.
+
+            Shown only while there is no open set. Mid-puzzle it would read as a
+            hint box on a question already asked — the thread is committed, and
+            nothing typed here can reach it. */}
+        <div className="mb-3">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-[11px] text-gray-500 dark:text-gray-400">
+              where these should go <span className="text-gray-400 dark:text-gray-500">(optional)</span>
+            </span>
+            <span className={`text-[10px] ml-auto ${direction ? accentText : 'text-gray-400 dark:text-gray-500'}`}>
+              {direction ? `${direction.length}/${NOTES_MAX}` : 'anything'}
+            </span>
+          </div>
+          <input
+            type="text"
+            value={direction}
+            onChange={e => onDirectionChange(e.target.value)}
+            disabled={laying || disabled}
+            maxLength={NOTES_MAX}
+            placeholder="a subject, a mood, something you are reading…"
+            className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-[13px] text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 disabled:opacity-50"
+          />
+          {/* Said on the control, because it is the misunderstanding the control
+              invites: a player who writes "nautical" and is handed three sea
+              songs threaded on "they are all nautical" has been given back their
+              own sentence as the answer. The setter prompt forbids exactly that
+              (see `describeSetterAsk`), and saying so here is what makes the
+              refusal legible rather than surprising. */}
+          <p className="text-[10px] text-gray-400 dark:text-gray-500 leading-relaxed mt-1">
+            Steers what gets laid, not what the thread is — ask for sea voyages and you will still
+            have to find what those particular three are doing. Kept for the next set too, and
+            editable in the tuning panel.
+          </p>
+        </div>
 
         {/*
           The size control. Here rather than in the tuning panel, and that is a

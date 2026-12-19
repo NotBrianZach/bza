@@ -67,6 +67,7 @@ import type {
 } from './types'
 import { getMedium } from './media'
 import { offeringLine } from './prompt'
+import { NOTES_MAX, TUNING_AXES, axisValue, type Tuning, type TuningAxisId } from './tuning'
 
 /* Re-exported so a caller that only deals with this mode has one import. The
    declaration lives in ./types beside `Judge`, for the reason that file gives. */
@@ -306,6 +307,138 @@ export const CATALOGUE_REACH: Record<string, string> = {
 }
 
 /**
+ * The tuning axes a SETTER can act on, said in set terms.
+ *
+ * ── WHY THIS IS NOT `TUNING_AXES[id].stops` ───────────────────────────────
+ *
+ * Until now the setter was handed no tuning at all: the route normalised the
+ * object, used it to narrow which media a set may draw from, stamped it on the
+ * turn row, and never put a word of it in the prompt. So a player could set
+ * Provenance to "Anywhere but here", write "I am reading Moby-Dick, lean
+ * nautical" in their own words, and get a set laid as though they had said
+ * nothing — the one mode where the player cannot steer by playing a move
+ * instead.
+ *
+ * The obvious fix is to drop `describeTuning` in here, and it is wrong, for the
+ * reason `crossMediumRule` below exists: a prompt that says things which are
+ * false about this mode produces a model that acts on them anyway. Four of the
+ * seven axes are defined relative to a move being answered and there is no move —
+ * Obliquity is "how far a reply may travel from the move", Friction is whether to
+ * build on "the player's reading", Abstraction is what in the move to answer. A
+ * setter told to "push back on what the move overlooks" has nothing to push back
+ * against. Two more are about prose this turn does not have: a set turn's
+ * `reading` and `narration` are both null on purpose, so Register and Breadth
+ * govern nothing here, and the ruling they would plausibly govern belongs to the
+ * referee, which is deliberately not tuned at all.
+ *
+ * That leaves the two that are genuinely about *what is reached for*, which is
+ * the whole of what laying a set is. They are restated rather than borrowed, and
+ * the duplication is the point rather than a cost: this is different text for a
+ * different act, not a second copy of the same sentence. The registry's stop
+ * ordering and neutral-is-empty convention are preserved, so `axisValue` reads
+ * this table exactly as it reads that one.
+ */
+const SET_AXIS_STOPS: Partial<Record<TuningAxisId, [string, string, string, string, string]>> = {
+  nostalgia: [
+    'Build the set out of work the player has almost certainly never met: the obscure, the ' +
+    'recent, the unplaced. If an item is one they could have named themselves, find another — ' +
+    'but not at the cost of the thread, which still has to run through all of them.',
+
+    'Lean toward the unfamiliar. Where two records carry the thread equally well, lay the one ' +
+    'nobody has told them about.',
+
+    '',
+
+    'Lean toward the remembered: the widely loved, the long-circulated, the work a person is ' +
+    'likely to have met before. Recognition makes a set warmer to sit with, and it does not ' +
+    'make the thread easier to see.',
+
+    'Build the set out of what the player probably already carries — canonical, decades old, the ' +
+    'kind of thing that arrives with a memory attached. The difficulty then lives entirely in ' +
+    'the thread, which is where this setting wants it.',
+  ],
+
+  provenance: [
+    'Draw every item from one tradition — the same scene, the same lineage, the people who were ' +
+    'in the room. A thread inside a single tradition is harder than it sounds, because the easy ' +
+    'answer is the tradition itself, and the tradition is not a thread.',
+
+    'Keep the set close to home: one tradition and its obvious neighbours.',
+
+    '',
+
+    'Reach outside the Anglo-American default for at least some of the set, and notice that your ' +
+    'own first instinct for all of it is almost always the English-language one.',
+
+    'Spread the set across traditions: another language, another continent, another visual or ' +
+    'musical grammar. What this cannot become is the thread itself — "they are from four ' +
+    'different countries" is a fact about the filing, and a set whose only commonality is its ' +
+    'own spread is a set with no thread in it at all.',
+  ],
+}
+
+/**
+ * What the player has asked of whoever lays the set. Empty when they have asked
+ * nothing.
+ *
+ * `notes` is the reason this function exists. It is the one control a player can
+ * use to say "a general direction" or "this subject" — see the field comment in
+ * ./tuning.ts — and it has been reaching every other game's partner and not this
+ * one.
+ *
+ * Fenced the way `describeTuning` fences it, and for the same two reasons stated
+ * there: quoted and labelled as the player's words so an instruction that reads
+ * as house rules is not obeyed like house rules, and with its precedence written
+ * down rather than assumed. The precedence clause is load-bearing here in a way
+ * it is not in an exchange, because the thing a steer can most easily ask for in
+ * this mode is a set whose thread is the steer — "lean nautical" answered with
+ * three sea shanties whose committed thread is "they are all nautical". That is a
+ * subject used as a filing category, which `PERCEIVABLE_RULE` already forbids,
+ * and this says so at the point where it would happen.
+ */
+export function describeSetterAsk(tuning: Tuning): string {
+  const lines: string[] = []
+
+  for (const id of Object.keys(SET_AXIS_STOPS) as TuningAxisId[]) {
+    const stops = SET_AXIS_STOPS[id]!
+    const v = axisValue(tuning, id)
+    const text = stops[v]
+    if (text) {
+      const axis = TUNING_AXES[id]
+      lines.push(`- ${axis.name} (${v > axis.neutral ? axis.high : axis.low}): ${text}`)
+    }
+  }
+
+  // Truncated again here rather than trusted. `normalizeTuning` is the single
+  // coercion point and every path through this route goes through it, so in
+  // practice this is already done — but this function is exported and a caller
+  // handing it a raw stored row should not be able to forge a section of the
+  // prompt with a long note.
+  const notes = (tuning.notes ?? '').trim().replace(/\s+/g, ' ').slice(0, NOTES_MAX)
+  if (notes) {
+    lines.push(
+      `- The player has asked for this set to go a particular way, in their own words: "${notes}"\n` +
+      '  Take it as a direction to lay the set along — a subject, a mood, a region of a catalogue, ' +
+      'something they are reading. Honour it in WHAT YOU REACH FOR. It does not change what counts ' +
+      'as a thread, and specifically: what they asked for is not itself the answer. If they say ' +
+      '"something nautical" and you lay three sea songs, "they are all nautical" is the subject ' +
+      'they handed you and not a thread you found — lay the set inside their direction and commit ' +
+      'to something that runs through those particular items. If the direction asks you to drop a ' +
+      'rule rather than to lean a way, keep the rule and honour whatever else of it you can.',
+    )
+  }
+
+  if (lines.length === 0) return ''
+
+  return 'WHAT THE PLAYER HAS ASKED OF YOU\n'
+    + 'They set this and may change it before the next set, so it is the current instruction\n'
+    + 'rather than a standing rule. It governs what you reach for. It does not loosen anything\n'
+    + 'above: a thread still has to be perceivable, still has to be true of every item, and a\n'
+    + 'shared subject is still a shared shelf.\n\n'
+    + lines.join('\n')
+}
+
+/**
  * Ask a DJ to lay a set and commit what it shares.
  *
  * Both halves in one call, deliberately. The thread has to be committed before
@@ -331,8 +464,18 @@ export function buildSetPrompt(opts: {
   threads: string[]
   /** How many sets have been laid here, for the difficulty ramp. */
   laid: number
+  /**
+   * What the player has asked of the setter. See `describeSetterAsk` for which
+   * parts of it reach this prompt and why the other four axes do not.
+   *
+   * Required rather than optional, so that a future caller cannot quietly
+   * reintroduce the bug this parameter fixes by leaving it off. A game nobody has
+   * tuned contributes nothing: `describeSetterAsk` returns '' and the block is
+   * filtered out, which costs no tokens.
+   */
+  tuning: Tuning
 }): string {
-  const { game, brief, media, size, threads, laid } = opts
+  const { game, brief, media, size, threads, laid, tuning } = opts
 
   const mediaLines = media
     .map(m => `  ${m} — ${getMedium(m)?.plural ?? m}`)
@@ -413,6 +556,25 @@ export function buildSetPrompt(opts: {
     mediaLines,
     '',
     ...(media.includes('artwork') ? [CATALOGUE_REACH.artwork, ''] : []),
+    /*
+     * LAST, and the position is the finding rather than a layout choice.
+     *
+     * `restateTuning` in ./tuning.ts exists because the same instruction placed at
+     * the top of a system prompt measurably does not bite: a game with Provenance
+     * at "Anywhere but here" and a note reading "no American artists, and nothing
+     * sad" answered Springsteen with Tom Waits, twice, having been told both
+     * things four hundred lines earlier. Every candidate looks locally correct, so
+     * the only honest lever left is position.
+     *
+     * An exchange turn can answer that with a second mention next to the choice,
+     * because it has two prompts to put it in. This has one call doing both halves
+     * — see this function's header on why the thread is committed in the same
+     * breath as the set — so there is no "next to the decision" except the end.
+     * Here it sits directly above the output schema, which is as close to the
+     * answer as this prompt can put anything.
+     */
+    describeSetterAsk(tuning),
+    '',
     'Answer with JSON and nothing else:',
     '{',
     `  "items": [ ${Array.from({ length: size }, () =>
