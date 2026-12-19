@@ -66,7 +66,7 @@ import type {
   CorrelationGame, CorrelationTurn, MediumId, Offering, PuzzleVerdict,
 } from './types'
 import { getMedium, isComposed, OPEN_MEDIUM } from './media'
-import { offeringLine } from './prompt'
+import { offeringBrief, offeringLine } from './prompt'
 import {
   NOTES_MAX, SET_KIND_MAX, TUNING_AXES, axisValue, type Tuning, type TuningAxisId,
 } from './tuning'
@@ -95,6 +95,22 @@ export const COMMON_THREAD_ID = 'commonality'
  */
 export const SET_MIN = 2
 export const SET_MAX = 4
+
+/**
+ * How many already-laid records the setter is shown.
+ *
+ * Twelve sets' worth at the default size of three, which is longer than almost
+ * any real game and short enough that the list cannot become the prompt. The cap
+ * exists for the pathological chain rather than the ordinary one — `MAX_TURNS` is
+ * 400 in both puzzle routes, so without a bound this block has no ceiling at all.
+ *
+ * It costs nothing in correctness when it bites: the resolver's exclusion set is
+ * built from the whole path regardless, so a record dropped from this list is
+ * still unreachable. What is lost is only the setter's chance to avoid wasting an
+ * attempt on it — which is why the prompt says the list is partial instead of
+ * presenting a truncated one as complete.
+ */
+export const LAID_SHOWN = 36
 
 /**
  * The media a set may be drawn from, out of whatever is otherwise on offer.
@@ -339,6 +355,39 @@ export function foldRecord(path: CorrelationTurn[]): Record<PuzzleVerdict, numbe
     record[verdict] += 1
   }
   return record
+}
+
+/**
+ * Every record already laid in a set on this path, oldest first.
+ *
+ * ── THE EXCLUSION SET WAS ALREADY COMPLETE; THE SETTER WAS BLIND ──────────
+ *
+ * `offeringIdsAlong` has covered `set_offerings` from the start, so a re-laid
+ * record could never actually reach the board — the resolver is handed the ids
+ * and will not return them. What was missing is that nothing TOLD the setter, and
+ * the two are not the same guarantee.
+ *
+ * A blind setter that re-proposes a record it already used does not get a polite
+ * refusal. The query goes to the catalogue with that id excluded, so either the
+ * next-best match comes back — a worse record, which `answersQuery` then usually
+ * rejects as drift — or nothing does. Both land as "these could not be used",
+ * which sends the next attempt looking for a different *thread* when the thread
+ * was fine and only the record was spent. Three attempts can go that way on a set
+ * that was always reachable.
+ *
+ * ── THE PATH, NOT THE GAME ────────────────────────────────────────────────
+ *
+ * Deliberately the same scope the exclusion set uses. A game can branch, and a
+ * set laid down a line the player did not take is not in play — telling the setter
+ * to avoid it would narrow a fresh branch on the strength of a game nobody is in,
+ * and would disagree with the exclusion set about what "already" means.
+ */
+export function setItemsAlong(path: CorrelationTurn[]): Offering[] {
+  const items: Offering[] = []
+  for (const turn of path) {
+    for (const item of setItems(turn)) items.push(item)
+  }
+  return items
 }
 
 /**
@@ -622,6 +671,11 @@ export function buildSetPrompt(opts: {
    */
   tuning: Tuning
   /**
+   * Every record already laid in a set on this path, oldest first —
+   * `setItemsAlong`. Empty on the first set of a game.
+   */
+  laid_items?: Offering[]
+  /**
    * The kind of thing the player named, when they asked for the open medium.
    *
    * Empty unless both halves of that request are present — `openKindFor` is what
@@ -736,6 +790,49 @@ export function buildSetPrompt(opts: {
       ? 'Threads you have already used in this game — do not lay another set for any of these:\n'
         + threads.map(t => `  · ${t}`).join('\n')
       : '',
+    /*
+     * ── WHAT IS ALREADY ON THE BOARD ──────────────────────────────────────
+     *
+     * The records, beside the threads, because the two are different mistakes.
+     * Repeating a thread makes a set the player has already solved; repeating a
+     * record cannot reach the player at all — the resolver is handed every id on
+     * this path and will not return one of them, so the attempt is simply spent.
+     * See `setItemsAlong`, which says what that failure looks like from the
+     * setter's side and why it is worth the tokens to prevent.
+     *
+     * One prohibition and no more, which is what the request for this asked for:
+     * do not name these again. Everything else a setter might do with the
+     * knowledge — circle back to an artist in a different medium, lay a set that
+     * answers an earlier one, deliberately avoid a whole region it has been
+     * living in — is left to it. The instruction names the one thing that is
+     * mechanically impossible and stops.
+     *
+     * `offeringBrief`, not `offeringLine`: the question here is only which
+     * records these are, and the full form would put the extract of every
+     * knowledge article already in play into a prompt that has no use for it.
+     *
+     * Capped, and the cap is STATED when it bites rather than silently
+     * truncating. Dropping the oldest is safe for correctness — the exclusion set
+     * is complete whatever this says — so the honest thing is to tell the setter
+     * the list is partial instead of letting it believe a ten-set game had four.
+     */
+    ...((): string[] => {
+      const items = opts.laid_items ?? []
+      if (items.length === 0) return []
+      const shown = items.slice(-LAID_SHOWN)
+      const dropped = items.length - shown.length
+      return [
+        dropped > 0
+          ? `Records already in play on this line — the ${LAID_SHOWN} most recent of `
+            + `${items.length}. Do NOT name any of these again; they are excluded from `
+            + 'every search this set makes, so proposing one spends the attempt and lays '
+            + 'nothing. What else you make of them is yours:'
+          : 'Records already in play on this line. Do NOT name any of these again; they are '
+            + 'excluded from every search this set makes, so proposing one spends the attempt '
+            + 'and lays nothing. What else you make of them is yours:',
+        ...shown.map(o => `  · ${offeringBrief(o)}`),
+      ]
+    })(),
     '',
     'You may draw from these media, by id:',
     mediaLines,

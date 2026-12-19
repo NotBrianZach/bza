@@ -10,7 +10,7 @@ import { modeAlong } from '@/lib/correlate/switching'
 import { normalizeTuning, setMedia, weightedReplyMedia } from '@/lib/correlate/tuning'
 import {
   buildSetPrompt, isSetTurn, normalizeSetSize, openKindFor, OPEN_MEDIUM, requestableSetMedia,
-  setsLaid, settableMedia, threadsRevealed,
+  setItemsAlong, setsLaid, settableMedia, threadsRevealed,
 } from '@/lib/correlate/puzzles'
 import { djBrief, djForSession, djsKnowingAny, getDj, normalizeDj, type Dj } from '@/lib/correlate/djs'
 import { resolveReply } from '@/lib/offerings'
@@ -148,7 +148,13 @@ export async function POST(req: NextRequest) {
       .select(
         'id, turn_index, parent_turn_id, move_by, move_offering, reply_offering, relation, '
         + 'reading, narration, carried, lost, facts, world_delta, link_turn_id, link_note, '
-        + 'legal, mode, set_offerings, guess, guess_verdict, revealed_commonality',
+        // `appeal` is not read by this route — it folds no tally. It is selected
+        // anyway so that the rule "every hand-written Common Thread column list
+        // carries every Common Thread column" has no exceptions to remember: the
+        // graph built from these rows now contains appeal turns, and the next
+        // reader of it should not have to discover that one of them arrived
+        // half-loaded. One column over the wire is cheaper than that question.
+        + 'legal, mode, set_offerings, guess, guess_verdict, revealed_commonality, appeal',
       )
       .eq('session_id', sessionId)
       .order('turn_index', { ascending: true })
@@ -311,6 +317,15 @@ export async function POST(req: NextRequest) {
     size,
     threads: threadsRevealed(path),
     laid: setsLaid(path),
+    /*
+     * The records themselves, not just how many sets there have been.
+     *
+     * Read off the same `path` the exclusion set below is built from, which is
+     * the point: the setter is now told exactly what the resolver will refuse it,
+     * so a re-proposed record is a mistake it can avoid rather than an attempt it
+     * silently spends. `setItemsAlong` carries the reasoning.
+     */
+    laid_items: setItemsAlong(path),
     /*
      * THE WHOLE TUNING, not just the media narrowing it has already done above.
      *

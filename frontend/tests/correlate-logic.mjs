@@ -113,7 +113,7 @@ const {
   parseJsonObject, normalizeInterpretation, applyWorldDelta, offeringLine, sessionScope,
   describeRejection, salvageQueries, buildSystemPrompt, buildUserPrompt, buildRetryPrompt,
   buildSalvageAccountPrompt, buildSeedPrompt, buildSeedSystemPrompt, normalizeSeed, restateGame,
-  buildClaimPrompt, buildClosingPrompt, systemPromptParts, moveLine,
+  buildClaimPrompt, buildClosingPrompt, systemPromptParts, moveLine, offeringBrief,
 } = M.prompt
 const { GAME_LIST, GAMES, getGame, ACCENT_CLASSES, retiredGameName, isPuzzle } = M.games
 const {
@@ -138,7 +138,7 @@ const {
   isSetTurn, isGuessTurn, setItems, openSet, threadsRevealed, foldRecord, setsLaid,
   PERCEIVABLE_RULE, buildSetPrompt, buildRulingPrompt, describeSetterAsk, settableMedia,
   requestableSetMedia, openKindFor,
-  isAppealTurn, APPEAL_MAX, buildAppealPrompt,
+  isAppealTurn, APPEAL_MAX, buildAppealPrompt, setItemsAlong, LAID_SHOWN,
 } = M.puzzles
 const {
   buildGraph, pathTo, childrenOf, parentOf, siblingsOf, leavesOf, hasBranches, subtreeSize,
@@ -7124,6 +7124,90 @@ t('nor is it a freshly started one', (() => {
  * predicates are disjoint by construction — an appeal leaves `guess` null so the
  * guess it argues about stays in exactly one place.
  */
+/*
+ * ── THE SETTER CAN SEE WHAT IS ALREADY ON THE BOARD ───────────────────────
+ *
+ * `offeringIdsAlong` has covered `set_offerings` since the mode shipped, so a
+ * re-laid record could never reach the player — the resolver is handed the ids
+ * and will not return them. What was missing is that nothing told the SETTER, and
+ * those are not the same guarantee: a blind setter that re-proposes a record gets
+ * the next-best match (usually rejected as drift by `answersQuery`) or a miss,
+ * both of which arrive as "these could not be used" and send the next attempt
+ * hunting for a different thread when the thread was fine.
+ */
+group('Common Thread — the setter knows what it has already laid')
+const LAID_PATH = [
+  { id: 'a', turn_index: 0, set_offerings: [off('x1', 'music'), off('x2', 'artwork')] },
+  { id: 'b', turn_index: 1, guess: 'g', guess_verdict: 'no', revealed_commonality: 'old thread' },
+  { id: 'c', turn_index: 2, set_offerings: [off('x3', 'theorem')] },
+]
+t('every set item on the path is collected, oldest first',
+  setItemsAlong(LAID_PATH).map(o => o.id).join() === 'x1,x2,x3')
+t('and a path with no sets collects nothing', setItemsAlong([LAID_PATH[1]]).length === 0)
+/* Same scope the exclusion set uses, deliberately. A game can branch, and a set
+   laid down a line the player did not take is not in play — telling the setter to
+   avoid it would narrow a fresh branch on the strength of a game nobody is in. */
+t('it is the same list the exclusion set is built from', (() => {
+  const excluded = offeringIdsAlong(LAID_PATH)
+  return setItemsAlong(LAID_PATH).every(o => excluded.includes(o.id))
+})())
+
+const laidPrompt = buildSetPrompt({
+  game: getGame(COMMON_THREAD_ID), brief: 'a brief', media: ['music', 'artwork'],
+  size: 3, threads: [], laid: 2, tuning: DEFAULT_TUNING,
+  laid_items: [off('x1', 'music'), off('x2', 'artwork')],
+})
+t('the records are named in the prompt', /x1/.test(laidPrompt) && /x2/.test(laidPrompt))
+t('with the one prohibition stated', /Do NOT name any of these again/.test(laidPrompt))
+/* The reason, not just the rule: a setter told only "do not" cannot tell this
+   from the thread prohibition, which is a different mistake with a different
+   cost. This one cannot reach the player at all. */
+t('and why, which is that the attempt would simply be spent',
+  /spends the attempt and lays nothing/.test(laidPrompt))
+/* What it does with them beyond that is its own business — which is the whole
+   shape of the request. The prompt must not start prescribing. */
+t('it is told the rest is its own', /What else you make of them is yours/.test(laidPrompt))
+t('a first set carries no such block at all', (() => {
+  const first = buildSetPrompt({
+    game: getGame(COMMON_THREAD_ID), brief: 'a brief', media: ['music'],
+    size: 3, threads: [], laid: 0, tuning: DEFAULT_TUNING,
+  })
+  return !/Records already in play/.test(first)
+})())
+/* Brief, not full. The question here is only which records these are, and
+   `offeringLine` would put the extract of every knowledge article already in
+   play into a prompt with no use for it. */
+t('the records are listed briefly rather than in full', (() => {
+  const text = off('k1', 'theorem')
+  text.perceptible = { kind: 'text', body: 'A LONG EXTRACT NOBODY NEEDS HERE' }
+  const p = buildSetPrompt({
+    game: getGame(COMMON_THREAD_ID), brief: 'b', media: ['theorem'],
+    size: 3, threads: [], laid: 1, tuning: DEFAULT_TUNING, laid_items: [text],
+  })
+  return p.includes('k1') && !p.includes('A LONG EXTRACT NOBODY NEEDS HERE')
+})())
+t('offeringBrief says what it is, what it is called and who made it', (() => {
+  const line = offeringBrief(off('t1', 'music'))
+  return line.startsWith('[Music]') && line.includes('"')
+})())
+/*
+ * The cap is STATED when it bites rather than silently truncating. Dropping the
+ * oldest costs nothing in correctness — the exclusion set is complete whatever
+ * this says — so the honest failure is to tell the setter the list is partial,
+ * not to let it believe a ten-set game had four.
+ */
+t('a long game is truncated and says so', (() => {
+  const many = Array.from({ length: LAID_SHOWN + 6 }, (_, i) => off(`m${i}`, 'music'))
+  const p = buildSetPrompt({
+    game: getGame(COMMON_THREAD_ID), brief: 'b', media: ['music'],
+    size: 3, threads: [], laid: 9, tuning: DEFAULT_TUNING, laid_items: many,
+  })
+  return p.includes(`the ${LAID_SHOWN} most recent of ${many.length}`)
+    // The oldest go, not the newest.
+    && !p.includes('· [Music] "m0"') && p.includes(`"m${many.length - 1}"`)
+})())
+t('and one that fits says nothing about a cap', !/most recent of/.test(laidPrompt))
+
 group('Common Thread — an appeal is not a second guess')
 const appealRow = {
   id: 'c', parent_turn_id: 'b', turn_index: 2, move_by: 'player',
@@ -7510,20 +7594,39 @@ t('it reads the revealed thread off the ruled turn instead',
  * appeal turn with an empty argument, or builds a closing reading in which that
  * turn is "nothing recorded". Neither errors. Both are silently wrong.
  *
- * Asserted over the routes that list the columns rather than over a list kept
- * here, so a seventh route added later is caught by naming the columns at all.
+ * ── WALKED, NOT LISTED ────────────────────────────────────────────────────
+ *
+ * The first version of this named four route files and carried a comment saying
+ * it was "asserted over the routes that list the columns rather than over a list
+ * kept here, so a seventh route added later is caught by naming the columns at
+ * all". That was a description of a test it was not — it was a hardcoded list,
+ * and a fifth route would have sailed past it. It had in fact already missed one:
+ * the laying route selects these columns too.
+ *
+ * So it walks the tree, like the key-table guard above. A file that names
+ * `revealed_commonality` in a select has to name `appeal` in the same breath; a
+ * file that mentions it in prose has neither and is not a select.
  */
 group('Common Thread — the appeal column travels with the others')
-for (const rel of [
-  'app/api/correlate/shared/[token]/route.ts',
-  'app/api/correlate/close/route.ts',
-  'app/api/correlate/guess/route.ts',
-  'app/api/correlate/appeal/route.ts',
-]) {
-  const src = readFileSync(join(FRONTEND, rel), 'utf8')
-  t(`${rel} selects appeal beside the rest`,
-    !src.includes('revealed_commonality') || /revealed_commonality,\s*appeal/.test(src))
-}
+const columnListers = sourceFiles(FRONTEND)
+  .filter(f => /\.ts$/.test(f))
+  /*
+   * `[^'\n]` and not `[^']`: a negated class matches newlines, so the first
+   * version of this reached from an apostrophe in a comment on one line to the
+   * word `revealed_commonality` thirty lines below it, and reported puzzles.ts
+   * and types.ts — which name the column in prose and select nothing — as
+   * incomplete column lists.
+   */
+  .filter(f => /'[^'\n]*revealed_commonality/.test(readFileSync(f, 'utf8')))
+  .map(f => f.slice(FRONTEND.length + 1).replace(/\\/g, '/'))
+const missingAppeal = columnListers
+  .filter(rel => !/revealed_commonality,\s*(?:'\s*\+\s*)?(?:\/\/[^\n]*\n\s*)*'?\s*appeal/
+    .test(readFileSync(join(FRONTEND, rel), 'utf8')))
+t('every hand-written column list names it', missingAppeal.length === 0, missingAppeal.join(', '))
+/* And the walk found something, which is the half that makes the above mean
+   anything — a filter that matched nothing would pass forever. */
+t('and there are several such lists to have found', columnListers.length >= 4,
+  `${columnListers.length}: ${columnListers.join(', ')}`)
 
 /*
  * The other half of the same guarantee, and the one a reviewer is most likely to

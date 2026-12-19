@@ -172,6 +172,30 @@ export function moveLine(t: {
   return 'nothing recorded'
 }
 
+/**
+ * An offering in one short line: what it is, what it is called, who made it.
+ *
+ * `offeringLine` below is the full form and is right where the offering is the
+ * thing being reasoned about — it carries the framing, the steps and, for a text
+ * medium, the whole content, because an interpreter given only a title reasons
+ * about a title. This is for the other case: a LIST of records, where the only
+ * question is which ones these are.
+ *
+ * The distinction is tokens, and it is not a micro-optimisation. The set-laying
+ * prompt now shows every record already laid in the game so the setter does not
+ * re-propose one; at `offeringLine`'s density a dozen of those would be most of
+ * the prompt, and the extract of a Wikipedia article already in play tells a
+ * setter nothing it needs in order to avoid naming it again.
+ *
+ * Same bracket-and-quote vocabulary as the full form on purpose, so a reader
+ * meeting both in one prompt is not learning two notations.
+ */
+export function offeringBrief(o: Offering): string {
+  const medium = getMedium(o.medium)
+  const name = o.attribution ? `"${o.title}" — ${o.attribution}` : `"${o.title}"`
+  return `[${medium?.plural ?? o.medium}] ${name}`
+}
+
 export function offeringLine(o: Offering): string {
   const medium = getMedium(o.medium)
   const bits: string[] = [`[${medium?.plural ?? o.medium}]`]
