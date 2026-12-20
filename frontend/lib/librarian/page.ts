@@ -85,7 +85,7 @@ const LIBRARY: PageContext = {
  * it was written against and only the reader has to say what it is.
  */
 export function pageContext(pathname: string, surface: Surface = 'dock'): PageContext {
-  const p = (pathname || '/').replace(/\/+$/, '') || '/'
+  const p = (pathname || '/').split(/[?#]/)[0].replace(/\/+$/, '') || '/'
 
   if (p === '/' || p === '/dashboard') return LIBRARY
 
@@ -110,8 +110,8 @@ export function pageContext(pathname: string, surface: Surface = 'dock'): PageCo
         label: 'your library',
         doing:
           'They have a book open in the reader and have switched the chat beside ' +
-          'it from the page to their whole library, so they are asking about the ' +
-          'library rather than about the passage in front of them.',
+          'it to the librarian, which uses the selected broader context rather ' +
+          'than the passage in front of them.',
         blind:
           'You cannot see the page they are on or any of its text IN THIS SCOPE. ' +
           'This is the same chat panel whose Page and Book scopes can see it — so ' +
@@ -136,11 +136,11 @@ export function pageContext(pathname: string, surface: Surface = 'dock'): PageCo
     }
   }
 
-  if (p.startsWith('/suggest')) {
+  if (p === '/suggest' || p.startsWith('/suggest/')) {
     return {
       label: 'the suggested feed',
       doing: 'They are looking at their suggested feed.',
-      blind: '',
+      blind: 'You cannot see which item is selected or any unsaved filters. Feed context, if included, is the latest stored digest.',
       // Being on the page is the ask. Waiting for the word "feed" to appear in
       // a message would miss "why this one?", which is the commonest question
       // anybody standing here has.
@@ -148,11 +148,11 @@ export function pageContext(pathname: string, surface: Surface = 'dock'): PageCo
     }
   }
 
-  if (p.startsWith('/learn') || p.startsWith('/quiz')) {
+  if (p === '/learn' || p.startsWith('/learn/') || p === '/quiz' || p.startsWith('/quiz/')) {
     return {
       label: 'practice',
       doing: 'They are on the practice pages, working through material.',
-      blind: '',
+      blind: 'You cannot see the exact open exercise, tab or unsaved work. Practice context, if included, is stored progress.',
       wants: { practice: true },
     }
   }
@@ -164,11 +164,10 @@ export function pageContext(pathname: string, surface: Surface = 'dock'): PageCo
         'They are in AI Play Along — the correlation games, where a player offers ' +
         'something and a partner answers it with something from another medium.',
       blind:
-        'You cannot see the game itself: not the chain, not the offerings in it, ' +
-        'not whose turn it is, not what the partner said. You can explain how the ' +
-        'section works and what the controls do. You must NOT discuss the ' +
-        'particular chain, name anything in it, or characterise how the game is ' +
-        'going — you would be inventing all of it.',
+        'You cannot see the live game board or selected branch. If GAME CONTEXT is present, ' +
+        'you may describe only the stored exchanges or metadata actually listed there. ' +
+        'Otherwise explain how the section works, but never invent the chain, offerings, ' +
+        'whose turn it is, or what the partner said.',
       wants: {},
     }
   }
@@ -205,7 +204,7 @@ export function pageContext(pathname: string, surface: Surface = 'dock'): PageCo
 
   return {
     label: 'the app',
-    doing: `They are somewhere in the app (${p}).`,
+    doing: 'They are somewhere in the app.',
     blind: 'You cannot see what is on this page.',
     wants: {},
   }
