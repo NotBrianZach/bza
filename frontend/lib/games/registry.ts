@@ -125,6 +125,20 @@ export const HOSTED_GAMES: HostedGame[] = [
       // binary digit sum, which is a place-value fact before it is anything
       // else.
       'place-value',
+      // 34 occurrences of power/exponent/mersenne/cube/smooth and 51 of
+      // double/halve/root/ratio. The powers of two and three, the Mersenne
+      // numbers, the cubes and the 5-smooth numbers are all catalogue entries,
+      // and four of the twelve transform recipes — Squares, Cubes, Roots and
+      // Neighbour ratios — are exponent facts rather than additive ones.
+      //
+      // Added after mapping the in-game Link Atlas onto this list, which is a
+      // check worth repeating when the catalogue grows: of the 45 authored
+      // sequence-to-sequence edges, 8 land here, more than on any other concept.
+      // The list had eight ids and this was not one of them, so the single
+      // best-evidenced topic in the game was the one it did not claim. Nothing
+      // in tests/games-logic.mjs could have caught that — it asserts every id
+      // resolves, never that a concept the game leans on is listed.
+      'exponent-rules',
     ],
   },
   {

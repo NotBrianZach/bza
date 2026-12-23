@@ -12,6 +12,17 @@ export const metadata: Metadata = {
   title: 'AI Read Along — Read Smarter with AI',
   description: 'Upload any book, article, or PDF. Get AI chat, problem sets, character analysis, flashcards, audiobook narration, and translations — all in one place.',
   keywords: ['AI reading', 'book AI', 'PDF reader', 'AI tutor', 'audiobook', 'flashcards', 'problem sets', 'translate books'],
+  // The manifest covers the install prompt; these cover the two places that do
+  // not read it — the tab strip, and iOS, which takes a screenshot of the page
+  // when "Add to Home Screen" finds no apple-touch-icon. All of them are
+  // rasterised from one mark by scripts/make-pwa-icons.mjs.
+  icons: {
+    icon: [
+      { url: '/favicon.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+  },
   openGraph: {
     title: 'AI Read Along',
     description: 'Read smarter with AI — chat, problem sets, audiobooks, translations, and more.',
