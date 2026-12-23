@@ -9,6 +9,7 @@ import {
 import { MATHEMATICS } from '@/lib/concepts/atlas'
 import { openingsForConcept } from '@/lib/concepts/socratic'
 import { isPractisable } from '@/lib/concepts/tasks'
+import { gameHref, gamesForConcept, playHref } from '@/lib/games/registry'
 
 /**
  * The concept graph, drawn as a graph.
@@ -371,6 +372,25 @@ export default function ConceptGraph({
     () => (sel ? openingsForConcept(ontology, sel.id).length : 0),
     [sel?.id, ontology], // eslint-disable-line react-hooks/exhaustive-deps
   )
+
+  /**
+   * The hosted games that exercise the selected concept.
+   *
+   * The reverse of lib/games/registry.ts's authored edges, and the only place
+   * the atlas points back at a game rather than a game pointing into the atlas.
+   * A learner who has just been told this node is blocked has somewhere to go
+   * that is not a problem set.
+   *
+   * `gamesForConcept` does an exact id match and deliberately does not walk
+   * prerequisites — see its own note. So this is empty for all but the
+   * seventeen concepts the two games actually declare, which is correct: a
+   * game that merely leans on a concept underneath is not practice for it.
+   *
+   * Importing the registry here is safe in a way importing an ontology into a
+   * client component would not be: it is a data literal with `import type`
+   * only, so it adds about a kilobyte rather than the whole atlas.
+   */
+  const selGames = useMemo(() => (sel ? gamesForConcept(sel.id) : []), [sel?.id])
 
   /**
    * Bring an externally-selected node into view.
@@ -873,6 +893,53 @@ export default function ConceptGraph({
                         practise
                       </button>
                     )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* ── Where this concept is played ──────────────────────────────
+
+              Shown only when a hosted game declares this exact concept, and
+              silent otherwise for the same reason the queued-problems block
+              above is: "no games" would read as a claim about the concept
+              rather than about the registry, and seventeen concepts out of
+              nearly three hundred have one.
+
+              This is NOT practice and does not pretend to be. The engine's
+              promise is that a wrong answer gets "wrong, and here is the step
+              that broke"; a game rules nothing, records nothing against this
+              node, and moves no mastery. So the wording is "played in" rather
+              than "practise", there is no claim button, and it sits below the
+              queue — a learner looking for the thing that counts should reach
+              it first. */}
+          {selGames.length > 0 && (
+            <div className='mt-2 border-t border-gray-800 pt-1.5'>
+              <p className='text-[11px] text-gray-300'>
+                Played in {selGames.length === 1 ? 'a game' : `${selGames.length} games`}
+                <span className='text-gray-600'> — nothing here is scored or recorded</span>
+              </p>
+              <ul className='mt-1 space-y-1'>
+                {selGames.map(g => (
+                  <li key={g.slug} className='flex items-start gap-2'>
+                    <span className='min-w-0 flex-1 text-[10px] leading-snug text-gray-400'>
+                      <a
+                        href={gameHref(g.slug)}
+                        className='text-gray-300 underline decoration-gray-700 hover:decoration-gray-400'
+                      >
+                        {g.name}
+                      </a>
+                      <span className='text-gray-600'> · {g.tagline}</span>
+                    </span>
+                    {/* A plain <a> to a static asset outside the router, and
+                        the href must keep its index.html — see playHref. */}
+                    <a
+                      href={playHref(g.slug)}
+                      className='flex-shrink-0 rounded-full border border-teal-700/60 px-2 py-0.5 text-[10px] text-teal-200 hover:bg-teal-900/40'
+                    >
+                      play
+                    </a>
                   </li>
                 ))}
               </ul>
