@@ -40,7 +40,10 @@ const lessons=[
  ['Recurrences',1,'Length of run k = a(k)','The first three terms are 1, 2, 2. Read these as instructions to write one 1, two 2s and two 3s. The fourth term is now 3, so write three 4s.','The list of run lengths reproduces the sequence itself. Repeated numbers require distinct cards in your hand.',24],
  ['Digits',1,'a(n) = number of 1s in binary n','The inputs 5, 6 and 7 become 101, 110 and 111. Their weights give the card values 2, 2, 3.','Appending a zero leaves the weight unchanged. Appending a one increases it by one. The same card values can occur at different indices.',33],
  ['Counting',0,'M(n) = M(n−1) + Σ M(k) M(n−2−k)','There are four paths of length three. One is all flat. The others put a flat step before, between or after an up-down pair.','A path either starts flat or starts up. In the second case, split at its first return to zero. The inner length k ranges from 0 through n−2.',15],
- ['Geometry',0,'a(n) = 1 + n(n + 1) / 2','Three cuts can produce seven pieces. A fourth cut crosses all three earlier cuts at distinct points inside the disk, creating four new pieces.','Avoid parallel cuts and triple crossings. Each cut adds one more piece than the previous cut. This is the triangular sequence shifted up by one.',7]
+ ['Geometry',0,'a(n) = 1 + n(n + 1) / 2','Three cuts can produce seven pieces. A fourth cut crosses all three earlier cuts at distinct points inside the disk, creating four new pieces.','Avoid parallel cuts and triple crossings. Each cut adds one more piece than the previous cut. This is the triangular sequence shifted up by one.',7],
+ ['Recurrences',1,'T(n) = T(n−1) + T(n−2) + T(n−3) + T(n−4)','A flight of five stairs has fifteen routes using strides of 1, 2, 3 or 4. Group them by last stride to get 8 + 4 + 2 + 1.','Fibonacci allows two stride lengths and Tribonacci three. Each extra length adds one more term to the recurrence and one more group to the split.',13],
+ ['Powers',1,'a(n) = F(n)³','F(4) = 3 and 3³ = 27. The cube before it is 2³ = 8, so the stretch 1, 8, 27 appears here and in the cubes themselves.','Cubing a sequence keeps its order but not its rule: these are cubes of a recurrence, not a recurrence of cubes. 8 and 27 are adjacent in both, and 64 is in only one of them.',21],
+ ['Powers',1,'a(n) = F(n)²','F(5) = 5 and 5² = 25. Two identical Fibonacci squares tile a rectangle whose sides are the neighbouring terms, which is why 1, 1, 4, 9, 25 climbs like the squares but skips most of them.','The squares of a recurrence are not the recurrence of the squares. F(n)² equals F(n−1)² + F(n−2)² only when a cross term happens to vanish; the identity that does hold is F(n−1)·F(n+1) − F(n)² = ±1.',6]
 ]
 function reason(i,j){
  let a=seqs[i][2],x=a[j],p=a[j-1]??0,q=a[j-2]??0,r=a[j-3]??0,n=lessons[i][1]+j
@@ -84,6 +87,18 @@ function reason(i,j){
  case 37:return n+' in binary is '+bits(n)+'. Count the ones to get '+x+'.'
  case 38:return n?sum([p,...first(n-1,k=>a[k]*a[n-2-k])])+' paths, with flat starts counted first.':'One empty path has length zero.'
  case 39:return n?p+' + '+n+' new pieces = '+x:'The uncut disk is one piece.'
+ // Tetranacci. `p`, `q` and `r` above reach three terms back, which covered
+ // every recurrence in the catalogue until a fourth-order one arrived — so the
+ // fourth predecessor is read directly here rather than by widening the shared
+ // destructure for one case.
+ case 40:return j?sum([a[j-4]??0,r,q,p]):'The seed after the three zeros is 1.'
+ // The two derived sequences. Each names the Fibonacci term it came from rather
+ // than its own predecessor, because that is the whole content of the entry — the
+ // rule is "cube a Fibonacci number", not any recurrence among these values.
+ case 41:case 42:{
+  let k=Math.round(i===41?Math.cbrt(x):Math.sqrt(x))
+  return k+(i===41?'³':'²')+' = '+x+', and '+k+' is Fibonacci number '+(j+1)+'.'
+ }
  }
 }
 

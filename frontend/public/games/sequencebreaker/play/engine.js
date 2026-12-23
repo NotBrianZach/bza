@@ -82,7 +82,21 @@ const seqs=[
  ['Golomb','001462',golomb,3,4,'The number k appears exactly a(k) times. List the terms in increasing order, allowing repeats.'],
  ['Binary weight','000120',range(64,weight),2,3,'Count the ones in the binary expansion of each successive integer.'],
  ['Motzkin','001006',grow([1,1],22,(a,n)=>a[n-1]+first(n-1,k=>a[k]*a[n-k-2]).reduce((u,v)=>u+v,0)),3,4,'Count paths of n steps that start and end at height zero, never go below it and can go up, down or flat.'],
- ['Lazy caterer','000124',first(13,n=>triangle(n)+1),4,2,'Count the most pieces possible after n straight cuts across a disk.']
+ ['Lazy caterer','000124',first(13,n=>triangle(n)+1),4,2,'Count the most pieces possible after n straight cuts across a disk.'],
+ // APPENDED, never inserted. A lesson code is a bit field over these indices and
+ // every grade table is aligned to them, so inserting here would silently retarget
+ // every code already written on a board and every rating in seqGrade. Chosen by
+ // tools/overlap.cjs: 54 shared windows across 19 partners at 0.11 concentration,
+ // the best-connected candidate of twelve and the only one whose partners are
+ // sparse structured sequences rather than Counting. See docs/catalogue-candidates.md.
+ // `.slice(3)` drops the three leading zeros: the window index refuses terms below
+ // 1, so they would contribute nothing and only shift every printed position.
+ ['Tetranacci','000078',grow([0,0,0,1],30,(a,n)=>a[n-1]+a[n-2]+a[n-3]+a[n-4]).slice(3),4,3,'Start with 0, 0, 0, 1. Sum the last four terms.'],
+ // Cubing the catalogue's anchor recurrence is what reaches Cubes, which shares no
+ // window with anything else: {1,8}, {8,27} and the length-3 {1,8,27} all come from
+ // here. Twelve terms is where the playable range ends — 144³ is already 2,985,984.
+ ['Fibonacci cubed','056570',grow([1,1],12,(a,n)=>a[n-1]+a[n-2]).map(x=>x**3),3,5,'Cube each Fibonacci number.'],
+ ['Fibonacci squared','007598',grow([1,1],16,(a,n)=>a[n-1]+a[n-2]).map(x=>x*x),2,6,'Square each Fibonacci number.']
 ]
 // The one sequence the engine names rather than plays.
 //
@@ -210,7 +224,10 @@ const abilities=[
  ['Run lengths','Draw one card plus one per repeated value beyond its first copy.',(n,c)=>({draw:1+n-new Set(c.map(x=>x.v)).size})],
  ['Set bits','Next cast gains the highest weight played in damage.',(n,c)=>({echo:Math.max(...c.map(x=>x.v))})],
  ['Level path','Weaken by 1 per distinct suit. Draw 1.',(n,c)=>({weak:new Set(c.map(x=>x.k)).size,draw:1})],
- ['Extra slice','Earn 1 gold per card and gain a Shift.',n=>({gold:n,shift:1})]
+ ['Extra slice','Earn 1 gold per card and gain a Shift.',n=>({gold:n,shift:1})],
+ ['Four echoes','Next cast gains 4 damage. Draw 1 card and gain 2 block.',()=>({echo:4,draw:1,block:2})],
+ ['Volume','Pierce armor and gain 3 block per term.',n=>({pierce:1,block:3*n})],
+ ['Area','Gain block equal to the number of terms, squared (max 16).',n=>({block:Math.min(16,n*n)})]
 ]
 function effects(cards,hits){
  let result={}
@@ -416,7 +433,22 @@ const links=[
  [28,5,-1,[],'The first lucky-number sieve removes every second integer, so only odds can survive.','redraw',1],
  [32,19,-1,[],'All positive Mersenne numbers are binary palindromes. For instance 15 is 1111.','reflect',5],
  [36,3,-1,[],'Golomb repeats each counting number k exactly a(k) times. Its first runs are 1, 22, 33, 444.','draw',2],
- [38,15,-1,[],'Motzkin paths allow horizontal steps. Without those steps, paths of length 2n are counted by Catalan numbers.','bank',6]
+ [38,15,-1,[],'Motzkin paths allow horizontal steps. Without those steps, paths of length 2n are counted by Catalan numbers.','bank',6],
+ // Tetranacci's two links, and both witnesses were measured rather than guessed:
+ // tools/overlap.cjs reports six shared windows with Powers of 2, the longest
+ // being {1,2,4,8}, and a shared {1,1,2,4} with Tribonacci.
+ //
+ // The powers link is the one worth teaching. A term is the sum of the four
+ // before it, so while fewer than four exist the sum is of everything — which is
+ // exactly doubling. The sequences separate the moment the window fills.
+ [40,2,-1,[1,2,4,8],'Each term sums the four before it, so while fewer than four exist it sums all of them — which doubles. The two part at the fifth term, where Tetranacci gives 15 and the powers give 16.','echo',7],
+ [40,13,-1,[1,1,2,4],'Tribonacci sums three terms and Tetranacci four. Both pass through 1, 1, 2, 4 and separate at the next one: 7 against 8.','draw',2],
+ // Fibonacci cubed reaches Cubes, which shares no window with anything else.
+ [41,21,-1,[1,8,27],'Cubing Fibonacci passes through 1, 8 and 27, which are also the first three cubes. The fourth cube is 64, but the fourth Fibonacci cube is 5³ = 125.','burn',5],
+ [41,0,-1,[],'These are the cubes of Fibonacci numbers, not a recurrence of their own. 2³ = 8 and 3³ = 27, but 8 + 27 is not 125.','bank',6],
+ // Fibonacci squared is the bridge between the squares and the recurrences.
+ [42,6,-1,[1,4,9,25],'Squaring Fibonacci lands on squares of its own terms: 1, 4, 9 and 25 are all perfect squares, but 16 is missing because 4 is not a Fibonacci number.','reflect',6],
+ [42,0,-1,[],'Two neighbouring Fibonacci squares do not add to the next one. What does hold is that F(n−1) × F(n+1) differs from F(n)² by exactly 1, alternating in sign.','echo',6]
 ]
 function chooseIdentity(hits,source){
  let prior=state.lastHits||[],found=[]
@@ -592,7 +624,7 @@ const grades=[
  ['Doctorate','The whole catalogue, including self-referential and sieve sequences, and no worked hints.']
 ]
 // One rating per entry, aligned by index with the table it grades.
-const seqGrade=[0,0,0,0,0,0,0,0,1,1,0,0,1,1,2,2,3,2,1,1,1,0,1,1,3,3,2,2,3,2,1,2,2,2,2,2,3,2,3,1]
+const seqGrade=[0,0,0,0,0,0,0,0,1,1,0,0,1,1,2,2,3,2,1,1,1,0,1,1,3,3,2,2,3,2,1,2,2,2,2,2,3,2,3,1,3,3,2]
 const opGrade=[1,1,1,1,2,1,1,1,1,2,2,2]
 const goalGrade=[0,0,1,2,0,0,2,0,0,0,0,0]
 const perkGrade=[0,0,1,1,0,0,0,0,2,2,0,0]
@@ -640,10 +672,21 @@ const seqPool=(t=grade())=>{
 // (36⁸ ≈ 2.8e12 against 2⁴⁰ ≈ 1.1e12), so the code is nine characters and fixed
 // width — a fixed width is what lets `lessonOf` reject a typo instead of decoding
 // it into a different lesson.
+// Width tracks the catalogue. Eight base-36 characters hold forty bits
+// (36⁸ ≈ 2.8e12 against 2⁴⁰ ≈ 1.1e12) and stopped holding them the moment the
+// catalogue reached forty-three, so the width is derived rather than written —
+// `lesson-test` caught that overflow on the first run after the catalogue grew,
+// which is the whole reason a fixed width is asserted at all.
+//
+// A code made against a narrower catalogue is now the WRONG LENGTH and is refused
+// rather than decoded. That is the intended outcome: its bits meant different
+// sequences, so reading it would hand back a different lesson. A code belongs to
+// a build, and saying so out loud beats quietly meaning something else.
+const LESSON_WIDTH=Math.ceil(seqs.length*Math.LN2/Math.log(36))
 const lessonCode=(tier,set)=>{
  let bits=0n
  for(const i of set)bits|=1n<<BigInt(i)
- return String(tier)+bits.toString(36).toUpperCase().padStart(8,'0')
+ return String(tier)+bits.toString(36).toUpperCase().padStart(LESSON_WIDTH,'0')
 }
 // Decode, or null. Null covers every bad input — wrong length, bad tier, a bit
 // set for a sequence the catalogue does not have, or fewer than LESSON_MIN
@@ -652,10 +695,17 @@ const lessonCode=(tier,set)=>{
 function lessonOf(code){
  if(typeof code!=='string')return null
  code=code.trim().toUpperCase()
- if(!/^[0-3][0-9A-Z]{8}$/.test(code))return null
- let tier=Number(code[0]),bits
- try{bits=BigInt(parseInt(code.slice(1),36))}catch{return null}
- if(!Number.isSafeInteger(parseInt(code.slice(1),36)))return null
+ if(!new RegExp('^[0-3][0-9A-Z]{'+LESSON_WIDTH+'}$').test(code))return null
+ let tier=Number(code[0]),bits=0n
+ // BigInt throughout. `parseInt` over ten base-36 characters passes
+ // Number.MAX_SAFE_INTEGER, and losing precision there would decode a valid code
+ // into a NEIGHBOURING lesson instead of refusing it — the one outcome a fixed
+ // width exists to prevent.
+ for(const ch of code.slice(1)){
+  const d=parseInt(ch,36)
+  if(Number.isNaN(d))return null
+  bits=bits*36n+BigInt(d)
+ }
  let set=[]
  for(let i=0;i<seqs.length;i++)if((bits>>BigInt(i))&1n)set.push(i)
  // Any bit above the catalogue means the code was made against a different build.

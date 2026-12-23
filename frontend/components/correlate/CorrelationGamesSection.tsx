@@ -3,13 +3,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, Loader2, Pencil, Plus, Shuffle, Trash2 } from 'lucide-react'
+import { ChevronRight, Loader2, Pencil, Plus, Shuffle, Trash2 } from 'lucide-react'
 import { track } from '@/lib/analytics'
 import { timeAgo } from '@/lib/timeAgo'
 import { correlateQueries, fetchAvailableMedia } from '@/lib/queries/correlate'
 import { ACCENT_CLASSES, getGame } from '@/lib/correlate/games'
 import { openingGames } from '@/lib/correlate/switching'
-import { getMedium, resolveMedia } from '@/lib/correlate/media'
 import type { CorrelationSession, MediumId } from '@/lib/correlate/types'
 import { getSetRequest } from '@/lib/setStore'
 
@@ -21,9 +20,17 @@ import { getSetRequest } from '@/lib/setStore'
  * in the home layout machinery so anyone who does not want it can hide or reorder
  * it like any other section.
  *
- * Games in progress come first, because a half-finished chain is a stronger
- * invitation than an empty one. Then every game that opens on a scene of its
- * own — `openingGames()`, which is five.
+ * Two things, in this order: a row of pills that each start a game, and then
+ * the games already in progress. The pills are `openingGames()` — every game
+ * that opens on a scene of its own.
+ *
+ * ONE WAY TO START, NOT TWO. Each openable game also had a full card — name,
+ * tagline, media chips, a Play affordance — rendered whenever nothing was in
+ * progress. It said what the pill directly above it already said, at roughly
+ * eight times the height, so the commonest state of this section (no games
+ * yet) was also its tallest and most repetitive. The cards are gone; the
+ * tagline survives as each pill's `title`, and the media a game can be played
+ * in is a browsing question, which is what /play is for.
  *
  * DERIVED, NOT LISTED. This read a hard-coded FEATURED_GAME_IDS of four, which
  * had gone stale twice: once offering cold starts to games that had become
@@ -162,25 +169,41 @@ export default function CorrelationGamesSection({
           the icon and the words both go to /play, as one Link rather than two,
           which keeps the hover a single target.
 
+          IT HAS TO *LOOK* CLICKABLE WITHOUT A HOVER. A colour change on hover
+          only tells you the title was a link once you have already guessed it
+          might be, and nobody hovers a heading. Hence the chevron, which is
+          the same thing every other "go here" affordance on this page uses,
+          and the underline on hover to confirm the guess.
+
+          And it says what the click is FOR. "Active correlation games" named
+          the strip, which is the one part of this section that is empty for
+          most people most of the time — a title describing an empty thing,
+          over a row of buttons that do the thing. "Start a correlation game"
+          names what everything under it is for, which also retires the
+          "Start one" eyebrow that used to label the pills.
+
           There was also an "All eleven" affordance on the right and a paragraph
           below describing the games. Both are gone. This section only ever
           renders inside the open Play band, which carries its own blurb and its
           own link to /play, so the band and the section were saying the same
-          thing twice and pointing at the same page three times. What is left is
-          the one thing the band does NOT already say: which games are in
-          progress. Hence "Active" in the title — it names what the strip holds
-          rather than restating the feature.
+          thing twice and pointing at the same page three times. What is left
+          is the one thing the band does NOT already say: the games themselves,
+          as buttons.
 
           The wrapper div stays despite now holding a single child: it is what
           keeps the Link shrunk to its content. Promoting the flex to the Link
           itself would make it block-level and full-width, so hovering anywhere
           along the empty right-hand side would highlight the title. */}
       <div className="flex items-center gap-2 mb-3">
-        <Link href="/play" className="group flex items-center gap-2">
+        <Link href="/play" className="group flex items-center gap-1.5">
           <Shuffle size={16} className="text-fuchsia-500" />
-          <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors">
-            Active correlation games
+          <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 group-hover:underline decoration-fuchsia-400 underline-offset-4 transition-colors">
+            Start a correlation game
           </h2>
+          <ChevronRight
+            size={14}
+            className="text-gray-400 dark:text-gray-500 group-hover:text-fuchsia-500 group-hover:translate-x-0.5 transition-all"
+          />
         </Link>
       </div>
 
@@ -202,7 +225,7 @@ export default function CorrelationGamesSection({
       )}
 
       {/* ── START ONE, IN ONE CLICK ─────────────────────────────────────────
-          The five openable games as pills, above the strip rather than inside
+          Every openable game as a pill, above the strip rather than inside
           it. They used to be cards appended AFTER the active sessions in the
           same `overflow-x-auto` row, which meant a player with six games on the
           go had to scroll horizontally past all six to reach "Play Tag" — the
@@ -216,12 +239,11 @@ export default function CorrelationGamesSection({
           as the title attribute, so it is still one hover away.
 
           `openingGames()` is derived, not listed, so a twelfth game arrives
-          here by existing; see switching.ts. It is five today: Tag, Duel,
-          Transformation, Investigation, Navigation. */}
+          here by existing; see switching.ts.
+
+          No eyebrow label any more: the heading directly above now says Start,
+          so "START ONE" under it was the same word twice in two type sizes. */}
       <div className="flex flex-wrap items-center gap-1.5 mb-3">
-        <span className="text-[10px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mr-0.5">
-          Start one
-        </span>
         {openingGames().map(game => {
           const accent = ACCENT_CLASSES[game.accent]
           return (
@@ -241,115 +263,82 @@ export default function CorrelationGamesSection({
         })}
       </div>
 
-      <div className="flex gap-3 overflow-x-auto pb-1">
-        {sessions.map(s => {
-          const game = getGame(s.mode)
-          const accent = ACCENT_CLASSES[game?.accent ?? 'indigo']
-          return (
-            // The delete button is a sibling of the Link, not a child of it: a
-            // button inside an anchor is invalid markup and navigates on click.
-            <div key={s.id} className={`group relative flex-shrink-0 w-44 rounded-xl border ${accent.ring} ${accent.bg}`}>
-              <Link
-                href={`/play?game=${s.id}`}
-                className="flex h-full flex-col justify-between p-3 hover:brightness-95 dark:hover:brightness-110 transition-all"
-              >
-                <div>
-                  <p className={`text-[10px] font-semibold uppercase tracking-wide ${accent.text} mb-1 pr-5`}>
-                    {game?.name ?? s.mode}
-                  </p>
-                  <p className="text-xs font-medium text-gray-800 dark:text-gray-100 line-clamp-2 leading-snug">{s.title}</p>
-                </div>
-                <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-2">
-                  {s.turn_count} turn{s.turn_count === 1 ? '' : 's'} · {timeAgo(new Date(s.updated_at))}
-                </p>
-              </Link>
-              {/* Rename beside trash, both revealed on hover.
-                  Here as well as on the board because the list is where several
-                  games are visible at once, which is when a name is worth
-                  changing — and because the whole point of auto-naming is that
-                  the result may be wrong and should be cheap to correct from
-                  where you noticed. */}
-              <button
-                onClick={() => { setRenaming(s.id); setDraft(s.title) }}
-                title="Rename this game"
-                aria-label={`Rename “${s.title}”`}
-                className="absolute top-1.5 right-7 p-1 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-white/70 dark:hover:bg-gray-900/40 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
-              >
-                <Pencil size={12} />
-              </button>
-              <button
-                onClick={() => trash(s)}
-                title="Move this game to the trash"
-                aria-label={`Move “${s.title}” to the trash`}
-                className="absolute top-1.5 right-1.5 p-1 rounded-md text-gray-400 dark:text-gray-500 hover:text-red-500 hover:bg-white/70 dark:hover:bg-gray-900/40 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
-              >
-                <Trash2 size={12} />
-              </button>
-
-              {/* Over the card rather than replacing its text, so the row does
-                  not change height and the list does not reflow while typing. */}
-              {renaming === s.id && (
-                <form
-                  onSubmit={e => { e.preventDefault(); void commitRename(s) }}
-                  className="absolute inset-0 flex items-center bg-white/95 dark:bg-gray-900/95 rounded-xl p-2"
+      {/* GAMES IN PROGRESS, AND NOTHING WHEN THERE ARE NONE.
+          The strip is gated rather than left to render empty because its `pb-1`
+          and the heading's margin would otherwise hold open a gap below the
+          pills for every visitor who has not started a game yet — which, on a
+          section whose whole purpose above this line is to get them started, is
+          the majority of the people seeing it. */}
+      {sessions.length > 0 && (
+        <div className="flex gap-3 overflow-x-auto pb-1">
+          {sessions.map(s => {
+            const game = getGame(s.mode)
+            const accent = ACCENT_CLASSES[game?.accent ?? 'indigo']
+            return (
+              // The delete button is a sibling of the Link, not a child of it: a
+              // button inside an anchor is invalid markup and navigates on click.
+              <div key={s.id} className={`group relative flex-shrink-0 w-44 rounded-xl border ${accent.ring} ${accent.bg}`}>
+                <Link
+                  href={`/play?game=${s.id}`}
+                  className="flex h-full flex-col justify-between p-3 hover:brightness-95 dark:hover:brightness-110 transition-all"
                 >
-                  <input
-                    autoFocus
-                    value={draft}
-                    onChange={e => setDraft(e.target.value)}
-                    onBlur={() => void commitRename(s)}
-                    onKeyDown={e => { if (e.key === 'Escape') setRenaming(null) }}
-                    maxLength={120}
-                    aria-label="Game name"
-                    className="w-full min-w-0 text-xs px-2 py-1 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-400"
-                  />
-                </form>
-              )}
-            </div>
-          )
-        })}
+                  <div>
+                    <p className={`text-[10px] font-semibold uppercase tracking-wide ${accent.text} mb-1 pr-5`}>
+                      {game?.name ?? s.mode}
+                    </p>
+                    <p className="text-xs font-medium text-gray-800 dark:text-gray-100 line-clamp-2 leading-snug">{s.title}</p>
+                  </div>
+                  <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-2">
+                    {s.turn_count} turn{s.turn_count === 1 ? '' : 's'} · {timeAgo(new Date(s.updated_at))}
+                  </p>
+                </Link>
+                {/* Rename beside trash, both revealed on hover.
+                    Here as well as on the board because the list is where several
+                    games are visible at once, which is when a name is worth
+                    changing — and because the whole point of auto-naming is that
+                    the result may be wrong and should be cheap to correct from
+                    where you noticed. */}
+                <button
+                  onClick={() => { setRenaming(s.id); setDraft(s.title) }}
+                  title="Rename this game"
+                  aria-label={`Rename “${s.title}”`}
+                  className="absolute top-1.5 right-7 p-1 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-white/70 dark:hover:bg-gray-900/40 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                >
+                  <Pencil size={12} />
+                </button>
+                <button
+                  onClick={() => trash(s)}
+                  title="Move this game to the trash"
+                  aria-label={`Move “${s.title}” to the trash`}
+                  className="absolute top-1.5 right-1.5 p-1 rounded-md text-gray-400 dark:text-gray-500 hover:text-red-500 hover:bg-white/70 dark:hover:bg-gray-900/40 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                >
+                  <Trash2 size={12} />
+                </button>
 
-        {/* The full cards survive for the empty state ONLY.
-            With games in progress they said the same five things the pill row
-            above now says, and said them further to the right — duplication
-            that cost exactly the scroll this change exists to remove. With
-            nothing in progress there is no strip to compete with and no scroll
-            to cause, and a first-time visitor gets the taglines and the media
-            each game can be played in, which is the one moment that reading is
-            worth the space. */}
-        {sessions.length === 0 && openingGames().map(game => {
-          const accent = ACCENT_CLASSES[game.accent]
-          const playable = resolveMedia(game.media).filter(m => media.includes(m))
-          return (
-            <button
-              key={game.id}
-              onClick={() => start(game.id)}
-              disabled={starting !== null}
-              className="flex-shrink-0 flex flex-col justify-between w-44 text-left rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-3 hover:border-gray-400 dark:hover:border-gray-500 transition-colors disabled:opacity-50"
-            >
-              <div>
-                <p className="text-xs font-semibold text-gray-800 dark:text-gray-100 mb-1">{game.name}</p>
-                <p className="text-[11px] text-gray-500 dark:text-gray-400 line-clamp-3 leading-snug">{game.tagline}</p>
+                {/* Over the card rather than replacing its text, so the row does
+                    not change height and the list does not reflow while typing. */}
+                {renaming === s.id && (
+                  <form
+                    onSubmit={e => { e.preventDefault(); void commitRename(s) }}
+                    className="absolute inset-0 flex items-center bg-white/95 dark:bg-gray-900/95 rounded-xl p-2"
+                  >
+                    <input
+                      autoFocus
+                      value={draft}
+                      onChange={e => setDraft(e.target.value)}
+                      onBlur={() => void commitRename(s)}
+                      onKeyDown={e => { if (e.key === 'Escape') setRenaming(null) }}
+                      maxLength={120}
+                      aria-label="Game name"
+                      className="w-full min-w-0 text-xs px-2 py-1 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                    />
+                  </form>
+                )}
               </div>
-              <div className="mt-2">
-                <div className="flex flex-wrap gap-1 mb-2">
-                  {playable.slice(0, 3).map(id => (
-                    <span key={id} className="text-[9px] px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400">
-                      {getMedium(id)?.plural ?? id}
-                    </span>
-                  ))}
-                  {playable.length > 3 && (
-                    <span className="text-[9px] px-1.5 py-0.5 text-gray-400 dark:text-gray-500">+{playable.length - 3}</span>
-                  )}
-                </div>
-                <span className={`flex items-center gap-1 text-[11px] font-medium ${accent.text}`}>
-                  {starting === game.id ? <><Loader2 size={11} className="animate-spin" /> Starting…</> : <>Play <ArrowRight size={11} /></>}
-                </span>
-              </div>
-            </button>
-          )
-        })}
-      </div>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

@@ -138,13 +138,13 @@ export default function SequencebreakerPage() {
             </tr>
             <tr>
               <td>College</td>
-              <td>34</td>
+              <td>35</td>
               <td>Index mode, the Link Atlas, the last four recipes. Full interface</td>
             </tr>
             <tr>
               <td>Doctorate</td>
-              <td>40</td>
-              <td>Self-referential and sieve sequences. Worked goal hints withheld</td>
+              <td>43</td>
+              <td>Self-referential and sieve sequences, Tetranacci and the Fibonacci powers. Worked goal hints withheld</td>
             </tr>
           </tbody>
         </table>
