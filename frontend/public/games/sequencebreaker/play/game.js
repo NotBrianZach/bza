@@ -177,7 +177,7 @@ function stage(){
    meta.daily[dayKey()]={floor:s.floor,won:win,tier:grade(),mode:s.journey?.mode||'normal'}
    save()
   }
-  popup(win?'The tower falls':'Expedition ended',`<p>${win?'You defeated '+foes[s.foe][0]+' and reached the observatory.':foes[s.foe][0]+' stopped your climb on floor '+s.floor+'.'}</p><div class="summary"><b>${s.total} damage</b><b>${s.castsMade} casts</b><b>${s.longest} longest run</b></div><p>${s.weaves} transforms · ${s.links.length} links activated</p><p>Largest indexed term · ${pretty(s.peak||0)}</p><p>Sequences cast · ${s.seen.map(i=>seqs[i][0]).join(', ')||'None'}</p><p>${meta.best>=3?'Starting relics unlocked.':'Clear floor 3 to unlock starting relics.'}</p>${reviewRun()}${state.seed?'<p class="seedline">Seed <b>'+seedCode(state.seed)+'</b> · share it to set someone the same climb.</p>':''}${btn('restart','Play again','primary full')}`,grades[grade()][0]+' · '+levelName()+' · Floor '+s.floor+' / '+finalFloor(),true)
+  popup(win?'The tower falls':'Expedition ended',`<p>${win?'You defeated '+foes[s.foe][0]+' and reached the observatory.':foes[s.foe][0]+' stopped your climb on floor '+s.floor+'.'}</p><div class="summary"><b>${s.total} damage</b><b>${s.castsMade} casts</b><b>${s.longest} longest run</b></div><p>${s.weaves} transforms · ${s.links.length} links activated</p><p>Largest indexed term · ${pretty(s.peak||0)}</p><p>Sequences cast · ${s.seen.map(i=>seqs[i][0]).join(', ')||'None'}</p><p>${meta.best>=3?'Starting relics unlocked.':'Clear floor 3 to unlock starting relics.'}</p>${reviewRun()}${state.seed?'<p class="seedline">Seed <b>'+seedCode(state.seed)+'</b> · share it to set someone the same climb.</p>':''}${btn('share','Share result','basic full')}${btn('restart','Play again','primary full')}`,grades[grade()][0]+' · '+levelName()+' · Floor '+s.floor+' / '+finalFloor(),true)
  }
 }
 function hit(enemy,loss,extra){
@@ -204,66 +204,125 @@ function apply(id,k){
   undo={id,k,v};op='';sfx([494,659]);update()
  }else toast('That change is unavailable.')
 }
+// Command handlers, in three tables by what they require.
+//
+// ── WHY TABLES AND NOT THE IF-CHAIN THIS REPLACES ─────────────────────────
+//
+// The chain was forty-odd sequential `if (k === …)` tests mixing early return
+// with fall-through, and two bare guards sitting in the middle of it:
+// `if (s.mode !== 'battle') return` and `if (!s.casts) return`. Every handler
+// below those inherited both, invisibly, by position. That is the hazard: adding
+// a command meant choosing a LINE, and choosing the wrong line gave it the wrong
+// preconditions with nothing to catch it.
+//
+// Three tables say the same thing by construction. ANY runs in any mode, BATTLE
+// needs a battle, CASTS needs a battle and a cast left to spend. A new command is
+// a key in the table whose precondition it wants, and there is no line to get
+// wrong.
+//
+// Each handler takes `(arg, id, cmd)` and returns nothing; `action` is what
+// returns. Where the old code fell through — `redraw` reassigning `k` to
+// `replace` — the handler now calls the other handler by name, because a
+// fall-through that depends on table order would reintroduce exactly the coupling
+// this removes.
+// `manual` and `codex` are NOT here. Both have to run at a fixed point relative
+// to the delegating chain — `manual` before it, `codex` after it — so they stay
+// as explicit early returns in `action`. Listing them here as well would be dead
+// code that reads like the authority.
+const ANY_COMMANDS={
+ map:()=>runMap(),
+ bestiary:()=>bestiary(),
+ profile:(a,id)=>profile(id),
+ foelesson:(a,id)=>{origin='codex';lesson(id)},
+ settings:()=>settings(),
+ enemy:()=>enemyInfo(),
+ counterpick:arg=>{chosen=arg.split(',').map(Number);op='';close();update()},
+ align:(arg,id,cmd)=>{
+  let [,,pos,ids]=cmd.split(':')
+  if(!useLens(id,+pos))return
+  chosen=ids.split(',').map(Number);op='';close();update()
+ },
+ sound:()=>toggleSound(false),
+ toggle:()=>toggleSound(true),
+ deck:arg=>deck('deck'),draw:()=>deck('draw'),discard:()=>deck('discard'),
+ restart:()=>{boon='';setup()},
+ boon:arg=>{boon=boon===arg?'':arg;setup()},
+ gift:(a,id)=>{reward(id);sfx([494,659]);render()},
+ buy:arg=>{
+  if(arg==='forge'||arg==='remove')return popup(arg==='forge'?'Upgrade a card':'Remove a card','<p>'+(arg==='forge'?'Add 3 to this card’s suit bonus for the rest of the run.':'Permanently remove one card from this run.')+'</p>'+list(state.deck,arg)+btn('close','Back to camp','basic full'),prices[arg]+' gold')
+  buy(arg);sfx([659,880]);render()
+ },
+ forge:(a,id)=>{buy('forge',id);sfx([523,784]);render()},
+ remove:(a,id)=>{buy('remove',id);sfx([523,784]);render()},
+ go:(a,id)=>{close();onward(id);resetSelection();render();sfx([330,392,523])},
+ share:()=>shareResult(),
+}
+const BATTLE_COMMANDS={
+ all:()=>{chosen=[];update();hints()},
+ pick:(a,id)=>{chosen=viewList[id].ids.slice();op='';close();sfx([523,659]);update()},
+ confirm:()=>{close();animate(false)},
+ clear:()=>{chosen=[];op='';update()},
+ end:()=>{
+  let s=state
+  if(s.casts===(s.startCasts||cap())&&(options().length||indexed())) {
+   return popup('End turn without casting?','<p>You still have '+s.casts+' casts. The enemy will attack for '+intent()+'.</p><div class="choices">'+btn('close','Keep playing','basic')+btn('confirm','End turn','primary')+'</div>')
+  }
+  animate(false)
+ },
+}
+const CAST_COMMANDS={
+ card:(a,id)=>{
+  if(op)return apply(id,op)
+  if(chosen.includes(id)){chosen=chosen.filter(i=>i!==id);sfx([280])}
+  else{chosen.push(id);sfx([[293.66,349.23,392,440,523.25,587.33,698.46,783.99][chosen.length-1]])}
+  update()
+ },
+ hint:()=>{if(state.hand.length>1)hints()},
+ cast:()=>{if(!op&&match(selected()))animate(true)},
+ redraw:()=>{
+  let s=state
+  if(!s.redraw||!s.hand.length)return
+  // Calls `replace` by name rather than falling through to it. The old code set
+  // `k='replace'` and relied on the replace test sitting below this one.
+  if(!chosen.length)return popup('Redraw your hand?','<p>Replace all '+s.hand.length+' remaining cards. To replace fewer cards, select them first.</p><div class="choices">'+btn('close','Cancel','basic')+btn('replace','Redraw all','primary')+'</div>')
+  CAST_COMMANDS.replace()
+ },
+ replace:()=>{close();redraw(chosen);resetSelection();sfx([330,440,550]);update()},
+ shift:()=>applyOrArm('shift'),
+ double:()=>applyOrArm('double'),
+ undo:()=>{
+  let s=state
+  if(!undo)return
+  s.hand.find(c=>c.id===undo.id).v=undo.v;s[undo.k]++;s.hand.sort((a,b)=>a.v-b.v);undo=null;op='';update()
+ },
+}
+function toggleSound(reopen){
+ meta.sound=!meta.sound;score.sync();save()
+ game.querySelector('header').outerHTML=head();sfx([523,659])
+ if(reopen)settings()
+}
+function applyOrArm(k){
+ if(!state[k])return
+ if(chosen.length===1)return apply(chosen[0],k)
+ op=op===k?'':k;update()
+}
 function action(cmd){
  if(busy)return
  let [k,arg]=cmd.split(':'),id=Number(arg),s=state
+ // Ahead of the tables, all three of them: `close` is the only command that has
+ // to work while a modal is open over any mode, and the delegating chain owns
+ // whole command namespaces rather than single keys.
  if(k==='close'){score.leave();close();if(s.mode!=='battle')stage();return}
  if(k==='manual')return fieldManual(arg)
  if(score.action(k,arg)||journeyAction(cmd)||atlasAction(cmd))return
  if(k==='codex')return codex()
  if(lensAction(cmd))return
  if(studyAction(cmd))return
- if(k==='map')return runMap()
- if(k==='bestiary')return bestiary()
- if(k==='profile')return profile(id)
- if(k==='foelesson'){origin='codex';return lesson(id)}
- if(k==='align'){
-  let [,,pos,ids]=cmd.split(':')
-  if(!useLens(id,+pos))return
-  chosen=ids.split(',').map(Number);op='';close();return update()
- }
- if(k==='counterpick'){chosen=arg.split(',').map(Number);op='';close();return update()}
- if(k==='sound'||k==='toggle'){meta.sound=!meta.sound;score.sync();save();game.querySelector('header').outerHTML=head();sfx([523,659]);if(k==='toggle')settings();return}
- if(k==='settings')return settings()
- if(k==='deck'||k==='draw'||k==='discard')return deck(k)
- if(k==='enemy')return enemyInfo()
- if(k==='restart'){boon='';return setup()}
- if(k==='boon'){boon=boon===arg?'':arg;return setup()}
-
- if(k==='gift'){reward(id);sfx([494,659]);render();return}
- if(k==='buy'){
-  if(arg==='forge'||arg==='remove')return popup(arg==='forge'?'Upgrade a card':'Remove a card','<p>'+(arg==='forge'?'Add 3 to this card’s suit bonus for the rest of the run.':'Permanently remove one card from this run.')+'</p>'+list(s.deck,arg)+btn('close','Back to camp','basic full'),prices[arg]+' gold')
-  buy(arg);sfx([659,880]);render();return
- }
- if(k==='forge'||k==='remove'){buy(k,id);sfx([523,784]);render();return}
- if(k==='go'){close();onward(id);resetSelection();render();sfx([330,392,523]);return}
+ if(ANY_COMMANDS[k])return void ANY_COMMANDS[k](arg,id,cmd)
  if(s.mode!=='battle')return
- if(k==='all'){chosen=[];update();return hints()}
- if(k==='pick'){chosen=viewList[id].ids.slice();op='';close();sfx([523,659]);return update()}
- if(k==='end'){if(s.casts===(s.startCasts||cap())&&(options().length||indexed()))return popup('End turn without casting?','<p>You still have '+s.casts+' casts. The enemy will attack for '+intent()+'.</p><div class="choices">'+btn('close','Keep playing','basic')+btn('confirm','End turn','primary')+'</div>');return animate(false)}
- if(k==='confirm'){close();return animate(false)}
- if(k==='clear'){chosen=[];op='';return update()}
+ if(BATTLE_COMMANDS[k])return void BATTLE_COMMANDS[k](arg,id,cmd)
  if(!s.casts)return
- if(k==='card'){
-  if(op)return apply(id,op)
-  if(chosen.includes(id)){chosen=chosen.filter(i=>i!==id);sfx([280])}
-  else{chosen.push(id);sfx([[293.66,349.23,392,440,523.25,587.33,698.46,783.99][chosen.length-1]])}
-  update()
- }
- if(k==='hint'&&s.hand.length>1)return hints()
- if(k==='cast'&&!op&&match(selected()))return animate(true)
- if(k==='redraw'&&s.redraw&&s.hand.length){
-  if(!chosen.length)return popup('Redraw your hand?','<p>Replace all '+s.hand.length+' remaining cards. To replace fewer cards, select them first.</p><div class="choices">'+btn('close','Cancel','basic')+btn('replace','Redraw all','primary')+'</div>')
-  k='replace'
- }
- if(k==='replace'){close();redraw(chosen);resetSelection();sfx([330,440,550]);update()}
- if((k==='shift'||k==='double')&&s[k]){
-  if(chosen.length===1)return apply(chosen[0],k)
-  op=op===k?'':k;update()
- }
- if(k==='undo'&&undo){
-  s.hand.find(c=>c.id===undo.id).v=undo.v;s[undo.k]++;s.hand.sort((a,b)=>a.v-b.v);undo=null;op='';update()
- }
+ if(CAST_COMMANDS[k])return void CAST_COMMANDS[k](arg,id,cmd)
 }
 document.addEventListener('click',e=>{
  let b=e.target.closest('[data-cmd]')

@@ -84,6 +84,20 @@ const seqs=[
  ['Motzkin','001006',grow([1,1],22,(a,n)=>a[n-1]+first(n-1,k=>a[k]*a[n-k-2]).reduce((u,v)=>u+v,0)),3,4,'Count paths of n steps that start and end at height zero, never go below it and can go up, down or flat.'],
  ['Lazy caterer','000124',first(13,n=>triangle(n)+1),4,2,'Count the most pieces possible after n straight cuts across a disk.']
 ]
+// The one sequence the engine names rather than plays.
+//
+// `abilities` and the grade tables are aligned to `seqs` by index, and tier-test
+// asserts that alignment — but an assertion cannot say which sequence a literal
+// index MEANT, so a bare 24 in resolveEffects would keep passing every test while
+// pointing at a different sequence the moment one is inserted above it. Derived
+// from the A-number rather than written as a number, so inserting a sequence
+// anywhere moves this with it; the throw is here because a silent -1 would make
+// Lady Meridian's Stolen Hour quietly do nothing.
+const RECAMAN=(()=>{
+ const i=seqs.findIndex(s=>s[1]==='005132')
+ if(i<0)throw new Error('Recamán (A005132) is missing; resolveEffects.returnCard has nothing to walk')
+ return i
+})()
 // A multiset key preserves repeated terms. Each hit stores its original OEIS position.
 const signature=values=>values.slice().sort((a,b)=>a-b).join(',')
 const windows=new Map()
@@ -213,7 +227,12 @@ function resolveEffects(m,cards){
  heal(f.heal||0)
  let retrieved
  if(f.returnCard){
-  let a=seqs[24][2],start=handMatches(cards).get(24)
+  // RECAMAN rather than a bare 24. `abilities` is aligned to `seqs` by index and
+  // tier-test asserts that alignment, but the assertion cannot tell you WHICH
+  // sequence a literal index means — and this is the only place in the engine
+  // that reaches into `seqs` for a specific entry rather than the one in play.
+  // Inserting a sequence above position 24 silently retargets this effect.
+  let a=seqs[RECAMAN][2],start=handMatches(cards).get(RECAMAN)
   retrieved=m.trans?cards.slice().sort((a,b)=>a.v-b.v)[0]:cards.find(c=>c.v===a[start])
  }
  discard(m.ids)
@@ -520,14 +539,38 @@ function adventurer(job){
   s.indexMode=true;s.preferIndex=true
  }
 }
+// The save format's version, and the only thing in the file that is allowed to
+// decide how the rest of it is read.
+//
+// ── WHY A NUMBER AND NOT MORE `??=` ───────────────────────────────────────
+//
+// Every migration so far has been expressible as a default: a field absent means
+// the old behaviour, so `s.tier ??= GRADE_DEFAULT` correctly gives a
+// pre-complexity save College rules. That works for ADDITIONS and for nothing
+// else. The first change that re-interprets a field already present — renaming
+// one, changing a unit, splitting `journey.log` — cannot be written as a default,
+// because the field is there and looks valid. Without a version there is no
+// expression that distinguishes "written under the old meaning" from "written
+// under the new one", and the only remaining option at that point is to discard
+// every save in the wild.
+//
+// So: the number exists before it is needed, which is the only time it can be
+// added for free. Version 1 is implicit — any save written before this field.
+const SAVE_VERSION=2
 function migrate(){
  let s=state
+ // Absent means version 1, which is every save written before the field existed.
+ // Read before the `??=` block below, so a future branch can act on the old
+ // shape before the defaults paper over it.
+ s.v??=1
  // Complexity predates nothing: a save without it kept Index and the Atlas.
  s.tier??=GRADE_DEFAULT
  s.seed??=0
  if(s.rng)setSeed(s.rng)
  initLens(s);s.stages??=5;s.charges??=recharge(s);s.fired??=[];s.lastHits??=[]
  meta.links??=[];s.links??=[];s.weaves??=0
+ // Stamped last, so anything added above can still see the version it arrived as.
+ s.v=SAVE_VERSION
 }
 // Campaign rules are fixed at the start of a run. Old saves keep their original balance.
 const levels={
@@ -564,8 +607,65 @@ const canIndex=()=>allows(2)
 const canLink=()=>allows(2)
 const handSize=()=>grade()>0?7:6
 const handLimit=()=>grade()>0?8:7
-const inPool=i=>seqGrade[i]<=grade()
-const seqPool=(t=grade())=>seqs.map((_,i)=>i).filter(i=>seqGrade[i]<=t)
+// A lesson: an explicit catalogue, narrower than the tier's.
+//
+// ── WHY IT NARROWS RATHER THAN REPLACES ───────────────────────────────────
+//
+// A lesson restricts WHICH SEQUENCES are in play. It does not touch which
+// mechanics exist — that is the tier's job, and the two are deliberately not the
+// same axis. So a lesson is always a subset of its tier's pool: a teacher picking
+// twelve sequences for Elementary gets Elementary's mechanics over those twelve,
+// not Doctorate's over a short list. The picker only ever shows in-tier entries,
+// so there is no silent dropping of a pick.
+//
+// ── WHY THERE IS A FLOOR ──────────────────────────────────────────────────
+//
+// `newGame` equips `seqPool().slice(0,8)`, rewards draw from what is left, and
+// several floor goals need two sequences in one hand. Below about eight entries a
+// goal becomes unmeetable, which `tier-test` is emphatic about: an unmeetable goal
+// is a silent permanent attack penalty rather than a visible failure. LESSON_MIN
+// is that floor and `lessonOf` refuses anything under it.
+const LESSON_MIN=8
+const lessonSet=()=>state?.lesson||null
+const inPool=i=>seqGrade[i]<=grade()&&(!lessonSet()||lessonSet().includes(i))
+const seqPool=(t=grade())=>{
+ let pool=seqs.map((_,i)=>i).filter(i=>seqGrade[i]<=t)
+ let lesson=lessonSet()
+ return lesson?pool.filter(i=>lesson.includes(i)):pool
+}
+// A lesson code: one tier character, then the chosen set as a 40-bit field.
+//
+// Base 36 and uppercase so it survives being read aloud, written on a board and
+// typed back. Forty sequences need forty bits, which is eight base-36 characters
+// (36⁸ ≈ 2.8e12 against 2⁴⁰ ≈ 1.1e12), so the code is nine characters and fixed
+// width — a fixed width is what lets `lessonOf` reject a typo instead of decoding
+// it into a different lesson.
+const lessonCode=(tier,set)=>{
+ let bits=0n
+ for(const i of set)bits|=1n<<BigInt(i)
+ return String(tier)+bits.toString(36).toUpperCase().padStart(8,'0')
+}
+// Decode, or null. Null covers every bad input — wrong length, bad tier, a bit
+// set for a sequence the catalogue does not have, or fewer than LESSON_MIN
+// entries — because a lesson that silently became a different lesson is worse
+// than one that visibly refuses.
+function lessonOf(code){
+ if(typeof code!=='string')return null
+ code=code.trim().toUpperCase()
+ if(!/^[0-3][0-9A-Z]{8}$/.test(code))return null
+ let tier=Number(code[0]),bits
+ try{bits=BigInt(parseInt(code.slice(1),36))}catch{return null}
+ if(!Number.isSafeInteger(parseInt(code.slice(1),36)))return null
+ let set=[]
+ for(let i=0;i<seqs.length;i++)if((bits>>BigInt(i))&1n)set.push(i)
+ // Any bit above the catalogue means the code was made against a different build.
+ if(bits>>BigInt(seqs.length))return null
+ if(set.length<LESSON_MIN)return null
+ // Every pick has to be reachable at the tier the code carries, or the lesson
+ // would claim sequences the run cannot show.
+ if(set.some(i=>seqGrade[i]>tier))return null
+ return {tier,set}
+}
 const goalPool=(t=grade())=>disciplines.map((_,i)=>i).filter(i=>goalGrade[i]<=t)
 const bossPool=(t=grade())=>bosses.filter(f=>foeGrade[f]<=t)
 const foePool=(t=grade())=>[2,3,4,6,7,8,9].filter(f=>foeGrade[f]<=t)
@@ -899,7 +999,14 @@ function newGame(hard=false,boon='',job=null,stages=5,mode=hard?'hard':'normal',
  // Seeding before the first shuffle puts the boss, the route and every reward
  // inside the seeded stream, so one code replays the whole run.
  setSeed(opts.seed||0)
- state={planning,tier,seed:opts.seed||0,rng:seedState,mode:'battle',boss:shuffle(bossPool(tier))[0],hard,deck:starter.map(([v,k],id)=>({v,k,id,p:1})),serial:18,patterns:seqPool(tier).slice(0,8),relics:boon?[boon]:[],max:44,hp:44,gold:20,floor:1,seen:[],total:0,longest:0,route:[],castsMade:0}
+ // `lesson` is set in the same statement that creates `state`, not after it, and
+ // that ordering is load-bearing: `seqPool` reads the lesson off `state`, and
+ // `patterns` below is the first thing to ask it. Assigning the lesson a line
+ // later would equip eight sequences from the tier's full pool and then narrow
+ // everything else, which is the one wrong answer that still looks plausible.
+ let lesson=Array.isArray(opts.lesson)&&opts.lesson.length>=LESSON_MIN?opts.lesson.slice().sort((a,b)=>a-b):null
+ state={planning,tier,lesson,seed:opts.seed||0,rng:seedState,mode:'battle',boss:shuffle(bossPool(tier))[0],hard,deck:starter.map(([v,k],id)=>({v,k,id,p:1})),serial:18,relics:boon?[boon]:[],max:44,hp:44,gold:20,floor:1,seen:[],total:0,longest:0,route:[],castsMade:0}
+ state.patterns=seqPool(tier).slice(0,8)
  if(stages===7||job!=null){
   state.stages=stages;migrate()
  }
@@ -1016,7 +1123,21 @@ function match(cards){
  if(has('echo'))m.dmg+=4*(hits.length-1)
  return finishCast(m,cards)
 }
+// Every legal cast from this hand, or none when there is no cast left to make.
+//
+// The casts check is the whole reason this comment exists. Without it the
+// function answered "what could you play?" with a list the player cannot play,
+// and three UI call sites each guarded that separately — `hints`, the Codex
+// gap-filler and the end-turn confirmation. The guards were correct, so no player
+// ever saw it; a test harness driving the engine directly did, and lost an hour
+// to it. The honest place for the rule is here, where the question is asked.
+//
+// Deliberately NOT optimised beyond this. The worst realistic case — eight cards,
+// forty sequences equipped, both nested-loop relics — measures about 2.3 ms, and
+// a subset enumeration that reads this plainly is worth more than one that reads
+// fast.
 function options(hand=visibleHand()){
+ if(state&&!state.casts)return []
  let list=[]
  for(let mask=3;mask<(1<<hand.length);mask++){
    let m=match(hand.filter((_,i)=>mask>>i&1));if(m)list.push(m)

@@ -1,5 +1,5 @@
 'use strict'
-let pendingLevel='normal',pendingTier=1,pendingSeed=0
+let pendingLevel='normal',pendingTier=1,pendingSeed=0,pendingLesson=null
 // Complexity is remembered across runs; most players settle on one and stay.
 function gradeDetail(t){
  let extra=t===0?'A six-card hand and one way to cast.':t===3?'Worked hints are withheld.':''
@@ -26,18 +26,58 @@ function difficultyPicker(){
  let best=meta.records?.[pendingLevel]
  return '<div class="levelset">'+Object.entries(levels).map(([id,[label]])=>btn('level:'+id,label,pendingLevel===id?'current':'')).join('')+'</div><div class="levelhint">'+levels[pendingLevel][1]+(best?'<small>Best floor cleared · '+best.best+' / 7 · '+best.wins+' wins</small>':'')+'</div>'
 }
+
+// The teaching mode: pick the sequences this week's lesson covers, share a code.
+//
+// A lesson narrows the catalogue and leaves the mechanics to the tier, so the
+// picker only ever lists what the chosen complexity can already reach — there is
+// no way to pick something the run would then refuse to show. Changing the tier
+// prunes the selection for the same reason `planRun` prunes the scholar.
+function lessonSummary(){
+ let pool=seqs.map((_,i)=>i).filter(i=>seqGrade[i]<=pendingTier)
+ let n=pendingLesson?pendingLesson.length:0
+ return '<h3>Lesson</h3><div class="levelset">'+
+  btn('lesson','Choose sequences…',n?'':'current')+
+  btn('lescode','Enter a code…','')+
+  (n?btn('lesclear','Use all '+pool.length,''):'')+'</div>'+
+  '<div class="levelhint">'+(n
+   ?'This run draws on <b>'+n+'</b> of the '+pool.length+' sequences this complexity offers. Share <b>'+lessonCode(pendingTier,pendingLesson)+'</b> to set the same catalogue.'
+   :'The full catalogue for this complexity. Narrow it to teach a particular set.')+'</div>'
+}
+function lessonPicker(){
+ let pool=seqs.map((_,i)=>i).filter(i=>seqGrade[i]<=pendingTier)
+ let on=pendingLesson||pool
+ let rows=pool.map(i=>btn('lestoggle:'+i,
+  '<section><b>'+seqs[i][0]+'</b><small>'+lessons[i][0]+' · '+lessons[i][2]+'</small></section><aside>'+(on.includes(i)?'✓':'◇')+'</aside>',
+  'line '+(on.includes(i)?'lit':''))).join('')
+ let short=on.length<LESSON_MIN
+ popup('Choose the sequences',
+  '<p>Pick the set this lesson covers. The complexity still decides which mechanics exist; this decides what they operate on.</p>'+
+  (short?'<small class="prize">At least '+LESSON_MIN+' sequences are needed — below that a floor goal stops being meetable.</small>':
+   '<div class="seedline">Code <b>'+lessonCode(pendingTier,on)+'</b></div>')+
+  '<div class="choices">'+btn('lesall','Select all','basic')+btn('lesnone','Clear','basic')+'</div>'+rows+
+  btn('lesdone','Use these '+on.length,short?'basic full':'primary full',null,short),
+  on.length+' of '+pool.length+' selected',true)
+}
 function planRun(){
  let s=state,fresh=!!s.planning,scroll=modal.querySelector('[data-cmd=begin]')&&modal.open?modal.scrollTop:0
  let replay=meta.wins&&pendingLevel!=='study'?'<small>After a win, opening hands shuffle and the first four floors favor your least practiced goals.</small>':''
  // A scholar whose talent needs a gated mechanic cannot be carried into a run.
  if(!jobPool(pendingTier).includes(pendingJob))pendingJob=jobPool(pendingTier)[0]
+ // A lesson is a subset of its tier, so lowering the complexity drops whatever
+ // the new tier cannot reach — and drops the lesson entirely if that leaves it
+ // under the floor, rather than silently running a three-sequence catalogue.
+ if(pendingLesson){
+  pendingLesson=pendingLesson.filter(i=>seqGrade[i]<=pendingTier)
+  if(pendingLesson.length<LESSON_MIN)pendingLesson=null
+ }
  // The simulations clear this pairing on roughly one seed in fifteen. Say so
  // rather than hiding the combination.
  let extreme=pendingTier===0&&pendingLevel==='master'?'<small class="prize">Elementary on Master is a stunt run. The narrow catalogue leaves very little room against the final floors.</small>':''
  let start=btn('begin','Start as '+scholars[pendingJob][0],'primary full')
  let boons=meta.best>=3?'<h3>Starting relic</h3>'+['shift','prism','ink'].map(k=>btn('boon:'+k,relic(k),'line item '+(boon===k?'active':''))).join(''):''
  let warn=fresh||['won','lost'].includes(s.mode)?'':'<small class="prize">Starting a new expedition replaces your current run.</small>'
- popup('Choose your scholar','<h3>Complexity</h3>'+complexityPicker()+'<h3>Difficulty</h3>'+difficultyPicker()+extreme+replay+seedPicker()+'<h3>Scholar</h3>'+scholarOptions(true)+boons+warn+start,'Seven floors · Two specializations · One final boss',fresh)
+ popup('Choose your scholar','<h3>Complexity</h3>'+complexityPicker()+'<h3>Difficulty</h3>'+difficultyPicker()+extreme+replay+seedPicker()+lessonSummary()+'<h3>Scholar</h3>'+scholarOptions(true)+boons+warn+start,'Seven floors · Two specializations · One final boss',fresh)
  modal.scrollTop=scroll
 }
 function skillsPanel(){
@@ -123,7 +163,33 @@ function journeyAction(cmd){
   }
   planRun();break
  }
- case 'begin':close();score.fresh();newGame(false,boon,pendingJob,7,pendingLevel,false,{tier:pendingTier,seed:pendingSeed});resetSelection();render();sfx([330,392,523]);break
+ case 'begin':close();score.fresh();newGame(false,boon,pendingJob,7,pendingLevel,false,{tier:pendingTier,seed:pendingSeed,lesson:pendingLesson});resetSelection();render();sfx([330,392,523]);break
+ case 'lesson':lessonPicker();break
+ case 'lestoggle':{
+  let pool=seqs.map((_,i)=>i).filter(i=>seqGrade[i]<=pendingTier)
+  let on=(pendingLesson||pool).slice()
+  pendingLesson=on.includes(+arg)?on.filter(i=>i!==+arg):on.concat(+arg).sort((a,b)=>a-b)
+  lessonPicker();break
+ }
+ case 'lesall':pendingLesson=null;lessonPicker();break
+ case 'lesnone':pendingLesson=[];lessonPicker();break
+ case 'lesdone':{
+  let pool=seqs.map((_,i)=>i).filter(i=>seqGrade[i]<=pendingTier)
+  // Selecting everything is the same thing as having no lesson, and storing it
+  // as a lesson would print a code for the default catalogue.
+  if(pendingLesson&&(pendingLesson.length<LESSON_MIN||pendingLesson.length===pool.length))pendingLesson=null
+  planRun();break
+ }
+ case 'lesclear':pendingLesson=null;planRun();break
+ case 'lescode':{
+  let code=prompt('Enter a lesson code.','')
+  if(code!=null){
+   let got=lessonOf(code)
+   if(got){pendingTier=got.tier;pendingLesson=got.set}
+   else if(code.trim())toast('That lesson code is not valid.')
+  }
+  planRun();break
+ }
  case 'talent':studyPath(+arg);save();stage();break
  case 'goal':if(p)challengeInfo();break
  case 'forecast':forecast();break

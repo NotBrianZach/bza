@@ -568,3 +568,10 @@ dialog h2,.line section,.nums{overflow-wrap:anywhere}
 .bookentry p{line-height:1.48;margin:7px 0}
 @media(max-width:460px){.tuning{flex-wrap:wrap;gap:7px}.booknav{gap:6px}}
 .vista.region0{background-image:url(valley.webp);background-size:cover}
+/* The shareable result. Monospaced because the floor row is a grid — in a
+   proportional face the glyphs stop lining up between two players' blocks, which
+   is the only reason to show them side by side. `user-select` is explicit: the
+   no-clipboard path asks the player to select this, and the rest of the UI sets
+   none on buttons. */
+.resultblock{font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;overflow-x:auto;
+ margin:14px 0;padding:13px 15px;background:#1b162b;border:1px solid #574966;color:#efe6ff;user-select:text}

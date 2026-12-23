@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#161329">
 <title>Sequencebreaker</title>
 <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="valley.webp" as="image">
 <link rel="preload" href="actors.webp" as="image">
 </head>
@@ -26,4 +27,14 @@
 <script src="melody.js"></script>
 <script src="music.js"></script>
 <script src="game.js"></script>
+<!-- Offline install. Registered last and guarded three ways, because every one
+     of them is a real environment this game runs in: opened as a local file there
+     is no serviceWorker and no secure context; served over plain HTTP on a LAN
+     the API exists and registration throws; and a registration failure must never
+     stop the game, which works perfectly well without it. -->
+<script>
+if('serviceWorker'in navigator&&location.protocol!=='file:'){
+ addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})
+}
+</script>
 </body></html>

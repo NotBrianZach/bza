@@ -1,0 +1,14 @@
+{
+  "name": "Sequencebreaker",
+  "short_name": "Sequencebreaker",
+  "description": "A browser roguelite about finding patterns in integer sequences.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#161329",
+  "theme_color": "#161329",
+  "icons": [
+    { "src": "scholars.webp", "sizes": "540x540", "type": "image/webp", "purpose": "any" }
+  ]
+}
