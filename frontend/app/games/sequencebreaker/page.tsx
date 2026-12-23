@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import GameConcepts from '@/components/games/GameConcepts'
+import PracticeRecord from '@/components/games/PracticeRecord'
 import { gameBySlug, playHref } from '@/lib/games/registry'
 
 /**
@@ -41,7 +42,9 @@ import { gameBySlug, playHref } from '@/lib/games/registry'
  *   breaker.obs.v1    a ring of the last 200 answered Codex questions
  *   breaker.offer.v1  Atlas discoveries shaped as correlation-game offerings
  *
- * The last two are OUTBOXES and nothing drains them yet. They exist because the
+ * `breaker.obs.v1` is drained by PracticeRecord below, which shows the session's
+ * practice and clears the queue; `breaker.offer.v1` still has no reader. They
+ * exist because the
  * bundle cannot talk to this app: it is reached by a plain <a> to a static
  * asset and is never framed, so `window.parent === window` and there is nobody
  * to postMessage. A host that wants this data reads the queue and clears it; the
@@ -190,6 +193,13 @@ export default function SequencebreakerPage() {
           day, so everyone gets the same climb without a server. The code is in Settings and on the
           end-of-run summary.
         </p>
+
+        {/* Reads `breaker.obs.v1` and clears it, so it renders only for somebody
+            arriving straight from a session with practice in the queue. A client
+            component by necessity — localStorage — and the deliberate opposite of
+            GameConcepts below, which is a server component so the ontology never
+            ships. See components/games/PracticeRecord.tsx. */}
+        <PracticeRecord />
 
         {GAME && <GameConcepts game={GAME} />}
 
