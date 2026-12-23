@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { HOSTED_GAMES, gameHref, playHref } from '@/lib/games/registry'
 
 /**
  * The games index — standalone games hosted here, each with its own landing page.
@@ -37,30 +38,20 @@ import Link from 'next/link'
  * both. See app/games/the-manifold/page.tsx for the measurement.
  */
 
-type Game = {
-  slug: string
-  name: string
-  tagline: string
-  /** One line on what the game is actually about, mechanically. */
-  about: string
-}
-
-const GAMES: Game[] = [
-  {
-    slug: 'sequencebreaker',
-    name: 'Sequencebreaker',
-    tagline: 'A roguelite about finding patterns in integer sequences.',
-    about:
-      'Build a deck, climb seven floors, face one of three bosses. Every enemy has a mathematical rule you can use against it, and the sequences come from a real catalogue — the game links out to the OEIS.',
-  },
-  {
-    slug: 'the-manifold',
-    name: 'The Manifold',
-    tagline: 'A turn-based tactical RPG about geometry.',
-    about:
-      'Four scholars descend through a ruined university where each construction rings twice. Bisectors, determinants and Voronoi regions resolve by actual computation on the board, so a triangle that catches two foes this round can catch its author on the next.',
-  },
-]
+/**
+ * The entries come from lib/games/registry.ts rather than a literal here.
+ *
+ * They were a literal in this file first, and that was already one copy too
+ * many: /play lists the same two games, each landing page names its own, and
+ * the registry has to hold them anyway to carry the concept edges. Four copies
+ * of a tagline drift, and the drift is invisible because no page renders two of
+ * them at once. The registry is the one that has a test.
+ *
+ * `exercises` is what this page prints as the body line. It is the sentence
+ * that justifies the concept links on the landing page, so it describes what
+ * the game makes you *do* — which is also the most useful thing an index can
+ * say about it.
+ */
 
 export const metadata = {
   title: 'Games — aireadalong',
@@ -84,19 +75,19 @@ export default function GamesPage() {
           engine and part of the product proper.
         </p>
 
-        {GAMES.map((g) => (
+        {HOSTED_GAMES.map((g) => (
           <section key={g.slug} className="mt-10">
             <h2 className="mb-1">
-              <Link href={`/games/${g.slug}`} className="no-underline hover:underline">
+              <Link href={gameHref(g.slug)} className="no-underline hover:underline">
                 {g.name}
               </Link>
             </h2>
             <p className="mt-0 font-medium text-gray-700 dark:text-gray-300">{g.tagline}</p>
-            <p>{g.about}</p>
+            <p>{g.exercises}</p>
             <p>
-              <Link href={`/games/${g.slug}`}>About {g.name}</Link>
+              <Link href={gameHref(g.slug)}>About {g.name}</Link>
               {' · '}
-              <a href={`/games/${g.slug}/play/index.html`}>Play now →</a>
+              <a href={playHref(g.slug)}>Play now →</a>
             </p>
           </section>
         ))}

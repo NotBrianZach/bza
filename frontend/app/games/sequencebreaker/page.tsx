@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import GameConcepts from '@/components/games/GameConcepts'
+import { gameBySlug, playHref } from '@/lib/games/registry'
 
 /**
  * Landing page for Sequencebreaker — a browser roguelite about integer sequences.
@@ -42,7 +44,16 @@ export const metadata = {
     'A browser roguelite about finding patterns in integer sequences. Build a deck, climb seven floors, and use each enemy’s mathematical rule against it.',
 }
 
-const PLAY_HREF = '/games/sequencebreaker/play/index.html'
+const SLUG = 'sequencebreaker'
+const PLAY_HREF = playHref(SLUG)
+
+/**
+ * The registry entry, for the concept section. Non-null in practice — the slug
+ * is a literal above and tests/games-logic.mjs asserts the registry holds it —
+ * but typed as nullable at the source, so the page degrades to "no concept
+ * section" rather than throwing if the entry is ever removed.
+ */
+const GAME = gameBySlug(SLUG)
 
 export default function SequencebreakerPage() {
   return (
@@ -147,6 +158,8 @@ export default function SequencebreakerPage() {
           the whole climb. <strong>Daily</strong> derives one seed per UTC day, so everyone gets the
           same climb without a server. The code is in Settings and on the end-of-run summary.
         </p>
+
+        {GAME && <GameConcepts game={GAME} />}
 
         <h2>The Observatory Suite</h2>
         <p>

@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import GameConcepts from '@/components/games/GameConcepts'
+import { gameBySlug, playHref } from '@/lib/games/registry'
 
 /**
  * Landing page for The Manifold — a turn-based tactical RPG about geometry.
@@ -57,7 +59,11 @@ export const metadata = {
     'A turn-based tactical RPG about geometry. Four scholars descend through a ruined university where every construction rings twice.',
 }
 
-const PLAY_HREF = '/games/the-manifold/play/index.html'
+const SLUG = 'the-manifold'
+const PLAY_HREF = playHref(SLUG)
+
+/** See the sibling page: nullable at the source so a removed entry degrades. */
+const GAME = gameBySlug(SLUG)
 
 export default function TheManifoldPage() {
   return (
@@ -124,6 +130,8 @@ export default function TheManifoldPage() {
           </li>
         </ul>
         <p>The in-game Field book explains enemy patterns and constructions.</p>
+
+        {GAME && <GameConcepts game={GAME} />}
 
         <h2>What it is made of</h2>
         <p>

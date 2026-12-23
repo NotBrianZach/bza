@@ -18,6 +18,7 @@ import type { CorrelationSession, MediumId } from '@/lib/correlate/types'
 import CorrelationBoard from '@/components/correlate/CorrelationBoard'
 import ExampleChain from '@/components/correlate/ExampleChain'
 import GamePicker from '@/components/correlate/GamePicker'
+import HostedGamesRow from '@/components/games/HostedGamesRow'
 import { getSetRequest } from '@/lib/setStore'
 
 export const dynamic = 'force-dynamic'
@@ -717,6 +718,19 @@ function PlayPageInner() {
             <div id="start-a-game" className="scroll-mt-4">
               <GamePicker available={media} onStart={startGame} starting={starting} />
             </div>
+
+            {/* The two hosted games, LAST and labelled as a different kind of
+                thing. They are not correlation games: no offering, no relation,
+                no session, no ruling. Everything above this point works one way
+                and these work another, so they sit after the picker rather than
+                beside it — a player who meets them first would carry the wrong
+                model into the engine, and a player who meets them here has
+                already got the right one.
+
+                Below the picker and not above it because the picker is what this
+                page is for. This row is a door out, and a door out belongs at
+                the end of the room. */}
+            <HostedGamesRow />
           </>
         )}
       </main>
