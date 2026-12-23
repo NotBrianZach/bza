@@ -1771,14 +1771,22 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
         </div>
       </div>
 
-      {/* The home page's only outbound link to any of the three static pages.
+      {/* The home page's only outbound link to any of the four static pages.
           All of them were unreachable from here: /privacy was linked from
           signup and the extension page and nowhere else, /terms was linked from
           signup to a route that did not exist at all, and /about would have
           landed the same way. A line of small text rather than a real footer,
-          because there is no third column to put in one. */}
+          because there is no third column to put in one.
+
+          /games joined them on 2026-12-22 and is the one entry here that is not
+          boilerplate — it is the only route to the two hosted games, so without
+          this link they are reachable only by typing the path. It sits next to
+          /about rather than in the main nav because the games are guests on this
+          origin, not part of the product the nav is advertising. */}
       <footer className="container mx-auto px-4 pb-10 pt-6 text-center text-xs text-gray-400 dark:text-gray-500">
         <Link href="/about" className="hover:text-gray-600 dark:hover:text-gray-300">What this is for</Link>
+        <span className="mx-2">·</span>
+        <Link href="/games" className="hover:text-gray-600 dark:hover:text-gray-300">Games</Link>
         <span className="mx-2">·</span>
         <Link href="/terms" className="hover:text-gray-600 dark:hover:text-gray-300">Terms</Link>
         <span className="mx-2">·</span>
