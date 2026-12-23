@@ -539,3 +539,32 @@ dialog h2,.line section,.nums{overflow-wrap:anywhere}
 .seedline b{color:#ffdc99;font-variant-numeric:tabular-nums;letter-spacing:1px}
 /* Below College there is no Index, so the bar collapses but keeps its row. */
 .lensbar.collapsed{padding:0;border:0;box-shadow:none;background:none;min-height:0;font-size:0}
+/* The run map. One row per floor, one cell per column of that floor.
+   The four cell states are the whole point and must stay visually distinct:
+   `open` is still reachable, `shut` is a column this route has cut off, `done`
+   is the node actually fought, `gone` is an unwalked column behind you. Greying
+   `shut` and `gone` the same way would hide the one thing the map exists to
+   show, so `shut` keeps its outline and only `gone` fades out. */
+.maprow{gap:12px}
+.maprow>b{min-width:1.4em;color:#b4aac5;font-variant-numeric:tabular-nums}
+.mapcells{display:flex;gap:9px;align-items:center}
+.mapcells i{width:19px;height:19px;display:grid;place-items:center;border:2px solid #887a99;background:#2b243d;color:#cfc3e2;font-size:12px;font-style:normal;line-height:1}
+.mapcells svg{width:13px;height:13px}
+.mapcells .open{border-color:#b9a7d4;color:#efe6ff}
+.mapcells .shut{border-color:#4b4159;color:#564a68;background:#231d33}
+.mapcells .done{background:#ffcd66;border-color:#fff0ad;color:#3a2a10}
+.mapcells .current{background:#ffcd66;border-color:#fff0ad;color:#3a2a10;box-shadow:0 0 0 3px #573e32,0 0 15px #e68d44}
+.mapcells .gone{border-color:#3b3348;color:#3b3348;background:#1e1930}
+.tuning,.bookrow,.booknav{display:flex;align-items:center;gap:14px}
+.tuning{margin:12px 0 18px}.tuning button{flex-shrink:0;font-size:15px;padding:7px 12px}
+.tuning small{margin:0;line-height:1.35}
+.bookrow{width:100%;text-align:left;border-bottom:1px solid #574966;padding:11px 7px;min-height:43px}
+.bookrow:hover{background:#574966}.bookrow span,.bookformula{color:#f0c87e}
+.bookrow b{font:700 18px var(--serif)}
+.booknav{justify-content:center;margin:12px 0}
+.inscription{font:italic 19px/1.4 var(--serif);color:#ebdbf6}
+.bookentry{display:flow-root}.bookentry h3{margin-top:18px}
+.bookentry :is(.scholar,.portrait){float:right;width:91px;height:91px;margin:15px 0 6px 13px}
+.bookentry p{line-height:1.48;margin:7px 0}
+@media(max-width:460px){.tuning{flex-wrap:wrap;gap:7px}.booknav{gap:6px}}
+.vista.region0{background-image:url(valley.webp);background-size:cover}

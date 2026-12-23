@@ -817,6 +817,83 @@ const relics={
 const starter=[ [1,0],[2,1],[3,0],[4,2],[5,1],[7,0],[8,2],[1,1],[2,0],[3,2],[4,1],[5,0],[6,1],[6,0],[7,1],[8,0],[9,2],[10,0]]
 let state,meta={wins:0,best:0,known:[],sound:true}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=roll(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+// The route map, generated once per run and then navigated.
+//
+// ── WHY A MAP AND NOT TWO FRESH ENEMIES ───────────────────────────────────
+//
+// What came before offered two shuffled foes at every camp and threw them away
+// after the choice. That is a fork, not a route: nothing you picked on floor two
+// could reach or cut off anything on floor five, so the only thing a choice ever
+// decided was the next ten minutes. A map that exists before you walk it is what
+// makes a run a *path* — committing left at floor two is what puts the floor-five
+// elite out of reach, and that is the whole mechanic.
+//
+// ── ONE FOE PER ROW, AND WHY IT HAS TO BE ─────────────────────────────────
+//
+// `foePool()` is seven foes at its widest and six regular floors stand before the
+// boss, so "every route meets seven distinct foes" — which `expedition-test`
+// asserts and which keeps a run from re-fighting the same enemy — leaves exactly
+// one assignment: the row picks the foe, the column does not. So a column choice
+// never changes WHICH enemy is on a floor. It changes whether that floor is an
+// elite and which goal it sets, and, through the edges, what you can still reach
+// two floors later. A narrow tier has fewer than six foes and repeats; that was
+// already true and is not made worse here.
+//
+// ── THE LEFT EDGE IS THE OLD GAME ─────────────────────────────────────────
+//
+// Column 0 is never an elite and always leads to column 0. Walking `onward(0)`
+// from floor one therefore reproduces the previous route exactly, trials on
+// floors 2, 4 and 6 included. That is not nostalgia: it is what lets the existing
+// expedition and seed suites keep asserting what they assert, and it gives a
+// player who ignores the map a coherent run rather than an arbitrary one.
+function buildMap(){
+ let s=state,last=finalFloor(),pool=shuffle(foePool())
+ // Rows are 1-indexed to match `s.floor`; index 0 is left unused rather than
+ // offset everywhere, because an off-by-one in a map is invisible until it is a
+ // wrong enemy.
+ let rows=[null,[{f:1,t:'battle',e:[]}]]
+ for(let r=2;r<last;r++){
+  let f=pool[(r-2)%pool.length]
+  // Two or three columns. Width is drawn before the nodes so the edge pass can
+  // see the next row, and the final branching row is kept narrow so the funnel
+  // into the boss is not a cliff.
+  let w=r===last-1?2:2+roll(2)
+  rows[r]=Array.from({length:w},(_,i)=>({f,t:i===0?'battle':i===w-1?'elite':'battle',e:[]}))
+ }
+ rows[last]=[{f:s.boss,t:'boss',e:[]}]
+ // Edges. Node i reaches the contiguous window [lo_i, hi_i] of the next row, and
+ // both bounds are forced non-decreasing in i — that is exactly the condition for
+ // no two edges to cross, which is what keeps the drawing readable and lets a
+ // player see where a column goes without tracing it.
+ //
+ // `lo` is the position node i maps onto; `hi` may reach one column further
+ // across. A window of width one is a corridor, and a map of corridors is three
+ // separate games played in parallel — the whole point is that routes merge and
+ // split, so the extra column is drawn from the seeded stream rather than fixed.
+ for(let r=1;r<last;r++){
+  let here=rows[r],next=rows[r+1],w=here.length,v=next.length,ceiling=0
+  here.forEach((n,i)=>{
+   let lo=w===1?0:Math.round(i*(v-1)/(w-1))
+   let hi=Math.min(v-1,lo+(roll(2)?1:0))
+   // Running max, so a row where two nodes map onto the same column cannot hand
+   // the later one a lower ceiling than the earlier one and cross over it.
+   hi=ceiling=Math.max(ceiling,hi,lo)
+   for(let j=lo;j<=hi;j++)n.e.push(j)
+  })
+  // A node nothing points at is a column the player can see and never enter.
+  // The last node that can reach it without breaking monotonicity adopts it.
+  next.forEach((_,j)=>{
+   if(here.some(n=>n.e.includes(j)))return
+   let i=w-1
+   while(i>0&&here[i].e[0]>j)i--
+   here[i].e.push(j);here[i].e.sort((x,y)=>x-y)
+  })
+  // Column 0 always continues into column 0, so `onward(0)` from floor one is a
+  // real route and not an accident of the draw.
+  here[0].e.includes(0)||here[0].e.unshift(0)
+ }
+ s.map=rows;s.at=0
+}
 function newGame(hard=false,boon='',job=null,stages=5,mode=hard?'hard':'normal',planning=false,opts={}){
  let tier=grades[opts.tier]?opts.tier:GRADE_DEFAULT
  // Seeding before the first shuffle puts the boss, the route and every reward
@@ -827,6 +904,10 @@ function newGame(hard=false,boon='',job=null,stages=5,mode=hard?'hard':'normal',
   state.stages=stages;migrate()
  }
  if(stages===7)startJourney(mode)
+ // After `startJourney`, because the map is drawn from the seeded stream and the
+ // journey seeds its own practice order from it first; before `battle`, because
+ // floor one is already a node on it.
+ buildMap()
  battle(1)
  if(job!=null)adventurer(job)
 }
@@ -958,7 +1039,7 @@ function cast(ids,spec){
  if(m.link>=0){
   s.fired.push(m.link)
   if(!s.links.includes(m.link))s.links.push(m.link)
-  if(!meta.links.includes(m.link))meta.links.push(m.link)
+  if(!meta.links.includes(m.link)){meta.links.push(m.link);exportLink(m.link)}
   if(s.stages===7&&chapter(s.floor)===3)s.charges++
  }
  recordCast(m)
@@ -1018,17 +1099,116 @@ function reward(index){
  else s.deck.push({v:g.v,k:g.k,p:g.p,id:s.serial++})
  s.mode='road';s.bought=[];s.solved=null;s.event=null
  if(s.stages===7&&[2,4,6].includes(s.floor))s.event=s.floor/2-1
- // A small tier can run out of unseen foes, so fall back to repeats rather
- // than offering a single path.
- let open=foePool(),fresh=open.filter(f=>!s.route.includes(f))
- let paths=shuffle(fresh.length>=2?fresh:open.filter(f=>f!==s.foe))
- s.paths=s.floor===finalFloor()-1?[s.boss]:paths.slice(0,2)
+ openRoad()
  if(s.journey){
   let p=s.journey
   p.puzzle=s.event!=null?puzzle(s.event):null
-  p.routes=s.paths.map((_,i)=>nextTask(s.floor+1,i>0))
-  if(p.routes[1]===p.routes[0])p.routes[1]=[4,5,6,7,8,9,11].find(x=>!p.routes.includes(x))
+  p.routes=s.ahead.map(n=>n.g)
   if(s.shop===p.puzzle?.[5])s.shop=relicPool().find(x=>!has(x)&&x!==s.shop)
+ }
+}
+// A first-time Atlas discovery, written out as a correlation-game offering.
+//
+// ── THERE IS NO postMessage HERE, AND THERE CANNOT BE ─────────────────────
+//
+// The obvious design is to message a host page. It does not work: this bundle is
+// reached by a plain <a> to a static asset and is never framed, so
+// `window.parent === window` and there is nobody on the other end. The host and
+// the bundle do share an origin, which is what makes an outbox work and is also
+// why the bundle must not reach for the host's credentials. So: write a queue,
+// send nothing, and let the host collect on its own terms. Same contract as
+// `breaker.obs.v1` in study.js.
+//
+// ── ONLY LINKS WITH A TRANSFORM ──────────────────────────────────────────
+//
+// A composed offering must carry ordered concrete steps that a second person
+// could perform — that is the guard which keeps composed media honest, and a
+// derivation satisfies it exactly. 15 of the 45 links name a transform and the
+// input it applies to, so those 15 become steps. The other 30 carry prose and no
+// construction; exporting them as composed offerings would be asserting a
+// derivation that does not exist, so they are skipped rather than padded.
+//
+// `framing` is required and never defaulted. The link's own sentence IS the
+// framing — it already says which part of the identity is being pointed at —
+// which is the one piece of luck in this mapping.
+const EXPORTS='breaker.offer.v1'
+function exportLink(j){
+ let [a,b,op,input,text]=links[j]
+ if(op<0||!input?.length)return
+ let out=transforms[op][3](input)
+ try{
+  let q=JSON.parse(localStorage.getItem(EXPORTS)||'[]')
+  if(!Array.isArray(q))q=[]
+  q.push({
+   medium:'theorem',
+   composed:{
+    title:seqs[a][0]+' and '+seqs[b][0],
+    steps:[
+     'Take these terms of '+seqs[a][0]+': '+input.join(', ')+'.',
+     transforms[op][2],
+     'Read the result: '+out.join(', ')+'.',
+     'Those are terms of '+seqs[b][0]+'. '+text
+    ],
+    intent:'shown'
+   },
+   framing:text,
+   // Not `translation`: that one requires the medium to change and the server
+   // refuses a cross-media claim that stayed put. Held constant is the figure,
+   // inverted is which construction reaches it — which is transformation.
+   claimedRelation:'transformation',
+   meta:{
+    a_number_from:seqs[a][1],a_number_to:seqs[b][1],
+    transform:transforms[op][1],witness:input.join(','),
+    complexity:grades[grade()][0],seed:state.seed?seedCode(state.seed):null
+   },
+   at:Date.now()
+  })
+  localStorage.setItem(EXPORTS,JSON.stringify(q.slice(-100)))
+ }catch{}
+}
+// Which nodes are still reachable from where the player stands.
+//
+// Forward closure, not "every node on a later floor". The difference is the
+// mechanic: a map whose columns all stay open is a list of forks, and the only
+// thing that makes a route a decision is that taking one shuts the others. A
+// greyed column is this function telling the truth about a choice already made.
+//
+// Lives here rather than beside the view that draws it because it is the
+// mechanic, and map-test asserts against it without loading any presentation.
+function reachable(){
+ let s=state,seen=new Set()
+ if(!s.map)return seen
+ let front=[[s.floor,s.at]]
+ while(front.length){
+  let [r,i]=front.pop(),key=r+':'+i
+  if(seen.has(key))continue
+  seen.add(key)
+  for(let j of s.map[r]?.[i]?.e||[])front.push([r+1,j])
+ }
+ return seen
+}
+// Which nodes of the next row this one leads to, and the view of them the rest of
+// the game already expects: `s.paths` is foes, positionally aligned with
+// `s.ahead`, because `onward`, the camp screen and seed-test all index by it.
+//
+// Goals are filled in here rather than in `buildMap` on purpose. `nextTask` reads
+// `journey.log` and the practice record, so a goal decided at run start would
+// freeze the adaptive ordering the whole feature exists for. The node caches it
+// once assigned, so re-entering the camp does not reroll it.
+function openRoad(){
+ let s=state,next=s.map?.[s.floor+1]
+ if(!next){s.ahead=[];s.paths=[];return}
+ let here=s.map[s.floor]?.[s.at]
+ s.ahead=(here?here.e:next.map((_,i)=>i)).map(i=>next[i])
+ s.paths=s.ahead.map(n=>n.f)
+ if(!s.journey)return
+ for(let n of s.ahead)n.g??=nextTask(s.floor+1,n.t==='elite')
+ // Two routes offering the same goal is a choice about nothing. Shift the later
+ // ones onto goals nobody ahead is already using.
+ let used=[]
+ for(let n of s.ahead){
+  if(used.includes(n.g))n.g=[4,5,6,7,8,9,11].find(x=>!used.includes(x))??n.g
+  used.push(n.g)
  }
 }
 function restAmount(){return state.journey?.mode==='master'?6:state.journey?.mode==='hard'?8:12}
@@ -1044,8 +1224,13 @@ function buy(k,id){
  s.gold-=prices[k];s.bought.push(k)
 }
 function onward(index){
- let s=state;if(s.mode!=='road'||!s.paths[index])return
+ let s=state,node=s.ahead?.[index]
+ if(s.mode!=='road'||!node)return
  if(s.event!=null&&s.solved==null)roadside(-1)
- if(s.journey){s.journey.pending=s.journey.routes[index];s.journey.puzzle=null}
- s.floor++;battle(s.paths[index],index>0)
+ if(s.journey){s.journey.pending=node.g;s.journey.puzzle=null}
+ // Record which column was taken before the floor advances, so the map can draw
+ // the route walked and `openRoad` can ask the right node what it reaches.
+ s.at=s.map[s.floor+1].indexOf(node)
+ s.taken=[...(s.taken||[]),s.at]
+ s.floor++;battle(node.f,node.t==='elite')
 }

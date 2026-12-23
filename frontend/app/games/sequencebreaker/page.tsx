@@ -33,9 +33,25 @@ import { gameBySlug, playHref } from '@/lib/games/registry'
  * to plain native audio. Hosting it here is therefore the better of the two
  * environments, which is worth knowing before anyone "optimises" the ten MP3s out.
  *
- * SAVES: the bundle writes `breaker.v1` to localStorage, which on aireadalong.com
- * is shared with the rest of the app. Checked as unique against the app and
- * against The Manifold's `manifold.*` keys.
+ * SAVES: the bundle writes THREE localStorage keys, all shared with the rest of
+ * the app on this origin, and all checked as unique against the app's `bza-*`
+ * and `bza_*` keys and against The Manifold's `manifold.*`:
+ *
+ *   breaker.v1        the save itself
+ *   breaker.obs.v1    a ring of the last 200 answered Codex questions
+ *   breaker.offer.v1  Atlas discoveries shaped as correlation-game offerings
+ *
+ * The last two are OUTBOXES and nothing drains them yet. They exist because the
+ * bundle cannot talk to this app: it is reached by a plain <a> to a static
+ * asset and is never framed, so `window.parent === window` and there is nobody
+ * to postMessage. A host that wants this data reads the queue and clears it; the
+ * bundle itself sends nothing, holds no credential, and must never reach for the
+ * Supabase token that happens to sit on the same origin.
+ *
+ * Draining either one grants no mastery on its own — see SPEC-LEARNING §9 and
+ * the `nothing here is scored or recorded` line in components/concepts/
+ * ConceptGraph.tsx, which is still true and has to stay true or be changed
+ * deliberately.
  */
 
 export const metadata = {
@@ -151,12 +167,28 @@ export default function SequencebreakerPage() {
           turn, <strong>Esc</strong> clears a selection.
         </p>
 
+        <h2>The route map</h2>
+        <p>
+          The whole map is drawn before you walk it. Each floor has two or three columns and the edges
+          between them never cross, so you can read where a column goes without tracing it. Choosing
+          one is a commitment — take the left route at floor two and the floor-five elite may stop
+          being reachable at all. The run map greys out whatever this route has cut off and says how
+          many nodes that is.
+        </p>
+        <p>
+          One enemy stands on each floor, the same one whichever column you take. What the column
+          decides is whether you meet it as an <strong>elite</strong>, which floor goal it sets, and
+          what stays within reach two floors later. Column 0 is never an elite, so ignoring the map
+          still gives a coherent climb.
+        </p>
+
         <h2>Seeds and a daily climb</h2>
         <p>
           A run can draw from a seeded stream instead of the system one. The seed fixes the boss, the
-          route, every reward, every roadside trial and every shuffle, so a six-character code replays
-          the whole climb. <strong>Daily</strong> derives one seed per UTC day, so everyone gets the
-          same climb without a server. The code is in Settings and on the end-of-run summary.
+          map and every route through it, every reward, every roadside trial and every shuffle, so a
+          six-character code replays the whole climb. <strong>Daily</strong> derives one seed per UTC
+          day, so everyone gets the same climb without a server. The code is in Settings and on the
+          end-of-run summary.
         </p>
 
         {GAME && <GameConcepts game={GAME} />}

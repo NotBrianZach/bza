@@ -31,6 +31,7 @@ const score=(()=>{
   if(local)local.volume=volume()
  }
  function fade(){
+  castMusic.silence()
   if(!playing)return
   let {key,source,gain,start}=playing,now=audio.currentTime
   if(!ending(key)&&!playing.preview)positions.set(key,(now-start)%source.buffer.duration)
@@ -131,7 +132,9 @@ const score=(()=>{
  function controls(){
   return '<div class="mixer">'+btn('music',meta.music===false?'Music off':'Music on','basic')+
    '<label>Volume <input id="scoreVolume" type="range" min="0" max="100" value="'+level()+'"></label><output id="scoreValue">'+level()+'%</output>'+
-   btn('effects',meta.effects===false?'Effects off':'Effects on','basic')+'</div>'
+   btn('effects',meta.effects===false?'Effects off':'Effects on','basic')+'</div>'+
+   '<div class="tuning">'+btn('castMusic',meta.castMusic===false?'Cast melodies off':'Cast melodies on','basic')+
+   '<small>Sequence terms play in time with the music. The last three notes return one bar later.</small></div>'
  }
  function player(){
   let scroll=document.getElementById('tracklist')?modal.scrollTop:0
@@ -146,7 +149,8 @@ const score=(()=>{
  function action(k,id){
   if(k==='jukebox'){player();return true}
   if(k==='returnSettings'){leave();settings();return true}
-  if(!['music','effects','track'].includes(k))return false
+  if(!['music','effects','track','castMusic'].includes(k))return false
+  if(k==='castMusic'){meta.castMusic=meta.castMusic===false;castMusic.silence()}
   if(k==='effects'){meta.effects=meta.effects===false}
   if(k==='music'){
    meta.music=meta.music===false
@@ -184,5 +188,8 @@ const score=(()=>{
  window.addEventListener('pageshow',sync)
  document.addEventListener('click',unlock,true)
  document.addEventListener('keydown',unlock,true)
- return {sync,action,leave,fresh,controls,cue,tracks}
+ function spell(m){
+  return enabled()&&playing?.key===cue({...state,mode:'battle'})&&castMusic.play(audio,bus,playing,m)
+ }
+ return {sync,action,leave,fresh,controls,cue,tracks,spell}
 })()

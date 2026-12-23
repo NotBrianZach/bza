@@ -104,7 +104,7 @@ function reviewRun(){
 function pathGoal(i){
  let s=state,p=s.journey
  if(!p)return ''
- let [name,desc]=disciplines[p.routes[i]],risk=pressure(s.floor+1,i>0)
+ let [name,desc]=disciplines[p.routes[i]],risk=pressure(s.floor+1,s.ahead[i]?.t==='elite')
  return '<small class="routegoal">'+name+' · '+(risk?'+'+risk+' attack if missed':'Practice')+'</small><small>'+desc+'</small>'
 }
 function journeyAction(cmd){

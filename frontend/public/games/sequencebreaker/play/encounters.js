@@ -56,11 +56,28 @@ function profile(id){
  popup(f[0],'<div class="rivalintro">'+portrait(id)+'<section><b>'+f[5]+'</b><small>'+f[3]+'</small></section></div><p>'+tactics[id]+'</p><div class="spell"><b>'+seqs[i][0]+' · '+ref(i)+'</b><small>'+seqs[i][5]+'</small><small>'+joinTerms(seqs[i][2].slice(0,8))+'</small></div><div class="choices">'+btn('bestiary','Bestiary','basic')+btn('foelesson:'+i,'Study sequence','basic')+(id===state.foe?btn('enemy','Current turn','primary'):'')+'</div>',isBoss(id)?'Final boss':'Enemy')
 }
 function runMap(){
- let s=state
- popup('The Last Observatory',range(finalFloor(),i=>{
-  let f=s.route[i-1]||(i===finalFloor()?s.boss:null)
-  return (s.stages===7&&[1,2,4,6].includes(i)?'<h3>'+zone(i)+'</h3><small>'+terrain[chapter(i)]+'</small>':'')+'<div class="line"><b>Floor '+i+'</b>'+(f?btn('profile:'+f,foes[f][0],'link'):'Fork in the road')+'<aside>'+(i<s.floor?'Cleared':i===s.floor?'Current':i===finalFloor()?icon('crown'):'')+'</aside></div>'
- }).join('')+'<p>Every victory brings a reward and a market stop. Elite fights grant an extra relic and more gold.</p>'+btn('journal','Field journal','basic full')+btn('bestiary','Bestiary · 11 foes','basic full'),'Run map')
+ let s=state,open=reachable(),taken=[0,...(s.taken||[])]
+ let rows=range(finalFloor(),r=>{
+  let row=s.map?.[r]||[]
+  let cells=row.map((n,i)=>{
+   let here=r===s.floor&&i===s.at,walked=r<=s.floor&&taken[r-1]===i
+   let mark=n.t==='boss'?icon('crown'):n.t==='elite'?'★':'●'
+   // Past floors show only the node actually fought; an unwalked column behind
+   // you is history that did not happen and is not worth drawing as a choice.
+   let cls=here?'current':walked?'done':r<s.floor?'gone':open.has(r+':'+i)?'open':'shut'
+   let label=n.t==='elite'?'Elite':n.t==='boss'?foes[n.f][0]:foes[n.f][0]
+   return '<i class="'+cls+'" title="Floor '+r+' · '+label+'">'+mark+'</i>'
+  }).join('')
+  let zoneHead=s.stages===7&&[1,2,4,6].includes(r)?'<h3>'+zone(r)+'</h3><small>'+terrain[chapter(r)]+'</small>':''
+  let f=s.route[r-1]||(r===finalFloor()?s.boss:row[0]?.f)
+  return zoneHead+'<div class="line maprow"><b>'+r+'</b><span class="mapcells">'+cells+'</span>'+
+   (f?btn('profile:'+f,foes[f][0],'link'):'')+'<aside>'+(r<s.floor?'Cleared':r===s.floor?'Here':'')+'</aside></div>'
+ }).join('')
+ let shut=[...(s.map||[]).entries()].reduce((a,[r,row])=>a+(row&&r>s.floor?row.filter((_,i)=>!open.has(r+':'+i)).length:0),0)
+ popup('The Last Observatory',rows+
+  '<p>★ is an elite · one extra relic and more gold, for more health and a harder goal. One enemy stands on each floor; the column decides whether you meet it as an elite, which goal it sets, and what you can still reach after.</p>'+
+  (shut?'<small class="prize">'+shut+' node'+(shut===1?'':'s')+' can no longer be reached on this route.</small>':'')+
+  '<p>Every victory brings a reward and a market stop.</p>'+btn('journal','Field journal','basic full')+btn('bestiary','Bestiary · 11 foes','basic full'),'Run map')
 }
 // Try a short consecutive stretch in the enemy's own sequence or a close counter.
 // This is a preview only. It never changes the hand or spends a cast.

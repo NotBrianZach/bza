@@ -57,7 +57,7 @@ function recipe(idx){
  popup(title+' → '+seqs[target][0],'<p>'+desc+'</p><div class="workbox">'+written(input)+'<strong>'+sign+' ↓</strong>'+written(out)+'</div><small>'+seqs[target][0]+' · n = '+nAt(target,j)+' to '+nAt(target,j+out.length-1)+' · '+ref(target)+'</small><p>'+seqs[target][5]+'</p><div class="total"><b>Cast total</b>'+amounts(m)+'</div><small>'+m.loss+' HP damage after armor. Incoming hit after cast · '+predictedLoss(m)+' HP. '+fxText(m.fx)+'</small>'+counterLine(m)+mathNotes(m)+'<div class="choices">'+btn('weave','Back','basic')+btn('sendspell:'+idx,'Cast '+seqs[target][0],'primary')+'</div>','1 cast · 1 transform'+(indexed()?' · Uses Index':''))
 }
 function mathNotes(m){
- return (m.notes||[]).map(x=>'<small class="prize">'+x+'</small>').join('')+(m.link>=0?'<div class="spell"><b>Link · '+linkPay(m.link)+'</b><small>'+links[m.link][4]+'</small></div>':'')
+ return (typeof castMusic==='undefined'?'':castMusic.explain(m))+(m.notes||[]).map(x=>'<small class="prize">'+x+'</small>').join('')+(m.link>=0?'<div class="spell"><b>Link · '+linkPay(m.link)+'</b><small>'+links[m.link][4]+'</small></div>':'')
 }
 function linkGuide(){
  return '<details><summary>How to activate a link</summary><p>Cast the two sequences together or on consecutive casts in the same fight, in either order. You can also transform a stretch of one into the other. A link needs the two sequence names, so the indices may differ.</p><p>One bonus fires per cast, once per link per battle. New discoveries take priority. Gold lines show links found in any run. Dashed lines show what you can still discover.</p></details>'

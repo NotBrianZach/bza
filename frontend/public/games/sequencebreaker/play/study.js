@@ -1,6 +1,43 @@
 'use strict'
 let family='All',search='',quiz=null,origin='',savedScroll=0
 const practiced=()=>meta.practiced||[]
+// Per-attempt practice evidence, for a host page that wants to credit it.
+//
+// `meta.practiced` cannot serve that purpose and this is the whole reason the
+// outbox exists. It is a set, written once per sequence; `startQuiz` always puts
+// the answer among the four choices; and `case 'answer'` below allows unlimited
+// retries and credits a correct pick after any number of wrong ones. A player
+// who clicks every option therefore reaches `practiced` with probability 1. It
+// is an honest record of "has met this sequence" and worthless as evidence of
+// anything else.
+//
+// An observation carries what distinguishes evidence from participation: whether
+// the answer was found on the first pick, how many wrong picks preceded it, and
+// whether `reveal` had already shown it. A host that grants credit for a
+// revealed answer is grading attendance, and now it has no excuse.
+//
+// Its own key, not a field in `breaker.v1`: a host drains this and clears it,
+// and clearing must never be able to truncate a save. `breaker.obs.v1` is unique
+// against the save key, the app's `bza-*`/`bza_*` keys and The Manifold's
+// `manifold.*` — the same check the save key got. The last 200 are kept so an
+// outbox nobody collects cannot grow without bound; the cap is a ring, not an
+// error, because dropping the oldest practice is the right loss.
+//
+// NOTHING HERE SENDS ANYTHING. No fetch, no postMessage, no token. The game is
+// reached by a plain <a> to a static bundle, so there is no parent frame to
+// message, and reading the host's auth token out of the shared origin would be a
+// far worse design than letting the host come and read a queue on its own terms.
+// The bundle keeps working opened as a local file, where this is just a key
+// nobody drains.
+const OUTBOX='breaker.obs.v1'
+function observe(firstTry,revealed){
+ try{
+  let q=JSON.parse(localStorage.getItem(OUTBOX)||'[]')
+  if(!Array.isArray(q))q=[]
+  q.push({a:seqs[quiz.i][1],term:quiz.j,firstTry,wrong:quiz.wrong.length,revealed,at:Date.now()})
+  localStorage.setItem(OUTBOX,JSON.stringify(q.slice(-200)))
+ }catch{}
+}
 const joinTerms=a=>a.join(' · ')
 const ref=i=>'<a target="_blank" rel="noopener" href="https://oeis.org/A'+seqs[i][1]+'">OEIS A'+seqs[i][1]+'</a>'
 function handExamples(){
@@ -173,10 +210,15 @@ function studyAction(cmd){
  case 'quiz':startQuiz(i);break
  case 'answer':
   if(quiz.solved)break
-  if(i===quiz.x){if(!practiced().includes(quiz.i)){meta.practiced=[...practiced(),quiz.i];save()}quiz.solved=true;sfx([392,523,659])}
+  // Recorded before `quiz.wrong` could be appended to, and before `practiced`
+  // is set, so `firstTry` means what it says on a first-pick correct answer.
+  if(i===quiz.x){observe(quiz.wrong.length===0,false);if(!practiced().includes(quiz.i)){meta.practiced=[...practiced(),quiz.i];save()}quiz.solved=true;sfx([392,523,659])}
   else{quiz.wrong.push(i);sfx([220,165])}
   showQuiz();break
- case 'reveal':quiz.solved=true;quiz.revealed=true;showQuiz();break
+ // A revealed answer is an observation too, and recording it is the point: a
+ // host that only sees successes cannot tell a learner who knew the answer from
+ // one who asked for it. `firstTry` is false by construction here.
+ case 'reveal':observe(false,true);quiz.solved=true;quiz.revealed=true;showQuiz();break
  default:return false
  }
  return true
