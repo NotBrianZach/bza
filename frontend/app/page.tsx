@@ -24,13 +24,14 @@ import ReadingStreaks from '@/components/ReadingStreaks'
 import DiveBackIn from '@/components/DiveBackIn'
 import HomeFeedSection from '@/components/HomeFeedSection'
 import CorrelationGamesSection from '@/components/correlate/CorrelationGamesSection'
+import HostedGamesRow from '@/components/games/HostedGamesRow'
 import ConnectSection from '@/components/connect/ConnectSection'
 import MathPracticeSection from '@/components/concepts/MathPracticeSection'
 import SuggestedFeedSection from '@/components/suggest/SuggestedFeedSection'
 import { getPinnedFeeds, savePinnedFeeds, PinnedFeed } from '@/lib/pinnedFeeds'
 import { AUTO_COVER_KEY } from '@/lib/queries/images'
 
-type SectionId = 'streaks' | 'revisit' | 'diveback' | 'games' | 'practice' | 'books' | 'feeds' | 'suggested' | 'classics' | 'meet'
+type SectionId = 'streaks' | 'revisit' | 'diveback' | 'games' | 'hostedgames' | 'practice' | 'books' | 'feeds' | 'suggested' | 'classics' | 'meet'
 
 /**
  * Read, Play, Learn — the three things this app does.
@@ -206,6 +207,11 @@ const SECTION_GROUP: Record<SectionId, GroupId> = {
   books: 'read',
   classics: 'read',
   games: 'play',
+  // Same band as the correlation games, directly under them. They are a
+  // different kind of thing — no offering, no session, no ruling — but "Play"
+  // is still the honest band for them, and splitting the band would say they
+  // are a different *activity* rather than a differently-built one.
+  hostedgames: 'play',
   practice: 'learn',
   meet: 'connect',
 }
@@ -224,6 +230,19 @@ const DEFAULT_SECTIONS: SectionConfig[] = [
   // ignored. High on the page, but below the spaced-repetition prompt — that is the
   // one thing a returning reader came here to act on.
   { id: 'games', label: 'Correlation Games', visible: true },
+  // DIRECTLY BELOW the correlation games, which is the whole placement brief.
+  // A returning player's active games are the thing they came back for, so
+  // these sit under them rather than competing with them — and under rather
+  // than inside, because a hosted game shares nothing with the engine above it
+  // but a band.
+  //
+  // THE STORED-LAYOUT CAVEAT, same as `practice` and `meet` below:
+  // getHomeLayout() sorts ids it has never seen to the END, so anyone who has
+  // previously customised their home layout gets this appended at the bottom
+  // instead of here, and can drag it up. That is the deliberate trade the two
+  // sections after this one already made — no migration, and nobody has to
+  // clear localStorage to keep the order they chose.
+  { id: 'hostedgames', label: 'Standalone Games', visible: true },
   // After games, before feeds. getHomeLayout() sorts ids it has never seen to
   // the end, so anyone with a stored layout gets this appended rather than
   // losing their order — no migration, and nobody has to clear localStorage.
@@ -718,6 +737,18 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
 
           if (section.id === 'games') return (
             <CorrelationGamesSection key="games" isAuthenticated={isAuthenticated} />
+          )
+
+          // Signed-out too, and unconditionally — more so than the correlation
+          // games above, which at least make an anonymous session. These need
+          // no session at all, so there is nothing to gate on and no
+          // `isAuthenticated` prop to pass.
+          if (section.id === 'hostedgames') return (
+            <HostedGamesRow
+              key="hostedgames"
+              heading="Standalone games"
+              blurb="Self-contained browser games about a piece of mathematics. No account and no session — they run in the browser and save progress in it."
+            />
           )
 
           // Signed-in only, unlike games: /learn has no anonymous mode — every
@@ -1779,10 +1810,13 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
           because there is no third column to put in one.
 
           /games joined them on 2026-12-22 and is the one entry here that is not
-          boilerplate — it is the only route to the two hosted games, so without
-          this link they are reachable only by typing the path. It sits next to
-          /about rather than in the main nav because the games are guests on this
-          origin, not part of the product the nav is advertising. */}
+          boilerplate. It was the only route to the two hosted games until the
+          `hostedgames` section landed in the body on 2026-12-23; it stays
+          because the section can be hidden from the layout editor and because
+          the index is the page that describes both games, which two cards
+          cannot. It sits next to /about rather than in the main nav because the
+          games are guests on this origin, not part of the product the nav is
+          advertising. */}
       <footer className="container mx-auto px-4 pb-10 pt-6 text-center text-xs text-gray-400 dark:text-gray-500">
         <Link href="/about" className="hover:text-gray-600 dark:hover:text-gray-300">What this is for</Link>
         <span className="mx-2">·</span>
