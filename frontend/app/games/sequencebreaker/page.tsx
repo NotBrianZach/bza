@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import GameConcepts from '@/components/games/GameConcepts'
 import PracticeRecord from '@/components/games/PracticeRecord'
+import DiscoveredConnections from '@/components/games/DiscoveredConnections'
 import { gameBySlug, playHref } from '@/lib/games/registry'
 
 /**
@@ -42,9 +43,15 @@ import { gameBySlug, playHref } from '@/lib/games/registry'
  *   breaker.obs.v1    a ring of the last 200 answered Codex questions
  *   breaker.offer.v1  Atlas discoveries shaped as correlation-game offerings
  *
- * `breaker.obs.v1` is drained by PracticeRecord below, which shows the session's
- * practice and clears the queue; `breaker.offer.v1` still has no reader. They
- * exist because the
+ * Both have readers below, and they treat their queues differently on purpose.
+ * PracticeRecord DRAINS `breaker.obs.v1`: a practice record is a note on the
+ * session just played and is spent once shown. DiscoveredConnections only READS
+ * `breaker.offer.v1`, validating each entry against the turn route's contract,
+ * and clears it when the player says so — a discovery is something they may still
+ * want to carry into /play, and clearing it on sight would throw away the thing
+ * it exists for.
+ *
+ * The outboxes exist because the
  * bundle cannot talk to this app: it is reached by a plain <a> to a static
  * asset and is never framed, so `window.parent === window` and there is nobody
  * to postMessage. A host that wants this data reads the queue and clears it; the
@@ -200,6 +207,11 @@ export default function SequencebreakerPage() {
             GameConcepts below, which is a server component so the ontology never
             ships. See components/games/PracticeRecord.tsx. */}
         <PracticeRecord />
+
+        {/* Reads breaker.offer.v1 and does NOT clear it: a practice record is spent
+            once shown, a discovered connection is something the player may still
+            want to carry into /play. Clearing is an explicit action there. */}
+        <DiscoveredConnections />
 
         {GAME && <GameConcepts game={GAME} />}
 

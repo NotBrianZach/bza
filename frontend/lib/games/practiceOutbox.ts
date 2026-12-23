@@ -15,11 +15,23 @@
  * It does not write to `knowledge_nodes`, and that is a decision rather than an
  * omission. Three reasons, in descending order of how much they should stop you:
  *
- *  1. `knowledge_nodes.book_id` is `not null references books (id)`
- *     (supabase/setup/archive/62_knowledge_graph_ddl.sql). Crediting game
- *     practice there means minting a synthetic `books` row per user to hang it
- *     off, which is a product decision about what a "book" is, not a wiring
- *     detail.
+ *  1. It would need a synthetic `books` row, and that question is now SETTLED: no.
+ *     `knowledge_nodes.book_id` is `not null references books (id)`
+ *     (supabase/setup/archive/62_knowledge_graph_ddl.sql), so crediting here means
+ *     minting a row in a table that means "a thing the learner is reading"
+ *     everywhere else in the app. `booksQueries.getBooks` is `.select('*')` with no
+ *     kind filter and more than a dozen modules read `from('books')` — the library
+ *     listing, search, analytics, reading streaks, the librarian. A game row would
+ *     surface in all of them until every one grew a special case, and the first
+ *     person to add a thirteenth reader would not know to.
+ *
+ *     If practice is ever credited, the destination is the CONCEPT ATLAS, not this
+ *     table: its scheduler is assistance-aware, which is the exact distinction the
+ *     per-attempt outbox exists to record, while `knowledge_nodes`'s SM-2 is
+ *     graph-blind and stores an assisted and an independent success identically.
+ *     That route is blocked on its own prerequisite — the forty sequence concepts
+ *     are `fidelity: 'guided'`, so `tests/games-logic.mjs` forbids citing them and
+ *     nothing can be practised against them yet.
  *  2. The evidence is weaker than that graph's own bar. One observation is one
  *     four-option question, so an unaided first pick is 1/4 by chance and the
  *     two-consecutive-pass gate is guessable about 6% of the time; the reading

@@ -8,6 +8,10 @@
  * lib/games/practiceOutbox.ts imports nothing at all — the `drain` half touches
  * `window` but guards on it, so requiring the module under Node is safe.
  *
+ * Two modules now: practiceOutbox.ts imports nothing, and offerOutbox.ts imports
+ * RELATIONS at runtime — relatively rather than by alias, because bare tsc does
+ * not resolve . relations.ts is compiled alongside it here.
+ *
  * WHAT IS COVERED: that a malformed queue cannot take a well-formed entry down
  * with it, that no missing field is ever defaulted into evidence, that the three
  * outcome counts stay separate, and that `drain` is a no-op without a browser.
@@ -35,6 +39,8 @@ function build() {
   try {
     execFileSync(process.execPath, [
       tsc, join(FRONTEND, 'lib', 'games', 'practiceOutbox.ts'),
+      join(FRONTEND, 'lib', 'games', 'offerOutbox.ts'),
+      join(FRONTEND, 'lib', 'correlate', 'relations.ts'),
       '--outDir', outDir, '--module', 'commonjs', '--target', 'es2020',
       '--moduleResolution', 'node', '--esModuleInterop', '--skipLibCheck',
       '--rootDir', join(FRONTEND, 'lib'),
@@ -43,7 +49,11 @@ function build() {
     const out = `${e.stdout ?? ''}${e.stderr ?? ''}`
     if (out.trim()) console.error(out.trim())
   }
-  return createRequire(import.meta.url)(join(outDir, 'games', 'practiceOutbox.js'))
+  const require = createRequire(import.meta.url)
+  return {
+    ...require(join(outDir, 'games', 'practiceOutbox.js')),
+    offers: require(join(outDir, 'games', 'offerOutbox.js')),
+  }
 }
 
 const M = build()
@@ -121,6 +131,77 @@ test('drain is a no-op with no browser', () => {
   // Guards the server render: this module is imported by a client component on a
   // statically prerendered route, so it is evaluated under Node at build time.
   assert.deepEqual(M.drain(), [])
+})
+
+
+// ── the offering outbox ───────────────────────────────────────────────────
+
+const offer = (over = {}) => ({
+  medium: 'theorem',
+  composed: { title: 'Squares and Odds', steps: ['Take 1, 4, 9, 16.', 'Subtract each from its right neighbour.'], intent: 'shown' },
+  framing: 'A square grows by an odd border.',
+  claimedRelation: 'transformation',
+  meta: { a_number_from: '000290', a_number_to: '005408', transform: 'Differences', witness: '1,4,9,16', seed: null },
+  at: 1,
+  ...over,
+})
+
+console.log('\nsequencebreaker offering outbox')
+
+test('a well-formed discovery passes with nothing to say about it', () => {
+  assert.deepEqual(M.offers.checkOffering(offer()), [])
+})
+
+test('meta values are type-checked, which a field-set check cannot do', () => {
+  // The exact defect that sat in math-workbench's specimen for two months.
+  assert.deepEqual(
+    M.offers.checkOffering(offer({ meta: { checked: false } })),
+    ['meta.checked is boolean; only string, number or null are allowed'])
+  assert.deepEqual(
+    M.offers.checkOffering(offer({ meta: { witness: [1, 4, 9] } })),
+    ['meta.witness is an array; only string, number or null are allowed'])
+  assert.deepEqual(M.offers.checkOffering(offer({ meta: { nested: { a: 1 } } })).length, 1)
+})
+
+test('a relation that requires crossing media is refused in a single medium', () => {
+  // relations.ts marks translation and embodiment requiresMediumChange, and the
+  // turn route rejects such a claim that stayed put.
+  for (const r of ['translation', 'embodiment']) {
+    const problems = M.offers.checkOffering(offer({ claimedRelation: r }))
+    assert.ok(problems.some(p => p.includes('requires the medium to change')), r + ' was accepted')
+  }
+  for (const r of ['association', 'transformation', 'counterpoint', 'continuation', 'reinterpretation']) {
+    assert.deepEqual(M.offers.checkOffering(offer({ claimedRelation: r })), [], r + ' was refused')
+  }
+  assert.ok(M.offers.checkOffering(offer({ claimedRelation: 'rhyme' }))[0].includes('not one of the seven'))
+})
+
+test('a composed offering must be performable, so one step is not enough', () => {
+  assert.ok(M.offers.checkOffering(offer({ composed: { title: 'x', steps: ['only one'], intent: 'shown' } }))
+    .some(p => p.includes('at least two ordered steps')))
+  assert.ok(M.offers.checkOffering(offer({ composed: { title: '', steps: ['a', 'b'], intent: 'shown' } }))
+    .some(p => p.includes('title is empty')))
+  assert.ok(M.offers.checkOffering(offer({ composed: { title: 'x', steps: ['a', '  '], intent: 'shown' } }))
+    .some(p => p.includes('empty or non-string step')))
+})
+
+test('framing is never defaulted', () => {
+  assert.ok(M.offers.checkOffering(offer({ framing: '   ' })).some(p => p.includes('never defaulted')))
+})
+
+test('a malformed queue entry is reported, not dropped', () => {
+  // A silently dropped entry reads as "the game found nothing" when the truth is
+  // "the queue holds something this build cannot use".
+  const raw = JSON.stringify([offer(), offer({ framing: '' }), 'nonsense'])
+  const got = M.offers.parseOffers(raw)
+  assert.equal(got.length, 3)
+  assert.equal(got.filter(g => !g.problems.length).length, 1)
+  assert.ok(got[2].problems.includes('not an object'))
+})
+
+test('reading offers is a no-op with no browser, and does not clear', () => {
+  assert.deepEqual(M.offers.readOffers(), [])
+  M.offers.clearOffers()   // must not throw
 })
 
 rmSync(outDir, { recursive: true, force: true })
