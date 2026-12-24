@@ -183,9 +183,17 @@ export const connectionQueries = {
          *
          * Sharing used to be a switch you had to find first, which made showing
          * somebody a chain a two-step job: notice the button, then copy. A
-         * connection game is a "do you see what I see" — three of the eleven
-         * are explicitly arguing with somebody — so a link is what the thing is
+         * connection game is a "do you see what I see" — several of them are
+         * explicitly arguing with somebody — so a link is what the thing is
          * for, and it should exist before you want it.
+         *
+         * The count that used to be here ("three of the eleven") named a
+         * registry that no longer exists: GAME_LIST holds nine, RETIRED_GAMES
+         * four. It is not restated as "three of the nine" because the first
+         * number was never checked either, and which games count as arguing is
+         * a judgement — Chain, Counterpoint, Prediction and Common Thread all
+         * have a claim or a ruling to disagree with. The argument here does
+         * not rest on how many there are.
          *
          * Worth being precise about what this does and does not mean. It is
          * UNLISTED, not published: 144 bits of base64url, matched server-side

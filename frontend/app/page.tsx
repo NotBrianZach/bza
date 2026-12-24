@@ -106,9 +106,14 @@ const GROUPS: {
     // page does — the strip below carries every game that opens on a scene of
     // its own — so a link promising play would be promising what the reader
     // already has in front of them. What /play has and this does not is the
-    // rest of it: the six variants, games in progress, retired ones, the
-    // trash. That is browsing, and the label should say which of the two
+    // rest of it: every game in the registry, games in progress, retired ones,
+    // the trash. That is browsing, and the label should say which of the two
     // things the click is for.
+    //
+    // No count here on purpose. This said "the six variants" and the registry
+    // holds nine (GAME_LIST in lib/connection/games.ts), with four more in
+    // RETIRED_GAMES — the number has moved twice and a comment is the last
+    // place to learn that from. "Every game in the registry" cannot go stale.
     links: [{ label: 'Browse games', href: '/play' }],
     empty: 'No games in progress.',
   },
