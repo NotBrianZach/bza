@@ -164,9 +164,15 @@ export default function BoardHeader({
       <div className="flex items-center gap-2 flex-shrink-0">
         {/* Sharing stays available on a finished game — a closed chain with its
             closing reading is the most shareable thing this section makes. */}
-        {/* Copies when sharing is on, which it is by default, and turns it on
-            when a previous owner of this game turned it off. The revoke is in
-            the bar below — see `onShare` and `ShareBar`. */}
+        {/* Two labels, and `share_token` picks. A new game is private, so the
+            first press of this button is what makes the link — "Share", one
+            click, link on the clipboard. Once there is a token it reads "Copy
+            link" and only copies. The revoke is in the bar below — see
+            `onShare` and `ShareBar`.
+
+            That both labels already existed is why private-by-default cost
+            nothing here: this header was written for a game with no token
+            before any game could have none. */}
         {hasTurns && (
           <button
             onClick={onShare}

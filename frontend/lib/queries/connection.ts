@@ -179,34 +179,45 @@ export const connectionQueries = {
         // client to accidentally assert "no limit" as a value.
         ...(typeof turnLimit === 'number' && turnLimit > 0 ? { turn_limit: turnLimit } : {}),
         /**
-         * Shareable from the start.
+         * NO `share_token`. A new game is PRIVATE, and the column's null is
+         * what says so.
          *
-         * Sharing used to be a switch you had to find first, which made showing
-         * somebody a chain a two-step job: notice the button, then copy. A
-         * connection game is a "do you see what I see" — several of them are
-         * explicitly arguing with somebody — so a link is what the thing is
-         * for, and it should exist before you want it.
+         * THIS REVERSES A DELIBERATE DECISION, so the argument it reverses is
+         * worth keeping. Migration 78 minted a token on every create under the
+         * heading "shareable from the start": sharing had been a switch you
+         * had to find first, which made showing somebody a chain a two-step
+         * job — notice the button, then copy — and a connection game is a "do
+         * you see what I see", so a link is what the thing is for and ought to
+         * exist before you want it. Several of the games are explicitly
+         * arguing with somebody; Chain, Counterpoint, Prediction and Common
+         * Thread all put a claim or a ruling in front of you to disagree with.
          *
-         * The count that used to be here ("three of the eleven") named a
-         * registry that no longer exists: GAME_LIST holds nine, RETIRED_GAMES
-         * four. It is not restated as "three of the nine" because the first
-         * number was never checked either, and which games count as arguing is
-         * a judgement — Chain, Counterpoint, Prediction and Common Thread all
-         * have a claim or a ruling to disagree with. The argument here does
-         * not rest on how many there are.
-         *
-         * Worth being precise about what this does and does not mean. It is
+         * That argument was right about the friction and wrong about whose
+         * call it is. Everything it said about the exposure still holds —
          * UNLISTED, not published: 144 bits of base64url, matched server-side
-         * against one row, indexed nowhere and linked from nothing. Nobody
-         * reaches it without the link. The route that serves it already
-         * withholds `user_id`, `tuning` and the token itself, so what a holder
-         * can read is the exchanges and not the account.
+         * against one row, indexed nowhere, linked from nothing, and the route
+         * that serves it withholds `user_id`, `tuning` and the token itself,
+         * so a holder reads the exchanges and not the account. Nobody reaches
+         * it without the link. The problem is not that the link is reachable.
+         * It is that it EXISTED WITHOUT BEING ASKED FOR, and "a link to your
+         * game is out there" is a sentence a person should have said yes to
+         * even when the link is unguessable.
          *
-         * The switch stays, and turning it off still nulls the column and kills
-         * every link that was out there. Default-on moves which way that switch
-         * starts; it does not remove it.
+         * THE FRICTION IT WAS BUYING COSTS ONE CLICK, not two, and that is why
+         * this is affordable. `BoardHeader` already draws both states — the
+         * button reads "Share" with no token and "Copy link" with one — and
+         * `ConnectionBoard.toggleShare` mints AND copies in the same handler.
+         * So the two-step the original decision was avoiding never comes back:
+         * press Share, the link is on the clipboard. `ShareBar` with its
+         * revoke appears once a token exists, exactly as before.
+         *
+         * EXISTING GAMES ARE UNTOUCHED. 47 of the 81 rows live when this
+         * landed carry a token minted under the old default. Nulling them
+         * would kill links their owners may have genuinely sent, which is a
+         * louder failure than the one this fixes — a link that stops working
+         * is worse than a link nobody asked for. They keep theirs; the revoke
+         * in `ShareBar` is how any of them opts out.
          */
-        share_token: shareToken(),
       })
       .select()
       .single()

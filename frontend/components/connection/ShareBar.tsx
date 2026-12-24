@@ -41,8 +41,18 @@ export default function ShareBar({
         Copy
       </button>
       {/* The revoke, labelled with what it does and kept away from the header
-          button it used to be. Every game has a link now, so the one destructive
-          thing in this panel must not be the thing you hit reaching for Copy. */}
+          button it used to be. The one destructive thing in this panel must not
+          be the thing you hit reaching for Copy.
+
+          This used to read "every game has a link now", which was the argument
+          for the separation back when `createSession` minted a token for
+          everyone. That is no longer true — new games are private and this bar
+          only renders once an owner has asked to share one — but the
+          separation survives its own premise. A revoke is irreversible in the
+          way that matters: pressing Share again mints a DIFFERENT token, so
+          every link already sent stays dead. A game reaching this bar is one
+          somebody chose to share, which makes the mis-tap worth more, not
+          less. */}
       <button
         onClick={onRevoke}
         disabled={revoking}

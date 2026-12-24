@@ -2594,15 +2594,31 @@ export default function ConnectionBoard({
 
           The read-only view is the right surface and already exists: it renders
           the line with no composer, no tuning and no way to take a turn, which is
-          exactly what a retired game is. Every session has had a `share_token`
-          since migration 78 — sharing is on from creation — so this is a link to
-          a page that works rather than a feature.
+          exactly what a retired game is.
+
+          IT USED TO BE A LINK AND NOTHING ELSE, because every session had a
+          `share_token` from migration 78 — sharing was on from creation, so the
+          read-only page was always reachable. New games are private now
+          (`createSession`), which breaks that assumption in one direction only:
+          a game created today, retired tomorrow, would reach this screen with
+          no token and the link would silently not render — putting back exactly
+          the "your turns are stored" with nothing to check that this block was
+          written to end. The twelve games stranded by the Duel/Investigation/
+          Navigation retirement all predate the change and keep their links; it
+          is the NEXT retirement that would have been the quiet one.
+
+          So the no-token case mints on demand rather than hiding. That is not a
+          hole in private-by-default: the owner is pressing a button to read
+          their own chain, which is consent, and `toggleShare` is the same
+          handler the header's Share button uses — the token can be revoked from
+          `ShareBar` on any game that still has a board. It is deliberately NOT
+          automatic. A retired game nobody opens stays private forever.
 
           A relative href, not `shareUrl`: that is built further down, past this
           return, and it reads `window.location.origin` for a value only the
           clipboard needs. A path needs no origin and no `typeof window` guard.
         */}
-        {session.share_token && (
+        {session.share_token ? (
           <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mt-3">
             <Link
               href={`/play/shared/${session.share_token}`}
@@ -2612,7 +2628,19 @@ export default function ConnectionBoard({
             </Link>
             {' '}— the same turns, with nothing to press.
           </p>
-        )}
+        ) : session.turn_count > 0 ? (
+          <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mt-3">
+            <button
+              onClick={toggleShare}
+              disabled={sharing}
+              className="underline hover:no-underline disabled:opacity-50"
+            >
+              {sharing ? 'Opening…' : 'Open the chain'}
+            </button>
+            {' '}— this game is private, so reading it makes a link. You can turn
+            that off again from any game that still has a board.
+          </p>
+        ) : null}
         {/*
           Named per game rather than hardcoded to one.
 
@@ -2715,9 +2743,13 @@ export default function ConnectionBoard({
         outOfTurns={outOfTurns}
         hasTurns={turns.length > 0}
         sharing={sharing}
-        /* Copies when sharing is on, which it is by default, and turns it on
-           when a previous owner of this game turned it off. The revoke is in
-           `ShareBar` below. */
+        /* One button, two jobs, and which one it does is the token. A new game
+           has none — `createSession` stopped minting one — so the common case
+           is now `toggleShare`, which mints AND copies in one press. Games
+           from before that change, and any whose owner has shared them since,
+           take `copyShare` instead. The revoke stays in `ShareBar` below,
+           away from this button: a single control that read "Shared" and
+           destroyed the link on a mis-aimed tap was the shape this avoided. */
         onShare={session.share_token ? copyShare : toggleShare}
         closing={closing}
         onFinish={finish}
