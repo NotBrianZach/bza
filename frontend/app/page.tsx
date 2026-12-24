@@ -85,7 +85,23 @@ const GROUPS: {
   },
   {
     id: 'play', label: 'Play',
-    blurb: 'answer a song with a painting, a painting with a passage',
+    /*
+     * Was "answer a song with a painting, a painting with a passage".
+     *
+     * That line described the connection engine, and when the engine was the
+     * only thing in the band it was the right line — it named the single most
+     * surprising thing a reader could do here. The band holds two kinds of
+     * game now: the engine, and the standalone games under it that open on a
+     * scene of their own and share nothing with the engine but a band. A
+     * blurb naming only the first says the second is not here.
+     *
+     * So it names the two things you come to a game for rather than the one
+     * mechanic — explore (the engine, where nobody is keeping score) or
+     * practise (the standalone games, which do). The lost specificity is not
+     * lost: the engine's own section still opens on an example chain, which
+     * SHOWS the song-and-painting move instead of claiming it.
+     */
+    blurb: 'games to explore or practice',
     // "Browse games", not "Play games". Starting one is now something this
     // page does — the strip below carries every game that opens on a scene of
     // its own — so a link promising play would be promising what the reader
