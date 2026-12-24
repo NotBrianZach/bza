@@ -46,17 +46,20 @@ import { gameBySlug, playHref } from '@/lib/games/registry'
  * make the landing page heavier than the game's first playable frame. The art
  * is better encountered in the game.
  *
- * SAVES ARE SHARED-ORIGIN NOW. The bundle writes `manifold.options` and
- * `manifold.chapter1.*` to localStorage, which on aireadalong.com is the same
+ * SAVES ARE SHARED-ORIGIN NOW. The bundle writes `manifold.options`,
+ * `manifold.chapter1.1`, `manifold.cathedral.1`, `manifold.library.1` and
+ * `manifold.chronicle.1` to localStorage, which on aireadalong.com is the same
  * store the rest of the app uses. The prefixes are unique today (checked
  * against the app and against Sequencebreaker's `breaker.v1`) and should stay
- * namespaced for that reason.
+ * namespaced for that reason. Each chapter keeps its own save and the Chronicle
+ * keeps a fifth, so a chapter added upstream arrives as a new key rather than a
+ * migration — nothing here needs touching when that happens.
  */
 
 export const metadata = {
   title: 'The Manifold — aireadalong',
   description:
-    'A turn-based tactical RPG about geometry. Four scholars descend through a ruined university where every construction rings twice.',
+    'A turn-based tactical RPG about geometry. Four scholars descend through a ruined university, climb an inverted cathedral and cross a library folded through a fourth direction.',
 }
 
 const SLUG = 'the-manifold'
@@ -75,9 +78,11 @@ export default function TheManifoldPage() {
 
         <h1 className="mt-6">The Manifold</h1>
         <p className="lead">
-          A turn-based tactical RPG about geometry. In Chapter I, <em>The Ruined Academy</em>, four
-          scholars descend through a university where each construction rings twice — a triangle that
-          catches two foes this round can catch its author on the next.
+          A turn-based tactical RPG about geometry, in three chapters. In <em>The Ruined Academy</em>,
+          four scholars descend through a university where each construction rings twice — a triangle
+          that catches two foes this round can catch its author on the next. <em>The Inverted
+          Cathedral</em> adds a third dimension to climb, and in <em>The Unwritten Library</em> every
+          room has a neighbour in a fourth direction.
         </p>
 
         <p>
@@ -113,11 +118,17 @@ export default function TheManifoldPage() {
           attack from a tether that follows you. The bars beneath HP track strain; at six, you choose a
           response.
         </p>
+        <p>
+          In the Cathedral each tile carries a column, row and floor, a climb costs one step, and{' '}
+          <strong>Q</strong> and <strong>E</strong> rotate the stack. In the Library a fourth direction
+          leads out of the room you are standing in.
+        </p>
 
         <h2>Where to start</h2>
         <ul>
           <li>
-            <strong>Field study</strong> teaches the Triangle and Compass openings.
+            <strong>Learn to play</strong> walks you through two short fights, leaving campaign saves
+            untouched. <strong>Field study</strong> then teaches the Triangle and Compass openings.
           </li>
           <li>
             <strong>Practice encounters</strong> opens any of the eleven encounters with all twelve
@@ -125,8 +136,13 @@ export default function TheManifoldPage() {
             Cantatrix.
           </li>
           <li>
-            <strong>Begin expedition</strong> starts a persistent campaign. Bring home a research folio
-            and bind a chart to open the Rector’s door.
+            <strong>The Ruined Academy</strong> starts a persistent campaign. Bring home a research
+            folio and bind a chart to open the Rector’s door.
+          </li>
+          <li>
+            <strong>The Inverted Cathedral</strong> and <strong>The Unwritten Library</strong> can be
+            entered directly or continued into. Each chapter keeps its own save, and returning
+            scholars bring their names.
           </li>
         </ul>
         <p>The in-game Field book explains enemy patterns and constructions.</p>

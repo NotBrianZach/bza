@@ -1,3 +1,4 @@
+import {legacy} from './faculty.js'
 // Personal advancement is separate from the shared library.
 export const schools=[
  ['Compass','Bisector','Voronoi'],
@@ -31,6 +32,7 @@ export const experience=h=>h.xp??(h.marks||0)*2
 export const rank=h=>thresholds.filter(n=>experience(h)>=n).length-1
 export const slots=h=>[1,2,2,3][rank(h)]
 export function prepare(h){
+ h.trait??=legacy(h)
  h.xp=experience(h)
  h.loadout=(h.loadout||[]).filter(s=>schools[h.k].includes(s)).slice(0,slots(h))
  for(const s of schools[h.k])if(h.loadout.length<slots(h)&&!h.loadout.includes(s))h.loadout.push(s)

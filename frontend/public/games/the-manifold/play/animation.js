@@ -1,3 +1,4 @@
+import {flourish} from './illuminations.js'
 import {visitors} from './encounters.js'
 import * as E from './engine.js'
 const {x,y,pts}=E
@@ -94,6 +95,10 @@ function pathEffects(f,changes){
  const c=enemy?'#ff8668':s==='Echo'?'#ffce69':heal?'#77ffb2':defend?'#83d6ff':'#ffebaa'
  const d=shape?shapePath(shape):visitors[s]&&s!=='Axle'?'':course(s,a,t)
  const marks=shape?shape.cells:enemy?t:changes.length?changes.map(h=>h.p):t
+ let ends=t.map(point)
+ if(s==='Orbit')ends.push(point(E.orbit(a,t[0])))
+ if(['Partition','Shelter','Diffusion'].includes(s)&&changes.length)ends=changes.map(h=>point(h.p))
+ const light=enemy?'':flourish(s,point(a??shape?.v[0]??t[0]),ends,shape?.cells.map(point))
  const wave=marks.map(p=>ring(p,34)).join('')
  const slashes=changes.filter(h=>h.loss>0).map(h=>{
   let [X,Y]=point(h.p)
@@ -102,8 +107,8 @@ function pathEffects(f,changes){
  return `<svg class="cinematic" viewBox="0 0 900 700" style="color:${c}" aria-hidden="true">
  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="6">
  ${d?`<path d="${d}" class="streak" pathLength="100" />`:''}
- <g class="wave">${wave}</g>${slashes}
- </g></svg>`
+ <g class="wave">${wave}</g>${slashes}</g>${light}
+ </svg>`
 }
 let playing=false,skip
 export const busy=()=>playing

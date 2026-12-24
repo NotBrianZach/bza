@@ -1,0 +1,111 @@
+/* Illuminated chapter headings, brass rules and worn vellum */
+:root{--leaf:#edd3a2;--filigree:#c99f608c;--shade:#071218;--ribbon:linear-gradient(90deg,transparent,#c39e66 36%,#e2c190 52%,#c39e66 64%,transparent)}
+body.opening:before{background:linear-gradient(90deg,#02090fc4,#06101660 36%,transparent 68%),url(descent.png) 54% center/cover}
+.frontispiece{min-height:100svh;display:flex;align-items:center;padding:3vh 0;isolation:isolate}
+.frontispiece .corner{position:absolute;top:22px;right:28px;gap:10px;display:flex}
+.frontispiece .tool{background:#031016b0;border:1px solid var(--filigree);border-radius:50%;box-shadow:0 0 0 3px #07141970}
+.inscription{width:min(43vw,650px);margin-left:5vw;text-align:center;color:#f9e8c6;text-shadow:0 2px 8px #000;animation:appear .55s ease-out}
+.finial,.inscription h1 small,.scribe{display:flex;align-items:center;justify-content:center;gap:14px}
+.finial .seal{margin:0;width:clamp(48px,8vh,90px)}
+.finial:before,.finial:after,.inscription h1 small:before,.inscription h1 small:after,.scribe:before,.scribe:after{content:'';width:20%;height:1px;background:linear-gradient(90deg,transparent,#c4a263)}
+.finial:after,.inscription h1 small:after,.scribe:after{transform:rotate(180deg)}
+.inscription h1{text-transform:uppercase;letter-spacing:.015em;font-size:min(7.15vw,110px);line-height:1;text-shadow:0 3px 28px #000,0 0 3px #000}
+.inscription h1 small{font:normal .245em/1 Book;letter-spacing:.4em;color:var(--leaf);padding-left:.4em;margin:8px auto 3px}
+.inscription h1 small:before,.inscription h1 small:after{width:7%}
+.epigraph{font:italic clamp(16px,2.15vh,22px)/1.38 Georgia,serif;color:#e1d5b8;margin:1.25vh auto 3vh}
+.gates,.margins{width:min(94%,504px);margin:auto}
+.gates{background:var(--ribbon) top/100% 1px no-repeat}
+button.gateway,button.tome,.aList button{border:0;border-radius:0;background:none;text-shadow:0 2px 6px #000}
+button.gateway{color:#f8e5c1;display:grid;grid-template-columns:13% 1fr 5%;width:100%;gap:5%;padding:clamp(9px,1.5vh,20px) 5%;text-align:left;position:relative;background:linear-gradient(90deg,transparent,#0611157d,transparent)}
+.gateway:after,.aList button:after{content:'';position:absolute;bottom:0;left:0;width:100%;height:1px;background:var(--ribbon)}
+.gateway small,.scribe,.wTitle small{font:normal .73rem/1.4 Text;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.gateway small i{font-style:normal;margin:0 4px;font-size:.85em}
+.gateway strong{display:block;font-size:clamp(22px,2.18vw,32px);margin-top:3px}
+.gateway>i{font:2.1rem Book;color:var(--gold);transition:transform .22s}
+.chapterMark{width:58px;max-width:100%;color:var(--gold);display:block;transition:transform .35s}
+button.gateway:hover:not(:disabled),.gateway:focus-visible,.aList button:hover:not(:disabled){background:linear-gradient(90deg,transparent,#ba874734 25%,#b7864640 65%,transparent);color:white}
+.gateway:hover .chapterMark,.gateway:focus-visible .chapterMark{transform:scale(1.13)}
+.gateway:hover>i,.gateway:focus-visible>i{transform:translateX(7px)}
+.gate1 .chapterMark{color:#a5d4ce}.gate2 .chapterMark{color:#b7c9ed}
+.margins{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin-top:2vh}
+button.tome{font:1.28rem Book;min-height:35px;color:#d1c8b5;padding:6px}
+button.tome:nth-child(-n+2){color:#ffdb9e;font-size:1.47rem}
+button.tome .icon{width:19px;height:19px}
+button.tome:hover:not(:disabled){color:white;background:none;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:5px}
+body:is(.still) *{animation:none!important;transition:none!important}
+.fragment{margin:18px auto;text-align:center;max-width:66ch;padding:5px 12px 10px}
+.fragment p,.aPanel .fragment p{font:normal 1.1rem/1.5 Georgia,serif;color:#ebdfc7;text-wrap:pretty;margin:.6em 0}
+.scribe{margin:12px 0 6px;letter-spacing:.19em}
+.fragment p+p{margin-top:0}
+.wrap:has(.roster) .fragment{margin:10px 0 16px;padding:0 0 0 16px;border-left:1px solid var(--filigree);text-align:left;max-width:90ch}
+.wrap:has(.roster) .scribe{justify-content:start}
+.wrap:has(.roster) .scribe:before{display:none}
+.wrap>.chapterMark{float:right;width:78px}
+.prologue .chapterMark,.aIntro .chapterMark{margin-bottom:18px}
+.aIntro,.prologue{padding-top:2vh}
+.aIntro h1,.prologue h1{color:#ffedc7;letter-spacing:-.025em}
+.aIntro p,.prologue p,.archive .verse{max-width:45ch}
+button.gold:not(.cell,.aTile){border-radius:0;clip-path:polygon(0 50%,9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%);padding-inline:22px;background:linear-gradient(115deg,#b48849,#f1d8a0 47%,#cd9c58);color:#241907;box-shadow:inset 0 0 0 3px #5838113d,inset 0 0 0 4px #ffd8919c}
+button.gold:not(.cell,.aTile):hover{filter:brightness(1.14)}
+button.gold:not(.cell,.aTile):focus-visible{box-shadow:inset 0 0 0 4px white}
+:is(.aHead,header,.tabs,.aModes,.prologue,.difficulty,.aPanel,.aList,.actions,.levels,.aFloors) button:not(.gold,.tool,.brand,.active,.prompt,.chapterpick){background:transparent;border:1px solid transparent;border-bottom-color:var(--filigree);border-radius:0;color:var(--leaf)}
+:is(.aHead,header,.tabs,.aModes,.prologue,.difficulty,.aPanel,.actions,.levels,.aFloors) button:hover:not(:disabled,.gold,.tool,.brand),:is(.tabs,.levels,.aModes,.difficulty,.aFloors) button.active{border-radius:0;border:1px solid transparent;border-bottom-color:#e1bc76;background:linear-gradient(0deg,#d59e4b29,transparent);color:#ffe7be}
+:is(.levels,.aModes,.difficulty,.tabs) button.active:before{content:'✦';font-size:.72em;color:var(--gold)}
+.aHead,.cathedral header,body:not(.opening) header{background:linear-gradient(90deg,#07141adb,#102228c9,#07141adb);border-image:var(--ribbon) 1}
+.route{align-items:center;gap:0}
+.route span,.route span.current,.route span.past{position:relative;background:none;border:0;padding:22px 0 4px}
+.route span:before{content:'';position:absolute;left:0;right:0;top:7px;height:1px;background:#827355}
+.route span:first-child:before{left:50%}.route span:last-child:before{right:50%}
+.route span:after{content:'';position:absolute;left:calc(50% - 5px);top:2px;width:9px;height:9px;transform:rotate(45deg);border:1px solid #a78956;background:#081317}
+.route span.past:after{background:#72a998}
+.route span.current:after{background:#edc284;box-shadow:0 0 0 3px #101e21,0 0 0 4px #af9259,0 0 14px #efb655}
+.route .current{color:#f4d395}
+.choices button.door{background:linear-gradient(0deg,#07151afa,#091519ef 60%,#152024b5),url(abbey.png) center 36%/cover;border:1px solid #be965a99;border-radius:50% 50% 4px 4px / 52px 52px 4px 4px;text-align:center;align-items:center;padding-top:35px;box-shadow:inset 0 0 0 5px #091217, inset 0 0 0 6px #c8a56554,0 8px 24px #0006}
+.cathedral .choices button.door{background-image:linear-gradient(0deg,#08141afa,#091519dc 63%,#14232299),url(cathedral.png)}
+.choices button.door:before{content:'✦';color:var(--gold);line-height:1;margin:0 auto 6px}
+.choices .door .faces{justify-content:center;flex-wrap:wrap}
+.choices .door h2{color:#ffe8be}
+.choices button.door:hover:not(:disabled){border-color:#edc184;filter:brightness(1.23)}
+.choices button.door:focus-visible{border-color:white}
+.choices .door .face,.member .face,.aParty .face,.scholar .face,.aFace,.omen .face,.intent .face{border-radius:50%;outline:1px solid #d6ba7f88;outline-offset:2px}
+.ending.panel,.aPanel,dialog#modal{border-radius:2px;border:1px solid #c29d65;background:linear-gradient(135deg,#14272a,#09151b 50%,#102023);box-shadow:inset 0 0 0 5px #081115,inset 0 0 0 6px #ab8e5d80,0 14px 50px #0009}
+.aPanel{text-align:center}.aPanel .verse{margin-inline:auto}
+.aList button{position:relative;gap:20px;text-align:left}
+.aList button span{font:1.42rem Book;color:var(--leaf)}
+.lastWord{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+dialog#modal.readingDesk{width:min(94vw,680px);padding:12px;background:#0a171a}
+.readingDesk>.tool{position:absolute;top:19px;right:20px;background:#07171ede;border-radius:50%}
+.memoir{text-align:center;padding-bottom:18px}
+.memoir nav{display:flex;justify-content:space-between;align-items:center;margin:0 8% 12px}
+.memoir h2{margin:8px auto;font-size:2.6rem}
+.memoir .fragment{padding:0 6%;margin:0 auto 20px}
+.folioArt{height:clamp(95px,24vh,205px);background:linear-gradient(transparent 42%,#0a171a),var(--painting) center 35%/cover}
+.ink0{--painting:url(abbey.png)}.ink1{--painting:url(cathedral.png)}.ink2{--painting:url(library.png)}
+@media(min-width:1050px){.choices:has(>:nth-child(3)) button.door{padding-top:24px}}
+@media(max-height:780px) and (min-width:761px){
+ .epigraph{margin:8px auto 12px}.finial .seal{width:42px}
+ .inscription h1{font-size:min(6.5vw,12vh)}.gateway .chapterMark{width:45px}
+ .margins{margin-top:9px}button.gateway{padding-block:8px}.frontispiece{padding:12px 0}
+}
+@media(max-width:930px){.inscription{width:50vw;margin-left:3vw}.gateway small{letter-spacing:.08em;font-size:.68rem}}
+@media(max-width:760px){
+ body.opening:before{background:linear-gradient(0deg,#020a10 3%,#040d13d6 58%,transparent 98%),url(descent.png) 78% top/auto 72vh no-repeat}
+ .frontispiece{padding:clamp(85px,17vh,220px) 0 24px;align-items:flex-end}
+ .inscription{width:100%;margin:0 auto;max-width:490px}
+ .inscription h1{font-size:min(15vw,76px)}.finial .seal{width:46px}
+ .epigraph{font-size:16px;margin:10px auto 19px}.frontispiece .corner{right:16px;top:14px}
+ .gates,.margins{width:94%}button.gateway{padding:10px 3%}
+ .gateway strong{font-size:clamp(20px,6.25vw,29px)}.gateway small{font-size:.63rem}
+ .margins{gap:4px}button.tome,button.tome:nth-child(-n+2){font-size:1.18rem;padding:4px}
+ .aIntro,.prologue{padding-top:12px}.scribe{font-size:.65rem}
+ .aPanel,.ending.panel{padding:20px}.fragment p,.aPanel .fragment p{font-size:1rem}
+ .choices .door .faces .face{width:40px}
+ .wrap>.chapterMark{width:46px}
+}
+@media(prefers-reduced-motion:reduce){.frontispiece,.gateway,.chapterMark,.gateway>i{transition:none;animation:none}}
+
+.bookmarks{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0 18px}
+.bookmarks .mini,.memoir nav .mini{background:transparent;border:0;border-bottom:1px solid var(--filigree);color:var(--leaf)}
+.bookmarks .mini.active{border-color:var(--leaf);background:#c69d5124}
+.pagesFound{color:var(--leaf);font-size:.8rem;border:1px solid var(--filigree);border-radius:50%;min-width:22px;line-height:20px}
+@media(max-width:460px){.margins{gap:0}.margins .tome{gap:5px}.bookmarks{gap:0}.bookmarks .mini{padding:4px 6px;font-size:.8rem}}

@@ -1,0 +1,99 @@
+.mast nav.chapters{width:min(392px,90%);gap:9px 0}
+.chapters .chapterpick{grid-column:1/-1;font:1.45rem Book;min-height:52px;background:linear-gradient(120deg,#11282aeb,#102323e6)}
+.chapters .second{background:linear-gradient(90deg,#281d14f5,#171c19a6),url(cathedral.png) 68% 38%/cover;border-color:#ce9e61;color:#ffe6b5}
+.chapters button:hover{border-color:var(--gold);filter:brightness(1.23)}
+.mast .chapter{margin-bottom:3.5vh}
+.short{max-width:820px}
+.tutor{border-color:var(--aqua);color:#d8efea}
+.tutor button{margin:4px}
+.classroom{max-width:1240px;padding:4vh 3vw;margin:auto}
+.studygrid{display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:3vw;margin-top:4vh}
+.studygrid .middle{width:100%;grid-column:auto}
+.studygrid aside{padding:24px;background:var(--panel);border:1px solid var(--edge)}
+.meter{display:flex;gap:4px;margin-bottom:24px}
+.meter i{height:4px;background:#354345;flex:1}
+.meter .lit{background:var(--gold)}
+.direction{color:var(--aqua);padding:8px 0;font-size:1.1rem}
+.pupils{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:16px 0}
+.pupils .scholar{padding:7px;gap:7px;margin:0}
+.pupils .scholar .face{width:40px}
+.pupils .scholar .line{flex-wrap:wrap}
+.lessonbar{margin:7px 0}
+.lessonbar button{width:100%}
+.beacon{outline:3px solid var(--aqua);outline-offset:1px;box-shadow:0 0 18px #48eed488}
+.cell.beacon{background:#32cfba59}
+.learning .cell:not(.beacon){cursor:default}
+.cathedral:before{background:linear-gradient(0deg,#041317ef,#041317b0),url(cathedral.png) center/cover}
+.cathedral.gateview:before{background:linear-gradient(90deg,#030e15fa,#08131cbd 40%,transparent 78%),url(cathedral.png) center/cover}
+.cathedral header{min-height:55px}
+.cathedral .actions{flex-wrap:wrap}
+.face.vaultface{background-image:url(choir.png);background-size:300% 200%}
+.prologue{margin:clamp(30px,10vh,115px) 7vw;width:min(525px,86%);text-shadow:0 1px 6px #000}
+.prologue h1{font-size:clamp(48px,6.8vw,106px);line-height:.96;margin:22px 0}
+.prologue p{font-size:1.13rem}
+.prologue p:first-of-type{font:1.72rem/1.06 Book;color:var(--gold)}
+.prologue .levels{margin-top:20px;justify-content:flex-start}
+.prologue small{display:block;color:var(--cream);margin:12px 0}
+.prologue .big{margin-top:12px}
+.only{grid-template-columns:1fr}
+.cathedral .ending>.face{margin:0 auto 20px;width:116px}
+.cathedral .door strong{font-size:1.15rem}
+.grow{flex:1;min-width:0}
+.vault{margin:auto;width:min(96%,1410px);padding:13px 0}
+.spire{display:grid;grid-template-columns:minmax(225px,1fr) minmax(465px,min(51vw,calc(100dvh - 315px))) minmax(230px,1fr);gap:12px 1.4vw;align-items:start}
+.model{min-width:0;background:radial-gradient(ellipse,#18353ccc,#021015e8);border:1px solid var(--edge);padding:6px}
+.angles,.vkey{display:flex;align-items:center;gap:5px;justify-content:center;flex-wrap:wrap}
+.angles .mini{padding:5px 10px}
+.vkey{color:var(--aqua);font-size:.88rem;gap:14px}
+.volume{display:block;width:100%;font-family:Text;user-select:none}
+.voxel .stone{fill:#19373e;stroke:#589292;stroke-width:1}
+.voxel.threat .stone{fill:#652e29;stroke:#eb886c}
+.voxel.go .stone{stroke:#87efe2;stroke-width:2;fill:#19585a}
+.voxel.go.threat .stone{fill:#75352e}
+.voxel:hover .stone,.voxel:focus-visible .stone{stroke:white;stroke-width:2.7}
+.voxel.go,.figurine{cursor:pointer}
+.figurine:hover{filter:brightness(1.4)}
+.wire,.rail{pointer-events:none;stroke:#e3b572;stroke-width:2;stroke-dasharray:5 3;opacity:.86}
+.rail{stroke:#92c3bc;stroke-width:1;opacity:.53}
+.spire .kicker{margin:4px 0 10px}
+.spire .scholar{padding:9px;gap:9px}
+.spire .face{width:clamp(42px,4.1vw,62px)}
+.spire .scholar small{display:block}
+.omen,.prediction,.shell{padding:10px;background:#0a1b20ea;border:1px solid var(--edge);margin-bottom:9px}
+.shell{color:var(--gold)}
+.shell button{margin-top:6px}
+.omen button{width:100%;text-align:left;background:none;padding:0;border:none}
+.omen .aim{outline:2px solid var(--aqua)}
+.omen button small{display:block}
+.omen p,.prediction p{margin:6px 0;font-size:.96rem}
+.omen>p{color:var(--blood)}
+.omen .hp i{background:#e5785e}
+.omen summary{font-size:.9rem}
+.prediction b{color:var(--gold)}
+.vcommand{grid-column:1/-1;background:#07171cef;border:1px solid var(--edge);padding:9px 12px}
+.vcommand .line span{color:var(--aqua);flex:1}
+.vskills{margin-top:8px;display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+.vskills button:not(.gold){display:block;text-align:left;padding:8px}
+.vskills small{display:block;margin-top:4px}
+@media(max-height:820px) and (min-width:981px){
+ .vault{padding:4px 0}.vault .battlehead{margin:0 0 5px}.vault .battlehead h2{font-size:1.45rem}
+ .spire{grid-template-columns:1fr minmax(400px,calc(100dvh - 305px)) 1fr;gap:6px 12px}
+ .spire .scholar{padding:5px}.vcommand{padding:5px}.vskills{margin-top:5px}
+ .cathedral header{min-height:40px;padding:2px 2vw}
+}
+@media(max-width:980px){
+ .studygrid{grid-template-columns:1fr 1fr;gap:12px}.pupils .scholar .face{display:none}
+ .spire{grid-template-columns:1fr 1fr}.model,.vcommand{grid-column:1/-1}.model{grid-row:1;width:min(100%,590px);margin:auto}.vcommand{grid-row:2}
+ .spire aside{min-width:0}.vskills{display:flex;flex-wrap:wrap}.vskills button{flex:1 1 110px}
+}
+@media(max-width:720px){
+ .cathedral header .kicker{display:none}.cathedral .brand{font-size:1.25rem}
+ .chapter{letter-spacing:.055em}.studygrid{display:flex;flex-direction:column;gap:10px;margin-top:10px}.classroom{padding-top:10px}
+ .studygrid aside{width:100%;padding:12px}.meter{margin-bottom:9px}.studygrid h2{font-size:1.65rem}.pupils{margin:8px 0}.studygrid p{margin:5px 0}
+ .cathedral.gateview:before{background:linear-gradient(#03101677,#06131af2),url(cathedral.png) 62% center/cover}
+ .prologue{margin:6vh 5vw;width:90%}.prologue .levels{gap:4px}.levels button{padding:7px 10px}
+ .spire .face{display:none}.spire .scholar .line{flex-wrap:wrap}.spire button strong{font-size:1.17rem}.angles .mini{padding:4px 6px}
+ .spire .scholar,.omen,.prediction{padding:6px}.spire .scholar small,.omen small{font-size:.85rem}.vcommand .line{flex-wrap:wrap}.vcommand .line span{flex-basis:64%}
+ .vskills button{flex-basis:42%}.vkey{gap:6px}.vkey .mini{font-size:.8rem;padding:4px}.vcommand{padding:6px}
+ .vault .battlehead{align-items:start;flex-wrap:wrap}.vault .actions{gap:5px}.vault .battlehead h2{font-size:1.7rem}
+}

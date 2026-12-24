@@ -1,0 +1,86 @@
+/* Three plates from the same illuminated field book */
+.combat,.vault,.aFight{--metal:#e6bd78;--wash:#23454a;--cut:polygon(0 9px,9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%)}
+.vault{--metal:#a9dacf;--wash:#1e444e}
+.aFight{--metal:#c3c6fa;--wash:#2e304d}
+.battlehead,.aBar{background:var(--ribbon) center bottom/100% 1px no-repeat;padding-bottom:8px}
+:is(.battlehead,.aBar) .chapterMark{float:left;width:49px;margin:0 13px 0 0;color:var(--metal)}
+:is(.battlehead,.aBar) h2{color:#f7e4c4;text-shadow:0 2px 5px black}
+:is(.arena,.spire) aside>.kicker,.aEnemy .kicker{text-align:center;color:var(--leaf);letter-spacing:.2em}
+:is(.arena,.spire) aside>.kicker:before,.aEnemy .kicker:before{content:'✦  ';color:var(--metal)}
+:is(.arena,.spire) aside>.kicker:after,.aEnemy .kicker:after{content:'  ✦';color:var(--metal)}
+:is(.arena,.spire) .scholar,.aParty button,.arena .intent,.spire .omen,.aFight .aEnemy{
+ background:linear-gradient(108deg,#203939f5,#09191df7 72%);border:1px solid #957e554d;border-left:3px solid #557975;
+ clip-path:var(--cut);box-shadow:inset 0 0 16px #01060780}
+.arena .intent,.spire .omen,.aFight .aEnemy{background:linear-gradient(116deg,#442525f7,#140f13ed 83%);border-color:#aa5e4a66;border-left-color:#bd674d}
+:is(.arena,.spire) .scholar.current,.aParty button.active{background:linear-gradient(112deg,#63482c,#242820 60%,#172628);border-color:var(--gold);box-shadow:inset 0 0 17px #d9903626}
+:is(.arena,.spire) .current .face,.aParty .active .face{outline:2px solid #ffe4a5;outline-offset:2px;box-shadow:0 0 16px #fdad5370}
+:is(.arena,.spire) .line{flex-wrap:wrap}
+:is(.arena,.spire) .line strong,.aParty button{color:var(--leaf)}
+:is(.arena,.spire) .hp{height:6px;background:#040d11;box-shadow:0 1px #d1b67e55}
+:is(.arena,.spire) .hp i{background-image:linear-gradient(#fff4,transparent 50%,#0003),repeating-linear-gradient(90deg,transparent 0 15px,#0004 15px 16px)}
+.combat .middle,.vault .model,.aFight .aTable{
+ background:radial-gradient(ellipse,var(--wash),#07151bf7 77%);border:1px solid var(--filigree);
+ outline:1px solid #cea16845;outline-offset:-5px;box-shadow:0 12px 42px #0007,inset 0 0 40px #010708}
+.board:before,.model:before{content:"";position:absolute;inset:5% auto auto 50%;height:90%;aspect-ratio:1;border-radius:50%;transform:translateX(-50%);pointer-events:none;z-index:-2;
+ background:repeating-radial-gradient(circle closest-side,transparent 0 calc(25% - 1px),#eac68929 25%),repeating-conic-gradient(#eac6891b 0 .25deg,transparent .25deg 15deg);border:1px dashed #f2db9438;outline:3px double #cfa76524;outline-offset:6px}
+.model{position:relative;isolation:isolate;overflow:hidden}
+.atlasBoards{position:relative}
+.aFight .aWorld{border-radius:56% 56% 3px 3px/28px 28px 3px 3px}
+.aFight .aWorld.present{box-shadow:inset 0 6px 20px color-mix(in srgb,var(--hue) 13%,transparent)}
+.aFight .wTitle{font-family:Book;color:var(--hue)}
+.aFight .aGrid{outline:1px solid #d6b78570;outline-offset:2px}
+.combat .controls,.vault .vcommand,.aFight .aKeys{
+ background:var(--ribbon) center top/100% 2px no-repeat,linear-gradient(115deg,#12262bfa,#071419fc 60%,#172327fa);
+ border-color:#caa66956;box-shadow:0 7px 28px #0006}
+:is(.skillbar,.vskills,.aButtons) button:has(.sigil){
+ border:1px solid #ac946252;border-top-color:var(--filigree);border-radius:0 0 11px 11px;
+ background:linear-gradient(155deg,var(--wash),#0a171de8 80%);color:var(--leaf);box-shadow:inset 0 -3px #0003}
+:is(.skillbar,.vskills,.aButtons) button:has(.sigil):is(.active,.prompt,:hover:not(:disabled)){
+ border-color:var(--gold);background:linear-gradient(150deg,#60462b,#232b27);color:#ffebc5}
+:is(.skillbar,.vskills,.aButtons) .gold{border-radius:30px 5px 30px 5px;color:#201704;background:linear-gradient(118deg,#caa166,#f5deac 45%,#c69955);box-shadow:inset 0 0 0 3px #75552e80}
+.sigil{display:inline-block;vertical-align:middle;width:1.13em;height:1.13em;margin:-.16em .29em 0 0;filter:drop-shadow(0 0 4px #e8b96940)}
+.roomCast{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3}
+.inkCast{pointer-events:none;filter:drop-shadow(0 1px 4px currentColor);animation:vanish .7s both}
+.trace{stroke-dasharray:1;animation:inscribe .32s ease-out both}
+.bloom{transform-box:fill-box;transform-origin:center;animation:spread .48s ease-out both}
+.stamp{animation:sealInk .46s both}
+@keyframes inscribe{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes spread{from{transform:scale(.12)}75%{opacity:1}to{transform:scale(1);opacity:0}}
+@keyframes sealInk{0%,24%{opacity:0}48%{opacity:1}100%{opacity:.45}}
+@keyframes vanish{0%,55%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.inkCast,.roomCast{display:none}}
+
+/* Faculty register */
+.face.newcomer{background-image:url(recruits.png);background-size:400% 200%}
+.disposition,.lifeNotes{display:block;color:#aadecd;font: .84rem/1.32 Text;margin-top:4px;overflow-wrap:anywhere}
+.disposition em,.lifeNotes em,.lastBell{color:#ffb294}
+.disposition em{display:inline-block;margin-left:6px}
+.lastBell{padding:6px 10px;background:#451e20;border-left:3px solid #d9936e;margin-bottom:5px}
+.obit,.oath,.petition{display:flex;gap:13px;align-items:center;text-align:left}
+.obit,.roll,.oath,dialog .candidate{padding:12px 0;border-top:1px solid var(--filigree);margin-top:12px}
+.obit .face{filter:sepia(.85);border-radius:50%}
+.candidate .row strong,.petition strong{display:block;font:1.45rem Book;color:var(--leaf)}
+.candidate .row small,.petition small{display:block}
+.candidate .lifeNotes{margin:10px 0}
+.oath{max-width:550px;line-height:1.25}
+.oath button{flex:none}
+.roll{max-width:720px;margin-inline:auto;background:#07171cef;padding:12px}
+.roll summary{cursor:pointer;color:var(--leaf)}
+.succession>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}
+.petition{padding:12px;width:100%}
+@media(max-width:760px){
+ :is(.battlehead,.aBar) .chapterMark{display:none}
+ .oath{flex-wrap:wrap;gap:5px}
+ .disposition{font-size:.73rem}
+ .arena .scholar,.spire .scholar,.arena .intent{overflow-wrap:anywhere}
+ .sigil{width:1em;height:1em}
+ .aFight .aWorld{border-radius:6px}
+}
+@media(min-width:960px){
+ .battlehead>div:first-child{width:42%;min-width:0}
+ .battlehead h2{line-height:1.05;margin:2px 0 0}
+ .battlehead .actions{flex-wrap:wrap;max-width:42%}
+ .combat .arena{grid-template-columns:minmax(220px,1fr) minmax(440px,min(52vw,calc((100dvh - 387px)*1.285))) minmax(220px,1fr)}
+ .vault .spire{grid-template-columns:minmax(220px,1fr) minmax(420px,min(50vw,calc(100dvh - 428px))) minmax(220px,1fr)}
+ .vault .vcommand,.combat .controls{padding-block:7px}
+}

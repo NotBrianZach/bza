@@ -1,5 +1,8 @@
+import {applicant,spirit,scar,brace} from './faculty.js'
 import {advance,migrate,prepare,techniques} from './disciplines.js'
 import {extraRooms,visitors,trials,rooted,pattern,health} from './encounters.js'
+import * as V from './space.js'
+const {space,read,write}=V.flat
 const observe=new WeakMap()
 export function record(g,callback){if(callback)observe.set(g,callback);else observe.delete(g)}
 function frame(g,s,p,targets,shape){observe.get(g)?.(s,p,targets,shape)}
@@ -17,15 +20,14 @@ export const rooms={...extraRooms,
 }
 export const enemyTypes={...visitors,Cantor:[11,4],Leech:[5,5],Porter:[9,6],Witness:[7,8],Scribe:[8,9],Rector:[36,7]}
 export const copy=x=>JSON.parse(JSON.stringify(x))
-export const pts=Array.from({length:63},(_,i)=>71+i%9-Math.floor(i/9)*10)
-export const x=p=>p%10,y=p=>Math.floor(p/10),dist=(p,q)=>Math.hypot(x(p)-x(q),y(p)-y(q)),coord=p=>'('+x(p)+', '+y(p)+')'
+export const pts=[...space.points()].map(([x,y])=>write([x,8-y]))
+export const x=p=>p%10,y=p=>Math.floor(p/10),dist=(p,q)=>Math.sqrt(V.sq(read(p),read(q))),coord=p=>'('+x(p)+', '+y(p)+')'
 export const cross=(a,b,p)=>(x(b)-x(a))*(y(p)-y(a))-(y(b)-y(a))*(x(p)-x(a))
 export const signs=([a,b,c],p)=>[cross(a,b,p),cross(b,c,p),cross(c,a,p)]
 export function footprint(v,open=false,long=false){
- const [a,b,c]=v
- if(!c)return pts.filter(p=>!cross(a,b,p)&&(long||((x(p)-x(a))*(x(p)-x(b))+(y(p)-y(a))*(y(p)-y(b))<=0)))
- if(!cross(a,b,c))return []
- return pts.filter(p=>{const z=signs(v,p);return (Math.min(...z)>=0||Math.max(...z)<=0)&&(!open||!z.includes(0))})
+ const shape=V.simplex(v.map(read))
+ if(shape.rank!==v.length-1)return []
+ return pts.filter(p=>v.length===2&&long?shape.spans(read(p)):shape.contains(read(p),v.length===3&&open))
 }
 export const living=g=>g.team.filter(h=>h.hp>0&&!h.out)
 export const foes=g=>g.enemies.filter(e=>e.hp>0)
@@ -35,7 +37,9 @@ export const at=(g,p)=>units(g).find(h=>h.p===p)
 export const free=g=>living(g).filter(h=>!h.done)
 export const log=(g,m)=>{g.log.unshift(m);g.log.length=Math.min(g.log.length,90)}
 export function recruit(g,k){
- const id=g.serial++,n=g.roster.filter(h=>h.k===k).length+g.grave.filter(h=>h.k===k).length,name=names[n%4*4+k]+(n>=4?' '+(1+Math.floor(n/4)):'')
+ const id=g.serial++,taken=new Set([...g.roster,...g.grave].map(h=>h.name))
+ let n=0,name
+ do{name=names[n%4*4+k]+(n>=4?' '+(1+Math.floor(n/4)):'');n++}while(taken.has(name))
  const h={id,k,name,hp:max[k],max:max[k],strain:0,marks:0,guard:0,b:0,g:0}
  prepare(h);g.roster.push(h);return h
 }
@@ -90,6 +94,7 @@ export function reveal(g){
   if(g.key==='boss'&&g.round>=7)stricken(g,h,1)
  }
  if(g.chart==='Close Hall')for(let group of [live,foes(g)])for(let h of group)if(group.some(t=>t!==h&&dist(t.p,h.p)<=2))guard(h,1)
+ if(!g.study)for(const h of live)spirit(h,g.round,g.team.some(t=>!t.hp||t.out))
  for(let e of foes(g)){
   let i=e.intent={cells:[]},name=e.name
   if(g.level===2&&g.round>=4)guard(e,1)
@@ -139,9 +144,7 @@ export function intent(g,e){
 }
 export function steps(g,h){
  let n=h.response==='Detachment'?3:h.response==='Fixation'&&!living(g).some(t=>t.id===h.fix&&dist(h.p,t.p)<=2)?1:2
- let found=[h.p]
- while(n--)for(let p of [...found])for(let d of [1,-1,10,-10])if(pts.includes(p+d)&&!found.includes(p+d)&&!at(g,p+d))found.push(p+d)
- return found.slice(1)
+ return space.reach(read(h.p),n,p=>at(g,write(p))).map(write)
 }
 function shove(g,h,t,n){
  if(rooted(t.name))return
@@ -168,7 +171,7 @@ function hit(g,t,n,src,kind='direct',bite=false){
  g.stats.loss[src.name]=(g.stats.loss[src.name]||0)+n
  if(kind==='echo'&&n){stricken(g,t,1);g.stats.echoes++}
  if(!t.hp){
-  g.stats.falls++;t.until=g.round+1;t.b=t.g=0
+  g.stats.falls++;t.cause=src.name;t.until=g.round+1;t.b=t.g=0
   living(g).forEach(h=>stricken(g,h,1))
  }else if(kind==='direct'&&t.riposte){t.riposte=false;hit(g,src,4,t)}
  return t
@@ -176,9 +179,9 @@ function hit(g,t,n,src,kind='direct',bite=false){
 // Coordinates are encoded as 10*y + x. Check both axes before encoding
 // transformed points to avoid wrapping onto another row.
 function valid(X,Y){return X>=1&&X<=9&&Y>=1&&Y<=7?Y*10+X:null}
-export const sq=(a,b)=>(x(a)-x(b))**2+(y(a)-y(b))**2
-export function orbit(a,b){return valid(x(b)-y(a)+y(b),y(b)+x(a)-x(b))}
-export function reflect(a,c){return valid(2*x(c)-x(a),2*y(c)-y(a))}
+export const sq=(a,b)=>V.sq(read(a),read(b))
+export function orbit(a,b){return valid(...V.turn(read(a),read(b)))}
+export function reflect(a,c){return valid(...V.reflect(read(a),read(c)))}
 function pivots(g,a){
  return pts.filter(c=>sq(a,c)<=2&&!at(g,c)&&reflect(a,c)&&!at(g,reflect(a,c)))
 }
@@ -200,8 +203,8 @@ export function bank(a,b){
 }
 export function region(g,h,s,t){
  const a=h.p,v=[a,...t],b=t[0],all=living(g)
- if(s==='Compass')return {kind:s,v,cells:pts.filter(p=>sq(p,a)+sq(p,b)<=sq(a,b))}
- if(s==='Bisector')return {kind:s,v,cells:pts.filter(p=>sq(a,p)===sq(b,p))}
+ if(s==='Compass')return {kind:s,v,cells:pts.filter(p=>V.inBall(read(a),read(b),read(p)))}
+ if(s==='Bisector')return {kind:s,v,cells:pts.filter(p=>V.bisects(read(a),read(b),read(p)))}
  if(s==='Voronoi')return {kind:s,v:[a],cells:pts.filter(p=>all.every(u=>u===h||sq(p,a)<sq(p,u.p)))}
  const open=s==='Triangulate'&&!!h.alt,long=s==='Sightline'&&g.chart==='Long Hall'
  return {v,open,long,cells:footprint(v,open,long)}
@@ -244,7 +247,7 @@ export function options(g,h){
  let [a,b,c]=kits[h.k],v=h.alt
  return [[a,[v?'7 inside · edges excluded':'5 inside & on edges','Protect an ally · absorb '+(h.path==='Martyr'?6:4),h.path==='Duelist'?'5 isolated · 3 otherwise':'3 damage · range 2',v?'End growth · range 6':'Stop bleeding · range 3'][h.k]],
  [b,['6 on a line to an ally',v?'Push 3 · adjacent':'Hit 2 & push 2 · adjacent',v?'Swap within 5 · uses move':'Swap with ally · range 3','3 damage · range 4'][h.k]],
- [c,['Hit 2 & read intent · range 4','4 guard within 2 · '+(h.shelter?'spent':'once'),'4 guard & counter for 4','Heal '+(h.path==='Surgeon'?7:5)+' within 2 · '+g.sutures+' left'][h.k]],...(h.loadout||[]).map(s=>[s,s==='Bisector'&&h.bisected===g.round-1?'Ready next round':details(h,s)]),['Brace','Gain 3 guard'],...(g.team.some(body)?[['Carry','Rescue adjacent · 1 ration']]:[]),...(g.bonds.some(b=>b.includes(h.id))?[['Bond','Free swap · range 3']]:[])]
+ [c,['Hit 2 & read intent · range 4','4 guard within 2 · '+(h.shelter?'spent':'once'),'4 guard & counter for 4','Heal '+(h.path==='Surgeon'?7:5)+' within 2 · '+g.sutures+' left'][h.k]],...(h.loadout||[]).map(s=>[s,s==='Bisector'&&h.bisected===g.round-1?'Ready next round':details(h,s)]),['Brace','Gain '+brace(h,3)+' guard'],...(g.team.some(body)?[['Carry','Rescue adjacent · 1 ration']]:[]),...(g.bonds.some(b=>b.includes(h.id))?[['Bond','Free swap · range 3']]:[])]
 }
 export function legal(g,h,s,sel=[],moved=false){
  let friends=living(g),other=friends.filter(t=>t!==h),en=foes(g)
@@ -335,7 +338,7 @@ export function act(g,k,s,targets){
  case 'Thrust':case 'Lancet':hit(g,t,damage(g,h,s,t),h);break
  case 'Passage':case 'Bond':[t.p,h.p]=[h.p,t.p];if(s==='Bond')g.bonds=g.bonds.filter(b=>!b.includes(t.id)||!b.includes(h.id));break
  case 'Riposte':guard(h,4);h.riposte=true;break
- case 'Brace':guard(h,3);break
+ case 'Brace':guard(h,brace(h,3));break
  case 'Clamp':if(!h.alt)t.b=0;t.g=0;break
  case 'Suture':t.hp=Math.min(t.max,t.hp+(Math.floor((h.path==='Surgeon'?7:5)/(h!==t&&t.response==='Detachment'?2:1))));g.sutures--;break
  case 'Carry':g.stock--;carry(t);t.friend=h.id;t.rescuer=h.name;t.rescued=true;break
@@ -346,9 +349,9 @@ export function act(g,k,s,targets){
 function die(g,h){
  if(h.dead)return
  h.dead=true;h.hp=0;h.out=true
- g.grave.push({name:h.name,k:h.k,week:g.week,room:rooms[g.key][0],last:h.last,rescuer:h.rescuer})
+ g.grave.push({id:h.id,trait:h.trait,affliction:h.affliction,likeness:h.likeness,xp:h.xp,cause:h.cause,name:h.name,k:h.k,week:g.week,room:rooms[g.key][0],last:h.last,rescuer:h.rescuer})
  log(g,h.name+' died in '+rooms[g.key][0]+'.')
- living(g).forEach(t=>stricken(g,t,1))
+ living(g).forEach(t=>{if(!g.study&&(t.friend===h.id||h.friend===t.id))scar(t,'Grief');stricken(g,t,1)})
 }
 export function resolve(g){
  let locked=foes(g).map(e=>[e,intent(g,e)])
@@ -391,7 +394,7 @@ export function resolve(g){
  }
  for(let t of units(g)){t.guard=0;t.vow=t.riposte=false}
  if(!living(g).length){
-  g.team.forEach(h=>die(g,h));g.result='lost';g.loot=g.papers=0
+  g.team.filter(body).forEach(h=>die(g,h));g.result='lost';g.loot=g.papers=0
  }else if(!foes(g).length){
   for(let h of g.team){if(body(h))carry(h);h.b=h.g=0}
   advance(g)
@@ -435,16 +438,53 @@ export function returnHome(g){
   let t=g.team.find(u=>u.id===h.id)
   if(!t){h.rest=false;h.hp=h.max;h.strain=0;continue}
   Object.assign(h,t,{hp:Math.min(t.max,t.hp+4),strain:Math.max(0,t.strain-1),marks:t.marks+(g.wins>=2?1:0),out:false,b:0,g:0,guard:0,response:null,done:false})
+  if(!g.study&&t.out&&!t.dead)scar(h,t.rescued?'Tremor':'Nightmares')
   if(t.rescued)h.friend=t.friend
   else if(g.team.some(u=>u.id===h.friend))delete h.friend
   delete h.rescued
  }
+ const lost=g.team.filter(t=>t.dead).map(t=>t.name)
+ if(lost.length)g.summary+=' In memory of '+lost.join(', ')+'.'
  g.roster=g.roster.filter(t=>!t.dead)
  for(let k of classes){
   let ready=g.roster.filter(h=>!h.rest&&h.k===k)
-  if(!ready.length)ready.push(recruit(g,k))
+  if(!ready.length){
+   const novice=recruit(g,k)
+   ready.push(novice);g.summary+=' Emergency appointment · '+novice.name+'.'
+  }
   if(!ready.some(h=>h.id===g.picked[k]))g.picked[k]=ready[0].id
  }
  g.week++;g.page=g.plate?'ending':'hall';if(g.plate)g.won=true
  g.plate=false;g.prompts=[];g.result='';delete g.team
+}
+
+export function applicants(g){
+ return classes.flatMap(k=>[0,1].map(n=>applicant(g.serial,k,n,g.week)))
+}
+export function hire(g,i){
+ const candidate=applicants(g)[i]
+ if(!candidate||g.page!=='hall'||g.silver<2||g.roster.length>=12)return false
+ const h=Object.assign(recruit(g,candidate.k),candidate)
+ g.silver-=2;g.picked[h.k]=h.id
+ return true
+}
+export function retire(g,id){
+ const i=g.roster.findIndex(h=>h.id===id)
+ if(g.page!=='hall'||i<0||g.picked.includes(id)||g.roster[i].rest)return false
+ g.roster.splice(i,1)
+ for(const h of g.roster)if(h.friend===id)delete h.friend
+ return true
+}
+export function absolve(g,h){
+ if(g.page!=='hall'||!g.roster.includes(h)||!h.affliction||g.silver<3)return false
+ delete h.affliction;h.strain=0;g.silver-=3;return true
+}
+export function respond(g,choice,friend){
+ const t=living(g).find(h=>h.id===g.prompts[0])
+ if(!t)return
+ g.prompts.shift();t.response=choice;t.fix=friend
+ if(!g.study){
+  scar(t,choice==='Fixation'?'Grief':'Despair')
+  log(g,t.name+' · '+t.affliction+' until treated at the Chapel.')
+ }
 }

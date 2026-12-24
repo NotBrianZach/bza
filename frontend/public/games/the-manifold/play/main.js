@@ -1,6 +1,12 @@
+import {sigil} from './illuminations.js'
+import * as F from './faculty.js'
+import {chapterMark,tale} from './chronicle.js'
+import {atlas} from './atlas.js'
 import {rank, ranks, experience, thresholds, slots, schools, techniques, paths, equip, specialize, migrate} from './disciplines.js'
 import {point,outline,aim,capture,animate,busy,cancelFx} from './animation.js'
 import {levels,visitors,codex,trials,depth} from './encounters.js'
+import {cathedral} from './tower.js'
+import {model,drills,echo} from './lessons.js'
 import * as E from './engine.js'
 const {classes,roles,rooms,variants,variantText,x,y,pts,coord,at,copy,foes,living,free,party,legal,intent,body}=E
 const app=document.querySelector('#app'),modal=document.querySelector('#modal'),note=document.querySelector('#notice')
@@ -36,19 +42,23 @@ function btn(a,t,cl='',dis=false,title=''){return `<button data-a="${a}" class="
 const tool=(a,i,t)=>btn(a,icon(i),'tool',false,t)
 function seal(){return `<svg class="seal" viewBox="0 0 120 120" fill="none" stroke="currentColor"><circle cx="60" cy="60" r="47"/><circle cx="60" cy="60" r="43"/><circle cx="60" cy="60" r="24"/><path d="M60 1V119M1 60H119M60 13L101 84H19ZM19 36H101L60 107Z"/><circle cx="60" cy="60" r="4" fill="currentColor"/>${Array.from({length:48},(_,i)=>`<path d="M60 13V${i%3?16:20}" transform="rotate(${7.5*i} 60 60)"/>`).join('')}</svg>`}
 function portrait(h){let i=h.art??h.k
+ if(h.likeness!=null)return `<span class="face newcomer" style="background-position:${h.likeness%4*100/3}% ${h.likeness>=4?100:0}%"></span>`
+ if(i>=16)return `<span class="face vaultface" style="background-position:${(i-16)%3*50}% ${i>=19?100:0}%"></span>`
  if(i>=10)return `<span class="face visitor" style="background-position:${(i-10)%3*50}% ${i>=13?100:0}%"></span>`
  if(i>7)return `<span class="face other" style="background-position:${i===8?0:100}% center"></span>`
  return `<span class="face" style="background-position:${i%4*100/3}% ${i>=4?100:0}%"></span>`}
 function hp(h){return `<div class="hp"><i style="width:${h.hp/h.max*100}%"></i></div>`}
 function strain(h){return `<div class="strain" title="Strain ${h.strain} / 6">${Array.from({length:6},(_,i)=>`<i class="${i<h.strain?'on':''}"></i>`).join('')}</div>`}
 function title(){
- return `<main class="title"><div class="corner">${tool('toggleSound',prefs.sound?'sound':'mute','Sound effects')+tool('settings','gear','Settings')}</div><div class="mast">
- ${seal()}<h1><small>The</small>Manifold</h1>
- <div class="chapter">Chapter I <span>◆</span> The Ruined Academy</div>
- <nav>${btn(saved?'resume':'new',icon('gate')+(saved?'Continue expedition':'Begin expedition'),'gold begin')}
- ${btn('study',icon('study')+'Field study','plain')+btn('book',icon('book')+'Field book','plain')}
- ${btn('arena','Practice encounters','arena-link')}</nav>
- </div><footer>${blocked?'Storage unavailable · keep this tab open':saved?'Week '+saved.week+' · Saved on this device':'A tactical expedition in geometry'}</footer></main>`
+ const gates=[['The Ruined Academy',saved?'resume':'new',saved?'Continue · Week '+saved.week:'Begin the expedition'],['The Inverted Cathedral','cathedral','The second plate'],['The Unwritten Library','library3','The fifth chair']]
+ return `<main class="frontispiece"><div class="corner">${tool('toggleSound',prefs.sound?'sound':'mute','Sound effects')+tool('settings','gear','Settings')}</div>
+ <section class="inscription">
+ <div class="finial" aria-hidden="true">${seal()}</div>
+ <h1><small>The</small>Manifold</h1>
+ <p class="epigraph">Four scholars came down to supper.<br>Someone had laid five places.</p>
+ <nav class="gates" aria-label="Chapters">${gates.map(([title,action,sub],i)=>btn(action,chapterMark(i)+`<span><small>Chapter ${['I','II','III'][i]} <i>✦</i> ${sub}</small><strong>${title}</strong></span><i aria-hidden="true">›</i>`,'gateway gate'+i)).join('')}</nav>
+ <nav class="margins">${btn('lesson:0',icon('study')+(saved?'Replay first steps':'Learn to play'),'tome')+btn('story:0',icon('book')+'Chronicle'+(tale.count>1?'<small class="pagesFound">'+tale.count+'</small>':''),'tome')+btn('book','Field book','tome')+btn('arena','Practice encounters','tome')}</nav>
+ ${blocked?'<small>Storage unavailable · keep this tab open</small>':''}</section></main>`
 }
 function top(){
  let run=!!g.team
@@ -116,24 +126,37 @@ function arena(){
 function bestiary(){
  return `<details><summary>Bestiary · Six new adversaries</summary>${Object.entries(codex).map(([n,d])=>`<article class="entry">${portrait({art:visitors[n][1]})}<div><strong>${n}</strong><p>${d}</p></div></article>`).join('')}</details>`
 }
+function staffActions(h){
+ const picked=g.picked[h.k]===h.id
+ return `<div class="actions">${h.rest?btn('heal:'+h.id,'Treat fracture · 3','mini',g.silver<3):btn('assign:'+h.id,picked?'Selected':'Select','mini',picked)}
+ ${h.affliction?btn('absolve:'+h.id,'Chapel cure · 3','mini',g.silver<3):''}
+ ${!picked&&!h.rest?btn('release:'+h.id,'Release','mini'):''}</div>`
+}
+function recruitment(){
+ return `<p class="recruitNote">The evening coach · ${g.roster.length} / 12 chairs · ${g.silver} silver. Hiring selects the new scholar and brings fresh applicants. Release reserves through Change on the roster. The university supplies a novice if a class has no one fit for duty.</p>
+ <div class="roster">${E.applicants(g).map((h,i)=>`<article class="panel candidate"><div class="row">${portrait(h)}<div><strong>${h.name}</strong><small>${roles[h.k]} · ${E.max[h.k]} HP · novice</small></div></div>${F.details(h)}
+ ${btn('hire:'+i,'Recruit · 2 silver','gold',g.silver<2||g.roster.length>=12)}</article>`).join('')}</div>`
+}
 function hall(){
- let titles=['Roster','Library','Memorial']
- let panel=tab==='Roster'?`<div class="roster">${classes.map(k=>{
+ let titles=['Roster','Recruitment','Library','Memorial']
+ let panel=tab==='Recruitment'?recruitment():tab==='Roster'?`<div class="roster">${classes.map(k=>{
  let h=party(g)[k],list=g.roster.filter(t=>t.k===k)
- return `<article class="panel member">${row(h)}
- <div class="line"><small>${h.marks} field mark${h.marks===1?'':'s'}</small>${btn('swap:'+k,'Change','mini',list.length===1&&g.silver<2)}</div>
- <p>${h.loadout.join(' · ')}</p>${progression(h)}<div class="line">${btn('heal:'+h.id,'Infirmary · '+(h.fracture?3:2),'mini',h.hp===h.max&&!h.fracture||g.silver<(h.fracture?3:2))+btn('calm:'+h.id,'Chapel · 2','mini',!h.strain||g.silver<2)}</div>
+ return `<article class="panel member">${row(h)}${F.details(h)}${h.affliction?btn('absolve:'+h.id,'Cure affliction · 3 silver','mini',g.silver<3):''}
+ <div class="line"><small>${h.marks} field mark${h.marks===1?'':'s'}</small>${btn('swap:'+k,'Change','mini')}</div>
+ <p>${h.loadout.join(' · ')}</p>${progression(h)}<div class="line">${btn('heal:'+h.id,'Infirmary · '+(h.fracture?3:2),'mini',h.hp===h.max&&!h.fracture||g.silver<(h.fracture?3:2))+btn('calm:'+h.id,'Calm strain · 2','mini',!h.strain||g.silver<2)}</div>
  ${g.learned.includes(k)?btn('variant:'+k,(h.alt?'Equipped · ':'Equip · ')+variants[k],'mini',h.marks<2):''}</article>`}).join('')}</div>`:
  tab==='Library'?`<article class="panel"><h2>Bind a chart</h2><p>Spend your first folio to open the brass door and choose a law for both sides. Change the law freely between expeditions.</p>
  ${!g.bound?btn('bind','Bind first folio','gold',!g.folios):charts()}
  <h3>Electives</h3><p>Research for one folio each. Equip a variant in the roster at two field marks.</p>${classes.map(k=>`<div class="line">${btn('learn:'+k,(g.learned.includes(k)?'Learned · ':'')+variants[k],'mini',g.learned.includes(k)||!g.folios||!g.bound)}<span>${variantText[k]}</span></div>`).join('')}</article>`:
- `<article class="panel"><h2>The vacant chairs</h2>${g.grave.map(h=>`<p>Week ${h.week} · ${h.name}, ${roles[h.k]}<br>${h.room} · Last technique: ${h.last||'none'} · Last carried by ${h.rescuer||'no one'}</p>`).join('')||'<p>Every chair is still occupied.</p>'}<h3>Campaign record</h3><p>${g.stats.wins} victories · ${g.stats.falls} falls · ${g.stats.retreats} retreats · ${g.stats.echoes} friendly echo hits</p></article>`
- return `<main class="wrap"><div class="kicker">Week ${g.week} · University</div><h1>The last faculty</h1>
+ `<article class="panel"><h2>The vacant chairs</h2>${g.grave.map(h=>`<article class="obit">${portrait(h)}<div><strong>† ${h.name}</strong> · ${roles[h.k]} · Week ${h.week}<br>${h.room} · ${h.cause||'Lost on the descent'} · ${h.xp||0} XP<br><small>${h.trait||'Former faculty'} · Last technique · ${h.last||'none'} · Last carried by ${h.rescuer||'no one'}</small></div></article>`).join('')||'<p>No names have been added this term. The fifth chair still stands by the stove.</p>'}<h3>Campaign record</h3><p>${g.stats.wins} victories · ${g.stats.falls} falls · ${g.stats.retreats} retreats · ${g.stats.echoes} friendly echo hits</p></article>`
+ return `<main class="wrap">${chapterMark(0)}<div class="kicker">Week ${g.week} · University</div><h1>The last faculty</h1>
+ ${g.week===1&&tab==='Roster'&&!g.stats.wins?tale.scene('supper'):''}
  <p>${g.summary||'The eastern stair has swallowed the faculty of medicine. Bring a research folio back from the abbey to unlock the Rector’s door.'}</p>
+ ${g.won?btn('cathedral','Continue to Chapter II','gold'):g.week===1?`<div class="tutor tip">Your starting four are ready. Choose Descend and take Novice Drill, then Silent Ward. Training and the Library can wait. ${btn('lesson:0','Guided first steps','mini')}</div>`:''}
  ${difficulty(g.level)}
  <div class="line tabs"><div>${titles.map(t=>btn('tab:'+t,t,tab===t?'active':'')).join('')}</div>${btn('depart',icon('gate')+'Descend','gold')}</div>
  ${g.folios&&!g.bound&&tab!=='Library'?btn('bind','Bind a folio to open the brass door','gold'):''}
- ${panel}<p class="muted">${g.bound?g.chart+' is bound. Change it in the Library.':'Choose one scholar of each class. Resting reserves recover after a week.'} ${g.week===1?'For a guided fight, try Field study from the title screen.':''}</p></main>`
+ ${panel}<p class="muted">${g.bound?g.chart+' is bound. Change it in the Library.':'Choose one scholar of each class. Resting reserves recover after a week.'} ${g.week===1?'You can practice from the title screen.':''}</p></main>`
 }
 function charts(){return ['Long Hall','Close Hall'].map((t,i)=>btn('chart:'+i,`<strong>${g.chart===t?'✓ ':''}${t}</strong><small>${i?'Gain 1 guard near a friend at reveal.':'All segments extend into full lines.'}</small>`,'choice '+(g.chart===t?'active':''))).join('')}
 function reward(key){let [,,s,f]=rooms[key];s+=Number(g.level===2);return [s?s+' silver':'',f?f+' folio'+(f>1?'s':''):'',key==='boss'?'Atlas plate':''].filter(Boolean).join(' · ')}
@@ -146,21 +169,24 @@ function mapPage(){
  return `<main class="wrap"><div class="kicker">The Ruined Academy · ${levels[g.level][0]} · ${g.chart||'Unbound'}</div>
  <h1>${['The threshold','The lower halls','A quiet landing','The second fork','The brass door'][i]}</h1>
  <div class="route">${['Threshold','Fork','Landing','Archive','Rector'].map((a,j)=>`<span class="${i===j?'current':i>j?'past':''}">${a}</span>`).join('')}</div>
- <div class="mapgrid"><section><p>${['Choose your first room. The drill is a gentler start.','A folio opens the brass door once bound at the university.','The bells have stopped. You have time to make camp.','The ossuary offers silver at a cost.',g.trialDone?(g.bound?'The trial is over. Challenge the Rector or carry your spoils home.':'The trial is over. Return home and bind a folio to unseal the door.'):'You may fight one optional boss here, even while the brass door is sealed. Only the Rector holds the Atlas plate.'][i]}</p>
+ <div class="mapgrid"><section><p>${['Choose your first room. The drill is a gentler start.','For your first folio, try Silent Ward. Return safely after winning to bind it at the university.',g.papers&&!g.bound?'You have a folio. Return safely now and bind it to open the brass door next week.':'The bells have stopped. You have time to make camp.','The ossuary offers silver at a cost.',g.trialDone?(g.bound?'The trial is over. Challenge the Rector or carry your spoils home.':'The trial is over. Return home and bind a folio to unseal the door.'):'You may fight one optional boss here, even while the brass door is sealed. Only the Rector holds the Atlas plate.'][i]}</p>
  <div class="choices">${i===0?door('drill')+door('reading')+door('tiles'):i===1?door('lift')+door('ward')+door('pit'):i===2?btn('camp','<h2>Make camp</h2><p>+3 HP and −1 strain to each standing scholar.</p><strong>1 ration</strong>','panel door',!g.stock)+btn('walk','<h2>Keep walking</h2><p>Save your supplies for a rescue.</p>','panel door'):i===3?door('stairs')+door('armillary')+btn('ossuary','<h2>Ossuary</h2><p>One scholar takes 2 strain. No battle.</p><strong>3 silver</strong>','panel door'):g.bound?door('boss'):'<article class="panel"><h2>Sealed</h2><p>Bring a folio home and bind it in the Library. Return here on a later descent.</p></article>'}${i===4&&!g.trialDone?trials.map(door).join(''):''}</div>
  <div class="line">${btn('home',icon('home')+'Return safely',i===4?'gold':'')}<small>Bank all silver and folios.</small></div></section>
  <aside class="panel"><h3>Field dressings</h3><small>Restore 4 HP for 1 ration.</small>${g.team.map(h=>`<div class="fieldrow"><div class="line">${row(h)}${btn('dress:'+h.k,'Heal','mini',!h.hp||h.out||!g.stock||h.hp===h.max)}</div>${!h.out&&h.hp?progression(h):''}</div>`).join('')}</aside></div></main>`
 }
 function result(){
  const won=g.result==='won',end=g.page==='ending'
+ const page=end?'plate':won&&!g.study&&!g.spar?(g.key==='boss'?'ledger':g.stage===0?'chalk':g.stage===1?'ward':null):null
+ if(page)tale.discover(page)
  return `<main class="wrap center"><div class="panel ending">${seal()}<div class="kicker">${end?'Chapter I complete':rooms[g.key][0]+' · Round '+g.round}</div>
  <h1>${end?'The first plate':won?'Room cleared':'The chairs fall silent'}</h1>
  <p>${end?'You set the brass plate against the west window. By moonlight, its lines resolve into a map of the university. The Rector’s chamber is your office. Beneath your desk, a stair descends into the infirmary.':g.study?'Field study complete. Your campaign is unchanged.':won?reward(g.key):'No scholar returned. The university will remember them.'}</p>
+ ${page?tale.scene(page):''}
  ${end?'':`<div class="summary">${g.team.map(h=>{
   const gain=g.gains?.find(t=>t.k===h.k)
   return '<div>'+row(h)+(gain?'<div class="earned">'+(gain.promoted?ranks[gain.level]+' · '+['','New techniques','Mastery available','All slots open'][gain.level]:'')+' +1 XP</div>':'')+'</div>'
  }).join('')}</div>`}
- <div class="actions">${g.spar?btn('spar:'+g.spar,'Retry','gold')+btn('arena','Practice encounters')+btn('menu','Title screen'):g.study?btn(g.lesson==='disk'?'disk':'study','Try again','gold')+btn(g.lesson==='disk'?'study':'disk',g.lesson==='disk'?'Triangle path':'Compass path')+btn('menu','Title screen'):end?btn('university','Visit university','gold'):btn('next',won&&g.key!=='boss'?'Continue descent':'Return to university','gold')+btn('log','Read log')}</div></div></main>`
+ <div class="actions">${g.spar?btn('spar:'+g.spar,'Retry','gold')+btn('arena','Practice encounters')+btn('menu','Title screen'):g.study?btn(g.lesson==='disk'?'disk':'study','Try again','gold')+btn(g.lesson==='disk'?'study':'disk',g.lesson==='disk'?'Triangle path':'Compass path')+btn('menu','Title screen'):end?btn('cathedral','Enter Chapter II','gold')+btn('university','Visit university'):btn('next',won&&g.key!=='boss'?'Continue descent':'Return to university','gold')+btn('log','Read log')}</div></div></main>`
 }
 
 function reset(k){selected=k??(g.page==='battle'?free(g)[0]?.k:g.team&&living(g)[0]?.k)??0;draft=[];mode='';targets=[]}
@@ -210,7 +236,7 @@ function board(v,preview){
 function scholar(h,after){
  let status=h.dead?'Dead':h.out?'Carried':body(h)?'Rescue by round '+h.until:[h.done?'Acted':'',h.guard?h.guard+' guard':'',h.b?'Bleed '+h.b+' (+'+h.g+')':'',h.vow?'Vow':'',h.response||'',h.riposte?'Counter':'',h.friend!=null&&g.bonds.some(b=>b[0]===h.id)?'Bond':''].filter(Boolean).join(' · ')
  let amount=h.out?0:h.hp-(after.out&&!h.out?0:after.hp)
- return btn('pick:'+h.k,`${portrait(h)}<div><div class="line"><strong>${h.name}</strong><span>${h.hp}/${h.max}</span></div><small>${roles[h.k]} ${amount>0&&forecast?'<em>−'+amount+'</em>':''}</small>${hp(h)+strain(h)}${status?`<small class="status">${status}</small>`:''}</div>`,'scholar '+(selected===h.k?'current':''),h.out||!h.hp||h.done)
+ return btn('pick:'+h.k,`${portrait(h)}<div><div class="line"><strong>${h.name}</strong><span>${h.hp}/${h.max}</span></div><small>${roles[h.k]} ${amount>0&&forecast?'<em>−'+amount+'</em>':''}</small>${hp(h)+strain(h)}${g.study?'':F.background(h)}${status?`<small class="status">${status}</small>`:''}</div>`,'scholar '+(selected===h.k?'current':''),h.out||!h.hp||h.done)
 }
 function prompt(v){
  if(v.page==='deploy')return 'Place '+v.team[selected].name+' in either highlighted column or keep this formation.'
@@ -269,27 +295,80 @@ function battle(){
  if(!deploy)E.resolve(preview)
  let o=E.options(v,h),team=v.team.map((t,i)=>scholar(t,preview.team[i])).join('')
  let enemies=foes(v).map(e=>`<div class="intent">${portrait(e)}<div><div class="line"><strong>${e.name}${v.key==='ward'&&e.name==='Leech'?' '+coord(e.p):''}</strong><small>${e.hp} HP</small></div>${hp(e)}<small>${deploy?'At '+coord(e.p):intent(v,e).text}</small>${e.guard?' · '+e.guard+' guard':''}${e.decay?'<small> · Dose '+e.decay+'</small>':''}${e.seals?'<small>'+e.seals+' seals</small>':''}</div></div>`).join('')
- let skills=o.map(([s,d])=>btn('skill:'+s,`<strong>${s}</strong><small>${d}</small>`,(mode===s?'active ':'')+(techniques[s]?'mathskill':''),!foes(v).length||(used()&&s!=='Bond')||!legal(v,h,s,[],moved()).length)).join('')
+ let skills=o.map(([s,d])=>btn('skill:'+s,`<strong>${sigil(s)}${s}</strong><small>${d}</small>`,(mode===s?'active ':'')+(techniques[s]?'mathskill':''),!foes(v).length||(used()&&s!=='Bond')||!legal(v,h,s,[],moved()).length)).join('')
  return `<main class="combat">
- <div class="battlehead"><div><div class="kicker">${deploy?'Formation':g.study?'Field study':'The Ruined Academy'} · ${levels[g.level][0]} ${g.chart?'· '+g.chart:''}</div><h2>${rooms[g.key][0]}</h2></div>
+ <div class="battlehead"><div>${chapterMark(0)}<div class="kicker">${deploy?'Formation':g.study?'Field study':'The Ruined Academy'} · ${levels[g.level][0]} ${g.chart?'· '+g.chart:''}</div><h2>${rooms[g.key][0]}</h2></div>
  <div class="round">${deploy?'Deploy':'Round '+v.round}</div>
- <div class="actions">${g.study?btn(g.spar?'spar:'+g.spar:g.lesson==='disk'?'disk':'study','Restart','mini')+btn('menu','Exit','mini'):btn(deploy?'backmap':'retreat',deploy?'Back':'Withdraw','mini')}${!deploy?btn('pass','End round','mini'):''}</div></div>
+ <div class="actions">${!g.study&&!guidance?btn('advice','Show tips','mini'):''}${g.study?btn(g.spar?'spar:'+g.spar:g.lesson==='disk'?'disk':'study','Restart','mini')+btn('menu','Exit','mini'):btn(deploy?'backmap':'retreat',deploy?'Back':'Withdraw','mini')}${!deploy?btn('pass','End round','mini'):''}</div></div>
  <div class="arena"><aside><div class="kicker">Scholars</div>${team}</aside>
  <section class="middle">${board(v,preview)}<div class="legend">${deploy?'':v.key==='mirror'?'<span class="brass">◇ Pair here</span>':v.key==='choir'?'<span class="brass">Aim for sum 0</span>':v.enemies.some(e=>e.name==='Binder')?'<span class="brass">◆ Anchor</span>':''}<span>○ Move</span><span class="red">▧ Intent</span><span class="brass">${v.old?'◎ Echo now':'◌ Echo next'}</span></div></section>
  <aside><div class="kicker">Enemy intent</div>${enemies||'<p>All foes down</p>'}
  ${foes(v).some(e=>codex[e.name])?btn('rules',icon('book')+'Enemy rules','mini rules'):''}
  ${!deploy&&foes(v).length&&trials.includes(v.key)?`<div class="tip"><b>${v.enemies[0].intent.low?'Phase II':'Phase I'}</b><p>${v.key==='choir'?(v.enemies[0].intent.low?'Pair +1 with −1. Avoid 0 when balanced.':'Sum to zero to deal 7 through guard.'):(living(v).length===1?'Take the axis to return 4.':'Pair across the gold line to return 4 per pair.')}</p></div>`:''}
  ${v.level===2&&v.round>=4?'<p class="red">Ordeal · +1 strain and enemy guard at reveal</p>':''}
- ${g.study?practicePanel(v):''}
+ ${g.study?practicePanel(v):coach(v,deploy)}
  ${v.old?`<div class="tip brass">The double line rings for 3 this round.${v.fresh?' The dashed shape rings next round.':''}</div>`:v.fresh?'<div class="tip brass">The dashed outline rings next round.</div>':''}
  ${deploy?`<p>${rooms[g.key][4]}</p>`:`<div class="forecast">${btn('forecast',icon('eye')+'Forecast','mini '+(forecast?'active':''))}${forecast?`<small>If the round ends now</small><p>${living(v).map(t=>{let u=preview.team[t.k];return (t.hp!==u.hp||u.out||u.p!==t.p||u.strain!==t.strain)?t.name+' · '+(u.out||!u.hp?'Falls':u.hp+' HP'+(u.p!==t.p?' at '+coord(u.p):'')+(u.strain!==t.strain?' · '+u.strain+' strain':'')):''}).filter(Boolean).join('<br>')||'No projected losses.'}</p>`:''}</div>`}
  </aside></div>
- <section class="controls"><div class="line"><strong>${h.name} · ${roles[h.k]}</strong><span class="instruction" aria-live="polite">${prompt(v)}</span>${btn('undo','Undo','mini',deploy||!draft.length&&!mode)}</div>
+ <section class="controls">${!g.study&&v.team.some(body)?`<div class="lastBell">† ${v.team.filter(body).map(t=>t.name+' · rescue by round '+t.until).join(' / ')}. Carry from an adjacent square for 1 ration, or win this round.</div>`:''}<div class="line"><strong>${h.name} · ${roles[h.k]}</strong><span class="instruction" aria-live="polite">${prompt(v)}</span>${btn('undo','Undo','mini',deploy||!draft.length&&!mode)}</div>
  <div class="skillbar">${deploy?'<p>Choose a scholar, then an empty lit point. All four can act in any order.</p>':skills}
  ${btn(deploy?'reveal':'commit',deploy?'Begin battle':draft.length?'Commit':'Pass turn','gold',!!mode)}</div>
  ${!deploy?`<small class="latest">${v.log.slice(0,2).join('  /  ')}</small>`:''}</section></main>`
 }
+let lesson=null,inTower=false
+function startLesson(part,index=0){
+ lesson={part,index}
+ close();menu=false;draw()
+ if(index===0)window.scrollTo(0,0)
+}
+function teach(){
+ const {part,index}=lesson,m=model(part,index)
+ g=m.g;selected=m.k;mode=m.mode;draft=[];targets=[]
+ const next=m.list[index]
+ if(!next)return `<main class="wrap short"><div class="panel ending">${seal()}<div class="kicker">Lesson ${part+1} complete</div><h1>${part?'You heard the second bell':'Four lamps still lit'}</h1><p>${part?'A construction hurts enemies now and everyone on its old mark next round. You moved both endpoints and let the floor do the work.':'You used three attacks before the Scribe could act. A red mark is a warning. You have time to change the outcome.'}</p><div class="actions">${part?btn(saved?'resume':'new',saved?'Continue Chapter I':'Begin Chapter I','gold'):btn('lesson:1','Next · Learn the echo','gold')}${btn('lesson:'+part,'Retry')+btn('menu','Title screen')}</div></div></main>`
+ const [title,why,how,action]=next
+ const v=copy(g);E.resolve(v)
+ const skill=action.startsWith('skill:')?action.split(':')[1]:mode
+ const people=living(g).map(h=>scholar(h,v.team[h.k])).join('')
+ return `<main class="classroom"><div class="line"><div class="kicker">First steps · ${part?'2 of 2 · The echo':'1 of 2 · A safe turn'}</div>${btn('menu','Exit lesson','mini')}</div>
+ <div class="studygrid"><div class="middle">${board(g,v)}<div class="legend"><span>○ Walk</span><span class="red">▧ Danger</span><span class="brass">◎ Echo</span></div></div>
+ <aside><div class="meter">${m.list.map((_,i)=>`<i class="${i<=index?'lit':''}"></i>`).join('')}</div><h2>${title}</h2><p>${why}</p><div class="direction" aria-live="polite">${how}</div>
+ <div class="lessonbar">${skill?btn('skill:'+skill,skill,mode?'active':''):''}${action==='commit'?btn('commit','Commit','gold'):''}</div>
+ <div class="pupils">${people}</div><div class="actions">${btn('previous','Back','mini',!index)+btn('lesson:'+part,'Restart','mini')+btn('menu','Skip lesson','mini')}</div>
+ </aside></div></main>`
+}
+function highlight(){
+ const m=lesson.part?echo:drills,expected=m[lesson.index]?.[3]
+ if(!expected)return
+ for(const t of app.querySelectorAll('[data-a]')){
+  if(t.dataset.a===expected)t.classList.add('beacon')
+  else if(!['previous','lesson','menu'].includes(t.dataset.a.split(':')[0]))t.tabIndex=-1
+ }
+}
+function coach(v,deploy){
+ if(v.study||!guidance)return ''
+ const e=foes(v)[0],focus=v.team[selected]
+ let tip=deploy?'Your formation is ready. You can leave it as it is. Press Begin battle to see the enemy’s plan.':
+  !e?'Commit to finish the room. Wounds and old echoes still resolve.':
+  v.old?.cells.includes(focus.p)?'The old gold echo will hit this scholar for 3. Move out of the mark or use Brace.':
+  v.key==='drill'?'Try Plumb, Thrust and Lancet on the Scribe. Commit each strike separately. Select Ysra or Maud to change the order.':
+  v.key==='ward'?'Kill a Leech before it bites. Use Clamp or Integral on anyone who starts bleeding. After victory, return safely to bank the folio.':
+  v.key==='boss'?'Odd rounds name two scholars. Put their line through the Rector. Even rounds reward standing within 2 of a friend.':
+  'Try a plan, then check Forecast. Undo is free until you commit. The red marks are where attacks will land.'
+ return `<div class="tip tutor">${tip} ${btn('advice','Hide tips','mini')}</div>`
+}
+let guidance=true
+let inLibrary=false
+const library=atlas({app,btn,portrait,flash,tone,exit:()=>{inLibrary=false;menu=true;draw();window.scrollTo(0,0)}})
+function openLibrary(){inTower=false;inLibrary=true;close();library.open()}
+const tower=cathedral({openLibrary,app,btn,portrait,hp,flash,tone,faculty:()=>saved?.won?party(saved):null,exit:()=>{inTower=false;menu=true;draw();window.scrollTo(0,0)}})
+
+
 function draw(){
+ if(lesson){
+  document.body.className=prefs.motion?'learning':'learning still'
+  app.innerHTML=teach();highlight();return
+ }
  document.body.className=[menu?'opening':'',prefs.motion?'':'still',prefs.large?'large':'',prefs.flash?'':'noflash'].join(' ')
  app.innerHTML=menu?title():top()+({hall,map:mapPage,battle,deploy:battle,result,ending:result}[g.page]())
  if(!menu&&g.prompts?.length&&!modal.open)show('strain')
@@ -335,7 +414,8 @@ function choose(p){
  if(E.constructs.includes(mode)){tone(440);tone(660,.14,1)}else tone(260)
  mode='';targets=[];draw()
 }
-async function finish(skip=false){
+let casualties=[]
+async function finish(skip=false,accepted=false){
  const v=copy(g),frames=capture(v),r=v.round
  if(!skip)plan(v)
  if(v.study&&!v.spar&&!skip){
@@ -350,6 +430,8 @@ async function finish(skip=false){
  if(skip||!draft.length)v.stats.passes++
  E.commit(v,skip?null:selected)
  E.record(v,null)
+ casualties=v.team.filter((t,i)=>t.dead&&!g.team[i].dead).map(t=>t.name)
+ if(!accepted&&!v.study&&casualties.length)return show('fatal',Number(skip))
  g=v
  save()
  try{await animate(frames,portrait,tone,prefs)}finally{reset();draw()}
@@ -368,7 +450,9 @@ function book(){
  <p>Ivory rings identify allies, red diamonds identify enemies. Striped marks are danger. Read the intent panel to distinguish a fixed attack from a tether that follows you. The small bars beneath HP track strain. At six, choose a response.</p></details>
  <details><summary>Field study · Two ways to win</summary><p>Practice starts on the Triangle path. Restart with Compass to try Orbit, Compass, Integral, Fulcrum and Partition together. Select scholars in the order shown in the hints. Use Commit after each scholar. All twelve new techniques are available in either lesson.</p></details>
  <details><summary>Constructions and echoes</summary><p>Triangulate selects the Surveyor and two friends. Sightline joins the Surveyor to a friend. The first strike only hits enemies. One construction per round. The dashed outline stays behind. Next round its double line rings for 3 against everyone inside or on an edge. Move clear, Brace, or push an enemy in.</p><p>Guard absorbs up to 6 damage and expires after the round. Bleeding ignores guard. Vow redirects a direct hit, including a bite, before guard applies.</p></details>
- <details><summary>Rescue, recovery and retreat</summary><p>Reach an orthogonally adjacent fallen ally by the end of the following round. Carry costs a technique and one ration. Victory rescues for free. A rescued scholar suffers Fracture (−3 maximum HP) and must rest or visit the Infirmary. On the next trip together a rescuer and patient share one free Bond swap within 3.</p><p>At cleared exits you can return safely. Withdrawing during combat sacrifices cargo. A wipe permanently kills the entire expedition. Resting reserves heal completely. Travelers regain 4 HP and lose 1 strain at home. Clear two rooms in a trip to earn a field mark.</p></details>
+ <details><summary>Faculty, death and afflictions</summary><p>The Academy reserves twelve chairs. Recruit for 2 silver or change the active member of a class. Positive traits grant guard at reveal. Death is permanent and recorded in the Memorial. A carried patient can develop Tremor. A free rescue at victory can leave Nightmares. Surviving a bonded friend can cause Grief. At six strain choose a response. One affliction lasts until cured for 3 silver, even through rest.</p></details>
+ <details><summary>The evening coach and the Chapel</summary><p>At the University, Recruitment offers two novices per discipline for 2 silver each. Change lets you release reserves. Every scholar has a trait. A break at 6 strain, a rescue or the loss of a bonded companion can leave one lasting affliction. Treat it from the roster for 3 silver. The Memorial records those who never came back.</p></details>
+ <details><summary>Rescue, recovery and retreat</summary><p>Reach an orthogonally adjacent fallen ally by the end of the following round. Carry costs a technique and one ration. Victory rescues for free. A rescued scholar suffers Fracture (−3 maximum HP) and must rest or visit the Infirmary. On the next trip together a rescuer and patient share one free Bond swap within 3.</p><p>At cleared exits you can return safely. Withdrawing during combat sacrifices cargo. A wipe kills everyone still on the board. Carried scholars survive. Resting reserves heal completely. Travelers regain 4 HP and lose 1 strain at home. Clear two rooms in a trip to earn a field mark.</p></details>
  <details><summary>The Rector of Measures</summary><p>Each seal reduces incoming damage by 1. Echoes remove a seal before damage. On odd rounds, align the named pair through the Rector to shatter a seal and deal 4. The line tracks until your party finishes acting. At half health or below a perpendicular line joins it. On even rounds stay within 2 of a friend to survive Census. Every fourth round adds strain. Starting round 7 everyone gains strain on reveal.</p></details>
  <details><summary>Field notes · An edge counts</summary><div id="lab"></div></details>
  <details><summary>Field notes · An accelerating wound</summary><div id="wound"></div></details>
@@ -394,6 +478,8 @@ function wound(reset=false){
 function show(id,n){
  overlay=id
  let content=''
+ modal.classList.toggle('readingDesk',id==='story')
+ if(id==='story')content=tale.read(btn,n)
  if(id==='book')content=book()
  if(id==='arena')content=arena()
  if(id==='rules')content='<h2>Enemy rules</h2>'+g.enemies.filter(e=>codex[e.name]).map(e=>`<article class="entry">${portrait(e)}<div><strong>${e.name}</strong><p>${codex[e.name]}</p></div></article>`).join('')
@@ -403,24 +489,41 @@ function show(id,n){
  if(id==='settings')content=`<h2>Settings</h2>${Object.entries({music:'Music',sound:'Effects',motion:'Motion',flash:'Pulses',large:'Large text'}).map(([k,label])=>`<div class="line">${label}${btn('option:'+k,prefs[k]?'On':'Off','mini '+(prefs[k]?'active':''))}</div>`).join('')}<p>${blocked?'Saving is unavailable in this browser.':'Progress saves in this browser after each commitment.'}</p>${saved?btn('erase','New campaign','red'):''}`
  if(id==='erase')content='<h2>Start over?</h2><p>This replaces your local campaign, including its roster and memorial.</p>'+btn('new','Replace campaign','gold')
  if(id==='pass')content='<h2>End the round?</h2><p>Skip all remaining activations and discard any uncommitted plans.</p>'+btn('confirmPass','Resolve round','gold')
- if(id==='retreat')content=`<h2>Withdraw?</h2><p>${g.stock?'Spend a ration and keep '+Math.floor(g.loot/2)+' silver and '+Math.floor(g.papers/2)+' folios.':'Leave all silver and folios behind.'} Fallen scholars without an adjacent standing companion will die. Uncommitted plans are discarded.</p>${btn('flee','Withdraw','gold')}`
- if(id==='swap')content=`<h2>${roles[n]}s</h2>${g.roster.filter(h=>h.k===n).map(h=>`<div class="line">${row(h)}${h.rest?btn('heal:'+h.id,'Treat · 3','mini',g.silver<3):btn('assign:'+h.id,g.picked[n]===h.id?'Selected':'Select','mini',g.picked[n]===h.id)}</div>`).join('')}${btn('hire:'+n,'Recruit · 2 silver','',g.roster.filter(h=>!h.rest).length>=8||g.silver<2)}`
+ if(id==='retreat')content=`<h2>Withdraw?</h2><p>${g.stock?'Spend a ration and keep '+Math.floor(g.loot/2)+' silver and '+Math.floor(g.papers/2)+' folios.':'Leave all silver and folios behind.'} Fallen scholars without an adjacent standing companion will die. ${g.team.filter(t=>body(t)&&!living(g).some(u=>E.dist(u.p,t.p)===1)).map(t=>t.name+' will die.').join(' ')} Uncommitted plans are discarded.</p>${btn('flee','Withdraw','gold')}`
+ if(id==='swap')content='<h2>'+roles[n]+'s</h2>'+g.roster.filter(h=>h.k===n).map(h=>'<article class="candidate">'+row(h)+F.details(h)+staffActions(h)+'</article>').join('')+btn('tab:Recruitment','Visit recruitment','gold')
+ if(id==='release')content='<h2>Release '+g.roster.find(h=>h.id===n).name+'?</h2><p>This reserve leaves permanently with all earned experience.</p>'+btn('dismiss:'+n,'Release from service','red')
+ if(id==='fatal')content='<h2>The last bell</h2><p class="red">'+casualties.join(', ')+' · permanent death</p><p>Go back to change your plan or accept the loss. Victory rescues fallen scholars before the deadline.</p>'+btn('close','Reconsider','gold')+btn('accept:'+n,'Accept loss')
  if(id==='ossuary')content='<h2>Who opens the tomb?</h2>'+living(g).map(h=>btn('open:'+h.k,h.name+' · '+h.strain+' strain','choice')).join('')
  if(id==='strain'){
   let h=living(g).find(t=>t.id===g.prompts[0])
-  content=`<h2>${h.name} breaks</h2><p>Strain has reached 6. Choose a response until the expedition ends.</p>
+  content=`<h2>${h.name} breaks</h2><p>Strain has reached 6. Choose a response until the expedition ends.</p>${g.study?'':h.affliction?'Your existing affliction remains.':'Detachment leaves Despair. Fixation leaves Grief. A Chapel cure costs 3 silver.'}
   ${btn('detach','Detachment · one extra step, half healing from others','choice')}
   <p>Fixation grants 2 guard at reveal within 2 of a companion. Otherwise move just one step.</p>
   ${living(g).filter(t=>t!==h).map(t=>btn('fix:'+t.id,'Fixate on '+t.name,'choice')).join('')}`
  }
  modal.innerHTML=(id==='strain'?'':tool('close','close','Close'))+content
  if(!modal.open){modal.showModal();modal.scrollTop=0}
+ if(id==='story')modal.scrollTop=0
  if(id==='book'){lab(true);wound(true)}
 }
 function close(){modal.close();overlay=''}
 function click(a){
  let [s,b,i]=a.split(':'),n=Number(b)
+ if(inLibrary)return library.click(b,i)
+ if(s==='library3')return openLibrary()
+ if(inTower)return tower.click(b,i)
+ if(s==='cathedral'){inTower=true;close();tower.open();return}
+ if(s==='lesson')return startLesson(n)
+ if(lesson){
+  if(['resume','new','menu'].includes(s))lesson=null
+  else if(s==='previous')return startLesson(lesson.part,Math.max(0,lesson.index-1))
+  else if((lesson.part?echo:drills)[lesson.index]?.[3]===a){
+   lesson.index++;tone(440);draw();return
+  }else return flash('Follow the glowing outline. You can go back or leave at any time.')
+ }
+ if(s==='advice'){guidance=!guidance;draw();return}
  if(busy()){if(s==='skip')cancelFx();return}
+ if(s==='story')return show('story',n)
  if(s==='rules'||s==='arena')return show(s)
  if(s==='pace'){practiceLevel=n;return show('arena')}
  if(s==='spar'){
@@ -463,6 +566,8 @@ function click(a){
   return draw()
  }
  if(s==='forecast'){forecast=!forecast;return draw()}
+ if(s==='release')return show('release',n)
+ if(s==='accept'){close();return finish(!!n,true)}
  if(s==='commit')return finish()
  if(s==='confirmPass'){close();return finish(true)}
  close()
@@ -471,7 +576,9 @@ function click(a){
  case 'level':g.level=n;break
  case 'tab':tab=b;break
  case 'assign':g.picked[h.k]=h.id;break
- case 'hire':g.silver-=2;g.picked[n]=E.recruit(g,n).id;break
+ case 'hire':if(E.hire(g,n)){tab='Roster';flash('Appointment accepted · '+party(g)[Math.floor(n/2)].name)}break
+ case 'dismiss':E.retire(g,n);break
+ case 'absolve':E.absolve(g,h);break
  case 'heal':g.silver-=h.fracture?3:2;h.fracture=h.rest=false;h.max=E.max[h.k];h.hp=Math.min(h.max,h.hp+6);break
  case 'calm':g.silver-=2;h.strain=0;break
  case 'variant':party(g)[n].alt=!party(g)[n].alt;break
@@ -487,7 +594,7 @@ function click(a){
  case 'walk':g.stage++;break
  case 'open':g.loot+=3;E.stricken(g,g.team[n],2);g.stage++;break
  case 'fix':case 'detach':{
-  let t=g.team.find(u=>u.id===g.prompts.shift());t.response=s==='fix'?'Fixation':'Detachment';t.fix=n;break}
+  E.respond(g,s==='fix'?'Fixation':'Detachment',n);break}
  case 'next':if(E.onward(g))break
  case 'home':E.returnHome(g);tab='Roster';break
  case 'flee':E.retreat(g);tab='Roster';break
@@ -505,6 +612,9 @@ modal.oninput=()=>wound()
 modal.onpointermove=e=>{if(e.buttons&&e.target.closest('#model')&&e.target.dataset.a?.startsWith('lab:'))click(e.target.dataset.a)}
 document.addEventListener('keydown',e=>{
  if(busy()){if(['Escape',' '].includes(e.key)){e.preventDefault();cancelFx()}return}
+ if(inLibrary)return library.hotkey(e)
+ if(inTower)return tower.hotkey(e)
+ if(lesson){if(e.key==='Escape')click('menu');return}
  if(menu||modal.open||!['battle','deploy'].includes(g.page))return
  if(e.key==='Escape')click('undo')
  if(/^[1-4]$/.test(e.key))pick(Number(e.key)-1)

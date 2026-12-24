@@ -1,0 +1,98 @@
+.chapters .third{background:linear-gradient(90deg,#0e1a30ea,#0713209c),url(library.png) center 40%/cover;border-color:#8aaedf;color:#dbeaff}
+.archive:before{background:linear-gradient(#061019c9,#030910e8),url(library.png) center/cover}
+.archive.front:before{background:linear-gradient(90deg,#030911f5 4%,#061322bf 33%,transparent 70%),url(library.png) center/cover}
+.archive #app{max-width:1460px;margin:auto;padding:0 3vw 32px}
+.aHead,.aBar,.aModes,.aFloors,.aButtons,.aParty,.aHead>div{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.aHead,.aBar{justify-content:space-between}
+.aHead{padding:14px 0;border-bottom:1px solid var(--edge);margin-bottom:16px}
+.aIntro{max-width:510px;padding:7vh 0 0 3vw;text-shadow:0 2px 9px black}
+.aIntro h1{font-size:clamp(3rem,6vw,5.7rem);line-height:.98;margin:18px 0}
+.aIntro p,.aPanel p{font-size:1.12rem}
+.archive .verse{font:1.68rem/1.1 Book;color:#ebcf9d}
+.aModes{margin:16px 0}
+.aPanel,.aTable,.aKeys,.aEnemy{background:#08151ef0;border:1px solid var(--edge);padding:16px}
+.aPanel{max-width:760px;margin:6vh auto;padding:clamp(16px,4vw,50px)}
+.aPanel button{margin:4px 0}
+.aList button{display:flex;justify-content:space-between;width:100%}
+.aParty button{padding:6px 9px;text-align:left}
+.aParty .face{width:39px;height:39px}
+.aParty small,.aButtons small,.wTitle small{display:block;font: .86rem/1.25 Text;color:#bdd0cf}
+.aBar h2{margin:0;font-size:2.2rem}
+.aBrief{color:#f5e9cc;background:#15212ad9;border-left:3px solid var(--gold);padding:9px 13px;margin:12px 0;font-size:1.07rem}
+.aBrief strong{color:var(--gold);margin-right:9px}
+.aLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(215px,23%);gap:12px}
+.aTable{padding:10px;min-width:0;display:grid;align-content:center}
+.atlasBoards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1vw;justify-content:center}
+.twins{grid-template-columns:repeat(2,minmax(0,min(44%,40vh)))}
+.aWorld{padding:8px;text-align:center;border:1px solid color-mix(in srgb,var(--hue) 35%,transparent);background:linear-gradient(color-mix(in srgb,var(--hue) 9%,transparent),transparent)}
+.w1{--hue:#deb2fa}.w2{--hue:#ffcc7b}.w3{--hue:#86ccff}
+.aWorld.present{border-color:var(--hue)}
+.wTitle{font:1.7rem/1.05 Book;color:var(--hue);margin-bottom:9px}
+.aGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;width:100%;max-width:37vh;margin:auto}
+.archive .aTile{position:relative;border-radius:1px;min-width:0;min-height:0;aspect-ratio:1;width:100%;padding:0;background:color-mix(in srgb,var(--hue) 9%,#071019);border:1px solid color-mix(in srgb,var(--hue) 32%,transparent);color:var(--hue);font:clamp(1rem,2vw,2rem)/1 Text;box-shadow:none}
+.archive .aTile.redTile{background:repeating-linear-gradient(135deg,#572425 0 4px,#783834 4px 6px);border-color:#cc7166}
+.archive .aTile.can{border-color:#7ccdc7;color:#9bf5ea}
+.archive .aTile.linked,.archive .aTile:hover{box-shadow:inset 0 0 0 2px var(--hue);filter:brightness(1.45)}
+.aTile i,.aLegend i{border:1px dashed currentColor;opacity:.75;border-radius:50%;font-style:normal;padding:4% 12%}
+.aTile.lit:after{content:'';position:absolute;inset:9%;border-radius:50%;border:2px solid white;box-shadow:0 0 9px #ffefb999}
+.piece,.monster{border-radius:50%;width:80%;height:80%;display:grid;place-items:center;font:normal .78em Text;background:#102b38;border:1px solid #aaeae4;color:#d9fefc}
+.chosen .piece{background:#ffdfa0;color:#171108;border:2px solid white}
+.monster{color:#ffc4ad;border-color:#ff937a;background:#3f121b;border-radius:12%;font:1em Georgia}
+.archive .aTile.socket,.archive .aTile.struck{box-shadow:inset 0 0 0 2px gold;color:#ffd98b}
+.aLegend{text-align:center;color:#b2d2cf;font-size:.9rem;padding-top:10px}
+.aLegend i{padding:0 4px}
+.aFloors{justify-content:center;margin-bottom:9px}
+.aEnemy h3{font-size:1.8rem;margin:5px 0}
+.aEnemy p{margin:9px 0}.aEnemy details{margin-top:9px;color:#dfc694}
+.aKeys{grid-column:1/-1;padding:12px}
+.aHint,.aSafe{color:#a7e2dc}
+.aHint{margin-bottom:10px}.aHint strong{color:var(--gold)}
+.aButtons button{flex:auto;padding:7px;min-height:52px}
+.archive button.prompt{border:2px solid #fff1cd;box-shadow:0 0 10px #ffe7be33}
+.layered .aGrid{max-width:17vh;gap:1px}
+.layered .aTile{font-size:clamp(.75rem,1.9vh,1.35rem)}
+.layered .aWorld{padding:4px}.layered .wTitle{margin-bottom:0}
+@media(max-width:960px){
+ .aLayout{grid-template-columns:1fr}.aEnemy{grid-row:3}.aKeys{grid-row:2}
+ .aParty button{font-size:.9rem}.aParty .face{display:none}
+ .aWorld{padding:4px}.aGrid{gap:1px}
+ .archive #app{padding:0 2vw 15px}.aIntro{background:#04101ccc;padding:16px}
+ .aEnemy>small{display:none}
+}
+@media(max-width:650px){
+ .aBar h2{font-size:1.65rem}.aHead{margin-bottom:8px;padding:6px 0}.aHead .mini,.aFloors .mini{padding:4px 7px}
+ .aBrief,.aHint{font-size:.93rem}.aBrief{padding:6px;margin:6px 0}
+ .aLayout{gap:6px}.aTable,.aKeys{padding:6px}.wTitle{font-size:1.16rem}.wTitle small,.aWorld small{font-size:.7rem}
+ .aParty{gap:3px}.aParty button{font-size:.78rem;padding:4px}.aParty small{font-size:.69rem}
+ .aLegend{font-size:.76rem}.atlasBoards{gap:4px}.aWorld{padding:2px}
+ .twins{grid-template-columns:1fr 1fr}.aFloors{gap:3px}
+ .aButtons button{min-height:40px;font-size:.91rem;padding:4px}
+ .aButtons small{font-size:.74rem}.archive .aTile{font-size:.9rem}
+ .aIntro h1{font-size:2.9rem}
+}
+@media(max-height:850px) and (min-width:961px){
+ .aHead{margin-bottom:6px;padding:5px 0}.aBrief{margin:6px 0}
+ .layered .aGrid{max-width:15vh}.aKeys{padding:7px}.aTable{padding:6px}
+ .aEnemy{font-size:.92rem}.aButtons button{min-height:42px;padding:4px}
+}
+
+.compactRisk{display:none}.silenced{opacity:.65;text-decoration:line-through}
+@media(min-width:961px){
+ .layered .aGrid{max-width:clamp(95px,calc((100dvh - 558px)/3),178px)}
+ .layered .aTile{font-size:clamp(12px,1.6vh,22px)}
+ .aLayout:has(.layered) .aTable{padding:4px}
+ .layered .aWorld{padding:2px}
+ .layered .aWorld small{font-size:12px;line-height:1.05}
+ .aKeys{position:sticky;bottom:0;z-index:2}
+}
+@media(max-width:960px){
+ .compactRisk{display:block;color:var(--gold)}
+ .layered .aGrid{max-width:14vh}
+}
+
+
+.aFace{display:inline-block;background:url(folios.png) 0 0/300% 300%;width:84px;height:84px;border:1px solid var(--gold);border-radius:3px}
+.aEnemy .aFace{float:right;width:clamp(54px,5vw,78px);height:clamp(54px,5vw,78px);margin:0 0 8px 9px}
+.aEnemy .hp{clear:both}
+.aFace.witness{width:38px;height:38px}.aPanel>.aFace{margin-bottom:14px}
+@media(max-width:960px){.aParty .aFace{display:none}}
