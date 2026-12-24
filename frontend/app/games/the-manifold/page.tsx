@@ -116,7 +116,9 @@ export default function TheManifoldPage() {
         <p>
           Ivory rings mark allies and red diamonds mark enemies. Read the intent panel to tell a fixed
           attack from a tether that follows you. The bars beneath HP track strain; at six, you choose a
-          response.
+          response. Keep two standing companions within 2 of whoever is about to break and they can take
+          hold instead — which virtue arrives is decided by the party&rsquo;s shape at that moment, never
+          by a roll.
         </p>
         <p>
           In the Cathedral each tile carries a column, row and floor, a climb costs one step, and{' '}

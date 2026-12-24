@@ -13,6 +13,21 @@ export const burdens={
  Despair:'No starting guard at half health or below.',
  Grief:'No starting guard when a companion has fallen.'
 }
+// The other side of a break. Afflictions are what reaching six strain does to a
+// scholar standing alone; these are what it does to one whose companions had
+// already closed ranks. Nothing here is rolled for — engine.tempered reads the
+// party's shape at the moment of the break and names exactly one of them, which
+// is the point: the geometry that is already the combat mechanic is also what
+// decides whether breaking ruins a scholar or tempers them.
+//
+// Deliberately NOT a cure. A virtue is taken INSTEAD of this expedition's
+// affliction; it does not clear one carried in from an earlier week. That still
+// costs 3 silver at the Chapel, and `scar` still refuses to overwrite.
+export const virtues={
+ Stalwart:'2 extra guard at reveal. Brace gives 1 more.',
+ Courageous:'Three steps instead of two, and healing from others arrives whole.',
+ Focused:'1 guard at reveal to every companion within 2.'
+}
 export const types=Object.keys(gifts)
 export const legacy=h=>h.trait||['Resolute','Devoted','Defiant','Resolute','Watchful','Patient','Vigilant','Devoted'][h.id%8]
 export function background(h){
@@ -29,7 +44,10 @@ export function spirit(h,round,fallen){
  h.guard=Math.min(6,h.guard+(boost[h.trait]||0))
  if(h.affliction==='Nightmares'&&round===1||h.affliction==='Despair'&&hurt||h.affliction==='Grief'&&fallen)h.guard=0
 }
-export const brace=(h,n)=>h.affliction==='Tremor'?n-2:h.affliction==='Nightmares'?n-1:n
+// Subtract, then add. A scholar can carry an affliction from an earlier week
+// and be tempered in this one, so the two are composed rather than chosen
+// between — the old ternary could only ever report one of them.
+export const brace=(h,n)=>n-(h.affliction==='Tremor'?2:h.affliction==='Nightmares'?1:0)+(h.response==='Stalwart'?1:0)
 export function scar(h,kind){
  if(!h.affliction)h.affliction=kind
 }

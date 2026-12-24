@@ -450,8 +450,8 @@ function book(){
  <p>Ivory rings identify allies, red diamonds identify enemies. Striped marks are danger. Read the intent panel to distinguish a fixed attack from a tether that follows you. The small bars beneath HP track strain. At six, choose a response.</p></details>
  <details><summary>Field study · Two ways to win</summary><p>Practice starts on the Triangle path. Restart with Compass to try Orbit, Compass, Integral, Fulcrum and Partition together. Select scholars in the order shown in the hints. Use Commit after each scholar. All twelve new techniques are available in either lesson.</p></details>
  <details><summary>Constructions and echoes</summary><p>Triangulate selects the Surveyor and two friends. Sightline joins the Surveyor to a friend. The first strike only hits enemies. One construction per round. The dashed outline stays behind. Next round its double line rings for 3 against everyone inside or on an edge. Move clear, Brace, or push an enemy in.</p><p>Guard absorbs up to 6 damage and expires after the round. Bleeding ignores guard. Vow redirects a direct hit, including a bite, before guard applies.</p></details>
- <details><summary>Faculty, death and afflictions</summary><p>The Academy reserves twelve chairs. Recruit for 2 silver or change the active member of a class. Positive traits grant guard at reveal. Death is permanent and recorded in the Memorial. A carried patient can develop Tremor. A free rescue at victory can leave Nightmares. Surviving a bonded friend can cause Grief. At six strain choose a response. One affliction lasts until cured for 3 silver, even through rest.</p></details>
- <details><summary>The evening coach and the Chapel</summary><p>At the University, Recruitment offers two novices per discipline for 2 silver each. Change lets you release reserves. Every scholar has a trait. A break at 6 strain, a rescue or the loss of a bonded companion can leave one lasting affliction. Treat it from the roster for 3 silver. The Memorial records those who never came back.</p></details>
+ <details><summary>Faculty, death and afflictions</summary><p>The Academy reserves twelve chairs. Recruit for 2 silver or change the active member of a class. Positive traits grant guard at reveal. Death is permanent and recorded in the Memorial. A carried patient can develop Tremor. A free rescue at victory can leave Nightmares. Surviving a bonded friend can cause Grief. At six strain choose a response. One affliction lasts until cured for 3 silver, even through rest. A scholar who breaks with two standing companions within 2 can take hold instead — Stalwart, Courageous or Focused, decided by the moment rather than by chance, and no affliction follows.</p></details>
+ <details><summary>The evening coach and the Chapel</summary><p>At the University, Recruitment offers two novices per discipline for 2 silver each. Change lets you release reserves. Every scholar has a trait. A break at 6 strain, a rescue or the loss of a bonded companion can leave one lasting affliction. Treat it from the roster for 3 silver. Keeping two companions within 2 of someone near breaking turns the break into a virtue instead, which costs nothing and lasts the expedition. The Memorial records those who never came back.</p></details>
  <details><summary>Rescue, recovery and retreat</summary><p>Reach an orthogonally adjacent fallen ally by the end of the following round. Carry costs a technique and one ration. Victory rescues for free. A rescued scholar suffers Fracture (−3 maximum HP) and must rest or visit the Infirmary. On the next trip together a rescuer and patient share one free Bond swap within 3.</p><p>At cleared exits you can return safely. Withdrawing during combat sacrifices cargo. A wipe kills everyone still on the board. Carried scholars survive. Resting reserves heal completely. Travelers regain 4 HP and lose 1 strain at home. Clear two rooms in a trip to earn a field mark.</p></details>
  <details><summary>The Rector of Measures</summary><p>Each seal reduces incoming damage by 1. Echoes remove a seal before damage. On odd rounds, align the named pair through the Rector to shatter a seal and deal 4. The line tracks until your party finishes acting. At half health or below a perpendicular line joins it. On even rounds stay within 2 of a friend to survive Census. Every fourth round adds strain. Starting round 7 everyone gains strain on reveal.</p></details>
  <details><summary>Field notes · An edge counts</summary><div id="lab"></div></details>
@@ -496,7 +496,8 @@ function show(id,n){
  if(id==='ossuary')content='<h2>Who opens the tomb?</h2>'+living(g).map(h=>btn('open:'+h.k,h.name+' · '+h.strain+' strain','choice')).join('')
  if(id==='strain'){
   let h=living(g).find(t=>t.id===g.prompts[0])
-  content=`<h2>${h.name} breaks</h2><p>Strain has reached 6. Choose a response until the expedition ends.</p>${g.study?'':h.affliction?'Your existing affliction remains.':'Detachment leaves Despair. Fixation leaves Grief. A Chapel cure costs 3 silver.'}
+  let held=E.tempered(g,h)
+  content=`<h2>${h.name} ${held?'holds':'breaks'}</h2><p>Strain has reached 6. Choose a response until the expedition ends.</p>${held?`<p class="brass">Two companions stand within 2. ${h.name} can take hold instead of breaking, and no affliction follows.</p>${btn('temper',held+' · '+F.virtues[held],'choice gold')}<p>Or break anyway:</p>`:''}${g.study?'':h.affliction?'Your existing affliction remains.':'Detachment leaves Despair. Fixation leaves Grief. A Chapel cure costs 3 silver.'}
   ${btn('detach','Detachment · one extra step, half healing from others','choice')}
   <p>Fixation grants 2 guard at reveal within 2 of a companion. Otherwise move just one step.</p>
   ${living(g).filter(t=>t!==h).map(t=>btn('fix:'+t.id,'Fixate on '+t.name,'choice')).join('')}`
@@ -595,6 +596,12 @@ function click(a){
  case 'open':g.loot+=3;E.stricken(g,g.team[n],2);g.stage++;break
  case 'fix':case 'detach':{
   E.respond(g,s==='fix'?'Fixation':'Detachment',n);break}
+ // Recomputed here rather than passed through the button id: the id is a string
+ // from the DOM and `respond` validates it anyway, so naming the virtue twice
+ // would just create two places for it to disagree.
+ case 'temper':{
+  const breaking=living(g).find(t=>t.id===g.prompts[0])
+  E.respond(g,E.tempered(g,breaking));break}
  case 'next':if(E.onward(g))break
  case 'home':E.returnHome(g);tab='Roster';break
  case 'flee':E.retreat(g);tab='Roster';break

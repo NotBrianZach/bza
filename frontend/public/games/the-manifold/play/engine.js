@@ -1,4 +1,4 @@
-import {applicant,spirit,scar,brace} from './faculty.js'
+import {applicant,spirit,scar,brace,virtues} from './faculty.js'
 import {advance,migrate,prepare,techniques} from './disciplines.js'
 import {extraRooms,visitors,trials,rooted,pattern,health} from './encounters.js'
 import * as V from './space.js'
@@ -73,6 +73,30 @@ export function spar(key,level=1){
  return g
 }
 export const stricken=(g,h,n)=>{if(h.hp<=0||h.response)return;h.strain=Math.min(6,h.strain+n);if(h.strain===6&&!g.prompts.includes(h.id))g.prompts.push(h.id)}
+// Which virtue, if any, a breaking scholar has earned — or null, which is the
+// ordinary case and leaves the break exactly as punishing as it was.
+//
+// Two standing companions within 2, because that is the distance this game
+// already means by "near": `near()` uses it, Fixation reads it, the Close Hall
+// chart rewards it. One companion is not a rank; requiring two makes the virtue
+// something the player spends a turn arranging rather than something that
+// happens to be true.
+//
+// Read at the moment of the break and never re-read, so the answer cannot drift
+// between the prompt appearing and the player choosing — `respond` validates
+// against a second call, which is only sound because nothing between those two
+// moments can move a piece. If a future chapter lets enemies act mid-prompt,
+// cache this on the prompt instead.
+//
+// The order of the three is the order of urgency, not of value: a companion
+// already down outranks your own wounds, and both outrank a clean break.
+export function tempered(g,h){
+ if(!h||h.hp<=0)return null
+ if(living(g).filter(t=>t!==h&&dist(t.p,h.p)<=2).length<2)return null
+ if(g.team.some(t=>!t.hp||t.out))return 'Courageous'
+ if(h.hp*2<=h.max)return 'Stalwart'
+ return 'Focused'
+}
 export const guard=(h,n)=>h.guard=Math.min(6,h.guard+n)
 const near=(g,h)=>living(g).some(t=>t!==h&&dist(t.p,h.p)<=2)
 function sorted(g){return living(g).sort((a,b)=>a.id-b.id)}
@@ -91,6 +115,8 @@ export function reveal(g){
   if(h.path==='Cartographer'&&g.old)for(let t of live)if(g.old.cells.includes(t.p))guard(t,2)
   if(h.path==='Bastion')for(let t of live)if(t!==h&&sq(t.p,h.p)<=2)guard(t,2)
   if(h.response==='Fixation'&&live.find(t=>t.id===h.fix&&dist(h.p,t.p)<=2))guard(h,2)
+  if(h.response==='Stalwart')guard(h,2)
+  if(h.response==='Focused')for(let t of live)if(t!==h&&dist(t.p,h.p)<=2)guard(t,1)
   if(g.key==='boss'&&g.round>=7)stricken(g,h,1)
  }
  if(g.chart==='Close Hall')for(let group of [live,foes(g)])for(let h of group)if(group.some(t=>t!==h&&dist(t.p,h.p)<=2))guard(h,1)
@@ -143,7 +169,7 @@ export function intent(g,e){
  return i
 }
 export function steps(g,h){
- let n=h.response==='Detachment'?3:h.response==='Fixation'&&!living(g).some(t=>t.id===h.fix&&dist(h.p,t.p)<=2)?1:2
+ let n=h.response==='Detachment'||h.response==='Courageous'?3:h.response==='Fixation'&&!living(g).some(t=>t.id===h.fix&&dist(h.p,t.p)<=2)?1:2
  return space.reach(read(h.p),n,p=>at(g,write(p))).map(write)
 }
 function shove(g,h,t,n){
@@ -482,7 +508,17 @@ export function absolve(g,h){
 export function respond(g,choice,friend){
  const t=living(g).find(h=>h.id===g.prompts[0])
  if(!t)return
+ // A virtue has to be the one this break actually earned. The modal only offers
+ // the earned one, but `respond` is also the seam a save editor or a stale
+ // click reaches, and the two afflictions are strictly worse than any virtue —
+ // so an unvalidated string here would let anyone take Stalwart every time and
+ // quietly delete the cost of breaking.
+ if(virtues[choice]&&choice!==tempered(g,t))return
  g.prompts.shift();t.response=choice;t.fix=friend
+ if(virtues[choice]){
+  log(g,t.name+' holds · '+choice+'.')
+  return
+ }
  if(!g.study){
   scar(t,choice==='Fixation'?'Grief':'Despair')
   log(g,t.name+' · '+t.affliction+' until treated at the Chapel.')

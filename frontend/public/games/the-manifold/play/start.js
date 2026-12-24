@@ -1,5 +1,5 @@
 // Keep the entry point and its module graph on the same release.
-import('./main.js?v=8').catch(error=>{
+import('./main.js?v=9').catch(error=>{
  const app=document.querySelector('#app')
  const card=document.createElement('main')
  card.className='wrap short panel'
