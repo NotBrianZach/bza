@@ -10,6 +10,29 @@ import { saveLocalBook, saveBookContent } from '@/lib/localStorage'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 
 const HIDDEN_KEY = 'bza-classics-hidden'
+
+/**
+ * How many covers the quickstart shows before you ask for the rest.
+ *
+ * THIS SECTION WAS SETTING THE LENGTH OF THE WHOLE HOME PAGE. Expanded is the
+ * default and there are 25 classics, each a full card with a cover, a blurb and
+ * an Add button — measured against production on 2026-12-24, a signed-out home
+ * page came to 3,907px on desktop and 12,572px at 390px wide, and the Play and
+ * Socialize bands were the LAST ~200px of it. A visitor scrolled past two dozen
+ * book covers to find out that the games exist.
+ *
+ * Five, because the grid is `xl:grid-cols-5`: one full row at the widest
+ * breakpoint and no ragged last row at any of the others (5 / 2+2+1 / 3+2).
+ * A number chosen to look right in one layout would be a hole in the other
+ * four.
+ *
+ * NOT a replacement for the collapse above it. That is "I never want this",
+ * remembered in localStorage; this is "not all of it right now", which is the
+ * common case and should not need a preference. The two compose: collapsed
+ * hides the section, expanded shows five, and the button below shows the rest
+ * for this visit.
+ */
+const PREVIEW_COUNT = 5
 const classicIdKey = (slug: string) => `bza-classic-book-id-${slug}`
 const importTitle = (c: typeof CLASSICS[number]) => `${c.title} — ${c.subtitle}`
 
@@ -36,6 +59,10 @@ export default function ClassicLibrary({
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [bookIds, setBookIds] = useState<Record<string, number>>({})
   const [collapsed, setCollapsed] = useState(false)
+  /* Deliberately NOT persisted, unlike `collapsed`. "Show me all of them" is
+     about this visit, not a standing preference — a reader who expanded the
+     grid once should not get a 12,000px home page forever after. */
+  const [showAll, setShowAll] = useState(false)
 
   // Load collapsed preference
   useEffect(() => {
@@ -186,7 +213,7 @@ export default function ClassicLibrary({
             Timeless public domain texts — add any to your library.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-            {CLASSICS.map(classic => {
+            {(showAll ? CLASSICS : CLASSICS.slice(0, PREVIEW_COUNT)).map(classic => {
               const added = classic.slug in bookIds
               const loading = adding === classic.slug
               const err = errors[classic.slug]
@@ -245,6 +272,19 @@ export default function ClassicLibrary({
               )
             })}
           </div>
+          {/* One-way, and that is the point. There is no "show fewer" because
+              the collapse in the header already does that better — a second
+              control that re-hid the same cards would be the duplicate this
+              page has had to delete elsewhere. The count is in the label so
+              the button says what it costs rather than just "More". */}
+          {!showAll && CLASSICS.length > PREVIEW_COUNT && (
+            <button
+              onClick={() => setShowAll(true)}
+              className="mt-4 text-sm text-primary-600 dark:text-primary-400 hover:underline"
+            >
+              Show all {CLASSICS.length} classics →
+            </button>
+          )}
         </>
       )}
     </div>

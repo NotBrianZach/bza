@@ -1675,9 +1675,26 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
             clutter and got dropped. They are navigation now, so dropping
             "Learn" because nothing is due would remove the door to it — which
             is the problem this whole change exists to fix. An open band with no
-            content says so in a line instead. */}
+            content says so in a line instead.
+
+            THAT APPLIED TO EVERY BAND BUT ONE, AND THE EXCEPTION OUTLIVED ITS
+            REASON. This line read
+            `GROUPS.filter(g => g.id !== 'learn' || isAuthenticated === true)`,
+            which hid the Learn band from every signed-out visitor — the exact
+            thing the paragraph above argues against, one line below where it
+            says it. Measured against production on 2026-12-24: three bands
+            rendered signed out, Learn was not one of them, and /learn answers
+            200 without a session. So the concept map and the tutor had no door
+            on the home page for anybody who had not signed in yet, which is
+            precisely the reader who needs one.
+
+            The band is not empty for them either. `practice` is the only
+            section in it and that section is auth-gated, but a band is its
+            links as much as its sections — Practice, Tutor, Flashcards,
+            Concept map and RPG mode all render regardless, and `empty` covers
+            the rest. */}
         <div className="mb-8 divide-y divide-gray-200 dark:divide-gray-700 border-y border-gray-200 dark:border-gray-700">
-          {GROUPS.filter(g => g.id !== 'learn' || isAuthenticated === true).map(group => {
+          {GROUPS.map(group => {
             const open = openBand === group.id
             /* Kept as (config, node) pairs rather than bare nodes, because each
                one now needs its own heading and the heading comes from the
