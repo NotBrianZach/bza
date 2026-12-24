@@ -4,10 +4,10 @@
 --
 -- ── The game, and why it needs anything at all ────────────────────────────
 --
--- Every one of the eleven correlation games is the same exchange with different
+-- Every one of the eleven connection games is the same exchange with different
 -- answers to the six questions in `GamePieces`: your offering → a reading of it →
 -- a reply offering. Adding one of those is a data edit in
--- frontend/lib/correlate/games.ts and touches no schema.
+-- frontend/lib/connection/games.ts and touches no schema.
 --
 -- Common Thread is not one of those. It inverts the exchange. The partner lays
 -- two to four offerings that share one thing, and the player's move is *prose* —
@@ -25,7 +25,7 @@
 -- ── THE KEY CANNOT LIVE ON THE TURN ───────────────────────────────────────
 --
 -- The /play client reads `listen_turns` directly with `select('*')` under RLS —
--- see frontend/lib/queries/correlate.ts, which says so in its header and is right
+-- see frontend/lib/queries/connection.ts, which says so in its header and is right
 -- to: reads going straight to Supabase is the design of the whole query layer. A
 -- `commonality` column on `listen_turns` would therefore be in the browser from
 -- the moment the set was laid, and the game would be over before it started.
@@ -91,9 +91,9 @@
 
 alter table bza_public.listen_turns
   -- The set, ordered, as an array of the Offering shape in
-  -- frontend/lib/correlate/types.ts. Null on every turn of the other eleven
+  -- frontend/lib/connection/types.ts. Null on every turn of the other eleven
   -- games, and non-null is exactly what identifies a set-laying turn — see
-  -- `isSetTurn` in frontend/lib/correlate/puzzles.ts, which is the one place
+  -- `isSetTurn` in frontend/lib/connection/puzzles.ts, which is the one place
   -- that question is answered.
   add column if not exists set_offerings jsonb,
   -- The player's own words. Null on a set-laying turn and on every turn of the
@@ -159,7 +159,7 @@ create table if not exists bza_public.listen_puzzle_keys (
   -- THE SECRET. Written when the set is laid and never updated.
   commonality text not null,
   -- Which DJ laid it, so a set can be read back as somebody's taste rather than
-  -- as a roll. Matches the id in frontend/lib/correlate/djs.ts.
+  -- as a roll. Matches the id in frontend/lib/connection/djs.ts.
   setter text,
   created_at timestamptz not null default now()
 );

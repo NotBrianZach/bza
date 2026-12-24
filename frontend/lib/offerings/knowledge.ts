@@ -34,7 +34,7 @@
  * trade this section has already learned to care about (see artwork.ts).
  */
 
-import type { MediumId, Offering, Perceptible } from '@/lib/correlate/types'
+import type { MediumId, Offering, Perceptible } from '@/lib/connection/types'
 import { OfferingError, getJson, makeCache } from './shared'
 import { hasMostTokens } from './commons'
 
@@ -52,7 +52,7 @@ const PROVIDER = 'Wikipedia'
  * that wants a header asks for one per call, which is why that is possible.
  */
 const HEADERS = {
-  'User-Agent': 'AIReadAlong/1.0 (https://aireadalong.com) correlation-games',
+  'User-Agent': 'AIReadAlong/1.0 (https://aireadalong.com) connection-games',
 }
 
 export const KNOWLEDGE_SEARCH_LIMIT = 12
@@ -416,7 +416,7 @@ const SCOPES: Record<string, Scope> = {
    *
    * That is better coverage than the artwork catalogue manages for its own
    * medium, where nothing twentieth-century resolves at all (see
-   * `CATALOGUE_REACH` in lib/correlate/puzzles.ts, whose `scene` entry carries
+   * `CATALOGUE_REACH` in lib/connection/puzzles.ts, whose `scene` entry carries
    * the one limitation worth telling a setter about: a bare television title is
    * searched as a film and loses to one).
    *

@@ -18,12 +18,12 @@ import { HOSTED_GAMES, gameHref, playHref } from '@/lib/games/registry'
  *
  * ── Why the games are framed as separate rather than blended in ───────────
  *
- * On /play this row sits below the correlation picker and says what these are.
+ * On /play this row sits below the connection picker and says what these are.
  * A player who has just read that offerings come from catalogues and that a
  * reply is ruled will reasonably assume anything on that page works that way,
  * and these do not: no account, no session, no turn, no judge. Presenting them
- * as more correlation games would be a small lie that costs the player a
- * confusing minute. `GAME_LIST` in lib/correlate/games.ts is the other thing
+ * as more connection games would be a small lie that costs the player a
+ * confusing minute. `GAME_LIST` in lib/connection/games.ts is the other thing
  * called games here; they are not subsets of each other.
  */
 

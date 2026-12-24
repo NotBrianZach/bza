@@ -12,7 +12,7 @@
  * because every subsystem underneath refuses to fabricate and a chat layer
  * improvising over the top would undo all of it in the layer people read.
  *
- * Telling a model "the user is looking at a correlation game" is precisely the
+ * Telling a model "the user is looking at a connection game" is precisely the
  * kind of thing that breaks that rule by accident. A model handed a location and
  * no contents will furnish the contents. It will discuss the chain it has not
  * seen, name songs that were never played, and do it fluently.
@@ -159,9 +159,9 @@ export function pageContext(pathname: string, surface: Surface = 'dock'): PageCo
 
   if (p.startsWith('/play')) {
     return {
-      label: 'a correlation game',
+      label: 'a connection game',
       doing:
-        'They are in AI Play Along — the correlation games, where a player offers ' +
+        'They are in AI Play Along — the connection games, where a player offers ' +
         'something and a partner answers it with something from another medium.',
       blind:
         'You cannot see the game itself: not the chain, not the offerings in it, ' +

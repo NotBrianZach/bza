@@ -61,7 +61,7 @@
  *     would be right about page one and arbitrary about page two.
  */
 
-import type { Offering } from '@/lib/correlate/types'
+import type { Offering } from '@/lib/connection/types'
 import { OfferingError, getJson, makeCache } from './shared'
 
 const API = 'https://commons.wikimedia.org/w/api.php'
@@ -75,7 +75,7 @@ const PROVIDER = 'Wikimedia Commons'
  * requested format.
  */
 const HEADERS = {
-  'User-Agent': 'AIReadAlong/1.0 (https://aireadalong.com) correlation-games',
+  'User-Agent': 'AIReadAlong/1.0 (https://aireadalong.com) connection-games',
 }
 
 export const COMMONS_SEARCH_LIMIT = 24

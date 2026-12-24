@@ -30,7 +30,7 @@
  * `release_date` and the turn route already re-fetches every move by id.
  */
 
-import type { Offering } from '@/lib/correlate/types'
+import type { Offering } from '@/lib/connection/types'
 import { OfferingError, getJson, makeCache } from './shared'
 
 const DEEZER = 'https://api.deezer.com'
@@ -329,7 +329,7 @@ export async function lookupMusic(id: string): Promise<Offering | null> {
  * stripping it would damage the titles and names that legitimately contain one.
  * Only the typographic dashes an interpreter writes are flattened.
  *
- * `salvageQueries` in lib/correlate/prompt.ts had already found half of this —
+ * `salvageQueries` in lib/connection/prompt.ts had already found half of this —
  * it strips a `"Name — gloss"` tail as "the half a catalogue chokes on" — but
  * only on the path taken after two interpreter attempts have already failed.
  * The first attempt, which is the one that resolves almost every turn, sent the

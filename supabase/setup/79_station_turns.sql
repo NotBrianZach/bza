@@ -48,7 +48,7 @@ alter table bza_public.listen_turns
 
 comment on column bza_public.listen_turns.move_by is
   'Who took this turn. ''player'' is the person, ''partner'' is the interpreter '
-  'answering its own previous reply (see lib/correlate/continuation.ts), and '
+  'answering its own previous reply (see lib/connection/continuation.ts), and '
   '''station'' is a track picked from catalogue listening data with no '
   'interpreter involved — those rows carry no relation, no claim and no '
   'reading, and the client derives what it shows from this column.';

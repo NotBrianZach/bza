@@ -4,10 +4,10 @@
  *
  * ── What this is NOT ──────────────────────────────────────────────────────
  *
- * Not a sixth registry, and not part of the correlation engine. A hosted game
+ * Not a sixth registry, and not part of the connection engine. A hosted game
  * has no offering, no medium, no relation and no turn: it is a directory of
  * files under `public/games/<slug>/play/` that would run identically from a
- * local checkout. `GAME_LIST` in lib/correlate/games.ts is the correlation
+ * local checkout. `GAME_LIST` in lib/connection/games.ts is the connection
  * games and is a different thing with the same English name — do not merge
  * them, and do not let a reader assume one is a subset of the other.
  *

@@ -8,7 +8,7 @@
 -- ── WHAT IT ANSWERS ────────────────────────────────────────────────────────
 --
 -- Rows written before 2026-12-09 carry a hardcoded cost estimate: a flat 0.0002
--- for chat, 0.005 for a correlate turn, 0.0004-0.0008 for the learn surfaces.
+-- for chat, 0.005 for a connection turn, 0.0004-0.0008 for the learn surfaces.
 -- frontend/lib/apiCost.ts now bills from the provider's own figure instead. This
 -- asks what the historical rows WOULD have cost under real prices, so the size
 -- of the error is a measured quantity rather than an assumption.
@@ -18,7 +18,7 @@
 --   endpoint          rows   recorded   repriced
 --   (all)            1324     1.2490     4.7076      <- under-billed 3.8x
 --   chat             1052     0.1725     0.5188
---   correlate-turn    207     1.0350     3.8515
+--   connection-turn    207     1.0350     3.8515
 --   learn-table        36     0.0288     0.2957      <- under-billed 10.3x
 --   learn-socratic     18     0.0072     0.0316
 --   quiz                8     0.0036     0.0036

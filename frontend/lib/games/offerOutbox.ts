@@ -2,8 +2,8 @@
  * Reading Sequencebreaker's offering outbox.
  *
  * The bundle queues a first-time Link Atlas discovery to
- * `localStorage['breaker.offer.v1']` as a REQUEST-shaped correlation-game
- * offering — the body `/api/correlate/turn` accepts, not the stored-turn shape.
+ * `localStorage['breaker.offer.v1']` as a REQUEST-shaped connection-game
+ * offering — the body `/api/connection/turn` accepts, not the stored-turn shape.
  * That distinction has already cost one specimen: math-workbench's
  * `games/example-telescoping-turn.json` is a stored turn, and its own
  * `shape_caveat` records that posting it verbatim will not work.
@@ -24,7 +24,7 @@
  * no nested objects.
  *
  * It does NOT post. Posting needs a live `sessionId` and the caller's credentials,
- * and which correlate session a discovery belongs in is the player's choice, not
+ * and which connection session a discovery belongs in is the player's choice, not
  * this module's.
  */
 
@@ -32,8 +32,8 @@
 // RELATIONS, and tests/games-outbox.mjs transpiles it with bare tsc, which does
 // not resolve the path alias. lib/queries/knowledge-graph.ts imports its
 // neighbours the same way for the same kind of reason.
-import { RELATIONS } from '../correlate/relations'
-import type { MediumId, RelationId } from '../correlate/types'
+import { RELATIONS } from '../connection/relations'
+import type { MediumId, RelationId } from '../connection/types'
 
 export const OFFER_OUTBOX = 'breaker.offer.v1'
 
@@ -119,7 +119,7 @@ export function parseOffers(raw: string | null): OfferingCheck[] {
  * The opposite of the practice outbox, and the asymmetry is the point: a practice
  * record is a note on the session you just played and is spent once read, while a
  * discovered connection is something the player may still want to carry into a
- * correlate game. Clearing it on sight would throw away the thing it exists for.
+ * connection game. Clearing it on sight would throw away the thing it exists for.
  * `clearOffers` is separate and called when a discovery has actually been used.
  */
 export function readOffers(): OfferingCheck[] {

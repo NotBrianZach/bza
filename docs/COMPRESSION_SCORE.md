@@ -149,7 +149,7 @@ what the regenerator may see — belongs in a pure, tested
 
 Ruled the way `/api/learn/verify` rules a submission, and for the reason that
 route states about itself: it refuses the reply-guarantee that
-`api/correlate/turn` offers, because "when the learner is wrong, the correct
+`api/connection/turn` offers, because "when the learner is wrong, the correct
 response is *wrong, and here is the step that broke*". A compression score has
 the same shape and must be able to come back low.
 
@@ -193,7 +193,7 @@ Before any of the above, the mechanic is testable on **one concept**, by hand:
 
 That is a script and an afternoon, and it answers the only question that can
 sink this: whether stage 3 can tell a recoverable claim from a plausible
-sentence. §25c of CORRELATION_GAMES.md is the precedent for doing it this way —
+sentence. §25c of CONNECTION_GAMES.md is the precedent for doing it this way —
 a real call found in one line what no amount of reasoning over field names
 would have.
 
@@ -206,7 +206,7 @@ would have.
   the scheduler and wants its own decision.
 - **Who authors claim sets?** The same open question as backlog item 2, and the
   same answer is likely to apply.
-- **Does the chain subject make sense for `/play`?** A correlation chain
+- **Does the chain subject make sense for `/play`?** A connection chain
   compresses too — "what was that game about" is exactly a compression, and
   `session.closing_reading` is already the engine's own answer to it. Scoring
   the player's against the engine's is tempting and is probably the wrong

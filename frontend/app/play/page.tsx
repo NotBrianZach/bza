@@ -9,22 +9,22 @@ import { ensureSession } from '@/lib/anonAuth'
 import { track } from '@/lib/analytics'
 import { timeAgo } from '@/lib/timeAgo'
 import { fuzzySearch } from '@/lib/fuzzy'
-import { correlateQueries, fetchAvailableMedia } from '@/lib/queries/correlate'
-import { ACCENT_CLASSES, GAME_LIST, getGame, retiredGameName } from '@/lib/correlate/games'
-import { openingGames } from '@/lib/correlate/switching'
-import { MEDIUM_LIST, getMedium, mediaByProvider } from '@/lib/correlate/media'
-import { RELATION_LIST } from '@/lib/correlate/relations'
-import type { CorrelationSession, MediumId } from '@/lib/correlate/types'
-import CorrelationBoard from '@/components/correlate/CorrelationBoard'
-import ExampleChain from '@/components/correlate/ExampleChain'
-import GamePicker from '@/components/correlate/GamePicker'
+import { connectionQueries, fetchAvailableMedia } from '@/lib/queries/connection'
+import { ACCENT_CLASSES, GAME_LIST, getGame, retiredGameName } from '@/lib/connection/games'
+import { openingGames } from '@/lib/connection/switching'
+import { MEDIUM_LIST, getMedium, mediaByProvider } from '@/lib/connection/media'
+import { RELATION_LIST } from '@/lib/connection/relations'
+import type { ConnectionSession, MediumId } from '@/lib/connection/types'
+import ConnectionBoard from '@/components/connection/ConnectionBoard'
+import ExampleChain from '@/components/connection/ExampleChain'
+import GamePicker from '@/components/connection/GamePicker'
 import HostedGamesRow from '@/components/games/HostedGamesRow'
 import { getSetRequest } from '@/lib/setStore'
 
 export const dynamic = 'force-dynamic'
 
 /** The order listSessions() returns, so a restored game lands back in its place. */
-const byRecency = (a: CorrelationSession, b: CorrelationSession) =>
+const byRecency = (a: ConnectionSession, b: ConnectionSession) =>
   b.updated_at.localeCompare(a.updated_at)
 
 /**
@@ -45,7 +45,7 @@ const byRecency = (a: CorrelationSession, b: CorrelationSession) =>
 const VISIBLE_GAMES = 6
 
 /**
- * AI Play Along — correlation games.
+ * AI Play Along — connection games.
  *
  * There is no connect step and no account gate: the only session is the anonymous
  * one ensureSession() makes. That is a direct consequence of the provider choices —
@@ -57,8 +57,8 @@ function PlayPageInner() {
   const params = useSearchParams()
   const gameId = params.get('game')
 
-  const [sessions, setSessions] = useState<CorrelationSession[]>([])
-  const [trashed, setTrashed] = useState<CorrelationSession[]>([])
+  const [sessions, setSessions] = useState<ConnectionSession[]>([])
+  const [trashed, setTrashed] = useState<ConnectionSession[]>([])
   const [showTrash, setShowTrash] = useState(false)
   /** Whether the games list is showing everything past `VISIBLE_GAMES`. */
   const [showAllGames, setShowAllGames] = useState(false)
@@ -98,8 +98,8 @@ function PlayPageInner() {
       await ensureSession()
       try {
         const [list, binned, available] = await Promise.all([
-          correlateQueries.listSessions().catch(() => [] as CorrelationSession[]),
-          correlateQueries.listTrashedSessions().catch(() => [] as CorrelationSession[]),
+          connectionQueries.listSessions().catch(() => [] as ConnectionSession[]),
+          connectionQueries.listTrashedSessions().catch(() => [] as ConnectionSession[]),
           fetchAvailableMedia(),
         ])
         if (!cancelled) { setSessions(list); setTrashed(binned); setMedia(available) }
@@ -120,8 +120,8 @@ function PlayPageInner() {
       // when nothing else about a tuning is. Passed from BOTH entry points; a
       // test asserts it, because remembering here and not on the home page is a
       // feature that works depending on which button you pressed.
-      const session = await correlateQueries.createSession(id, media, undefined, turnLimit, getSetRequest())
-      track('correlate_game_started', { game: id, from: 'play', turnLimit: turnLimit ?? null })
+      const session = await connectionQueries.createSession(id, media, undefined, turnLimit, getSetRequest())
+      track('connection_game_started', { game: id, from: 'play', turnLimit: turnLimit ?? null })
       setSessions(s => [session, ...s])
       router.push(`/play?game=${session.id}`)
     } catch (e: any) {
@@ -138,13 +138,13 @@ function PlayPageInner() {
    * with no confirmation and no way back. Now it is reversible, and the only
    * irreversible act in the section is Empty trash, which asks first.
    */
-  const trashGame = useCallback(async (session: CorrelationSession) => {
+  const trashGame = useCallback(async (session: ConnectionSession) => {
     setSessions(s => s.filter(x => x.id !== session.id))
     setTrashed(t => [{ ...session, deleted_at: new Date().toISOString() }, ...t])
     setError('')
     try {
-      await correlateQueries.trashSession(session.id)
-      track('correlate_game_trashed', { game: session.mode, from: 'play' })
+      await connectionQueries.trashSession(session.id)
+      track('connection_game_trashed', { game: session.mode, from: 'play' })
     } catch (e: any) {
       setTrashed(t => t.filter(x => x.id !== session.id))
       setSessions(s => [...s, session].sort(byRecency))
@@ -152,12 +152,12 @@ function PlayPageInner() {
     }
   }, [])
 
-  const restoreGame = useCallback(async (session: CorrelationSession) => {
+  const restoreGame = useCallback(async (session: ConnectionSession) => {
     setTrashed(t => t.filter(x => x.id !== session.id))
     setSessions(s => [...s, { ...session, deleted_at: null }].sort(byRecency))
     setError('')
     try {
-      await correlateQueries.restoreSession(session.id)
+      await connectionQueries.restoreSession(session.id)
     } catch (e: any) {
       setSessions(s => s.filter(x => x.id !== session.id))
       setTrashed(t => [...t, session].sort((a, b) => (b.deleted_at ?? '').localeCompare(a.deleted_at ?? '')))
@@ -176,7 +176,7 @@ function PlayPageInner() {
     setTrashed([])
     setError('')
     try {
-      await correlateQueries.emptyTrash()
+      await connectionQueries.emptyTrash()
     } catch (e: any) {
       setTrashed(previous)
       setError(e?.message ?? 'Could not empty the trash')
@@ -228,11 +228,11 @@ function PlayPageInner() {
   const activeSession = gameId ? sessions.find(s => s.id === gameId) : undefined
 
   // Deep link straight to a game: fetch the one session we need.
-  const [deepLinked, setDeepLinked] = useState<CorrelationSession | null>(null)
+  const [deepLinked, setDeepLinked] = useState<ConnectionSession | null>(null)
   useEffect(() => {
     if (!gameId || activeSession || loading) { setDeepLinked(null); return }
     let cancelled = false
-    correlateQueries.getSession(gameId)
+    connectionQueries.getSession(gameId)
       .then(s => { if (!cancelled) setDeepLinked(s) })
       .catch(() => {})
     return () => { cancelled = true }
@@ -243,7 +243,7 @@ function PlayPageInner() {
   if (current) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-        <CorrelationBoard
+        <ConnectionBoard
           session={current}
           onBack={() => router.push('/play')}
           onSessionChange={next => setSessions(s => s.map(x => (x.id === next.id ? next : x)))}
@@ -313,7 +313,7 @@ function PlayPageInner() {
                 with a perfectly good track. The composer's tab row now says this
                 too, under its own mute disclosure — see `OfferingPicker`. */}
             <p className="text-gray-500 dark:text-gray-400 mt-1">
-              Correlation games — for example, name a song and the AI answers with a
+              Connection games — for example, name a song and the AI answers with a
               related one. A painting, a passage, even a stretch can answer too, once
               you ask for them.
             </p>
@@ -720,7 +720,7 @@ function PlayPageInner() {
             </div>
 
             {/* The two hosted games, LAST and labelled as a different kind of
-                thing. They are not correlation games: no offering, no relation,
+                thing. They are not connection games: no offering, no relation,
                 no session, no ruling. Everything above this point works one way
                 and these work another, so they sit after the picker rather than
                 beside it — a player who meets them first would carry the wrong

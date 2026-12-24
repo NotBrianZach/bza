@@ -12,7 +12,7 @@
 -- row to notice it by.
 --
 -- That is also the only way mid-game switching breaks the promise
--- lib/correlate/tuning.ts makes about `rules`: "a game does not change shape
+-- lib/connection/tuning.ts makes about `rules`: "a game does not change shape
 -- underneath the person playing it." A switch the player makes, declares, and
 -- sees recorded in the chain is a move. A switch that rewrites what earlier
 -- turns were is the thing the promise forbids. The column is what makes it the
@@ -28,7 +28,7 @@
 -- indistinguishable from a real switch to the session's starting game.
 --
 -- Rows written from here on always state their game, including the ones that
--- did not switch. See `modeAlong` in lib/correlate/switching.ts for the read
+-- did not switch. See `modeAlong` in lib/connection/switching.ts for the read
 -- side, which is the only place that resolves null.
 --
 -- The exact precedent is one column over: `listen_turns.tuning` is per-turn

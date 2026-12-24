@@ -16,7 +16,7 @@ import {
  * POST { start: conceptId }    the opening move only, and only to a root
  * POST { offer: conceptId }    offer a key you hold; the graph picks the door
  *
- * THE REFUSAL IS THE REPLY. In the correlation engine a checked scope is relaxed
+ * THE REFUSAL IS THE REPLY. In the connection engine a checked scope is relaxed
  * at salvage, because a guarantee that every legal turn carries a real reply
  * outranks a preference about where to look. Here the opposite holds and it does
  * not bend: a door whose prerequisites are unmet does not open, and the answer is

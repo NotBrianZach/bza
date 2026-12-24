@@ -7,7 +7,7 @@ narration, translation, and a map of the ideas in it. Live at
 [aireadalong.com](https://aireadalong.com).
 
 It grew two more things that are not reading and are not add-ons:
-**correlation games**, where a player offers a song and a partner answers it
+**connection games**, where a player offers a song and a partner answers it
 with a painting, and a **mathematics atlas** that is practised, walked as a
 world map, and drawn as a graph of what rests on what.
 
@@ -18,7 +18,7 @@ Three bands, which is also how the home page is organised:
 | | what it is | where it lives |
 |---|---|---|
 | **Read** | the library, the reader, uploads, feeds, the suggested digest | `frontend/app/page.tsx`, `frontend/components/reader/`, `frontend/app/suggest/` |
-| **Play** | correlation games — a song answered with a painting, a painting with a passage | `frontend/app/play/`, `frontend/components/correlate/` |
+| **Play** | connection games — a song answered with a painting, a painting with a passage | `frontend/app/play/`, `frontend/components/connection/` |
 | **Learn** | engine-checked maths practice, the concept atlas, RPG mode, the Socratic tutor | `frontend/app/learn/`, `frontend/lib/concepts/` |
 
 And one thing that sits across all three: **the librarian**, a chat that can
@@ -31,8 +31,8 @@ put it on the shelf.
 ```
 frontend/              Next.js 14 (app router), deployed to Cloudflare Workers via OpenNext
   app/                 pages and ~70 API routes
-  components/          the reader, the drawers, the correlation board, the maps
-  lib/                 the engines — concepts/, suggest/, correlate helpers, librarian/, plans/
+  components/          the reader, the drawers, the connection board, the maps
+  lib/                 the engines — concepts/, suggest/, connection helpers, librarian/, plans/
   tests/               node test suites; `npm test` runs them
 supabase/
   functions/           Deno edge functions (the per-book AI work: characters, quizzes, images)
@@ -43,7 +43,7 @@ extension/             the capture extension (parked; the page explaining it sti
 docs/                  design documents — read these before changing an engine
 ```
 
-`docs/` is not an archive. `CORRELATION_GAMES.md`, `RPG_AND_THE_GRAPH.md`,
+`docs/` is not an archive. `CONNECTION_GAMES.md`, `RPG_AND_THE_GRAPH.md`,
 `COMPRESSION_SCORE.md` and `TRIAD_IA.md` each state the decisions a change to
 that subsystem has to honour, and `BACKLOG.md` is the live work queue.
 
@@ -71,7 +71,7 @@ Two things a local server genuinely cannot show you:
 
 ```bash
 cd frontend
-npm test              # types, content types, correlate, concepts, atlas,
+npm test              # types, content types, connection, concepts, atlas,
                       # journeys, schema, discharge, suggest, librarian
 npm run type-check     # tsc --noEmit on its own
 npm run lint          # a lint ERROR fails the deploy; the type gate will not catch it

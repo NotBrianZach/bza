@@ -50,7 +50,7 @@ import { chainForPoint, promptFor, unphrasedQuestion, type Phrasing } from '@/li
 export const dynamic = 'force-dynamic'
 
 /**
- * Same shape as the correlate routes, so one env var moves every model at once,
+ * Same shape as the connection routes, so one env var moves every model at once,
  * with a per-surface override above it.
  *
  * The override exists because this is the one surface where a cheaper model is
@@ -59,7 +59,7 @@ export const dynamic = 'force-dynamic'
  * teaches nothing. If that shows up, `SOCRATIC_MODEL` is the knob, and it can
  * be raised without moving /play's eleven games.
  */
-const MODEL = process.env.SOCRATIC_MODEL || process.env.CORRELATE_MODEL || 'anthropic/claude-haiku-4-5'
+const MODEL = process.env.SOCRATIC_MODEL || process.env.CONNECTION_MODEL || 'anthropic/claude-haiku-4-5'
 
 /** Two sentences. A budget this tight is itself part of the instruction. */
 const MAX_TOKENS = 220

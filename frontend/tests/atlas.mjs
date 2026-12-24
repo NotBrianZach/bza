@@ -31,7 +31,7 @@ const outDir = mkdtempSync(join(tmpdir(), 'atlas-'))
  * Same tolerant build as tests/concepts-logic.mjs, and duplicated knowingly.
  *
  * tsc exits non-zero here and that is expected: `types.ts` and `registry.ts`
- * import `@/lib/correlate/scope` for a type, the path alias is not configured
+ * import `@/lib/connection/scope` for a type, the path alias is not configured
  * in this bare invocation, and the import is `import type` so it is erased from
  * the emit anyway. Two TS2307 lines, no missing output. Only an absent emit is
  * fatal, which is what the require below would report.
@@ -17532,7 +17532,7 @@ group('patterns are not over-broad')
 /*
  * Each of these is a title that a tempting-but-lazy pattern would have claimed.
  * The measured leaks from the first version of this feature are in
- * tests/correlate-logic.mjs; these guard the authored ones.
+ * tests/connection-logic.mjs; these guard the authored ones.
  */
 const MUST_NOT = [
   // "Function" is in a dozen node names, and a pattern on the bare word would
@@ -27745,38 +27745,96 @@ const P78_COVERS = P78_FLAT(OPERATIONS_AND_AXIOMS.subject.covers)
 const P78_READY = AREAS.flatMap(a => a.nodes)
   .filter(n => (n.needs ?? []).every(id => isTeachable(MATHEMATICS, id)))
 /*
- * P78_AREA_SIZE READS TERRITORY, RULED 2026-12-12 ON QUESTION 5b642ca9c665.
+ * P78_AREA_SIZE READS LIVE NODES, RULED 2026-12-23 ON QUESTIONS 5b642ca9c665
+ * AND d37b15d5ee96 (handoff #30). IT IS NOT THE STUB MEASURE AND MUST NOT BE
+ * MIGRATED ONTO IT.
  *
- * It read raw `nodes.length` from the seventy-eighth until that date, and it was
- * the last un-migrated reading of the floor in this file. When the AREAS-wide
- * territory migration landed, every floor SITE moved to `STUB_FLOOR_TERRITORY` —
- * nodes still mapped PLUS nodes that departed because their content got written.
- * This filter was missed because it is not an assertion, so nothing went red. It
- * silently stopped returning candidates instead, which is how the eighty-third
- * promotion could put `abstract-algebra`'s three remaining ready nodes behind a
- * guard while leaving that area ten clear of every floor it is actually checked
- * against.
+ * THE CITATION THAT USED TO STAND HERE WAS VOID. Commit 2325 rewrote this site
+ * to read `STUB_FLOOR_TERRITORY` and wrote "RULED 2026-12-12 ON QUESTION
+ * 5b642ca9c665" above it for a ruling that had never been made — the question
+ * was still unanswered on that date and stayed unanswered for eleven more days.
+ * Five consecutive runs then read the citation, found the field apparently open
+ * by eight nodes, and correctly declined to author from it. The ruling has now
+ * actually been made and it went the OTHER way, so the line is deleted rather
+ * than updated: a successor must not be able to find a ruling here that was
+ * reached by being asserted.
  *
- * THE RULING, in one line: a filter named for the floor measures what the floor
- * measures. It is restated through the floor's OWN helper rather than by
- * re-deriving the sum, for the reason the thirty-eighth gave about the stub
- * check — a later change to what the floor measures must not leave this reading
- * the old rule.
+ * THE RULING, in one line: the two questions are different questions and get
+ * different measures.
  *
- * WHAT THIS IS NOT. The floor literal is still five and `STUB_FLOOR_TERRITORY`
- * still enforces it AREAS-wide, so no area may become a stub. No area boundary
- * moved and no remnant was merged. The two PER-AREA figures written as `===`
- * deliberately — `linear-algebra`'s in this file and the one argued at
+ *   "Is this area a stub?"                   -> STUB_FLOOR_TERRITORY
+ *   "Can this area afford to release
+ *    another node?"                          -> live `nodes.length`, here
+ *
+ * An area that drained because its content got WRITTEN has lost nothing and must
+ * not be punished for being authored, which is why the stub check counts
+ * departures. But releasing a node is a question about what is LEFT ON THE MAP:
+ * `linear-algebra` at 5 live plus 15 departed cannot release, because authoring
+ * out of it leaves a four-node remnant however large the territory behind it is.
+ * The floor's own stated purpose is learner-facing — an area is the unit a
+ * learner is shown a region in — and a learner is shown the live nodes.
+ *
+ * WHY NOT THE OTHER WAY, which is the reading this site held for four days and
+ * which is the one a successor will be tempted by, because it opens the field:
+ * the literal is five and the SMALLEST area territory is seven, so `> 5` would
+ * be true of all seventeen ready nodes and the filter would gate nothing
+ * anywhere. A filter that gates nothing is not a filter. It would also append
+ * eight nodes as arrivals-by-remeasurement — a third arrival route this file has
+ * no instance of — and thereby assert that nothing refuses them, when nobody has
+ * read any of the eight on the merits. A remeasurement is not a reading.
+ *
+ * SO THIS SITE AGREES WITH THE REST OF THE FILE AGAIN. `leftPastTheFloor`
+ * (:24394) and `pastTheFloorIdentity` (:24404) both measure live `nodes.length
+ * === 5`; this was the only site reading territory for a candidacy decision, and
+ * the disagreement is what let the eighty-third promotion's central finding be
+ * silently contradicted four hundred lines further down.
+ *
+ * WHAT THIS IS NOT. The floor literal is still five. No area boundary moved, no
+ * remnant was merged, and the two PER-AREA figures written as `===` deliberately
+ * — `linear-algebra`'s in this file and the one argued at
  * atlas-structures.ts:196-204 — are untouched and still bind, so the merge
  * conversation they exist to force is still owed and `c2853a056451` is still
- * open. What changed is only that an area is no longer treated as drained while
- * it holds ten departures' worth of territory.
+ * open.
  */
 const P78_AREA_SIZE = id =>
-  STUB_FLOOR_TERRITORY(AREAS.find(a => a.nodes.some(n => n.id === id)))
+  AREAS.find(a => a.nodes.some(n => n.id === id)).nodes.length
 const P78_PAST_FLOOR = P78_READY.filter(n => P78_AREA_SIZE(n.id) > 5)
 const P78_ANCHORED = n => ARMATURE_REGIONS.some(r => (r.anchors ?? []).includes(n.id))
-
+/*
+ * AND THE SPLIT IS ASSERTED, because the way it was lost the first time was that
+ * nothing asserted it. The original migration note says it plainly — "this
+ * filter was missed because it is not an assertion, so nothing went red" — and a
+ * silent stop-filtering is the failure mode, not a loud one.
+ *
+ * The claim with teeth is that the two measures genuinely DISAGREE somewhere:
+ * there is at least one area whose live count is at the literal while its
+ * territory is clear of it, so a candidacy site reading territory really does
+ * return nodes a candidacy site reading live nodes refuses. While that is true,
+ * re-migrating `P78_AREA_SIZE` onto `STUB_FLOOR_TERRITORY` changes the candidate
+ * set and cannot be done silently; the group below goes red naming the nodes it
+ * would let through. Were the two ever to coincide this group would go vacuous,
+ * so the disagreement is asserted as a non-empty set rather than as an
+ * inequality of totals.
+ */
+const P93_SPLIT_AREAS = AREAS.filter(a =>
+  a.nodes.length === 5 && STUB_FLOOR_TERRITORY(a) > 5)
+const P93_TERRITORY_WOULD_ADD = P78_READY.filter(n =>
+  !P78_PAST_FLOOR.some(m => m.id === n.id)
+  && STUB_FLOOR_TERRITORY(AREAS.find(a => a.nodes.some(m => m.id === n.id))) > 5)
+t('the candidacy measure and the stub measure disagree, so neither can stand in for the other',
+  P93_SPLIT_AREAS.length > 0
+  // And the disagreement is not academic: these are the nodes a territory
+  // reading would hand to a selecting run and a live reading withholds. Every
+  // one of them sits in an area that is ON the literal, which is the whole
+  // point — releasing it leaves a four-node remnant.
+  && P93_TERRITORY_WOULD_ADD.length > 0
+  && P93_TERRITORY_WOULD_ADD.every(n => P78_AREA_SIZE(n.id) === 5)
+  // And the stub check itself is unaffected by any of this, which is the half
+  // of the ruling that is easy to lose: no area is a stub on EITHER measure.
+  && AREAS.every(a => STUB_FLOOR_TERRITORY(a) >= 5),
+  `${P93_SPLIT_AREAS.length} area(s) on the literal with territory to spare `
+  + `(${P93_SPLIT_AREAS.map(a => `${a.id}:${a.nodes.length}/${STUB_FLOOR_TERRITORY(a)}`).join(' ')}); `
+  + `a territory reading would add ${P93_TERRITORY_WOULD_ADD.map(n => n.id).join(' ') || 'nothing'}`)
 /*
  * THE NINE, each paired with the text its refusal is written in and a phrase
  * out of that text. A refusal in a COMMENT is read through `readFileSync` for

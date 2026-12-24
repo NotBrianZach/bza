@@ -16,7 +16,7 @@
  */
 
 import { createClient } from '@supabase/supabase-js'
-import type { Offering } from '@/lib/correlate/types'
+import type { Offering } from '@/lib/connection/types'
 import { serverData } from '../supabaseSchema'
 
 const DEFAULT_PAGE_CHARS = 420

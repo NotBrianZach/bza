@@ -43,7 +43,7 @@ import {
 export const dynamic = 'force-dynamic'
 
 /** Same precedence as the socratic route, so one var moves every model. */
-const MODEL = process.env.SOCRATIC_MODEL || process.env.CORRELATE_MODEL || 'anthropic/claude-haiku-4-5'
+const MODEL = process.env.SOCRATIC_MODEL || process.env.CONNECTION_MODEL || 'anthropic/claude-haiku-4-5'
 
 /**
  * Three sentences rather than socratic's two.

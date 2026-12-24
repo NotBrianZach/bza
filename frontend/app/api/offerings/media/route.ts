@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { MEDIUM_LIST, availableMedia } from '@/lib/correlate/media'
+import { MEDIUM_LIST, availableMedia } from '@/lib/connection/media'
 
 /**
  * Which media this deployment can actually serve.

@@ -37,12 +37,12 @@ import { callNarrator } from '@/lib/concepts/narratorCall'
 export const dynamic = 'force-dynamic'
 
 /**
- * `CORRELATE_MODEL` by default, so one env var still moves every narrating
+ * `CONNECTION_MODEL` by default, so one env var still moves every narrating
  * surface at once. A separate knob exists because this one wants a writer
  * rather than a reasoner, and the cheap models are noticeably worse at two
  * paragraphs of restrained second person than they are at arithmetic.
  */
-const MODEL = process.env.NARRATE_MODEL || process.env.CORRELATE_MODEL || 'anthropic/claude-haiku-4-5'
+const MODEL = process.env.NARRATE_MODEL || process.env.CONNECTION_MODEL || 'anthropic/claude-haiku-4-5'
 
 /**
  * Two short paragraphs, with room to finish the last sentence.
@@ -52,7 +52,7 @@ const MODEL = process.env.NARRATE_MODEL || process.env.CORRELATE_MODEL || 'anthr
  * partial text if the budget runs out. See the note in AiModelsSection.
  *
  * That last hazard was understated here and it was not DeepSeek-specific.
- * `CORRELATE_MODEL` names a reasoning model, this route sent no `reasoning`
+ * `CONNECTION_MODEL` names a reasoning model, this route sent no `reasoning`
  * setting, and the provider default can spend upwards of two thousand tokens
  * thinking — so 420 was a budget the thinking could exhaust on its own, and
  * "returned nothing" was the expected outcome rather than a quirk of one

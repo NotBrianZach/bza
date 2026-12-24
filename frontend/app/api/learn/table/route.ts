@@ -69,7 +69,7 @@ import {
 
 export const dynamic = 'force-dynamic'
 
-const MODEL = process.env.NARRATE_MODEL || process.env.CORRELATE_MODEL || 'anthropic/claude-haiku-4-5'
+const MODEL = process.env.NARRATE_MODEL || process.env.CONNECTION_MODEL || 'anthropic/claude-haiku-4-5'
 const MAX_TOKENS = 500
 /** Enough rope for a scene, not enough to paste a chapter into the context. */
 const MAX_ACTION = 600

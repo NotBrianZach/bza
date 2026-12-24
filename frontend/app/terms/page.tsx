@@ -89,7 +89,7 @@ export default function TermsPage() {
 
         <h2>Sharing</h2>
         <p>
-          Some features produce a link anyone holding it can open; a shared correlation chain is the
+          Some features produce a link anyone holding it can open; a shared connection chain is the
           main one. Those links are unlisted, not private, so treat sharing one as publishing it.
           Deleting the share stops the link working.
         </p>

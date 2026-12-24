@@ -59,7 +59,7 @@ export async function checkQuota(userId: string): Promise<string | null> {
  * data we were already storing.
  *
  * Providers do not agree on the field names, so the caller normalizes and this
- * function takes numbers — see `providerUsage` in the correlate turn route.
+ * function takes numbers — see `providerUsage` in the connection turn route.
  */
 export async function logUsage(
   userId: string,

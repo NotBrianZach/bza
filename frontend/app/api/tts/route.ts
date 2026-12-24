@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { logUnitCall } from '@/lib/apiCost'
 import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
-import { openaiVoiceFor } from '@/lib/correlate/voices'
+import { openaiVoiceFor } from '@/lib/connection/voices'
 
 /** What we ask OpenAI for. `tts-1` and not `gpt-4o-mini-tts` because that is
  *  what the worker has always used — changing the model is a cost change and
@@ -21,7 +21,7 @@ const TTS_MODEL = 'tts-1'
  * the deployed worker serves eight routes and the only local copies predate
  * three of them, so it cannot be edited without being reconstructed first, and
  * reconstructing it from those copies would delete `/convert` from a live
- * service. The table is now in `lib/correlate/voices.ts`, where a one-line edit
+ * service. The table is now in `lib/connection/voices.ts`, where a one-line edit
  * changes it.
  *
  * The worker is still the fallback, and deliberately: it is a working TTS

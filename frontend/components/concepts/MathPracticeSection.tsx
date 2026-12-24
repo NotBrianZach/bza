@@ -15,7 +15,7 @@ import { authedFetch } from '@/lib/authedFetch'
  * the only way to reach a working verifier, review queue and five-tab practice
  * page was to type the URL. /play has three entry points; this had none.
  *
- * Same lesson CorrelationGamesSection's own header records about being a pill in
+ * Same lesson ConnectionGamesSection's own header records about being a pill in
  * the nav: a feature nobody can navigate to is a feature nobody has.
  *
  * ── SIGNED OUT, IT RENDERS NOTHING ────────────────────────────────────────
@@ -76,7 +76,7 @@ export default function MathPracticeSection({
     <div className="mb-8">
       <div className="flex items-center gap-2 mb-1">
         {/* Icon and words are one Link, so the hover is a single target and the
-            heading is the thing people aim at — the same fix the correlation
+            heading is the thing people aim at — the same fix the connection
             games heading needed. */}
         <Link href="/learn" className="group flex items-center gap-2">
           <Sigma size={16} className="text-sky-500" />

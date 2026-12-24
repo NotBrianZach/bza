@@ -18,12 +18,12 @@
  * A mathematical concept tree *is* a scope ontology over the `theorem` medium.
  * Not by analogy — by construction. "Algebra → rational expressions → partial
  * fractions" is a region of a medium, expressed as a search hint plus a membership
- * pattern, which is exactly what a `FacetOption` is (lib/correlate/scope.ts). So
+ * pattern, which is exactly what a `FacetOption` is (lib/connection/scope.ts). So
  * each concept carries one, and `conceptFacet()` assembles a subject's concepts
  * into a real `Facet` the existing `facetAdmits` can enforce.
  *
  * It is deliberately NOT registered in `FACETS`. Doing so would put a mathematics
- * curriculum into the scope picker of all eleven correlation games, and the
+ * curriculum into the scope picker of all eleven connection games, and the
  * ontology is the one thing the sibling engine does not share with them.
  *
  * ── Fidelity, and one honest correction to the design note ─────────────────
@@ -39,7 +39,7 @@
  * dishonesty the enforcement/caveat split exists to prevent.
  */
 
-import type { Facet, FacetOption } from '@/lib/correlate/scope'
+import type { Facet, FacetOption } from '@/lib/connection/scope'
 
 // ---------------------------------------------------------------------------
 // Tasks
@@ -560,7 +560,7 @@ export interface Verdict {
   /**
    * Populated for 'incorrect': the first step that does not follow.
    *
-   * This is what replaces the correlation engine's reply guarantee. There, a
+   * This is what replaces the connection engine's reply guarantee. There, a
    * failed turn is answered with a salvaged offering, because a player who scoped
    * themselves into a corner deserves an answer rather than a dead chain. Here
    * that would be a lie: when the learner is wrong the correct response is

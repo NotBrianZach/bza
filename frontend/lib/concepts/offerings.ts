@@ -53,7 +53,7 @@
  * because the graph edge is authored and does not depend on any pattern.
  */
 
-import type { Offering } from '../correlate/types'
+import type { Offering } from '../connection/types'
 import {
   conceptById, dependentsOf, encompassedBy, isTeachable, prerequisitesOf,
 } from './registry'

@@ -71,7 +71,7 @@ The claim: **problem solving is search over a space of partial answers.**
 | re-expanding a node | `Answer it again`, which keeps both answers |
 | sibling states | `otherAnswers` — rival answers to the same move |
 | backtracking | focusing an earlier turn; the composer then says *branching from turn N* |
-| the search graph | `BranchMap`, built by `lib/correlate/graph.ts` |
+| the search graph | `BranchMap`, built by `lib/connection/graph.ts` |
 
 `/learn` searches a different graph: a prerequisite DAG with `needs` edges, a
 readiness frontier, and `claimableChainFor` as a way of asserting a shortcut
@@ -135,7 +135,7 @@ than it is:
 **Taken, in `92A1FB5BA2D4D4E6`.** The sidebar is now the tuning and the branch
 map plus one disclosure holding the other four, with the counts on the outside
 so the collapsed state still reports what changed. §26f of
-`docs/CORRELATION_GAMES.md` has the mechanics.
+`docs/CONNECTION_GAMES.md` has the mechanics.
 
 It was deliberately *not* taken in the split commit that made it possible, and
 the sequencing is the point: the extraction is a fact about the code and this
@@ -183,7 +183,7 @@ Where it would live: `/learn`'s Review tab, beside the queue, and ruled the
 way `/api/learn/verify` rules a practice submission. That route is the right
 model for two reasons it states itself — it writes an observation rather than
 a grade, and it explicitly refuses the reply-guarantee that
-`api/correlate/turn` offers, because "when the learner is wrong, the correct
+`api/connection/turn` offers, because "when the learner is wrong, the correct
 response is *wrong, and here is the step that broke*". A compression score has
 the same shape: it must be able to come back low.
 

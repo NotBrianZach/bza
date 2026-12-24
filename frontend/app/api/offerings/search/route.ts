@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getUserFromToken } from '@/lib/apiQuota'
 import { createSupabaseServerClient } from '@/lib/supabaseServerClient'
-import { getMedium } from '@/lib/correlate/media'
+import { getMedium } from '@/lib/connection/media'
 import { OfferingError, searchOfferings, vocabularyFor } from '@/lib/offerings'
-import type { MediumId } from '@/lib/correlate/types'
+import type { MediumId } from '@/lib/connection/types'
 
 /**
  * Search one medium for offerings a player can choose from.

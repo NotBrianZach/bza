@@ -7,23 +7,23 @@ import {
   SignalZero, Target,
 } from 'lucide-react'
 import { ThemeToggle } from '@/components/ThemeProvider'
-import { ACCENT_CLASSES, getGame } from '@/lib/correlate/games'
-import { getMedium } from '@/lib/correlate/media'
-import { RELATIONS } from '@/lib/correlate/relations'
-import { buildGraph, defaultParent, pathTo } from '@/lib/correlate/graph'
-import { isSelfReply } from '@/lib/correlate/continuation'
-import { isStationTurn, STATION_TURN_LINE } from '@/lib/correlate/station'
-import { playedUnder } from '@/lib/correlate/switching'
-import type { CorrelationSession, CorrelationTurn, Offering } from '@/lib/correlate/types'
-import OfferingCard from '@/components/correlate/OfferingCard'
-import PuzzleBlock, { isPuzzleTurn } from '@/components/correlate/PuzzleBlock'
-import { setItems } from '@/lib/correlate/puzzles'
-import { useOfferingPlayer, audioUrl } from '@/components/correlate/useOfferingPlayer'
+import { ACCENT_CLASSES, getGame } from '@/lib/connection/games'
+import { getMedium } from '@/lib/connection/media'
+import { RELATIONS } from '@/lib/connection/relations'
+import { buildGraph, defaultParent, pathTo } from '@/lib/connection/graph'
+import { isSelfReply } from '@/lib/connection/continuation'
+import { isStationTurn, STATION_TURN_LINE } from '@/lib/connection/station'
+import { playedUnder } from '@/lib/connection/switching'
+import type { ConnectionSession, ConnectionTurn, Offering } from '@/lib/connection/types'
+import OfferingCard from '@/components/connection/OfferingCard'
+import PuzzleBlock, { isPuzzleTurn } from '@/components/connection/PuzzleBlock'
+import { setItems } from '@/lib/connection/puzzles'
+import { useOfferingPlayer, audioUrl } from '@/components/connection/useOfferingPlayer'
 
 /**
  * Somebody else's chain, read-only.
  *
- * Deliberately **not** `CorrelationBoard` in a disabled state, and the reason is
+ * Deliberately **not** `ConnectionBoard` in a disabled state, and the reason is
  * not code size. That component is fourteen hundred lines of things a reader of
  * somebody else's game must not have: a composer, a tuning panel, radio, the
  * self-reply controls, the switch control, branch focus. Rendering it inert would
@@ -41,8 +41,8 @@ import { useOfferingPlayer, audioUrl } from '@/components/correlate/useOfferingP
  */
 
 interface SharedPayload {
-  session: CorrelationSession
-  turns: CorrelationTurn[]
+  session: ConnectionSession
+  turns: ConnectionTurn[]
 }
 
 export default function SharedChain({ token }: { token: string }) {
@@ -52,7 +52,7 @@ export default function SharedChain({ token }: { token: string }) {
 
   useEffect(() => {
     let cancelled = false
-    fetch(`/api/correlate/shared/${encodeURIComponent(token)}`)
+    fetch(`/api/connection/shared/${encodeURIComponent(token)}`)
       .then(async r => {
         if (!r.ok) throw new Error(r.status === 404 ? 'notfound' : 'failed')
         return r.json()
@@ -257,7 +257,7 @@ export default function SharedChain({ token }: { token: string }) {
 
 /** One exchange, read-only. A trimmed cousin of the board's TurnBlock. */
 function SharedTurn({ turn, sessionMode, activeMode, player, accentText }: {
-  turn: CorrelationTurn
+  turn: ConnectionTurn
   sessionMode: string
   activeMode: string
   player: ReturnType<typeof useOfferingPlayer>

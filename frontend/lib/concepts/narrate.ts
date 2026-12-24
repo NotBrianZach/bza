@@ -15,7 +15,7 @@
  * leads, what is missing — and every one of those answers is computed before
  * a single token is generated and handed to the model as settled fact.
  *
- * The model is a `narrator` in the sense lib/correlate/games.ts means it, not
+ * The model is a `narrator` in the sense lib/connection/games.ts means it, not
  * a `verifier`. It has no say in the outcome. That is not a stylistic
  * preference: a GM who could decide whether you had met a prerequisite would
  * be a learning system whose gate is a language model's opinion, and the

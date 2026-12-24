@@ -11,7 +11,7 @@
 
 import { useEffect, useState } from 'react'
 import { getTtsEngine, setTtsEngine } from '@/lib/persona'
-import { VOICE_CHOICES } from '@/lib/correlate/voices'
+import { VOICE_CHOICES } from '@/lib/connection/voices'
 
 type Engine = 'browser' | 'elevenlabs'
 

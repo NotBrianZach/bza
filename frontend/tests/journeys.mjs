@@ -31,7 +31,7 @@ const outDir = mkdtempSync(join(tmpdir(), 'journeys-'))
  * Same tolerant build as tests/atlas.mjs, for the same reason.
  *
  * tsc exits non-zero because `types.ts` and `registry.ts` import
- * `@/lib/correlate/scope` for a type and the alias is not configured in this
+ * `@/lib/connection/scope` for a type and the alias is not configured in this
  * bare invocation. The import is `import type`, so it is erased from the emit
  * and nothing is missing. Only an absent emit is fatal, which the require
  * below would report.

@@ -11,7 +11,7 @@ import { logUsage } from './apiQuota'
  * real invoice. Before this module there were four different answers to "how do
  * we record that?":
  *
- *  1. `logUsage` with a hardcoded guess — 0.015 for tts, 0.005 for a correlate
+ *  1. `logUsage` with a hardcoded guess — 0.015 for tts, 0.005 for a connection
  *     turn, 0.0002 for chat, `req.cost` for a narrator call.
  *  2. A hand-rolled `api_usage` insert over raw REST (app/api/fetch-url).
  *  3. A hand-rolled insert through an admin client (app/api/process-pdf,
@@ -101,7 +101,7 @@ export interface ProviderUsage {
 /**
  * Token counts out of a provider response, whatever it calls them.
  *
- * Moved here verbatim from app/api/correlate/turn/route.ts, which is where it
+ * Moved here verbatim from app/api/connection/turn/route.ts, which is where it
  * was written and measured. Normalized because the callers should not care:
  * OpenRouter passes Anthropic's cache fields through under their OpenAI-ish
  * names (`prompt_tokens_details.cached_tokens`) while Anthropic's own shape uses

@@ -89,7 +89,7 @@ export const SURFACES: Surface[] = [
   {
     name: 'AI Play Along',
     path: '/play',
-    is: 'Correlation games. A player offers something — a song, a painting, a passage — and '
+    is: 'Connection games. A player offers something — a song, a painting, a passage — and '
       + 'a partner answers it with something from another medium, and the connection is the '
       + 'move. Tag is the one to start with; its variants are inside its card.',
   },

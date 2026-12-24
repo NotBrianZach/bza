@@ -2,7 +2,7 @@
 /**
  * Unit checks for the fifth registry and the verifier judge.
  *
- * Same harness as tests/correlate-logic.mjs, same reason: the modules are
+ * Same harness as tests/connection-logic.mjs, same reason: the modules are
  * TypeScript, so they are transpiled to CommonJS in a temp dir with the project's
  * own `typescript` devDependency, and tsc's CommonJS output keeps extensionless
  * relative requires that Node's CJS resolver handles. No bundler, no extra

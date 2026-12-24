@@ -40,7 +40,7 @@ function build() {
     execFileSync(process.execPath, [
       tsc, join(FRONTEND, 'lib', 'games', 'practiceOutbox.ts'),
       join(FRONTEND, 'lib', 'games', 'offerOutbox.ts'),
-      join(FRONTEND, 'lib', 'correlate', 'relations.ts'),
+      join(FRONTEND, 'lib', 'connection', 'relations.ts'),
       '--outDir', outDir, '--module', 'commonjs', '--target', 'es2020',
       '--moduleResolution', 'node', '--esModuleInterop', '--skipLibCheck',
       '--rootDir', join(FRONTEND, 'lib'),

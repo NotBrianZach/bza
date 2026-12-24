@@ -1278,7 +1278,7 @@ function reward(index){
   if(s.shop===p.puzzle?.[5])s.shop=relicPool().find(x=>!has(x)&&x!==s.shop)
  }
 }
-// A first-time Atlas discovery, written out as a correlation-game offering.
+// A first-time Atlas discovery, written out as a connection-game offering.
 //
 // ── THERE IS NO postMessage HERE, AND THERE CANNOT BE ─────────────────────
 //

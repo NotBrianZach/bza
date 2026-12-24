@@ -81,7 +81,7 @@ import { taskById } from '@/lib/concepts/tasks'
 export const dynamic = 'force-dynamic'
 
 /** Same default chain as the narrate route: one env var moves every narrator. */
-const MODEL = process.env.NARRATE_MODEL || process.env.CORRELATE_MODEL || 'anthropic/claude-haiku-4-5'
+const MODEL = process.env.NARRATE_MODEL || process.env.CONNECTION_MODEL || 'anthropic/claude-haiku-4-5'
 
 /**
  * Shorter than a scene's 420. This is one paragraph of hand-over, and the

@@ -33,18 +33,18 @@
  * as recipes from real cookbooks is the thing this arrangement refuses.
  */
 
-import type { MediumId, Offering } from '@/lib/correlate/types'
+import type { MediumId, Offering } from '@/lib/connection/types'
 import { composedId } from './shared'
 
 /**
  * The medium id, written out rather than imported from `OPEN_MEDIUM`.
  *
- * Not an oversight and not a second source of truth — `correlate-logic.mjs`
+ * Not an oversight and not a second source of truth — `connection-logic.mjs`
  * asserts the two are equal, which is a stronger guard than an import because it
  * fails loudly rather than drifting. The reason it is written out is that every
- * module in this directory except `index.ts` reaches lib/correlate through
+ * module in this directory except `index.ts` reaches lib/connection through
  * `import type` only, which erases: that is what lets the test harness transpile
- * them to CommonJS without path mapping, and a runtime `@/lib/correlate/media`
+ * them to CommonJS without path mapping, and a runtime `@/lib/connection/media`
  * here would put this file beyond the only tests that check its guard.
  *
  * `OPEN_MEDIUM` remains the name every CALLER uses. This is the one file that
@@ -105,7 +105,7 @@ export function checkOpen(input: OpenInput): OpenProblem[] {
  *
  * No `steps` and no `intent`. Both are optional on `Offering` and both would be
  * lies here — see the header, and the note on `OfferingOrigin` in
- * lib/correlate/types.ts, which carries the same exception so that a reader who
+ * lib/connection/types.ts, which carries the same exception so that a reader who
  * finds it there is not left thinking this medium forgot something.
  */
 export function composeOpen(

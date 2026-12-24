@@ -35,11 +35,11 @@ export const dynamic = 'force-dynamic'
 /**
  * The practice surface — the sibling engine, next to /play rather than inside it.
  *
- * Nothing on this page touches app/api/correlate/turn/route.ts, `listen_turns` or
+ * Nothing on this page touches app/api/connection/turn/route.ts, `listen_turns` or
  * `listen_sessions`. That separation is the architecture, not an accident of
  * layout: the turn route guarantees that a legal turn carries a real reply through
  * four stages, and that guarantee would be a lie under a verifier judge. What the
- * two share is the four registries in lib/correlate/ — media, relations, tuning
+ * two share is the four registries in lib/connection/ — media, relations, tuning
  * and scope — and the honesty discipline. See lib/concepts/types.ts.
  *
  * The tabs are the five steps, which is also the order they were built in: the

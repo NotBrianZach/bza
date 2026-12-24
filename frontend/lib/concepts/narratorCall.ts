@@ -2,7 +2,7 @@ import { logProviderCall } from '@/lib/apiCost'
 
 /**
  * One call to the model behind the narrating surfaces, made the way the
- * correlate engine learned to make one.
+ * connection engine learned to make one.
  *
  * Five routes — table, narrate, commission, socratic, probe — had the same
  * twenty lines copied into each: resolve a key, pick a url, post two messages,
@@ -12,9 +12,9 @@ import { logProviderCall } from '@/lib/apiCost'
  *
  * ── WHY A TURN CAME BACK EMPTY ────────────────────────────────────────────
  *
- * All five resolve their model through `CORRELATE_MODEL`, which names Claude
+ * All five resolve their model through `CONNECTION_MODEL`, which names Claude
  * Sonnet 5 — a reasoning model — and none of them sent a `reasoning` setting,
- * so all five ran at the provider default. `/api/correlate/turn` measured what
+ * so all five ran at the provider default. `/api/connection/turn` measured what
  * that costs, five samples on a warm cache at `max_tokens: 2800`:
  *
  *   | reasoning     | output    | of which thinking |
@@ -29,8 +29,8 @@ import { logProviderCall } from '@/lib/apiCost'
  * the player's action. It was never a flake; at a 500-token cap with default
  * reasoning it is the expected outcome.
  *
- * `effort: 'low'` is therefore the default here, for the reason correlate
- * settled on it: these surfaces want prose, and the prose IS the output rather
+ * `effort: 'low'` is therefore the default here, for the reason the connection
+ * engine settled on it: these surfaces want prose, and the prose IS the output rather
  * than a conclusion derived from hidden work.
  *
  * ── AND WHY THE OTHER MESSAGE HAD NO STATUS CODE ──────────────────────────
@@ -47,7 +47,7 @@ import { logProviderCall } from '@/lib/apiCost'
  *
  * ── TEMPERATURE IS GONE, AND NOT AS A TIDY-UP ─────────────────────────────
  *
- * The five routes sent 0.4 to 0.85. `/api/correlate/turn` already recorded
+ * The five routes sent 0.4 to 0.85. `/api/connection/turn` already recorded
  * that Sonnet 5 rejects a non-default `temperature` outright, and that since
  * turns were landing the value was being dropped upstream — so those numbers
  * were telling every reader the surfaces had a variety knob they did not have.
@@ -222,8 +222,8 @@ async function attempt(req: NarratorRequest, maxTokens: number): Promise<
  * Call the narrator, once, and once more if the first attempt could have gone
  * better for a reason a second attempt would fix.
  *
- * Two attempts, not more. The correlate engine's chain goes further —
- * interpreter, retry, salvage, floor — because a correlate turn has a
+ * Two attempts, not more. The connection engine's chain goes further —
+ * interpreter, retry, salvage, floor — because a connection turn has a
  * structured answer that can be salvaged from parts. A scene has no parts: it
  * either came back as prose or it did not, and a third attempt is latency the
  * player pays with nothing to show for it.

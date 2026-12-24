@@ -41,7 +41,7 @@ import { gameBySlug, playHref } from '@/lib/games/registry'
  *
  *   breaker.v1        the save itself
  *   breaker.obs.v1    a ring of the last 200 answered Codex questions
- *   breaker.offer.v1  Atlas discoveries shaped as correlation-game offerings
+ *   breaker.offer.v1  Atlas discoveries shaped as connection-game offerings
  *
  * Both have readers below, and they treat their queues differently on purpose.
  * PracticeRecord DRAINS `breaker.obs.v1`: a practice record is a note on the
@@ -232,7 +232,7 @@ export default function SequencebreakerPage() {
             <Link href="/games/the-manifold">The Manifold</Link> — a tactical RPG about geometry
           </li>
           <li>
-            <Link href="/play">/play</Link> — the correlation games
+            <Link href="/play">/play</Link> — the connection games
           </li>
         </ul>
       </div>

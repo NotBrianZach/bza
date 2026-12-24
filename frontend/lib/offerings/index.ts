@@ -9,15 +9,15 @@
  * anything like it; the open medium fails by naming a category instead of a
  * thing. All four end up in the same place — a recorded miss.
  *
- * Adding a medium means a registry entry in lib/correlate/media.ts plus a case
+ * Adding a medium means a registry entry in lib/connection/media.ts plus a case
  * here. Nothing else in the engine learns about it.
  */
 
-import type { MediumId, Offering, ReplyPlan } from '@/lib/correlate/types'
-import { getMedium, isComposed, isOpen } from '@/lib/correlate/media'
+import type { MediumId, Offering, ReplyPlan } from '@/lib/connection/types'
+import { getMedium, isComposed, isOpen } from '@/lib/connection/media'
 import {
   applyScopeToQuery, describeScopeMiss, satisfiesScope, type Scopes,
-} from '@/lib/correlate/scope'
+} from '@/lib/connection/scope'
 import { OfferingError } from './shared'
 import { lookupMusic, resolveMusic, searchMusic } from './music'
 import { lookupArtwork, resolveArtwork, searchArtwork } from './artwork'
@@ -35,7 +35,7 @@ export interface OfferingContext {
   /** Required for the `passage` medium; that library is private to one person. */
   userId?: string
   /**
-   * Which region of each medium the partner may reach into (lib/correlate/scope.ts).
+   * Which region of each medium the partner may reach into (lib/connection/scope.ts).
    *
    * Does two things, and they are separate: the chosen options' search terms are
    * folded into the query so the restriction reaches the provider, and the
@@ -146,7 +146,7 @@ export async function resolveReply(
     if (!o) return null
     if (satisfiesScope(o, scopes)) return o
     const why = describeScopeMiss(o, scopes)
-    console.warn(`[correlate] reply out of scope: ${why}`)
+    console.warn(`[connection] reply out of scope: ${why}`)
     ctx.onScopeMiss?.(why)
     return null
   }

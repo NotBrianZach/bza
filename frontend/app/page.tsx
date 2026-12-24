@@ -23,7 +23,7 @@ import MetaDrawer from '@/components/MetaDrawer'
 import ReadingStreaks from '@/components/ReadingStreaks'
 import DiveBackIn from '@/components/DiveBackIn'
 import HomeFeedSection from '@/components/HomeFeedSection'
-import CorrelationGamesSection from '@/components/correlate/CorrelationGamesSection'
+import ConnectionGamesSection from '@/components/connection/ConnectionGamesSection'
 import HostedGamesRow from '@/components/games/HostedGamesRow'
 import ConnectSection from '@/components/connect/ConnectSection'
 import MathPracticeSection from '@/components/concepts/MathPracticeSection'
@@ -166,10 +166,17 @@ const GROUPS: {
     empty: 'Nothing due right now.',
   },
   {
-    id: 'connect', label: 'Connect',
+    id: 'connect', label: 'Socialize',
     blurb: 'work out where a group should meet, and what to do when you get there',
     /*
      * The first band that is about more than one person.
+     *
+     * THE ID STAYS `connect` while the label reads "Socialize", and that is
+     * deliberate rather than an oversight. BAND_KEY and COLLAPSED_KEY store
+     * ids, so renaming the id would read as "band nobody has opened" to
+     * everybody whose localStorage predates the rename — a label change is
+     * not worth resetting somebody's home layout over. The route is still
+     * /connect for the same reason.
      *
      * Read, Play and Learn are all somebody alone with a text. This one is a
      * group deciding something together, and the hard part is not
@@ -207,7 +214,7 @@ const SECTION_GROUP: Record<SectionId, GroupId> = {
   books: 'read',
   classics: 'read',
   games: 'play',
-  // Same band as the correlation games, directly under them. They are a
+  // Same band as the connection games, directly under them. They are a
   // different kind of thing — no offering, no session, no ruling — but "Play"
   // is still the honest band for them, and splitting the band would say they
   // are a different *activity* rather than a differently-built one.
@@ -226,11 +233,11 @@ const DEFAULT_SECTIONS: SectionConfig[] = [
   // under the AI prompts section. It never did, and /dashboard never passed the
   // custom prompt through — so that setting has been inert. It works here.
   { id: 'diveback', label: 'Dive Back In', visible: true },
-  // Correlation games were a pill in the header, which is where features go to be
+  // Connection games were a pill in the header, which is where features go to be
   // ignored. High on the page, but below the spaced-repetition prompt — that is the
   // one thing a returning reader came here to act on.
-  { id: 'games', label: 'Correlation Games', visible: true },
-  // DIRECTLY BELOW the correlation games, which is the whole placement brief.
+  { id: 'games', label: 'Connection Games', visible: true },
+  // DIRECTLY BELOW the connection games, which is the whole placement brief.
   // A returning player's active games are the thing they came back for, so
   // these sit under them rather than competing with them — and under rather
   // than inside, because a hosted game shares nothing with the engine above it
@@ -247,7 +254,7 @@ const DEFAULT_SECTIONS: SectionConfig[] = [
   // the end, so anyone with a stored layout gets this appended rather than
   // losing their order — no migration, and nobody has to clear localStorage.
   { id: 'practice', label: 'Maths Practice', visible: true },
-  // Connect's only section so far. getHomeLayout() sorts ids it has never
+  // Socialize's only section so far. getHomeLayout() sorts ids it has never
   // seen to the END, so everybody with a stored layout gets this appended
   // rather than losing their order — no migration, nobody clears anything.
   { id: 'meet', label: 'Meet Halfway', visible: true },
@@ -736,10 +743,10 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
           )
 
           if (section.id === 'games') return (
-            <CorrelationGamesSection key="games" isAuthenticated={isAuthenticated} />
+            <ConnectionGamesSection key="games" isAuthenticated={isAuthenticated} />
           )
 
-          // Signed-out too, and unconditionally — more so than the correlation
+          // Signed-out too, and unconditionally — more so than the connection
           // games above, which at least make an anonymous session. These need
           // no session at all, so there is nothing to gate on and no
           // `isAuthenticated` prop to pass.
@@ -1179,7 +1186,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                   shelf the Read band renders, and it does nothing for Play or
                   Learn. Sitting in the page header it read as the one thing
                   this app is for, to a reader whose next move might as well
-                  have been a correlation game or a problem set.
+                  have been a connection game or a problem set.
 
                   It has not been dropped — it has moved to where the thing it
                   acts on lives, as a pair of buttons under the Read heading,

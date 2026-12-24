@@ -21,7 +21,7 @@
  * host, not just the API. The API was never the problem.
  */
 
-import type { Offering } from '@/lib/correlate/types'
+import type { Offering } from '@/lib/connection/types'
 import { OfferingError, getJson, makeCache } from './shared'
 import {
   answersQuery, lookupCommonsArtwork, resolveCommonsArtwork, searchCommonsArtwork,

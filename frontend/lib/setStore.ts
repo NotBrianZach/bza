@@ -1,14 +1,14 @@
 'use client'
 
-import { ALL_MEDIUM_IDS, OPEN_MEDIUM } from '@/lib/correlate/media'
-import { SET_KIND_MAX } from '@/lib/correlate/tuning'
-import type { MediumId } from '@/lib/correlate/types'
+import { ALL_MEDIUM_IDS, OPEN_MEDIUM } from '@/lib/connection/media'
+import { SET_KIND_MAX } from '@/lib/connection/tuning'
+import type { MediumId } from '@/lib/connection/types'
 
 /**
  * What a player last asked a Common Thread set to be made of.
  *
  * Browser-side, in its own file, for exactly the reason `djStore.ts` gives for
- * being one: `lib/correlate/tuning.ts` is a pure registry that the laying route
+ * being one: `lib/connection/tuning.ts` is a pure registry that the laying route
  * validates against, and it must not acquire a localStorage dependency on the way.
  * The registry says what a valid request is; this says what this browser asked
  * for last.
@@ -37,7 +37,7 @@ import type { MediumId } from '@/lib/correlate/types'
  * control that says "whatever you picked last time".
  */
 
-const KEY = 'bza-correlate-set-request'
+const KEY = 'bza-connection-set-request'
 
 export interface SetRequest {
   setIn: MediumId[]

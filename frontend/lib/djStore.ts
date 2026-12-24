@@ -1,12 +1,12 @@
 'use client'
 
-import { DJS, normalizeDj, type Dj } from '@/lib/correlate/djs'
+import { DJS, normalizeDj, type Dj } from '@/lib/connection/djs'
 
 /**
  * Where a player's own DJs live, and which one they picked.
  *
  * Browser-side on purpose, and in its own file for the reason `voices.ts`
- * documents: `lib/correlate/djs.ts` is a pure registry that `tuning.ts` and the
+ * documents: `lib/connection/djs.ts` is a pure registry that `tuning.ts` and the
  * opening route both validate against, and it must not acquire a localStorage
  * dependency on the way. The registry says what a valid DJ is; this says which
  * ones this browser knows about.
@@ -19,15 +19,45 @@ import { DJS, normalizeDj, type Dj } from '@/lib/correlate/djs'
  * to move this server-side.
  */
 
-const CUSTOM_KEY = 'bza-correlate-djs'
-const CHOSEN_KEY = 'bza-correlate-dj'
+const CUSTOM_KEY = 'bza-connection-djs'
+const CHOSEN_KEY = 'bza-connection-dj'
+
+/**
+ * The keys these two used before the feature was renamed from "correlation
+ * games" to "connection games".
+ *
+ * READ-THROUGH, not a one-shot migration on load. A player's own DJs are the
+ * only thing in this module that cannot be reconstructed — they were typed by
+ * hand — and a rename that silently emptied the list would look exactly like
+ * the feature losing them. So a read falls back to the old key and promotes
+ * what it finds; the old entry is then removed, so this costs one extra
+ * `getItem` per browser and nothing afterwards.
+ *
+ * Safe to delete once no active browser can still hold the old keys.
+ */
+const LEGACY_CUSTOM_KEY = 'bza-correlate-djs'
+const LEGACY_CHOSEN_KEY = 'bza-correlate-dj'
+
+function readMigrating(key: string, legacyKey: string): string | null {
+  const current = localStorage.getItem(key)
+  if (current !== null) return current
+  const legacy = localStorage.getItem(legacyKey)
+  if (legacy === null) return null
+  try {
+    localStorage.setItem(key, legacy)
+    localStorage.removeItem(legacyKey)
+  } catch {
+    /* Promotion is best-effort — a full quota must not cost us the read. */
+  }
+  return legacy
+}
 
 /** Enough that a list stays a list. Nobody needs a hundred DJs. */
 export const MAX_CUSTOM_DJS = 12
 
 export function getCustomDjs(): Dj[] {
   try {
-    const raw = localStorage.getItem(CUSTOM_KEY)
+    const raw = readMigrating(CUSTOM_KEY, LEGACY_CUSTOM_KEY)
     if (!raw) return []
     const parsed = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
@@ -107,7 +137,7 @@ export function removeCustomDj(id: string) {
 
 /** The DJ this browser last chose, or null for "whichever this session has". */
 export function getChosenDjId(): string | null {
-  try { return localStorage.getItem(CHOSEN_KEY) } catch { return null }
+  try { return readMigrating(CHOSEN_KEY, LEGACY_CHOSEN_KEY) } catch { return null }
 }
 
 export function setChosenDjId(id: string | null) {

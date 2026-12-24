@@ -16,7 +16,7 @@ import { isScorable, rule, rulingHeadline, verifierConfig } from '@/lib/concepts
  * and this route is the part that decides what gets written down.
  *
  * WHAT THIS DELIBERATELY DOES NOT DO, in contrast to
- * app/api/correlate/turn/route.ts, which it is otherwise shaped like:
+ * app/api/connection/turn/route.ts, which it is otherwise shaped like:
  *
  *  - No reply guarantee. The turn route has four stages — interpreter plan,
  *    corrective retry, server salvage search, composed floor — and guarantees a

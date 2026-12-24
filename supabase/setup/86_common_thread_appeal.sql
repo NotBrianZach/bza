@@ -5,7 +5,7 @@
 -- ── WHAT THIS REVERSES ────────────────────────────────────────────────────
 --
 -- Migration 85 built the mode on "one ruling per set, and the ruling stands",
--- and app/api/correlate/guess enforces it with a check that refuses a second
+-- and app/api/connection/guess enforces it with a check that refuses a second
 -- guess at a set that already has a verdict. The reasoning was sound and is
 -- unchanged: once a set is ruled its thread is revealed, so a *second guess* is
 -- not a second attempt at the puzzle, it is typing the answer in.
@@ -70,14 +70,14 @@
 -- single set contribute twice to a record of how the player is doing. The fold
 -- therefore replaces the parent's verdict with the appeal's rather than adding
 -- it — one set, one outcome, the latest one. That is in
--- frontend/lib/correlate/puzzles.ts, not here; this comment exists because the
+-- frontend/lib/connection/puzzles.ts, not here; this comment exists because the
 -- column is what makes it necessary.
 
 alter table bza_public.listen_turns
   -- The player's argument against the ruling on the parent turn, verbatim.
   --
   -- Non-null is what identifies an appeal turn — see `isAppealTurn` in
-  -- frontend/lib/correlate/puzzles.ts, which is the one place that question is
+  -- frontend/lib/connection/puzzles.ts, which is the one place that question is
   -- answered. Null on every other turn in this game and in the other eleven.
   --
   -- Stored rather than consumed, for the reason `guess` and `prediction` are: the

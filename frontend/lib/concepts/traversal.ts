@@ -1,7 +1,7 @@
 /**
  * Navigation, reframed: the concept graph as somewhere you walk.
  *
- * Two of the eleven correlation games are already the right shape for a practice
+ * Two of the eleven connection games are already the right shape for a practice
  * loop if you read their constraints sideways, and `navigation` is the better of
  * the two. Its constraint is "You pick the key, never the door." Its world is
  * `here` (where you are standing), `atlas` (places reached, each with one fixed
@@ -16,9 +16,9 @@
  *
  * ── The one inversion, and it is not negotiable ───────────────────────────
  *
- * In the correlation engine a checked scope is **relaxed at salvage**, because
+ * In the connection engine a checked scope is **relaxed at salvage**, because
  * "the engine guarantees that a legal turn carries a real reply, and a guarantee
- * outranks a preference" (lib/correlate/scope.ts). A player who scoped themselves
+ * outranks a preference" (lib/connection/scope.ts). A player who scoped themselves
  * into a corner gets an answer rather than a dead chain, which is humane and
  * correct for a game.
  *
@@ -32,7 +32,7 @@
  * prepared for.
  *
  * Nothing here touches `listen_turns`, the turn route or the reply guarantee. A
- * traversal is not a branch of a correlation session — it has no parent edge, no
+ * traversal is not a branch of a connection session — it has no parent edge, no
  * relation and no reply — so it gets its own table (supabase/setup/60).
  */
 
@@ -259,12 +259,12 @@ export function traversalProgress(o: ConceptOntology, world: TraversalWorld): {
 // ---------------------------------------------------------------------------
 
 /**
- * Games are pure data in the correlation engine and stay pure data here — the
+ * Games are pure data in the connection engine and stay pure data here — the
  * six pieces, a persona, a constraint. What this registry cannot borrow is the
  * route: `judge: 'verifier'` is a different ruling path, which is the whole
  * reason this is a sibling engine. See the header of verify.ts.
  *
- * Deliberately not added to `GAMES` in lib/correlate/games.ts. A twelfth entry
+ * Deliberately not added to `GAMES` in lib/connection/games.ts. A twelfth entry
  * there would appear in the game picker, be startable, and then fail at the turn
  * route, which branches on none of this.
  */

@@ -164,7 +164,7 @@ const RAW_USAGE_INSERT =
  * Comments out, before matching.
  *
  * Found by this check failing on its first run, against a file it should have
- * passed: app/api/correlate/turn/route.ts had just been migrated, and the hit
+ * passed: app/api/connection/turn/route.ts had just been migrated, and the hit
  * was in the comment RECORDING the migration — "This read
  * `logUsage(userId, 0.005, …)` — a flat estimate." A source-text matcher
  * matches prose, and this codebase's comments quote code constantly, so

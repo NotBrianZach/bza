@@ -246,7 +246,7 @@ export async function GET(req: NextRequest) {
    * probe rather than an assumption. `logUsage` records `base_cost` with a 2×
    * `markup_multiplier`, and `charged_cost` is a GENERATED column over the two —
    * so `base_cost` lands on a real invoice. Today every caller passes a
-   * hardcoded guess (0.015 for tts, 0.005 for a correlate turn, 0.0002 for
+   * hardcoded guess (0.015 for tts, 0.005 for a connection turn, 0.0002 for
    * chat), and eight paid call sites pass nothing at all.
    *
    * If OpenRouter returns a real `cost` here, every Anthropic-routed call can be
@@ -256,7 +256,7 @@ export async function GET(req: NextRequest) {
    * not, the rate table is unavoidable and needs a human to check its numbers.
    *
    * Reports the usage KEYS as well as the values, because the field name is the
-   * thing that gets this wrong: `providerUsage` in the correlate turn route
+   * thing that gets this wrong: `providerUsage` in the connection turn route
    * already carries a comment about having reported a cache write of zero for
    * exactly this reason — it guessed the spelling instead of reading a response.
    *
@@ -307,7 +307,7 @@ export async function GET(req: NextRequest) {
                * Sent because the real callers send it, and that is the point of
                * probing rather than reasoning.
                *
-               * Every correlate route and lib/concepts/narratorCall.ts passes
+               * Every connection route and lib/concepts/narratorCall.ts passes
                * `reasoning: { effort: 'low' }`. Whether a non-Anthropic model
                * ACCEPTS the parameter is exactly the class of question that
                * broke /api/library-chat earlier today: OpenAI answers 400

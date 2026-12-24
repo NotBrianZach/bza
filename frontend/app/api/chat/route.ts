@@ -9,7 +9,7 @@ import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
  * POST body: { messages, bookTitle, pageContent, model?, personaPrompt?, about? }
  * Returns: SSE stream of content chunks, then a [DONE] sentinel.
  *
- * `about` is the correlation game's branch — see `AboutInPlay` below. It is
+ * `about` is the connection game's branch — see `AboutInPlay` below. It is
  * handled here rather than in a route of its own because what a second route
  * would duplicate is the part that has already been got wrong once: the SSE
  * transform, the quota check, and `logUsage`, whose failure mode is a silently
@@ -21,7 +21,7 @@ import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
  *
  * Named fields rather than reusing `bookTitle` and `pageContent`, which would
  * have worked and would have made every later reader of this route believe a
- * correlation game had books and page numbers in it.
+ * connection game had books and page numbers in it.
  */
 interface AboutInPlay {
   /** The game being played, so the conversation knows the rules it is beside. */
@@ -127,7 +127,7 @@ export async function POST(req: NextRequest) {
      */
     systemPrompt =
       `${personaPrompt ? `${personaPrompt}\n\n` : ''}` +
-      `You are talking with someone playing a correlation game: a game of answering ` +
+      `You are talking with someone playing a connection game: a game of answering ` +
       `something in one medium with something in another — a song with a painting, a ` +
       `painting with a passage. They have highlighted part of what is in front of them ` +
       `and want to talk about it.\n\n` +
@@ -318,7 +318,7 @@ export async function POST(req: NextRequest) {
         // chunk including [DONE] has already been enqueued by this point, so
         // the client sees the full reply either way.
         //
-        // app/api/correlate/turn/route.ts gets away with not awaiting because
+        // app/api/connection/turn/route.ts gets away with not awaiting because
         // its call is followed by more awaits inside the handler, which keeps
         // the isolate alive long enough. That is luck rather than design.
         if (userId && totalContent) {
@@ -329,7 +329,7 @@ export async function POST(req: NextRequest) {
             // one unreadable in the usage table.
             await logProviderCall(userId, { usage: streamUsage, model: modelId }, {
               model: modelId,
-              endpoint: about ? 'correlate-chat' : 'chat',
+              endpoint: about ? 'connection-chat' : 'chat',
             })
           } catch {
             // Usage logging must never fail a reply the user already received.

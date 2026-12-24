@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { readOffers, clearOffers, type OfferingCheck } from '@/lib/games/offerOutbox'
 
 /**
- * Connections found in Sequencebreaker's Link Atlas, shaped as correlation-game
+ * Connections found in Sequencebreaker's Link Atlas, shaped as connection-game
  * offerings and waiting to be used.
  *
  * Read and NOT cleared on mount — see `readOffers`. A practice record is spent
@@ -14,7 +14,7 @@ import { readOffers, clearOffers, type OfferingCheck } from '@/lib/games/offerOu
  * ── IT DOES NOT POST, AND SAYS SO ─────────────────────────────────────────
  *
  * Posting needs a live `sessionId` and the caller's credentials, and which
- * correlate session a discovery belongs in is the player's choice. So this links
+ * connection session a discovery belongs in is the player's choice. So this links
  * to /play rather than pretending to send anything. A button labelled "send"
  * that dropped the offering into whatever session happened to be newest would be
  * worse than no button.
@@ -66,7 +66,7 @@ export default function DiscoveredConnections() {
       )}
 
       <p>
-        Take one into <a href="/play">the correlation games</a> and answer it in another medium.
+        Take one into <a href="/play">the connection games</a> and answer it in another medium.
         Nothing is sent from here — which session a connection belongs in is yours to choose.{' '}
         <button type="button" onClick={() => { clearOffers(); setFound([]) }}>
           Clear the list

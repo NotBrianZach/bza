@@ -2324,7 +2324,7 @@ const CONCEPTS: Concept[] = [
       /*
        * Title-shaped, not text-shaped. A pattern loose enough to catch the word
        * "fraction" anywhere in a body of prose would claim every passage that
-       * mentions a half — see the scope note in lib/correlate/scope.ts and the
+       * mentions a half — see the scope note in lib/connection/scope.ts and the
        * four-concept ceiling asserted in tests/atlas.mjs.
        */
       match: /^fractions?\b|\b(common fraction|common denominator|numerator|denominator|reciprocal)s?\b/i,

@@ -1,4 +1,4 @@
--- 78 — three things a correlation game did not have: an end, a claim, a reader
+-- 78 — three things a connection game did not have: an end, a claim, a reader
 --
 -- Additive and idempotent. One table and four columns.
 --
@@ -21,7 +21,7 @@
 --    same edge, claimed from the other side and ruled on.
 --
 --  - `share_token` is the whole social surface. "Do you see what I see" is what a
---    correlation game is for, and three of the eleven (`judge: 'player'`) are
+--    connection game is for, and three of the eleven (`judge: 'player'`) are
 --    explicitly arguing with somebody — who, until now, was a model.
 --
 -- ── listen_claims is not a turn, and that is the design ───────────────────
@@ -59,7 +59,7 @@ comment on column bza_public.listen_sessions.closing_reading is
 comment on column bza_public.listen_sessions.share_token is
   'Opaque token for read-only public access. Null means private. Reads go '
   'through a service-client route rather than an RLS policy, because RLS cannot '
-  'see a token in a URL — see app/api/correlate/shared/[token].';
+  'see a token in a URL — see app/api/connection/shared/[token].';
 
 create unique index if not exists listen_sessions_share_token_key
   on bza_public.listen_sessions (share_token)

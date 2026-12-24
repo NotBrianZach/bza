@@ -18,7 +18,7 @@
  * register to imitate. Anything can be composed; nothing has to come from here.
  */
 
-import type { ActionIntent, MediumId, Offering } from '@/lib/correlate/types'
+import type { ActionIntent, MediumId, Offering } from '@/lib/connection/types'
 import { composedId } from './shared'
 
 export interface ComposedInput {

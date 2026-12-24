@@ -1,6 +1,6 @@
 import { track } from '@/lib/analytics'
 
-export { VOICE_CHOICES, VOICE_IDS } from './correlate/voices'
+export { VOICE_CHOICES, VOICE_IDS } from './connection/voices'
 
 // Per-persona voice settings for Web Speech API
 const PERSONA_VOICES: Record<string, { rate: number; pitch: number }> = {
@@ -38,7 +38,7 @@ export function setTtsEngine(v: 'browser' | 'elevenlabs') {
  * Added for /play, where the voice belongs to the *partner in this game* rather
  * than to the browser. Before this, every caller got whatever two localStorage
  * keys happened to say — which is right for the reader, where the persona is a
- * property of the reader, and wrong for a correlation game, where two games
+ * property of the reader, and wrong for a connection game, where two games
  * open side by side can reasonably have different partners.
  *
  * Both fields are optional and both fall back to the stored preference, so the

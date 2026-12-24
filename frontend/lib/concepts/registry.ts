@@ -9,12 +9,12 @@
  * functions that can see them, and both exist to be *counted* rather than walked.
  *
  * The functions are pure and take the ontology explicitly rather than reaching for
- * a module-level default, for the same reason the correlation registries do: a
+ * a module-level default, for the same reason the connection registries do: a
  * test wants to assert against a three-concept graph with a deliberate cycle in
  * it, and a hard-wired global makes that impossible to write.
  */
 
-import type { Facet, FacetOption } from '@/lib/correlate/scope'
+import type { Facet, FacetOption } from '@/lib/connection/scope'
 import type {
   Concept, ConceptEdge, ConceptEdgeKind, ConceptOntology, KnowledgePoint, TaskKind, TaskKindSpec,
 } from './types'
@@ -457,8 +457,8 @@ export function promotionRate(o: ConceptOntology): { promoted: number; proposed:
  * This is the claim in the header made executable: a concept tree is a scope
  * ontology over the theorem medium, so a subject *is* a facet and each concept
  * *is* one of its options. The returned value goes straight into
- * `facetAdmits(facet, chosen, offering)` from lib/correlate/scope.ts — the same
- * enforcement path the eleven correlation games use, with no second
+ * `facetAdmits(facet, chosen, offering)` from lib/connection/scope.ts — the same
+ * enforcement path the eleven connection games use, with no second
  * implementation of it anywhere in here.
  *
  * `enforcement` is derived rather than configured: a facet is checked only when

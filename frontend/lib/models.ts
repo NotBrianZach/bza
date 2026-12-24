@@ -68,7 +68,7 @@
  *
  * Named separately from `CHAT_MODEL` because it is also the answer to "what
  * should I pin to" for any OTHER surface that wants to stop following an alias,
- * including `CORRELATE_MODEL` if it is moved here.
+ * including `CONNECTION_MODEL` if it is moved here.
  */
 export const MODEL_PIN = 'deepseek/deepseek-v4.1-flash-1017'
 

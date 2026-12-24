@@ -151,7 +151,7 @@ export default function TheManifoldPage() {
             sequences
           </li>
           <li>
-            <Link href="/play">/play</Link> — the correlation games
+            <Link href="/play">/play</Link> — the connection games
           </li>
         </ul>
       </div>

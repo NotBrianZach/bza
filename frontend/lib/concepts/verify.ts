@@ -5,7 +5,7 @@
  * one is you ruling and the interpreter arguing, the other is an in-fiction
  * interpreter whose ruling sticks. Mechanical judgement is a third kind and it is
  * genuinely new code rather than a data edit, which is the one place the
- * correlation engine's modes-as-data design does not absorb this feature. Hence
+ * connection engine's modes-as-data design does not absorb this feature. Hence
  * this file, and hence a sibling engine rather than a twelfth game.
  *
  * ── What is ruled, and in what order ──────────────────────────────────────
@@ -209,7 +209,7 @@ function evidenceOf(reply: WorkerReply): Verdict['evidence'] {
  * Rule one `transform_to_form` submission.
  *
  * Three steps, and `brokeAt.step` names which one failed, because "wrong" without
- * a location is the feedback the correlation engine's salvage stage exists to
+ * a location is the feedback the connection engine's salvage stage exists to
  * avoid giving and this engine has no excuse for:
  *
  *   0  the submission could not be read          → not a ruling at all

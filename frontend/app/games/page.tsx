@@ -6,7 +6,7 @@ import { HOSTED_GAMES, gameHref, playHref } from '@/lib/games/registry'
  *
  * WHAT BELONGS HERE AND WHAT DOES NOT: this lists *self-contained static games*
  * that happen to be served from this origin. It is deliberately not a list of
- * everything playable on aireadalong.com — /play is the correlation-games engine
+ * everything playable on aireadalong.com — /play is the connection-games engine
  * and is part of the product, with its own nav entry, its own API routes and an
  * account-shaped session. A game under /games has none of that: no backend, no
  * auth, no database, and it would run identically from a local checkout. That
@@ -71,7 +71,7 @@ export default function GamesPage() {
         <p>
           Self-contained browser games, each about a piece of mathematics rather than decorated with
           one. No account, no install, no build step — they run entirely in the browser and save
-          progress in it. Separate from <Link href="/play">/play</Link>, which is the correlation-games
+          progress in it. Separate from <Link href="/play">/play</Link>, which is the connection-games
           engine and part of the product proper.
         </p>
 

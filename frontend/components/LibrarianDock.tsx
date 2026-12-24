@@ -30,7 +30,7 @@ import { supabase } from '@/lib/supabase'
  * The pathname goes to the route, which resolves it through
  * `lib/librarian/page.ts` into both the sections to load and — the part that
  * matters — a written statement of what is NOT loaded. A model told "they are
- * looking at a correlation game" and given no chain will discuss the chain
+ * looking at a connection game" and given no chain will discuss the chain
  * anyway, fluently, naming songs that were never played. The engines under this
  * app all refuse to fabricate; the chat layer is where that discipline is
  * easiest to lose and the only layer anybody reads.

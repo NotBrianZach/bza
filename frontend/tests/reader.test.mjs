@@ -106,7 +106,7 @@ console.log('\n--- Persona System ---')
 /**
  * `VOICE_CHOICES` comes from the shipped module, built the same way the
  * textPipeline section at the bottom of this file builds its subject: a bare
- * tsc, which is enough because lib/correlate/voices.ts has no imports either.
+ * tsc, which is enough because lib/connection/voices.ts has no imports either.
  *
  * Built HERE rather than beside that section because the assertions below run
  * at module evaluation time, so a const declared further down is still in its
@@ -128,7 +128,7 @@ const VOICE_CHOICES = (() => {
   try {
     execFileSync(process.execPath, [
       j(frontend, 'node_modules', 'typescript', 'bin', 'tsc'),
-      j('lib', 'correlate', 'voices.ts'),
+      j('lib', 'connection', 'voices.ts'),
       '--outDir', out, '--module', 'commonjs', '--target', 'es2020',
       '--moduleResolution', 'node', '--esModuleInterop', '--skipLibCheck',
       '--rootDir', j(frontend, 'lib'),
@@ -138,13 +138,13 @@ const VOICE_CHOICES = (() => {
     if (o.trim()) console.error(o.trim())
   }
   writeFileSync(j(out, 'package.json'), JSON.stringify({ type: 'commonjs' }))
-  return req(j(out, 'correlate', 'voices.js')).VOICE_CHOICES
+  return req(j(out, 'connection', 'voices.js')).VOICE_CHOICES
 })()
 
 // WAS VACUOUS. This declared `voices` as a local literal and then asserted that
 // literal against itself — three assertions that passed whatever the app did,
 // and that could not have noticed the real map drifting. The map now lives in
-// lib/correlate/voices.ts and this reads it, so the pairing is asserted once
+// lib/connection/voices.ts and this reads it, so the pairing is asserted once
 // against the thing that ships. The expectations below are the values the
 // deployed Cloud Run worker uses, which is what the old literal recorded.
 test('Persona voices mapped correctly', () => {
