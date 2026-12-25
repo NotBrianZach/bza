@@ -39,7 +39,7 @@ function lensBar(){
 }
 function indexGuide(){
  popup('Two ways to cast',`<p><b>Numbers</b> uses the ranks printed in the corners. Equipped sequences and one trial spell per battle can score together.</p>
- <p><b>Index</b> turns each rank into a position in any of the 40 sequences. Choose a starting index for rank 1. Rank 2 takes the next term, rank 3 the one after, and so on.</p>
+ <p><b>Index</b> turns each rank into a position in any of the ${seqs.filter((_,i)=>jobAllows(i)).length} sequences your scholar can reach. Choose a starting index for rank 1. Rank 2 takes the next term, rank 3 the one after, and so on.</p>
  <div class="exampleline">Factorials · start at n = 3<br>Rank 1 gives 3! = 6<br>Rank 2 gives 4! = 24<br>Rank 3 gives 5! = 120</div>
  <p>Use + and − to move the starting index, or tap n to jump. The deck rank wraps to the beginning after the last included term. A cast must still match actual consecutive values without wrapping. Shift and Double change the rank.</p>
  <p>You normally have <b>one indexed cast per turn</b>. Countering Lady Meridian refreshes it once. It uses a regular cast, then the hand switches back to Numbers. Change modes and sequences freely before casting. Equipped sequences add 2 damage and 2 block when indexed. A run of 3+ with a term of 100 or more adds 3 damage.</p>
@@ -62,14 +62,19 @@ function defaultPage(i){
 }
 function sequencePicker(){
  let available=indexAvailable()
+ // `jobAllows`, not `inPool`. The spellbook has always reached past the tier —
+ // Index is a College feature and seeing a Doctorate sequence through it is the
+ // point — but it must not offer another scholar's reserved sequences, because
+ // `useLens` would refuse them and the row would be a button that does nothing.
+ let open=seqs.map((_,i)=>i).filter(i=>jobAllows(i))
  popup(available?'Choose a sequence':'Spellbook',`<p class="guide">${available?'Project your ranks onto any sequence. Change freely before casting.':'Index refreshes next turn. Read the effects or plan a future cast.'}</p>
  <div class="lessonnav">${btn('indexhelp','How indexing works','link')}${btn('codex','Full codex','link')}</div>
- <label class="searchbox"><input type="search" id="lookup" placeholder="Name, effect, family or OEIS number" aria-label="Find a spell"></label><div id="spells"></div>`,(available?'One index cast this turn':'Index unavailable')+' · 40 spells')
+ <label class="searchbox"><input type="search" id="lookup" placeholder="Name, effect, family or OEIS number" aria-label="Find a spell"></label><div id="spells"></div>`,(available?'One index cast this turn':'Index unavailable')+' · '+open.length+' spells')
  let field=$('lookup')
  function paint(){
   let fold=str=>str.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
   let q=fold(field.value.trim())
-  let ids=seqs.map((_,i)=>i).filter(i=>fold([seqs[i][0],'A'+seqs[i][1],...abilities[i].slice(0,2),lessons[i][0]].join(' ')).includes(q))
+  let ids=open.filter(i=>fold([seqs[i][0],'A'+seqs[i][1],...abilities[i].slice(0,2),lessons[i][0]].join(' ')).includes(q))
   ids.sort((a,b)=>Number(b===state.lens)-Number(a===state.lens)||Number(state.patterns.includes(b))-Number(state.patterns.includes(a)))
   $('spells').innerHTML=ids.map(i=>{
    let [name,,a]=seqs[i],j=defaultPage(i),v=indexEffect(i,3)

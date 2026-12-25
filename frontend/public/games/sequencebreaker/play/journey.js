@@ -1,5 +1,5 @@
 'use strict'
-let pendingLevel='normal',pendingTier=1,pendingSeed=0,pendingLesson=null
+let pendingLevel='normal',pendingTier=1,pendingSeed=0,pendingLesson=null,pendingAsc=0,pendingCard='',pendingExtra=null
 // Complexity is remembered across runs; most players settle on one and stay.
 function gradeDetail(t){
  let extra=t===0?'A six-card hand and one way to cast.':t===3?'Worked hints are withheld.':''
@@ -21,7 +21,79 @@ function seedPicker(){
  '<div class="levelhint">'+(pendingSeed?'Seed <b>'+seedCode(pendingSeed)+'</b> fixes the boss, the route, every reward and every trial. Share the code to set the same climb.':'A fresh stream each run.')+
  (isDaily&&done?'<small>Today · reached floor '+done.floor+(done.won?', cleared':'')+'.</small>':'')+'</div>'
 }
-const levelName=()=>state.journey?levels[state.journey.mode][0]:(state.hard?'Hard':'Classic')
+const levelName=()=>state.journey?levels[state.journey.mode][0]+(ascLevel()?' · Ascension '+ascLevel():''):(state.hard?'Hard':'Classic')
+// The ladder picker. Hidden entirely until the chosen scholar has won on Master,
+// because a row of twenty locked buttons is noise to a player who has not got
+// there and tells them nothing they can act on. The single line explaining how
+// to unlock it is shown in its place, and only to someone already on Master —
+// anywhere else it would be an advertisement for content three steps away.
+function ascensionPicker(){
+ let cap=ascCap(pendingJob),cleared=ascCleared(pendingJob)
+ if(!ascUnlocked(pendingJob)){
+  return pendingLevel==='master'
+   ?'<h3>Ascension</h3><div class="levelhint">Win on Master as '+scholars[pendingJob][0]+' to open the ascension ladder for them. Each scholar climbs their own.</div>'
+   :''
+ }
+ // Only the rungs at or below the cap are offered, and the cap is one above the
+ // highest cleared — so the ladder opens as it is climbed.
+ let rungs=Array.from({length:cap+1},(_,i)=>btn('asc:'+i,i||'Off',pendingAsc===i?'current':''))
+ let here=pendingAsc?ascents[pendingAsc]:null
+ return '<h3>Ascension</h3><div class="levelset ladder">'+rungs.join('')+'</div><div class="levelhint">'+
+  (here?'<b>'+here[0]+'</b> · '+here[1]+'<small>Every rung below this one applies as well. An ascending run is always a Master run.</small>'
+   :'No ascension. '+scholars[pendingJob][0]+' has cleared '+(cleared?'rung '+cleared+' of '+ASC_MAX+'.':'none of the ladder yet.'))+
+  '</div>'+(pendingAsc?btn('ascall','What every rung does','link'):'')
+}
+// The preparations panel: what finished runs have paid for, and what the next
+// one would pay. Every row is read from the `unlocks` table, so the gate and
+// the sentence describing the gate cannot drift apart — which they previously
+// could, with `meta.best >= 3` written once in the picker and once in the
+// end-of-run text.
+function preparations(){
+ let shelf=boonPool(pendingTier)
+ let out=''
+ if(shelf.length){
+  // The chosen relic survives a complexity change only if the new tier can
+  // still teach it, the same rule the lesson picker follows.
+  if(boon&&!shelf.includes(boon))boon=''
+  out+='<h3>Starting relic</h3><div class="shelf">'+shelf.map(k=>btn('boon:'+k,relic(k),'line item '+(boon===k?'active':''))).join('')+'</div>'
+ }
+ if(unlocked('card')){
+  out+='<h3>Prepared card</h3>'+preparedCards.map(([id,name,desc,c])=>
+   btn('prep:'+id,'<section><b>'+name+'</b><small>'+desc+'</small></section><aside>'+c.v+'</aside>','line item '+(pendingCard===id?'active':''))).join('')+
+   (pendingCard?btn('prep:','Take no card','link'):'')
+ }
+ if(unlocked('pattern')){
+  // The scholar is passed explicitly: this list has to be the same list
+  // `newGame` will equip from, and the run has not started yet so there is no
+  // `state.job` for `seqPool` to default to. Switching scholar below therefore
+  // re-draws the shelf, and the pruning on the next line drops a ninth sequence
+  // that the newly chosen scholar cannot reach — the same rule the relic and the
+  // lesson already follow.
+  let pool=seqPool(pendingTier,pendingJob),start=pool.slice(0,8),extra=pool.slice(8)
+  // Nothing to offer when the complexity equips everything it has. Say so
+  // rather than drawing an empty heading.
+  if(!extra.length)out+='<h3>Ninth sequence</h3><div class="levelhint">This complexity equips its whole catalogue already.</div>'
+  else{
+   if(pendingExtra!=null&&!extra.includes(pendingExtra))pendingExtra=null
+   out+='<h3>Ninth sequence</h3><div class="levelhint">Start with one sequence beyond the usual eight.</div><div class="shelf">'+
+    extra.map(i=>btn('extra:'+i,'<section><b>'+seqs[i][0]+'</b><small>'+lessons[i][0]+'</small></section>','line item '+(pendingExtra===i?'active':''))).join('')+'</div>'+
+    (pendingExtra!=null?btn('extra:','Take no sequence','link'):'')
+  }
+ }
+ let pending=unlocks.filter(u=>!u[3](meta))
+ if(pending.length)out+='<h3>Still to earn</h3>'+pending.map(([,name,desc,,how])=>
+  '<div class="ledger dim"><b>'+name+'</b><span>'+desc+' '+how+'</span></div>').join('')
+ return out
+}
+function ascensionList(){
+ let cap=ascCap(pendingJob)
+ let rows=ascents.slice(1).map(([name,desc],i)=>{
+  let n=i+1,state=n<=(ascCleared(pendingJob)??-1)?'✓':n<=cap?'◇':'·'
+  return '<div class="ledger'+(n<=cap?'':' dim')+'"><b>'+n+' · '+name+'</b><span>'+desc+' '+state+'</span></div>'
+ }).join('')
+ popup('The ascension ladder','<p>Each rung adds one change and keeps every change below it. '+scholars[pendingJob][0]+' may climb to rung '+cap+'.</p>'+rows+btn('ascback','Back to the plan','basic full'),
+  scholars[pendingJob][0]+' · cleared '+(ascCleared(pendingJob)??0)+' / '+ASC_MAX,true)
+}
 function difficultyPicker(){
  let best=meta.records?.[pendingLevel]
  return '<div class="levelset">'+Object.entries(levels).map(([id,[label]])=>btn('level:'+id,label,pendingLevel===id?'current':'')).join('')+'</div><div class="levelhint">'+levels[pendingLevel][1]+(best?'<small>Best floor cleared · '+best.best+' / 7 · '+best.wins+' wins</small>':'')+'</div>'
@@ -64,6 +136,11 @@ function planRun(){
  let replay=meta.wins&&pendingLevel!=='study'?'<small>After a win, opening hands shuffle and the first four floors favor your least practiced goals.</small>':''
  // A scholar whose talent needs a gated mechanic cannot be carried into a run.
  if(!jobPool(pendingTier).includes(pendingJob))pendingJob=jobPool(pendingTier)[0]
+ // The ladder belongs to the scholar, so switching scholar re-clamps the rung
+ // rather than carrying an Analyst's rung 9 over to a Geometer who has cleared
+ // none. Ascension is a Master-only axis, so leaving Master drops it too.
+ if(pendingLevel!=='master')pendingAsc=0
+ pendingAsc=Math.min(pendingAsc,ascCap(pendingJob))
  // A lesson is a subset of its tier, so lowering the complexity drops whatever
  // the new tier cannot reach — and drops the lesson entirely if that leaves it
  // under the floor, rather than silently running a three-sequence catalogue.
@@ -75,10 +152,34 @@ function planRun(){
  // rather than hiding the combination.
  let extreme=pendingTier===0&&pendingLevel==='master'?'<small class="prize">Elementary on Master is a stunt run. The narrow catalogue leaves very little room against the final floors.</small>':''
  let start=btn('begin','Start as '+scholars[pendingJob][0],'primary full')
- let boons=meta.best>=3?'<h3>Starting relic</h3>'+['shift','prism','ink'].map(k=>btn('boon:'+k,relic(k),'line item '+(boon===k?'active':''))).join(''):''
+ let boons=preparations()
  let warn=fresh||['won','lost'].includes(s.mode)?'':'<small class="prize">Starting a new expedition replaces your current run.</small>'
- popup('Choose your scholar','<h3>Complexity</h3>'+complexityPicker()+'<h3>Difficulty</h3>'+difficultyPicker()+extreme+replay+seedPicker()+lessonSummary()+'<h3>Scholar</h3>'+scholarOptions(true)+boons+warn+start,'Seven floors · Two specializations · One final boss',fresh)
+ popup('Choose your scholar','<h3>Complexity</h3>'+complexityPicker()+'<h3>Difficulty</h3>'+difficultyPicker()+extreme+replay+ascensionPicker()+seedPicker()+lessonSummary()+'<h3>Scholar</h3>'+scholarOptions(true)+boons+warn+start,'Seven floors · Two specializations · One final boss',fresh)
  modal.scrollTop=scroll
+}
+// What the end-of-run screen says about the ladder. Read AFTER `recordAscent`
+// has run, so a win at a new rung reports the rung it just opened rather than
+// the one it started from.
+// What THIS run opened, by diffing the unlocks it started with against the ones
+// standing now. Read after `win()` has bumped `meta.wins`, so a victory that
+// crosses a threshold reports the threshold it just crossed.
+function unlockNote(){
+ let had=state.had||[],now=unlockIds(),fresh=now.filter(id=>!had.includes(id))
+ if(fresh.length)return '<p class="prize">Unlocked · '+fresh.map(id=>unlocks.find(u=>u[0]===id)[1]).join(' · ')+'. Prepare it before your next climb.</p>'
+ let next=unlocks.find(u=>!u[3](meta))
+ return next?'<p>Next preparation · <b>'+next[1]+'</b> · '+next[4]+'</p>':''
+}
+function ascNote(won){
+ let s=state,job=s.job,n=ascLevel(s)
+ if(job==null)return ''
+ let who=scholars[job][0]
+ if(!n){
+  if(!won||s.journey?.mode!=='master')return ''
+  return '<p class="prize">Ascension unlocked for '+who+'. The ladder runs to rung '+ASC_MAX+'.</p>'
+ }
+ return won
+  ?'<p class="prize">Ascension '+n+' cleared · '+ascents[n][0]+'.'+(n<ASC_MAX?' Rung '+(n+1)+' is now open for '+who+'.':' '+who+' has topped the ladder.')+'</p>'
+  :'<p>Ascension '+n+' · '+ascents[n][0]+'. '+who+' has cleared rung '+(ascCleared(job)??0)+'.</p>'
 }
 function skillsPanel(){
  let p=state.journey
@@ -151,6 +252,11 @@ function journeyAction(cmd){
  let [key,arg]=cmd.split(':'),p=state.journey
  switch(key){
  case 'level':pendingLevel=arg;planRun();break
+ case 'asc':pendingAsc=Math.max(0,Math.min(Number(arg)||0,ascCap(pendingJob)));planRun();break
+ case 'prep':pendingCard=preparedCard(arg)?arg:'';planRun();break
+ case 'extra':pendingExtra=arg===''||arg==null?null:Number(arg);planRun();break
+ case 'ascall':ascensionList();break
+ case 'ascback':planRun();break
  case 'grade':pendingTier=Number(arg);planRun();break
  case 'seed':pendingSeed=Number(arg)>>>0;planRun();break
  case 'seedask':{
@@ -163,7 +269,7 @@ function journeyAction(cmd){
   }
   planRun();break
  }
- case 'begin':close();score.fresh();newGame(false,boon,pendingJob,7,pendingLevel,false,{tier:pendingTier,seed:pendingSeed,lesson:pendingLesson});resetSelection();render();sfx([330,392,523]);break
+ case 'begin':close();score.fresh();newGame(false,boon,pendingJob,7,pendingLevel,false,{tier:pendingTier,seed:pendingSeed,lesson:pendingLesson,asc:pendingAsc,card:pendingCard,extra:pendingExtra});resetSelection();render();sfx([330,392,523]);break
  case 'lesson':lessonPicker();break
  case 'lestoggle':{
   let pool=seqs.map((_,i)=>i).filter(i=>seqGrade[i]<=pendingTier)

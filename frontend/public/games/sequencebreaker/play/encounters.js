@@ -29,7 +29,11 @@ const tactics=[
  'Two odd cards make an even total. Two consecutive counting numbers make an odd total.',
  'Suits stay the same when you switch sequences. Look for one of each, then use Shift to fill a gap.',
  'A cast worth 1 and 2 can answer the second jump to 3. A successful Index cast lets you change spells and index again if you still have a cast.',
- 'Find adjacent ranks in your hand and dial Fibonacci to align them with the two marked values. Your cast can include other terms too.'
+ 'Find adjacent ranks in your hand and dial Fibonacci to align them with the two marked values. Your cast can include other terms too.',
+ 'Index Primes and cast two or three adjacent terms. Every value has to be prime, so drop any 1 from the selection — 1 has only one divisor and will not pass.',
+ 'Any transform works, so pick the cheapest. Differences on three rising cards is usually available, and Second differences on four.',
+ 'Dial Motzkin and read the term for this turn, then match it. The walk rises and falls, so the target does not climb steadily — check it each turn.',
+ 'Plan a different primary spell for every turn before you start. Transforming into a new sequence counts as naming that sequence, which is the cheapest way to find a fresh one late.'
 ]
 function enemyInfo(){
  let s=state,q=threat(),f=foes[s.foe],i=f[4],m=match(selected()),forecast=retaliation()

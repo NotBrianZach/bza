@@ -4,9 +4,17 @@ const badgeHero=i=>'<span class="scholar art'+i+'"></span>'
 const heroName=()=>scholars[state.job]?.[0]||'The Weaver'
 const zone=f=>state.stages===7?regions[chapter(f)]:'The Last Observatory'
 const written=a=>a.map(pretty).join(' · ')
+// The sequences this scholar alone can reach, named on their own card. The lock
+// is the cost half of a specialization, so it has to be legible BEFORE the pick
+// rather than discovered as an absence from the codex. Empty at Elementary,
+// which reserves nothing, and the sentence disappears with it.
+function reservedNote(job,t){
+ let own=jobSeqs(job,t)
+ return own.length?'<small class="prize">Only '+scholars[job][0]+': '+own.map(i=>seqs[i][0]).join(', ')+'</small>':''
+}
 function scholarOptions(draft=false){
- let open=jobPool(draft?pendingTier:undefined)
- return '<div class="scholars">'+scholars.map(([name,talent,text,l],i)=>!open.includes(i)?'':btn((draft?'job:':'recruit:')+i,badgeHero(i)+'<b>'+name+'</b><strong>'+talent+'</strong><small>'+text+'</small><em>'+(draft?(pendingTier>=2?seqs[l][0]+' opening':'Choose talent'):state.castsMade===0&&state.floor===1&&canIndex()?seqs[l][0]+' opening':'Choose talent')+'</em>','scholarchoice '+(draft&&i===pendingJob?'pickedjob':''))).join('')+'</div>'
+ let open=jobPool(draft?pendingTier:undefined),t=draft?pendingTier:grade()
+ return '<div class="scholars">'+scholars.map(([name,talent,text,l],i)=>!open.includes(i)?'':btn((draft?'job:':'recruit:')+i,badgeHero(i)+'<b>'+name+'</b><strong>'+talent+'</strong><small>'+text+'</small>'+reservedNote(i,t)+'<em>'+(draft?(pendingTier>=2?seqs[l][0]+' opening':'Choose talent'):state.castsMade===0&&state.floor===1&&canIndex()?seqs[l][0]+' opening':'Choose talent')+'</em>','scholarchoice '+(draft&&i===pendingJob?'pickedjob':''))).join('')+'</div>'
 }
 function school(){
  let s=state
@@ -14,7 +22,7 @@ function school(){
   popup('Choose your scholar','<p>'+(s.stages===7&&s.castsMade===0?'Seven floors, three trials and one final boss. Choose a talent for this run.':'Choose a talent for the rest of this run. Your cards, route and progress stay with you.')+'</p>'+scholarOptions()+'<small>'+(canTransform()?'Try the Analyst to explore transformations. ':'')+'Tap your character’s name to check their ability.</small>',zone(s.floor))
  }else{
   let [name,talent,text]=scholars[s.job]
-  popup(name,'<div class="rivalintro">'+badgeHero(s.job)+'<section><b>'+talent+'</b><p>'+text+'</p></section></div><h3>'+zone(s.floor)+'</h3><p>'+(s.stages===7&&terrain[chapter(s.floor)]||'No regional bonus on this floor.')+'</p>'+skillsPanel()+'<div class="summary">'+(canTransform()?'<b>'+s.charges+' transforms left</b>':'')+(canLink()?'<b>'+s.links.length+' links this run</b>':'')+'<b>'+grades[grade()][0]+'</b></div><div class="choices">'+(canTransform()?btn('weave','Transform','basic'):'')+(canLink()?btn('atlas','Link atlas','basic'):'')+btn('deck','Deck & relics','basic')+'</div>','Scholar · Floor '+s.floor)
+  popup(name,'<div class="rivalintro">'+badgeHero(s.job)+'<section><b>'+talent+'</b><p>'+text+'</p>'+reservedNote(s.job,grade())+'</section></div><h3>'+zone(s.floor)+'</h3><p>'+(s.stages===7&&terrain[chapter(s.floor)]||'No regional bonus on this floor.')+'</p>'+skillsPanel()+'<div class="summary">'+(canTransform()?'<b>'+s.charges+' transforms left</b>':'')+(canLink()?'<b>'+s.links.length+' links this run</b>':'')+'<b>'+grades[grade()][0]+'</b></div><div class="choices">'+(canTransform()?btn('weave','Transform','basic'):'')+(canLink()?btn('atlas','Link atlas','basic'):'')+btn('deck','Deck & relics','basic')+'</div>','Scholar · Floor '+s.floor)
  }
 }
 function transformationGuide(){

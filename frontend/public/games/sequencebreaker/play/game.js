@@ -160,7 +160,7 @@ function stage(){
   if(s.event!=null)return trialStage()
   let goods={rest:'Heal '+restAmount()+' HP',forge:'Upgrade a card (+3)',remove:'Remove a card',shop:s.shop?relics[s.shop][0]:''}
   popup('Choose your path',`<div class="wallet">${icon('heart')} ${s.hp} / ${s.max} HP ${icon('coin')} ${s.gold} gold</div><h3>Wayside market</h3><div class="market">
-  ${Object.entries(goods).map(([k,title])=>title?btn('buy:'+k,'<section>'+title+(k==='shop'?'<small>'+relics[s.shop][2]+'</small>':'')+'</section><b>'+(s.bought.includes(k)?'Sold':icon('coin')+prices[k])+'</b>','basic','',s.gold<prices[k]||s.bought.includes(k)||k==='rest'&&s.hp===s.max):'').join('')}</div>
+  ${Object.entries(goods).map(([k,title])=>title?btn('buy:'+k,'<section>'+title+(k==='shop'?'<small>'+relics[s.shop][2]+'</small>':'')+'</section><b>'+(s.bought.includes(k)?'Sold':icon('coin')+cost(k))+'</b>','basic','',s.gold<cost(k)||s.bought.includes(k)||k==='rest'&&s.hp===s.max):'').join('')}</div>
   <h3>${zone(s.floor+1)} · Floor ${s.floor+1}</h3>${s.stages===7?'<small>'+terrain[chapter(s.floor+1)]+'</small>':''}
   ${s.ahead.map((n,i)=>{
    // Elite is read off the node, never off the position. A row that narrows can
@@ -177,7 +177,7 @@ function stage(){
    meta.daily[dayKey()]={floor:s.floor,won:win,tier:grade(),mode:s.journey?.mode||'normal'}
    save()
   }
-  popup(win?'The tower falls':'Expedition ended',`<p>${win?'You defeated '+foes[s.foe][0]+' and reached the observatory.':foes[s.foe][0]+' stopped your climb on floor '+s.floor+'.'}</p><div class="summary"><b>${s.total} damage</b><b>${s.castsMade} casts</b><b>${s.longest} longest run</b></div><p>${s.weaves} transforms · ${s.links.length} links activated</p><p>Largest indexed term · ${pretty(s.peak||0)}</p><p>Sequences cast · ${s.seen.map(i=>seqs[i][0]).join(', ')||'None'}</p><p>${meta.best>=3?'Starting relics unlocked.':'Clear floor 3 to unlock starting relics.'}</p>${reviewRun()}${state.seed?'<p class="seedline">Seed <b>'+seedCode(state.seed)+'</b> · share it to set someone the same climb.</p>':''}${btn('share','Share result','basic full')}${btn('restart','Play again','primary full')}`,grades[grade()][0]+' · '+levelName()+' · Floor '+s.floor+' / '+finalFloor(),true)
+  popup(win?'The tower falls':'Expedition ended',`<p>${win?'You defeated '+foes[s.foe][0]+' and reached the observatory.':foes[s.foe][0]+' stopped your climb on floor '+s.floor+'.'}</p><div class="summary"><b>${s.total} damage</b><b>${s.castsMade} casts</b><b>${s.longest} longest run</b></div><p>${s.weaves} transforms · ${s.links.length} links activated</p><p>Largest indexed term · ${pretty(s.peak||0)}</p><p>Sequences cast · ${s.seen.map(i=>seqs[i][0]).join(', ')||'None'}</p>${unlockNote()}${ascNote(win)}${reviewRun()}${state.seed?'<p class="seedline">Seed <b>'+seedCode(state.seed)+'</b> · share it to set someone the same climb.</p>':''}${btn('share','Share result','basic full')}${btn('restart','Play again','primary full')}`,grades[grade()][0]+' · '+levelName()+' · Floor '+s.floor+' / '+finalFloor(),true)
  }
 }
 function hit(enemy,loss,extra){
@@ -245,11 +245,14 @@ const ANY_COMMANDS={
  sound:()=>toggleSound(false),
  toggle:()=>toggleSound(true),
  deck:arg=>deck('deck'),draw:()=>deck('draw'),discard:()=>deck('discard'),
- restart:()=>{boon='';setup()},
+ // Clear every preparation, not just the relic. A card or sequence left
+ // selected from the last plan would be carried into a run the player never
+ // chose it for.
+ restart:()=>{boon='';pendingCard='';pendingExtra=null;setup()},
  boon:arg=>{boon=boon===arg?'':arg;setup()},
  gift:(a,id)=>{reward(id);sfx([494,659]);render()},
  buy:arg=>{
-  if(arg==='forge'||arg==='remove')return popup(arg==='forge'?'Upgrade a card':'Remove a card','<p>'+(arg==='forge'?'Add 3 to this card’s suit bonus for the rest of the run.':'Permanently remove one card from this run.')+'</p>'+list(state.deck,arg)+btn('close','Back to camp','basic full'),prices[arg]+' gold')
+  if(arg==='forge'||arg==='remove')return popup(arg==='forge'?'Upgrade a card':'Remove a card','<p>'+(arg==='forge'?'Add 3 to this card’s suit bonus for the rest of the run.':'Permanently remove one card from this run.')+'</p>'+list(state.deck,arg)+btn('close','Back to camp','basic full'),cost(arg)+' gold')
   buy(arg);sfx([659,880]);render()
  },
  forge:(a,id)=>{buy('forge',id);sfx([523,784]);render()},

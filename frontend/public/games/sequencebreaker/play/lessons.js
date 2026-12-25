@@ -33,17 +33,30 @@ const lessons=[
  ['Factors',1,'a(n) = p × q for primes p, q','The sequence goes from 6 to 9. Seven is prime, and 8 has three prime factors counting repeats. Nine qualifies as 3 × 3.','Every semiprime is composite. A square qualifies precisely when its square root is prime.',30],
  ['Factors',1,'n = a × b with a, b > 1','The first composite is 4 = 2 × 2. The first odd composite is 9 = 3 × 3.','Each integer above 1 is either prime or composite. The number 1 belongs to neither group.',1],
  ['Factors',1,'p and p + 2 must both be prime','The pair 5 and 7 contributes 5. Seven itself fails because 9 is composite. The next start is 11 from the pair 11 and 13.','The sequence lists only the smaller partner. The pair 3 and 5 shares a prime with 5 and 7.',1],
- ['Digits',1,'Binary digits read the same both ways','Nine is 1001 in binary. Reversing those digits preserves the number. Ten is 1010, so it fails.','Every positive binary palindrome starts with a 1 and therefore ends in a 1. This forces it to be odd.',5],
- ['Digits',1,'Even number of binary ones','Six is 110 in binary. It has two ones. Nine is 1001 and also has two, even though 9 is odd.','Doubling appends a zero and keeps the same class. Doubling and adding one toggles between evil and odious.',34],
+ ['Digits',2,'Binary digits read the same both ways','Nine is 1001 in binary. Reversing those digits preserves the number. Ten is 1010, so it fails.','Every positive binary palindrome starts with a 1 and therefore ends in a 1. This forces it to be odd.',5],
+ ['Digits',2,'Even number of binary ones','Six is 110 in binary. It has two ones. Nine is 1001 and also has two, even though 9 is odd.','Doubling appends a zero and keeps the same class. Doubling and adding one toggles between evil and odious.',34],
  ['Digits',1,'Odd number of binary ones','Seven is 111, with three ones. Eight is 1000, with one. They are neighbors here despite the carry across all three bits.','The two classes split the nonnegative integers according to the parity of their binary weight.',33],
  ['Factors',1,'a(n) = 2ⁱ × 3ʲ × 5ᵏ for i, j, k ≥ 0','Twelve qualifies as 2² × 3. Fourteen fails because its factorization contains 7.','The first six counting numbers all qualify. After that the lists diverge. These are also called Hamming numbers.',29],
  ['Recurrences',1,'Length of run k = a(k)','The first three terms are 1, 2, 2. Read these as instructions to write one 1, two 2s and two 3s. The fourth term is now 3, so write three 4s.','The list of run lengths reproduces the sequence itself. Repeated numbers require distinct cards in your hand.',24],
  ['Digits',1,'a(n) = number of 1s in binary n','The inputs 5, 6 and 7 become 101, 110 and 111. Their weights give the card values 2, 2, 3.','Appending a zero leaves the weight unchanged. Appending a one increases it by one. The same card values can occur at different indices.',33],
  ['Counting',0,'M(n) = M(n−1) + Σ M(k) M(n−2−k)','There are four paths of length three. One is all flat. The others put a flat step before, between or after an up-down pair.','A path either starts flat or starts up. In the second case, split at its first return to zero. The inner length k ranges from 0 through n−2.',15],
  ['Geometry',0,'a(n) = 1 + n(n + 1) / 2','Three cuts can produce seven pieces. A fourth cut crosses all three earlier cuts at distinct points inside the disk, creating four new pieces.','Avoid parallel cuts and triple crossings. Each cut adds one more piece than the previous cut. This is the triangular sequence shifted up by one.',7],
- ['Recurrences',1,'T(n) = T(n−1) + T(n−2) + T(n−3) + T(n−4)','A flight of five stairs has fifteen routes using strides of 1, 2, 3 or 4. Group them by last stride to get 8 + 4 + 2 + 1.','Fibonacci allows two stride lengths and Tribonacci three. Each extra length adds one more term to the recurrence and one more group to the split.',13],
+ ['Recurrences',3,'T(n) = T(n−1) + T(n−2) + T(n−3) + T(n−4)','A flight of five stairs has fifteen routes using strides of 1, 2, 3 or 4. Group them by last stride to get 8 + 4 + 2 + 1.','Fibonacci allows two stride lengths and Tribonacci three. Each extra length adds one more term to the recurrence and one more group to the split.',13],
  ['Powers',1,'a(n) = F(n)³','F(4) = 3 and 3³ = 27. The cube before it is 2³ = 8, so the stretch 1, 8, 27 appears here and in the cubes themselves.','Cubing a sequence keeps its order but not its rule: these are cubes of a recurrence, not a recurrence of cubes. 8 and 27 are adjacent in both, and 64 is in only one of them.',21],
- ['Powers',1,'a(n) = F(n)²','F(5) = 5 and 5² = 25. Two identical Fibonacci squares tile a rectangle whose sides are the neighbouring terms, which is why 1, 1, 4, 9, 25 climbs like the squares but skips most of them.','The squares of a recurrence are not the recurrence of the squares. F(n)² equals F(n−1)² + F(n−2)² only when a cross term happens to vanish; the identity that does hold is F(n−1)·F(n+1) − F(n)² = ±1.',6]
+ ['Powers',1,'a(n) = F(n)²','F(5) = 5 and 5² = 25. Two identical Fibonacci squares tile a rectangle whose sides are the neighbouring terms, which is why 1, 1, 4, 9, 25 climbs like the squares but skips most of them.','The squares of a recurrence are not the recurrence of the squares. F(n)² equals F(n−1)² + F(n−2)² only when a cross term happens to vanish; the identity that does hold is F(n−1)·F(n+1) − F(n)² = ±1.',6],
+ // The nine reserved sequences, in the same scholar order as `seqs`. Each
+ // `related` entry points at an UNRESERVED sequence on purpose: the codex offers
+ // it as a link to explore, and a relative the reading scholar cannot reach would
+ // be a dead button. It is also what the Atlas edge for each one teaches.
+ ['Factors',1,'d(n) counts the divisors of n','The divisors of 12 are 1, 2, 3, 4, 6 and 12, so d(12) = 6. Twelve is the first number with six.','Divisors pair up as d and n ÷ d, so the count is even unless one divisor is its own partner. That happens exactly at the perfect squares, which is why the odd entries sit at 1, 4, 9, 16 and 25.',1],
+ ['Factors',1,'φ(n) counts the integers coprime to n','Of 1 through 8, the four values 1, 3, 5 and 7 share no factor with 8, so φ(8) = 4. Every even candidate fails on the shared 2.','For a prime the only shared factor possible is the prime itself, so φ(p) = p − 1 and the sequence spikes at every prime. For a prime power, φ(pᵏ) = pᵏ − pᵏ⁻¹, because the multiples of p are exactly what gets excluded and nothing else does.',1],
+ ['Factors',1,'σ(n) sums the divisors of n','The divisors of 12 are 1, 2, 3, 4, 6 and 12, so σ(12) = 28. Taking 12 back off leaves 16, which is more than 12 — that is what abundant means.','Subtract n and you get the test the abundant, deficient and perfect numbers are sorted by. Perfect is the knife edge, where σ(n) − n lands exactly on n: 6, 28, 496 and 8128 are the only four below ten thousand.',27],
+ ['Recurrences',1,'a(n) = 3a(n−1) − a(n−2)','From 3 and 8 the next term is 3 × 8 − 3 = 21, which is F(8). Reading every other Fibonacci number turns a two-term rule into a different two-term rule.','Skipping terms does not destroy a recurrence, it lengthens the step. The subtraction is what pays for the skip: adding twice would overshoot, so the rule takes three copies and gives one back.',0],
+ ['Counting',0,'a(n) = choose(2n, n)','Row 6 of Pascal’s triangle is 1, 6, 15, 20, 15, 6, 1. Its middle entry is 20, which is the number of ways to choose 3 objects from 6.','Divide by n + 1 and you get the Catalan numbers: 20 ÷ 4 = 5. The central binomial counts all the paths; Catalan counts the ones that never cross the diagonal.',15],
+ ['Counting',2,'D(n) = (n − 1) × (D(n−1) + D(n−2))','Four letters go into four envelopes. Of the 24 ways, 9 put every letter in a wrong envelope. The other 15 get at least one right.','Factorials count all the arrangements and derangements count the ones that fix nothing. The share settles quickly near 1 in e, so D(n) is always the nearest integer to n! ÷ e.',18],
+ ['Geometry',0,'a(n) = 3n(n + 1) / 2 + 1','One dot, then a ring of 3, then a ring of 6. That reaches 10, and the next ring of 9 reaches 19.','Three copies of the nth triangular number wrap around a single center. The ordinary triangular numbers grow from a corner instead, which is why these are always one more than a multiple of 3.',7],
+ ['Geometry',0,'a(n) = n² + (n + 1)²','A 2 × 2 square and a 3 × 3 square hold 4 + 9 = 13 dots, and those 13 dots form a square standing on its corner.','Each term is the count of lattice points within n steps of a center, counting steps along the grid. The gaps between them are the multiples of 4, because each new ring is four equal sides.',6],
+ ['Geometry',1,'a(n) = n(2n² + 1) / 3','A 4-layer square pyramid holds 30 and a 3-layer one holds 14. Set base to base they hold 44, with the larger base becoming the octahedron’s middle layer.','The gaps between octahedral numbers are the centered squares, since each new shell is the tilted square that wraps the last one. Stacking the same layers in one direction instead gives the square pyramids.',22]
 ]
 function reason(i,j){
  let a=seqs[i][2],x=a[j],p=a[j-1]??0,q=a[j-2]??0,r=a[j-3]??0,n=lessons[i][1]+j
@@ -99,8 +112,38 @@ function reason(i,j){
   let k=Math.round(i===41?Math.cbrt(x):Math.sqrt(x))
   return k+(i===41?'³':'²')+' = '+x+', and '+k+' is Fibonacci number '+(j+1)+'.'
  }
+ // ── The nine reserved sequences ───────────────────────────────────────────
+ //
+ // The two arithmetic functions show their evidence rather than their formula:
+ // what makes d(12) = 6 is the six divisors, and reciting n(n+1)/2 at somebody
+ // teaches nothing about why the terms jump around. Both lists are capped,
+ // because φ(49) runs to forty-two entries and a sentence that long stops being
+ // read at all.
+ case 43:{let d=[...proper(n),n];return n===1?'Only 1 divides 1.':'The divisors of '+n+' are '+listOf(d)+' — '+x+' in all.'}
+ case 44:{let c=through(n,k=>gcd(n,k)===1)
+  return n===1?'Only 1 is in range, and gcd(1, 1) = 1, so φ(1) = 1.':'From 1 to '+n+', these share no factor with '+n+': '+listOf(c)+' — '+x+' in all.'}
+ case 45:{let v=[...proper(n),n]
+  return (n===1?'Only 1 divides 1, so the sum is 1.':listOf(v)+' divide '+n+', and they add to '+x+'.')+(x===2*n&&n>1?' That is exactly twice '+n+', which is what makes '+n+' perfect.':'')}
+ // The bisection names the Fibonacci term it IS as well as the rule that got it,
+ // because the rule alone would read as an unrelated recurrence.
+ case 46:return j?'3 × '+p+' − '+q+' = '+x+', which is Fibonacci number '+2*n+'.'
+  :'The first playable term, and Fibonacci number 2.'
+ case 47:return n?'Choose '+n+' from '+2*n+' in '+x+' ways — the middle of row '+2*n+'.'
+  :'Row 0 of Pascal’s triangle is a single 1.'
+ // `a[j-2]` is read through `q`, which is 0 at j = 1 — and D(1) = 0 is exactly
+ // what the recurrence needs there, so the shared destructure happens to be right
+ // rather than merely harmless.
+ case 48:return j?(n-1)+' × ('+p+' + '+q+') = '+x
+  :'Two objects can only swap, so exactly one arrangement leaves neither where it started.'
+ case 49:return n?'3 × '+triangle(n)+' + 1 = '+x+', after a ring of '+3*n+' dots.':'Begin with one center dot.'
+ case 50:return n?n+'² + '+(n+1)+'² = '+n*n+' + '+(n+1)**2+' = '+x:'A single dot is the smallest tilted square.'
+ case 51:{const pyr=k=>k*(k+1)*(2*k+1)/6
+  return n>1?'Pyramids of '+n+' and '+(n-1)+' layers, set base to base: '+pyr(n)+' + '+pyr(n-1)+' = '+x:'A single dot is the whole of the smallest octahedron.'}
  }
 }
+// A readable list of what could be a long one. Eight is where the sentences in
+// `reason` stop fitting on a phone, not a mathematical boundary.
+const listOf=(a,cap=8)=>a.length>cap?a.slice(0,cap).join(', ')+', …':a.join(', ')
 
 // Render the actual terms. Gold marks the newest layer, a set bit, or the current jump.
 function picture(i,j){
@@ -110,11 +153,16 @@ function picture(i,j){
   let value=i===37?n:x, binary=bits(value)
   return '<div class="diagram"><div class="bits">'+[...binary].map((v,k)=>'<div class="'+(v==='1'?'lit':'')+'"><strong>'+v+'</strong><small>'+2**(binary.length-k-1)+'</small></div>').join('')+'</div><small>'+value+' in decimal · '+weight(value)+' set bit'+(weight(value)===1?'':'s')+' · place values below</small></div>'
  }
- if([6,7,9,11,20].includes(i)){
-  if(i===20){
+ // The two solids among the reserved shapes get no diagram, for the same reason
+ // Cubes and Tetrahedral do not: a stack of layers drawn flat reads as a wrong
+ // count rather than as a projection. Centered squares earn one because the
+ // figure genuinely is flat — the taxicab ball is the tilted square, exactly.
+ if([6,7,9,11,20,50].includes(i)){
+  if(i===20||i===50){
    for(let u=-n;u<=n;u++)for(let v=-n;v<=n;v++){
-    let ring=Math.max(Math.abs(u),Math.abs(v),Math.abs(u+v))
-    if(ring<=n)dots.push([u+.5*v,v*Math.sqrt(3)/2,ring===n])
+    // Hexagonal distance for the hex rings, taxicab for the tilted square.
+    let ring=i===20?Math.max(Math.abs(u),Math.abs(v),Math.abs(u+v)):Math.abs(u)+Math.abs(v)
+    if(ring<=n)dots.push(i===20?[u+.5*v,v*Math.sqrt(3)/2,ring===n]:[u,v,ring===n])
    }
   }else{
    for(let y=0;y<n;y++)for(let z=0;z<(i===7?y+1:i===11?n+1:n);z++)

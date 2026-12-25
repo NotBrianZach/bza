@@ -350,6 +350,44 @@ dialog h2,.line section,.nums{overflow-wrap:anywhere}
 .f7 .body,.f8 .body,.f10 .body,.f11 .body{bottom:20%}
 .f7 .sprite,.f8 .sprite{animation:fly 3.5s ease-in-out infinite}
 .unit:is(.f7,.f8,.f10,.f11){--sz:min(51cqh,23vw)}
+/* ===== The drawn bosses =====
+   Both sprite atlases are 3x2 and full — actors.webp holds the hero plus f1-f5,
+   rivals.webp holds f6-f11 — so there is no cell for a twelfth foe. These four
+   are drawn in CSS instead of painted, which suits what they are: the roster's
+   living things are illustrated, and the things that are theorems are not.
+
+   Each is built from gradients on one element, so it costs no request and
+   scales with --sz like every other sprite. */
+.f12 .sprite,.f13 .sprite,.f14 .sprite,.f15 .sprite{background-image:none;clip-path:none;image-rendering:auto}
+/* The Sieve Warden · a lattice with its composites struck out. */
+.f12 .sprite{
+ background:
+  repeating-linear-gradient(90deg,#7fe3c6 0 2px,transparent 2px 15%),
+  repeating-linear-gradient(0deg,#7fe3c6 0 2px,transparent 2px 15%),
+  radial-gradient(circle at 50% 46%,#1d4b46 0 58%,transparent 58%);
+ filter:drop-shadow(0 0 7px #44caa6)}
+/* The Hollow Theorem · nested empty frames, a proof with nothing inside. */
+.f13 .sprite{
+ background:
+  radial-gradient(circle at 50% 46%,transparent 0 16%,#d8b8ff 16% 18%,transparent 18% 30%,#b483f0 30% 32%,transparent 32% 44%,#8e5bd0 44% 46%,transparent 46%);
+ filter:drop-shadow(0 0 9px #a471e0)}
+/* The Keeper · a rising and falling walk that returns to the baseline. */
+.f14 .sprite{
+ background:
+  linear-gradient(0deg,#ffe9a8 0 2px,transparent 2px),
+  conic-gradient(from 210deg at 50% 70%,transparent 0 12%,#ffd977 12% 16%,transparent 16% 34%,#ffc93f 34% 38%,transparent 38% 62%,#ffd977 62% 66%,transparent 66%),
+  radial-gradient(ellipse at 50% 72%,#4a3a12 0 52%,transparent 52%);
+ filter:drop-shadow(0 0 11px #ffcf52)}
+/* The Nameless Ordinal · a column of marks that never quite closes. */
+.f15 .sprite{
+ background:
+  repeating-linear-gradient(0deg,#ff9bb6 0 3px,transparent 3px 11%),
+  radial-gradient(circle at 50% 50%,transparent 0 34%,#ff6f91 34% 37%,transparent 37%),
+  radial-gradient(ellipse at 50% 50%,#45102a 0 46%,transparent 46%);
+ filter:drop-shadow(0 0 10px #ff5f86)}
+.unit:is(.f12,.f13,.f14,.f15) .sprite{animation:breathe 4.2s ease-in-out infinite}
+.unit:is(.f12,.f13,.f14,.f15){--sz:min(53cqh,23vw)}
+.f12 .body,.f13 .body,.f14 .body,.f15 .body{bottom:19%}
 .portrait{position:relative;width:78px;aspect-ratio:1;flex-shrink:0;display:block}
 .portrait .sprite{animation:none}
 .rivalintro{display:flex;gap:14px;align-items:center}
@@ -495,6 +533,15 @@ dialog h2,.line section,.nums{overflow-wrap:anywhere}
 .levelset{display:flex;padding:4px;background:#161427;border:1px solid #594b72;border-radius:9px}
 .levelset button{flex:1;padding:9px 5px;font-weight:600;font-size:15px;color:#dcd4ec;border:1px solid transparent;border-radius:6px}
 .levelset .current{background:#5d4281;color:#fff2ca;border-color:#c19dd6;box-shadow:0 3px 5px #16102a}
+/* Up to 21 rungs will not sit in one flex row at phone width, so the ladder
+   wraps into a grid of fixed cells instead of squeezing every button. */
+.levelset.ladder{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.levelset.ladder button{flex:none;padding:7px 2px;font-size:14px}
+.ledger.dim{opacity:.45}
+/* The relic shelf grows from three entries to the whole catalogue, so it wraps
+   instead of running off the panel. */
+.shelf{display:flex;flex-wrap:wrap;gap:4px}
+.shelf>button{flex:1 1 46%}
 .levelhint{margin-top:10px;min-height:45px;font-size:15px;color:#dfd6ef}
 .review,.ledger,.entryrow summary{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#ecdcff}
 .review{margin:8px 0 14px;padding:10px;background:#1e1a30;border-radius:6px;font-size:14px;flex-wrap:wrap}
