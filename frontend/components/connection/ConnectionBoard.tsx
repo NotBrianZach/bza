@@ -3899,15 +3899,35 @@ export default function ConnectionBoard({
                   ))}
                 </ul>
               )}
-              {notice && (
-                <p className="mt-3 text-xs text-gray-400 dark:text-gray-500">{notice}</p>
-              )}
-              {error && (
-                <p className="mt-3 flex items-start gap-2 text-xs text-red-500 dark:text-red-400">
-                  <AlertTriangle size={13} className="flex-shrink-0 mt-0.5" /> {error}
-                </p>
-              )}
             </div>
+          )}
+
+          {/* ── WHAT HAPPENED, FOR BOTH COMPOSERS ──────────────────────────
+              These two paragraphs used to live INSIDE the composer `div` above,
+              which is gated on `!isPuzzle(composerGame)`. So Common Thread —
+              the only puzzle game — rendered neither of them, and `laySet` is
+              the one action that writes both: a miss sets `notice` ("the
+              records it reached for were not in the catalogues"), and every
+              failure on the way sets `error`. Both were written to state and
+              then dropped on the floor, so asking for a set that could not be
+              laid looked exactly like asking for nothing. A player who cannot
+              tell a miss from a dead button presses it again, which is the one
+              response that cannot help.
+
+              Hoisted to the shared parent rather than copied into the puzzle
+              branch: `GuessPanel` is self-closing and has nowhere to put them,
+              a second copy would be a second thing to keep in step, and every
+              other writer of `notice` (the radio, sharing, the reply floor)
+              wants to be seen under either composer anyway. For the exchange
+              games this is the same position it always rendered in — last
+              child of the composer column, directly under the form. */}
+          {notice && (
+            <p className="mt-3 text-xs text-gray-400 dark:text-gray-500">{notice}</p>
+          )}
+          {error && (
+            <p className="mt-3 flex items-start gap-2 text-xs text-red-500 dark:text-red-400">
+              <AlertTriangle size={13} className="flex-shrink-0 mt-0.5" /> {error}
+            </p>
           )}
         </div>
 

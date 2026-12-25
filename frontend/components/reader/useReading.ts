@@ -49,6 +49,37 @@ export function useReading(opts: UseReadingOpts) {
   const [translateView, setTranslateView] = useState<TranslateView>('translated')
   const [savingTranslatedBook, setSavingTranslatedBook] = useState(false)
   const [savedTranslatedBookId, setSavedTranslatedBookId] = useState<number | null>(null)
+  /**
+   * Why the last translation did not happen, when it did not happen.
+   *
+   * ── WHY THIS HAD TO EXIST ────────────────────────────────────────────────
+   *
+   * There was no failure channel here at all, and the panel's empty state
+   * reads "Click Go to translate this page" — a sentence that is true before
+   * you press Go and a lie afterwards. Three paths ended in it:
+   *
+   *  1. `handleTranslate` opened with `if (!translationPrompt ||
+   *     !isAuthenticated || !contentCacheRef.current) return`. The Go button
+   *     is disabled on an empty prompt and on `isTranslating`, and on NEITHER
+   *     of the other two — so a signed-out reader pressed a live button and
+   *     the function returned before it set a single piece of state. Nothing
+   *     spun, nothing changed, nothing was logged. `/api/translate-page` is
+   *     401-only, so this guard is right that the request would fail; it was
+   *     wrong to be the whole of the user's answer.
+   *
+   *  2. `fetchAndCachePage` read `await res.text()` with no `res.ok` check,
+   *     so a 401 or a 429 was cached AS THE TRANSLATION and rendered as
+   *     markdown — the reader got `{"error":"Not authenticated"}` in a serif
+   *     column where the Spanish was meant to be, and `translationQueries
+   *     .upsert` wrote it to the database so it came back on reload.
+   *
+   *  3. A thrown fetch returned null and said nothing.
+   *
+   * One string for all three, cleared when a new attempt starts. It is not an
+   * error object because nothing branches on which failure it was; the reader
+   * needs the sentence, and the sentence is the whole state.
+   */
+  const [translateError, setTranslateError] = useState('')
 
   // Refs so utterance callbacks (fired long after render) can read current values.
   const translationPromptRef = useRef('')
@@ -71,6 +102,27 @@ export function useReading(opts: UseReadingOpts) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content: rawSlice, prompt }),
       })
+      /*
+       * Checked before the body is believed. Without this the error payload
+       * became the page's translation — cached in state, rendered as markdown
+       * and persisted by the `upsert` below, so a 401 survived a reload as
+       * though somebody had translated the page into JSON.
+       *
+       * The route answers `{ error }` on every refusal it authors, so the
+       * message is read from there when it parses and falls back to the status
+       * when it does not. 401 is special-cased because it is the ONE failure
+       * the reader can act on, and "Not authenticated" is the server telling
+       * the client something the reader cannot use.
+       */
+      if (!res.ok) {
+        const why = await res.json().catch(() => null)
+        setTranslateError(
+          res.status === 401
+            ? 'Translating a page needs an account — sign in and the Go button will work.'
+            : (why?.error ?? `That translation did not go through (${res.status}).`),
+        )
+        return null
+      }
       const translated = await res.text()
       const updated = { ...translatedPagesRef.current, [pageNum]: translated }
       setTranslatedPages(updated)
@@ -78,6 +130,7 @@ export function useReading(opts: UseReadingOpts) {
       translationQueries.upsert(book.id, pageNum, prompt, translated).catch(() => {})
       return translated
     } catch {
+      setTranslateError('That translation did not go through. Check your connection and try again.')
       return null
     }
   }, [book.id, contentCacheRef, pageBreaksRef, getSliceForPage])
@@ -88,17 +141,41 @@ export function useReading(opts: UseReadingOpts) {
     if (translatedPages[currentPage] || isTranslating) return
     if (!contentCacheRef.current || !pageBreaksRef.current.length) return
     setIsTranslating(true)
+    setTranslateError('')
     fetchAndCachePage(currentPage, translationPrompt).finally(() => setIsTranslating(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage, autoTranslate, showTranslatePanel])
 
   const handleTranslate = useCallback(async (force = false) => {
-    if (!translationPrompt || !isAuthenticated || !contentCacheRef.current) return
+    if (!translationPrompt) return
+    /*
+     * The guards that used to be one silent `return`, now each with its own
+     * sentence. A reader pressing an enabled button is owed an answer, and
+     * "needs an account" is a different answer from "the page is still
+     * loading" — the first is permanent until they act, the second clears on
+     * its own in a second or two.
+     *
+     * Still a refusal rather than a request: `/api/translate-page` is 401-only
+     * and firing it anyway to let the server say so would spend a round trip
+     * to learn what is already known here. The change is that the refusal is
+     * now SAID. Auto-translate takes the other route — it does not check this
+     * and lets the 401 come back — because it fires without anybody pressing
+     * anything, and the message comes from `fetchAndCachePage` either way.
+     */
+    if (!isAuthenticated) {
+      setTranslateError('Translating a page needs an account — sign in and the Go button will work.')
+      return
+    }
+    if (!contentCacheRef.current) {
+      setTranslateError('The page is still loading. Try again in a moment.')
+      return
+    }
     if (translatedPages[currentPage] && !force) {
       return handleTranslate(true)
     }
     track('translate_page', { book_id: book?.id, page: currentPage })
     setIsTranslating(true)
+    setTranslateError('')
     try {
       await fetchAndCachePage(currentPage, translationPrompt)
     } catch (err) {
@@ -240,6 +317,7 @@ export function useReading(opts: UseReadingOpts) {
     translationPrompt, setTranslationPrompt,
     translatedPages,
     isTranslating,
+    translateError,
     showTranslatePanel, setShowTranslatePanel,
     autoTranslate, setAutoTranslate,
     translateView, setTranslateView,

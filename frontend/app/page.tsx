@@ -417,11 +417,30 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
    * assemble. `preventDefault` is how the dock is told so; see `handoff` in
    * components/LibrarianDock.tsx for the other half.
    *
-   * Claimed unconditionally rather than only while signed in: the dock renders
-   * nothing at all when signed out, so there is no second chat to suppress and
-   * no case where this swallows the only way in.
+   * ── ONLY CLAIMED WHEN THE DRAWER IS ACTUALLY THERE TO RECEIVE IT ─────────
+   *
+   * This used to claim unconditionally, and argued it was safe because "the
+   * dock renders nothing at all when signed out, so there is no second chat to
+   * suppress and no case where this swallows the only way in". The first half
+   * is true of the DOCK and false of this page's reading of the same question,
+   * and the gap between the two is a button that does nothing.
+   *
+   * `isAuthenticated` here means a REAL account — an email. The dock's
+   * `signedIn` means `auth.getUser()` returned anybody, and `ensureSession()`
+   * on /play, /quiz and /books/:id mints an ANONYMOUS user that satisfies it.
+   * So a reader who opened a game and then came back to the home page had a
+   * dock that drew its button, a claim here that swallowed the click, and —
+   * because `MetaDrawer` is mounted under `isAuthenticated &&` at the bottom of
+   * this file — no drawer to open. The click was consumed by a listener
+   * standing in for a component that was not mounted.
+   *
+   * Gating on the same condition that mounts the drawer is what keeps the two
+   * from disagreeing. Declining the handoff is already a supported outcome:
+   * `dispatchEvent` returns true, `handoff()` returns false, and the dock opens
+   * its own panel — the behaviour on every other page.
    */
   useEffect(() => {
+    if (isAuthenticated !== true) return
     const claim = (e: Event) => {
       e.preventDefault()
       setMetaDrawerTab('chat')
@@ -432,7 +451,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
     }
     window.addEventListener('bza:open-librarian', claim)
     return () => window.removeEventListener('bza:open-librarian', claim)
-  }, [])
+  }, [isAuthenticated])
 
   /**
    * ── THE SHELF RE-READS ITSELF WHEN SOMETHING IS ADDED TO IT ──────────────

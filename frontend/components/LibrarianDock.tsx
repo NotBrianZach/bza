@@ -9,6 +9,7 @@ import { getModelChoice, getPersonaInfo, getPersonaPrompt } from '@/lib/persona'
 import { pageContext } from '@/lib/librarian/page'
 import { askLibrarian, LibrarianCancelled } from '@/lib/librarian/stream'
 import { supabase } from '@/lib/supabase'
+import { getLocalBooks } from '@/lib/localStorage'
 
 /**
  * The librarian, following you around.
@@ -292,14 +293,33 @@ export default function LibrarianDock() {
       const answer = await askLibrarian(
         {
           messages: next,
-          // The dock carries no book list of its own, and that is not an
-          // oversight to fix later: the home drawer passes one because it has
-          // already loaded the library to render it. Making every page fetch
-          // the whole library so a closed button could be opened would be a
-          // read per page view for a feature most of them never use. The
-          // route's own context — feed, practice — is loaded server-side from
-          // the user id, which is the part that matters most anyway.
-          books: [],
+          /*
+           * The dock fetches no library over the network, and that is not an
+           * oversight to fix later: the home drawer passes one because it has
+           * already loaded the library to render it. Making every page fetch
+           * the whole library so a closed button could be opened would be a
+           * read per page view for a feature most of them never use. The
+           * route's own context — feed, practice — is loaded server-side from
+           * the user id, which is the part that matters most anyway.
+           *
+           * THE LOCAL SHELF IS EXEMPT FROM THAT ARGUMENT, because the argument
+           * is about a network read and this is a `localStorage.getItem`. A
+           * reader with no account has a library all the same — `FeedBrowser`
+           * writes to `saveLocalBook` instead of uploading — and those books
+           * are rows nowhere, so the server-side shelf load finds nothing and
+           * the librarian states an empty library as fact. Sending them costs
+           * one synchronous read, taken when a message is sent rather than on
+           * mount, so a dock nobody opens still costs nothing.
+           *
+           * Read here rather than in state so a book added during this page's
+           * life is included without the dock subscribing to anything.
+           */
+          books: getLocalBooks().map(b => ({
+            id: b.id,
+            title: b.title,
+            summary: b.summary ?? undefined,
+            content_type: b.content_type ?? undefined,
+          })),
           concepts: [],
           personaPrompt: getPersonaPrompt(),
           model: choice.model,

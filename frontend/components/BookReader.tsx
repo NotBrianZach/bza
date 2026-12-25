@@ -240,6 +240,7 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
     translationPrompt, setTranslationPrompt,
     translatedPages,
     isTranslating,
+    translateError,
     showTranslatePanel, setShowTranslatePanel,
     autoTranslate, setAutoTranslate,
     translateView, setTranslateView,
@@ -976,6 +977,7 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
                 setTranslationPrompt={setTranslationPrompt}
                 translatedPages={translatedPages}
                 isTranslating={isTranslating}
+                translateError={translateError}
                 translateView={translateView}
                 setTranslateView={setTranslateView}
                 autoTranslate={autoTranslate}

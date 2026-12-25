@@ -14,6 +14,8 @@ interface TranslationPanelProps {
   setTranslationPrompt: (v: string) => void
   translatedPages: Record<number, string>
   isTranslating: boolean
+  /** Why the last attempt did not produce a page. See `translateError` in useReading. */
+  translateError: string
   translateView: TranslateView
   setTranslateView: (v: TranslateView) => void
   autoTranslate: boolean
@@ -44,7 +46,7 @@ interface TranslationPanelProps {
 // useReading state.
 export function TranslationPanel(props: TranslationPanelProps) {
   const {
-    translationPrompt, setTranslationPrompt, translatedPages, isTranslating,
+    translationPrompt, setTranslationPrompt, translatedPages, isTranslating, translateError,
     translateView, setTranslateView, autoTranslate, setAutoTranslate,
     handleTranslate, saveTranslatedBook, savingTranslatedBook, savedTranslatedBookId,
     narratingTranslation, narrateTranslation, stopNarration, onClose,
@@ -89,6 +91,16 @@ export function TranslationPanel(props: TranslationPanelProps) {
             {isTranslating ? '…' : 'Go'}
           </button>
         </div>
+        {/* The same sentence, for the one case the empty state below cannot
+            reach: a page that ALREADY has a translation and whose re-run
+            failed. There the panel is showing prose, so the empty state never
+            renders and the failure would be silent again — the reader would be
+            looking at the previous result with no way to know the new one
+            never arrived. Gated on `hasTranslation` rather than shown always,
+            so the message appears in exactly one place at a time. */}
+        {translateError && hasTranslation && (
+          <p className="text-xs text-amber-600 dark:text-amber-400">{translateError}</p>
+        )}
         {/* Controls row */}
         <div className="flex items-center gap-1.5 flex-wrap">
           <button onClick={() => goToPage(currentPage - 1)} disabled={currentPage <= 1} className="btn btn-secondary p-1 disabled:opacity-30" title="Previous page">
@@ -152,8 +164,18 @@ export function TranslationPanel(props: TranslationPanelProps) {
                 </ReactMarkdown>
               </div>
             ) : (
-              <div className="flex items-center justify-center h-full text-sm text-gray-400 dark:text-gray-500 p-8 text-center">
-                {isTranslating ? <><Loader2 size={16} className="animate-spin mr-2" /> Translating…</> : 'Click Go to translate this page'}
+              /* ── THE EMPTY STATE STOPS SAYING "CLICK GO" AFTER YOU CLICKED GO ──
+                 It said exactly that whether Go had never been pressed, had
+                 been pressed and refused for want of an account, or had been
+                 pressed and failed — three situations with three different
+                 next moves, all reading as "you have not started yet". The
+                 error outranks the invitation because it is the newer fact;
+                 it is cleared the moment another attempt begins, so the
+                 invitation comes back on its own. */
+              <div className={`flex items-center justify-center h-full text-sm p-8 text-center ${translateError ? 'text-amber-600 dark:text-amber-400' : 'text-gray-400 dark:text-gray-500'}`}>
+                {isTranslating
+                  ? <><Loader2 size={16} className="animate-spin mr-2" /> Translating…</>
+                  : translateError || 'Click Go to translate this page'}
               </div>
             )}
           </div>

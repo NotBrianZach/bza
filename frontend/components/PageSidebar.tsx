@@ -5,6 +5,7 @@ import { Book } from '@/types'
 import { MessageCircle, Bookmark, Users, Image, X, Send, Square, AlertCircle, BookOpen, GraduationCap } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { ensureSession } from '@/lib/anonAuth'
+import { getLocalBooks } from '@/lib/localStorage'
 import { getPersonaPrompt, getPersonaInfo, personaSpeak, isAutoReadEnabled, setAutoRead, getModelChoice, setModelChoice, MODEL_DEFAULTS } from '@/lib/persona'
 import { askLibrarian, LibrarianCancelled } from '@/lib/librarian/stream'
 import ModelPicker from './ModelPicker'
@@ -517,6 +518,31 @@ function ChatPanelContent({
    * it has already loaded the concept map to draw it; a 500-row concept query
    * per book-open is the cost the paragraph above declines to pay, and the
    * route's own feed and practice context is loaded server-side regardless.
+   *
+   * ── IT ALSO HAS TO LOOK IN LOCALSTORAGE, AND THAT IS NOT A FALLBACK ──────
+   *
+   * A reader with no account still has a library: `FeedBrowser` branches on
+   * `isAuthenticated` and writes to `saveLocalBook` instead of uploading, and
+   * `app/books/[id]` opens those through `getLocalBook`. So the books are real,
+   * they are on the shelf, the reader is reading one of them right now — and
+   * none of them is a row in `books`.
+   *
+   * This query found nothing for them and returned an empty list, which the
+   * route then stated as fact. Asked about a text sitting on their own shelf,
+   * the librarian said it could not find it. That is the worst possible shape
+   * for this particular failure: the one thing every surface of this app is
+   * built not to do is assert something it has not checked, and an empty list
+   * is indistinguishable from an empty library once it reaches the prompt.
+   *
+   * `isAuthenticated` is NOT the condition, deliberately. In this component it
+   * is true whenever `ensureSession()` returned anybody, and that includes the
+   * ANONYMOUS user it mints — which owns no rows, so the DB read is empty and
+   * the flag says "signed in". The honest test is what the read actually
+   * returned: no rows means look locally, whoever the session says you are.
+   *
+   * Merged rather than either/or, because a reader who signed up after
+   * collecting a few local texts has both until the local ones are imported,
+   * and dropping half of a library is the same fault in a smaller coat.
    */
   const loadLibrary = async (): Promise<LibraryBook[]> => {
     if (libBooks) return libBooks
@@ -525,7 +551,24 @@ function ChatPanelContent({
       .select('id, title, summary, content_type')
       .order('last_read_at', { ascending: false, nullsFirst: false })
       .limit(200)
-    const list = (data as LibraryBook[]) ?? []
+    const remote = (data as LibraryBook[]) ?? []
+    /*
+     * Ids come from `Date.now()` locally and from a Postgres sequence
+     * remotely, so a collision is possible in principle and harmless here:
+     * nothing downstream looks a library book back up by id — the list is
+     * prompt context, and `reading.bookId` names the open book separately.
+     * Deduped on id anyway so the same text cannot be listed twice.
+     */
+    const seen = new Set(remote.map(b => b.id))
+    const local: LibraryBook[] = getLocalBooks()
+      .filter(b => !seen.has(b.id))
+      .map(b => ({
+        id: b.id,
+        title: b.title,
+        summary: b.summary ?? undefined,
+        content_type: b.content_type ?? undefined,
+      }))
+    const list = [...remote, ...local]
     setLibBooks(list)
     return list
   }
