@@ -9,6 +9,7 @@ import { getModelChoice, getPersonaInfo, getPersonaPrompt } from '@/lib/persona'
 import { pageContext } from '@/lib/librarian/page'
 import { askLibrarian, LibrarianCancelled } from '@/lib/librarian/stream'
 import { supabase } from '@/lib/supabase'
+import ScopePicker, { useLibrarianScope } from './librarian/ScopePicker'
 
 /**
  * The librarian, following you around.
@@ -145,6 +146,7 @@ function DockFace({ state, size }: { state: AvatarState; size: 'sm' | 'md' }) {
 
 export default function LibrarianDock() {
   const pathname = usePathname() || '/'
+  const { scope, setScope } = useLibrarianScope()
   const [signedIn, setSignedIn] = useState<boolean | null>(null)
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<Msg[]>([])
@@ -254,8 +256,7 @@ export default function LibrarianDock() {
    * That used to leave a hole where this button would have been: inside a book
    * there was no way to reach the librarian at all. It is now a redirect rather
    * than an absence — the reader's chat tab carries the librarian on the fifth
-   * position of its scope switch, with the whole book list, the feed and the
-   * practice state behind it. See `Scope` in components/PageSidebar.tsx, and
+   * position of its scope switch, with configurable broader context behind it. See `Scope` in components/PageSidebar.tsx, and
    * the `reader` surface in lib/librarian/page.ts for the sentence that keeps
    * the two from pointing at each other in a circle.
    */
@@ -292,15 +293,8 @@ export default function LibrarianDock() {
       const answer = await askLibrarian(
         {
           messages: next,
-          // The dock carries no book list of its own, and that is not an
-          // oversight to fix later: the home drawer passes one because it has
-          // already loaded the library to render it. Making every page fetch
-          // the whole library so a closed button could be opened would be a
-          // read per page view for a feature most of them never use. The
-          // route's own context — feed, practice — is loaded server-side from
-          // the user id, which is the part that matters most anyway.
-          books: [],
-          concepts: [],
+          contextScope: scope,
+          gameId: pathname === '/play' ? new URLSearchParams(window.location.search).get('game') : undefined,
           personaPrompt: getPersonaPrompt(),
           model: choice.model,
           provider: choice.provider,
@@ -368,7 +362,7 @@ export default function LibrarianDock() {
       if (inFlight.current === controller) inFlight.current = null
       setBusy(false)
     }
-  }, [input, busy, messages, pathname])
+  }, [input, busy, messages, pathname, scope])
 
   /** Stop the turn in flight. See the `signal` note in lib/librarian/stream.ts. */
   const stop = useCallback(() => {
@@ -467,24 +461,28 @@ export default function LibrarianDock() {
               can see the mismatch can discount them. */}
           <p className="text-[10px] text-gray-400 dark:text-gray-500 truncate">on {here.label}</p>
         </div>
+        <button onClick={() => { setMessages([]); setError('') }} disabled={busy}
+          className="ml-auto text-[10px] text-gray-500 hover:underline disabled:opacity-50">+ New</button>
         <button
           onClick={() => setOpen(false)}
           aria-label="Close"
-          className="ml-auto p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+          className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
         >
           <X size={14} />
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-3 py-2 space-y-2">
+      <div className="px-3 py-2 border-b border-gray-100 dark:border-gray-700">
+        <ScopePicker scope={scope} onChange={setScope} pathname={pathname} disabled={busy} />
+      </div>
+      <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2 space-y-2">
         {messages.length === 0 && (
           <p className="text-[11px] text-gray-400 dark:text-gray-500 leading-relaxed">
-            Ask about {here.label}, your library, your feed or your practice — or ask it to find
-            something new, and it will search and offer to add it.
+            Ask about the selected context — or ask it to find something new and offer to add it.
             {/* The limitation stated to the person as well as to the model. The
                 prompt stops it inventing; this stops them asking a question it
                 is going to have to refuse. */}
-            {here.blind && ' It can see where you are but not what is on the page here.'}
+            {here.blind && scope.mode !== 'current' && ' The live page itself may not be visible.'}
           </p>
         )}
         {messages.map((m, i) => (
@@ -534,7 +532,7 @@ export default function LibrarianDock() {
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send() } }}
-          placeholder={`Ask about ${here.label}…`}
+          placeholder="Ask the librarian…"
           className="flex-1 min-w-0 text-xs bg-transparent px-1.5 py-1 text-gray-700 dark:text-gray-200 placeholder-gray-400 focus:outline-none"
         />
         {/* ── SEND BECOMES STOP ────────────────────────────────────────

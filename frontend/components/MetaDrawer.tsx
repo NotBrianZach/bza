@@ -14,6 +14,7 @@ import PersonaAvatar from './PersonaAvatar'
 import type { Flashcard } from '@/lib/queries/flashcards'
 import { askLibrarian, LibrarianCancelled } from '@/lib/librarian/stream'
 import AddProposal, { type Proposal } from './librarian/AddProposal'
+import ScopePicker, { useLibrarianScope } from './librarian/ScopePicker'
 
 interface MetaDrawerProps {
   books: Book[]
@@ -388,6 +389,7 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
   const [flashcardsLoading, setFlashcardsLoading] = useState(false)
   const [showFlashcards, setShowFlashcards] = useState(false)
   const [flippedCards, setFlippedCards] = useState<Set<number>>(new Set())
+  const { scope, setScope } = useLibrarianScope()
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([])
   const [chatInput, setChatInput] = useState('')
   const [chatLoading, setChatLoading] = useState(false)
@@ -539,32 +541,12 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
     return { byType, totalPages, recentBooks, topTypes, conceptCount: concepts.length }
   }, [books, concepts])
 
-  const findRelevantConcepts = (query: string) => {
-    const words = query.toLowerCase().split(/\s+/).filter(w => w.length > 3)
-    if (!words.length) return concepts.slice(0, 20)
-    const scored = concepts.map(c => {
-      const text = `${c.term} ${c.explanation ?? ''}`.toLowerCase()
-      const score = words.filter(w => text.includes(w)).length
-      return { c, score }
-    }).filter(x => x.score > 0).sort((a, b) => b.score - a.score)
-    return (scored.length ? scored : concepts.slice(0, 20).map(c => ({ c, score: 0 })))
-      .slice(0, 20).map(x => ({
-        term: x.c.term,
-        concept_type: x.c.concept_type,
-        explanation: x.c.explanation,
-        first_page: x.c.first_page,
-        bookTitle: (x.c.books as any)?.title ?? '',
-      }))
-  }
-
   const sendChat = async () => {
     const text = chatInput.trim()
     if (!text || chatLoading) return
     const nextMessages: ChatMessage[] = [...chatMessages, { role: 'user', content: text }]
     /*
-     * The reply's slot, claimed before anything is fetched — including the
-     * concept load below, which is a database read the reader was also
-     * watching a blank screen through.
+     * The reply's slot, claimed before the server loads the selected context.
      */
     const replyAt = nextMessages.length
     /* The turn in flight, so the Stop button has something to abort. A ref
@@ -576,32 +558,10 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
     setChatLoading(true)
     const patchReply = (patch: Partial<ChatMessage>) =>
       setChatMessages(msgs => msgs.map((m, i) => (i === replyAt ? { ...m, ...patch } : m)))
-    // Load concepts if not yet loaded
-    if (!conceptsLoaded && bookIds.length > 0) {
-      patchReply({ status: 'Reading your concept notes…' })
-      const { data } = await supabase
-        .from('key_concepts')
-        .select('id, book_id, term, concept_type, explanation, first_page, books(id, title)')
-        .in('book_id', bookIds).order('term').limit(500)
-      setConcepts((data as any) || [])
-      setConceptsLoaded(true)
-    }
-    const relevantConcepts = findRelevantConcepts(text)
-    /*
-     * `sourceUrl` rides along and is not part of the prompt. The route uses it
-     * to refuse a proposed addition the reader already has — see the dedupe in
-     * lib/librarian/acquisition.ts — and this is the only surface that can
-     * supply it, because it is the only one that has already loaded the
-     * library to render it.
-     */
-    const bookContext = books.map(b => ({
-      id: b.id, title: b.title, summary: b.summary, content_type: b.content_type,
-      sourceUrl: b.source_url,
-    }))
     try {
       const personaPrompt = (() => { try { const r = localStorage.getItem('bza-persona'); if (!r) return undefined; const p = JSON.parse(r); return p.id !== 'none' ? p.prompt : undefined } catch { return undefined } })()
       const answer = await askLibrarian(
-        { messages: nextMessages, books: bookContext, concepts: relevantConcepts, personaPrompt, canAdd: true, ...(() => { try { const c = JSON.parse(localStorage.getItem('bza-model-choices') ?? '{}'); const m = c.libraryChat; if (!m) return {}; return { model: m, provider: m.includes('/') ? 'openrouter' : 'openai' } } catch { return {} } })() },
+        { messages: nextMessages, contextScope: scope, pathname: '/', surface: 'dock', personaPrompt, canAdd: true, ...(() => { try { const c = JSON.parse(localStorage.getItem('bza-model-choices') ?? '{}'); const m = c.libraryChat; if (!m) return {}; return { model: m, provider: m.includes('/') ? 'openrouter' : 'openai' } } catch { return {} } })() },
         {
           onStatus: status => patchReply({ status }),
           // Deduped on the url because `done` carries the full list too. See
@@ -720,15 +680,20 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
           {/* ── Library Chat ── */}
           {activeTab === 'chat' && (
             <div className="flex flex-col h-full">
+              <div className="px-3 py-2 border-b border-gray-200 dark:border-gray-700">
+                <ScopePicker scope={scope} onChange={setScope} disabled={chatLoading} />
+                <button className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline mt-1 disabled:opacity-50"
+                  disabled={chatLoading} onClick={() => setChatMessages([])}>+ New chat</button>
+              </div>
               {/* Messages */}
               <div className="flex-1 overflow-y-auto px-3 py-3 space-y-3">
                 {chatMessages.length === 0 && (
                   <div className="flex flex-col items-center justify-center py-16 text-center px-6 text-gray-400">
                     <div className="mb-3"><PersonaAvatar state="idle" size="lg" /></div>
                     <MessageSquare size={36} className="mb-3 text-gray-300" />
-                    <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Chat with your library</p>
-                    <p className="text-xs mt-1">Ask anything about your books — connections between them, things you&apos;ve read, or ideas to explore. It can also go and find something new and offer to add it.</p>
-                    <div className="mt-4 space-y-2 w-full max-w-xs">
+                    <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Chat with the librarian</p>
+                    <p className="text-xs mt-1">Ask about the selected context, or find something new to add to your library.</p>
+                    {(scope.mode === 'current' || scope.mode === 'smart' || scope.mode === 'library' || scope.mode === 'all' || (scope.mode === 'custom' && scope.sections.library)) && <div className="mt-4 space-y-2 w-full max-w-xs">
                       {[
                         'What themes connect my books?',
                         // Trailing space and no question mark on purpose: this
@@ -747,7 +712,7 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
                           {s}
                         </button>
                       ))}
-                    </div>
+                    </div>}
                   </div>
                 )}
                 {chatMessages.map((msg, i) => (
@@ -799,7 +764,7 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
                   value={chatInput}
                   onChange={e => setChatInput(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat() } }}
-                  placeholder="Ask about your library…"
+                  placeholder="Ask the librarian…"
                   disabled={chatLoading}
                   className="flex-1 min-w-0 input text-sm py-2 disabled:opacity-60"
                 />

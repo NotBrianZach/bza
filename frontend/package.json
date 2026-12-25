@@ -25,7 +25,7 @@
     "test:atlas": "node tests/atlas.mjs",
     "test:journeys": "node tests/journeys.mjs",
     "test:suggest": "node tests/suggest-logic.mjs",
-    "test:librarian": "node tests/librarian-logic.mjs",
+    "test:librarian": "node tests/librarian-logic.mjs && node tests/librarian-scope.mjs",
     "test:extract": "node tests/fetch-url-extract.mjs",
     "test:render": "node tests/reader-render.mjs",
     "test:connect": "node tests/connect-logic.mjs",

@@ -8,6 +8,7 @@ import { ensureSession } from '@/lib/anonAuth'
 import { getPersonaPrompt, getPersonaInfo, personaSpeak, isAutoReadEnabled, setAutoRead, getModelChoice, setModelChoice, MODEL_DEFAULTS } from '@/lib/persona'
 import { askLibrarian, LibrarianCancelled } from '@/lib/librarian/stream'
 import ModelPicker from './ModelPicker'
+import ScopePicker, { useLibrarianScope } from './librarian/ScopePicker'
 import PersonaAvatar from './PersonaAvatar'
 import type { AvatarState } from './PersonaAvatar'
 import { chatQueries, UserPrefs } from '@/lib/queries'
@@ -278,9 +279,6 @@ export default function PageSidebar({ book, currentPage, isOpen, onClose, prefs,
  */
 type Scope = 'page' | 'chapter' | 'summary' | 'custom' | 'library'
 
-/** The book list the librarian needs, loaded once and only if asked for. */
-interface LibraryBook { id: number; title: string; summary?: string; content_type?: string }
-
 function ChatPanelContent({
   book, currentPage, prefill, onPrefillConsumed, getPageSource
 }: {
@@ -300,6 +298,7 @@ function ChatPanelContent({
   const [showConvList, setShowConvList] = useState(false)
   const [includePageContext, setIncludePageContext] = useState(true)
   const [contextMode, setContextMode] = useState<Scope>('page')
+  const { scope: librarianScope, setScope: setLibrarianScope } = useLibrarianScope(true)
   const [showContextMenu, setShowContextMenu] = useState(false)
   const [customContextPages, setCustomContextPages] = useState('')
   /**
@@ -346,7 +345,6 @@ function ChatPanelContent({
   const inFlightLib = useRef<AbortController | null>(null)
   const [libConversationId, setLibConversationId] = useState<number | null>(null)
   const [libLoaded, setLibLoaded] = useState(false)
-  const [libBooks, setLibBooks] = useState<LibraryBook[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [speakingId, setSpeakingId] = useState<string | null>(null)
   const [avatarState, setAvatarState] = useState<AvatarState>('idle')
@@ -478,7 +476,7 @@ function ChatPanelContent({
    *
    * Keyed on entering the scope, not on mounting the panel: a reader who never
    * switches scope should pay for no reads at all, which is the same bargain
-   * `loadLibrary` strikes below for the book list.
+   * server-side context loading strikes for the selected scope.
    *
    * `libLoaded` is set before awaiting and never reset, so a slow read cannot
    * be started twice by a quick switch away and back — the second pass would
@@ -502,33 +500,6 @@ function ChatPanelContent({
       }
     })()
   }, [isLibrary, libLoaded, isAuthenticated])
-
-  /**
-   * The library list, fetched the first time somebody actually asks for it.
-   *
-   * The dock passes `books: []` on every page and argues that making every page
-   * view load the whole library to serve a feature most of them never open is a
-   * read per page view. The same argument lands differently here: this fires on
-   * the first message in library scope and never on opening a book, so the read
-   * is paid by the person who asked for it. A reader open for an hour pays it
-   * once.
-   *
-   * Concepts are deliberately NOT fetched. The home drawer sends them because
-   * it has already loaded the concept map to draw it; a 500-row concept query
-   * per book-open is the cost the paragraph above declines to pay, and the
-   * route's own feed and practice context is loaded server-side regardless.
-   */
-  const loadLibrary = async (): Promise<LibraryBook[]> => {
-    if (libBooks) return libBooks
-    const { data } = await supabase
-      .from('books')
-      .select('id, title, summary, content_type')
-      .order('last_read_at', { ascending: false, nullsFirst: false })
-      .limit(200)
-    const list = (data as LibraryBook[]) ?? []
-    setLibBooks(list)
-    return list
-  }
 
   // Slash command expansion
   const expandSlashCommand = (text: string): string | null | undefined => {
@@ -574,14 +545,11 @@ function ChatPanelContent({
     const controller = new AbortController()
     inFlightLib.current = controller
     try {
-      setLibStatus('Looking over your library…')
-      const books = await loadLibrary()
       const choice = getModelChoice('libraryChat')
       const answer = await askLibrarian(
         {
           messages: next.map(m => ({ role: m.role, content: m.content })),
-          books,
-          concepts: [],
+          contextScope: librarianScope,
           personaPrompt: getPersonaPrompt() || undefined,
           model: choice.model,
           provider: choice.provider,
@@ -859,6 +827,7 @@ function ChatPanelContent({
              disappeared — a new chat that silently continues the old one. The
              previous row is left in place rather than deleted: it is a real
              conversation the user may want back. */
+          disabled={isSending}
           onClick={() => {
             if (isLibrary) { setLibMessages([]); setLibConversationId(null) }
             else void startNewChat()
@@ -937,11 +906,11 @@ function ChatPanelContent({
                 className={`w-full text-left px-2 py-1.5 rounded text-xs ${isLibrary ? 'bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
               >
                 <p className="font-medium">
-                  Your whole library
+                  Librarian (beyond this book)
                   {getPersonaInfo()?.name ? ` — ${getPersonaInfo()!.name}` : ''}
                 </p>
                 <p className="text-[10px] text-gray-400">
-                  Every book, your feed and your practice — but not the text on this page
+                  Choose library, feed, practice, games or a custom scope — not the page text
                 </p>
               </button>
             </div>
@@ -969,6 +938,12 @@ function ChatPanelContent({
         )}
       </div>
 
+      {isLibrary && (
+        <div className="px-3 py-2 border-b border-gray-100 dark:border-gray-700">
+          <ScopePicker scope={librarianScope} onChange={setLibrarianScope}
+            pathname={`/books/${book.id}`} reader disabled={isSending} />
+        </div>
+      )}
       {/* Messages */}
       <div className="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-3 bg-gray-50 dark:bg-gray-900">
         {view.length === 0 ? (

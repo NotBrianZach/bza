@@ -392,11 +392,12 @@ export function sectionsNeeded(
  * which is the one thing this module exists to stop. Saying "you have not
  * looked" is both true and actionable.
  */
-export function notLoadedNotice(missing: { feed: boolean; practice: boolean }): string {
+export function notLoadedNotice(missing: { feed: boolean; practice: boolean }, scoped = false): string {
   const parts: string[] = []
   if (missing.feed) parts.push('their suggested feed')
   if (missing.practice) parts.push('their maths practice state')
   if (parts.length === 0) return ''
+  if (scoped) return `YOU HAVE NOT LOADED ${parts.join(' or ')} in the selected context scope. Do not guess or imply the data is empty. Ask the reader to change the context scope to include the missing section.`
   return `YOU HAVE NOT LOADED ${parts.join(' or ')} this turn, because the conversation did not appear to be about ${parts.length > 1 ? 'them' : 'it'}. You therefore know NOTHING about ${parts.length > 1 ? 'them' : 'it'} right now — not that ${parts.length > 1 ? 'they are' : 'it is'} empty, and not what ${parts.length > 1 ? 'they contain' : 'it contains'}. If asked, say you need to look it up and invite them to ask again directly. Do not guess, and do not state or imply that nothing is there.`
 }
 
@@ -412,7 +413,7 @@ export function notLoadedNotice(missing: { feed: boolean; practice: boolean }): 
  * meant every message in every library chat paid for two rounds of reads.
  */
 export async function librarianContext(
-  userId: string, want: { feed?: boolean; practice?: boolean } = {},
+  userId: string, want: { feed?: boolean; practice?: boolean } = {}, scoped = false,
 ): Promise<string> {
   const wantFeed = want.feed ?? false
   const wantPractice = want.practice ?? false
@@ -423,7 +424,7 @@ export async function librarianContext(
   ])
 
   const sections = [feed, practice].filter(s => s.trim().length > 0)
-  const notice = notLoadedNotice({ feed: !wantFeed, practice: !wantPractice })
+  const notice = notLoadedNotice({ feed: !wantFeed, practice: !wantPractice }, scoped)
 
   if (sections.length === 0) return notice
   return [...sections, GROUNDING_RULES, notice].filter(s => s.trim().length > 0).join('\n\n')

@@ -26,6 +26,30 @@ see your books, the concepts drawn out of them, your feed and your practice
 state — and that can now go and *find* something you do not have and offer to
 put it on the shelf.
 
+### Librarian context
+
+The default **Current page** follows navigation: Library on home, the stored
+digest on Suggest, stored progress on Learn/Quiz, and saved game context on
+Play. The book reader still opens its existing Page chat with the passage;
+switch to Librarian for broader context. Other pages use the app guide unless
+a personal scope is chosen.
+
+The scope picker also offers Smart (library + current and question-relevant
+sections), Library/Feed/Practice/Play only, Everything, App guide only, and a
+custom combination. Settings → Librarian saves the starting choice in this
+browser. Scope changes apply to new context retrieval, not earlier chat
+messages; start a new chat for a clean thread.
+
+Context is intentionally bounded: library metadata (100 recent books) and
+keyword-matched concept notes (500 scanned, 25 returned), stored digest and
+practice state, or recent saved games and up to 12 stored exchanges on
+supported Play modes. It is not unrestricted access to all page state or full
+book text. The librarian cannot see an unsaved exercise, the active feed
+selection or game branch, or hidden puzzle answers. Search/add tools are
+independent of scope; a proposed addition checks the shelf for duplicates.
+The new scope contract uses authenticated server-side reads and keeps legacy
+requests compatible.
+
 ## Layout
 
 ```
