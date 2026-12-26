@@ -233,8 +233,8 @@ const MathContent = ({ children }: { children: string }) => {
 // ── Provider / model selector ──
 
 const TEXT_MODELS = [
-  { id: 'gpt-4o-mini', label: 'GPT-4o Mini', provider: 'openai' },
-  { id: 'gpt-4o', label: 'GPT-4o', provider: 'openai' },
+  { id: 'anthropic/claude-haiku-5.5', label: 'Claude Haiku 5.5', provider: 'openrouter' },
+  { id: 'openai/gpt-6-luna', label: 'GPT-6 Luna', provider: 'openrouter' },
   { id: 'anthropic/claude-haiku-4-5', label: 'Claude Haiku 4.5', provider: 'openrouter' },
   { id: 'anthropic/claude-sonnet-4-6', label: 'Claude Sonnet 4.6', provider: 'openrouter' },
 ]
@@ -265,7 +265,7 @@ export default function ProblemMapWidget({ book, getPageSource, onClose, onNavig
   const [showSettings, setShowSettings] = useState(false)
   const [textModel, setTextModel] = useState(() => {
     const choice = getModelChoice('problemSet')
-    return TEXT_MODELS.find(m => m.id === choice.model) ? choice.model : 'gpt-4o-mini'
+    return TEXT_MODELS.find(m => m.id === choice.model) ? choice.model : TEXT_MODELS[0].id
   })
   const [imageProvider] = useState('default')
 

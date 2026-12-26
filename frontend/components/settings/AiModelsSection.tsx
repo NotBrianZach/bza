@@ -45,9 +45,9 @@ import { liveModelId } from '@/lib/persona'
  * it. Run it when touching this list.
  */
 const AI_MODELS = [
-  { id: 'gpt-4o-mini', label: 'GPT-4o Mini', provider: 'openai', desc: 'Fast & cheap', tier: 'free' },
-  { id: 'gpt-4o', label: 'GPT-4o', provider: 'openai', desc: 'Smarter, slower', tier: 'free' },
-  { id: 'anthropic/claude-haiku-4-5', label: 'Claude Haiku 4.5', provider: 'openrouter', desc: 'Fast, great at reading', tier: 'free' },
+  { id: 'anthropic/claude-haiku-5.5', label: 'Claude Haiku 5.5', provider: 'openrouter', desc: 'Fast & cheap', tier: 'free' },
+  { id: 'openai/gpt-6-luna', label: 'GPT-6 Luna', provider: 'openrouter', desc: 'OpenAI, fast & cheap', tier: 'free' },
+  { id: 'anthropic/claude-haiku-4-5', label: 'Claude Haiku 4.5', provider: 'openrouter', desc: 'Older, costs more', tier: 'free' },
   { id: 'anthropic/claude-sonnet-5', label: 'Claude Sonnet 5', provider: 'openrouter', desc: 'Best quality', tier: 'free' },
   { id: 'google/gemini-3.8-flash', label: 'Gemini 3.8 Flash', provider: 'openrouter', desc: 'Google, fast', tier: 'free' },
   /*
@@ -75,8 +75,8 @@ const MODEL_FEATURES = [
 const STORAGE_KEY = 'bza-model-choices'
 
 const DEFAULTS: Record<string, string> = {
-  chat: 'gpt-4o-mini',
-  problemSet: 'gpt-4o-mini',
+  chat: 'anthropic/claude-haiku-5.5',
+  problemSet: 'anthropic/claude-haiku-5.5',
   libraryChat: 'anthropic/claude-haiku-4-5',
 }
 

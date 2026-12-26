@@ -205,8 +205,8 @@ const MODEL_CHOICES_KEY = 'bza-model-choices'
  * value is needed as a plain constant rather than through the getter.
  */
 export const MODEL_DEFAULTS: Record<ModelFeature, { model: string; provider: 'openai' | 'openrouter' }> = {
-  chat: { model: 'gpt-4o-mini', provider: 'openai' },
-  problemSet: { model: 'gpt-4o-mini', provider: 'openai' },
+  chat: { model: 'anthropic/claude-haiku-5.5', provider: 'openrouter' },
+  problemSet: { model: 'anthropic/claude-haiku-5.5', provider: 'openrouter' },
   libraryChat: { model: 'anthropic/claude-haiku-4-5', provider: 'openrouter' },
   /*
    * The same id `/api/chat` already falls back to when a client sends no model,
@@ -221,7 +221,7 @@ export const MODEL_DEFAULTS: Record<ModelFeature, { model: string; provider: 'op
 }
 
 /**
- * Ids that have gone 404, and what to use instead.
+ * Ids that have gone 404 or been replaced, and what to use instead.
  *
  * Taking a dead model out of the Settings grid stops anyone NEW from picking
  * it. It does nothing for the people who already did: their choice lives in
@@ -241,6 +241,14 @@ export const MODEL_DEFAULTS: Record<ModelFeature, { model: string; provider: 'op
  */
 const RETIRED_MODELS: Record<string, string> = {
   'google/gemini-2.5-flash': 'google/gemini-3.8-flash',
+  /*
+   * Not dead, outdated. It was the default for `chat` and `problemSet` until
+   * 2026-12-26, and Settings saves its whole dict, defaults included, so a
+   * reader who changed any one feature has this stored without choosing it.
+   * Only the bare id, which is the one Settings wrote. Somebody who picks
+   * `openai/gpt-4o-mini` out of the full catalogue keeps it.
+   */
+  'gpt-4o-mini': 'anthropic/claude-haiku-5.5',
 }
 
 /** The live id for a stored one. Identity for anything not retired. */
