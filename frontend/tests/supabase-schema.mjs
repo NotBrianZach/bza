@@ -45,6 +45,8 @@ function walk(dir, out = []) {
   return out
 }
 
+const FUNCTIONS_DIR = join(ROOT, '..', 'supabase', 'functions')
+
 const files = []
 for (const d of SEARCH_DIRS) {
   try { walk(join(ROOT, d), files) } catch { /* dir may not exist */ }
@@ -52,6 +54,15 @@ for (const d of SEARCH_DIRS) {
 for (const f of EXTRA_FILES) {
   try { statSync(join(ROOT, f)); files.push(join(ROOT, f)) } catch { /* optional */ }
 }
+
+/*
+ * The edge functions too. This walked only the website, so when the tables moved
+ * on 2026-10-06 the website was fixed, this went green, and every edge function
+ * answered "Book not found" for eleven weeks.
+ */
+const isFunction = file => file.startsWith(FUNCTIONS_DIR)
+walk(FUNCTIONS_DIR, files)
+if (!files.some(isFunction)) { console.error('no edge functions found — this check would pass on nothing'); process.exit(1) }
 
 // ---------------------------------------------------------------------------
 // Find each construction and slice out its full argument list
@@ -178,6 +189,8 @@ let cacheOk = 0
 
 for (const s of sites) {
   if (s.ctor === 'createBrowserClient') continue
+  // Next's fetch cache does not exist in the edge runtime.
+  if (isFunction(join(ROOT, s.file))) continue
   const guarded = /\bserverData\b/.test(s.body) || /\bnoStoreFetch\b/.test(s.body)
     || /cache:\s*['"]no-store['"]/.test(s.body)
   const exempt = s.body.match(CACHE_EXEMPT_RE)
@@ -200,6 +213,8 @@ for (const s of sites) {
 const strays = []
 for (const file of files) {
   if (/lib\/supabaseSchema\.ts$/.test(relative(ROOT, file))) continue
+  // The edge functions' own single definition; they cannot import the website's.
+  if (/_shared\/db\.ts$/.test(file)) continue
   const src = readFileSync(file, 'utf8')
   src.split('\n').forEach((line, i) => {
     if (/['"`]bza_public['"`]/.test(line)) {

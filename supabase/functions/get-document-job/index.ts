@@ -1,6 +1,7 @@
 /// <reference types="jsr:@supabase/functions-js/edge-runtime.d.ts" />
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { dbSchema } from '../_shared/db.ts';
 import { corsHeaders, errorResponse, jsonResponse } from "../_shared/cors.ts";
 
 function requiredEnv(name: string): string {
@@ -37,7 +38,7 @@ Deno.serve(async (req) => {
     const authorization = req.headers.get("Authorization") ?? "";
     if (!authorization) return errorResponse("Missing Authorization header", 401);
 
-    const userClient = createClient(supabaseUrl, anonKey, {
+    const userClient = createClient(supabaseUrl, anonKey, { ...dbSchema,
       global: { headers: { Authorization: authorization } },
       auth: { persistSession: false },
     });
@@ -57,7 +58,7 @@ Deno.serve(async (req) => {
 
     if (!jobId) return errorResponse("Missing job id", 400);
 
-    const serviceClient = createClient(supabaseUrl, serviceRoleKey, {
+    const serviceClient = createClient(supabaseUrl, serviceRoleKey, { ...dbSchema,
       auth: { persistSession: false },
     });
 

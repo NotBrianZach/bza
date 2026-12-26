@@ -20,7 +20,7 @@
     "test:contenttypes": "node tests/content-types.mjs",
     "test:types": "node tests/typecheck.mjs",
     "test:overtones": "node tests/overtones.cjs",
-    "test": "npm run test:types && npm run test:overtones && npm run test:contenttypes && npm run test:connection && npm run test:concepts && npm run test:atlas && npm run test:journeys && npm run test:schema && npm run test:discharge && npm run test:suggest && npm run test:librarian && npm run test:extract && npm run test:render && npm run test:connect && npm run test:games && npm run test:bundle && npm run test:webhooks && npm run test:convert && npm run test:cover",
+    "test": "npm run test:types && npm run test:overtones && npm run test:contenttypes && npm run test:connection && npm run test:concepts && npm run test:atlas && npm run test:journeys && npm run test:schema && npm run test:discharge && npm run test:suggest && npm run test:librarian && npm run test:extract && npm run test:render && npm run test:connect && npm run test:games && npm run test:bundle && npm run test:webhooks && npm run test:convert && npm run test:cover && npm run test:billing",
     "test:concepts": "node tests/concepts-logic.mjs",
     "test:atlas": "node tests/atlas.mjs",
     "test:journeys": "node tests/journeys.mjs",
@@ -33,7 +33,8 @@
     "test:bundle": "node tests/game-bundle.mjs",
     "test:webhooks": "node tests/webhook-dispatch.mjs",
     "test:convert": "node tests/convert-route.mjs",
-    "test:cover": "node tests/cover-prompt.mjs"
+    "test:cover": "node tests/cover-prompt.mjs",
+    "test:billing": "node tests/billing-functions.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.3.3",

@@ -627,6 +627,11 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
             setPrefs(prefsData)
             if (prefsData.feed_catalog_view !== undefined) setGlobalCatalog(prefsData.feed_catalog_view)
             if (prefsData.feed_show_images !== undefined) setGlobalImages(prefsData.feed_show_images)
+            // Somebody who switched covers off before the switch was stored on
+            // the account has it only here. Copy it up once.
+            if (prefsData.auto_cover === undefined && !autoCoverEnabled()) {
+              settingsQueries.setPref('auto_cover', false).catch(() => {})
+            }
           }
           setTypstNotes(notesData)
         } catch (err: any) {
@@ -1632,6 +1637,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                     const next = !autoCover
                     setAutoCover(next)
                     localStorage.setItem(AUTO_COVER_KEY, String(next))
+                    settingsQueries.setPref('auto_cover', next).catch(() => {})
                   }}
                   className={`flex items-center gap-2 text-sm py-1 ${autoCover ? 'text-gray-800 dark:text-gray-200' : 'text-gray-400 dark:text-gray-600'}`}
                 >

@@ -104,6 +104,9 @@ export interface UserPrefs {
   feed_catalog_view?: boolean
   /** Global feed image thumbnails toggle */
   feed_show_images?: boolean
+  /** Draw covers for new texts. Mirrors the browser's own switch so that saves made
+   *  without a page open, like the extension's, can honour it. Absent means on. */
+  auto_cover?: boolean
 }
 
 export const PREFS_DEFAULTS: UserPrefs = {

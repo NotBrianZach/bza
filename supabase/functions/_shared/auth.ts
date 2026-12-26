@@ -18,6 +18,7 @@
 // generate-picturebook is what closes it; until then this file is the intended
 // behaviour and not a description of all of production.
 import { createClient, SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
+import { dbSchema } from './db.ts'
 
 /**
  * Creates a Supabase admin client (service-role, bypasses RLS) and resolves
@@ -32,7 +33,7 @@ export async function requireAuth(req: Request): Promise<{
   const db = createClient(
     Deno.env.get('SUPABASE_URL') ?? '',
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-    { auth: { persistSession: false } }
+    { ...dbSchema, auth: { persistSession: false } }
   )
 
   const token = req.headers.get('Authorization')?.replace('Bearer ', '') ?? ''

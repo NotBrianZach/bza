@@ -217,6 +217,7 @@ export default function PreferencesSection({ prefs, setPref, autoCover, setAutoC
           onChange={v => {
             setAutoCover(v)
             try { localStorage.setItem(autoCoverStorageKey, String(v)) } catch { /* ignore */ }
+            setPref('auto_cover', v)
           }}
         />
       </PrefSection>

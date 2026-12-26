@@ -1,0 +1,210 @@
+#!/usr/bin/env node
+/**
+ * The Stripe edge functions, run for real against a stand-in Stripe and database.
+ *
+ * The stand-in database refuses columns that do not exist, because that is the
+ * fault these functions had: they read `profiles.stripe_customer_id` after it
+ * moved, ignored the error, and told paying readers they had no billing account.
+ *
+ * Run: node tests/billing-functions.mjs      (from frontend/)
+ */
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+
+const ts = createRequire(import.meta.url)('typescript')
+let failures = 0
+const check = (what, ok, saw) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${ok ? '' : ` — saw ${JSON.stringify(saw)}`}`); if (!ok) failures++ }
+
+const COLUMNS = {
+  profiles: ['id', 'email', 'tier', 'storage_limit_bytes', 'prefs'],
+  billing_customers: ['user_id', 'stripe_customer_id', 'payment_method_id', 'billing_email'],
+  invoices: ['user_id', 'stripe_invoice_id', 'period_start', 'period_end', 'total_charged_cost', 'status', 'paid_at'],
+}
+let tables, stripeState, signedIn, failWrites, handler
+const fail = message => ({ data: null, error: { message } })
+
+const db = {
+  auth: { getUser: async () => ({ data: { user: signedIn }, error: signedIn ? null : { message: 'no' } }) },
+  from(table) {
+    const cols = COLUMNS[table]
+    const q = { where: [], op: 'select' }
+    const run = () => {
+      const named = [...(q.select ?? []), ...q.where.map(([c]) => c), ...Object.keys(q.values ?? {})]
+      const bad = named.find(c => !cols.includes(c))
+      if (bad) return fail(`column ${table}.${bad} does not exist`)
+      if (q.op !== 'select' && failWrites) return fail('database is down')
+      const hit = r => q.where.every(([c, v]) => r[c] === v)
+      if (q.op === 'upsert') {
+        const key = q.on ?? 'id'
+        const row = tables[table].find(r => r[key] === q.values[key])
+        const clash = table === 'billing_customers' && tables[table].find(r => r !== row && r.stripe_customer_id === q.values.stripe_customer_id)
+        if (clash) return fail('duplicate key value')
+        if (table === 'invoices' && !(q.values.period_end > q.values.period_start)) return fail('violates check constraint "valid_period"')
+        if (row) Object.assign(row, q.values); else tables[table].push({ ...q.values })
+        return { data: null, error: null }
+      }
+      const rows = tables[table].filter(hit)
+      if (q.op === 'update') { rows.forEach(r => Object.assign(r, q.values)); return { data: rows, error: null } }
+      return { data: rows[0] ?? null, error: null }
+    }
+    const chain = {
+      select: s => { q.select = s.split(',').map(x => x.trim()); return chain },
+      update: v => { q.op = 'update'; q.values = v; return chain },
+      upsert: (v, o) => { q.op = 'upsert'; q.values = v; q.on = o?.onConflict; return chain },
+      eq: (c, v) => { q.where.push([c, v]); return chain },
+      maybeSingle: async () => run(), single: async () => run(),
+      then: (ok, no) => Promise.resolve(run()).then(ok, no),
+    }
+    return chain
+  },
+}
+
+const made = []
+class Stripe {
+  static createFetchHttpClient() {} static createSubtleCryptoProvider() {}
+  customers = {
+    retrieve: async id => stripeState.customers.find(c => c.id === id) ?? Promise.reject(Object.assign(new Error('gone'), { code: 'resource_missing' })),
+    search: async ({ query }) => ({ data: stripeState.customers.filter(c => !c.deleted && query.includes(`'${c.metadata?.supabase_user_id}'`)) }),
+    list: async ({ email }) => ({ data: stripeState.customers.filter(c => !c.deleted && c.email === email) }),
+    create: async c => { const n = { id: 'cus_new', created: 9, ...c }; stripeState.customers.push(n); return n },
+  }
+  subscriptions = { list: async ({ customer }) => ({ data: stripeState.subs.filter(s => s.customer === customer) }) }
+  checkout = { sessions: { create: async p => { made.push(p); return { url: 'https://checkout.test/' + p.customer } } } }
+  billingPortal = { sessions: { create: async p => ({ url: 'https://portal.test/' + p.customer }) } }
+  webhooks = { constructEventAsync: async (body, sig) => { if (sig !== 'good') throw new Error('bad signature'); return JSON.parse(body) } }
+}
+const env = { STRIPE_PRO_PRICE_ID: 'price_pro', STRIPE_STORAGE_PRICE_ID: 'price_gb', STRIPE_WEBHOOK_SECRET: 'x', SITE_URL: 'https://site.test' }
+globalThis.Deno = { env: { get: k => env[k] } }
+
+const cache = new Map()
+function load(rel) {
+  if (cache.has(rel)) return cache.get(rel)
+  const src = readFileSync(new URL(`../../supabase/functions/${rel}`, import.meta.url), 'utf8')
+  const js = ts.transpileModule(src, { compilerOptions: { module: 'commonjs', target: 'es2022', esModuleInterop: true } }).outputText
+  const m = { exports: {} }
+  new Function('module', 'exports', 'require', js)(m, m.exports, id => {
+    if (id.includes('_shared/')) return load('_shared/' + id.split('_shared/')[1])
+    if (id.includes('http/server')) return { serve: h => { handler = h } }
+    if (id.includes('supabase-js')) return { createClient: (_u, _k, o) => { if (o?.db?.schema !== 'bza_public') throw new Error('wrong schema'); return db } }
+    if (id.includes('stripe@')) return { __esModule: true, default: Stripe }
+    throw new Error('unexpected import ' + id)
+  })
+  cache.set(rel, m.exports)
+  return m.exports
+}
+const fns = {}
+for (const f of ['stripe-webhook', 'stripe-checkout', 'stripe-portal', 'sync-subscription', 'buy-storage']) { load(f + '/index.ts'); fns[f] = handler }
+
+const call = async (f, body = {}, headers = { Authorization: 'Bearer t' }) => {
+  const res = await fns[f](new Request('https://x.test', { method: 'POST', headers, body: JSON.stringify(body) }))
+  const text = await res.text()
+  let json; try { json = JSON.parse(text) } catch { json = text }
+  return { status: res.status, json }
+}
+const event = (type, object, sig = 'good') => call('stripe-webhook', { id: 'evt', type, data: { object } }, { 'Stripe-Signature': sig })
+const sub = (customer, price = 'price_pro', status = 'active', quantity = 1) => ({ customer, status, items: { data: [{ price: { id: price }, quantity }] } })
+const ME = { id: 'me', email: 'Me@x.test', email_confirmed_at: '2026-01-01' }
+const reset = () => {
+  tables = { profiles: [{ id: 'me', tier: 'free', storage_limit_bytes: 0 }], billing_customers: [], invoices: [] }
+  stripeState = { customers: [], subs: [] }; signedIn = ME; failWrites = false; made.length = 0
+}
+const tier = () => tables.profiles[0].tier
+const quiet = console.error; console.error = () => {}; const log = console.log; const say = log;
+const hush = async f => { console.log = () => {}; try { return await f() } finally { console.log = say } }
+const T = async (what, f) => { reset(); let r; try { r = await hush(f) } catch (e) { r = [false, e.message] } check(what, r[0], r[1]) }
+
+/* ── Buying ─────────────────────────────────────────────────────────────── */
+await T('checkout makes a customer, remembers whose it is, and returns a link', async () => {
+  const r = await call('stripe-checkout')
+  return [r.json.url === 'https://checkout.test/cus_new' && tables.billing_customers[0]?.user_id === 'me' && made[0].client_reference_id === 'me', r]
+})
+await T('a guest is asked to sign in rather than sold a plan they would lose', async () => {
+  signedIn = { id: 'me' }
+  const r = await call('stripe-checkout')
+  return [r.status === 400 && /sign in/.test(r.json.error) && !made.length && !stripeState.customers.length, r]
+})
+await T('somebody already paying is not sold a second plan, and is put right', async () => {
+  stripeState = { customers: [{ id: 'c1', created: 1, metadata: { supabase_user_id: 'me' } }], subs: [sub('c1')] }
+  const r = await call('stripe-checkout')
+  return [r.status === 400 && !made.length && tier() === 'pro', { r, tier: tier() }]
+})
+
+/* ── Stripe telling us ──────────────────────────────────────────────────── */
+await T('a paid subscription makes the reader Pro', async () => {
+  tables.billing_customers.push({ user_id: 'me', stripe_customer_id: 'c1' }); stripeState.subs.push(sub('c1'), sub('c1', 'price_gb', 'active', 2))
+  const r = await event('customer.subscription.updated', sub('c1'))
+  return [r.status === 200 && tier() === 'pro' && tables.profiles[0].storage_limit_bytes === 3 * 2 ** 31, tables.profiles]
+})
+await T('even when the event arrives before we have linked the customer', async () => {
+  stripeState = { customers: [{ id: 'c1', created: 1, metadata: { supabase_user_id: 'me' } }], subs: [sub('c1')] }
+  await event('customer.subscription.updated', sub('c1'))
+  return [tier() === 'pro' && tables.billing_customers.length === 1, tables]
+})
+await T('cancelling takes Pro away', async () => {
+  tables.profiles[0].tier = 'pro'; tables.billing_customers.push({ user_id: 'me', stripe_customer_id: 'c1' })
+  await event('customer.subscription.deleted', sub('c1', 'price_pro', 'canceled'))
+  return [tier() === 'free', tier()]
+})
+await T('a subscription not yet paid for changes nothing', async () => {
+  tables.billing_customers.push({ user_id: 'me', stripe_customer_id: 'c1' })
+  await event('customer.subscription.created', sub('c1', 'price_pro', 'incomplete'))
+  return [tier() === 'free', tier()]
+})
+await T('a hand-granted enterprise account is left alone', async () => {
+  tables.profiles[0].tier = 'enterprise'; tables.billing_customers.push({ user_id: 'me', stripe_customer_id: 'c1' })
+  await event('customer.subscription.deleted', sub('c1', 'price_pro', 'canceled'))
+  return [tier() === 'enterprise', tier()]
+})
+await T('a failed write answers 500, so Stripe tries again', async () => {
+  tables.billing_customers.push({ user_id: 'me', stripe_customer_id: 'c1' }); stripeState.subs.push(sub('c1')); failWrites = true
+  const r = await event('customer.subscription.updated', sub('c1'))
+  return [r.status === 500, r]
+})
+await T('a forged event is refused and changes nothing', async () => {
+  stripeState = { customers: [{ id: 'c1', created: 1, metadata: { supabase_user_id: 'me' } }], subs: [sub('c1')] }
+  const r = await event('customer.subscription.updated', sub('c1'), 'forged')
+  return [r.status === 400 && tier() === 'free', r]
+})
+await T('a customer from some other business is ignored, not an error', async () => {
+  stripeState.customers.push({ id: 'c9', created: 1, metadata: {} })
+  const r = await event('customer.subscription.updated', sub('c9'))
+  return [r.status === 200 && !tables.billing_customers.length, r]
+})
+await T('a first invoice, which starts and ends at once, is recorded', async () => {
+  tables.billing_customers.push({ user_id: 'me', stripe_customer_id: 'c1' })
+  const r = await event('invoice.paid', { id: 'in_1', customer: 'c1', amount_paid: 655, period_start: 100, period_end: 100, lines: { data: [{ period: { start: 100, end: 2700000 } }] } })
+  return [r.status === 200 && tables.invoices[0]?.total_charged_cost === 6.55, { r, i: tables.invoices }]
+})
+
+/* ── Managing it ────────────────────────────────────────────────────────── */
+await T('the portal opens for the reader’s own customer', async () => {
+  tables.billing_customers.push({ user_id: 'me', stripe_customer_id: 'c1' }); stripeState.customers.push({ id: 'c1', created: 1, email: 'me@x.test', metadata: {} })
+  const r = await call('stripe-portal')
+  return [r.json.url === 'https://portal.test/c1', r]
+})
+await T('writing somebody else’s customer id into your row does not open theirs', async () => {
+  tables.billing_customers.push({ user_id: 'me', stripe_customer_id: 'theirs' }); stripeState.customers.push({ id: 'theirs', created: 1, email: 'them@x.test', metadata: { supabase_user_id: 'them' } })
+  const r = await call('stripe-portal')
+  return [r.status === 400 && !r.json.url, r]
+})
+await T('an unconfirmed address does not prove a customer is yours', async () => {
+  signedIn = { ...ME, email: 'them@x.test', email_confirmed_at: null }; stripeState.customers.push({ id: 'theirs', created: 1, email: 'them@x.test', metadata: {} })
+  const r = await call('stripe-portal')
+  return [r.status === 400 && !r.json.url, r]
+})
+await T('a sync finds the paying customer when the stored one was deleted, and keeps Pro', async () => {
+  tables.profiles[0].tier = 'pro'; tables.profiles[0].storage_limit_bytes = 2 ** 31
+  tables.billing_customers.push({ user_id: 'me', stripe_customer_id: 'old' })
+  stripeState = { customers: [{ id: 'old', deleted: true }, { id: 'c1', created: 1, email: 'Me@x.test', metadata: { supabase_user_id: 'guest' } }], subs: [sub('c1')] }
+  const r = await call('sync-subscription')
+  return [r.json.tier === 'pro' && tier() === 'pro' && tables.billing_customers[0].stripe_customer_id === 'c1', { r, tables }]
+})
+await T('storage can be bought by a Pro reader', async () => {
+  tables.profiles[0].tier = 'pro'; stripeState.customers.push({ id: 'c1', created: 1, metadata: { supabase_user_id: 'me' } })
+  const r = await call('buy-storage', { quantity: 2 })
+  return [r.json.url === 'https://checkout.test/c1' && made[0].line_items[0].quantity === 2, r]
+})
+
+console.error = quiet
+console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed')
+process.exit(failures ? 1 : 0)

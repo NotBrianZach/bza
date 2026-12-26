@@ -69,6 +69,14 @@ interface ImageRequest {
   prompt?: string
   customStylePrompt?: string
   size?: '1024x1024' | '1792x1024' | '1024x1792'
+  /** Used once if the image service refuses `prompt` on content grounds. */
+  fallbackPrompt?: string
+  /**
+   * Answer 202 at once and draw afterwards. For callers that cannot wait: the
+   * browser extension's popup closes, and the website's Worker is stopped soon
+   * after it responds. This runtime is allowed to finish.
+   */
+  background?: boolean
 }
 
 serve(async (req) => {
@@ -104,7 +112,7 @@ serve(async (req) => {
     }
 
     // Parse request
-    const { bookId, pageNum, prompt, size = '1024x1024', customStylePrompt }: ImageRequest = await req.json()
+    const { bookId, pageNum, prompt, size = '1024x1024', customStylePrompt, fallbackPrompt, background }: ImageRequest = await req.json()
 
     // Get book — scoped to this user
     const { data: book } = await db
@@ -117,6 +125,8 @@ serve(async (req) => {
     if (!book) {
       throw new Error('Book not found')
     }
+
+    const draw = async (): Promise<Response> => {
 
     // Generate prompt if not provided
     let finalPrompt = prompt
@@ -209,7 +219,7 @@ serve(async (req) => {
     // the bare model. Built from the resolved model so the ledger follows a
     // config change instead of recording every image under a retired name.
     const dalleModel = `${imageModel}-${gptSize}`
-    const dalleResponse = await fetch('https://api.openai.com/v1/images/generations', {
+    const askFor = (prompt: string) => fetch('https://api.openai.com/v1/images/generations', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
@@ -217,15 +227,22 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         model: imageModel,
-        prompt: finalPrompt,
+        prompt,
         n: 1,
         size: gptSize,
         quality: 'medium',
       }),
     })
 
-    if (!dalleResponse.ok) {
-      const error = await dalleResponse.json()
+    let dalleResponse = await askFor(finalPrompt)
+    let error = dalleResponse.ok ? null : await dalleResponse.json()
+    if (error && fallbackPrompt && /safety|moderation|content.?policy|rejected/i.test(error.error?.message ?? '')) {
+      finalPrompt = fallbackPrompt
+      dalleResponse = await askFor(finalPrompt)
+      error = dalleResponse.ok ? null : await dalleResponse.json()
+    }
+
+    if (error) {
       throw new Error(`Image API error: ${error.error?.message || 'Unknown error'}`)
     }
 
@@ -322,6 +339,17 @@ serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       }
     )
+    }
+
+    if (background) {
+      // @ts-ignore provided by the Supabase edge runtime
+      EdgeRuntime.waitUntil(draw().catch(err => console.error('Background image failed:', bookId, err)))
+      return new Response(JSON.stringify({ queued: true }), {
+        status: 202,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+    return await draw()
   } catch (error) {
     console.error('Error:', error)
     return new Response(

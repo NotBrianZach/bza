@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { serverData } from '@/lib/supabaseSchema'
 import { classifyImport } from '@/lib/classifyImport'
+import { buildCoverPrompt } from '@/lib/coverPrompt'
 
 const SUPABASE_URL      = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -125,6 +126,34 @@ export async function POST(req: NextRequest) {
     // Clean up orphaned storage file
     await supabase.storage.from('books').remove([filePath])
     return NextResponse.json({ error: 'Database insert failed: ' + dbErr.message }, { status: 500 })
+  }
+
+  /*
+   * A cover, as every other way of adding a text gets. Those run in a page that
+   * stays open; here there is only this request, so the drawing is handed to the
+   * edge function, which answers at once and finishes on its own. A failure must
+   * not fail the save: the text is already on the shelf.
+   *
+   * The switch lives in the browser, which this cannot read, so the settings
+   * screens also store it in `profiles.prefs`. Absent means on.
+   */
+  try {
+    const { data: profile } = await supabase.from('profiles').select('prefs').eq('id', user.id).maybeSingle()
+    if (profile?.prefs?.auto_cover !== false) {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/generate-image`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jwt}`, apikey: SUPABASE_ANON_KEY },
+        body: JSON.stringify({
+          bookId: book.id, pageNum: 0, background: true,
+          prompt: buildCoverPrompt(book.title, null, content),
+          fallbackPrompt: buildCoverPrompt(book.title),
+        }),
+        signal: AbortSignal.timeout(8000),
+      })
+      if (!res.ok) console.warn('[extension cover]', res.status, (await res.text()).slice(0, 200))
+    }
+  } catch (err) {
+    console.warn('[extension cover]', err)
   }
 
   return NextResponse.json({ success: true, bookId: book.id })

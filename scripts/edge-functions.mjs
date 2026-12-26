@@ -264,6 +264,15 @@ function collectSources(slug) {
  * exactly like success and is worth not misreading. The live config is re-read
  * after validation to prove nothing moved.
  */
+/**
+ * Functions called by something that has no Supabase token and authenticates
+ * itself another way. Everything else keeps whatever setting is live.
+ *
+ * stripe-webhook ran with the check ON, so the gateway refused every event
+ * Stripe ever sent. It verifies Stripe's signature itself.
+ */
+const NO_JWT = new Set(['stripe-webhook'])
+
 async function deployFunction(slug, { validateOnly }) {
   const live = await fetch(`${API}/projects/${ref}/functions/${slug}`, { headers: auth })
   if (live.status === 404) die(`${slug} is not deployed; refusing to create it (reconcile only)`)
@@ -271,13 +280,14 @@ async function deployFunction(slug, { validateOnly }) {
   const cfg = await live.json()
 
   const sources = collectSources(slug)
+  const verifyJwt = NO_JWT.has(slug) ? false : cfg.verify_jwt
   const metadata = {
     entrypoint_path: `${slug}/index.ts`,
     name: slug,
-    verify_jwt: cfg.verify_jwt,
+    verify_jwt: verifyJwt,
   }
 
-  console.log(`${slug}: live v${cfg.version}, verify_jwt=${cfg.verify_jwt}`)
+  console.log(`${slug}: live v${cfg.version}, verify_jwt=${cfg.verify_jwt}${verifyJwt === cfg.verify_jwt ? '' : ` -> ${verifyJwt}`}`)
   for (const rel of sources.keys()) console.log(`  + ${rel}`)
 
   const send = async (bundleOnly) => {

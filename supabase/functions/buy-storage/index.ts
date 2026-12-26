@@ -3,17 +3,15 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
-import Stripe from 'https://esm.sh/stripe@14.0.0?target=deno'
+import { dbSchema } from '../_shared/db.ts'
+import { findCustomer, stripeClient } from '../_shared/billing.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') || '', {
-  apiVersion: '2023-10-16',
-  httpClient: Stripe.createFetchHttpClient(),
-})
+const stripe = stripeClient()
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
@@ -25,7 +23,7 @@ serve(async (req) => {
     const db = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-      { auth: { persistSession: false } }
+      { ...dbSchema, auth: { persistSession: false } }
     )
 
     const token = req.headers.get('Authorization')?.replace('Bearer ', '') ?? ''
@@ -34,7 +32,7 @@ serve(async (req) => {
 
     const { data: profile } = await db
       .from('profiles')
-      .select('stripe_customer_id, tier')
+      .select('tier')
       .eq('id', user.id)
       .single()
 
@@ -42,7 +40,8 @@ serve(async (req) => {
       throw new Error('Storage add-ons require an active Pro subscription')
     }
 
-    if (!profile?.stripe_customer_id) throw new Error('No Stripe customer found')
+    const customerId = await findCustomer(db, stripe, user)
+    if (!customerId) throw new Error('No Stripe customer found')
 
     const body = await req.json().catch(() => ({}))
     const quantity: number = Math.min(Math.max(1, parseInt(body.quantity ?? '1', 10)), 100)
@@ -50,7 +49,7 @@ serve(async (req) => {
     const siteUrl = Deno.env.get('SITE_URL') || 'https://aireadalong.com'
 
     const session = await stripe.checkout.sessions.create({
-      customer: profile.stripe_customer_id,
+      customer: customerId,
       mode: 'subscription',
       line_items: [{ price: storagePriceId, quantity }],
       success_url: `${siteUrl}/billing?storage_added=1`,
