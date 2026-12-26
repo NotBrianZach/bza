@@ -2,7 +2,7 @@
  * The Armature — mathematics as a place you can walk.
  *
  * Each of the 21 major spheres of influence carries one area of the concept
- * map, so the nineteen areas in `atlas.ts` acquire a geography. The model is
+ * map, so the areas in `atlas.ts` acquire a geography. The model is
  * Logical Journey of the Zoombinis: a region is not a place that happens to
  * contain a puzzle, it is a place whose character IS one idea.
  *
@@ -89,11 +89,21 @@ export interface Region {
   /** An area id from `AREAS`. Absent for the two that teach nothing. */
   area?: string
   /**
+   * The nodes of `area` this region holds when ANOTHER region owns that area.
+   *
+   * Areas merge when their remnants reach the stub floor; places do not. This
+   * keeps a region on the map with its own mathematics after its area has been
+   * absorbed. The owner is the region naming the same `area` without a share.
+   * Coverage counts these nodes here and not at the owner. Ids that have since
+   * been authored simply stop counting: their subject's region has them.
+   */
+  areaShare?: string[]
+  /**
    * Authored subjects (`ONTOLOGIES`) whose material belongs to this place.
    *
    * ── Why this field has to exist ───────────────────────────────────────
    *
-   * The atlas is two partitions, not one. `AREAS` are the nineteen mapped
+   * The atlas is two partitions, not one. `AREAS` are the mapped
    * areas, every one of which is unwritten by construction — a map node
    * carries no knowledge points. The authored subjects are siblings of them in
    * the composed graph, and they hold EVERY written concept there is.
@@ -172,7 +182,11 @@ export const REGIONS: Region[] = [
   },
   {
     id: 'hasspab', name: 'Hasspab', epithet: 'The Aether Sepulcher',
-    km: 1000, area: 'number-theory', xy: { x: 0.551, y: 0.449 },
+    km: 1000, area: 'abstract-algebra', xy: { x: 0.551, y: 0.449 },
+    // `number-theory` was merged into `abstract-algebra` on 2026-12-25. Tellgrad
+    // owns the merged area; this region keeps the number theory in it.
+    areaShare: ['primitive-roots', 'quadratic-reciprocity', 'prime-distribution',
+      'analytic-number-theory', 'cryptographic-number-theory'],
     // `division-algorithm` was the first anchor until the thirty-ninth promotion
     // wrote it into `arithmetic-foundations`. An anchor must be a node of `area`,
     // so a promotion empties the slot rather than leaving it, and
@@ -1911,7 +1925,7 @@ export function regionBy(key: string): PlacedRegion | null {
 }
 
 export function regionForArea(areaId: string): PlacedRegion | null {
-  return regions().find(r => r.area === areaId) ?? null
+  return regions().find(r => r.area === areaId && !r.areaShare) ?? null
 }
 
 /**
@@ -1919,7 +1933,7 @@ export function regionForArea(areaId: string): PlacedRegion | null {
  *
  * The bridge that turns the map from a thing you read into a board you play
  * on. A traversal's position is a concept id; a concept carries a `subjectId`;
- * and a subject is either one of the nineteen mapped areas or one of the ten
+ * and a subject is either one of the mapped areas or one of the
  * authored ones — both of which this table already places. So "where am I"
  * becomes a pin, and a route through the graph becomes a route across a world.
  *
@@ -1929,9 +1943,12 @@ export function regionForArea(areaId: string): PlacedRegion | null {
  * subject belongs to no region, so a concept whose subject ships cannot land
  * nowhere.
  */
-export function regionForConcept(subjectId: string): PlacedRegion | null {
-  return regions().find(r =>
-    r.area === subjectId || (r.authored ?? []).includes(subjectId)) ?? null
+export function regionForConcept(subjectId: string, conceptId?: string): PlacedRegion | null {
+  const all = regions()
+  return all.find(r => r.area === subjectId && !!conceptId && !!r.areaShare?.includes(conceptId))
+    ?? all.find(r => (r.area === subjectId && !r.areaShare)
+      || (r.authored ?? []).includes(subjectId))
+    ?? null
 }
 
 /**
@@ -1975,14 +1992,22 @@ export interface RegionCoverage {
  */
 export function regionCoverage(coverage: AtlasCoverage): RegionCoverage[] {
   const bySubject = new Map(coverage.byArea.map(a => [a.id, a]))
+  // Live nodes each share takes out of its area, all unwritten by construction.
+  const liveIds = new Map(AREAS.map(a => [a.id, new Set(a.nodes.map(n => n.id))]))
+  const shareOf = (r: Region) =>
+    (r.areaShare ?? []).filter(id => liveIds.get(r.area ?? '')?.has(id)).length
   return regions().map(region => {
-    const parts = [region.area, ...(region.authored ?? [])]
+    const taken = region.areaShare
+      ? 0
+      : REGIONS.filter(r => r.areaShare && r.area === region.area)
+        .reduce((n, r) => n + shareOf(r), 0)
+    const parts = [region.areaShare ? undefined : region.area, ...(region.authored ?? [])]
       .filter((id): id is string => !!id)
       .map(id => bySubject.get(id))
       .filter((row): row is NonNullable<typeof row> => !!row)
     return {
       region,
-      concepts: parts.reduce((n, row) => n + row.concepts, 0),
+      concepts: parts.reduce((n, row) => n + row.concepts, 0) + shareOf(region) - taken,
       written: parts.reduce((n, row) => n + row.teachable, 0),
       authored: region.authored ?? [],
     }
@@ -2015,6 +2040,7 @@ export function armatureProblems(
   const seenArea = new Map<string, string>()
   const seenId = new Set<string>()
   const seenAuthored = new Map<string, string>()
+  const seenShare = new Map<string, string>()
 
   for (const r of REGIONS) {
     if (seenId.has(r.id)) problems.push(`duplicate region id: ${r.id}`)
@@ -2041,9 +2067,25 @@ export function armatureProblems(
       problems.push(`${r.name} names area "${r.area}", which is not in AREAS`)
       continue
     }
-    const already = seenArea.get(r.area)
-    if (already) problems.push(`area "${r.area}" is claimed by both ${already} and ${r.name}`)
-    seenArea.set(r.area, r.name)
+    if (r.areaShare) {
+      const area = AREAS.find(a => a.id === r.area)
+      const known = new Set([...(area?.nodes.map(n => n.id) ?? []), ...(area?.departed ?? [])])
+      for (const id of r.areaShare) {
+        if (!known.has(id)) problems.push(`${r.name} holds a share of "${id}", which was never in ${r.area}`)
+        const other = seenShare.get(id)
+        if (other) problems.push(`"${id}" is shared to both ${other} and ${r.name}`)
+        seenShare.set(id, r.name)
+      }
+      for (const anchor of r.anchors ?? []) {
+        if (!r.areaShare.includes(anchor)) {
+          problems.push(`${r.name} anchors on "${anchor}", which is outside its share of ${r.area}`)
+        }
+      }
+    } else {
+      const already = seenArea.get(r.area)
+      if (already) problems.push(`area "${r.area}" is claimed by both ${already} and ${r.name}`)
+      seenArea.set(r.area, r.name)
+    }
 
     const inArea = conceptIdsByArea.get(r.area) ?? new Set<string>()
     for (const anchor of r.anchors ?? []) {

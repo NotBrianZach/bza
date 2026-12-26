@@ -1,21 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { getUserFromToken } from '@/lib/apiQuota'
 import { serverData } from '@/lib/supabaseSchema'
 
 /**
- * Internal webhook dispatch endpoint.
- * Called from other server code to fire webhooks for a user's event.
- * Not meant to be called directly by clients.
+ * Fire the signed-in user's own webhooks for an event.
+ *
+ * Called from the browser (lib/webhookDispatch.ts), so whose webhooks to fire
+ * comes from the access token and never from the body. It used to be a `userId`
+ * field with no check, and this route signs with the webhook's secret: anybody
+ * who knew an id could send that person's endpoints a payload that verified.
  */
 export async function POST(req: NextRequest) {
-  const { userId, event, payload } = await req.json() as {
-    userId: string
-    event: string
-    payload: Record<string, any>
-  }
+  const userId = await getUserFromToken(req.headers.get('authorization'))
+  if (!userId) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
 
-  if (!userId || !event) {
-    return NextResponse.json({ error: 'userId and event required' }, { status: 400 })
+  const body = await req.json().catch(() => null) as { event?: unknown; payload?: unknown } | null
+  const event = body?.event
+  const payload = body?.payload
+  if (typeof event !== 'string' || !event) {
+    return NextResponse.json({ error: 'event required' }, { status: 400 })
   }
 
   const supabase = createClient(

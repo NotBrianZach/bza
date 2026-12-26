@@ -772,6 +772,40 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
   // Page 0 is the cover slot and is not counted — it belongs to the library card.
   const sideImageCount = bookImages.filter(img => (img.page_num ?? img.page_number ?? 1) > 0).length
 
+  // One panel for both readers, so a book kept in this browser gets the same one.
+  const renderTranslationPanel = showTranslatePanel ? (mdComponents: any) => (
+    <TranslationPanel
+      translationPrompt={translationPrompt}
+      setTranslationPrompt={setTranslationPrompt}
+      translatedPages={translatedPages}
+      isTranslating={isTranslating}
+      translateError={translateError}
+      translateView={translateView}
+      setTranslateView={setTranslateView}
+      autoTranslate={autoTranslate}
+      setAutoTranslate={setAutoTranslate}
+      handleTranslate={handleTranslate}
+      saveTranslatedBook={saveTranslatedBook}
+      // Saving writes a library row, which a reader without an account has nowhere to see.
+      canSave={isAuthenticated}
+      savingTranslatedBook={savingTranslatedBook}
+      savedTranslatedBookId={savedTranslatedBookId}
+      narratingTranslation={narratingTranslation}
+      narrateTranslation={narrateTranslation}
+      stopNarration={stopNarration}
+      onClose={() => setShowTranslatePanel(false)}
+      currentPage={currentPage}
+      totalPages={totalPages}
+      goToPage={goToPage}
+      contentCacheRef={contentCacheRef}
+      pageBreaksRef={pageBreaksRef}
+      getSliceForPage={getSliceForPage}
+      preprocessContent={preprocessContent}
+      showInlineImages={showInlineImages}
+      mdComponents={mdComponents}
+    />
+  ) : undefined
+
   return (
     <>
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -798,7 +832,7 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
         imagesDrawerOpen={imagesDrawerOpen}
         onOpenImagesDrawer={() => setImagesDrawerOpen(true)}
         imageCount={sideImageCount + inlineImages.length}
-        isAuthenticated={isAuthenticated}
+        canTranslate={!isManga && !isChatBook && (isAuthenticated || !!fullContent)}
         showTranslatePanel={showTranslatePanel}
         onToggleTranslate={toggleTranslatePanel}
         narrating={narrating}
@@ -901,6 +935,7 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
             getSliceForPage={getSliceForPage}
             preprocessContent={preprocessContent}
             localScrollContent={localScrollContent}
+            renderTranslationPanel={renderTranslationPanel}
           />
         )}
 
@@ -971,36 +1006,7 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
             preprocessContent={preprocessContent}
             parseFootnotes={parseFootnotes}
             authScrollContent={authScrollContent}
-            renderTranslationPanel={showTranslatePanel ? (mdComponents) => (
-              <TranslationPanel
-                translationPrompt={translationPrompt}
-                setTranslationPrompt={setTranslationPrompt}
-                translatedPages={translatedPages}
-                isTranslating={isTranslating}
-                translateError={translateError}
-                translateView={translateView}
-                setTranslateView={setTranslateView}
-                autoTranslate={autoTranslate}
-                setAutoTranslate={setAutoTranslate}
-                handleTranslate={handleTranslate}
-                saveTranslatedBook={saveTranslatedBook}
-                savingTranslatedBook={savingTranslatedBook}
-                savedTranslatedBookId={savedTranslatedBookId}
-                narratingTranslation={narratingTranslation}
-                narrateTranslation={narrateTranslation}
-                stopNarration={stopNarration}
-                onClose={() => setShowTranslatePanel(false)}
-                currentPage={currentPage}
-                totalPages={totalPages}
-                goToPage={goToPage}
-                contentCacheRef={contentCacheRef}
-                pageBreaksRef={pageBreaksRef}
-                getSliceForPage={getSliceForPage}
-                preprocessContent={preprocessContent}
-                showInlineImages={showInlineImages}
-                mdComponents={mdComponents}
-              />
-            ) : undefined}
+            renderTranslationPanel={renderTranslationPanel}
           />
         )}
       </div>

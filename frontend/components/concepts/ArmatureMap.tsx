@@ -11,7 +11,7 @@ import {
 import { MATHEMATICS, atlasCoverage } from '@/lib/concepts/atlas'
 import { ONTOLOGIES } from '@/lib/concepts/ontology'
 import { conceptById } from '@/lib/concepts/registry'
-import { offersFor } from '@/lib/concepts/commission'
+import { offersFor, type TakeWork } from '@/lib/concepts/commission'
 import TablePanel from './TablePanel'
 
 /**
@@ -27,9 +27,7 @@ import TablePanel from './TablePanel'
  * never seen this what they get by clicking, and the answer is an RPG.
  *
  * So: no user-facing string here says "Armature", and the module, the file and
- * the exports all still do. The `?tab=world` parameter also stays, because a
- * URL is not a label and that one is already in the home page's link and in
- * whatever anybody has saved.
+ * the exports all still do.
  *
  * The name is derived from Armat Sur, the tabletop setting the map and its
  * city names come from; see the header of lib/concepts/armature.ts for why
@@ -90,31 +88,11 @@ const SUBJECT_NAME: Record<string, string> =
 /** Which region each concept stands in. Built once; the atlas is static. */
 const REGION_OF_CONCEPT: Map<string, string> = new Map(
   MATHEMATICS.concepts
-    .map(c => [c.id, regionForConcept(c.subjectId)?.id])
+    .map(c => [c.id, regionForConcept(c.subjectId, c.id)?.id])
     .filter((p): p is [string, string] => !!p[1]),
 )
 
 interface Named { conceptId: string; conceptName: string }
-
-/**
- * A refusal turned into an errand — what the page needs to act on one.
- *
- * `regionId` is where the party is standing, because the game master's framing
- * of the work is a scene in a place and a commission taken nowhere has nothing
- * to be about. Null when the journey has not started, in which case there is no
- * refusal to take work from either.
- *
- * `blockedRoad` is the thing that was refused, carried only so the framing can
- * say why the errand came up. It is NOT a promise that the work opens it: the
- * road opens when the strength gate is satisfied and the commission route is
- * told not to mention the road opening at all.
- */
-export interface TakeWork {
-  conceptId: string
-  conceptName: string
-  blockedRoad: string | null
-  regionId: string | null
-}
 
 /** The traversal as the page already has it. See TraversalMap's TraversalView. */
 export interface Journey {
@@ -142,9 +120,8 @@ export default function ArmatureMap({ onBrowse, onPractise, onTakeWork, journey,
   /**
    * Look at a region's mathematics — the mapped area, in the concept graph.
    *
-   * Callbacks rather than `<Link>`s because both destinations are tabs in the
-   * parent page's local state, and the parent is the only thing that knows how
-   * to reach them. Both optional: with neither passed the map is still a good
+   * Callbacks rather than `<Link>`s because the page around the map owns the
+   * routes out of it (components/games/RpgMode.tsx). Both optional: with neither passed the map is still a good
    * thing to read, and the buttons do not appear rather than appearing and
    * doing nothing.
    */
@@ -340,7 +317,7 @@ export default function ArmatureMap({ onBrowse, onPractise, onTakeWork, journey,
           <li>
             <span className='text-gray-200'>3. Earn the next one.</span> Roads close when you
             are not ready for them, and they say what is missing. Go and work that on the
-            Practice tab, then come back and try it again.
+            Practice page, then come back and try it again.
           </li>
         </ol>
         <p className='mt-2 text-[11px] leading-snug text-gray-500'>
@@ -518,7 +495,7 @@ export default function ArmatureMap({ onBrowse, onPractise, onTakeWork, journey,
       <p className='text-[10px] leading-relaxed text-gray-600'>
         Travelling outward from the centre runs roughly rules → structure → change →
         analysis. That is a story rather than a syllabus: nothing on this map gates
-        anything, and what actually has to come first is on the Concepts tab.
+        anything, and what actually has to come first is on the concept map.
         <br />
         This mode takes its geography, its city names and this atlas from the tabletop
         setting Armat&nbsp;Sur. The mathematics is ours.
@@ -849,7 +826,8 @@ function RegionDetail({ cov, onBrowse, onPractise, held, canTravel, busy, onOffe
       {r.role === 'teaching' && onBrowse && (
         <button
           type='button'
-          onClick={() => onBrowse(r.area as string)}
+          // A region holding a share opens on its own first anchor, not the owner's.
+          onClick={() => onBrowse(r.area as string, r.areaShare ? r.anchors?.[0] : undefined)}
           className='mt-3 inline-flex items-center gap-1 rounded border border-gray-700 px-2 py-1 text-[11px] text-gray-200 hover:border-sky-500 hover:text-sky-300'
         >
           <BookOpen size={11} />

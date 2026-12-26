@@ -455,7 +455,7 @@ test('it forbids the specific things it was caught inventing', () => {
 test('it is told it can link, and told never to deny it', () => {
   const text = S.describeSurfaces()
   assert(/Never\s+say you are unable to link/i.test(text), 'the denial is not forbidden')
-  assert(text.includes('[RPG mode](/learn?tab=world)'), 'no worked link example')
+  assert(text.includes('[RPG mode](/games/rpg)'), 'no worked link example')
 })
 
 test('knowing a feature is still not seeing the reader in it', () => {
@@ -469,7 +469,7 @@ test('RPG mode says how to actually start, since that was the question', () => {
   assert(rpg, 'RPG mode is not in SURFACES')
   assert(/landfall/i.test(rpg.is), 'does not say how to begin')
   assert(/no quests and no tutorial/i.test(rpg.is), 'does not head off the invented version')
-  assert(rpg.path === '/learn?tab=world', rpg.path)
+  assert(rpg.path === '/games/rpg', rpg.path)
 })
 
 test('every surface carries a path that looks like a route of this app', () => {

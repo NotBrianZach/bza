@@ -22,6 +22,7 @@ interface TranslationPanelProps {
   setAutoTranslate: (v: boolean) => void
   handleTranslate: () => void
   saveTranslatedBook: () => void
+  canSave: boolean
   savingTranslatedBook: boolean
   savedTranslatedBookId: number | null
   narratingTranslation: boolean
@@ -48,7 +49,7 @@ export function TranslationPanel(props: TranslationPanelProps) {
   const {
     translationPrompt, setTranslationPrompt, translatedPages, isTranslating, translateError,
     translateView, setTranslateView, autoTranslate, setAutoTranslate,
-    handleTranslate, saveTranslatedBook, savingTranslatedBook, savedTranslatedBookId,
+    handleTranslate, saveTranslatedBook, canSave, savingTranslatedBook, savedTranslatedBookId,
     narratingTranslation, narrateTranslation, stopNarration, onClose,
     currentPage, totalPages, goToPage,
     contentCacheRef, pageBreaksRef, getSliceForPage, preprocessContent,
@@ -133,7 +134,7 @@ export function TranslationPanel(props: TranslationPanelProps) {
               >
                 {narratingTranslation ? <VolumeX size={12} /> : <Volume2 size={12} />}
               </button>
-              {savedTranslatedBookId ? (
+              {!canSave ? null : savedTranslatedBookId ? (
                 <a href={`/books/${savedTranslatedBookId}`} className="btn btn-secondary text-[10px] px-1.5 py-1 text-blue-600">Open →</a>
               ) : (
                 <button onClick={saveTranslatedBook} disabled={savingTranslatedBook} className="btn btn-secondary p-1 disabled:opacity-40" title="Save as book">

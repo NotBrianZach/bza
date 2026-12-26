@@ -107,14 +107,14 @@ export const SURFACES: Surface[] = [
   },
   {
     name: 'RPG mode',
-    path: '/learn?tab=world',
-    is: 'Mathematics as a place to walk. Twenty-one city states on a world map, each carrying '
+    path: '/games/rpg',
+    is: 'One of the math games: mathematics as a place to walk. Twenty-one city states on a world map, each carrying '
       + 'one area of mathematics. To start: pick somewhere to make landfall, then click a city '
       + 'and offer one of the things you know there — that is the move, and the graph decides '
       + 'where it takes you. Roads close when a prerequisite is missing and say which one. '
       + 'Where you are standing you can also play at the table: say what your character does, '
       + 'and a game master answers and calls for dice. There are no quests and no tutorial; '
-      + 'the How to play box at the top of the tab is the whole of the instructions.',
+      + 'the How to play box at the top of the page is the whole of the instructions.',
   },
   {
     name: 'Tutor',
@@ -158,7 +158,7 @@ export function describeSurfaces(): string {
     ...lines,
     '',
     'LINK TO THESE. You can and should give the path when it would help — write it as a markdown '
-    + 'link, for example [RPG mode](/learn?tab=world). They are this app\'s own routes, so '
+    + 'link, for example [RPG mode](/games/rpg). They are this app\'s own routes, so '
     + 'pointing somebody at one is the most useful answer available when they are lost. Never '
     + 'say you are unable to link to a page of this app.',
     '',

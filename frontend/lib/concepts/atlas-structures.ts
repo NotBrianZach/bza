@@ -1,7 +1,7 @@
 /**
  * Structures: the objects, and the mathematics of reasoning about them.
  *
- * Five areas — linear algebra, discrete mathematics, number theory, abstract
+ * Four areas — linear algebra, discrete mathematics, number theory with abstract
  * algebra, topology. They are grouped because what they share is a method: fix
  * a set with some structure on it, and ask what follows from the structure
  * alone.
@@ -3311,10 +3311,33 @@ const DISCRETE_MATHEMATICS: MapArea = {
  * written, and its anchor slot had to be refilled. That file carries the refill
  * and the argument for it.
  */
-const NUMBER_THEORY: MapArea = {
-  id: 'number-theory',
-  name: 'Number theory',
+
+/**
+ * NUMBER THEORY WAS MERGED INTO THIS AREA ON 2026-12-25, by a person's decision
+ * (question c2853a056451). Both areas sat on the five-node floor, so neither
+ * could release a ready node without leaving a remnant. The floor was not
+ * touched. Merged, the area has ten live nodes and seventeen departures.
+ *
+ * WHY THESE TWO. Unique factorisation and ideals are number theory's own
+ * questions asked of other rings, and ℤ/n is the first example both halves use.
+ *
+ * WHY THIS ID SURVIVES. An area id is an address, not a label; `name` is what
+ * a learner reads. This one is the more widely referenced of the two.
+ *
+ * WHAT IT COST. No `links` entry has both ends among the nodes here, so none
+ * had to go, and neither half declared a `confusedWith`. On the armature the
+ * merged area belongs to Tellgrad and Hasspab keeps the five number theory
+ * nodes through `areaShare`; see armature.ts.
+ *
+ * Comments below that say "this area" and count nodes were written before the
+ * merge, each about its own half. They are dated records, not live figures.
+ */
+const ABSTRACT_ALGEBRA: MapArea = {
+  id: 'abstract-algebra',
+  name: 'Number theory and abstract algebra',
   covers:
+    'Two halves that were separate areas until each had been mostly written out: the integers, ' +
+    'and the structures abstracted from them. THE INTEGERS FIRST. ' +
     'The integers taken seriously: divisibility, congruence, the multiplicative structure of the ' +
     'residues, and the distribution of primes. The one general fact underneath all of it — that ' +
     'a quotient and a remainder always exist, are unique, and put the remainder in 0 ≤ r < b — ' +
@@ -3350,680 +3373,8 @@ const NUMBER_THEORY: MapArea = {
     'running in a line. What remains mapped is everything resting on a SOLVED congruence, a ' +
     'SPLIT modulus and a REDUCED exponent: when the classes with a reverse are all powers of a ' +
     'single one, and how much harder it is to recover the exponent than to apply it; which ' +
-    'classes are squares; and how the primes are spread.',
-  links: [
-    /*
-     * The one edge the departing node declared that had nowhere else to go.
-     *
-     * It GATES immediately and for real, which most `links` entries do not:
-     * they are usually written while the far end is still an unwritten node and
-     * constrain nothing until somebody authors it. Both ends have material, so
-     * `gatingPrerequisitesOf('division-algorithm')` on the composed atlas
-     * returns this alongside `divisibility`, and a learner cannot be shown the
-     * uniqueness argument until the four shapes of proof are strong.
-     *
-     * The direction is worth checking against the material rather than taken on
-     * trust, because `proof-techniques` leans the other way in its own prose.
-     * That concept's third knowledge point uses "dividing by 3 leaves exactly
-     * one of three remainders", which is an INSTANCE of what this edge's `to`
-     * establishes in general — and ontology-proof.ts says so explicitly, uses
-     * the instance only, and refuses the general form precisely because the map
-     * puts it above. So the gate runs upward and the prose runs downward, and
-     * both are right: the general theorem rests on knowing how to argue, and one
-     * instance of it can be checked by hand before the theorem exists.
-     * tests/atlas.mjs asserts that pairing by hand, since a circularity between
-     * a gate and a citation is not a shape any walk detects.
-     */
-    {
-      from: 'proof-techniques',
-      to: 'division-algorithm',
-      because:
-        'Existence needs the least leftover to be reachable and uniqueness is a direct argument '
-        + 'about the difference of two candidate remainders, so the claim cannot be stated — '
-        + 'never mind believed — by somebody who has not met an argument about an arbitrary '
-        + 'member. The concept below supplies one instance of the conclusion and this supplies '
-        + 'the method the general statement needs.',
-    },
-    /*
-     * THE SIXTY-FIRST PROMOTION'S TWO, AND THEY ARE TWO BECAUSE THE DEPARTING
-     * NODE'S `needs` SPLIT NOWHERE.
-     *
-     * `modular-arithmetic` declared `needs: ['euclidean-algorithm', 'relations']`
-     * and was authored into a NEW subject holding neither, so both edges are
-     * here. The usual pattern is one entry per departure, because the departing
-     * node usually has one `needs` pointing into the subject below it; this node
-     * had two pointing into two different subjects, and the subject that took it
-     * is a third. ontology-counting.ts met the same shape and its comment is the
-     * one to read: "one edge per step" was always a fact about chains rather
-     * than about promotions.
-     *
-     * BOTH GATE IMMEDIATELY AND FOR REAL, which is unusual enough to be worth
-     * stating. A `links` entry is normally written while the far end is still an
-     * unwritten node and constrains nothing until somebody authors it. Here both
-     * far ends have material and so does the near end, so
-     * `gatingPrerequisitesOf('modular-arithmetic')` on the composed atlas
-     * returns both of these names and a learner is not shown the arithmetic on
-     * remainders until the algorithm that produces a gcd and the classes it
-     * works on are both strong. The entry above gates for real as well, which
-     * makes this area the only one whose whole `links` list does.
-     *
-     * The DIRECTION of both is the same way round and is worth checking against
-     * the material rather than taken on trust, since `relations` leans the other
-     * way in its own prose: its third knowledge point partitions the numbers 1
-     * to 12 by congruence mod 3, which is an INSTANCE of the thing this edge's
-     * `to` is about. Same pairing as the entry above — the gate runs upward and
-     * the citation runs downward, and both are right.
-     */
-    {
-      from: 'euclidean-algorithm',
-      to: 'modular-arithmetic',
-      because:
-        'The gcd is what decides whether a factor may be cancelled from a congruence — the '
-        + 'conclusion survives modulo m ÷ gcd(c, m), so it survives at m exactly when that gcd '
-        + 'is 1 — and the concept below is where a gcd comes from by three divisions rather '
-        + 'than by a factorisation. Its Bézout identity is also the method the node directly '
-        + 'above this one needs, so the dependence deepens rather than being spent here.',
-    },
-    {
-      from: 'relations',
-      to: 'modular-arithmetic',
-      because:
-        'Arithmetic on remainders is arithmetic on the CLASSES of an equivalence relation, and '
-        + 'the concept below is where a learner meets a class, a partition and the three '
-        + 'shortfalls that have to be zero before either exists. Its own third knowledge point '
-        + 'already partitions the numbers 1 to 12 by congruence mod 3 and names the three '
-        + 'classes; what it never does is add or multiply two of them, which is exactly what '
-        + 'rests on it here.',
-    },
-    /*
-     * THE SEVENTY-FIRST PROMOTION'S ONE, WHICH ENDS THE THREE-ENTRY RUN THE
-     * SEVENTIETH SAID WOULD END.
-     *
-     * `fermat-euler` declared `needs: ['chinese-remainder', 'exponent-rules']`
-     * and went into the subject holding the first, so only the second is here.
-     * The usual pattern, resumed after two departures that stranded nothing:
-     * one entry per `need` pointing outside the host subject.
-     *
-     * IT GATES IMMEDIATELY AND FOR REAL, so this area's whole `links` list still
-     * does — a property the sixty-first's note claimed and which a fourth entry
-     * is the first chance to break. Both ends have material, so
-     * `gatingPrerequisitesOf('fermat-euler')` on the composed atlas returns this
-     * name alongside `chinese-remainder`, and a learner is not shown the
-     * exponent reduction until the law that splits a power is strong.
-     *
-     * THE DIRECTION IS WORTH CHECKING AGAINST THE MATERIAL rather than taken on
-     * trust, because this is the one entry in the list whose far end leans
-     * nowhere at all. `exponent-rules` does not mention a modulus; its laws are
-     * stated over the integers, and nothing in it is an instance of anything
-     * here. So unlike the three entries above — each of which had a prose
-     * citation running the opposite way to the gate, and each of which needed
-     * that pairing asserted by hand — this one is a plain one-way dependence.
-     * That is the easier case and it is recorded as such, because "no citation
-     * runs the other way" is a fact a later reader would otherwise have to
-     * re-establish by reading another subject.
-     *
-     * WHAT CANNOT BE SAID HERE is that the concept EXERCISES the law it rests on,
-     * which it plainly does: the fourth knowledge point's whole move is
-     * a^(qφ+r) = (a^φ)^q · a^r. `links` hard-codes `kind: 'prerequisite'`, so a
-     * credit edge between two authored concepts of different subjects is
-     * expressible nowhere in this build — the gap atlas-structures.ts records for
-     * `interferes_with` one entry down, met again for `encompasses`. The
-     * consequence is concrete rather than theoretical: a learner who has just
-     * reduced an exponent modulo φ(n) gets no credit against the exponent law
-     * they used to do it, and will be re-drilled on it as though untouched.
-     */
-    {
-      from: 'exponent-rules',
-      to: 'fermat-euler',
-      because:
-        'Reducing an exponent is the law a^(m+k) = a^m · a^k used in the one direction that '
-        + 'does work modulo n, and a learner who does not hold that law has no way to see why '
-        + 'the reduction is legitimate rather than a rule to be trusted. Writing '
-        + 'e = qφ(n) + r and then a^e = (a^φ(n))^q · a^r is the entire content of the step; '
-        + 'Euler\'s theorem only supplies the 1 that the first factor collapses to. So the '
-        + 'concept below is what makes the shortcut an argument, and without it the headline '
-        + '"exponents live modulo φ(n)" is a slogan with nothing under it.',
-    },
-    /*
-     * THE SEVENTY-SECOND PROMOTION'S ONE, AND THE LAST ENTRY THIS LIST CAN GAIN
-     * FROM A DEPARTURE — because there is no departure left to take.
-     *
-     * `diophantine-equations` declared `needs: ['chinese-remainder', 'pythagoras']`
-     * and went into the subject holding the first, so only the second is here:
-     * the same shape as the entry above, one entry per `need` pointing outside
-     * the host subject. The seventieth predicted this cost two promotions in
-     * advance and the seventy-first paid the first half of it.
-     *
-     * IT GATES IMMEDIATELY AND FOR REAL, so the claim that this area's WHOLE
-     * `links` list does has now survived a fifth entry. Both ends have material,
-     * so `gatingPrerequisitesOf('diophantine-equations')` returns this name
-     * alongside `chinese-remainder`, and a learner is not shown the
-     * parametrisation of integer solutions until the geometry of a² + b² = c² is
-     * strong.
-     *
-     * THE DIRECTION IS THE OPPOSITE CASE TO THE ENTRY ABOVE, which is why it is
-     * worth a sentence rather than a shrug. That one was recorded as the easy
-     * case — `exponent-rules` cites nothing up here, so the dependence is plainly
-     * one-way. This one has a citation running the other way and it is harmless:
-     * `pythagoras` is about a relation between three LENGTHS, and the integer
-     * triples are an aside there if they appear at all, whereas the third
-     * knowledge point above is entirely about which triples of INTEGERS satisfy
-     * it and parametrises them. So the gate runs upward and nothing of substance
-     * runs downward — the pairing the three oldest entries in this list needed
-     * asserted by hand is not needed here, and saying which of the two shapes an
-     * entry is saves the next reader a trip into another subject.
-     *
-     * WHAT CANNOT BE SAID HERE is again the credit, and this is the second
-     * consecutive entry to record the same gap: the third knowledge point above
-     * uses a² + b² = c² in every one of its five subgoals, so it plainly
-     * EXERCISES the concept below, and `links` hard-codes `kind: 'prerequisite'`
-     * so no `encompasses` edge between two authored concepts of different
-     * subjects is expressible in this build. A learner who has just checked
-     * 441 + 400 = 841 gets no credit against the theorem that says why that
-     * matters.
-     */
-    {
-      from: 'pythagoras',
-      to: 'diophantine-equations',
-      because:
-        'The concept above spends a whole knowledge point on which triples of integers satisfy '
-        + 'a² + b² = c², and a learner who does not hold that relation has nothing for the '
-        + 'parametrisation to be a parametrisation OF — m² − n², 2mn, m² + n² is three '
-        + 'expressions with no reason to be interesting until the sum of the first two squares '
-        + 'being the third square is a fact that means something. The dependence is on the '
-        + 'theorem and not on the topic: the point\'s second subgoal checks '
-        + '441 + 400 = 841 = 29², which is the concept below\'s own claim at one binding, and '
-        + 'its fifth subgoal rules out two odd legs by comparing c² against the squares modulo '
-        + '4 — an argument about the hypotenuse that presupposes there IS a hypotenuse. Taken '
-        + 'the other way round the learner meets integer solutions of an equation whose '
-        + 'geometric content they have not met, which makes the triples a numerical curiosity '
-        + 'rather than the answer to a question somebody asked.',
-    },
-  ],
-  /*
-   * SEVEN NODES HAVE BEEN AUTHORED OUT OF THIS AREA, AND THERE IS NO EIGHTH
-   * AVAILABLE. See `MapArea.departed` in atlas.ts for the mechanism, which
-   * landed between the thirty-ninth promotion's first edit and its last and is
-   * the reason this list exists at all.
-   *
-   * ── THE FLOOR IS NOW REACHED, WHICH IS WHAT THE PARAGRAPHS BELOW PREDICTED ─
-   *
-   * FIVE nodes remain and the one assertion in tests/atlas.mjs that still reads
-   * the raw node count is `AREAS.filter(a => a.nodes.length < 5)`. Five is not
-   * less than five, so this area passes it and the seventy-second promotion was
-   * entitled to take the seventh departure. A SIXTH node cannot be removed: four
-   * is less than five and the check trips. So the deadline the seventieth
-   * attached and the seventy-first decremented has now arrived, and the state it
-   * arrives in is worth stating exactly, because "blocked" and "exhausted" are
-   * different and only one of them is true here.
-   *
-   * THE AREA IS BLOCKED AND NOT EXHAUSTED, AND THE DIFFERENCE IS A READY NODE.
-   * `primitive-roots` is READY — every one of its `needs` is teachable, its
-   * filing into `congruences-and-residues` would be the same cheap shape the
-   * last four departures had, and it is rulable throughout. It cannot be taken
-   * anyway. So what stops the next promotion here is not a shortage of material
-   * or a refusal about kind; it is a check about the learner-facing SHAPE of the
-   * map, and the answer atlas-foundations.ts argues for is merging this remnant
-   * into a neighbouring area rather than lowering the threshold. That is a
-   * decision about what a learner sees and it belongs to a person. Do not lower
-   * the literal, do not delete the assertion, and do not merge the areas on an
-   * authoring pass's own initiative.
-   *
-   * WHAT A PERSON TAKING THAT DECISION IS LOOKING AT, so that it can be decided
-   * rather than rediscovered. Territory is TWELVE — five nodes plus seven
-   * departures — so every territory-based assertion in tests/atlas.mjs passes
-   * with seven to spare and only the raw-count literal binds. The five remaining
-   * nodes are `primitive-roots`, which is ready; `quadratic-reciprocity` and
-   * `cryptographic-number-theory`, which both stand directly on it;
-   * `prime-distribution`, waiting on `asymptotic-comparison` in another area;
-   * and `analytic-number-theory` behind that. So two of the five would become
-   * ready the moment `primitive-roots` were authored, which is the case FOR
-   * resolving this rather than leaving it: the block is holding back a run of
-   * departures and not one stranded node.
-   *
-   * AND THE FLOOR HAS GIVEN THE ARMATURE SOMETHING BACK, which is the one
-   * cheerful consequence and is recorded because armature.ts's note asks for it.
-   * That file concluded this region had "run out of the property the sixtieth's
-   * note asked for" — no anchor here could be durable, because a durable anchor
-   * is one whose gate is unwritten and the gate of such a node is the area's own
-   * cheapest next filing. At the floor no node can depart at all, so all three
-   * anchors are durable for as long as the block lasts. Durability has stopped
-   * being a property of the node and become a property of the area.
-   *
-   * ── THE NOTES THE ABOVE IS THE ARRIVAL OF, KEPT BECAUSE THEY WERE RIGHT ───
-   *
-   * Everything from here down was written while the area still had headroom, and
-   * each paragraph's arithmetic held: the declaration paid four times and then a
-   * fifth, and the deadline went from "two and a third" to "one departure away"
-   * to this. Read them in the past tense; the live figures are above.
-   *
-   * DECLARED ALTHOUGH THIS AREA IS NOWHERE NEAR THE FLOOR — eight nodes against
-   * five, so `STUB_FLOOR_TERRITORY` would pass on the nodes alone and this
-   * changes no check's outcome today. It follows the precedent of the area that
-   * declared nine with two of headroom, and for the same reason: the field's job
-   * is to stop a DRAINED area reading as an abandoned one, and the moment to
-   * record a departure is when it happens rather than when the arithmetic starts
-   * to matter. A list written at the floor has to be reconstructed from prose by
-   * somebody under pressure.
-   *
-   * AND THE EARLY DECLARATION HAS NOW PAID FOUR TIMES RATHER THAN ONCE, which
-   * is the argument above being tested rather than restated. The sixty-first
-   * added the third entry, the sixty-second the fourth, the seventieth the fifth
-   * and the seventy-first the sixth, so this area has drained four times in
-   * eleven promotions — and because territory counts nodes plus departures, those
-   * four moved the node count from ten to SIX while moving territory not at all.
-   * It has been twelve since the fortieth. A reader who measured headroom off
-   * `nodes.length` would have seen it fall by four and concluded the area was
-   * four closer to a merge question, which is precisely the misreading the floor
-   * comment in atlas-foundations.ts forbids: territory is what the check reads,
-   * and a departure is coverage that moved rather than coverage lost.
-   *
-   * THE DEADLINE THE SEVENTIETH ATTACHED IS NOW ONE DEPARTURE AWAY, and that is
-   * the figure this block exists to keep honest. tests/atlas.mjs asserts the
-   * floor on TERRITORY in most places and still has exactly one assertion reading
-   * the raw node count — `AREAS.filter(a => a.nodes.length < 5)`, in the
-   * forty-third promotion's neighbourhood, kept there deliberately because it is
-   * a claim about every area rather than a figure about one. SIX nodes is one
-   * clear of five, so exactly ONE more departure from this area is available and
-   * the SECOND would trip that literal however much territory the area has — the
-   * check is `< 5`, so an area may sit ON the floor but not below it. The
-   * seventieth said two and a third, which was right then and is what makes this
-   * paragraph a decrement rather than a correction.
-   *
-   * SO THE MERGE QUESTION IS NO LONGER SOMETHING THIS AREA MIGHT REACH; IT IS THE
-   * NEXT DEPARTURE BUT ONE. That is not a decision to take here: territory twelve
-   * says this area has spent its coverage rather than lost it, and
-   * atlas-foundations.ts reserves for a person both the choice between migrating
-   * that last assertion and the choice to merge a remnant into a neighbour.
-   * Whoever takes the seventh departure should decide it rather than discover it,
-   * and should decide it BEFORE authoring, because the red arrives at the end of
-   * a run that has already written a concept. `linear-algebra` and
-   * `algebra-foundations` are both sitting on the literal right now for exactly
-   * this reason, and between them they hold six ready nodes nobody can take.
-   *
-   * The why of the first two is in the block at the top of this area, and the why
-   * of the third, fourth and fifth is in the block at the top of `nodes` below;
-   * this carries only the fact.
-   */
-  departed: [
-    'division-algorithm', 'euclidean-algorithm', 'modular-arithmetic', 'linear-congruences',
-    'chinese-remainder', 'fermat-euler', 'diophantine-equations',
-  ],
-  nodes: [
-    /*
-     * `fermat-euler` WAS HERE AND IS NOW THE FOURTH CONCEPT of
-     * `congruences-and-residues`, authored by the SEVENTY-FIRST promotion — so
-     * FOUR consecutive departures from this area have gone into the same subject
-     * and the chain from a remainder to a reduced exponent is one syllabus. It
-     * read "Exponents live modulo φ(n), which is what makes modular
-     * exponentiation cheap and RSA possible", and that `is` was the specification
-     * the material was held to: the fourth knowledge point is the first clause
-     * taken literally, and the RSA half is NOT written, because a cryptosystem is
-     * `cryptographic-number-theory` two nodes up and naming it in an `is` was the
-     * node advertising what it unlocks rather than what it teaches.
-     *
-     * THE FILING WAS DECIDED BY THE HOST'S OWN PROSE AND NOT BY THE CHEAPEST
-     * COUNT, which is the thing worth recording about the selection. Four
-     * sentences already shipped in ontology-congruences.ts hand this concept its
-     * syllabus by name: "which exponent sends a power to 1 in general is
-     * `fermat-euler`", "the identity φ(n₁n₂) = φ(n₁)φ(n₂) … is left where φ is",
-     * "φ(m) is never used to find an inverse because Bézout also handles the case
-     * g is not 1", and `modular-arithmetic`'s scope comment handing it "Modular
-     * exponentiation". A host that has written down what it is NOT teaching, and
-     * named the concept that would, has specified that concept — see the
-     * sixty-ninth's note on reading a hand-off in shipped material as a
-     * specification. The cheaper candidate on the stranded-edge count was
-     * `graph-algorithms`, which strands nothing, and its only available host
-     * declines it three ways in ontology-relations.ts: traversal and
-     * shortest-path algorithms are "`graph-algorithms` above this subject", "no
-     * greedy algorithm is run as an algorithm", and the "Minimum spanning tree"
-     * title is held there as "a reservation this concept is holding rather than
-     * claiming on the merits". That is a decline of KIND — structure rather than
-     * procedure — stated consistently, so taking it needs the overturn argued and
-     * is a run of its own.
-     *
-     * IT COST THIS AREA'S `links` LIST ITS FOURTH ENTRY, which the two departures
-     * before it did not, and the seventieth predicted exactly that. `needs:
-     * ['chinese-remainder', 'exponent-rules']` splits: `chinese-remainder` was by
-     * then a concept of the destination subject, so that edge is an ordinary
-     * `EDGES` entry in ontology-congruences.ts, and `exponent-rules` is a concept
-     * of `exponents-and-logarithms`, which that ontology may not name — so it is
-     * the fourth entry in `links` above. The three-entry run that the
-     * sixty-first's two departures and the seventieth's one held is over, and the
-     * rule resuming is the ordinary one: one `links` entry per `need` pointing
-     * outside the host subject.
-     *
-     * NOTHING ELSE IN THIS AREA NEEDED EDITING, and the check had something to
-     * find for the second departure running. TWO nodes that stayed name this one
-     * — `primitive-roots` and `cryptographic-number-theory` — and both declare it
-     * at their own end, so `composeAtlas` resolves both untouched and no `links`
-     * entry is owed for either. An edge is owned by the node that DECLARES it and
-     * the count of such edges makes no difference to that. The departing node
-     * declared no `confusedWith`, no `exercises` and no `encompasses`, checked
-     * before the deletion rather than after, because those three are the
-     * strandings no test catches.
-     *
-     * AND THE INTERFERENCE THE SEVENTIETH HANDED ON IS ANSWERED IN THE NEGATIVE,
-     * BY ITS OWN RULE RATHER THAN BY A JUDGEMENT. That promotion's group in
-     * tests/atlas.mjs names `chinese-remainder ~ fermat-euler` as "the pair that
-     * is genuinely tempting", leaves it absent because the far end was unwritten,
-     * and asks whoever authors this node to decide it. The same comment supplies
-     * the answer two sentences earlier: "a PREREQUISITE pair is not an
-     * interference pair". Authoring this node is what makes the pair a
-     * prerequisite pair — the edge is the third entry in that ontology's `EDGES`
-     * — so the question does not need judging, it dissolves. The general form is
-     * worth having: this subject is a CHAIN of four, every pair in it is ordered
-     * by gating, and an `interferes_with` constrains which two concepts may be
-     * introduced TOGETHER. So no internal interference is expressible in this
-     * subject at all, and none will be until it forks.
-     *
-     * WHAT IT COST THE ARMATURE IS A JUSTIFICATION RATHER THAN A SLOT, for the
-     * second time in this area and by the same mechanism the seventieth
-     * predicted. This node was not an anchor — Hasspab holds
-     * `quadratic-reciprocity`, `primitive-roots` and `prime-distribution`, all
-     * three still nodes here — but the seventieth chose `primitive-roots` as its
-     * refill on the distance criterion, whose whole content was that its one
-     * unwritten prerequisite was THIS node. Authoring it spends that
-     * justification. armature.ts records the spend beside the anchor and does not
-     * re-pick, which is the rule the sixtieth set out and the third area to apply
-     * it.
-     *
-     * ── `euclidean-algorithm` WAS HERE TOO ──────────────────────────────────
-     *
-     * `euclidean-algorithm` was here and is now authored in
-     * `arithmetic-foundations`, by the fortieth promotion. It was the node
-     * `modular-arithmetic` named, and that node has since left as well — see
-     * the block below — so what this comment now records is the first half of a
-     * two-step drain: the gate the area declares stopped at written material one
-     * step down instead of walking through an empty node to two, and then the
-     * empty node was filled too.
-     *
-     * ── `modular-arithmetic` WAS HERE AND IS NOW A SUBJECT OF ITS OWN ───────
-     *
-     * THE THIRD NODE AUTHORED OUT OF THIS AREA, by the SIXTY-FIRST promotion,
-     * and the first that could not go into either subject already holding one of
-     * its prerequisites. It read "Arithmetic on remainders, well defined because
-     * congruence respects addition and multiplication — but not division", and
-     * that `is` was the specification the material was held to: the three
-     * clauses are the first three knowledge points, and the fourth is the first
-     * clause taken literally as two finite tables.
-     *
-     * IT FOUNDED `congruences-and-residues`, THE NINETEENTH SUBJECT, AND THE
-     * ARGUMENT FOR THAT IS IN THIS AREA'S OWN `covers`. That sentence already
-     * said where the boundary falls — "What remains mapped begins where the
-     * subject matter stops being about numbers: arithmetic on the remainders
-     * themselves, which is a claim about classes of integers rather than about
-     * integers" — and `arithmetic-foundations`' shipped `covers` says the same
-     * thing from the other side, declining this node by name because "this
-     * subject stops at the numbers". Two learner-facing sentences agreeing that
-     * a boundary is a subject boundary is a stronger warrant than a cheap
-     * filing, and the cheap filings were both foreclosed: that decline, and the
-     * cost `relations-and-orders` has already recorded twice of carrying
-     * structures its name does not name. ontology-congruences.ts argues both.
-     *
-     * IT COST THIS AREA'S `links` LIST ITS SECOND AND THIRD ENTRIES, which is
-     * the most any single promotion has added anywhere. `needs:
-     * ['euclidean-algorithm', 'relations']` splits NOWHERE: both are authored
-     * concepts of other subjects, and an authored ontology may only name
-     * concepts it contains, so neither edge could sit in the new ontology's
-     * `edges` and both are entries in `links` above. That is not a new rule and
-     * not an overrun — it is ontology-counting.ts's shape, where a node with two
-     * `needs` into two subjects neither of which would take it strands both.
-     * What IS new is that both far ends have material, so both entries gate a
-     * real learner immediately rather than waiting for somebody to author the
-     * far end, which is what most `links` entries do.
-     *
-     * AND IT MADE `linear-congruences` READY, which is a cost as well as a
-     * yield. `modular-arithmetic` was one of Hasspab's three anchors, so this
-     * promotion emptied that slot, and the obvious refill is the node directly
-     * below — which this promotion is precisely what made ready, so handing it
-     * the slot would hand it to the node most likely to empty the slot again.
-     * armature.ts carries the refill and the argument.
-     *
-     * NOTHING ELSE IN THIS AREA NEEDED EDITING. No node that stayed names
-     * `modular-arithmetic` except `linear-congruences`, which declares that edge
-     * itself and so has it resolved by `composeAtlas` untouched: an edge is
-     * owned by the node that DECLARES it, and promoting the far end strands only
-     * the departing node's own `needs`. The node declared no `confusedWith`, no
-     * `exercises` and no `encompasses`, so no interference or credit edge was
-     * destroyed — checked before the deletion rather than after, because that is
-     * the stranding no test catches.
-     *
-     * ── `linear-congruences` WAS HERE AND JOINED THAT SAME SUBJECT ──────────
-     *
-     * THE FOURTH NODE AUTHORED OUT OF THIS AREA, by the SIXTY-SECOND promotion,
-     * one run after the third and into the subject the third founded. It read
-     * "Solving ax ≡ b, which is solvable exactly when the gcd divides b — so
-     * Bézout is the solution method", and that `is` was the specification the
-     * material was held to: its three clauses are the first three knowledge
-     * points, taken in the order two, three, one rather than as written, because
-     * the criterion is what says whether there is anything to solve. The fourth
-     * point asks the question the clauses leave open, which is not which x solve
-     * it but how MANY.
-     *
-     * IT IS THE CHEAPEST DEPARTURE THIS AREA HAS HAD AND THE EXACT INVERSE OF
-     * THE ONE ABOVE. That promotion's node had two `needs` pointing into two
-     * subjects neither of which would take it, so both edges stranded and
-     * `links` went from one entry to three — the most any single promotion has
-     * added anywhere. This node had ONE `need`, `modular-arithmetic`, and it
-     * points at the subject the node was authored into, so the edge is an
-     * ordinary `prerequisite` in ontology-congruences.ts's `EDGES` — the first
-     * entry that file could hold — and `links` is UNTOUCHED at three. Two
-     * consecutive departures, three stranded edges and then none: the cost of a
-     * promotion is a fact about where the node's prerequisites live and not
-     * about how far up the area it sat.
-     *
-     * SO THE CHAIN THIS AREA BEGAN WITH HAS NOW LEFT IT ENTIRELY, four nodes
-     * deep, and each departure made the next one cheap. `division-algorithm`
-     * went to `arithmetic-foundations` at the thirty-ninth; `euclidean-algorithm`
-     * followed it there at the fortieth because both of ITS prerequisites were
-     * already in that subject; `modular-arithmetic` could follow neither and
-     * founded a subject; and this node had nowhere else to go but that new
-     * subject, because its only prerequisite was already in it. A reader
-     * wondering why a number-theory area starts at the Chinese remainder theorem
-     * has the whole answer in these four comments, which is what they are for.
-     *
-     * NOTHING ELSE IN THIS AREA NEEDED EDITING EITHER, and the check is the same
-     * three fields. `chinese-remainder` is the only node that stayed and names
-     * this one, and it declares that edge itself, so `composeAtlas` resolves it
-     * untouched and no `links` entry is owed — an edge is owned by the node that
-     * DECLARES it. The departing node declared no `confusedWith`, no `exercises`
-     * and no `encompasses`, checked before the deletion rather than after,
-     * because those three are the strandings no test catches: `expandEdges`
-     * turns them into `interferes_with` and `encompasses` edges, which constrain
-     * selection and credit rather than gating, so deleting a node that declared
-     * one destroys the edge with every suite still green.
-     *
-     * WHAT IT COST THE ARMATURE IS A JUSTIFICATION RATHER THAN A SLOT. This node
-     * was not an anchor, so Hasspab's three are untouched; but the sixty-first
-     * chose `chinese-remainder` as its refill partly BECAUSE this node was
-     * unwritten and that anchor needs it, so authoring it spends the durability
-     * the choice was made on. armature.ts records the spend beside the anchor and
-     * does not re-pick, for the reasons the sixtieth promotion set out when the
-     * same thing happened to Burdervruke.
-     *
-     * ── `chinese-remainder` WAS HERE AND JOINED THAT SAME SUBJECT TOO ───────
-     *
-     * THE FIFTH NODE AUTHORED OUT OF THIS AREA, by the SEVENTIETH promotion, one
-     * further step up the chain the three above walked and into the subject the
-     * third of them founded. It read "Independent congruences to coprime moduli
-     * have a simultaneous solution, which splits a modulus into its prime-power
-     * parts", and that `is` was the specification the material was held to — with
-     * one difference from its three predecessors worth recording, because it
-     * changes how an `is` should be read.
-     *
-     * AN `is` WITH TWO CLAUSES DOES NOT FILL A CONCEPT, which is the first time
-     * the "one clause per knowledge point" discipline has not been enough. The
-     * three nodes below each had three clauses and each produced three or four
-     * points by reordering them and adding the question they left open. This one
-     * has two, and the material is four points, so the mapping had to be argued
-     * rather than applied: the first clause carries existence AND uniqueness,
-     * which are two different arguments and became two points; the second clause
-     * is the theorem read backwards and became the fourth; and the third point is
-     * the question an `is` stating a HYPOTHESIS never answers, which is what the
-     * hypothesis is for. ontology-congruences.ts sets that out in full. The
-     * transferable part is that a clause count is a floor on the points and not
-     * an estimate of them, and the place to look for the missing ones is any
-     * condition the `is` states without justifying.
-     *
-     * IT IS THE SECOND CHEAPEST DEPARTURE IN A ROW, which no area has managed
-     * before and which the previous comment PREDICTED. The node's only `need`
-     * was `linear-congruences`, by then a concept of `congruences-and-residues`,
-     * so the edge is an ordinary `prerequisite` in that file's `EDGES` — its
-     * second — and `links` is UNTOUCHED at three for the second consecutive
-     * promotion. Three departures and three stranded edges, then none, then
-     * none: the cost of a promotion is a fact about where the node's
-     * prerequisites live, and once a chain's bottom is authored into one subject
-     * the rest of the chain is free.
-     *
-     * AND THAT RUN OF FREE DEPARTURES ENDS NEXT, which is worth writing down
-     * because the previous two comments each named the next cheap filing and were
-     * each right. The two nodes this promotion made ready are `fermat-euler` and
-     * `diophantine-equations`, and each has a second `need` pointing OUT of
-     * `congruences-and-residues` — `exponent-rules` in `exponents-and-logarithms`
-     * and `pythagoras` in `plane-geometry`. So whichever is taken next strands
-     * one edge into `links` and this list grows to four. Recompute before
-     * believing it.
-     *
-     * NOTHING ELSE IN THIS AREA NEEDED EDITING, and for the first time in the
-     * four departures the check had something to find: TWO nodes that stayed name
-     * this one, not one. `fermat-euler` and `diophantine-equations` both declare
-     * `chinese-remainder` among their `needs`, and both declare it at their own
-     * end, so `composeAtlas` resolves both untouched and no `links` entry is owed
-     * for either — an edge is owned by the node that DECLARES it, and the count
-     * of such edges makes no difference to that. What it DID change is the root
-     * set, which grew for the first time here: two dependents inheriting one
-     * departing node's place is two new roots where every previous departure
-     * supplied one. The departing node declared no `confusedWith`, no `exercises`
-     * and no `encompasses`, checked before the deletion rather than after,
-     * because those three are the strandings no test catches.
-     *
-     * WHAT IT COST THE ARMATURE IS A SLOT, for the third time in four promotions.
-     * This node WAS one of Hasspab's three anchors — the sixty-first's own refill
-     * — so authoring it vacated the slot the sixty-second had already spent the
-     * durability of, exactly as that promotion's note said would happen if its
-     * gate were taken. Krull's rule returns both dependents and its precondition
-     * excludes both, since this promotion is what made them ready; armature.ts
-     * carries the refill and the argument, and it is the first turnover where the
-     * precondition has had to exclude two candidates rather than one.
-     */
-    {
-      id: 'primitive-roots',
-      match: /\b(primitive root|discrete logarithm)\b/i,
-      name: 'Primitive roots and discrete logarithms',
-      is: 'When the units modulo n are generated by a single element, and the asymmetry of inverting that.',
-      needs: ['fermat-euler', 'logarithm-definition'],
-      terms: 'primitive root multiplicative order discrete logarithm cyclic',
-    },
-    {
-      id: 'quadratic-reciprocity',
-      match: /\b(quadratic (reciprocity|residue)|legendre symbol)\b/i,
-      name: 'Quadratic residues and reciprocity',
-      is: 'Which numbers are squares modulo p, and the unexpected symmetry between two primes asking about each other.',
-      needs: ['primitive-roots'],
-      terms: 'quadratic residue legendre symbol reciprocity euler criterion',
-    },
-    /*
-     * ── `diophantine-equations` WAS HERE AND JOINED THAT SAME SUBJECT TOO ───
-     *
-     * THE SEVENTH NODE AUTHORED OUT OF THIS AREA, by the SEVENTY-SECOND
-     * promotion, and the FIFTH consecutive departure into
-     * `congruences-and-residues` — but the first that went SIDEWAYS rather than
-     * one step further up the chain. It read "Equations required to have integer
-     * solutions, where existence is the hard question and descent is the
-     * classical tool", and that `is` was the specification the material was held
-     * to. Its two clauses became four knowledge points the way
-     * `chinese-remainder`'s two did, by the rule that promotion established: a
-     * clause count is a FLOOR on the points and the place to look for the
-     * missing ones is any condition the `is` states without justifying. Here the
-     * first clause split into the case that HAS a criterion and the case that
-     * has none, "existence is the hard question" turned out to be the reason the
-     * second point exists rather than a point of its own, and the third point is
-     * not in the `is` at all — `pythagoras` hands this concept the one equation
-     * of the subject certain to have solutions, and a concept about existence
-     * that never writes one down would teach only the negative half.
-     *
-     * IT IS WHAT MADE THIS AREA A FORK RATHER THAN A CHAIN, which is the
-     * structural fact worth carrying. Four departures walked one chain upward:
-     * `division-algorithm`, `euclidean-algorithm`, `modular-arithmetic`,
-     * `linear-congruences`, `chinese-remainder`, `fermat-euler`, each the next
-     * node above the last. This one stood beside `fermat-euler` with the same
-     * prerequisite rather than above it, so the subject it joined now forks at
-     * `chinese-remainder` — and the seventy-first had written down, in those
-     * words, that no `interferes_with` was expressible in that subject "until it
-     * forks". ontology-congruences.ts declares the edge that condition licensed.
-     *
-     * THE COST WAS ONE `links` ENTRY AND IT WAS PREDICTED TWO PROMOTIONS AHEAD.
-     * The node declared `needs: ['chinese-remainder', 'pythagoras']`; the first
-     * is a concept of the host subject so that edge is an ordinary
-     * `prerequisite` there, and `pythagoras` is a concept of `plane-geometry`,
-     * which an authored ontology may not name — so it is the FIFTH entry in this
-     * area's `links`, with the accounting in the comment on it. The seventieth
-     * named the cost while both candidates were still nodes, the seventy-first
-     * paid half of it, and this pays the other half unaltered.
-     *
-     * NOTHING ELSE IN THIS AREA NEEDED EDITING, and the check is the same three
-     * fields it has been for seven departures. No node that stayed names this
-     * one — `dependentsOf` returns nothing for it, which is why it was the
-     * cheapest departure available on that factor and the dearest on the
-     * tie-break. The departing node declared no `confusedWith`, no `exercises`
-     * and no `encompasses`, checked before the deletion rather than after,
-     * because those three are the strandings no test catches: `expandEdges`
-     * turns them into `interferes_with` and `encompasses` edges, which constrain
-     * selection and credit rather than gating, so deleting a node that declared
-     * one destroys the edge with every suite still green.
-     *
-     * WHAT IT COST THE ARMATURE IS NOTHING, FOR THE FIRST TIME IN FIVE
-     * DEPARTURES FROM THIS AREA. The node was not one of Hasspab's anchors, and
-     * — unlike the sixty-second and the seventy-first, which each spent a
-     * durability without emptying a slot — it does not make any anchor ready
-     * either: `quadratic-reciprocity` still waits on `primitive-roots`,
-     * `prime-distribution` still waits on `asymptotic-comparison`, and
-     * `primitive-roots` was already ready before this promotion ran. So all
-     * three anchors are exactly as they were, and the floor has made them
-     * durable by a route armature.ts had not considered — see the block above
-     * `departed`.
-     *
-     * AND IT SHRANK THE ROOT SET, which is the case the named-membership rule
-     * exists for in its other direction. The seventieth GREW this area's roots
-     * from two to three by departing a node with two in-area dependents; the
-     * seventy-first HELD it at three while replacing a member; this one departs
-     * a node with NO dependents, so nothing inherits its place and the set falls
-     * to two, `prime-distribution` and `primitive-roots`. Three sizes across
-     * three consecutive departures — grown, held, shrunk — and a `length` check
-     * written by any one of them would have been wrong for the other two.
-     */
-    {
-      id: 'prime-distribution',
-      match: /\b(prime number theorem|distribution of primes|prime-counting)\b/i,
-      name: 'The distribution of primes',
-      is: 'There are infinitely many, they thin out like 1/log, and the prime number theorem says exactly how.',
-      needs: ['prime-factorisation', 'asymptotic-comparison'],
-      terms: 'prime number theorem sieve of eratosthenes euclid infinitude density',
-    },
-    {
-      id: 'analytic-number-theory',
-      match: /\b(riemann (zeta|hypothesis)|dirichlet (series|l-function)|analytic number theory)\b/i,
-      name: 'Analytic number theory',
-      is: 'Using complex analysis on the zeta function to count primes, which is where the Riemann hypothesis lives.',
-      needs: ['prime-distribution', 'analytic-continuation'],
-      terms: 'riemann zeta function dirichlet series euler product riemann hypothesis',
-    },
-    {
-      id: 'cryptographic-number-theory',
-      match: /\b(rsa \(cryptosystem\)|public-key|diffie(–|-)hellman)\b/i,
-      name: 'Number theory in cryptography',
-      is: 'RSA and Diffie–Hellman as direct consequences of Euler and of the hardness of the discrete logarithm.',
-      needs: ['primitive-roots', 'fermat-euler'],
-      terms: 'rsa diffie hellman public key factoring hardness',
-    },
-  ],
-}
-
-const ABSTRACT_ALGEBRA: MapArea = {
-  id: 'abstract-algebra',
-  name: 'Abstract algebra',
-  covers:
+    'classes are squares; and how the primes are spread. ' +
+    'THEN THE STRUCTURES. ' +
     'What is built ON a field, and what a group does once its subgroups are allowed to ' +
     'be special: what ' +
     'follows from the axioms ' +
@@ -4622,6 +3973,195 @@ const ABSTRACT_ALGEBRA: MapArea = {
    * promotion a run may make on its own initiative.
    */
   links: [
+    // ── from number theory ──
+    /*
+     * The one edge the departing node declared that had nowhere else to go.
+     *
+     * It GATES immediately and for real, which most `links` entries do not:
+     * they are usually written while the far end is still an unwritten node and
+     * constrain nothing until somebody authors it. Both ends have material, so
+     * `gatingPrerequisitesOf('division-algorithm')` on the composed atlas
+     * returns this alongside `divisibility`, and a learner cannot be shown the
+     * uniqueness argument until the four shapes of proof are strong.
+     *
+     * The direction is worth checking against the material rather than taken on
+     * trust, because `proof-techniques` leans the other way in its own prose.
+     * That concept's third knowledge point uses "dividing by 3 leaves exactly
+     * one of three remainders", which is an INSTANCE of what this edge's `to`
+     * establishes in general — and ontology-proof.ts says so explicitly, uses
+     * the instance only, and refuses the general form precisely because the map
+     * puts it above. So the gate runs upward and the prose runs downward, and
+     * both are right: the general theorem rests on knowing how to argue, and one
+     * instance of it can be checked by hand before the theorem exists.
+     * tests/atlas.mjs asserts that pairing by hand, since a circularity between
+     * a gate and a citation is not a shape any walk detects.
+     */
+    {
+      from: 'proof-techniques',
+      to: 'division-algorithm',
+      because:
+        'Existence needs the least leftover to be reachable and uniqueness is a direct argument '
+        + 'about the difference of two candidate remainders, so the claim cannot be stated — '
+        + 'never mind believed — by somebody who has not met an argument about an arbitrary '
+        + 'member. The concept below supplies one instance of the conclusion and this supplies '
+        + 'the method the general statement needs.',
+    },
+    /*
+     * THE SIXTY-FIRST PROMOTION'S TWO, AND THEY ARE TWO BECAUSE THE DEPARTING
+     * NODE'S `needs` SPLIT NOWHERE.
+     *
+     * `modular-arithmetic` declared `needs: ['euclidean-algorithm', 'relations']`
+     * and was authored into a NEW subject holding neither, so both edges are
+     * here. The usual pattern is one entry per departure, because the departing
+     * node usually has one `needs` pointing into the subject below it; this node
+     * had two pointing into two different subjects, and the subject that took it
+     * is a third. ontology-counting.ts met the same shape and its comment is the
+     * one to read: "one edge per step" was always a fact about chains rather
+     * than about promotions.
+     *
+     * BOTH GATE IMMEDIATELY AND FOR REAL, which is unusual enough to be worth
+     * stating. A `links` entry is normally written while the far end is still an
+     * unwritten node and constrains nothing until somebody authors it. Here both
+     * far ends have material and so does the near end, so
+     * `gatingPrerequisitesOf('modular-arithmetic')` on the composed atlas
+     * returns both of these names and a learner is not shown the arithmetic on
+     * remainders until the algorithm that produces a gcd and the classes it
+     * works on are both strong. The entry above gates for real as well, which
+     * makes this area the only one whose whole `links` list does.
+     *
+     * The DIRECTION of both is the same way round and is worth checking against
+     * the material rather than taken on trust, since `relations` leans the other
+     * way in its own prose: its third knowledge point partitions the numbers 1
+     * to 12 by congruence mod 3, which is an INSTANCE of the thing this edge's
+     * `to` is about. Same pairing as the entry above — the gate runs upward and
+     * the citation runs downward, and both are right.
+     */
+    {
+      from: 'euclidean-algorithm',
+      to: 'modular-arithmetic',
+      because:
+        'The gcd is what decides whether a factor may be cancelled from a congruence — the '
+        + 'conclusion survives modulo m ÷ gcd(c, m), so it survives at m exactly when that gcd '
+        + 'is 1 — and the concept below is where a gcd comes from by three divisions rather '
+        + 'than by a factorisation. Its Bézout identity is also the method the node directly '
+        + 'above this one needs, so the dependence deepens rather than being spent here.',
+    },
+    {
+      from: 'relations',
+      to: 'modular-arithmetic',
+      because:
+        'Arithmetic on remainders is arithmetic on the CLASSES of an equivalence relation, and '
+        + 'the concept below is where a learner meets a class, a partition and the three '
+        + 'shortfalls that have to be zero before either exists. Its own third knowledge point '
+        + 'already partitions the numbers 1 to 12 by congruence mod 3 and names the three '
+        + 'classes; what it never does is add or multiply two of them, which is exactly what '
+        + 'rests on it here.',
+    },
+    /*
+     * THE SEVENTY-FIRST PROMOTION'S ONE, WHICH ENDS THE THREE-ENTRY RUN THE
+     * SEVENTIETH SAID WOULD END.
+     *
+     * `fermat-euler` declared `needs: ['chinese-remainder', 'exponent-rules']`
+     * and went into the subject holding the first, so only the second is here.
+     * The usual pattern, resumed after two departures that stranded nothing:
+     * one entry per `need` pointing outside the host subject.
+     *
+     * IT GATES IMMEDIATELY AND FOR REAL, so this area's whole `links` list still
+     * does — a property the sixty-first's note claimed and which a fourth entry
+     * is the first chance to break. Both ends have material, so
+     * `gatingPrerequisitesOf('fermat-euler')` on the composed atlas returns this
+     * name alongside `chinese-remainder`, and a learner is not shown the
+     * exponent reduction until the law that splits a power is strong.
+     *
+     * THE DIRECTION IS WORTH CHECKING AGAINST THE MATERIAL rather than taken on
+     * trust, because this is the one entry in the list whose far end leans
+     * nowhere at all. `exponent-rules` does not mention a modulus; its laws are
+     * stated over the integers, and nothing in it is an instance of anything
+     * here. So unlike the three entries above — each of which had a prose
+     * citation running the opposite way to the gate, and each of which needed
+     * that pairing asserted by hand — this one is a plain one-way dependence.
+     * That is the easier case and it is recorded as such, because "no citation
+     * runs the other way" is a fact a later reader would otherwise have to
+     * re-establish by reading another subject.
+     *
+     * WHAT CANNOT BE SAID HERE is that the concept EXERCISES the law it rests on,
+     * which it plainly does: the fourth knowledge point's whole move is
+     * a^(qφ+r) = (a^φ)^q · a^r. `links` hard-codes `kind: 'prerequisite'`, so a
+     * credit edge between two authored concepts of different subjects is
+     * expressible nowhere in this build — the gap atlas-structures.ts records for
+     * `interferes_with` one entry down, met again for `encompasses`. The
+     * consequence is concrete rather than theoretical: a learner who has just
+     * reduced an exponent modulo φ(n) gets no credit against the exponent law
+     * they used to do it, and will be re-drilled on it as though untouched.
+     */
+    {
+      from: 'exponent-rules',
+      to: 'fermat-euler',
+      because:
+        'Reducing an exponent is the law a^(m+k) = a^m · a^k used in the one direction that '
+        + 'does work modulo n, and a learner who does not hold that law has no way to see why '
+        + 'the reduction is legitimate rather than a rule to be trusted. Writing '
+        + 'e = qφ(n) + r and then a^e = (a^φ(n))^q · a^r is the entire content of the step; '
+        + 'Euler\'s theorem only supplies the 1 that the first factor collapses to. So the '
+        + 'concept below is what makes the shortcut an argument, and without it the headline '
+        + '"exponents live modulo φ(n)" is a slogan with nothing under it.',
+    },
+    /*
+     * THE SEVENTY-SECOND PROMOTION'S ONE, AND THE LAST ENTRY THIS LIST CAN GAIN
+     * FROM A DEPARTURE — because there is no departure left to take.
+     *
+     * `diophantine-equations` declared `needs: ['chinese-remainder', 'pythagoras']`
+     * and went into the subject holding the first, so only the second is here:
+     * the same shape as the entry above, one entry per `need` pointing outside
+     * the host subject. The seventieth predicted this cost two promotions in
+     * advance and the seventy-first paid the first half of it.
+     *
+     * IT GATES IMMEDIATELY AND FOR REAL, so the claim that this area's WHOLE
+     * `links` list does has now survived a fifth entry. Both ends have material,
+     * so `gatingPrerequisitesOf('diophantine-equations')` returns this name
+     * alongside `chinese-remainder`, and a learner is not shown the
+     * parametrisation of integer solutions until the geometry of a² + b² = c² is
+     * strong.
+     *
+     * THE DIRECTION IS THE OPPOSITE CASE TO THE ENTRY ABOVE, which is why it is
+     * worth a sentence rather than a shrug. That one was recorded as the easy
+     * case — `exponent-rules` cites nothing up here, so the dependence is plainly
+     * one-way. This one has a citation running the other way and it is harmless:
+     * `pythagoras` is about a relation between three LENGTHS, and the integer
+     * triples are an aside there if they appear at all, whereas the third
+     * knowledge point above is entirely about which triples of INTEGERS satisfy
+     * it and parametrises them. So the gate runs upward and nothing of substance
+     * runs downward — the pairing the three oldest entries in this list needed
+     * asserted by hand is not needed here, and saying which of the two shapes an
+     * entry is saves the next reader a trip into another subject.
+     *
+     * WHAT CANNOT BE SAID HERE is again the credit, and this is the second
+     * consecutive entry to record the same gap: the third knowledge point above
+     * uses a² + b² = c² in every one of its five subgoals, so it plainly
+     * EXERCISES the concept below, and `links` hard-codes `kind: 'prerequisite'`
+     * so no `encompasses` edge between two authored concepts of different
+     * subjects is expressible in this build. A learner who has just checked
+     * 441 + 400 = 841 gets no credit against the theorem that says why that
+     * matters.
+     */
+    {
+      from: 'pythagoras',
+      to: 'diophantine-equations',
+      because:
+        'The concept above spends a whole knowledge point on which triples of integers satisfy '
+        + 'a² + b² = c², and a learner who does not hold that relation has nothing for the '
+        + 'parametrisation to be a parametrisation OF — m² − n², 2mn, m² + n² is three '
+        + 'expressions with no reason to be interesting until the sum of the first two squares '
+        + 'being the third square is a fact that means something. The dependence is on the '
+        + 'theorem and not on the topic: the point\'s second subgoal checks '
+        + '441 + 400 = 841 = 29², which is the concept below\'s own claim at one binding, and '
+        + 'its fifth subgoal rules out two odd legs by comparing c² against the squares modulo '
+        + '4 — an argument about the hypotenuse that presupposes there IS a hypotenuse. Taken '
+        + 'the other way round the learner meets integer solutions of an equation whose '
+        + 'geometric content they have not met, which makes the triples a numerical curiosity '
+        + 'rather than the answer to a question somebody asked.',
+    },
+    // ── from abstract algebra ──
     {
       from: 'functions-formally',
       to: 'binary-operations',
@@ -4804,6 +4344,111 @@ const ABSTRACT_ALGEBRA: MapArea = {
         + 'coincidence of this one case.',
     },
   ],
+  /*
+   * SEVEN NODES HAVE BEEN AUTHORED OUT OF THIS AREA, AND THERE IS NO EIGHTH
+   * AVAILABLE. See `MapArea.departed` in atlas.ts for the mechanism, which
+   * landed between the thirty-ninth promotion's first edit and its last and is
+   * the reason this list exists at all.
+   *
+   * ── THE FLOOR IS NOW REACHED, WHICH IS WHAT THE PARAGRAPHS BELOW PREDICTED ─
+   *
+   * FIVE nodes remain and the one assertion in tests/atlas.mjs that still reads
+   * the raw node count is `AREAS.filter(a => a.nodes.length < 5)`. Five is not
+   * less than five, so this area passes it and the seventy-second promotion was
+   * entitled to take the seventh departure. A SIXTH node cannot be removed: four
+   * is less than five and the check trips. So the deadline the seventieth
+   * attached and the seventy-first decremented has now arrived, and the state it
+   * arrives in is worth stating exactly, because "blocked" and "exhausted" are
+   * different and only one of them is true here.
+   *
+   * THE AREA IS BLOCKED AND NOT EXHAUSTED, AND THE DIFFERENCE IS A READY NODE.
+   * `primitive-roots` is READY — every one of its `needs` is teachable, its
+   * filing into `congruences-and-residues` would be the same cheap shape the
+   * last four departures had, and it is rulable throughout. It cannot be taken
+   * anyway. So what stops the next promotion here is not a shortage of material
+   * or a refusal about kind; it is a check about the learner-facing SHAPE of the
+   * map, and the answer atlas-foundations.ts argues for is merging this remnant
+   * into a neighbouring area rather than lowering the threshold. That is a
+   * decision about what a learner sees and it belongs to a person. Do not lower
+   * the literal, do not delete the assertion, and do not merge the areas on an
+   * authoring pass's own initiative.
+   *
+   * WHAT A PERSON TAKING THAT DECISION IS LOOKING AT, so that it can be decided
+   * rather than rediscovered. Territory is TWELVE — five nodes plus seven
+   * departures — so every territory-based assertion in tests/atlas.mjs passes
+   * with seven to spare and only the raw-count literal binds. The five remaining
+   * nodes are `primitive-roots`, which is ready; `quadratic-reciprocity` and
+   * `cryptographic-number-theory`, which both stand directly on it;
+   * `prime-distribution`, waiting on `asymptotic-comparison` in another area;
+   * and `analytic-number-theory` behind that. So two of the five would become
+   * ready the moment `primitive-roots` were authored, which is the case FOR
+   * resolving this rather than leaving it: the block is holding back a run of
+   * departures and not one stranded node.
+   *
+   * AND THE FLOOR HAS GIVEN THE ARMATURE SOMETHING BACK, which is the one
+   * cheerful consequence and is recorded because armature.ts's note asks for it.
+   * That file concluded this region had "run out of the property the sixtieth's
+   * note asked for" — no anchor here could be durable, because a durable anchor
+   * is one whose gate is unwritten and the gate of such a node is the area's own
+   * cheapest next filing. At the floor no node can depart at all, so all three
+   * anchors are durable for as long as the block lasts. Durability has stopped
+   * being a property of the node and become a property of the area.
+   *
+   * ── THE NOTES THE ABOVE IS THE ARRIVAL OF, KEPT BECAUSE THEY WERE RIGHT ───
+   *
+   * Everything from here down was written while the area still had headroom, and
+   * each paragraph's arithmetic held: the declaration paid four times and then a
+   * fifth, and the deadline went from "two and a third" to "one departure away"
+   * to this. Read them in the past tense; the live figures are above.
+   *
+   * DECLARED ALTHOUGH THIS AREA IS NOWHERE NEAR THE FLOOR — eight nodes against
+   * five, so `STUB_FLOOR_TERRITORY` would pass on the nodes alone and this
+   * changes no check's outcome today. It follows the precedent of the area that
+   * declared nine with two of headroom, and for the same reason: the field's job
+   * is to stop a DRAINED area reading as an abandoned one, and the moment to
+   * record a departure is when it happens rather than when the arithmetic starts
+   * to matter. A list written at the floor has to be reconstructed from prose by
+   * somebody under pressure.
+   *
+   * AND THE EARLY DECLARATION HAS NOW PAID FOUR TIMES RATHER THAN ONCE, which
+   * is the argument above being tested rather than restated. The sixty-first
+   * added the third entry, the sixty-second the fourth, the seventieth the fifth
+   * and the seventy-first the sixth, so this area has drained four times in
+   * eleven promotions — and because territory counts nodes plus departures, those
+   * four moved the node count from ten to SIX while moving territory not at all.
+   * It has been twelve since the fortieth. A reader who measured headroom off
+   * `nodes.length` would have seen it fall by four and concluded the area was
+   * four closer to a merge question, which is precisely the misreading the floor
+   * comment in atlas-foundations.ts forbids: territory is what the check reads,
+   * and a departure is coverage that moved rather than coverage lost.
+   *
+   * THE DEADLINE THE SEVENTIETH ATTACHED IS NOW ONE DEPARTURE AWAY, and that is
+   * the figure this block exists to keep honest. tests/atlas.mjs asserts the
+   * floor on TERRITORY in most places and still has exactly one assertion reading
+   * the raw node count — `AREAS.filter(a => a.nodes.length < 5)`, in the
+   * forty-third promotion's neighbourhood, kept there deliberately because it is
+   * a claim about every area rather than a figure about one. SIX nodes is one
+   * clear of five, so exactly ONE more departure from this area is available and
+   * the SECOND would trip that literal however much territory the area has — the
+   * check is `< 5`, so an area may sit ON the floor but not below it. The
+   * seventieth said two and a third, which was right then and is what makes this
+   * paragraph a decrement rather than a correction.
+   *
+   * SO THE MERGE QUESTION IS NO LONGER SOMETHING THIS AREA MIGHT REACH; IT IS THE
+   * NEXT DEPARTURE BUT ONE. That is not a decision to take here: territory twelve
+   * says this area has spent its coverage rather than lost it, and
+   * atlas-foundations.ts reserves for a person both the choice between migrating
+   * that last assertion and the choice to merge a remnant into a neighbour.
+   * Whoever takes the seventh departure should decide it rather than discover it,
+   * and should decide it BEFORE authoring, because the red arrives at the end of
+   * a run that has already written a concept. `linear-algebra` and
+   * `algebra-foundations` are both sitting on the literal right now for exactly
+   * this reason, and between them they hold six ready nodes nobody can take.
+   *
+   * The why of the first two is in the block at the top of this area, and the why
+   * of the third, fourth and fifth is in the block at the top of `nodes` below;
+   * this carries only the fact.
+   */
   /*
    * ── THE SECOND DEPARTURE FROM THIS AREA, AND IT FOUNDED A SUBJECT ─────────
    *
@@ -5104,6 +4749,10 @@ const ABSTRACT_ALGEBRA: MapArea = {
    * material rather than on a promise.
    */
   departed: [
+    // from number theory
+    'division-algorithm', 'euclidean-algorithm', 'modular-arithmetic', 'linear-congruences',
+    'chinese-remainder', 'fermat-euler', 'diophantine-equations',
+    // from abstract algebra
     'binary-operations',
     'groups',
     'subgroups-and-cosets',
@@ -5116,6 +4765,373 @@ const ABSTRACT_ALGEBRA: MapArea = {
     'fields',
   ],
   nodes: [
+    /*
+     * `fermat-euler` WAS HERE AND IS NOW THE FOURTH CONCEPT of
+     * `congruences-and-residues`, authored by the SEVENTY-FIRST promotion — so
+     * FOUR consecutive departures from this area have gone into the same subject
+     * and the chain from a remainder to a reduced exponent is one syllabus. It
+     * read "Exponents live modulo φ(n), which is what makes modular
+     * exponentiation cheap and RSA possible", and that `is` was the specification
+     * the material was held to: the fourth knowledge point is the first clause
+     * taken literally, and the RSA half is NOT written, because a cryptosystem is
+     * `cryptographic-number-theory` two nodes up and naming it in an `is` was the
+     * node advertising what it unlocks rather than what it teaches.
+     *
+     * THE FILING WAS DECIDED BY THE HOST'S OWN PROSE AND NOT BY THE CHEAPEST
+     * COUNT, which is the thing worth recording about the selection. Four
+     * sentences already shipped in ontology-congruences.ts hand this concept its
+     * syllabus by name: "which exponent sends a power to 1 in general is
+     * `fermat-euler`", "the identity φ(n₁n₂) = φ(n₁)φ(n₂) … is left where φ is",
+     * "φ(m) is never used to find an inverse because Bézout also handles the case
+     * g is not 1", and `modular-arithmetic`'s scope comment handing it "Modular
+     * exponentiation". A host that has written down what it is NOT teaching, and
+     * named the concept that would, has specified that concept — see the
+     * sixty-ninth's note on reading a hand-off in shipped material as a
+     * specification. The cheaper candidate on the stranded-edge count was
+     * `graph-algorithms`, which strands nothing, and its only available host
+     * declines it three ways in ontology-relations.ts: traversal and
+     * shortest-path algorithms are "`graph-algorithms` above this subject", "no
+     * greedy algorithm is run as an algorithm", and the "Minimum spanning tree"
+     * title is held there as "a reservation this concept is holding rather than
+     * claiming on the merits". That is a decline of KIND — structure rather than
+     * procedure — stated consistently, so taking it needs the overturn argued and
+     * is a run of its own.
+     *
+     * IT COST THIS AREA'S `links` LIST ITS FOURTH ENTRY, which the two departures
+     * before it did not, and the seventieth predicted exactly that. `needs:
+     * ['chinese-remainder', 'exponent-rules']` splits: `chinese-remainder` was by
+     * then a concept of the destination subject, so that edge is an ordinary
+     * `EDGES` entry in ontology-congruences.ts, and `exponent-rules` is a concept
+     * of `exponents-and-logarithms`, which that ontology may not name — so it is
+     * the fourth entry in `links` above. The three-entry run that the
+     * sixty-first's two departures and the seventieth's one held is over, and the
+     * rule resuming is the ordinary one: one `links` entry per `need` pointing
+     * outside the host subject.
+     *
+     * NOTHING ELSE IN THIS AREA NEEDED EDITING, and the check had something to
+     * find for the second departure running. TWO nodes that stayed name this one
+     * — `primitive-roots` and `cryptographic-number-theory` — and both declare it
+     * at their own end, so `composeAtlas` resolves both untouched and no `links`
+     * entry is owed for either. An edge is owned by the node that DECLARES it and
+     * the count of such edges makes no difference to that. The departing node
+     * declared no `confusedWith`, no `exercises` and no `encompasses`, checked
+     * before the deletion rather than after, because those three are the
+     * strandings no test catches.
+     *
+     * AND THE INTERFERENCE THE SEVENTIETH HANDED ON IS ANSWERED IN THE NEGATIVE,
+     * BY ITS OWN RULE RATHER THAN BY A JUDGEMENT. That promotion's group in
+     * tests/atlas.mjs names `chinese-remainder ~ fermat-euler` as "the pair that
+     * is genuinely tempting", leaves it absent because the far end was unwritten,
+     * and asks whoever authors this node to decide it. The same comment supplies
+     * the answer two sentences earlier: "a PREREQUISITE pair is not an
+     * interference pair". Authoring this node is what makes the pair a
+     * prerequisite pair — the edge is the third entry in that ontology's `EDGES`
+     * — so the question does not need judging, it dissolves. The general form is
+     * worth having: this subject is a CHAIN of four, every pair in it is ordered
+     * by gating, and an `interferes_with` constrains which two concepts may be
+     * introduced TOGETHER. So no internal interference is expressible in this
+     * subject at all, and none will be until it forks.
+     *
+     * WHAT IT COST THE ARMATURE IS A JUSTIFICATION RATHER THAN A SLOT, for the
+     * second time in this area and by the same mechanism the seventieth
+     * predicted. This node was not an anchor — Hasspab holds
+     * `quadratic-reciprocity`, `primitive-roots` and `prime-distribution`, all
+     * three still nodes here — but the seventieth chose `primitive-roots` as its
+     * refill on the distance criterion, whose whole content was that its one
+     * unwritten prerequisite was THIS node. Authoring it spends that
+     * justification. armature.ts records the spend beside the anchor and does not
+     * re-pick, which is the rule the sixtieth set out and the third area to apply
+     * it.
+     *
+     * ── `euclidean-algorithm` WAS HERE TOO ──────────────────────────────────
+     *
+     * `euclidean-algorithm` was here and is now authored in
+     * `arithmetic-foundations`, by the fortieth promotion. It was the node
+     * `modular-arithmetic` named, and that node has since left as well — see
+     * the block below — so what this comment now records is the first half of a
+     * two-step drain: the gate the area declares stopped at written material one
+     * step down instead of walking through an empty node to two, and then the
+     * empty node was filled too.
+     *
+     * ── `modular-arithmetic` WAS HERE AND IS NOW A SUBJECT OF ITS OWN ───────
+     *
+     * THE THIRD NODE AUTHORED OUT OF THIS AREA, by the SIXTY-FIRST promotion,
+     * and the first that could not go into either subject already holding one of
+     * its prerequisites. It read "Arithmetic on remainders, well defined because
+     * congruence respects addition and multiplication — but not division", and
+     * that `is` was the specification the material was held to: the three
+     * clauses are the first three knowledge points, and the fourth is the first
+     * clause taken literally as two finite tables.
+     *
+     * IT FOUNDED `congruences-and-residues`, THE NINETEENTH SUBJECT, AND THE
+     * ARGUMENT FOR THAT IS IN THIS AREA'S OWN `covers`. That sentence already
+     * said where the boundary falls — "What remains mapped begins where the
+     * subject matter stops being about numbers: arithmetic on the remainders
+     * themselves, which is a claim about classes of integers rather than about
+     * integers" — and `arithmetic-foundations`' shipped `covers` says the same
+     * thing from the other side, declining this node by name because "this
+     * subject stops at the numbers". Two learner-facing sentences agreeing that
+     * a boundary is a subject boundary is a stronger warrant than a cheap
+     * filing, and the cheap filings were both foreclosed: that decline, and the
+     * cost `relations-and-orders` has already recorded twice of carrying
+     * structures its name does not name. ontology-congruences.ts argues both.
+     *
+     * IT COST THIS AREA'S `links` LIST ITS SECOND AND THIRD ENTRIES, which is
+     * the most any single promotion has added anywhere. `needs:
+     * ['euclidean-algorithm', 'relations']` splits NOWHERE: both are authored
+     * concepts of other subjects, and an authored ontology may only name
+     * concepts it contains, so neither edge could sit in the new ontology's
+     * `edges` and both are entries in `links` above. That is not a new rule and
+     * not an overrun — it is ontology-counting.ts's shape, where a node with two
+     * `needs` into two subjects neither of which would take it strands both.
+     * What IS new is that both far ends have material, so both entries gate a
+     * real learner immediately rather than waiting for somebody to author the
+     * far end, which is what most `links` entries do.
+     *
+     * AND IT MADE `linear-congruences` READY, which is a cost as well as a
+     * yield. `modular-arithmetic` was one of Hasspab's three anchors, so this
+     * promotion emptied that slot, and the obvious refill is the node directly
+     * below — which this promotion is precisely what made ready, so handing it
+     * the slot would hand it to the node most likely to empty the slot again.
+     * armature.ts carries the refill and the argument.
+     *
+     * NOTHING ELSE IN THIS AREA NEEDED EDITING. No node that stayed names
+     * `modular-arithmetic` except `linear-congruences`, which declares that edge
+     * itself and so has it resolved by `composeAtlas` untouched: an edge is
+     * owned by the node that DECLARES it, and promoting the far end strands only
+     * the departing node's own `needs`. The node declared no `confusedWith`, no
+     * `exercises` and no `encompasses`, so no interference or credit edge was
+     * destroyed — checked before the deletion rather than after, because that is
+     * the stranding no test catches.
+     *
+     * ── `linear-congruences` WAS HERE AND JOINED THAT SAME SUBJECT ──────────
+     *
+     * THE FOURTH NODE AUTHORED OUT OF THIS AREA, by the SIXTY-SECOND promotion,
+     * one run after the third and into the subject the third founded. It read
+     * "Solving ax ≡ b, which is solvable exactly when the gcd divides b — so
+     * Bézout is the solution method", and that `is` was the specification the
+     * material was held to: its three clauses are the first three knowledge
+     * points, taken in the order two, three, one rather than as written, because
+     * the criterion is what says whether there is anything to solve. The fourth
+     * point asks the question the clauses leave open, which is not which x solve
+     * it but how MANY.
+     *
+     * IT IS THE CHEAPEST DEPARTURE THIS AREA HAS HAD AND THE EXACT INVERSE OF
+     * THE ONE ABOVE. That promotion's node had two `needs` pointing into two
+     * subjects neither of which would take it, so both edges stranded and
+     * `links` went from one entry to three — the most any single promotion has
+     * added anywhere. This node had ONE `need`, `modular-arithmetic`, and it
+     * points at the subject the node was authored into, so the edge is an
+     * ordinary `prerequisite` in ontology-congruences.ts's `EDGES` — the first
+     * entry that file could hold — and `links` is UNTOUCHED at three. Two
+     * consecutive departures, three stranded edges and then none: the cost of a
+     * promotion is a fact about where the node's prerequisites live and not
+     * about how far up the area it sat.
+     *
+     * SO THE CHAIN THIS AREA BEGAN WITH HAS NOW LEFT IT ENTIRELY, four nodes
+     * deep, and each departure made the next one cheap. `division-algorithm`
+     * went to `arithmetic-foundations` at the thirty-ninth; `euclidean-algorithm`
+     * followed it there at the fortieth because both of ITS prerequisites were
+     * already in that subject; `modular-arithmetic` could follow neither and
+     * founded a subject; and this node had nowhere else to go but that new
+     * subject, because its only prerequisite was already in it. A reader
+     * wondering why a number-theory area starts at the Chinese remainder theorem
+     * has the whole answer in these four comments, which is what they are for.
+     *
+     * NOTHING ELSE IN THIS AREA NEEDED EDITING EITHER, and the check is the same
+     * three fields. `chinese-remainder` is the only node that stayed and names
+     * this one, and it declares that edge itself, so `composeAtlas` resolves it
+     * untouched and no `links` entry is owed — an edge is owned by the node that
+     * DECLARES it. The departing node declared no `confusedWith`, no `exercises`
+     * and no `encompasses`, checked before the deletion rather than after,
+     * because those three are the strandings no test catches: `expandEdges`
+     * turns them into `interferes_with` and `encompasses` edges, which constrain
+     * selection and credit rather than gating, so deleting a node that declared
+     * one destroys the edge with every suite still green.
+     *
+     * WHAT IT COST THE ARMATURE IS A JUSTIFICATION RATHER THAN A SLOT. This node
+     * was not an anchor, so Hasspab's three are untouched; but the sixty-first
+     * chose `chinese-remainder` as its refill partly BECAUSE this node was
+     * unwritten and that anchor needs it, so authoring it spends the durability
+     * the choice was made on. armature.ts records the spend beside the anchor and
+     * does not re-pick, for the reasons the sixtieth promotion set out when the
+     * same thing happened to Burdervruke.
+     *
+     * ── `chinese-remainder` WAS HERE AND JOINED THAT SAME SUBJECT TOO ───────
+     *
+     * THE FIFTH NODE AUTHORED OUT OF THIS AREA, by the SEVENTIETH promotion, one
+     * further step up the chain the three above walked and into the subject the
+     * third of them founded. It read "Independent congruences to coprime moduli
+     * have a simultaneous solution, which splits a modulus into its prime-power
+     * parts", and that `is` was the specification the material was held to — with
+     * one difference from its three predecessors worth recording, because it
+     * changes how an `is` should be read.
+     *
+     * AN `is` WITH TWO CLAUSES DOES NOT FILL A CONCEPT, which is the first time
+     * the "one clause per knowledge point" discipline has not been enough. The
+     * three nodes below each had three clauses and each produced three or four
+     * points by reordering them and adding the question they left open. This one
+     * has two, and the material is four points, so the mapping had to be argued
+     * rather than applied: the first clause carries existence AND uniqueness,
+     * which are two different arguments and became two points; the second clause
+     * is the theorem read backwards and became the fourth; and the third point is
+     * the question an `is` stating a HYPOTHESIS never answers, which is what the
+     * hypothesis is for. ontology-congruences.ts sets that out in full. The
+     * transferable part is that a clause count is a floor on the points and not
+     * an estimate of them, and the place to look for the missing ones is any
+     * condition the `is` states without justifying.
+     *
+     * IT IS THE SECOND CHEAPEST DEPARTURE IN A ROW, which no area has managed
+     * before and which the previous comment PREDICTED. The node's only `need`
+     * was `linear-congruences`, by then a concept of `congruences-and-residues`,
+     * so the edge is an ordinary `prerequisite` in that file's `EDGES` — its
+     * second — and `links` is UNTOUCHED at three for the second consecutive
+     * promotion. Three departures and three stranded edges, then none, then
+     * none: the cost of a promotion is a fact about where the node's
+     * prerequisites live, and once a chain's bottom is authored into one subject
+     * the rest of the chain is free.
+     *
+     * AND THAT RUN OF FREE DEPARTURES ENDS NEXT, which is worth writing down
+     * because the previous two comments each named the next cheap filing and were
+     * each right. The two nodes this promotion made ready are `fermat-euler` and
+     * `diophantine-equations`, and each has a second `need` pointing OUT of
+     * `congruences-and-residues` — `exponent-rules` in `exponents-and-logarithms`
+     * and `pythagoras` in `plane-geometry`. So whichever is taken next strands
+     * one edge into `links` and this list grows to four. Recompute before
+     * believing it.
+     *
+     * NOTHING ELSE IN THIS AREA NEEDED EDITING, and for the first time in the
+     * four departures the check had something to find: TWO nodes that stayed name
+     * this one, not one. `fermat-euler` and `diophantine-equations` both declare
+     * `chinese-remainder` among their `needs`, and both declare it at their own
+     * end, so `composeAtlas` resolves both untouched and no `links` entry is owed
+     * for either — an edge is owned by the node that DECLARES it, and the count
+     * of such edges makes no difference to that. What it DID change is the root
+     * set, which grew for the first time here: two dependents inheriting one
+     * departing node's place is two new roots where every previous departure
+     * supplied one. The departing node declared no `confusedWith`, no `exercises`
+     * and no `encompasses`, checked before the deletion rather than after,
+     * because those three are the strandings no test catches.
+     *
+     * WHAT IT COST THE ARMATURE IS A SLOT, for the third time in four promotions.
+     * This node WAS one of Hasspab's three anchors — the sixty-first's own refill
+     * — so authoring it vacated the slot the sixty-second had already spent the
+     * durability of, exactly as that promotion's note said would happen if its
+     * gate were taken. Krull's rule returns both dependents and its precondition
+     * excludes both, since this promotion is what made them ready; armature.ts
+     * carries the refill and the argument, and it is the first turnover where the
+     * precondition has had to exclude two candidates rather than one.
+     */
+    {
+      id: 'primitive-roots',
+      match: /\b(primitive root|discrete logarithm)\b/i,
+      name: 'Primitive roots and discrete logarithms',
+      is: 'When the units modulo n are generated by a single element, and the asymmetry of inverting that.',
+      needs: ['fermat-euler', 'logarithm-definition'],
+      terms: 'primitive root multiplicative order discrete logarithm cyclic',
+    },
+    {
+      id: 'quadratic-reciprocity',
+      match: /\b(quadratic (reciprocity|residue)|legendre symbol)\b/i,
+      name: 'Quadratic residues and reciprocity',
+      is: 'Which numbers are squares modulo p, and the unexpected symmetry between two primes asking about each other.',
+      needs: ['primitive-roots'],
+      terms: 'quadratic residue legendre symbol reciprocity euler criterion',
+    },
+    /*
+     * ── `diophantine-equations` WAS HERE AND JOINED THAT SAME SUBJECT TOO ───
+     *
+     * THE SEVENTH NODE AUTHORED OUT OF THIS AREA, by the SEVENTY-SECOND
+     * promotion, and the FIFTH consecutive departure into
+     * `congruences-and-residues` — but the first that went SIDEWAYS rather than
+     * one step further up the chain. It read "Equations required to have integer
+     * solutions, where existence is the hard question and descent is the
+     * classical tool", and that `is` was the specification the material was held
+     * to. Its two clauses became four knowledge points the way
+     * `chinese-remainder`'s two did, by the rule that promotion established: a
+     * clause count is a FLOOR on the points and the place to look for the
+     * missing ones is any condition the `is` states without justifying. Here the
+     * first clause split into the case that HAS a criterion and the case that
+     * has none, "existence is the hard question" turned out to be the reason the
+     * second point exists rather than a point of its own, and the third point is
+     * not in the `is` at all — `pythagoras` hands this concept the one equation
+     * of the subject certain to have solutions, and a concept about existence
+     * that never writes one down would teach only the negative half.
+     *
+     * IT IS WHAT MADE THIS AREA A FORK RATHER THAN A CHAIN, which is the
+     * structural fact worth carrying. Four departures walked one chain upward:
+     * `division-algorithm`, `euclidean-algorithm`, `modular-arithmetic`,
+     * `linear-congruences`, `chinese-remainder`, `fermat-euler`, each the next
+     * node above the last. This one stood beside `fermat-euler` with the same
+     * prerequisite rather than above it, so the subject it joined now forks at
+     * `chinese-remainder` — and the seventy-first had written down, in those
+     * words, that no `interferes_with` was expressible in that subject "until it
+     * forks". ontology-congruences.ts declares the edge that condition licensed.
+     *
+     * THE COST WAS ONE `links` ENTRY AND IT WAS PREDICTED TWO PROMOTIONS AHEAD.
+     * The node declared `needs: ['chinese-remainder', 'pythagoras']`; the first
+     * is a concept of the host subject so that edge is an ordinary
+     * `prerequisite` there, and `pythagoras` is a concept of `plane-geometry`,
+     * which an authored ontology may not name — so it is the FIFTH entry in this
+     * area's `links`, with the accounting in the comment on it. The seventieth
+     * named the cost while both candidates were still nodes, the seventy-first
+     * paid half of it, and this pays the other half unaltered.
+     *
+     * NOTHING ELSE IN THIS AREA NEEDED EDITING, and the check is the same three
+     * fields it has been for seven departures. No node that stayed names this
+     * one — `dependentsOf` returns nothing for it, which is why it was the
+     * cheapest departure available on that factor and the dearest on the
+     * tie-break. The departing node declared no `confusedWith`, no `exercises`
+     * and no `encompasses`, checked before the deletion rather than after,
+     * because those three are the strandings no test catches: `expandEdges`
+     * turns them into `interferes_with` and `encompasses` edges, which constrain
+     * selection and credit rather than gating, so deleting a node that declared
+     * one destroys the edge with every suite still green.
+     *
+     * WHAT IT COST THE ARMATURE IS NOTHING, FOR THE FIRST TIME IN FIVE
+     * DEPARTURES FROM THIS AREA. The node was not one of Hasspab's anchors, and
+     * — unlike the sixty-second and the seventy-first, which each spent a
+     * durability without emptying a slot — it does not make any anchor ready
+     * either: `quadratic-reciprocity` still waits on `primitive-roots`,
+     * `prime-distribution` still waits on `asymptotic-comparison`, and
+     * `primitive-roots` was already ready before this promotion ran. So all
+     * three anchors are exactly as they were, and the floor has made them
+     * durable by a route armature.ts had not considered — see the block above
+     * `departed`.
+     *
+     * AND IT SHRANK THE ROOT SET, which is the case the named-membership rule
+     * exists for in its other direction. The seventieth GREW this area's roots
+     * from two to three by departing a node with two in-area dependents; the
+     * seventy-first HELD it at three while replacing a member; this one departs
+     * a node with NO dependents, so nothing inherits its place and the set falls
+     * to two, `prime-distribution` and `primitive-roots`. Three sizes across
+     * three consecutive departures — grown, held, shrunk — and a `length` check
+     * written by any one of them would have been wrong for the other two.
+     */
+    {
+      id: 'prime-distribution',
+      match: /\b(prime number theorem|distribution of primes|prime-counting)\b/i,
+      name: 'The distribution of primes',
+      is: 'There are infinitely many, they thin out like 1/log, and the prime number theorem says exactly how.',
+      needs: ['prime-factorisation', 'asymptotic-comparison'],
+      terms: 'prime number theorem sieve of eratosthenes euclid infinitude density',
+    },
+    {
+      id: 'analytic-number-theory',
+      match: /\b(riemann (zeta|hypothesis)|dirichlet (series|l-function)|analytic number theory)\b/i,
+      name: 'Analytic number theory',
+      is: 'Using complex analysis on the zeta function to count primes, which is where the Riemann hypothesis lives.',
+      needs: ['prime-distribution', 'analytic-continuation'],
+      terms: 'riemann zeta function dirichlet series euler product riemann hypothesis',
+    },
+    {
+      id: 'cryptographic-number-theory',
+      match: /\b(rsa \(cryptosystem\)|public-key|diffie(–|-)hellman)\b/i,
+      name: 'Number theory in cryptography',
+      is: 'RSA and Diffie–Hellman as direct consequences of Euler and of the hardness of the discrete logarithm.',
+      needs: ['primitive-roots', 'fermat-euler'],
+      terms: 'rsa diffie hellman public key factoring hardness',
+    },
     {
       id: 'unique-factorisation-domains',
       match: /\b(unique factori[sz]ation|principal ideal domain|euclidean domain)\b/i,
@@ -5262,7 +5278,6 @@ const TOPOLOGY: MapArea = {
 export const STRUCTURE_AREAS: MapArea[] = [
   LINEAR_ALGEBRA,
   DISCRETE_MATHEMATICS,
-  NUMBER_THEORY,
   ABSTRACT_ALGEBRA,
   TOPOLOGY,
 ]

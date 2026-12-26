@@ -1,5 +1,5 @@
 import { MutableRefObject, ReactNode, RefObject } from 'react'
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
@@ -27,6 +27,7 @@ interface UnauthReaderProps {
   getSliceForPage: (pageNum: number) => string
   preprocessContent: (content: string) => string
   localScrollContent: ReactNode
+  renderTranslationPanel?: (mdComponents: any) => ReactNode
 }
 
 export function UnauthReader({
@@ -49,6 +50,7 @@ export function UnauthReader({
   getSliceForPage,
   preprocessContent,
   localScrollContent,
+  renderTranslationPanel,
 }: UnauthReaderProps) {
   const proseClass = `max-w-prose mx-auto px-6 pt-8 pb-12 prose prose-lg font-serif text-gray-900 dark:text-gray-100 text-justify hyphens-auto dark:prose-invert bza-reader-text${!showInlineImages ? ' bza-hide-images' : ''}`
   const cssColumnsProseClass = `max-w-prose mx-auto px-6 pt-8 pb-8 prose prose-lg font-serif text-gray-900 dark:text-gray-100 text-justify hyphens-auto dark:prose-invert bza-reader-text${!showInlineImages ? ' bza-hide-images' : ''}`
@@ -79,8 +81,16 @@ export function UnauthReader({
   }
 
   if (pageBreaksRef.current.length > 0 && contentCacheRef.current) {
+    const mdComponents: Components = {
+      img: ({ src, alt }) => !showInlineImages ? null : <StorageImage src={src} alt={alt ?? ''} />,
+      a: ({ href, children }) => {
+        if (href?.startsWith('fn:')) return <sup className="text-amber-600 dark:text-amber-400">{children}</sup>
+        return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+      },
+    }
     return (
       <div style={{ position: 'absolute', inset: 0, display: 'flex' }}>
+        <div style={{ flex: 1, display: 'flex', minWidth: 0 }}>
         {Array.from({ length: pagesPerView }, (_, i) => {
           const pageNum = Math.min(currentPage + i, totalPages || 1)
           if (currentPage + i > (totalPages || 1)) return null
@@ -93,13 +103,7 @@ export function UnauthReader({
                 <ReactMarkdown
                   remarkPlugins={[remarkGfm, remarkMath]}
                   rehypePlugins={[rehypeRaw, [rehypeKatex, { throwOnError: false, output: 'htmlAndMathml' }]]}
-                  components={{
-                    img: ({ src, alt }) => !showInlineImages ? null : <StorageImage src={src} alt={alt ?? ''} />,
-                    a: ({ href, children }) => {
-                      if (href?.startsWith('fn:')) return <sup className="text-amber-600 dark:text-amber-400">{children}</sup>
-                      return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
-                    },
-                  }}
+                  components={mdComponents}
                 >
                   {preprocessContent(getSliceForPage(pageNum))}
                 </ReactMarkdown>
@@ -107,6 +111,8 @@ export function UnauthReader({
             </div>
           )
         })}
+        </div>
+        {renderTranslationPanel?.(mdComponents)}
       </div>
     )
   }

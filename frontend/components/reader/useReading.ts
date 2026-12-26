@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback, MutableRefObject } from 'reac
 import { Book } from '@/types'
 import { translationQueries } from '@/lib/queries/translations'
 import { track } from '@/lib/analytics'
+import { ensureSession } from '@/lib/anonAuth'
 import { useNarration } from './useNarration'
 import { toPlainText } from './utils'
 
@@ -97,6 +98,13 @@ export function useReading(opts: UseReadingOpts) {
     const rawSlice = getSliceForPage(pageNum)
     if (!rawSlice) return null
     try {
+      // `isAuthenticated` is false for a book kept in this browser. The route
+      // needs a user to meter against, and an anonymous one is enough: the same
+      // arrangement the librarian and the quiz use, under the same quota.
+      if (!isAuthenticated && !(await ensureSession())) {
+        setTranslateError('Could not start a guest session. Try again, or sign in.')
+        return null
+      }
       const res = await fetch('/api/translate-page', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -127,13 +135,14 @@ export function useReading(opts: UseReadingOpts) {
       const updated = { ...translatedPagesRef.current, [pageNum]: translated }
       setTranslatedPages(updated)
       translatedPagesRef.current = updated
-      translationQueries.upsert(book.id, pageNum, prompt, translated).catch(() => {})
+      // A local book has no database row for a stored translation to belong to.
+      if (isAuthenticated) translationQueries.upsert(book.id, pageNum, prompt, translated).catch(() => {})
       return translated
     } catch {
       setTranslateError('That translation did not go through. Check your connection and try again.')
       return null
     }
-  }, [book.id, contentCacheRef, pageBreaksRef, getSliceForPage])
+  }, [book.id, isAuthenticated, contentCacheRef, pageBreaksRef, getSliceForPage])
 
   // Auto-translate when navigating to a new page.
   useEffect(() => {
@@ -148,24 +157,9 @@ export function useReading(opts: UseReadingOpts) {
 
   const handleTranslate = useCallback(async (force = false) => {
     if (!translationPrompt) return
-    /*
-     * The guards that used to be one silent `return`, now each with its own
-     * sentence. A reader pressing an enabled button is owed an answer, and
-     * "needs an account" is a different answer from "the page is still
-     * loading" — the first is permanent until they act, the second clears on
-     * its own in a second or two.
-     *
-     * Still a refusal rather than a request: `/api/translate-page` is 401-only
-     * and firing it anyway to let the server say so would spend a round trip
-     * to learn what is already known here. The change is that the refusal is
-     * now SAID. Auto-translate takes the other route — it does not check this
-     * and lets the 401 come back — because it fires without anybody pressing
-     * anything, and the message comes from `fetchAndCachePage` either way.
-     */
-    if (!isAuthenticated) {
-      setTranslateError('Translating a page needs an account — sign in and the Go button will work.')
-      return
-    }
+    // Said rather than silently returned from: a reader pressing an enabled
+    // button is owed an answer. Signing in is not required; `fetchAndCachePage`
+    // starts a guest session when there is none.
     if (!contentCacheRef.current) {
       setTranslateError('The page is still loading. Try again in a moment.')
       return
@@ -183,7 +177,7 @@ export function useReading(opts: UseReadingOpts) {
     } finally {
       setIsTranslating(false)
     }
-  }, [translationPrompt, isAuthenticated, contentCacheRef, translatedPages, currentPage, book?.id, fetchAndCachePage])
+  }, [translationPrompt, contentCacheRef, translatedPages, currentPage, book?.id, fetchAndCachePage])
 
   const saveTranslatedBook = useCallback(async () => {
     if (savingTranslatedBook) return
@@ -248,7 +242,6 @@ export function useReading(opts: UseReadingOpts) {
         const needTranslation =
           showTranslationRef.current &&
           translationPromptRef.current &&
-          isAuthenticated &&
           contentCacheRef.current &&
           !translatedPagesRef.current[nextPage]
         if (needTranslation) {
@@ -290,7 +283,7 @@ export function useReading(opts: UseReadingOpts) {
           narrateTranslation(nextPage)
           return
         }
-        if (translationPromptRef.current && isAuthenticated && contentCacheRef.current && pageBreaksRef.current.length > 0) {
+        if (translationPromptRef.current && contentCacheRef.current && pageBreaksRef.current.length > 0) {
           fetchAndCachePage(nextPage, translationPromptRef.current).then(translated => {
             if (translated) {
               narrateTranslation(nextPage)
@@ -307,7 +300,7 @@ export function useReading(opts: UseReadingOpts) {
     )
   }, [
     stopNarration, narrateAutoAdvance, speakText, setNarratingTranslation,
-    totalPages, isAuthenticated, contentCacheRef, pageBreaksRef, goToPageRef, fetchAndCachePage,
+    totalPages, contentCacheRef, pageBreaksRef, goToPageRef, fetchAndCachePage,
   ])
 
   return {

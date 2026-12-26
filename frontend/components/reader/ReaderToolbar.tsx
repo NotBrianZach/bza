@@ -43,8 +43,8 @@ interface ReaderToolbarProps {
   /** Side images + inline images, for the badge. */
   imageCount: number
 
-  // translation (auth only)
-  isAuthenticated: boolean
+  // translation
+  canTranslate: boolean
   showTranslatePanel: boolean
   onToggleTranslate: () => void
 
@@ -93,7 +93,7 @@ export function ReaderToolbar({
   searchOpen, searchQuery, setSearchQuery, searchInputRef, onOpenSearch, onCloseSearch,
   scrollMode, pagesPerView, setPagesPerView, toggleScrollMode,
   imageMode, cycleImageMode, imagesDrawerOpen, onOpenImagesDrawer, imageCount,
-  isAuthenticated, showTranslatePanel, onToggleTranslate,
+  canTranslate, showTranslatePanel, onToggleTranslate,
   narrating, narrateLoading, onToggleNarration,
   isWiki, wikiChecking, onCheckWikiUpdates,
   sidebarMode, onToggleSidebar,
@@ -187,8 +187,9 @@ export function ReaderToolbar({
         )}
       </button>
 
-      {/* Translation toggle (auth only) — switches to paginated 1-up + shows translation pane */}
-      {isAuthenticated && (
+      {/* Translation toggle — switches to paginated 1-up + shows translation pane.
+          Text books only: manga and chat books render no translation pane. */}
+      {canTranslate && (
         <button
           onClick={onToggleTranslate}
           title="Translation"

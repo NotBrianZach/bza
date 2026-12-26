@@ -45,7 +45,8 @@ The claim: **you understand something when you can regenerate it from less.**
 Already built, under other names:
 
 - `/books/[id]` — the reader, `BookReader.tsx` and `reader/textPipeline.ts`.
-- `/learn`'s five tabs: Practice, Concepts, RPG mode, Tutor, Review.
+- `/learn`'s four tabs: Practice, Concepts, Tutor, Review. RPG mode was a fifth
+  until it moved to `/games/rpg`.
 - A subject's `covers` clauses, and the atlas ontologies in
   `lib/concepts/ontology-*.ts`.
 - `/api/learn/socratic` — and the strongest existing instance of the claim: a

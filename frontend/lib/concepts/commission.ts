@@ -62,6 +62,7 @@
 import type { ConceptOntology } from './types'
 import { ONTOLOGIES } from './ontology'
 import { isPractisable } from './tasks'
+import { regionBy } from './armature'
 
 export type WorkOffer =
   /**
@@ -131,4 +132,58 @@ export function anyWorkable(offers: WorkOffer[]): boolean {
  */
 export function ontologyOwning(conceptId: string): ConceptOntology | null {
   return ONTOLOGIES.find(o => o.concepts.some(c => c.id === conceptId)) ?? null
+}
+
+/**
+ * A refusal turned into an errand — what the Practice tab needs to act on one.
+ *
+ * `regionId` is where the party is standing, because the game master's framing
+ * of the work is a scene in a place and a commission taken nowhere has nothing
+ * to be about. Null when the journey has not started, in which case there is no
+ * refusal to take work from either.
+ *
+ * `blockedRoad` is the thing that was refused, carried only so the framing can
+ * say why the errand came up. It is NOT a promise that the work opens it: the
+ * road opens when the strength gate is satisfied and the commission route is
+ * told not to mention the road opening at all.
+ */
+export interface TakeWork {
+  conceptId: string
+  conceptName: string
+  blockedRoad: string | null
+  regionId: string | null
+}
+
+/** The parameters a commission travels in. The reader removes them after use. */
+export const COMMISSION_PARAMS = ['take', 'road', 'from'] as const
+
+/** The link from a refused road on /games/rpg to its work on /learn. */
+export function commissionHref(work: TakeWork): string {
+  const q = new URLSearchParams({ take: work.conceptId })
+  if (work.blockedRoad) q.set('road', work.blockedRoad)
+  if (work.regionId) q.set('from', work.regionId)
+  return `/learn?${q}`
+}
+
+/**
+ * Read a commission back out of a URL, or null if there is no work in it.
+ *
+ * Anybody can write a link, and the road's name goes on to a prompt and onto
+ * the page. So nothing here is taken as given: the concept must have problems,
+ * its name comes from the ontology, and a road or region the atlas does not
+ * hold is dropped.
+ */
+export function readCommission(q: URLSearchParams): TakeWork | null {
+  const conceptId = q.get('take')
+  if (!conceptId) return null
+  const concept = ontologyOwning(conceptId)?.concepts.find(c => c.id === conceptId)
+  if (!concept || offerFor(conceptId, concept.name).kind !== 'workable') return null
+  const road = q.get('road')
+  const from = q.get('from')
+  return {
+    conceptId,
+    conceptName: concept.name,
+    blockedRoad: road && ONTOLOGIES.some(o => o.concepts.some(c => c.name === road)) ? road : null,
+    regionId: from && regionBy(from) ? from : null,
+  }
 }

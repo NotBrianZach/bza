@@ -1,3 +1,4 @@
+import { authedFetch } from './authedFetch'
 import { supabase } from './supabase'
 
 /**
@@ -9,10 +10,10 @@ export function dispatchWebhook(event: string, payload: Record<string, any>) {
     try {
       const { data: { session } } = await supabase.auth.getSession()
       if (!session?.user) return
-      await fetch('/api/webhooks/dispatch', {
+      await authedFetch('/api/webhooks/dispatch', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: session.user.id, event, payload }),
+        body: JSON.stringify({ event, payload }),
       })
     } catch {}
   })()

@@ -178,6 +178,22 @@ export const HOSTED_GAMES: HostedGame[] = [
   },
 ]
 
+/**
+ * RPG mode, which is listed with the hosted games and is not one of them.
+ *
+ * It has no bundle under public/, so `playHref` would be a dead link, and it
+ * needs a session because the journey is stored on the server. Kept out of
+ * `HOSTED_GAMES` for both reasons. It claims no concepts either: it walks the
+ * whole authored atlas, so a list would only repeat it.
+ */
+export const RPG_MODE = {
+  name: 'RPG mode',
+  tagline: 'Walk a world map of mathematics, where the roads open on what you know.',
+  exercises:
+    'Twenty-one city states, each carrying one area of mathematics. You offer something you know and the prerequisite graph decides where it takes you. A closed road names what is missing and hands you problems on it, and a game master narrates the way.',
+  href: '/games/rpg',
+} as const
+
 export function gameBySlug(slug: string): HostedGame | null {
   return HOSTED_GAMES.find(g => g.slug === slug) ?? null
 }

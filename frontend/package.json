@@ -20,7 +20,7 @@
     "test:contenttypes": "node tests/content-types.mjs",
     "test:types": "node tests/typecheck.mjs",
     "test:overtones": "node tests/overtones.cjs",
-    "test": "npm run test:types && npm run test:overtones && npm run test:contenttypes && npm run test:connection && npm run test:concepts && npm run test:atlas && npm run test:journeys && npm run test:schema && npm run test:discharge && npm run test:suggest && npm run test:librarian && npm run test:extract && npm run test:render && npm run test:connect && npm run test:games",
+    "test": "npm run test:types && npm run test:overtones && npm run test:contenttypes && npm run test:connection && npm run test:concepts && npm run test:atlas && npm run test:journeys && npm run test:schema && npm run test:discharge && npm run test:suggest && npm run test:librarian && npm run test:extract && npm run test:render && npm run test:connect && npm run test:games && npm run test:webhooks",
     "test:concepts": "node tests/concepts-logic.mjs",
     "test:atlas": "node tests/atlas.mjs",
     "test:journeys": "node tests/journeys.mjs",
@@ -29,7 +29,8 @@
     "test:extract": "node tests/fetch-url-extract.mjs",
     "test:render": "node tests/reader-render.mjs",
     "test:connect": "node tests/connect-logic.mjs",
-    "test:games": "node tests/games-logic.mjs"
+    "test:games": "node tests/games-logic.mjs",
+    "test:webhooks": "node tests/webhook-dispatch.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.3.3",

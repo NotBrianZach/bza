@@ -1,8 +1,8 @@
 import Link from 'next/link'
-import { HOSTED_GAMES, gameHref, playHref } from '@/lib/games/registry'
+import { HOSTED_GAMES, RPG_MODE, gameHref, playHref } from '@/lib/games/registry'
 
 /**
- * The hosted games, as a row that can sit on somebody else's page.
+ * The maths games, as a row that can sit on somebody else's page.
  *
  * ── Why this imports the registry and NOT the ontology ────────────────────
  *
@@ -21,15 +21,16 @@ import { HOSTED_GAMES, gameHref, playHref } from '@/lib/games/registry'
  * On /play this row sits below the connection picker and says what these are.
  * A player who has just read that offerings come from catalogues and that a
  * reply is ruled will reasonably assume anything on that page works that way,
- * and these do not: no account, no session, no turn, no judge. Presenting them
+ * and these do not: no turn and no judge, and no account either except in RPG
+ * mode, whose card says so. Presenting them
  * as more connection games would be a small lie that costs the player a
  * confusing minute. `GAME_LIST` in lib/connection/games.ts is the other thing
  * called games here; they are not subsets of each other.
  */
 
 export default function HostedGamesRow({
-  heading = 'Also here: standalone games',
-  blurb = 'Self-contained browser games about a piece of mathematics. No account and no session — they run entirely in the browser and save progress in it.',
+  heading = 'Also here: math games',
+  blurb = 'Games about mathematics. RPG mode keeps your journey in your account; the others need no account and save in the browser.',
 }: {
   heading?: string
   blurb?: string
@@ -39,7 +40,20 @@ export default function HostedGamesRow({
       <h2 className="mb-1 text-sm font-semibold text-gray-700 dark:text-gray-200">{heading}</h2>
       <p className="mb-4 max-w-2xl text-xs text-gray-500 dark:text-gray-400">{blurb}</p>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+          <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{RPG_MODE.name}</h3>
+          <p className="mt-1 text-xs text-gray-600 dark:text-gray-300">{RPG_MODE.tagline}</p>
+          <div className="mt-3 flex items-center gap-3 text-xs">
+            <Link
+              href={RPG_MODE.href}
+              className="rounded-lg bg-teal-700 px-3 py-1.5 font-semibold text-teal-50 hover:bg-teal-600"
+            >
+              Play
+            </Link>
+            <span className="text-gray-500 dark:text-gray-400">Sign in to play</span>
+          </div>
+        </div>
         {HOSTED_GAMES.map((g) => (
           <div
             key={g.slug}

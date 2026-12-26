@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { HOSTED_GAMES, gameHref, playHref } from '@/lib/games/registry'
+import { HOSTED_GAMES, RPG_MODE, gameHref, playHref } from '@/lib/games/registry'
 
 /**
  * The games index — standalone games hosted here, each with its own landing page.
@@ -11,6 +11,10 @@ import { HOSTED_GAMES, gameHref, playHref } from '@/lib/games/registry'
  * account-shaped session. A game under /games has none of that: no backend, no
  * auth, no database, and it would run identically from a local checkout. That
  * distinction is the entry criterion, not a judgement about which is better.
+ *
+ * RPG MODE IS THE ONE EXCEPTION. It is a maths game and this is where somebody
+ * looks for those, but it stores a journey and needs a session. So it is its own
+ * entry (`RPG_MODE`), and the copy below says which games need an account.
  *
  * Each entry gets a real landing page rather than a link straight into the
  * bundle, because the bundle's own entry point is an unindexable HTML file with
@@ -54,9 +58,9 @@ import { HOSTED_GAMES, gameHref, playHref } from '@/lib/games/registry'
  */
 
 export const metadata = {
-  title: 'Games — aireadalong',
+  title: 'Math games — aireadalong',
   description:
-    'Standalone browser games hosted on aireadalong: Sequencebreaker, a roguelite about integer sequences, and The Manifold, a tactical RPG about geometry.',
+    'Math games on aireadalong: RPG mode, a journey across a world map of mathematics; Sequencebreaker, a roguelite about integer sequences; and The Manifold, a tactical RPG about geometry.',
 }
 
 export default function GamesPage() {
@@ -67,13 +71,26 @@ export default function GamesPage() {
           ← Back to aireadalong
         </Link>
 
-        <h1 className="mt-6">Games</h1>
+        <h1 className="mt-6">Math games</h1>
         <p>
-          Self-contained browser games, each about a piece of mathematics rather than decorated with
-          one. No account, no install, no build step — they run entirely in the browser and save
-          progress in it. Separate from <Link href="/play">/play</Link>, which is the connection-games
+          Games about mathematics rather than decorated with it. RPG mode keeps your journey in your
+          account, so it needs you signed in. The others need no account or install: they run entirely
+          in the browser and save progress in it. Separate from <Link href="/play">/play</Link>, which is the connection-games
           engine and part of the product proper.
         </p>
+
+        <section className="mt-10">
+          <h2 className="mb-1">
+            <Link href={RPG_MODE.href} className="no-underline hover:underline">
+              {RPG_MODE.name}
+            </Link>
+          </h2>
+          <p className="mt-0 font-medium text-gray-700 dark:text-gray-300">{RPG_MODE.tagline}</p>
+          <p>{RPG_MODE.exercises}</p>
+          <p>
+            <Link href={RPG_MODE.href}>Play now →</Link>
+          </p>
+        </section>
 
         {HOSTED_GAMES.map((g) => (
           <section key={g.slug} className="mt-10">

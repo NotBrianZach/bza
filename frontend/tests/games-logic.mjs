@@ -20,7 +20,7 @@
  */
 
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync } from 'node:fs'
+import { existsSync, mkdtempSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -216,6 +216,14 @@ test('gamesForConcept is the exact inverse of conceptIds', () => {
     }
   }
   assert(gamesForConcept('no-such-concept-xyz').length === 0, 'unknown concept should match no games')
+})
+
+test('RPG mode is listed beside the hosted games and has a route', () => {
+  const { RPG_MODE } = M.games
+  // It has no static bundle, so an entry in HOSTED_GAMES would render a dead
+  // Play link.
+  assert(!HOSTED_GAMES.some(g => gameHref(g.slug) === RPG_MODE.href), 'RPG mode is in HOSTED_GAMES')
+  assert(existsSync(join(FRONTEND, 'app', RPG_MODE.href.slice(1), 'page.tsx')), `no page at ${RPG_MODE.href}`)
 })
 
 test('gamesForConcept does not walk prerequisites', () => {

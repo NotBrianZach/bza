@@ -162,27 +162,6 @@ const GROUPS: {
        * quiet substitution of a smaller claim for the one the label makes.
        */
       { label: 'Concept map', href: '/learn?tab=concepts&scope=atlas' },
-      /*
-       * Last, and beside the concept map rather than instead of it.
-       *
-       * The two show the same atlas and answer different questions. "Concept
-       * map" draws what rests on what, which is the authority and is also a
-       * hairball to somebody who does not yet know any of the names. "RPG
-       * mode" gives twenty-one named places with one idea each, shades each by
-       * how much of it is written, and is walked by offering a concept you
-       * hold — so it is navigable before you know anything and it makes the
-       * coverage visible as terrain.
-       *
-       * Labelled for what you get rather than for what it is called in the
-       * code, where it is the Armature (lib/concepts/armature.ts). "RPG mode"
-       * is the only one of the two names that tells a reader who has never
-       * seen it what clicking does.
-       *
-       * It goes at the end because it is the softest entry: a reader who knows
-       * what they want should hit Practice or Concept map first, and this is
-       * for the one who does not.
-       */
-      { label: 'RPG mode', href: '/learn?tab=world' },
     ],
     empty: 'Nothing due right now.',
   },
@@ -270,7 +249,7 @@ const DEFAULT_SECTIONS: SectionConfig[] = [
   // instead of here, and can drag it up. That is the deliberate trade the two
   // sections after this one already made — no migration, and nobody has to
   // clear localStorage to keep the order they chose.
-  { id: 'hostedgames', label: 'Standalone Games', visible: true },
+  { id: 'hostedgames', label: 'Math Games', visible: true },
   // After games, before feeds. getHomeLayout() sorts ids it has never seen to
   // the end, so anyone with a stored layout gets this appended rather than
   // losing their order — no migration, and nobody has to clear localStorage.
@@ -342,7 +321,9 @@ function getHomeLayout(): SectionConfig[] {
     const stored = localStorage.getItem(LAYOUT_KEY)
     if (!stored) return DEFAULT_SECTIONS
     const parsed = JSON.parse(stored) as SectionConfig[]
-    return DEFAULT_SECTIONS.map(def => parsed.find(p => p.id === def.id) ?? def)
+    // The saved layout owns order and visibility. Labels come from the code, or
+    // a renamed section keeps its old name for everybody who ever customised.
+    return DEFAULT_SECTIONS.map(def => ({ ...def, visible: parsed.find(p => p.id === def.id)?.visible ?? def.visible }))
       .sort((a, b) => { const ia = parsed.findIndex(p => p.id === a.id); const ib = parsed.findIndex(p => p.id === b.id); return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) })
   } catch { return DEFAULT_SECTIONS }
 }
@@ -787,14 +768,13 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
           )
 
           // Signed-out too, and unconditionally — more so than the connection
-          // games above, which at least make an anonymous session. These need
-          // no session at all, so there is nothing to gate on and no
-          // `isAuthenticated` prop to pass.
+          // games above, which at least make an anonymous session. The
+          // standalone ones need no session at all and RPG mode's map can be
+          // read without one, so there is nothing to gate on.
           if (section.id === 'hostedgames') return (
             <HostedGamesRow
               key="hostedgames"
-              heading="Standalone games"
-              blurb="Self-contained browser games about a piece of mathematics. No account and no session — they run in the browser and save progress in it."
+              heading="Math games"
             />
           )
 
@@ -1710,8 +1690,8 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
             The band is not empty for them either. `practice` is the only
             section in it and that section is auth-gated, but a band is its
             links as much as its sections — Practice, Tutor, Flashcards,
-            Concept map and RPG mode all render regardless, and `empty` covers
-            the rest. */}
+            and Concept map all render regardless, and `empty` covers the
+            rest. */}
         <div className="mb-8 divide-y divide-gray-200 dark:divide-gray-700 border-y border-gray-200 dark:border-gray-700">
           {GROUPS.map(group => {
             const open = openBand === group.id
