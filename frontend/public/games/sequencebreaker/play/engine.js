@@ -30,6 +30,8 @@ const bits=n=>n.toString(2)
 const weight=n=>bits(n).replaceAll('0','').length
 const prime=n=>{if(n<2)return false;for(let k=2;k*k<=n;k++)if(n%k===0)return false;return true}
 const proper=n=>through(n-1,x=>n%x===0)
+// Up here because the catalogue below is built with it.
+const gcd=(a,b)=>b?gcd(b,a%b):a
 const factors=n=>{let a=[];for(let k=2;k<=n;k++)while(n%k===0){a.push(k);n/=k}return a}
 function happyPath(n){let a=[];while(!a.includes(n)&&n!==1){a.push(n);n=[...String(n)].reduce((s,x)=>s+x*x,0)}return [...a,n]}
 function luckyList(){
@@ -119,7 +121,16 @@ const seqs=[
  ['Odd parts','000265',range(60,n=>{while(n%2===0)n/=2;return n}),3,2,'Halve each counting number until the result is odd.'],
  ['Polygon diagonals','000096',range(12,n=>n*(n+3)/2),4,3,'Count the diagonals of a square, a pentagon, a hexagon and so on.'],
  ['Snug borders','027434',range(60,n=>Math.ceil(2*Math.sqrt(n))),2,3,'Pack unit squares into a shape with the shortest border. Record half of that border.'],
- ['Triangle counts','005044',Array.from({length:50},(_,k)=>k+5).map(n=>Math.round(n*n/12)-Math.floor(n/4)*Math.floor((n+2)/4)),3,3,'Count the triangles with whole-number sides and a given perimeter. Start at perimeter 5.']
+ ['Triangle counts','005044',Array.from({length:50},(_,k)=>k+5).map(n=>Math.round(n*n/12)-Math.floor(n/4)*Math.floor((n+2)/4)),3,3,'Count the triangles with whole-number sides and a given perimeter. Start at perimeter 5.'],
+ // Seven that the earlier live build had and this one did not.
+ ['Totient','000010',range(50,n=>through(n,x=>gcd(n,x)===1).length),5,2,'Count the integers from 1 to n that share no factor above 1 with n.'],
+ ['Sum of divisors','000203',range(50,n=>[...proper(n),n].reduce((a,b)=>a+b,0)),4,6,'Add up every divisor of each successive integer, including 1 and the number itself.'],
+ ['Fibonacci bisection','001906',grow([1,3],12,(a,n)=>3*a[n-1]-a[n-2]),5,2,'Keep every other Fibonacci number. Each term is three times the last, minus the one before it.'],
+ ['Central binomials','000984',first(12,n=>choose(2*n,n)),4,4,'Take the middle entry of each even row of Pascal’s triangle.'],
+ // The slice drops 1 and 0. A term below 1 can never be matched.
+ ['Derangements','000166',grow([1,0],12,(a,n)=>(n-1)*(a[n-1]+a[n-2])).slice(2),6,2,'Count the arrangements of n objects that leave nothing in its own place.'],
+ ['Centered squares','001844',first(11,n=>n*n+(n+1)**2),2,6,'Add two neighboring squares. The result is a square tilted on its corner.'],
+ ['Octahedral','005900',range(10,n=>n*(2*n*n+1)/3),4,6,'Set two square pyramids base to base, one layer shorter than the other, so the middle layer is counted once.']
 ]
 // The one sequence the engine names rather than plays.
 //
@@ -277,7 +288,14 @@ const abilities=[
  ['Halve again','Apply 2 burn and gain a Double.',()=>({burn:2,double:1})],
  ['Cross-brace','Gain 1 block per card and draw 1.',n=>({block:n,draw:1})],
  ['Tight fit','Bank 3 block and reflect up to 3 blocked damage.',()=>({bank:3,reflect:3})],
- ['Three sides','Weaken by 1 and draw 1. With exactly three cards, draw 2 instead.',n=>({weak:1,draw:n===3?2:1})]
+ ['Three sides','Weaken by 1 and draw 1. With exactly three cards, draw 2 instead.',n=>({weak:1,draw:n===3?2:1})],
+  ['Nothing in common','Pierce armor and gain 1 block per card.',n=>({pierce:1,block:n})],
+  ['Sum of parts','Heal 2 HP and gain 2 block.',()=>({heal:2,block:2})],
+  ['Skip a term','Next cast gains 3 damage. Gain a Double.',()=>({echo:3,double:1})],
+  ['Middle of the row','Draw 2 cards and bank 2 block for next turn.',()=>({draw:2,bank:2})],
+  ['Out of place','Shatter all armor and weaken by 1 per pair of cards.',n=>({shatter:1,weak:Math.floor(n/2)})],
+  ['Tilted square','Gain 2 block and weaken the attack by 2.',()=>({block:2,weak:2})],
+  ['Two pyramids','Gain 3 block and bank 3 block for next turn.',()=>({block:3,bank:3})]
 ]
 function effects(cards,hits){
  let result={}
@@ -500,7 +518,6 @@ const mathRelics={
  cantor:['Cantor’s Dust','fire','Cast 3 or 6 terms to inflict 2 burn and gain a Shift.'],
  kepler:['Kepler’s Star','logo','Double the rewards from sequence identities.']
 }
-const gcd=(a,b)=>b?gcd(b,a%b):a
 const finalFloor=()=>state.stages||5
 const chapter=f=>f===1?0:f<=3?1:f<=5?2:3
 const regions=['Counting Gardens','Primeval Forest','Clockwork City','The Observatory']
@@ -761,7 +778,15 @@ const links=[
  [7,60,6,[3,6,10,15],'A polygon’s diagonal count is always one less than a triangular number. A hexagon has 9 = 10 − 1.','reflect',5],
  [61,6,-1,[],'A square number of tiles fits most snugly as a square. Nine tiles form a 3 × 3 block with half-border 6.','reflect',5],
  [61,46,-1,[],'Quarter-squares ask for the most area inside a border. Snug borders ask for the least border around an area.','bank',6],
- [62,43,-1,[],'A perimeter allows a triangle with three equal whole-number sides exactly when it is a multiple of three.','heal',2]
+ [62,43,-1,[],'A perimeter allows a triangle with three equal whole-number sides exactly when it is a multiple of three.','heal',2],
+ [63,1,-1,[],'For a prime p nothing below it shares a factor with it, so φ(p) = p − 1. That is why 4 and 6 appear here: they count the companions of 5 and 7.','weak',4],
+ [64,27,-1,[],'The abundant test is this sum with the number itself removed. σ(12) = 28 leaves 16, which overshoots 12. σ(6) = 12 leaves exactly 6, so 6 is perfect.','guard',7],
+ [65,0,-1,[],'Take every other Fibonacci number. 1, 3, 8, 21 are F(2), F(4), F(6) and F(8), and each is 3 times the last minus the one before.','echo',7],
+ [66,15,-1,[],'Catalan is the central binomial divided by n + 1. At n = 3 that is 20 ÷ 4 = 5.','redraw',1],
+ [67,18,-1,[],'Of the 24 arrangements of four objects, 9 leave nothing in place. The share settles near 1 in e.','shatter',1],
+ [6,68,2,[1,4,9,16],'Add neighboring squares and you get a square standing on its corner. 4 + 9 = 13, and 13 dots do make a tilted square.','guard',7],
+ [69,68,0,[1,6,19,44],'The gaps between octahedral numbers are the centered squares: 6 − 1 = 5, 19 − 6 = 13, 44 − 19 = 25.','bank',6],
+ [17,0,-1,[1,1,2,3,5],'Both open 1, 1, 2, 3, 5 and separate immediately after. There are 7 partitions of 5, but F(6) = 8.','draw',2]
 ]
 function chooseIdentity(hits,source){
  let prior=state.lastHits||[],found=[]
@@ -928,46 +953,26 @@ const SAVE_VERSION=5
 // while. It shares the first forty-three sequences and fifty-one links with this
 // one, then appended its own, so the same number names a different sequence there.
 // These are its extra entries in order, by A-number and by the pair each link
-// joined. Whatever this build does not have maps to nothing.
+// joined. All of them exist here, which `save-test` checks.
 const V4_SEQS=['000005','000010','000203','001906','000984','000166','005448','001844','005900']
 const V4_LINKS=[['000005','000040'],['000010','000040'],['000203','005101'],['001906','000045'],['000984','000108'],['000166','000142'],['005448','000217'],['000290','001844'],['005900','001844'],['000041','000045']]
 function fromV4(s){
  const at=id=>seqs.findIndex(x=>x[1]===id)
- const seq=i=>{let k=i==null?-1:i<43?i:at(V4_SEQS[i-43]);return k<0?null:k}
+ const seq=i=>i<43?i:at(V4_SEQS[i-43])
  const link=j=>{
   if(j<51)return j
-  let pair=V4_LINKS[j-51]?.map(at),k=pair?links.findIndex(l=>l[0]===pair[0]&&l[1]===pair[1]):-1
-  return k<0?null:k
+  let [a,b]=V4_LINKS[j-51].map(at)
+  return links.findIndex(l=>l[0]===a&&l[1]===b)
  }
- const all=(list,to)=>[...new Set((list||[]).map(to).filter(x=>x!=null))]
- for(let k of ['known','practiced'])if(meta[k])meta[k]=all(meta[k],seq)
- if(meta.links)meta.links=all(meta.links,link)
- for(let k of ['links','fired'])if(s[k])s[k]=all(s[k],link)
- for(let k of ['seen','named','lastHits'])if(s[k])s[k]=all(s[k],seq)
- for(let k of ['focus','tried','projected'])if(s[k]!=null)s[k]=seq(s[k])
- if(s.lens!=null){
-  let k=seq(s.lens)
-  // Clearing it lets initLens choose again. A spent Index stays spent.
-  s.lens=k;s.page=k==null?0:wrap(s.page||0,seqs[k][2].length)
- }
- // A lesson is a list somebody chose, so it is only topped up to stay playable.
- if(s.lesson){
-  s.lesson=all(s.lesson,seq)
-  for(let i=0;i<seqs.length&&s.lesson.length<LESSON_MIN;i++)if(seqGrade[i]<=s.tier&&!s.lesson.includes(i))s.lesson.push(i)
-  s.lesson.sort((a,b)=>a-b)
- }
- // A spell or a reward that no longer exists becomes another one, the scholar's
- // own first, so nobody comes back to a smaller spellbook.
- let gifts=s.gifts||[],spells=gifts.filter(g=>g.type==='pattern')
- let kept=all([...(s.patterns||[]),...spells.map(g=>g.id),s.alt],seq)
- let own=s.job==null?[]:draftPool(s.tier,s.job,s.lesson),pool=[...new Set([...own,...draftPool(s.tier,null,s.lesson)])].filter(i=>!kept.includes(i))
- const swap=i=>seq(i)??pool.shift()
- if(s.patterns)s.patterns=s.patterns.map(swap).filter(i=>i!=null)
- for(let g of spells){
-  g.id=swap(g.id)
-  if(g.id==null){g.type='vitality';delete g.id}
- }
- if(s.alt!=null){s.alt=swap(s.alt);if(s.alt==null)delete s.alt}
+ for(let k of ['known','practiced'])if(meta[k])meta[k]=meta[k].map(seq)
+ if(meta.links)meta.links=meta.links.map(link)
+ for(let k of ['links','fired'])if(s[k])s[k]=s[k].map(link)
+ for(let k of ['patterns','seen','named','lastHits','lesson'])if(s[k])s[k]=s[k].map(seq)
+ for(let k of ['focus','tried','projected','lens','alt'])if(s[k]!=null)s[k]=seq(s[k])
+ for(let g of s.gifts||[])if(g.type==='pattern')g.id=seq(g.id)
+ // A few lists are a different length here.
+ if(s.lens!=null)s.page=wrap(s.page||0,seqs[s.lens][2].length)
+ s.lesson?.sort((a,b)=>a-b)
 }
 function migrate(){
  let s=state
@@ -1018,12 +1023,12 @@ const levels={
 // exactly the old behaviour.
 const grades=[
  ['Elementary','Count, add and spot shapes. One way to cast, a six-card hand and twenty-three sequences.'],
- ['High school','Adds \u0394 Transform, algebra and solid shapes. Forty-two sequences.'],
- ['College','Adds Index mode, the Link Atlas and every specialization. Fifty-five sequences.'],
+ ['High school','Adds \u0394 Transform, algebra and solid shapes. Forty-three sequences.'],
+ ['College','Adds Index mode, the Link Atlas and every specialization. Fifty-nine sequences.'],
  ['Doctorate','The whole catalogue, including self-referential and sieve sequences, and no worked hints.']
 ]
 // One rating per entry, aligned by index with the table it grades.
-const seqGrade=[0,0,0,0,0,0,0,0,1,1,0,0,1,1,2,2,3,2,1,1,1,0,1,1,3,3,2,2,3,2,1,2,2,2,2,2,3,2,3,1,3,3,2,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0]
+const seqGrade=[0,0,0,0,0,0,0,0,1,1,0,0,1,1,2,2,3,2,1,1,1,0,1,1,3,3,2,2,3,2,1,2,2,2,2,2,3,2,3,1,3,3,2,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,2,3,1,2,3,2,3]
 const opGrade=[1,1,1,1,2,1,1,1,1,2,2,2]
 const goalGrade=[0,0,1,2,0,0,2,0,0,0,0,0]
 const perkGrade=[0,0,1,1,0,0,0,0,2,2,0,0]
@@ -1083,11 +1088,11 @@ const seqPool=(t=grade())=>{
 // at every tier its scholar can play. `school-test` holds that floor.
 const schools=[
  // Primes, powers, divisors and sieves.
- [1,2,10,24,26,27,28,29,30,31,32,35,43,44,45,49,50,51,57,58,59],
+ [1,2,10,24,26,27,28,29,30,31,32,35,43,44,45,49,50,51,57,58,59,63,64],
  // Recurrences, counting problems and sequences that describe themselves.
- [8,12,13,14,15,16,17,18,19,33,34,36,37,40,52,53,54,55,56],
+ [8,12,13,14,15,16,17,18,19,33,34,36,37,40,52,53,54,55,56,65,66,67],
  // Shapes, solids, dissections and lattice paths.
- [7,46,11,9,20,21,22,23,25,38,39,41,42,47,48,60,61,62]
+ [7,46,11,9,20,21,22,23,25,38,39,41,42,47,48,60,61,62,68,69]
 ]
 const schoolOf=i=>schools.findIndex(set=>set.includes(i))
 // What a scholar may equip or draft. No scholar means the whole tier, which is

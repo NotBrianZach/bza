@@ -63,8 +63,17 @@ const lessons=[
  ['Factors',1,'n = 2ᵏ × a(n), with a(n) odd','Twelve halves to 6 and then 3, so its odd part is 3. Seven is already odd and stays 7.','Every counting number is a power of two times its odd part, in exactly one way.',5],
  ['Geometry',1,'a(n) = n(n + 3) / 2','A square has 2 diagonals and a pentagon has 5. A hexagon has 6 corners with 3 diagonals each. Halving 18 gives 9.','Each corner joins to every corner except itself and its two neighbors. Halve the total because each diagonal has two ends.',7],
  ['Geometry',1,'a(n) = ⌈2√n⌉','Six squares fit in a 2 × 3 block. Its border is 10, so half the border is 5. A row of six would need 14.','The best shape stays as close to a square as it can.',6],
- ['Geometry',5,'Sides a ≤ b ≤ c with a + b > c','Perimeter 9 allows 1-4-4, 2-3-4 and 3-3-3, so the count is 3. Perimeter 10 allows only 2-4-4 and 3-3-4.','The two shorter sides must reach past the longest one. This is why a larger perimeter can allow fewer triangles.',43]
+ ['Geometry',5,'Sides a ≤ b ≤ c with a + b > c','Perimeter 9 allows 1-4-4, 2-3-4 and 3-3-3, so the count is 3. Perimeter 10 allows only 2-4-4 and 3-3-4.','The two shorter sides must reach past the longest one. This is why a larger perimeter can allow fewer triangles.',43],
+ ['Factors',1,'φ(n) counts the integers coprime to n','Of 1 through 8, the four values 1, 3, 5 and 7 share no factor with 8, so φ(8) = 4. Every even candidate fails on the shared 2.','A prime p shares no factor with anything below it, so φ(p) = p − 1 and the sequence jumps at every prime.',1],
+ ['Factors',1,'σ(n) sums the divisors of n','The divisors of 12 are 1, 2, 3, 4, 6 and 12, so σ(12) = 28. Taking 12 back off leaves 16. That is more than 12, so 12 is abundant.','A perfect number is the exact balance, where σ(n) − n equals n. The only four below ten thousand are 6, 28, 496 and 8128.',27],
+ ['Recurrences',1,'a(n) = 3a(n−1) − a(n−2)','From 3 and 8 the next term is 3 × 8 − 3 = 21, which is F(8).','Keeping every other term of a two-term rule leaves another two-term rule. Only the multipliers change.',0],
+ ['Counting',0,'a(n) = choose(2n, n)','Row 6 of Pascal’s triangle is 1, 6, 15, 20, 15, 6, 1. Its middle entry is 20, the number of ways to choose 3 objects from 6.','Divide by n + 1 and you get the Catalan numbers: 20 ÷ 4 = 5. The central binomials count every path. Catalan counts the paths that never cross the diagonal.',15],
+ ['Counting',2,'D(n) = (n − 1) × (D(n−1) + D(n−2))','Four letters go into four envelopes. Of the 24 ways, 9 put every letter in a wrong envelope.','Factorials count every arrangement. D(n) is always the nearest integer to n! ÷ e.',18],
+ ['Geometry',0,'a(n) = n² + (n + 1)²','A 2 × 2 square and a 3 × 3 square hold 4 + 9 = 13 dots. Those 13 dots also form a square standing on its corner.','Each term counts the grid points within n steps of a center. Every new ring adds four more dots than the last.',6],
+ ['Geometry',1,'a(n) = n(2n² + 1) / 3','A 4-layer square pyramid holds 30 and a 3-layer one holds 14. Set base to base they hold 44.','The gaps between octahedral numbers are the centered squares. Stack the layers in one direction instead and you get the square pyramids.',22]
 ]
+// A long list is cut where the sentence stops fitting on a phone.
+const listOf=(a,cap=8)=>a.length>cap?a.slice(0,cap).join(', ')+', …':a.join(', ')
 function reason(i,j){
  let a=seqs[i][2],x=a[j],p=a[j-1]??0,q=a[j-2]??0,r=a[j-3]??0,n=lessons[i][1]+j
  const sum=arr=>arr.join(' + ')+' = '+x
@@ -139,6 +148,13 @@ function reason(i,j){
  case 60:return 'A polygon with '+(n+3)+' sides has '+(n+3)+' × '+n+' / 2 = '+x+' diagonals.'
  case 61:{let w=Math.floor(x/2);return n+(n===1?' square fits':' squares fit')+' inside '+w+' × '+(x-w)+', and '+w+' + '+(x-w)+' = '+x+'.'}
  case 62:{let t=[];for(let u=1;3*u<=n;u++)for(let v=u;u+2*v<=n;v++)if(u+v>n-u-v)t.push(u+'-'+v+'-'+(n-u-v));return 'Perimeter '+n+' allows '+(t.length>12?t.length+' triangles, such as '+t.slice(-6).join(', '):t.join(', '))+'.'}
+ case 63:return n===1?'Only 1 is in range, so φ(1) = 1.':'From 1 to '+n+', these share no factor with '+n+': '+listOf(through(n,k=>gcd(n,k)===1))+'. That makes '+x+'.'
+ case 64:return n===1?'Only 1 divides 1, so the sum is 1.':[...proper(n),n].join(' + ')+' = '+x+(x===2*n?'. That is exactly twice '+n+', so '+n+' is perfect.':'')
+ case 65:return j?'3 × '+p+' − '+q+' = '+x+', which is Fibonacci number '+2*n+'.':'Start with Fibonacci number 2, which is 1.'
+ case 66:return n?'Choose '+n+' from '+2*n+' in '+x+' ways. This is the middle of row '+2*n+'.':'Row 0 of Pascal’s triangle is a single 1.'
+ case 67:return j?(n-1)+' × ('+p+' + '+q+') = '+x:'Two objects can only swap, so exactly one arrangement moves both.'
+ case 68:return n?n+'² + '+(n+1)+'² = '+n*n+' + '+(n+1)**2+' = '+x:'A single dot is the smallest tilted square.'
+ case 69:{let pyramid=k=>k*(k+1)*(2*k+1)/6;return n>1?'Pyramids of '+n+' and '+(n-1)+' layers, set base to base: '+pyramid(n)+' + '+pyramid(n-1)+' = '+x:'A single dot is the smallest octahedron.'}
  }
 }
 
@@ -150,11 +166,11 @@ function picture(i,j){
   let value=i===37?n:x, binary=bits(value)
   return '<div class="diagram"><div class="bits">'+[...binary].map((v,k)=>'<div class="'+(v==='1'?'lit':'')+'"><strong>'+v+'</strong><small>'+2**(binary.length-k-1)+'</small></div>').join('')+'</div><small>'+value+' in decimal · '+weight(value)+' set bit'+(weight(value)===1?'':'s')+' · place values below</small></div>'
  }
- if([6,7,9,11,20].includes(i)){
-  if(i===20){
+ if([6,7,9,11,20,68].includes(i)){
+  if(i===20||i===68){
    for(let u=-n;u<=n;u++)for(let v=-n;v<=n;v++){
-    let ring=Math.max(Math.abs(u),Math.abs(v),Math.abs(u+v))
-    if(ring<=n)dots.push([u+.5*v,v*Math.sqrt(3)/2,ring===n])
+    let ring=i===20?Math.max(Math.abs(u),Math.abs(v),Math.abs(u+v)):Math.abs(u)+Math.abs(v)
+    if(ring<=n)dots.push(i===20?[u+.5*v,v*Math.sqrt(3)/2,ring===n]:[u,v,ring===n])
    }
   }else{
    for(let y=0;y<n;y++)for(let z=0;z<(i===7?y+1:i===11?n+1:n);z++)
