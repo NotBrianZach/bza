@@ -458,6 +458,7 @@ dialog h2,.line section,.nums{overflow-wrap:anywhere}
 .scholarchoice b{font:700 19px var(--serif);color:#ffedbf}
 .scholarchoice strong{font-size:13px;color:#99e6ed}
 .scholarchoice small{color:#eee5fc;font-size:13px;line-height:1.4;margin:4px 0 8px}
+.scholarchoice .school b{font:600 13px var(--sans,inherit);color:var(--gold)}
 .scholarchoice em{margin-top:auto;color:var(--gold);font:600 13px var(--serif)}
 .scholarchoice:hover,.pickedjob{box-shadow:inset 0 0 0 1px #ffce74,0 0 14px #fbb54c30;border-color:#ffe3a4}
 .pickedjob em:before{content:'✓ '}

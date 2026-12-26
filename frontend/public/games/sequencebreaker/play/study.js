@@ -93,26 +93,15 @@ function labels(i,j,n,mark=true){
   return '<span class="'+(mark&&idx>=j&&idx<j+n?'selected':idx===j+n?'following':'')+'">'+x+'</span>'
  }).join('')+(end<a.length?'…':'')+'</div>'
 }
-// Which sequences need the "first matching stretch" caveat: the ones where some
-// stretch repeats as a MULTISET, so `handMatches` — which keeps only the first
-// position per signature — can point at an earlier occurrence than the one being
-// read. Derived rather than listed. It used to be the literal 24, 36, 37, which
-// named Recamán, Golomb and Binary weight and missed Padovan, whose opening 1, 1,
-// 1 makes {1,1} ambiguous on its second term; the two arithmetic functions
-// appended for the Arithmetician would have been missed the same way, and their
-// small repeated terms make almost every short window ambiguous.
-const ambiguous=seqs.map(([, ,a])=>{
- const seen=new Set()
- for(let j=0;j<a.length;j++)for(let n=2;n<=8&&j+n<=a.length;n++){
-  const key=signature(a.slice(j,j+n))
-  if(seen.has(key))return true
-  seen.add(key)
- }
- return false
-})
+// Whether these terms also sit somewhere else in the sequence. Read from the
+// terms, so a new sequence with repeated values needs no entry in a list.
+function repeats(i,j,n){
+ let a=seqs[i][2],key=signature(a.slice(j,j+n))
+ return a.some((_,k)=>k!==j&&k+n<=a.length&&signature(a.slice(k,k+n))===key)
+}
 function detailsFor(i,j,n){
  let a=seqs[i][2],offset=lessons[i][1]
- return labels(i,j,n)+'<div class="index">Term indices '+(offset+j)+'–'+(offset+j+n-1)+(ambiguous[i]?' · First matching stretch shown':'')+'</div>'+
+ return labels(i,j,n)+'<div class="index">Term indices '+(offset+j)+'–'+(offset+j+n-1)+(repeats(i,j,n)?' · First matching stretch shown':'')+'</div>'+
  (j+n<a.length?'<div class="next"><b>Next term · '+a[j+n]+'</b><small>'+reason(i,j+n)+'</small></div>':'<p>End of the included stretch. See the OEIS entry for more terms.</p>')
 }
 function lesson(i,pos){

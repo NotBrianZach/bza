@@ -151,7 +151,7 @@ function stage(){
   let [r,p,c]=s.gifts
   popup('Choose a reward',`<p>${foes[s.foe][0]} defeated. You found <b>${s.earned} gold</b>.${s.bonus?' Elite relic gained · '+relics[s.bonus][0]+'.':''}</p>
   ${reviewFight()}${btn('gift:0',r.id?relic(r.id):icon('heart')+'<section><b>Vitality</b><small>Gain 8 max HP and heal 8 HP.</small></section>','line item')}
-  ${p.type==='vitality'?btn('gift:1',icon('heart')+'<section><b>Vitality</b><small>Gain 8 max HP and heal 8 HP. You have learned every sequence in this catalogue.</small></section>','line item'):''}
+  ${p.type==='vitality'?btn('gift:1',icon('heart')+'<section><b>Vitality</b><small>Gain 8 max HP and heal 8 HP. You have learned every sequence open to you.</small></section>','line item'):''}
   ${[p.id,s.alt].filter(i=>i!=null).map((i,k)=>'<div class="draft">'+btn('gift:'+(k?4:1),icon('book')+'<section><b>Learn '+seqs[i][0]+'</b><small>'+joinTerms(seqs[i][2].slice(0,6))+' …</small><small>'+abilities[i][0]+' · '+abilities[i][1]+'</small></section>','line item')+btn('preview:'+i,'Study','link')+'</div>').join('')}
   ${btn('gift:2',icon(suits[c.k])+'<section><b>Add a '+c.v+' · '+suitnames[c.k]+'</b><small>Enhanced card with '+bonus(c)+' per cast.</small></section>','line item')}
   ${btn('gift:3','Skip and heal 6 HP','basic full')}`,'Floor '+s.floor+' cleared · '+s.hp+' / '+s.max+' HP',true)

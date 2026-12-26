@@ -63,16 +63,12 @@ function preparations(){
    (pendingCard?btn('prep:','Take no card','link'):'')
  }
  if(unlocked('pattern')){
-  // The scholar is passed explicitly: this list has to be the same list
-  // `newGame` will equip from, and the run has not started yet so there is no
-  // `state.job` for `seqPool` to default to. Switching scholar below therefore
-  // re-draws the shelf, and the pruning on the next line drops a ninth sequence
-  // that the newly chosen scholar cannot reach — the same rule the relic and the
-  // lesson already follow.
-  let pool=seqPool(pendingTier,pendingJob),start=pool.slice(0,8),extra=pool.slice(8)
+  // Same call `newGame` will make, so the shelf offers exactly what it accepts.
+  let start=pendingLesson?pendingLesson.slice(0,8):loadout(pendingTier,pendingJob,null)
+  let extra=draftPool(pendingTier,pendingJob,pendingLesson).filter(i=>!start.includes(i))
   // Nothing to offer when the complexity equips everything it has. Say so
   // rather than drawing an empty heading.
-  if(!extra.length)out+='<h3>Ninth sequence</h3><div class="levelhint">This complexity equips its whole catalogue already.</div>'
+  if(!extra.length)out+='<h3>Ninth sequence</h3><div class="levelhint">This scholar already opens with every sequence available to them here.</div>'
   else{
    if(pendingExtra!=null&&!extra.includes(pendingExtra))pendingExtra=null
    out+='<h3>Ninth sequence</h3><div class="levelhint">Start with one sequence beyond the usual eight.</div><div class="shelf">'+
@@ -148,9 +144,9 @@ function planRun(){
   pendingLesson=pendingLesson.filter(i=>seqGrade[i]<=pendingTier)
   if(pendingLesson.length<LESSON_MIN)pendingLesson=null
  }
- // The simulations clear this pairing on roughly one seed in fifteen. Say so
- // rather than hiding the combination.
- let extreme=pendingTier===0&&pendingLevel==='master'?'<small class="prize">Elementary on Master is a stunt run. The narrow catalogue leaves very little room against the final floors.</small>':''
+ // The best simulated policy wins this pairing 58% of the time, the lowest of any
+ // complexity on Master. A caution, then, and not a warning off.
+ let extreme=pendingTier===0&&pendingLevel==='master'?'<small class="prize">Elementary is the toughest complexity on Master. With no transforms or Index, you have fewer ways to rescue a bad hand.</small>':''
  let start=btn('begin','Start as '+scholars[pendingJob][0],'primary full')
  let boons=preparations()
  let warn=fresh||['won','lost'].includes(s.mode)?'':'<small class="prize">Starting a new expedition replaces your current run.</small>'

@@ -126,24 +126,24 @@ export default function SequencebreakerPage() {
           <tbody>
             <tr>
               <td>Elementary</td>
-              <td>11</td>
+              <td>23</td>
               <td>Numbers casts, Shift and Double. Six-card hand</td>
             </tr>
             <tr>
               <td>
                 <strong>High school</strong> (default)
               </td>
-              <td>22</td>
+              <td>42</td>
               <td>Δ Transform and eight recipes. Seven-card hand</td>
             </tr>
             <tr>
               <td>College</td>
-              <td>35</td>
+              <td>55</td>
               <td>Index mode, the Link Atlas, the last four recipes. Full interface</td>
             </tr>
             <tr>
               <td>Doctorate</td>
-              <td>43</td>
+              <td>63</td>
               <td>Self-referential and sieve sequences, Tetranacci and the Fibonacci powers. Worked goal hints withheld</td>
             </tr>
           </tbody>

@@ -30,11 +30,6 @@ const bits=n=>n.toString(2)
 const weight=n=>bits(n).replaceAll('0','').length
 const prime=n=>{if(n<2)return false;for(let k=2;k*k<=n;k++)if(n%k===0)return false;return true}
 const proper=n=>through(n-1,x=>n%x===0)
-// Hoisted here rather than left beside the relics that read it. The totient
-// entry needs it while `seqs` is being CONSTRUCTED, and a const declared four
-// hundred lines further down is in its temporal dead zone at that point — which
-// fails as a ReferenceError at load, not as a quietly wrong catalogue.
-const gcd=(a,b)=>b?gcd(b,a%b):a
 const factors=n=>{let a=[];for(let k=2;k<=n;k++)while(n%k===0){a.push(k);n/=k}return a}
 function happyPath(n){let a=[];while(!a.includes(n)&&n!==1){a.push(n);n=[...String(n)].reduce((s,x)=>s+x*x,0)}return [...a,n]}
 function luckyList(){
@@ -102,53 +97,29 @@ const seqs=[
  // here. Twelve terms is where the playable range ends — 144³ is already 2,985,984.
  ['Fibonacci cubed','056570',grow([1,1],12,(a,n)=>a[n-1]+a[n-2]).map(x=>x**3),3,5,'Cube each Fibonacci number.'],
  ['Fibonacci squared','007598',grow([1,1],16,(a,n)=>a[n-1]+a[n-2]).map(x=>x*x),2,6,'Square each Fibonacci number.'],
- // ── THE NINE SIGNATURE SEQUENCES ──────────────────────────────────────────
- //
- // APPENDED like everything above, and in scholar order: three for the
- // Arithmetician, three for the Analyst, three for the Geometer. `seqJob` below
- // is what reserves them; the grouping here is only so the table reads in the
- // same order as that one.
- //
- // Each trio is three gradings deep — one at High school, one at College, one at
- // Doctorate — so a specialization is visible from the second tier upward rather
- // than being a Doctorate-only flourish. Elementary gains none of them on
- // purpose: it is the tier that adds no mechanics, and a scholar lock is a
- // mechanic.
-
- // Arithmetician · arithmetic functions. Each is a COUNT taken of a number
- // rather than a number in its own right, which is the whole of what separates
- // this trio from Primes or Semiprimes: the terms do not grow, they report.
- ['Divisor count','000005',range(50,n=>proper(n).length+1),3,3,'Count every divisor of each successive integer, including 1 and the number itself.'],
- // `gcd` rather than a fresh Euclid inline: the relics already read the same
- // function, and the Coprime strike this trio belongs to is defined by it.
- ['Totient','000010',range(50,n=>through(n,x=>gcd(n,x)===1).length),5,2,'Count the integers from 1 to n that share no factor above 1 with n.'],
- // σ rather than the perfect numbers, which were written here first and taken out
- // again. A000396 is 6, 28, 496, 8128 and shares no window with anything in the
- // catalogue — `npm run overlap` reported it as the only isolated entry, undoing
- // the thing the previous catalogue pass existed to fix. It is also four terms
- // long, which is two quiz positions and no Index range to speak of.
- //
- // σ says the same thing and connects: 22 shared window keys across ten partners,
- // Totient and Abundant first among them. The perfect numbers are still in the
- // catalogue, as the knife edge σ(n) − n = n that this entry's lesson is about.
- ['Sum of divisors','000203',range(50,n=>[...proper(n),n].reduce((a,b)=>a+b,0)),4,6,'Add up every divisor of each successive integer, including 1 and the number itself.'],
-
- // Analyst · sequences obtained by operating on another sequence, which is the
- // same move the Chain rule pays for. Every one of the three is defined by what
- // it does to something else: take every other term, take the middle of a row,
- // take the arrangements that a factorial overcounts.
- ['Fibonacci bisection','001906',grow([1,3],12,(a,n)=>3*a[n-1]-a[n-2]),5,2,'Keep every other Fibonacci number. Each term is three times the last, minus the one before it.'],
- ['Central binomials','000984',first(12,n=>choose(2*n,n)),4,4,'Take the middle entry of each even row of Pascal’s triangle.'],
- // `.slice(2)` drops a(0) = 1 and a(1) = 0: the window index refuses terms below
- // 1, so the zero would contribute nothing and only shift every printed position.
- ['Derangements','000166',grow([1,0],12,(a,n)=>(n-1)*(a[n-1]+a[n-2])).slice(2),6,2,'Count the arrangements of n objects that leave nothing in its own place.'],
-
- // Geometer · three more figurate numbers, and all three are CENTERED or solid
- // rather than cornered. The existing shapes all grow from a corner; these grow
- // from a middle, which is a different picture of the same counting.
- ['Centered triangular','005448',first(10,n=>3*n*(n+1)/2+1),3,5,'Surround one central dot with triangles. Each new ring adds 3, then 6, then 9 dots.'],
- ['Centered squares','001844',first(11,n=>n*n+(n+1)**2),2,6,'Add two neighboring squares. The result is a square tilted on its corner.'],
- ['Octahedral','005900',range(10,n=>n*(2*n*n+1)/3),4,6,'Set two square pyramids base to base, one layer shorter than the other, so the middle layer is counted once.']
+ // Added so that every scholar has something left to draft below College. Chosen
+ // for small terms a starting deck can reach, since Elementary has no Index.
+ ['Threes','008585',range(27,n=>3*n),2,4,'Start at 3 and add 3 at each step.'],
+ ['Threes plus one','016777',first(27,n=>3*n+1),4,2,'Start at 1 and add 3 at each step.'],
+ ['Not threes','001651',through(60,n=>n%3>0),3,2,'Keep counting numbers that 3 does not divide.'],
+ ['Quarter-squares','002620',range(16,n=>Math.floor((n+1)**2/4)),2,4,'Find the largest whole-number rectangle inside a fixed half-perimeter. Its sides are equal or differ by one.'],
+ ['Centered triangles','005448',range(12,n=>3*n*(n-1)/2+1),4,4,'Start with one dot. Surround it with triangles of 3, 6, 9, … dots.'],
+ ['Spiral sides','008619',first(40,n=>Math.floor(n/2)+1),2,3,'Walk a square spiral outward. Use each side length twice, then make it 1 longer.'],
+ ['Squarefree','005117',through(80,n=>{for(let k=2;k*k<=n;k++)if(n%(k*k)===0)return false;return true}),3,2,'Keep numbers that no square above 1 divides.'],
+ ['Divisor counts','000005',range(60,n=>proper(n).length+1),2,3,'Count the divisors of each successive integer, including 1 and the number itself.'],
+ ['Prime gaps','001223',through(200,prime).map((p,k,a)=>a[k+1]-p).slice(0,-1),4,2,'Subtract each prime from the next prime.'],
+ ['Leonardo','001595',grow([1,1],35,(a,n)=>a[n-1]+a[n-2]+1),4,2,'Start with 1 and 1. Add the last two terms, then add 1.'],
+ ['Perrin','001608',grow([3,0,2],50,(a,n)=>a[n-2]+a[n-3]).slice(2),3,3,'Start with 3, 0, 2. Skip the newest term and add the two before it.'],
+ ['Narayana’s cows','000930',grow([1,1,1],50,(a,n)=>a[n-1]+a[n-3]),3,3,'Start with 1, 1, 1. Add the last term to the one three places back.'],
+ ['Powers plus one','000051',first(30,n=>2**n+1),5,2,'Add one to each power of two.'],
+ ['Fibonacci less one','000071',grow([1,2],36,(a,n)=>a[n-1]+a[n-2]+1),3,3,'Subtract one from each Fibonacci number.'],
+ // Second Elementary batch: three more each for the two scholars who play there.
+ ['Threes plus two','016789',first(27,n=>3*n+2),4,2,'Start at 2 and add 3 at each step.'],
+ ['Fours','008586',range(27,n=>4*n),2,5,'Start at 4 and add 4 at each step.'],
+ ['Odd parts','000265',range(60,n=>{while(n%2===0)n/=2;return n}),3,2,'Halve each counting number until the result is odd.'],
+ ['Polygon diagonals','000096',range(12,n=>n*(n+3)/2),4,3,'Count the diagonals of a square, a pentagon, a hexagon and so on.'],
+ ['Snug borders','027434',range(60,n=>Math.ceil(2*Math.sqrt(n))),2,3,'Pack unit squares into a shape with the shortest border. Record half of that border.'],
+ ['Triangle counts','005044',Array.from({length:50},(_,k)=>k+5).map(n=>Math.round(n*n/12)-Math.floor(n/4)*Math.floor((n+2)/4)),3,3,'Count the triangles with whole-number sides and a given perimeter. Start at perimeter 5.']
 ]
 // The one sequence the engine names rather than plays.
 //
@@ -164,16 +135,6 @@ const RECAMAN=(()=>{
  if(i<0)throw new Error('Recamán (A005132) is missing; resolveEffects.returnCard has nothing to walk')
  return i
 })()
-// The same move for the tables that name SEVERAL particular sequences — the
-// Geometer's shape list and the reservations — where writing one entry out long
-// hand per sequence would bury the list the table exists to state. Recamán keeps
-// its own block above because there is exactly one caller and the message can
-// therefore name the effect that silently stops working.
-function seqAt(id){
- const i=seqs.findIndex(s=>s[1]===id)
- if(i<0)throw new Error('A'+id+' is missing from the catalogue')
- return i
-}
 // A multiset key preserves repeated terms. Each hit stores its original OEIS position.
 const signature=values=>values.slice().sort((a,b)=>a-b).join(',')
 const windows=new Map()
@@ -190,9 +151,7 @@ seqs.forEach(([, ,a],i)=>{
 function matches(values){return windows.get(signature(values))||new Map()}
 const active=i=>state.patterns.includes(i)||state.focus===i
 function borrow(i){
- // The trial spell is the other way into an unequipped sequence, so it answers to
- // the same reservation the lens does.
- if(state.mode!=='battle'||!seqs[i]||!jobAllows(i)||state.focusUsed||state.patterns.includes(i))return
+ if(state.mode!=='battle'||!seqs[i]||state.focusUsed||state.patterns.includes(i))return
  state.focus=i===state.focus?null:i
 }
 function payoff(i,n){
@@ -211,12 +170,7 @@ function initLens(s){
  s.indexSpent??=false;s.page??=0
 }
 function useLens(i,page=0){
- // `jobAllows` and not `inPool`. The lens has always reached the whole catalogue
- // rather than the tier's slice of it — Index is itself a College feature, so a
- // Doctorate sequence seen through it is a glimpse ahead and not a leak — but a
- // reservation is about ownership, which has to hold wherever the sequence can
- // be reached. Pointing the lens at the Geometer's shapes is reaching them.
- if(!indexAvailable()||!seqs[i]||!jobAllows(i)||!Number.isInteger(page))return false
+ if(!indexAvailable()||!seqs[i]||!Number.isInteger(page))return false
  state.lens=i;state.page=wrap(page,seqs[i][2].length);state.indexMode=true
  return true
 }
@@ -304,23 +258,26 @@ const abilities=[
  // band instead of above it.
  ['Volume','Pierce armor and gain 2 block per term, up to 8.',n=>({pierce:1,block:Math.min(8,2*n)})],
  ['Area','Gain block equal to the number of terms, squared, up to 9.',n=>({block:Math.min(9,n*n)})],
- // The nine signature abilities, one per reserved sequence. Deliberately pitched
- // INSIDE the measured band rather than at its top: a scholar already pays for
- // these with the six sequences the other two reserve, and an exclusive ability
- // that also hit harder than every shared one would make the lock a reward
- // instead of a trade. Weighted at five cards they come out between 4.4 and 7.0
- // against a catalogue median of 4 and a maximum of 10 — so the trio sits in the
- // upper half, and the strongest of them, Nothing in common, is still behind
- // Volume, Area and Five points. Nothing here is the best ability in the game.
- ['Count the divisors','Weaken the attack by 1 and draw 1 per pair of cards.',n=>({weak:1,draw:Math.floor(n/2)})],
- ['Nothing in common','Pierce armor and gain 1 block per card.',n=>({pierce:1,block:n})],
- ['Sum of parts','Heal 2 HP and gain 2 block.',()=>({heal:2,block:2})],
- ['Skip a term','Next cast gains 3 damage. Gain a Double.',()=>({echo:3,double:1})],
- ['Middle of the row','Draw 2 cards and bank 2 block for next turn.',()=>({draw:2,bank:2})],
- ['Out of place','Shatter all armor and weaken by 1 per pair of cards.',n=>({shatter:1,weak:Math.floor(n/2)})],
- ['Ring of three','Gain 1 block per card and reflect up to 3 blocked damage.',n=>({block:n,reflect:3})],
- ['Tilted square','Gain 4 block and weaken the attack by 1.',()=>({block:4,weak:1})],
- ['Two pyramids','Gain 3 block and bank 3 block for next turn.',()=>({block:3,bank:3})]
+ ['Third beat','Weaken by 1 and bank 1 block per card for next turn.',n=>({weak:1,bank:n})],
+ ['Carry one','Gain a Shift and add 2 damage to your next cast.',()=>({shift:1,echo:2})],
+ ['Leave a remainder','Apply 2 burn and draw 1.',()=>({burn:2,draw:1})],
+ ['Best fit','Gain 1 block per card. Your next cast gains 3 block.',n=>({block:n,guard:3})],
+ ['Three fronts','Reflect up to 4 blocked damage and bank 2 block.',()=>({reflect:4,bank:2})],
+ ['Turn the corner','Draw 1 and gain a Redraw.',()=>({draw:1,redraw:1})],
+ ['No repeats','Draw 1 and add 2 damage to your next cast.',()=>({draw:1,echo:2})],
+ ['Full accounting','Bank block equal to the largest value played (max 7).',(n,c)=>({bank:Math.min(7,Math.max(...c.map(x=>x.v)))})],
+ ['Mind the gap','Pierce armor and draw 1.',()=>({pierce:1,draw:1})],
+ ['Plus one','Next cast gains 1 damage per card in this one (max 5).',n=>({echo:Math.min(5,n)})],
+ ['Prime witness','Weaken by 2 and add 1 damage to your next cast.',()=>({weak:2,echo:1})],
+ ['Growing herd','Draw 1 and earn 2 gold.',()=>({draw:1,gold:2})],
+ ['End bits','Apply 2 burn and add 2 damage to your next cast.',()=>({burn:2,echo:2})],
+ ['Running tally','Bank 4 block and gain a Shift.',()=>({bank:4,shift:1})],
+ ['Two left over','Next cast gains 2 damage and 2 block.',()=>({echo:2,guard:2})],
+ ['Four square','Gain 4 block and weaken by 1.',()=>({block:4,weak:1})],
+ ['Halve again','Apply 2 burn and gain a Double.',()=>({burn:2,double:1})],
+ ['Cross-brace','Gain 1 block per card and draw 1.',n=>({block:n,draw:1})],
+ ['Tight fit','Bank 3 block and reflect up to 3 blocked damage.',()=>({bank:3,reflect:3})],
+ ['Three sides','Weaken by 1 and draw 1. With exactly three cards, draw 2 instead.',n=>({weak:1,draw:n===3?2:1})]
 ]
 function effects(cards,hits){
  let result={}
@@ -401,13 +358,9 @@ const bosses=[5,10,11,12,13,14,15],isBoss=f=>bosses.includes(f)
 // `isBoss` reader already handles them, and only the pool has to know.
 const secrets=[14,15]
 const isSecret=f=>secrets.includes(f)
-// Atlas links in one run that summon the Nameless Ordinal. Set above what the
-// strongest simulated policy averages, so it is a target rather than a
-// by-product. That average moves whenever the Atlas gains edges: it was 9.4 at
-// forty-nine links and is 10.1 at sixty-one (adapt policy, 150 seven-floor runs per
-// mode at College). Still clear of twelve, but the margin is now one and a half
-// links — the next batch of edges is the one that has to re-measure this rather
-// than assume it. See `revealed`.
+// Atlas links in one run that summon the Nameless Ordinal. Set above the 9.4
+// that the strongest simulated policy averages, so it is a target rather than
+// a by-product. See `revealed`.
 const SECRET_LINKS=12
 // Boss health on the seven-floor journey, which does not use `foes[f][1]` — that
 // column is the five-stage figure and is far too low for a final floor. A boss
@@ -533,22 +486,10 @@ const transforms=[
  ['Δ²','Second differences','Take successive gaps twice.',a=>a.slice(2).map((x,i)=>x-2*a[i+1]+a[i])],
  ['÷','Neighbor ratios','Divide each value after the first by the one before it.',a=>a.slice(1).map((x,i)=>x/a[i])]
 ]
-// What Tessellation counts as a shape. Hoisted out of `addMath` and named,
-// because it was a bare literal inside a conditional and the Geometer's three
-// reserved sequences are all shapes — a reservation that did not also extend
-// this list would hand the Geometer exclusive access to three sequences their
-// own talent ignores. Matched to the Geometry family in `lessons.js`, with the
-// Lazy caterer deliberately absent: it counts regions cut by lines rather than
-// dots arranged in a figure, and it has never been in this list.
-//
-// Cannot be derived from `lessons[i][0]==='Geometry'` even though that is where
-// the labels live: lessons.js loads AFTER engine.js, so a const computed from it
-// here would read an undeclared binding.
-const SHAPES=['000290','000217','000326','002378','003215','000578','000330','000292','005448','001844','005900'].map(seqAt)
 const scholars=[
- ['Arithmetician','Coprime strike','When the smallest and largest values share no factor above 1, deal 3 extra damage and pierce armor.',1],
+ ['Arithmetician','Coprime strike','When the smallest and largest values share no factor above 1, deal 3 extra damage, pierce armor and gain 3 block (2 at Elementary, 6 from College up).',1],
  ['Analyst','Chain rule','Start with two extra transforms per fight. Each transformed cast draws a card and banks 3 block.',6],
- ['Geometer','Tessellation','Play a shape such as Squares or Triangular to gain 4 block and reflect up to 4 blocked damage.',7]
+ ['Geometer','Tessellation','Play a shape such as Squares or Triangular to gain 4 block (6 at High school) and reflect up to 4 blocked damage.',7]
 ]
 const mathRelics={
  newton:['Newton’s Prism','gem','One more transform per battle. Differences and second differences inflict 4 burn.'],
@@ -559,6 +500,7 @@ const mathRelics={
  cantor:['Cantor’s Dust','fire','Cast 3 or 6 terms to inflict 2 burn and gain a Shift.'],
  kepler:['Kepler’s Star','logo','Double the rewards from sequence identities.']
 }
+const gcd=(a,b)=>b?gcd(b,a%b):a
 const finalFloor=()=>state.stages||5
 const chapter=f=>f===1?0:f<=3?1:f<=5?2:3
 const regions=['Counting Gardens','Primeval Forest','Clockwork City','The Observatory']
@@ -792,47 +734,34 @@ const links=[
  // Fibonacci squared is the bridge between the squares and the recurrences.
  [42,6,-1,[1,4,9,25],'Squaring Fibonacci lands on squares of its own terms: 1, 4, 9 and 25 are all perfect squares, but 16 is missing because 4 is not a Fibonacci number.','reflect',6],
  [42,0,-1,[],'Two neighbouring Fibonacci squares do not add to the next one. What does hold is that F(n−1) × F(n+1) differs from F(n)² by exactly 1, alternating in sign.','echo',6],
- // ── THE NINE RESERVED SEQUENCES ───────────────────────────────────────────
- //
- // At least one edge each, because `expedition-test` closes the Atlas over the
- // links from Fibonacci and demands the closure cover the catalogue: a sequence
- // with no edge is one no amount of exploring can reach. Every edge joins a
- // reserved sequence to a SHARED one rather than to another reservation, so each
- // trio hangs off the open catalogue and a scholar can reach all three of theirs.
- //
- // Each partner is the sequence the reservation is actually about. The
- // Arithmetician's three are all functions OF a number, so each one links to the
- // family it reports on.
- [43,1,-1,[2,2,3,2],'A prime is exactly a number with two divisors, so every prime contributes a 2 here. The 3s mark the squares of primes, which have 1, p and p² and nothing else.','draw',2],
- [44,1,-1,[2,4,2,6],'For a prime p nothing below it shares a factor with it, so φ(p) = p − 1. That is why 4 and 6 appear here: they count the companions of 5 and 7.','weak',4],
- [45,27,-1,[12,28,14,24],'The abundant test is this sum with the number itself removed. σ(12) = 28, so 12 has 16 in proper divisors and overshoots; σ(6) = 12 leaves exactly 6 and makes it perfect.','guard',7],
- // The Analyst's three each sit one operation away from a sequence already here,
- // and the link is that operation.
- [46,0,-1,[1,3,8,21],'Take every other Fibonacci number and the two-term rule becomes a three-term one: each is 3 times the last minus the one before. 1, 3, 8, 21 are F(2), F(4), F(6) and F(8).','echo',7],
- [47,15,-1,[1,2,6,20],'Catalan is the central binomial divided by n + 1. At n = 3 that is 20 ÷ 4 = 5, which is why these two run parallel and never meet again after 1 and 2.','redraw',1],
- [48,18,-1,[1,2,9,44],'Of the 24 arrangements of four objects, 9 leave nothing in place. Derangements are the share of a factorial that fixes nothing, and the ratio settles near 1 in e.','shatter',1],
- // The Geometer's three, and two of these are genuine transforms with witnesses
- // taken from `tools/overlap.cjs` rather than illustrations:
- //
- //   ⊕ over 1, 4, 9, 16  →  5, 13, 25   (squares to centered squares)
- //   Δ over 1, 6, 19, 44  →  5, 13, 25  (octahedral to centered squares)
- //
- // The second is the reason the octahedral entry earns its place: the gaps
- // between its layers ARE the tilted squares, which is the same fact as two
- // pyramids sharing a base.
- [49,7,-1,[1,4,10,19],'Three triangles around one central dot: 3T(n) + 1. At n = 3 that is 3 × 6 + 1 = 19, and the ring that was just added holds 9 dots.','reflect',5],
- [6,50,2,[1,4,9,16],'Add neighbouring squares and you get a square standing on its corner. 4 + 9 = 13, and 13 dots do make a tilted square.','guard',7],
- [51,50,0,[1,6,19,44],'The gaps between octahedral layers are the centered squares: 6 − 1 = 5, 19 − 6 = 13, 44 − 19 = 25. That is the tilted square each new shell adds.','bank',6],
- // Partitions' second edge, and a fix for a gap that predates the reservations.
- // Until now it had exactly ONE — to Bell, which is a Doctorate entry — so at
- // College the Atlas drew Partitions with no branches at all. `expedition-test`
- // closes the graph over the WHOLE catalogue and so never saw it; the per-tier
- // closure `reserved-test` now asserts is what found it.
- //
- // Fibonacci is the right partner and the witness was already in the overlap
- // report: ten shared window keys, the longest being this one. Both sequences
- // open 1, 1, 2, 3, 5 and part at the next term, which is the lesson.
- [17,0,-1,[1,1,2,3,5],'Both open 1, 1, 2, 3, 5 and separate immediately after: there are 7 partitions of 5 but F(5) = 8. A staircase splits by its last stride into two independent counts; a partition of 5 has no such split, and one of the eight goes missing.','draw',2]
+ [3,43,-1,[],'Take every third counting number: 3, 6, 9, 12.','draw',1],
+ [43,44,7,[3,6,9,12],'Add one to a multiple of three. The remainder on division by three is now 1.','weak',4],
+ [43,45,-1,[],'Every counting number is either a multiple of three or not. Together these two sequences cover them all.','burn',4],
+ [48,3,-1,[],'A square spiral uses every counting number as a side length, twice each: 1, 1, 2, 2, 3, 3.','shift',1],
+ [46,48,0,[1,2,4,6,9],'Growing the best rectangle adds a strip along its longer side. Those strips are the sides of a square spiral.','bank',6],
+ [46,6,-1,[],'Every second quarter-square is a square. In 1, 2, 4, 6, 9, 12, 16 the squares are 1, 4, 9 and 16.','reflect',5],
+ [47,43,0,[1,4,10,19],'Each new triangle around the center has 3 more dots than the last.','echo',6],
+ [47,7,-1,[],'A centered triangle is three copies of a triangular number around one dot. For example, 19 = 3 × 6 + 1.','guard',6],
+ [49,1,-1,[],'A prime has no square factor above 1, so every prime is squarefree. Products of different primes, such as 6, also qualify.','draw',2],
+ [49,30,-1,[],'Composites can go either way. 10 = 2 × 5 is squarefree, but 12 contains 2².','guard',6],
+ [50,1,-1,[],'A number is prime exactly when its divisor count is 2.','echo',5],
+ [50,6,-1,[],'Divisors pair up unless one is its own partner, so the count is odd only for squares. 9 has 1, 3 and 9.','reflect',5],
+ [1,51,0,[2,3,5,7,11],'Subtract neighboring primes. After the first gap of 1, every gap is even.','burn',4],
+ [52,0,-1,[],'Each Leonardo number is twice a Fibonacci number, less one. For example, 15 = 2 × 8 − 1.','echo',6],
+ [53,25,-1,[],'Perrin and Padovan share a rule and differ only in their starting terms.','weak',3],
+ [53,1,-1,[],'When p is prime, p divides the Perrin number at position p. Position 7 holds 7 and position 11 holds 22.','draw',2],
+ [54,0,-1,[],'Fibonacci adds the term two places back. Narayana’s cows wait one year longer and add the term three places back.','guard',6],
+ [2,55,7,[1,2,4,8],'Add one to a power of two. Above 2, its binary form has a 1 at each end and zeros between.','burn',5],
+ [0,56,6,[2,3,5,8],'Subtract one from a Fibonacci number. The result is a running total of the Fibonacci numbers.','bank',6],
+ [44,57,7,[1,4,7,10],'Add one to a number that leaves remainder 1 on division by three. The remainder becomes 2.','echo',5],
+ [57,43,7,[2,5,8,11],'Add one to a number that leaves remainder 2 on division by three. The leftover pair becomes a full group.','weak',4],
+ [4,58,5,[2,4,6,8],'Doubling an even number gives a multiple of four.','guard',6],
+ [59,5,-1,[],'Halving stops at an odd number, so every odd part is odd. An odd number is already its own odd part.','draw',2],
+ [59,2,-1,[],'The odd part of a power of two is 1. For example, 8 halves to 4, 2 and then 1.','burn',4],
+ [7,60,6,[3,6,10,15],'A polygon’s diagonal count is always one less than a triangular number. A hexagon has 9 = 10 − 1.','reflect',5],
+ [61,6,-1,[],'A square number of tiles fits most snugly as a square. Nine tiles form a 3 × 3 block with half-border 6.','reflect',5],
+ [61,46,-1,[],'Quarter-squares ask for the most area inside a border. Snug borders ask for the least border around an area.','bank',6],
+ [62,43,-1,[],'A perimeter allows a triangle with three equal whole-number sides exactly when it is a multiple of three.','heal',2]
 ]
 function chooseIdentity(hits,source){
  let prior=state.lastHits||[],found=[]
@@ -850,9 +779,15 @@ function addMath(m,cards,source=[]){
  let s=state,a=m.nums,n=a.length,lo=a[0],hi=a[n-1],notes=m.notes=[],fx=m.fx
  const give=(k,v)=>fx[k]=(fx[k]||0)+v
  let common=gcd(lo,hi)
- if(s.job===0&&common===1){m.dmg+=3;fx.pierce=1;notes.push('Coprime strike · +3 damage and pierce')}
+ // The block is what keeps this scholar level on Master. In balance.cjs, raising
+ // the damage to 5 instead changed almost nothing: they were running out of health.
+ // The amount follows complexity because the gap did. Against the other scholars
+ // on Master, 3 was too much at Elementary and too little once Index opens.
+ if(s.job===0&&common===1){let b=[2,3,6,6][grade()];m.dmg+=3;m.block+=b;fx.pierce=1;notes.push('Coprime strike · +3 damage, +'+b+' block and pierce')}
  if(s.job===1&&m.trans){give('draw',1);give('bank',3);notes.push('Chain rule · Draw 1 and bank 3')}
- if(s.job===2&&m.hits.some(i=>SHAPES.includes(i))){m.block+=4;give('reflect',4);notes.push('Tessellation · +4 block and 4 reflect')}
+ // High school gets 6. There the Geometer won 64 of 120 simulated Master runs
+ // against 76 and 114.
+ if(s.job===2&&m.hits.some(i=>[6,7,9,11,20,21,22,23,46,47,48,60,61,62].includes(i))){let b=grade()===1?6:4;m.block+=b;give('reflect',4);notes.push('Tessellation · +'+b+' block and 4 reflect')}
  if(has('euclid')&&common>1){give('bank',5);notes.push('Euclid · GCD '+common)}
  if(has('gauss')&&new Set(a.map(x=>x%7)).size<n){give('weak',3);notes.push('Gauss · Equal residues')}
  if(has('cantor')&&[3,6].includes(n)){give('burn',2);give('shift',1);notes.push('Cantor · '+n+' terms')}
@@ -880,12 +815,7 @@ function addMath(m,cards,source=[]){
 function castPreview(cards,spec){
  let s=state
  if(!spec)return match(cards)
- // A transform names its target outright instead of discovering it through
- // `active`, so this is the third and last door into a sequence the run has not
- // equipped — alongside the lens and the trial spell — and the reservation has to
- // be checked at all three. `transformChoices` enumerates targets straight out of
- // the window map and gets its filtering from here.
- if(!s.charges||cards.length<2||!transforms[spec.op]||!opPool().includes(spec.op)||!jobAllows(spec.target))return null
+ if(!s.charges||cards.length<2||!transforms[spec.op]||!opPool().includes(spec.op))return null
  let input=cards.map(c=>c.v).sort((a,b)=>a-b),out=transforms[spec.op][3](input)
  let j=matches(out).get(spec.target)
  if(j==null)return null
@@ -917,6 +847,10 @@ function suitBonus(m,cards){
 }
 function finishCast(m,cards,source=[]){
  let s=state
+ // Block from an ability is ordinary block for this cast, so it joins the total
+ // here, where numbers and transforms meet. It stays in `fx` only so the effect
+ // line can name it: `resolveEffects` must not pay it a second time.
+ m.block+=m.fx.block||0
  addMath(m,cards,source)
  let fx=m.fx,answer=m.counter=counter(m.nums,cards,m)
  if(answer){
@@ -956,36 +890,17 @@ function recharge(s=state){
  // complexity decision and not a difficulty one.
  return Math.max(1,2+(s.job===1?2:0)+(s.relics.includes('newton')?1:0)+ascSum('charge',s.asc||0))
 }
-// Make an equipped loadout legal for a scholar who did not choose it.
-//
-// Two callers, and they are the same situation reached from different sides:
-// `adventurer` when a scholar is claimed from the battle screen partway through
-// floor one, after `newGame` has already equipped eight sequences; and `migrate`
-// when a run saved before the existing-sequence reservations is loaded. Either
-// way `state.patterns` is holding something this scholar may not cast.
-//
-// Swapped for the first in-pool entry that is not already equipped, rather than
-// dropped. `state.patterns.length` is what several floor goals are measured
-// against, so a run that quietly continued with seven would read as a permanent
-// attack penalty rather than as a repair. The `filter` is the last resort for a
-// pool too small to refill from, which `reserved-test` shows cannot happen at any
-// tier — eight is the floor and the narrowest scholar pool is eleven.
-//
-// The lens moves too, since `useLens` would now refuse to move it back.
-function reseat(s=state,job=s.job){
- if(!s.patterns?.some(i=>!jobAllows(i,job)))return false
- let open=seqPool(s.tier??GRADE_DEFAULT,job).filter(i=>!s.patterns.includes(i))
- s.patterns=s.patterns.map(i=>jobAllows(i,job)?i:open.shift()).filter(i=>i!=null)
- if(!jobAllows(s.lens,job)){s.lens=null;initLens(s)}
- return true
-}
 function adventurer(job){
  let s=state
  if(s.job!=null||!scholars[job]||!jobPool().includes(job))return
  s.job=job;s.charges=recharge(s);s.stages??=5
- // Before the block below picks this scholar's own starting sequence, so a reseat
- // cannot overwrite the opening lens they were just promised.
- reseat(s,job)
+ // A scholar chosen after the run was dealt. Before the first cast the opening
+ // loadout is re-dealt from their school; later on the player keeps what they
+ // have learned and only the drafts change.
+ if(s.school==null){
+  s.school=job
+  if(!s.castsMade&&s.floor===1)s.patterns=loadout()
+ }
  if(canIndex()&&s.castsMade===0&&s.turn===1&&s.floor===1){
   s.lens=scholars[job][3];s.page=0
   s.indexMode=true;s.preferIndex=true
@@ -1008,16 +923,52 @@ function adventurer(job){
 //
 // So: the number exists before it is needed, which is the only time it can be
 // added for free. Version 1 is implicit — any save written before this field.
-//
-// ── VERSION 4 IS THE CASE THE PARAGRAPH ABOVE WAS WRITTEN FOR ─────────────
-//
-// Reserving four sequences that were already in the catalogue re-interprets
-// `state.patterns`, which is present in every save and looks perfectly valid:
-// an eight-entry array of catalogue indices. What changed is whether a
-// particular entry is legal FOR THIS RUN'S SCHOLAR, and no default can express
-// that — `s.patterns ??= …` does nothing when the field is there. Hence a
-// version, and the repair in `migrate` keyed on it.
-const SAVE_VERSION=4
+const SAVE_VERSION=5
+// Version 4 was written by a different build, which aireadalong.com served for a
+// while. It shares the first forty-three sequences and fifty-one links with this
+// one, then appended its own, so the same number names a different sequence there.
+// These are its extra entries in order, by A-number and by the pair each link
+// joined. Whatever this build does not have maps to nothing.
+const V4_SEQS=['000005','000010','000203','001906','000984','000166','005448','001844','005900']
+const V4_LINKS=[['000005','000040'],['000010','000040'],['000203','005101'],['001906','000045'],['000984','000108'],['000166','000142'],['005448','000217'],['000290','001844'],['005900','001844'],['000041','000045']]
+function fromV4(s){
+ const at=id=>seqs.findIndex(x=>x[1]===id)
+ const seq=i=>{let k=i==null?-1:i<43?i:at(V4_SEQS[i-43]);return k<0?null:k}
+ const link=j=>{
+  if(j<51)return j
+  let pair=V4_LINKS[j-51]?.map(at),k=pair?links.findIndex(l=>l[0]===pair[0]&&l[1]===pair[1]):-1
+  return k<0?null:k
+ }
+ const all=(list,to)=>[...new Set((list||[]).map(to).filter(x=>x!=null))]
+ for(let k of ['known','practiced'])if(meta[k])meta[k]=all(meta[k],seq)
+ if(meta.links)meta.links=all(meta.links,link)
+ for(let k of ['links','fired'])if(s[k])s[k]=all(s[k],link)
+ for(let k of ['seen','named','lastHits'])if(s[k])s[k]=all(s[k],seq)
+ for(let k of ['focus','tried','projected'])if(s[k]!=null)s[k]=seq(s[k])
+ if(s.lens!=null){
+  let k=seq(s.lens)
+  // Clearing it lets initLens choose again. A spent Index stays spent.
+  s.lens=k;s.page=k==null?0:wrap(s.page||0,seqs[k][2].length)
+ }
+ // A lesson is a list somebody chose, so it is only topped up to stay playable.
+ if(s.lesson){
+  s.lesson=all(s.lesson,seq)
+  for(let i=0;i<seqs.length&&s.lesson.length<LESSON_MIN;i++)if(seqGrade[i]<=s.tier&&!s.lesson.includes(i))s.lesson.push(i)
+  s.lesson.sort((a,b)=>a-b)
+ }
+ // A spell or a reward that no longer exists becomes another one, the scholar's
+ // own first, so nobody comes back to a smaller spellbook.
+ let gifts=s.gifts||[],spells=gifts.filter(g=>g.type==='pattern')
+ let kept=all([...(s.patterns||[]),...spells.map(g=>g.id),s.alt],seq)
+ let own=s.job==null?[]:draftPool(s.tier,s.job,s.lesson),pool=[...new Set([...own,...draftPool(s.tier,null,s.lesson)])].filter(i=>!kept.includes(i))
+ const swap=i=>seq(i)??pool.shift()
+ if(s.patterns)s.patterns=s.patterns.map(swap).filter(i=>i!=null)
+ for(let g of spells){
+  g.id=swap(g.id)
+  if(g.id==null){g.type='vitality';delete g.id}
+ }
+ if(s.alt!=null){s.alt=swap(s.alt);if(s.alt==null)delete s.alt}
+}
 function migrate(){
  let s=state
  // Absent means version 1, which is every save written before the field existed.
@@ -1027,6 +978,7 @@ function migrate(){
  // Complexity predates nothing: a save without it kept Index and the Atlas.
  s.tier??=GRADE_DEFAULT
  s.seed??=0
+ if(s.v===4)fromV4(s)
  if(s.rng)setSeed(s.rng)
  // Ascension arrived at version 3. A run in progress from before it is a run at
  // rung 0, which is every run the game used to have — so the default is the old
@@ -1048,14 +1000,6 @@ function migrate(){
  s.had??=unlockIds()
  initLens(s);s.stages??=5;s.charges??=recharge(s);s.fired??=[];s.lastHits??=[]
  meta.links??=[];s.links??=[];s.weaves??=0
- // Version 4 reserved four sequences that were already in the catalogue, so a run
- // saved before it can be holding one its scholar may no longer cast. Repaired
- // rather than refused: the alternative is discarding the save, and the fix is
- // exactly the swap `adventurer` already performs when a scholar is claimed
- // mid-floor-one. Guarded on the version rather than run unconditionally, because
- // after the repair a legal save is indistinguishable from one that never needed
- // it, and re-running the scan every load would be work with no question behind it.
- if(s.v<4&&s.job!=null)reseat(s)
  // Stamped last, so anything added above can still see the version it arrived as.
  s.v=SAVE_VERSION
 }
@@ -1073,20 +1017,13 @@ const levels={
 // Master. Saves made before complexity existed default to College, which is
 // exactly the old behaviour.
 const grades=[
- ['Elementary','Count, add and spot shapes. One way to cast, a six-card hand and eleven sequences.'],
- // Counted as "the catalogue, of which N are reserved" rather than as a
- // per-scholar total, because the reservations are not evenly graded and the
- // per-scholar figure differs by one between scholars at High school. A single
- // number that is right for two scholars and wrong for the third is worse than
- // naming the catalogue and the lock separately.
- ['High school','Adds \u0394 Transform, algebra, solid shapes and the first sequences reserved to a scholar. Twenty-five sequences, four of them reserved.'],
- ['College','Adds Index mode, the Link Atlas and every specialization. Forty-one sequences, nine of them reserved.'],
- ['Doctorate','The whole catalogue, including self-referential and sieve sequences, and no worked hints. Fifty-two sequences, twelve reserved \u2014 four to each scholar.']
+ ['Elementary','Count, add and spot shapes. One way to cast, a six-card hand and twenty-three sequences.'],
+ ['High school','Adds \u0394 Transform, algebra and solid shapes. Forty-two sequences.'],
+ ['College','Adds Index mode, the Link Atlas and every specialization. Fifty-five sequences.'],
+ ['Doctorate','The whole catalogue, including self-referential and sieve sequences, and no worked hints.']
 ]
 // One rating per entry, aligned by index with the table it grades.
-const seqGrade=[0,0,0,0,0,0,0,0,1,1,0,0,1,1,2,2,3,2,1,1,1,0,1,1,3,3,2,2,3,2,1,2,2,2,2,2,3,2,3,1,3,3,2,
- // The nine signature sequences, one trio per scholar and one grading per depth.
- 1,2,3, 1,2,3, 1,2,3]
+const seqGrade=[0,0,0,0,0,0,0,0,1,1,0,0,1,1,2,2,3,2,1,1,1,0,1,1,3,3,2,2,3,2,1,2,2,2,2,2,3,2,3,1,3,3,2,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0]
 const opGrade=[1,1,1,1,2,1,1,1,1,2,2,2]
 const goalGrade=[0,0,1,2,0,0,2,0,0,0,0,0]
 const perkGrade=[0,0,1,1,0,0,0,0,2,2,0,0]
@@ -1124,106 +1061,64 @@ const handLimit=()=>grade()>0?8:7
 // is that floor and `lessonOf` refuses anything under it.
 const LESSON_MIN=8
 const lessonSet=()=>state?.lesson||null
-
-// ===== Reserved sequences =====
-//
-// A third axis over the catalogue, and the only one that is not about depth.
-// Complexity decides how FAR DOWN the catalogue reaches; a lesson decides which
-// slice of it a class is working on; a reservation decides WHOSE it is.
-//
-// `null` means the shared catalogue, and most of it still is.
-//
-// ── WHY AN EXISTING SEQUENCE CAN BE RESERVED, AND WHAT IT COSTS ───────────
-//
-// The first nine reservations were all entries appended for them, deliberately:
-// `state.patterns` is a SAVED field, so reserving a sequence already in the
-// catalogue can leave a run loaded from disk holding a spell it is no longer
-// allowed to cast. That is a real cost and not a reason to refuse — it is a
-// migration, and `SAVE_VERSION` exists for precisely the change that
-// re-interprets a field already present and looking valid. `migrate` repairs
-// those runs; `reserved-test` loads a version-3 save holding a barred spell and
-// checks it comes back legal and still eight sequences long.
-//
-// So four existing entries are reserved too, one per scholar, each completing
-// the set its trio started rather than taking a staple away:
-//
-//   Abundant          → Arithmetician   the fourth reading of the divisors of n
-//   Fibonacci squared → Analyst         another sequence derived from one here
-//   Hex rings         → Geometer        the third centered polygon
-//
-// Four constraints decide what is eligible, and `reserved-test` enforces each:
-//
-//   · NOT in the opening eight. `newGame` equips `seqPool(…).slice(0,8)`, so
-//     reserving index 0–7 would give each scholar a different opening hand —
-//     a far larger balance change than a reservation, and it would take Squares
-//     off the Arithmetician in the tutorial the README opens with.
-//   · NOT a foe's named sequence. `foes[f][4]` is printed on the path card as
-//     that fight's prize, and a prize the reading scholar cannot cast is a lie.
-//   · NOT a scholar's default lens, `scholars[j][3]`.
-//   · The scholar's pool must stay Atlas-connected at every tier, or the
-//     reservation strands something its own owner cannot explore to.
-//
-// ── WHY NO SCHOLAR MEANS NO LOCK ──────────────────────────────────────────
-//
-// A run with `job === null` — the five-stage expedition, the codex read from the
-// title screen, every harness that calls `newGame()` bare — reaches everything.
-// That is not a loophole: the lock is the cost side of a specialization, and
-// there is no specialization to pay for it. It also keeps the promise the
-// complexity menu makes, that the top tier holds the whole catalogue, literally
-// true of the catalogue rather than true of a scholar's share of it.
-//
-// ── WHY A LESSON OVERRIDES IT ─────────────────────────────────────────────
-//
-// A lesson is an AUTHORED list: a teacher named these sequences and shared a
-// code for them, so the run has to show them. A reservation is a default applied
-// to the open catalogue, and a default does not get to veto an explicit list.
-// The alternative is worse in a way that is easy to miss — a teacher could pick
-// eight sequences, all of them the Geometer's, and the Arithmetician who typed
-// that code would start a run with an empty pool and an unmeetable floor goal.
-//
-// Keyed by A-NUMBER rather than by position, the same idiom as `RECAMAN`. A
-// literal index here would be the worst kind of wrong: `seqJob[43]=0` reads as
-// correct, keeps every length assertion passing, and hands the Arithmetician
-// somebody else's sequence the moment anything is appended out of order. The
-// throw is here because a silent -1 would reserve nothing and look like a
-// balance decision.
-const reserved={
- 0:['000005','000010','000203','005101'],
- 1:['001906','000984','000166','007598'],
- 2:['005448','001844','005900','003215']
-}
-const seqJob=seqs.map(()=>null)
-for(const job of Object.keys(reserved))for(const id of reserved[job])seqJob[seqAt(id)]=Number(job)
-// The scholar a pool is being read for. Written like `grade()` rather than
-// `state?.job`, because `tier-test` asks for `seqPool(3)` before any run exists
-// and an optional chain over an undeclared binding is still a ReferenceError.
-const jobOf=()=>(typeof state==='object'&&state?state.job:null)??null
-// Reserved for somebody else? A lesson answers yes to everything, for the reason
-// above; otherwise an unclaimed scholar reaches all of it and a claimed one
-// reaches the shared catalogue plus their own trio.
-const jobAllows=(i,job=jobOf())=>!!lessonSet()||seqJob[i]==null||job==null||seqJob[i]===job
-const inPool=i=>seqGrade[i]<=grade()&&jobAllows(i)&&(!lessonSet()||lessonSet().includes(i))
-const seqPool=(t=grade(),job=jobOf())=>{
- let pool=seqs.map((_,i)=>i).filter(i=>seqGrade[i]<=t&&jobAllows(i,job))
+const inPool=i=>seqGrade[i]<=grade()&&(!lessonSet()||lessonSet().includes(i))
+const seqPool=(t=grade())=>{
+ let pool=seqs.map((_,i)=>i).filter(i=>seqGrade[i]<=t)
  let lesson=lessonSet()
  return lesson?pool.filter(i=>lesson.includes(i)):pool
 }
-// Every sequence a given scholar alone can reach, for the planner and the codex.
-const jobSeqs=(job,t=grade())=>seqs.map((_,i)=>i).filter(i=>seqJob[i]===job&&seqGrade[i]<=t)
-// A lesson code: one tier character, then the chosen set as a bit field one bit
-// wide per sequence.
+// ===== Schools =====
+//
+// Which sequences belong to which scholar, aligned by index with `scholars`.
+// A sequence appears in at most one row. Everything in none of them is common
+// ground, which every scholar shares: Fibonacci, Counting, Evens, Odds, Squares.
+//
+// A school governs what a run EQUIPS and what its rewards OFFER. It does not
+// hide anything: Index, the Atlas, the Codex and the one trial per battle still
+// reach the whole catalogue, because those are how a player studies a sequence
+// and not how a scholar comes to own one.
+//
+// Five common and three of their own make the opening eight. Everything past the
+// first three in a row is there to be drafted, so each row needs several entries
+// at every tier its scholar can play. `school-test` holds that floor.
+const schools=[
+ // Primes, powers, divisors and sieves.
+ [1,2,10,24,26,27,28,29,30,31,32,35,43,44,45,49,50,51,57,58,59],
+ // Recurrences, counting problems and sequences that describe themselves.
+ [8,12,13,14,15,16,17,18,19,33,34,36,37,40,52,53,54,55,56],
+ // Shapes, solids, dissections and lattice paths.
+ [7,46,11,9,20,21,22,23,25,38,39,41,42,47,48,60,61,62]
+]
+const schoolOf=i=>schools.findIndex(set=>set.includes(i))
+// What a scholar may equip or draft. No scholar means the whole tier, which is
+// also what a save from before schools existed gets: `state.school` is absent
+// there, so a run in progress keeps the rules it started with.
+//
+// A lesson wins outright. It is an explicit list somebody chose, and splitting
+// eight sequences three ways would leave a scholar with almost none of them.
+const canOwn=(i,job=state?.school)=>job==null||schoolOf(i)<0||schoolOf(i)===job
+const draftPool=(t=grade(),job=state?.school,lesson=lessonSet())=>
+ seqs.map((_,i)=>i).filter(i=>seqGrade[i]<=t&&(lesson?lesson.includes(i):canOwn(i,job)))
+// The opening eight: the common five, then the first three of the scholar's own
+// that this tier reaches, in the order `schools` lists them. That order is a
+// choice. The Geometer opens on Quarter-squares and not Cubes because 1, 8, 27 is
+// almost uncastable from the starting deck.
+const loadout=(t=grade(),job=state?.school,lesson=lessonSet())=>{
+ let pool=draftPool(t,job,lesson),own=(schools[job]||[]).filter(i=>pool.includes(i))
+ return pool.filter(i=>!own.includes(i)).concat(own).slice(0,8).sort((a,b)=>a-b)
+}
+// A lesson code: one tier character, then the chosen set as a 40-bit field.
 //
 // Base 36 and uppercase so it survives being read aloud, written on a board and
-// typed back, at a FIXED width — which is what lets `lessonOf` reject a typo
-// instead of decoding it into a different lesson.
-//
-// The width is derived rather than written. Eight base-36 characters held forty
-// bits (36⁸ ≈ 2.8e12 against 2⁴⁰ ≈ 1.1e12) and stopped holding them the moment
-// the catalogue reached forty-three; `lesson-test` caught that overflow on the
-// first run after the catalogue grew, which is the whole reason a fixed width is
-// asserted at all. At fifty-two sequences it is eleven characters, so a code is
-// twelve — and every code written against the forty-three-sequence build is now
-// the wrong length.
+// typed back. Forty sequences need forty bits, which is eight base-36 characters
+// (36⁸ ≈ 2.8e12 against 2⁴⁰ ≈ 1.1e12), so the code is nine characters and fixed
+// width — a fixed width is what lets `lessonOf` reject a typo instead of decoding
+// it into a different lesson.
+// Width tracks the catalogue. Eight base-36 characters hold forty bits
+// (36⁸ ≈ 2.8e12 against 2⁴⁰ ≈ 1.1e12) and stopped holding them the moment the
+// catalogue reached forty-three, so the width is derived rather than written —
+// `lesson-test` caught that overflow on the first run after the catalogue grew,
+// which is the whole reason a fixed width is asserted at all.
 //
 // A code made against a narrower catalogue is now the WRONG LENGTH and is refused
 // rather than decoded. That is the intended outcome: its bits meant different
@@ -1772,6 +1667,8 @@ function newGame(hard=false,boon='',job=null,stages=5,mode=hard?'hard':'normal',
  // chooses one, and the only place where "have you earned this" is the question.
  let gift=boon&&relicPool(tier).includes(boon)?boon:''
  state={planning,tier,lesson,asc,seed:opts.seed||0,rng:seedState,mode:'battle',boss:shuffle(bossPool(tier))[0],hard,deck:starter.map(([v,k],id)=>({v,k,id,p:1})),serial:18,relics:gift?[gift]:[],max:44,hp:44,gold:20,floor:1,seen:[],total:0,longest:0,route:[],castsMade:0}
+ // Set before `patterns`, which is dealt from it.
+ if(scholars[job]&&jobPool(tier).includes(job))state.school=job
  // The preparations a finished run paid for. Recorded on the state so the
  // end-of-run screen can report what THIS run newly opened rather than what is
  // open now — the two differ by exactly the run being summarised.
@@ -1783,17 +1680,10 @@ function newGame(hard=false,boon='',job=null,stages=5,mode=hard?'hard':'normal',
  // yields a character-indexed object that passes every length check and holds
  // no card — which is exactly how `unlock-test` found this.
  if(card)state.deck.push({...card[3],id:state.serial++})
- // `seqPool(tier,job)` with the scholar passed EXPLICITLY, for the same reason the
- // lesson is set inside the `state` literal above: `adventurer(job)` is the last
- // line of this function, so `state.job` is still null here and the default
- // argument would read it as "no scholar" and equip from the unreserved pool.
- // Nothing the game shipped with is reserved, so the eight are the same eight
- // either way today — but the ninth sequence below is chosen by the player from
- // the planner's list, which does know the scholar, and the two have to agree.
- state.patterns=seqPool(tier,job).slice(0,8)
- // The ninth sequence has to be inside this complexity's pool and outside the
+ state.patterns=lesson||state.school==null?seqPool(tier).slice(0,8):loadout(tier)
+ // The ninth sequence has to be inside this scholar's pool and outside the
  // eight already equipped, or it is either unshowable or a no-op.
- if(seqPool(tier,job).includes(opts.extra)&&!state.patterns.includes(opts.extra))state.patterns.push(opts.extra)
+ if(draftPool(tier).includes(opts.extra)&&!state.patterns.includes(opts.extra))state.patterns.push(opts.extra)
  // Drawn here, inside the seeded stream and before `startJourney`, so one seed
  // replays the same three trials in the same order as everything else it fixes.
  state.trials=drawTrials()
@@ -2029,9 +1919,12 @@ function win(){
  if(s.elite&&pool.length){s.bonus=pool.shift();s.relics.push(s.bonus)}else s.bonus=null
  // A small catalogue can be learned out entirely, so the draft slot has to
  // survive having nothing left to teach.
- let choices=shuffle(seqPool().filter(i=>!s.patterns.includes(i)))
- let id=[s.tried,s.projected,choices[0]].find(i=>i!=null&&!s.patterns.includes(i))
- s.alt=s.projected!=null&&s.projected!==id?s.projected:choices.find(i=>i!==id)
+ let choices=shuffle(draftPool().filter(i=>!s.patterns.includes(i)))
+ // Trying or indexing a sequence nominates it for the draft, but only if this
+ // scholar can own it. A lesson has no schools to respect.
+ let fits=i=>i!=null&&!s.patterns.includes(i)&&(!!s.lesson||canOwn(i))
+ let id=[s.tried,s.projected,choices[0]].find(fits)
+ s.alt=fits(s.projected)&&s.projected!==id?s.projected:choices.find(i=>i!==id)
  if(s.alt==null)delete s.alt
  s.gifts=[{type:'relic',id:pool.shift()},id==null?{type:'vitality'}:{type:'pattern',id},{type:'card',v:shuffle([1,2,3,4,5,6,8,9,11,12,13,16])[0],k:roll(3),p:4}]
  if(!s.gifts[0].id)s.gifts[0]={type:'vitality'}
