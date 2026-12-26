@@ -151,14 +151,6 @@ export default function TheManifoldPage() {
 
         {GAME && <GameConcepts game={GAME} />}
 
-        <h2>What it is made of</h2>
-        <p>
-          Native JavaScript modules with no build step and no dependencies — the files served here are
-          the editable source. The geometry is the mechanic rather than the theme: techniques are
-          bisectors, determinants, Voronoi regions and ricochets, and they resolve by actual
-          computation on the board.
-        </p>
-
         <hr />
         <ul>
           <li>

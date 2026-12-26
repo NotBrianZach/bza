@@ -94,7 +94,8 @@ export const HOSTED_GAMES: HostedGame[] = [
   {
     slug: 'sequencebreaker',
     name: 'Sequencebreaker',
-    tagline: 'A roguelite about finding patterns in integer sequences.',
+    tagline:
+      'Sequence-based card game that teaches patterns of integer sequences from the On-Line Encyclopedia of Integer Sequences. Think Slay the Spire meets Poker with a mathematical flavor.',
     exercises:
       'Every cast asks you to recognise which sequence a set of numbers belongs to, and every enemy has a rule stated in those terms. The Transform bar turns a hand into its differences or partial sums, so a cast is often a two-step claim: take the gaps, then name what the gaps are.',
     conceptIds: [
@@ -144,7 +145,8 @@ export const HOSTED_GAMES: HostedGame[] = [
   {
     slug: 'the-manifold',
     name: 'The Manifold',
-    tagline: 'A turn-based tactical RPG about geometry.',
+    tagline:
+      'N-dimensional chess meets Darkest Dungeon meets Euclid’s The Elements. Learn geometrical constructions.',
     exercises:
       'Techniques are constructions, and they resolve by computing on the board rather than by rolling. Choosing where to stand is choosing which side of a bisector you are on, which cells fall inside an annulus, and whether three points turn left or right.',
     conceptIds: [
@@ -188,9 +190,7 @@ export const HOSTED_GAMES: HostedGame[] = [
  */
 export const RPG_MODE = {
   name: 'RPG mode',
-  tagline: 'Walk a world map of mathematics, where the roads open on what you know.',
-  exercises:
-    'Twenty-one city states, each carrying one area of mathematics. You offer something you know and the prerequisite graph decides where it takes you. A closed road names what is missing and hands you problems on it, and a game master narrates the way.',
+  tagline: 'Interactive text RPG with a narrator that hands you math problems along the way.',
   href: '/games/rpg',
 } as const
 

@@ -51,10 +51,8 @@ import { HOSTED_GAMES, RPG_MODE, gameHref, playHref } from '@/lib/games/registry
  * of a tagline drift, and the drift is invisible because no page renders two of
  * them at once. The registry is the one that has a test.
  *
- * `exercises` is what this page prints as the body line. It is the sentence
- * that justifies the concept links on the landing page, so it describes what
- * the game makes you *do* — which is also the most useful thing an index can
- * say about it.
+ * `tagline` is all this page prints. `exercises`, the sentence that justifies the
+ * concept links, belongs beside those links on each landing page.
  */
 
 export const metadata = {
@@ -86,7 +84,6 @@ export default function GamesPage() {
             </Link>
           </h2>
           <p className="mt-0 font-medium text-gray-700 dark:text-gray-300">{RPG_MODE.tagline}</p>
-          <p>{RPG_MODE.exercises}</p>
           <p>
             <Link href={RPG_MODE.href}>Play now →</Link>
           </p>
@@ -100,7 +97,6 @@ export default function GamesPage() {
               </Link>
             </h2>
             <p className="mt-0 font-medium text-gray-700 dark:text-gray-300">{g.tagline}</p>
-            <p>{g.exercises}</p>
             <p>
               <Link href={gameHref(g.slug)}>About {g.name}</Link>
               {' · '}
