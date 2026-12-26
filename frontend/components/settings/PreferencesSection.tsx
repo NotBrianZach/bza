@@ -212,7 +212,7 @@ export default function PreferencesSection({ prefs, setPref, autoCover, setAutoC
         />
         <PrefToggle
           label="Auto-generate cover art"
-          description="Automatically generate an AI cover image when you add a new book."
+          description="Draw a cover from the text itself whenever you add one. Each cover counts towards your monthly AI budget."
           checked={autoCover}
           onChange={v => {
             setAutoCover(v)

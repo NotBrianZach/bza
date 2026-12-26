@@ -1,5 +1,7 @@
 import { supabase } from '../supabase'
 import type { PageImage } from './types'
+import { buildCoverPrompt, isContentRefusal } from '../coverPrompt'
+import { emitCoverReady } from '../libraryEvents'
 
 const FUNCTIONS_BASE =
   (process.env.NEXT_PUBLIC_FUNCTIONS_URL || process.env.NEXT_PUBLIC_SUPABASE_URL) +
@@ -21,6 +23,14 @@ export function toImgProxyUrl(url: string): string {
 
   // Bare storage path (e.g. "user-uuid/123_page0_1234567890.png") — the edge function stores just the path
   return `/api/img/page-images/${url}`
+}
+
+/** What a cover is drawn from. A `Book` row satisfies it. */
+export interface CoverSubject {
+  id: number
+  title: string
+  summary?: string | null
+  file_path?: string
 }
 
 export const imageQueries = {
@@ -71,8 +81,10 @@ export const imageQueries = {
     })
 
     if (!response.ok) {
-      const error = await response.json()
-      throw new Error(error.message || 'Failed to generate image')
+      // The edge function answers { error }, never { message }. Reading only the
+      // latter hid every reason, including "monthly quota reached".
+      const error = await response.json().catch(() => ({}))
+      throw new Error(error.error || error.message || 'Failed to generate image')
     }
 
     const result = await response.json()
@@ -127,19 +139,32 @@ export const imageQueries = {
     return toImgProxyUrl(data.image_url)
   },
 
-  /** Build the default cover prompt for a book. */
-  defaultCoverPrompt(title: string, summary?: string): string {
-    return [
-      'Book cover art for ' + JSON.stringify(title),
-      summary ? summary.slice(0, 120) : '',
-      'Cinematic, dramatic illustration, professional book cover design, rich colors.',
-    ].filter(Boolean).join('. ')
+  /** The cover prompt for a book, built from its own text when that can be read. */
+  async coverPromptFor(book: CoverSubject): Promise<string> {
+    let content: string | null = null
+    if (book.file_path && book.file_path !== 'local') {
+      const { data } = await supabase.storage.from('books').download(book.file_path)
+      content = data ? await data.text() : null
+    }
+    return buildCoverPrompt(book.title, book.summary, content)
   },
 
-  /** Generate a cover image for a book (stored as page_num = 0). */
-  async generateCover(bookId: number, title: string, summary?: string, customPrompt?: string): Promise<PageImage> {
-    const prompt = customPrompt ?? this.defaultCoverPrompt(title, summary)
-    return this.generate(bookId, 0, prompt)
+  /**
+   * Generate a cover image for a book (stored as page_num = 0).
+   *
+   * When the image service refuses a prompt built from the text — a war memoir
+   * or a murder can open in a way it will not draw — one more try is made from
+   * the title alone. A refusal costs nothing, and a plain cover beats none.
+   */
+  async generateCover(book: CoverSubject, customPrompt?: string): Promise<PageImage> {
+    if (customPrompt) return this.generate(book.id, 0, customPrompt)
+    const prompt = await this.coverPromptFor(book).catch(() => buildCoverPrompt(book.title, book.summary))
+    try {
+      return await this.generate(book.id, 0, prompt)
+    } catch (err: any) {
+      if (!isContentRefusal(err?.message ?? '')) throw err
+      return this.generate(book.id, 0, buildCoverPrompt(book.title))
+    }
   },
 }
 
@@ -147,11 +172,23 @@ export const imageQueries = {
 
 export const AUTO_COVER_KEY = 'bza-auto-cover'
 
-/** Fire-and-forget: generate cover art if auto-cover mode is enabled. */
-export function maybeAutoCover(bookId: number, title: string, summary?: string): void {
-  if (typeof window === 'undefined') return
-  if (localStorage.getItem(AUTO_COVER_KEY) !== 'true') return
-  imageQueries.generateCover(bookId, title, summary).catch(() => {})
+/**
+ * On unless switched off. Both settings screens call this too: they used to
+ * read "on unless 'false'" while the generator required 'true', so the switch
+ * showed on and no cover was ever drawn for anybody who had not toggled it.
+ */
+export function autoCoverEnabled(): boolean {
+  try { return localStorage.getItem(AUTO_COVER_KEY) !== 'false' } catch { return true }
+}
+
+/** Fire-and-forget: draw a cover for a text that was just added. */
+export function maybeAutoCover(book: CoverSubject): void {
+  if (typeof window === 'undefined' || !autoCoverEnabled()) return
+  imageQueries.generateCover(book)
+    .then(img => { if (img?.image_url) emitCoverReady(book.id, toImgProxyUrl(img.image_url)) })
+    // Not shown to the reader: a text with no cover is still a text. Logged,
+    // because an empty catch here once hid a retired image model for weeks.
+    .catch(err => console.warn('[cover]', err?.message ?? err))
 }
 
 // ===========================================

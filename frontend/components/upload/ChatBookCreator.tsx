@@ -6,6 +6,7 @@ import { AlertCircle, MessageSquare, Loader2, Save } from 'lucide-react'
 import { PromptInput } from '../PromptInput'
 import ModelPicker from '../ModelPicker'
 import { booksQueries } from '@/lib/queries'
+import { maybeAutoCover } from '@/lib/queries/images'
 import { MODEL_DEFAULTS, getModelChoice, setModelChoice } from '@/lib/persona'
 import { supabase } from '@/lib/supabase'
 import { saveLocalBook, saveBookContent } from '@/lib/localStorage'
@@ -184,6 +185,7 @@ export function ChatBookCreator({ useLocalStorage, onSuccess }: { useLocalStorag
            content_type from articleType, and only 'chat_book' is continuable.
            It also skips a pointless round trip through File → text. */
         const book = await booksQueries.createChatBook(title, markdown)
+        maybeAutoCover(book)
         onSuccess?.()
         router.push(`/books/${book.id}`)
       }

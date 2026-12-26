@@ -46,7 +46,7 @@ export default function PrivacyPage() {
           <li><strong>OpenAI / OpenRouter</strong> — AI features (tutor, image generation, flashcards). Content you send to these features is subject to their respective privacy policies.</li>
           <li><strong>Stripe</strong> — payment processing.</li>
           <li><strong>Mathpix</strong> — optional OCR for math PDFs (Pro tier only).</li>
-          <li><strong>OpenStreetMap</strong> — looks up the addresses and nearby places you search for in the meeting planner.</li>
+          <li><strong>OpenStreetMap</strong> — looks up the addresses and nearby places you search for in the meeting planner. When you search for places, your browser asks its servers directly, so they receive your IP address and the area you searched.</li>
           <li><strong>Mapbox</strong> — draws the meeting planner&apos;s map. It receives your IP address and which area of the map you are looking at.</li>
           <li><strong>Cloudflare</strong> — CDN and edge hosting.</li>
         </ul>

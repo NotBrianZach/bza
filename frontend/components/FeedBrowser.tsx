@@ -228,7 +228,7 @@ export default function FeedBrowser({ isAuthenticated, onBookAdded }: Props) {
       if (isAuthenticated) {
         const book = await booksQueries.upload(file, { title, sourceUrl })
         bookId = book.id
-        maybeAutoCover(book.id, title)
+        maybeAutoCover(book)
       } else {
         const { fileToText } = await import('@/lib/pdfToMarkdown')
         const text = await fileToText(file)

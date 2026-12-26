@@ -9,6 +9,7 @@ import {
   type Criterion, type LatLon, type MeetingPoint, type Person,
 } from '@/lib/connect/geometry'
 import { PLACE_KINDS, type Place } from '@/lib/connect/places'
+import { searchPlaces } from '@/lib/connect/overpass'
 import type { Meeting } from './MeetingMap'
 
 /* Browser only: Leaflet reads `window` when it is imported. */
@@ -178,14 +179,7 @@ export default function MeetingPlanner() {
   const findPlaces = async (around: LatLon) => {
     setError(''); setFindingPlaces(true); setShortlist(null)
     try {
-      const res = await fetch('/api/connect/places', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lat: around.lat, lon: around.lon, radiusKm, kinds }),
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error ?? 'Could not search there')
-      setPlaces(data.places ?? [])
+      setPlaces(await searchPlaces({ lat: around.lat, lon: around.lon, radiusKm, kinds }))
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not search there')
     } finally {

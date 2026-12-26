@@ -92,7 +92,7 @@ export async function importMarkdownAsBook(opts: {
     wikiRevid: opts.wikiRevid,
     sourceUrl: opts.sourceUrl,
   })
-  maybeAutoCover(book.id, title)
+  maybeAutoCover(book)
   booksQueries.getContent(book.file_path).then(c => maybeAutoScore(book.id, c)).catch(() => {})
   track('book_upload', { source: `${opts.source}-remote`, content_type: opts.contentType })
   emitBookAdded(book.id)

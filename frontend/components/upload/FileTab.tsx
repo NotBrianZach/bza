@@ -145,7 +145,7 @@ export function FileTab({
             setProgress(prev => Math.max(prev, barPct))
           },
         })
-        maybeAutoCover(book.id, title.trim(), summary.trim() || undefined)
+        maybeAutoCover({ ...book, summary: summary.trim() || undefined })
         booksQueries.getContent(book.file_path).then(c => maybeAutoScore(book.id, c)).catch(() => {})
         track('book_upload', { source: 'file-remote', content_type: contentType, ext: file.name.split('.').pop() })
 

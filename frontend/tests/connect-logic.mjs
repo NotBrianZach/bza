@@ -37,10 +37,12 @@ const FRONTEND = resolve(fileURLToPath(new URL('.', import.meta.url)), '..')
  * right question is why arithmetic over a list of coordinates grew a
  * dependency. Same arrangement as lib/librarian/page.ts.
  */
-function build() {
+function build(name, deps = []) {
   const outDir = mkdtempSync(join(tmpdir(), 'connect-logic-'))
-  const file = join(outDir, 'geometry.ts')
-  writeFileSync(file, readFileSync(join(FRONTEND, 'lib', 'connect', 'geometry.ts'), 'utf8'))
+  const file = join(outDir, `${name}.ts`)
+  for (const n of [name, ...deps]) {
+    writeFileSync(join(outDir, `${n}.ts`), readFileSync(join(FRONTEND, 'lib', 'connect', `${n}.ts`), 'utf8'))
+  }
   const tsc = join(FRONTEND, 'node_modules', 'typescript', 'bin', 'tsc')
   try {
     execFileSync(process.execPath, [
@@ -51,13 +53,13 @@ function build() {
     const out = `${e.stdout ?? ''}${e.stderr ?? ''}`
     if (out.trim()) { console.error(out.trim()); process.exit(1) }
   }
-  return createRequire(import.meta.url)(join(outDir, 'geometry.js'))
+  return createRequire(import.meta.url)(join(outDir, `${name}.js`))
 }
 
 const {
   distanceKm, lonNear, centroid, geometricMedian, minimaxCenter,
   summarise, meetingOptions, splitGroup,
-} = build()
+} = build('geometry')
 
 let failures = 0
 function check(name, cond, detail) {
@@ -262,6 +264,57 @@ console.log('\nsplitting a group that should not meet in one place')
 
   check('asking for more groups than people gives one each',
     splitGroup(TWO_CITIES.slice(0, 2), 5).length === 2)
+}
+
+/* ── Place search ─────────────────────────────────────────────────────────── */
+{
+  const o = build('overpass', ['places'])
+  const cafe = { type: 'node', id: 1, lat: 51.75, lon: -1.25, tags: { name: 'Bean', amenity: 'cafe' } }
+  const good = JSON.stringify({ elements: [cafe] })
+  const xml = '<?xml version="1.0"?><html>busy</html>'
+  const real = globalThis.fetch
+  let calls = []
+  // answers[host substring] -> body text, or an Error to throw
+  const stub = answers => {
+    calls = []
+    globalThis.fetch = async (url, init) => {
+      calls.push({ url: String(url), init })
+      const a = answers.find(([k]) => String(url).includes(k))?.[1] ?? xml
+      if (a instanceof Error) throw a
+      const { text, status } = typeof a === 'string' ? { text: a, status: 200 } : a
+      return new Response(text, { status })
+    }
+  }
+  const req = { lat: 51.75, lon: -1.25, radiusKm: 2, kinds: ['cafe'] }
+
+  check('a kind that is not in the table is dropped, inherited names included',
+    JSON.stringify(o.knownKinds(['toString', 'cafe', 'node["x"]'])) === '["cafe"]')
+  check('the radius cannot exceed the cap', o.clampRadiusKm(500) === o.MAX_RADIUS_KM)
+  check('an XML error page is a failure, not an empty town', o.readOverpassBody(xml) === null)
+  check('a timed-out query is a failure, not an empty town',
+    o.readOverpassBody(JSON.stringify({ elements: [], remark: 'runtime error: Query timed out' })) === null)
+  check('a genuinely empty answer is an answer', o.readOverpassBody('{"elements":[]}')?.length === 0)
+  check('duplicates and unnamed venues are dropped',
+    o.toPlaces([cafe, { ...cafe, id: 2 }, { ...cafe, id: 3, tags: { amenity: 'cafe' } }]).length === 1)
+
+  stub([['overpass-api.de', good]])
+  const direct = await o.searchPlaces(req)
+  check('the browser asks OpenStreetMap directly and our route is not called',
+    direct[0]?.name === 'Bean' && direct[0]?.kind === 'cafe' && calls.length === 1)
+  check('the direct request needs no CORS preflight',
+    JSON.stringify(calls[0].init.headers) === '{"Content-Type":"application/x-www-form-urlencoded"}')
+
+  stub([['overpass-api.de', new Error('blocked')], ['private.coffee', good]])
+  check('a refusing mirror is passed over', (await o.searchPlaces(req)).length === 1 && calls.length === 2)
+
+  stub([['/api/connect/places', JSON.stringify({ places: [{ name: 'Via server' }] })]])
+  check('our route is the fallback when every mirror refuses',
+    (await o.searchPlaces(req))[0]?.name === 'Via server' && calls.length === 4)
+
+  stub([['/api/connect/places', { text: '{"error":"busy"}', status: 502 }]])
+  const failed = await o.searchPlaces(req).catch(e => e.message)
+  check('when everything fails it says so rather than reporting nothing nearby', failed === 'busy')
+  globalThis.fetch = real
 }
 
 console.log(failures === 0 ? '\nall checks passed\n' : `\n${failures} check(s) failed\n`)

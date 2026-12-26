@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase'
 import { settingsQueries } from '@/lib/queries/settings'
 import type { UserPrefs } from '@/lib/queries/types'
 import { PREFS_DEFAULTS } from '@/lib/queries/types'
-import { AUTO_COVER_KEY } from '@/lib/queries/images'
+import { AUTO_COVER_KEY, autoCoverEnabled } from '@/lib/queries/images'
 import AiPersonaSection from '@/components/settings/AiPersonaSection'
 import DisplaySizesSection from '@/components/settings/DisplaySizesSection'
 import ReaderTextColorSection from '@/components/settings/ReaderTextColorSection'
@@ -44,8 +44,11 @@ export default function SettingsPage() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
-      setIsAuthenticated(!!session?.user)
-      if (session?.user) {
+      // An email means a real account. A guest session has a user too, and
+      // must still be offered "Sign in" here.
+      const account = !!session?.user?.email
+      setIsAuthenticated(account)
+      if (account) {
         settingsQueries.getPrefs().then(setPrefs).catch(() => { /* silent */ })
       }
     })
@@ -57,7 +60,7 @@ export default function SettingsPage() {
         if ((data as any)?.[0]?.tier && (data as any)[0].tier !== 'free') setIsPro(true)
       } catch { /* silent */ }
     })()
-    setAutoCover(localStorage.getItem(AUTO_COVER_KEY) !== 'false')
+    setAutoCover(autoCoverEnabled())
     fetch('/api/newsletter/token')
       .then(r => r.json())
       .then(d => { if (d.email) setNewsletterEmail(d.email) })

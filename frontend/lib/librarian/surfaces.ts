@@ -70,7 +70,7 @@ export const SURFACES: Surface[] = [
   {
     name: 'Upload',
     path: '/upload',
-    is: 'Add a book, article or PDF. Also where the public-domain classics are picked from. '
+    is: 'Add text: a book, article or PDF. Also where the public-domain classics are picked from. '
       // Stated here as well as in `describeAcquisition`, because the two answer
       // different questions. That one governs what the librarian may DO; this
       // is the entry a reader's "how do I add something?" lands on, and leaving

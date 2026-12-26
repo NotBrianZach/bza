@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { BookPlus, Check, ExternalLink, Loader2 } from 'lucide-react'
+import { hasRealAccount } from '@/lib/anonAuth'
 import { classifyImport } from '@/lib/classifyImport'
 import { importMarkdownAsBook } from '@/components/upload/importMarkdown'
 import { importPdfAsBook } from '@/components/upload/importPdf'
@@ -143,7 +144,16 @@ export default function AddProposal({ proposal, compact = false }: {
        * the reader who wants Mathpix for a maths-heavy paper is the reader who
        * already knows to go to the upload page and ask for it.
        */
+      // A guest has a session, so they can reach this button, but their shelf
+      // is the one in this browser. Saving to the database under a guest id
+      // put the text somewhere no page ever showed them.
+      const account = await hasRealAccount()
+
       if (data.type === 'pdf') {
+        if (!account) {
+          throw new Error('Adding a PDF from here needs a free account. Without one, open the '
+            + 'link, save the file, and add it on the Upload page.')
+        }
         setBusy('importing')
         const { id } = await importPdfAsBook({
           data: data.data,
@@ -207,11 +217,7 @@ export default function AddProposal({ proposal, compact = false }: {
         // back when the fetch returns none.
         title: (data.title?.trim() || proposal.title).slice(0, 200),
         contentType: fileAs(data.type, proposal.url, proposal.contentType),
-        // The librarian renders nothing signed out, so this component is never
-        // reached by an anonymous reader and the local-storage branch is
-        // unreachable from here. Stated rather than defaulted, so it is clear
-        // this is a decision and not an omission.
-        useLocalStorage: false,
+        useLocalStorage: !account,
         source: 'librarian',
         sourceUrl: proposal.url,
         wikiRevid: data.type === 'wikipedia' && data.revid ? String(data.revid) : undefined,

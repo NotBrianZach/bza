@@ -5,6 +5,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
 import { reportOverageIfNeeded } from '../_shared/stripe-overage.ts'
 import { getDefaults } from '../_shared/defaults.ts'
+import { dbSchema } from '../_shared/db.ts'
 
 /**
  * The image model, and why this is read rather than written here.
@@ -34,8 +35,19 @@ import { getDefaults } from '../_shared/defaults.ts'
  * Without it, fixing the code leaves the feature broken until somebody also
  * remembers the database — which is exactly the trap this bug was.
  */
-const RETIRED_IMAGE_MODELS = new Set(['gpt-image-1', 'dall-e-3', 'dall-e-2'])
-const FALLBACK_IMAGE_MODEL = 'gpt-image-1.5'
+const RETIRED_IMAGE_MODELS = new Set(['gpt-image-1', 'gpt-image-1.5', 'gpt-image-1-mini', 'dall-e-3', 'dall-e-2'])
+// 1.5 was shut down on 2026-12-01. Flare is the fast variant and costs about
+// 1.3 cents for a medium square, against 4 for the 2.6 family.
+const FALLBACK_IMAGE_MODEL = 'gpt-image-2.5-flare'
+
+/**
+ * Dollars per million tokens, the same across OpenAI's whole current image
+ * range (2, 2.5 and 2.6). The response says how many tokens it used, so the
+ * reader is charged for that rather than for a per-image figure in a table that
+ * has to be remembered at every model change.
+ */
+const IMAGE_INPUT_PER_1M = 5
+const IMAGE_OUTPUT_PER_1M = 30
 
 async function imageModelFor(db: any): Promise<string> {
   try {
@@ -72,7 +84,7 @@ serve(async (req) => {
     const db = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-      { auth: { persistSession: false } }
+      { ...dbSchema, auth: { persistSession: false } }
     )
 
     // Verify caller identity from JWT
@@ -250,7 +262,11 @@ serve(async (req) => {
       .eq('active', true)
       .single()
 
-    const baseCost = imagePricing?.image_cost || 0.04
+    const used = dalleData.usage
+    const baseCost = imagePricing?.image_cost
+      || (used?.output_tokens
+        ? ((used.input_tokens ?? 0) * IMAGE_INPUT_PER_1M + used.output_tokens * IMAGE_OUTPUT_PER_1M) / 1_000_000
+        : 0.04)
 
     // Save image record — scoped to this user
     const { data: savedImage } = await db

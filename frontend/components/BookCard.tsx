@@ -11,6 +11,8 @@ import { authedFetch } from '@/lib/authedFetch'
 import { wikiNewsQueries } from '@/lib/queries'
 import { timeAgo } from '@/lib/timeAgo'
 import { getScoreBars } from '@/lib/queries/scores'
+import { buildCoverPrompt } from '@/lib/coverPrompt'
+import { onCoverReady } from '@/lib/libraryEvents'
 import { usePicturebook } from '@/lib/usePicturebook'
 
 type ContentType = BookType['content_type']
@@ -72,6 +74,7 @@ export default function BookCard({ book, onDelete, onPinToggled, onRenamed, onRe
   useEffect(() => {
     imageQueries.getCover(book.id).then(url => setCoverUrl(url)).catch(() => {})
     setScoreBars(getScoreBars().filter(b => b.enabled))
+    return onCoverReady(({ id, url }) => { if (id === book.id) setCoverUrl(url) })
   }, [book.id])
 
   const handleDelete = (e: React.MouseEvent) => {
@@ -96,7 +99,13 @@ export default function BookCard({ book, onDelete, onPinToggled, onRenamed, onRe
   const openPromptEditor = (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
-    setCoverPrompt(imageQueries.defaultCoverPrompt(book.title, book.summary))
+    // Shown at once from the title, then replaced by the one built from the
+    // text — unless the reader has already started typing.
+    const quick = buildCoverPrompt(book.title, book.summary)
+    setCoverPrompt(quick)
+    imageQueries.coverPromptFor(book)
+      .then(p => setCoverPrompt(cur => cur === quick ? p : cur))
+      .catch(() => {})
     setShowPromptEditor(true)
   }
 
@@ -106,7 +115,7 @@ export default function BookCard({ book, onDelete, onPinToggled, onRenamed, onRe
     setShowPromptEditor(false)
     setIsGenerating(true)
     try {
-      const img = await imageQueries.generateCover(book.id, book.title, book.summary, coverPrompt || undefined)
+      const img = await imageQueries.generateCover(book, coverPrompt || undefined)
       // Use the returned image URL directly — avoids race if DB write is slow
       if (img?.image_url) {
         setCoverUrl(toImgProxyUrl(img.image_url))

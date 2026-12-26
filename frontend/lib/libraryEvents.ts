@@ -83,3 +83,22 @@ export function onBookAdded(handler: (detail: BookAddedDetail) => void): () => v
   window.addEventListener(BOOK_ADDED_EVENT, listener)
   return () => window.removeEventListener(BOOK_ADDED_EVENT, listener)
 }
+
+/**
+ * A cover finished drawing. It lands well after the book does — often after
+ * the shelf has already asked for it and been told there is none — so the card
+ * needs telling rather than a reload.
+ */
+export const COVER_READY_EVENT = 'bza:cover-ready'
+
+export function emitCoverReady(id: number, url: string): void {
+  if (typeof window === 'undefined') return
+  window.dispatchEvent(new CustomEvent(COVER_READY_EVENT, { detail: { id, url } }))
+}
+
+export function onCoverReady(handler: (detail: { id: number; url: string }) => void): () => void {
+  if (typeof window === 'undefined') return () => {}
+  const listener = (e: Event) => handler((e as CustomEvent<{ id: number; url: string }>).detail)
+  window.addEventListener(COVER_READY_EVENT, listener)
+  return () => window.removeEventListener(COVER_READY_EVENT, listener)
+}

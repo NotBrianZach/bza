@@ -68,7 +68,7 @@ export default function ScoreBarsSection() {
         Book Score Bars
       </h2>
       <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
-        AI-generated rating bars shown under each book. Scored automatically when you add a book.
+        AI-generated rating bars shown under each book. Scored automatically when you add a text.
         Each bar costs ~1 AI call. Saved locally in your browser.
       </p>
 

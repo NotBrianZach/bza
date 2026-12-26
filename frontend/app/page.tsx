@@ -29,7 +29,7 @@ import ConnectSection from '@/components/connect/ConnectSection'
 import MathPracticeSection from '@/components/concepts/MathPracticeSection'
 import SuggestedFeedSection from '@/components/suggest/SuggestedFeedSection'
 import { getPinnedFeeds, savePinnedFeeds, PinnedFeed } from '@/lib/pinnedFeeds'
-import { AUTO_COVER_KEY } from '@/lib/queries/images'
+import { AUTO_COVER_KEY, autoCoverEnabled } from '@/lib/queries/images'
 
 type SectionId = 'streaks' | 'revisit' | 'diveback' | 'games' | 'hostedgames' | 'practice' | 'books' | 'feeds' | 'suggested' | 'classics' | 'meet'
 
@@ -74,14 +74,14 @@ const GROUPS: {
     // No "Library" link: the library is this page, and the band renders it
     // directly below. It used to point at /dashboard, which held an earlier,
     // smaller version of what is here now.
-    // "Add a book" is no longer here. It is a BUTTON in the band body, beside
+    // "Add text" is no longer here. It is a BUTTON in the band body, beside
     // the librarian's version of the same action — see the block that renders
     // them. Leaving it in this row as well would be the same destination
     // offered twice, a few centimetres apart.
     links: [
       { label: 'Reader settings', href: '/settings' },
     ],
-    empty: 'Nothing here yet — add a book to get started.',
+    empty: 'Nothing here yet — add a text to get started.',
   },
   {
     id: 'play', label: 'Play',
@@ -509,7 +509,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
       }
     } catch {}
     setCardSizes(getCardSizes())
-    setAutoCover(localStorage.getItem(AUTO_COVER_KEY) !== 'false')
+    setAutoCover(autoCoverEnabled())
     try {
       const stored = localStorage.getItem('bza-custom-prompts')
       if (stored) setCustomPrompts(JSON.parse(stored))
@@ -591,11 +591,11 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
       // causing the user to appear logged-out even though their session is valid.
       const { data: { session } } = await supabase.auth.getSession()
 
-      // Detect stale anonymous sessions (created by old AuthProvider.signInAnonymously()).
-      // Anonymous users have no email. Sign them out so the cookie is cleared and
-      // they see the normal unauthenticated state rather than a broken "logged in but no books" state.
+      // A guest (anonymous session, no email) sees the signed-out page: their
+      // library is the local one. The session itself is KEPT. This used to sign
+      // them out, which threw away the id their monthly AI budget is counted
+      // against, so every visit to this page handed out a fresh budget.
       if (session?.user && !session.user.email) {
-        await supabase.auth.signOut().catch(() => {})
         setIsAuthenticated(false)
         setBooks(getLocalBooks())
         getStorageUsage().then(setStorageUsage)
@@ -1636,7 +1636,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                   className={`flex items-center gap-2 text-sm py-1 ${autoCover ? 'text-gray-800 dark:text-gray-200' : 'text-gray-400 dark:text-gray-600'}`}
                 >
                   <ImageIcon size={14} />
-                  Auto-generate cover art when adding books
+                  Auto-generate cover art when adding texts
                 </button>
               </div>
             )}
@@ -1744,7 +1744,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                       * row below, and only in this band. The row below is
                       * navigation — "here is where that lives" — and these two
                       * are the actions the band exists to make possible. The
-                      * `Add a book` link that used to be in that row is gone,
+                      * `Add text` link that used to be in that row is gone,
                       * because the same destination offered twice four
                       * centimetres apart is the duplicate-search-box problem
                       * this page already had once.
@@ -1759,7 +1759,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                       <div className="flex flex-wrap items-center gap-2 mb-4 pl-8">
                         <Link href="/upload" className="btn btn-primary text-sm whitespace-nowrap">
                           <Plus size={16} className="mr-1.5" />
-                          Add a book
+                          Add text
                         </Link>
                         {isAuthenticated === true && (
                           <button

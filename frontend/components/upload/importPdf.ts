@@ -97,7 +97,7 @@ export async function importPdfAsBook(opts: {
    * no cover is a book, and after a conversion that may have taken two minutes
    * the last thing to do is hold the reader for a thumbnail.
    */
-  maybeAutoCover(book.id, title)
+  maybeAutoCover(book)
   booksQueries.getContent(book.file_path).then(c => maybeAutoScore(book.id, c)).catch(() => {})
   track('book_upload', { source: opts.source, content_type: opts.contentType })
   emitBookAdded(book.id)

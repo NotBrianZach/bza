@@ -169,7 +169,7 @@ export default function HomeFeedSection({ feed, isAuthenticated, onUnpinned, onR
       if (isAuthenticated) {
         const book = await booksQueries.upload(file, { title, sourceUrl })
         bookId = book.id
-        maybeAutoCover(book.id, title)
+        maybeAutoCover(book)
         setAddedIds(prev => ({ ...prev, [post.id]: bookId }))
         onBookAdded?.(book)
       } else {
