@@ -215,9 +215,40 @@ export default function LibrarianDock() {
 
   useEffect(() => {
     let cancelled = false
+    /**
+     * Set once an auth event has spoken, so the mount-time check below cannot
+     * land late and overwrite newer news with older.
+     */
+    let heard = false
+
+    /**
+     * The layout that renders this survives client-side navigation, so a
+     * single check on mount goes stale in both directions: /play mints an
+     * anonymous session after this has already read "nobody", and the home page
+     * signs that session out again after this has read "somebody".
+     *
+     * SIGNED_OUT is re-checked rather than believed, because token-refresh
+     * races can emit it for a session that is still good (app/page.tsx ignores
+     * the event for that reason). The re-check is deferred: the callback runs
+     * while supabase-js holds its auth lock, and awaiting another auth call
+     * inside it can deadlock.
+     */
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      // The stored session, unverified. `getUser` below asks the server.
+      if (event === 'INITIAL_SESSION') return
+      heard = true
+      if (event !== 'SIGNED_OUT') { setSignedIn(!!session?.user); return }
+      setTimeout(() => {
+        if (cancelled) return
+        supabase.auth.getSession()
+          .then(({ data }) => { if (!cancelled) setSignedIn(!!data.session?.user) })
+          .catch(() => { if (!cancelled) setSignedIn(false) })
+      }, 0)
+    })
+
     supabase.auth.getUser()
-      .then(({ data }) => { if (!cancelled) setSignedIn(!!data.user) })
-      .catch(() => { if (!cancelled) setSignedIn(false) })
+      .then(({ data }) => { if (!cancelled && !heard) setSignedIn(!!data.user) })
+      .catch(() => { if (!cancelled && !heard) setSignedIn(false) })
     /**
      * A remembered-open dock offers the handoff too, or arriving at a page
      * that owns the librarian would restore the duplicate this avoids.
@@ -231,7 +262,7 @@ export default function LibrarianDock() {
     try {
       if (localStorage.getItem(OPEN_KEY) === '1') setOpen(!handoff())
     } catch {}
-    return () => { cancelled = true }
+    return () => { cancelled = true; subscription.unsubscribe() }
   }, [])
 
   useEffect(() => {
