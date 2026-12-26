@@ -523,10 +523,10 @@ export default function DigestList({
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-start gap-1 text-sm font-medium text-gray-900 hover:underline dark:text-gray-100"
+                    className="group inline-flex items-start gap-1.5 text-base font-semibold text-gray-900 hover:underline dark:text-gray-100"
                   >
                     <span className="min-w-0">{item.title}</span>
-                    <ExternalLink size={12} className="mt-1 shrink-0 text-gray-400" />
+                    <ExternalLink size={16} className="mt-1 shrink-0 text-gray-500 dark:text-gray-300" />
                   </a>
 
                   <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-gray-500 dark:text-gray-400">
@@ -570,11 +570,11 @@ export default function DigestList({
                 {item.parts && (
                   <button
                     onClick={() => setOpen(o => ({ ...o, [item.itemId]: !isOpen }))}
-                    className="shrink-0 rounded px-1 py-0.5 text-[11px] text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300"
+                    className="tap-sm shrink-0"
                     title="Why is this here?"
                   >
                     <span className="inline-flex items-center gap-0.5">
-                      {isOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />} why
+                      {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />} Why
                     </span>
                   </button>
                 )}
@@ -604,7 +604,7 @@ export default function DigestList({
               )}
 
               {withFeedback && (
-                <div className="mt-2 flex flex-wrap items-center gap-1">
+                <div className="mt-3 flex flex-wrap items-center gap-2">
                   {CONTROLS.map(c => {
                     const Icon = c.icon
                     const isSent = reaction === c.kind
@@ -621,20 +621,17 @@ export default function DigestList({
                           : send(item.itemId, c.kind, item.title)}
                         title={canUndo ? `Undo — ${c.title}` : c.title}
                         aria-pressed={isSent}
-                        className={`inline-flex items-center gap-1 rounded-full border transition-colors ${
-                          // Taller hit area on the strip despite the smaller
-                          // label: these are five targets in a row on a phone,
-                          // and the compact one is the one people will actually
-                          // use. py-1 keeps it near the 24px that stops being a
-                          // coin toss.
-                          compact ? 'px-1.5 py-1 text-[10px]' : 'px-2 py-0.5 text-[11px]'
+                        className={`inline-flex items-center gap-1.5 rounded-full border transition-colors ${
+                          // The same size on both surfaces: five targets in a
+                          // row, on a phone, have to be hittable one at a time.
+                          'min-h-[36px] px-3 py-1 text-sm font-medium'
                         } ${
                           isSent
                             ? 'border-sky-300 bg-sky-50 text-sky-700 dark:border-sky-700 dark:bg-sky-900/30 dark:text-sky-200'
-                            : 'border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-gray-700 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700/40 dark:hover:text-gray-200'
+                            : 'border-gray-300 bg-white text-gray-700 hover:border-indigo-500 hover:bg-indigo-50 dark:border-gray-500 dark:bg-gray-700 dark:text-gray-100 dark:hover:border-indigo-400 dark:hover:bg-gray-600'
                         }`}
                       >
-                        {isSent ? <Check size={compact ? 10 : 11} /> : <Icon size={compact ? 10 : 11} />}
+                        {isSent ? <Check size={16} /> : <Icon size={16} />}
                         {compact ? c.short : c.label}
                       </button>
                     )

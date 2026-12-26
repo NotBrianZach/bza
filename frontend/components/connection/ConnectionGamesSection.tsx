@@ -195,13 +195,13 @@ export default function ConnectionGamesSection({
           itself would make it block-level and full-width, so hovering anywhere
           along the empty right-hand side would highlight the title. */}
       <div className="flex items-center gap-2 mb-3">
-        <Link href="/play" className="group flex items-center gap-1.5">
-          <Shuffle size={16} className="text-fuchsia-500" />
-          <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 group-hover:underline decoration-fuchsia-400 underline-offset-4 transition-colors">
+        <Link href="/play" className="tap group">
+          <Shuffle size={20} className="text-fuchsia-500" />
+          <h2 className="text-base font-semibold text-gray-800 dark:text-gray-100 group-hover:text-gray-900 dark:group-hover:text-gray-100 group-hover:underline decoration-fuchsia-400 underline-offset-4 transition-colors">
             Start a connection game
           </h2>
           <ChevronRight
-            size={14}
+            size={18}
             className="text-gray-400 dark:text-gray-500 group-hover:text-fuchsia-500 group-hover:translate-x-0.5 transition-all"
           />
         </Link>
@@ -214,11 +214,11 @@ export default function ConnectionGamesSection({
           <span className="truncate">Moved “{trashed.title}” to the trash.</span>
           <button
             onClick={undoTrash}
-            className="flex-shrink-0 font-medium text-fuchsia-600 dark:text-fuchsia-400 hover:underline"
+            className="tap-sm flex-shrink-0"
           >
             Undo
           </button>
-          <Link href="/play" className="flex-shrink-0 text-gray-400 dark:text-gray-500 hover:underline">
+          <Link href="/play" className="tap-sm flex-shrink-0">
             Trash
           </Link>
         </p>
@@ -243,7 +243,7 @@ export default function ConnectionGamesSection({
 
           No eyebrow label any more: the heading directly above now says Start,
           so "START ONE" under it was the same word twice in two type sizes. */}
-      <div className="flex flex-wrap items-center gap-1.5 mb-3">
+      <div className="flex flex-wrap items-center gap-2 mb-4">
         {openingGames().map(game => {
           const accent = ACCENT_CLASSES[game.accent]
           return (
@@ -252,11 +252,11 @@ export default function ConnectionGamesSection({
               onClick={() => start(game.id)}
               disabled={starting !== null}
               title={game.tagline}
-              className={`inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full border transition-colors disabled:opacity-50 ${accent.ring} ${accent.bg} ${accent.text} hover:brightness-95 dark:hover:brightness-110`}
+              className={`inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold px-4 py-2 rounded-full border-2 shadow-sm transition-colors disabled:opacity-50 ${accent.ring} ${accent.bg} ${accent.text} hover:brightness-95 dark:hover:brightness-110`}
             >
               {starting === game.id
-                ? <Loader2 size={10} className="animate-spin" />
-                : <Plus size={10} />}
+                ? <Loader2 size={18} className="animate-spin" />
+                : <Plus size={18} />}
               {game.name}
             </button>
           )
@@ -277,23 +277,24 @@ export default function ConnectionGamesSection({
             return (
               // The delete button is a sibling of the Link, not a child of it: a
               // button inside an anchor is invalid markup and navigates on click.
-              <div key={s.id} className={`group relative flex-shrink-0 w-44 rounded-xl border ${accent.ring} ${accent.bg}`}>
+              <div key={s.id} className={`group relative flex-shrink-0 w-56 rounded-xl border ${accent.ring} ${accent.bg}`}>
                 <Link
                   href={`/play?game=${s.id}`}
                   className="flex h-full flex-col justify-between p-3 hover:brightness-95 dark:hover:brightness-110 transition-all"
                 >
                   <div>
-                    <p className={`text-[10px] font-semibold uppercase tracking-wide ${accent.text} mb-1 pr-5`}>
+                    <p className={`text-xs font-semibold uppercase tracking-wide ${accent.text} mb-2 pr-20 min-h-[36px]`}>
                       {game?.name ?? s.mode}
                     </p>
-                    <p className="text-xs font-medium text-gray-800 dark:text-gray-100 line-clamp-2 leading-snug">{s.title}</p>
+                    <p className="text-base font-semibold text-gray-800 dark:text-gray-100 line-clamp-2 leading-snug">{s.title}</p>
                   </div>
-                  <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-2">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
                     {s.turn_count} turn{s.turn_count === 1 ? '' : 's'} · {timeAgo(new Date(s.updated_at))}
                   </p>
                 </Link>
-                {/* Rename beside trash, both revealed on hover.
-                    Here as well as on the board because the list is where several
+                {/* Rename beside trash.
+                    Always shown, because a control that needs a hover is not there on a
+                    phone. Here as well as on the board because the list is where several
                     games are visible at once, which is when a name is worth
                     changing — and because the whole point of auto-naming is that
                     the result may be wrong and should be cheap to correct from
@@ -302,17 +303,17 @@ export default function ConnectionGamesSection({
                   onClick={() => { setRenaming(s.id); setDraft(s.title) }}
                   title="Rename this game"
                   aria-label={`Rename “${s.title}”`}
-                  className="absolute top-1.5 right-7 p-1 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-white/70 dark:hover:bg-gray-900/40 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                  className="tap-sm absolute top-1.5 right-12 px-2"
                 >
-                  <Pencil size={12} />
+                  <Pencil size={16} />
                 </button>
                 <button
                   onClick={() => trash(s)}
                   title="Move this game to the trash"
                   aria-label={`Move “${s.title}” to the trash`}
-                  className="absolute top-1.5 right-1.5 p-1 rounded-md text-gray-400 dark:text-gray-500 hover:text-red-500 hover:bg-white/70 dark:hover:bg-gray-900/40 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                  className="tap-sm absolute top-1.5 right-1.5 px-2 hover:text-red-600 dark:hover:text-red-300"
                 >
-                  <Trash2 size={12} />
+                  <Trash2 size={16} />
                 </button>
 
                 {/* Over the card rather than replacing its text, so the row does

@@ -212,14 +212,14 @@ export default function HomeFeedSection({ feed, isAuthenticated, onUnpinned, onR
         ) : (
           <button
             onClick={toggle}
-            className="flex items-center gap-2 flex-1 px-4 py-3 text-left min-w-0"
+            className="flex items-center gap-2 flex-1 min-h-[52px] pl-4 pr-2 py-3 text-left min-w-0"
           >
             <Rss size={14} className="text-orange-500 flex-shrink-0" />
-            <span className="font-semibold text-sm text-gray-900 dark:text-gray-100 flex-1 truncate">{displayLabel}</span>
+            <span className="font-semibold text-base text-gray-900 dark:text-gray-100 flex-1 truncate group-hover/header:underline">{displayLabel}</span>
             {loading && <RefreshCw size={13} className="animate-spin text-gray-400" />}
             {collapsed
-              ? <ChevronDown size={16} className="text-gray-400 flex-shrink-0" />
-              : <ChevronUp size={16} className="text-gray-400 flex-shrink-0" />
+              ? <ChevronDown size={22} className="text-gray-600 dark:text-gray-300 flex-shrink-0" />
+              : <ChevronUp size={22} className="text-gray-600 dark:text-gray-300 flex-shrink-0" />
             }
           </button>
         )}
@@ -228,34 +228,34 @@ export default function HomeFeedSection({ feed, isAuthenticated, onUnpinned, onR
             <button
               onClick={e => { e.stopPropagation(); setViewMode(v => v === 'list' ? 'catalog' : 'list') }}
               title={viewMode === 'list' ? 'Catalog view' : 'List view'}
-              className="px-2 py-3 text-gray-300 hover:text-gray-500 transition-colors flex-shrink-0 opacity-0 group-hover/header:opacity-100 [@media(hover:none)]:opacity-100"
+              className="tap-sm mr-1 px-2 flex-shrink-0"
             >
-              {viewMode === 'list' ? <LayoutGrid size={13} /> : <List size={13} />}
+              {viewMode === 'list' ? <LayoutGrid size={18} /> : <List size={18} />}
             </button>
             {posts.some(p => p.thumbnail) && (
               <button
                 onClick={e => { e.stopPropagation(); setShowImages(v => !v) }}
                 title={showImages ? 'Hide images' : 'Show images'}
-                className={`px-2 py-3 transition-colors flex-shrink-0 opacity-0 group-hover/header:opacity-100 [@media(hover:none)]:opacity-100 ${showImages ? 'text-green-500 hover:text-green-600' : 'text-gray-300 hover:text-gray-500'}`}
+                className={`tap-sm mr-1 px-2 flex-shrink-0 ${showImages ? 'border-green-500 text-green-600 dark:text-green-300' : ''}`}
               >
-                <ImageIcon size={13} />
+                <ImageIcon size={18} />
               </button>
             )}
             <button
               onClick={e => { e.stopPropagation(); setLabelDraft(displayLabel); setEditingLabel(true) }}
               title="Rename feed"
-              className="px-2 py-3 text-gray-300 hover:text-gray-500 transition-colors flex-shrink-0 opacity-0 group-hover/header:opacity-100 [@media(hover:none)]:opacity-100"
+              className="tap-sm mr-1 px-2 flex-shrink-0"
             >
-              <Pencil size={12} />
+              <Pencil size={18} />
             </button>
           </>
         )}
         <button
           onClick={() => { unpinFeed(feed.id); onUnpinned() }}
-          className="px-3 py-3 text-gray-300 hover:text-red-500 transition-colors flex-shrink-0"
+          className="tap-sm mr-2 px-2 flex-shrink-0 hover:text-red-600 dark:hover:text-red-300"
           title="Remove feed"
         >
-          <X size={14} />
+          <X size={18} />
         </button>
       </div>
 
@@ -309,23 +309,23 @@ export default function HomeFeedSection({ feed, isAuthenticated, onUnpinned, onR
                       <div className="flex items-center justify-between px-3 py-2 border-t border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
                         <div className="flex gap-2">
                           {post.url && post.url !== post.commentsUrl && (
-                            <a href={post.url} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-blue-500 text-[10px] flex items-center gap-0.5" title="Article">
+                            <a href={post.url} target="_blank" rel="noopener noreferrer" className="text-gray-600 dark:text-gray-300 hover:text-blue-500 underline text-xs py-2 flex items-center gap-1" title="Article">
                               <ExternalLink size={11} /> Article
                             </a>
                           )}
                           {post.commentsUrl && (
-                            <a href={post.commentsUrl} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-orange-500 text-[10px] flex items-center gap-0.5" title="Discussion">
+                            <a href={post.commentsUrl} target="_blank" rel="noopener noreferrer" className="text-gray-600 dark:text-gray-300 hover:text-orange-500 underline text-xs py-2 flex items-center gap-1" title="Discussion">
                               <MessageSquare size={11} /> Discussion
                             </a>
                           )}
                         </div>
                         {added ? (
-                          <Link href={`/books/${addedIds[post.id]}`} className="text-xs text-primary-600 hover:underline font-medium">Open →</Link>
+                          <Link href={`/books/${addedIds[post.id]}`} className="tap-sm">Open →</Link>
                         ) : (
                           <button
                             onClick={() => doAdd(post)}
                             disabled={busy || adding !== null}
-                            className="btn btn-sm btn-primary text-xs py-1 px-2.5 disabled:opacity-50"
+                            className="btn btn-primary inline-flex min-h-[36px] items-center text-sm font-semibold py-1 px-3 disabled:opacity-50"
                           >
                             {busy ? <span className="spinner w-3 h-3" /> : 'Add'}
                           </button>
@@ -342,7 +342,7 @@ export default function HomeFeedSection({ feed, isAuthenticated, onUnpinned, onR
                   <col style={{ width: '100%' }} />
                   <col style={{ width: '4rem' }} className="hidden sm:table-column" />
                   <col style={{ width: '3rem' }} className="hidden md:table-column" />
-                  <col style={{ width: '5rem' }} />
+                  <col style={{ width: '5.5rem' }} />
                 </colgroup>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-700/50">
                   {posts.map(post => {
@@ -375,13 +375,13 @@ export default function HomeFeedSection({ feed, isAuthenticated, onUnpinned, onR
                             </div>
                             <div className="flex gap-1.5 shrink-0">
                               {post.url && post.url !== post.commentsUrl && (
-                                <a href={post.url} target="_blank" rel="noopener noreferrer" className="text-gray-300 hover:text-blue-500" title="Open article">
-                                  <ExternalLink size={12} />
+                                <a href={post.url} target="_blank" rel="noopener noreferrer" className="tap-sm px-2" title="Open article" aria-label="Open article">
+                                  <ExternalLink size={18} />
                                 </a>
                               )}
                               {post.commentsUrl && (
-                                <a href={post.commentsUrl} target="_blank" rel="noopener noreferrer" className="text-gray-300 hover:text-orange-500" title="Open discussion">
-                                  <MessageSquare size={12} />
+                                <a href={post.commentsUrl} target="_blank" rel="noopener noreferrer" className="tap-sm px-2" title="Open discussion" aria-label="Open discussion">
+                                  <MessageSquare size={18} />
                                 </a>
                               )}
                             </div>
@@ -399,12 +399,12 @@ export default function HomeFeedSection({ feed, isAuthenticated, onUnpinned, onR
                         </td>
                         <td className="px-3 py-2 text-right whitespace-nowrap">
                           {added ? (
-                            <Link href={`/books/${addedIds[post.id]}`} className="text-xs text-primary-600 hover:underline font-medium">Open →</Link>
+                            <Link href={`/books/${addedIds[post.id]}`} className="tap-sm">Open →</Link>
                           ) : (
                             <button
                               onClick={() => doAdd(post)}
                               disabled={busy || adding !== null}
-                              className="btn btn-sm btn-primary text-xs py-1 px-2.5 disabled:opacity-50"
+                              className="btn btn-primary inline-flex min-h-[36px] items-center text-sm font-semibold py-1 px-3 disabled:opacity-50"
                             >
                               {busy ? <span className="spinner w-3 h-3" /> : 'Add'}
                             </button>

@@ -245,7 +245,7 @@ export default function BookCard({ book, onDelete, onPinToggled, onRenamed, onRe
     <Link href={`/books/${book.id}`}>
       <div className={`book-card card hover:shadow-lg transition-all duration-200 flex ${SIZE_STYLES[size].gap} group relative`}>
         {/* Cover thumbnail */}
-        <div className={`relative flex-shrink-0 ${SIZE_STYLES[size].cover} rounded overflow-hidden`} style={{ aspectRatio: '2/3' }}>
+        <div className={`relative flex-shrink-0 self-start ${SIZE_STYLES[size].cover} rounded overflow-hidden`} style={{ aspectRatio: '2/3' }}>
           {coverUrl ? (
             <img src={coverUrl} alt={`Cover for ${book.title}`} className="w-full h-full object-cover" />
           ) : (
@@ -317,9 +317,10 @@ export default function BookCard({ book, onDelete, onPinToggled, onRenamed, onRe
                 <button
                   onClick={startEditing}
                   title="Rename"
-                  className="p-1 text-gray-300 hover:text-gray-500 flex-shrink-0 opacity-0 group-hover/title:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity"
+                  aria-label="Rename"
+                  className="tap-sm px-2 flex-shrink-0"
                 >
-                  <Pencil size={11} />
+                  <Pencil size={16} />
                 </button>
               </div>
             )}
@@ -353,9 +354,9 @@ export default function BookCard({ book, onDelete, onPinToggled, onRenamed, onRe
                 <button
                   onClick={async () => { const next = !followed; setFollowed(next); await wikiNewsQueries.toggleFollow(book.id, next).catch(() => setFollowed(!next)) }}
                   title={followed ? 'Unfollow updates' : 'Follow for news updates'}
-                  className={`flex items-center gap-0.5 transition-colors ${followed ? 'text-amber-600 dark:text-amber-400' : 'text-gray-400 hover:text-amber-500'}`}
+                  className={`tap-sm ${followed ? 'border-amber-500 text-amber-700 dark:text-amber-300' : ''}`}
                 >
-                  {followed ? <Bell size={11} /> : <BellOff size={11} />}
+                  {followed ? <Bell size={16} /> : <BellOff size={16} />}
                   {followed ? 'Following' : 'Follow'}
                 </button>
               </span>
@@ -363,13 +364,13 @@ export default function BookCard({ book, onDelete, onPinToggled, onRenamed, onRe
           </div>
 
           {onDelete && (
-            <div className="flex items-center justify-between mt-1.5 pt-1.5 border-t border-gray-100 dark:border-gray-700">
+            <div className="flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-gray-100 dark:border-gray-700">
               <div className="flex items-center gap-2">
-                <button onClick={handleTogglePin} title={pinned ? 'Unpin' : 'Pin to top'} className={`flex items-center gap-0.5 text-xs transition-colors ${pinned ? 'text-purple-600' : 'text-gray-300 hover:text-gray-500'}`}>
-                  {pinned ? <Pin size={11} /> : <PinOff size={11} />}
+                <button onClick={handleTogglePin} title={pinned ? 'Unpin' : 'Pin to top'} aria-label={pinned ? 'Unpin' : 'Pin to top'} className={`tap-sm px-2 ${pinned ? 'border-purple-500 text-purple-600 dark:text-purple-300' : ''}`}>
+                  {pinned ? <Pin size={16} /> : <PinOff size={16} />}
                 </button>
-                <button onClick={handleDownload} title="Download as markdown" className="text-gray-300 hover:text-blue-500 transition-colors">
-                  <Download size={11} />
+                <button onClick={handleDownload} title="Download as markdown" aria-label="Download as markdown" className="tap-sm px-2">
+                  <Download size={16} />
                 </button>
               </div>
               {/* Language tag */}
@@ -383,11 +384,11 @@ export default function BookCard({ book, onDelete, onPinToggled, onRenamed, onRe
                 <button
                   onClick={e => { e.preventDefault(); e.stopPropagation(); if (onReclassified) setShowTypeMenu(v => !v) }}
                   title={onReclassified ? 'Change type' : (displayType ? TYPE_CONFIG[displayType]?.label : undefined)}
-                  className={`flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-medium transition-opacity ${
+                  className={`flex min-h-[36px] items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-opacity ${
                     displayType && TYPE_CONFIG[displayType] ? TYPE_CONFIG[displayType].pill : 'text-gray-400 bg-gray-100 dark:bg-gray-700'
-                  } ${onReclassified ? 'cursor-pointer hover:opacity-70' : 'cursor-default'}`}
+                  } ${onReclassified ? 'cursor-pointer border border-current hover:opacity-70' : 'cursor-default'}`}
                 >
-                  <Tag size={9} />
+                  <Tag size={14} />
                   {displayType ? TYPE_CONFIG[displayType]?.label ?? displayType : '—'}
                 </button>
                 {showTypeMenu && (
@@ -423,8 +424,8 @@ export default function BookCard({ book, onDelete, onPinToggled, onRenamed, onRe
                   </>
                 )}
               </span>
-              <button onClick={handleDelete} className="text-xs text-gray-400 hover:text-red-500 flex items-center gap-0.5 transition-colors">
-                <Trash2 size={11} />Trash
+              <button onClick={handleDelete} className="tap-sm hover:text-red-600 dark:hover:text-red-300">
+                <Trash2 size={16} />Trash
               </button>
             </div>
           )}
@@ -433,13 +434,13 @@ export default function BookCard({ book, onDelete, onPinToggled, onRenamed, onRe
           {onDelete && (
             <button
               onClick={e => { e.preventDefault(); e.stopPropagation(); setShowConvertMenu(true) }}
-              className={`mt-1.5 w-full flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium transition-all ${
+              className={`mt-2 w-full min-h-[44px] flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-all ${
                 converting
                   ? 'bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-300 animate-pulse'
-                  : 'bg-gradient-to-r from-violet-50 to-fuchsia-50 dark:from-violet-900/20 dark:to-fuchsia-900/20 text-violet-600 dark:text-violet-300 hover:from-violet-100 hover:to-fuchsia-100 dark:hover:from-violet-900/40 dark:hover:to-fuchsia-900/40 border border-violet-200/60 dark:border-violet-700/40'
+                  : 'bg-gradient-to-r from-violet-50 to-fuchsia-50 dark:from-violet-900/20 dark:to-fuchsia-900/20 text-violet-600 dark:text-violet-300 hover:from-violet-100 hover:to-fuchsia-100 dark:hover:from-violet-900/40 dark:hover:to-fuchsia-900/40 border border-violet-400 dark:border-violet-500'
               }`}
             >
-              {converting ? <Loader2 size={13} className="animate-spin" /> : <Languages size={13} />}
+              {converting ? <Loader2 size={18} className="animate-spin" /> : <Languages size={18} />}
               {converting ? 'Transforming…' : 'Transform'}
             </button>
           )}

@@ -276,10 +276,10 @@ export default function SuggestedFeedSection({
 
   return (
     <div className="mb-8">
-      <div className="mb-1 flex items-center gap-2">
+      <div className="mb-3 flex items-center gap-2">
         <Link href="/suggest" className="group flex items-center gap-2">
-          <Sparkles size={16} className="text-violet-500" />
-          <h2 className="text-sm font-semibold text-gray-700 transition-colors group-hover:text-gray-900 dark:text-gray-300 dark:group-hover:text-gray-100">
+          <Sparkles size={20} className="text-violet-500" />
+          <h2 className="text-lg font-semibold group-hover:underline text-gray-700 transition-colors group-hover:text-gray-900 dark:text-gray-300 dark:group-hover:text-gray-100">
             Suggested
           </h2>
         </Link>
@@ -289,12 +289,12 @@ export default function SuggestedFeedSection({
         <button
           onClick={refresh}
           disabled={!!busy || loading}
-          className="ml-auto flex items-center gap-1 text-xs text-gray-400 transition-colors hover:text-gray-600 disabled:opacity-60 dark:text-gray-500 dark:hover:text-gray-300"
+          className="tap ml-auto px-3"
           title="Fetch what your feeds have published, then rebuild and save the digest"
         >
           {busy
-            ? <Loader2 size={12} className="animate-spin" />
-            : <RefreshCw size={12} />}
+            ? <Loader2 size={18} className="animate-spin" />
+            : <RefreshCw size={18} />}
           {/* Named steps, not a generic spinner. Polling a dozen publishers
               takes seconds, and "fetching…" is the difference between a slow
               button and a stuck one. */}
@@ -302,9 +302,9 @@ export default function SuggestedFeedSection({
         </button>
         <Link
           href="/suggest"
-          className="flex items-center gap-1 text-xs text-gray-400 transition-colors hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
+          className="tap px-3"
         >
-          Open <ArrowRight size={12} />
+          Open <ArrowRight size={18} />
         </Link>
       </div>
 
@@ -422,7 +422,7 @@ export default function SuggestedFeedSection({
           {(seen > 0 ? remaining : items.length) > 5 && (
             <Link
               href="/suggest"
-              className="mt-2 inline-block text-xs text-sky-600 hover:underline dark:text-sky-400"
+              className="tap mt-3"
             >
               {(seen > 0 ? remaining : items.length) - 5} more →
             </Link>

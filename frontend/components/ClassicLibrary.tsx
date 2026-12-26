@@ -198,12 +198,12 @@ export default function ClassicLibrary({
       {/* Section header with toggle */}
       <button
         onClick={toggleCollapsed}
-        className="flex items-center gap-2 w-full text-left group mb-1"
+        className="flex items-center gap-2 min-h-[44px] w-full text-left group mb-1"
       >
         <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">Classic Library <span className="text-gray-400 dark:text-gray-500 font-normal">(Quickstart)</span></h2>
         {collapsed
-          ? <ChevronDown size={18} className="text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors" />
-          : <ChevronUp size={18} className="text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors" />
+          ? <ChevronDown size={24} className="text-gray-600 dark:text-gray-300 group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors" />
+          : <ChevronUp size={24} className="text-gray-600 dark:text-gray-300 group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors" />
         }
       </button>
 
@@ -250,7 +250,7 @@ export default function ClassicLibrary({
                     </p>
                     {err && <p className="text-xs text-red-500 leading-snug">{err}</p>}
                     {added && bookId ? (
-                      <Link href={`/books/${bookId}`} className="btn btn-sm btn-secondary text-center text-xs">
+                      <Link href={`/books/${bookId}`} className="tap">
                         Open →
                       </Link>
                     ) : (
@@ -258,7 +258,7 @@ export default function ClassicLibrary({
                         type="button"
                         onClick={() => doAdd(classic.slug)}
                         disabled={loading || adding !== null}
-                        className="btn btn-sm btn-primary disabled:opacity-50 text-xs"
+                        className="btn btn-primary inline-flex min-h-[44px] items-center justify-center disabled:opacity-50 text-sm font-semibold"
                       >
                         {loading ? (
                           <><span className="spinner mr-1.5 w-3 h-3" />Adding…</>
@@ -280,7 +280,7 @@ export default function ClassicLibrary({
           {!showAll && CLASSICS.length > PREVIEW_COUNT && (
             <button
               onClick={() => setShowAll(true)}
-              className="mt-4 text-sm text-primary-600 dark:text-primary-400 hover:underline"
+              className="tap mt-4"
             >
               Show all {CLASSICS.length} classics →
             </button>

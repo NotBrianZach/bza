@@ -74,27 +74,27 @@ export default function MathPracticeSection({
 
   return (
     <div className="mb-8">
-      <div className="flex items-center gap-2 mb-1">
+      <div className="flex items-center gap-2 mb-3">
         {/* Icon and words are one Link, so the hover is a single target and the
             heading is the thing people aim at — the same fix the connection
             games heading needed. */}
         <Link href="/learn" className="group flex items-center gap-2">
-          <Sigma size={16} className="text-sky-500" />
-          <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors">
+          <Sigma size={20} className="text-sky-500" />
+          <h2 className="text-lg group-hover:underline font-semibold text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors">
             Maths practice
           </h2>
         </Link>
         {review > 0 && (
           <Link
             href="/learn"
-            className="rounded-full bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 text-[10px] font-medium text-amber-800 dark:text-amber-200"
+            className="tap-sm rounded-full border-amber-400 bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200"
             title="Rulings the engine could not settle, waiting for you to adjudicate"
           >
             {review} to review
           </Link>
         )}
-        <Link href="/learn" className="ml-auto flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
-          Practice <ArrowRight size={12} />
+        <Link href="/learn" className="btn btn-primary ml-auto inline-flex min-h-[44px] items-center gap-2 font-semibold">
+          Practice <ArrowRight size={18} />
         </Link>
       </div>
 
@@ -134,7 +134,7 @@ export default function MathPracticeSection({
           (concepts-logic.mjs, 'a decimal that IS exact is accepted'). Do not
           swap it for a looser example: a wrong one here is a promise about
           grading that the engine would then break. */}
-      <p className="text-xs text-gray-500 dark:text-gray-400 mb-3 max-w-2xl leading-relaxed">
+      <p className="text-sm text-gray-500 dark:text-gray-400 mb-3 max-w-2xl leading-relaxed">
         Work problems to navigate through the topics. Answers are checked for value, so 3/2 and 1.5 both count.
       </p>
 

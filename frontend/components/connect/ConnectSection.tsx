@@ -33,20 +33,20 @@ export default function ConnectSection() {
   return (
     <Link
       href="/connect"
-      className="block rounded-xl border border-gray-200 dark:border-gray-700 hover:border-primary-400 dark:hover:border-primary-600 bg-white dark:bg-gray-800 p-4 transition-colors group"
+      className="block rounded-xl border-2 border-gray-300 dark:border-gray-600 shadow-sm hover:border-primary-400 dark:hover:border-primary-600 bg-white dark:bg-gray-800 p-4 transition-colors group"
     >
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-100">
-        <Users size={15} className="text-primary-500" />
+      <h3 className="flex items-center gap-2 text-lg font-semibold text-gray-800 dark:text-gray-100">
+        <Users size={22} className="text-primary-500" />
         Meet halfway
-        <span className="ml-auto text-xs font-normal text-gray-400 group-hover:text-primary-500 transition-colors">
+        <span className="tap ml-auto group-hover:border-primary-500">
           Open →
         </span>
       </h3>
-      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">
+      <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 leading-relaxed">
         Say where everyone is starting from. It finds the point that is fairest to the group
         and shows what is around it.
       </p>
-      <ul className="mt-2.5 space-y-1 text-[11px] text-gray-500 dark:text-gray-400">
+      <ul className="mt-2.5 space-y-1 text-sm text-gray-600 dark:text-gray-400">
         <li className="flex items-start gap-1.5">
           <MapPin size={12} className="mt-0.5 flex-shrink-0 text-gray-400" />
           {/* The surprising part, and the reason to open it. */}

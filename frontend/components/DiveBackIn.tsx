@@ -107,7 +107,7 @@ export default function DiveBackIn({ customPrompt }: { customPrompt?: string }) 
           {book && (
             <button
               onClick={() => router.push(`/books/${book.id}?page=${book.currentPage}`)}
-              className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300"
+              className="btn btn-primary mt-3 inline-flex min-h-[44px] items-center gap-2 font-semibold"
             >
               Open book
               <ArrowRight size={14} />

@@ -13,7 +13,7 @@ import { getLocalBooks, deleteLocalBook, getStorageUsage } from '@/lib/localStor
 import { onBookAdded } from '@/lib/libraryEvents'
 import BookCard from '@/components/BookCard'
 import Link from 'next/link'
-import { Plus, BookOpen, Image as ImageIcon, HardDrive, CreditCard, Search, GraduationCap, Clock, SlidersHorizontal, Eye, EyeOff, ChevronUp, ChevronDown, Trash2, Calculator, Download, Settings, Menu, LayoutGrid, List, Loader2, Shuffle, Sigma, ArrowRight } from 'lucide-react'
+import { Plus, BookOpen, Image as ImageIcon, HardDrive, CreditCard, Search, GraduationCap, Clock, SlidersHorizontal, Eye, EyeOff, ChevronUp, ChevronDown, Trash2, Calculator, Download, Settings, Menu, LayoutGrid, List, Loader2, Shuffle, Sigma, ArrowRight, Users } from 'lucide-react'
 import { billingQueries, quizQueries, settingsQueries, UserPrefs } from '@/lib/queries'
 import { bookmarksQueries } from '@/lib/queries/bookmarks'
 import type { PageBookmark } from '@/lib/queries/types'
@@ -813,41 +813,42 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                       <Link
                         key="jump-last-read"
                         href={`/books/${lastRead.id}`}
-                        className="flex-shrink-0 flex flex-col justify-center items-start w-36 bg-white dark:bg-gray-800 border border-indigo-200 dark:border-indigo-800/50 rounded-xl p-3 hover:bg-indigo-50/50 dark:hover:bg-indigo-900/20 transition-colors"
+                        className="flex-shrink-0 flex flex-col justify-center items-start w-52 bg-white dark:bg-gray-800 border border-indigo-200 dark:border-indigo-800/50 rounded-xl p-3 hover:bg-indigo-50/50 dark:hover:bg-indigo-900/20 transition-colors"
                       >
-                        <p className="text-[10px] font-semibold uppercase tracking-wide text-indigo-500 dark:text-indigo-400 mb-1">Jump to last read</p>
-                        <p className="text-xs font-medium text-gray-800 dark:text-gray-100 line-clamp-2 leading-snug">{lastRead.title}</p>
-                        <p className="text-[10px] text-gray-400 mt-1">{timeAgo(new Date(lastRead.last_read_at!))}</p>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-300 mb-1">Jump to last read</p>
+                        <p className="text-base font-semibold text-gray-800 dark:text-gray-100 line-clamp-2 leading-snug">{lastRead.title}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{timeAgo(new Date(lastRead.last_read_at!))}</p>
                       </Link>
                     )
                   })()}
                   {dueBooks.slice(0, 8).map(book => (
-                    <div key={book.id} className="flex-shrink-0 w-36 bg-white dark:bg-gray-800 border border-amber-200 dark:border-amber-800/50 rounded-xl overflow-hidden group">
+                    <div key={book.id} className="flex-shrink-0 w-52 bg-white dark:bg-gray-800 border border-amber-200 dark:border-amber-800/50 rounded-xl overflow-hidden group">
                       <Link
                         href={`/books/${book.id}`}
                         onClick={() => { advanceSR(book.id); setSrVersion(v => v + 1) }}
                         className="block p-3 hover:bg-amber-50/50 dark:hover:bg-amber-900/20 transition-colors"
                       >
-                        <p className="text-xs font-medium text-gray-800 dark:text-gray-100 line-clamp-2 mb-1 leading-snug">{book.title}</p>
+                        <p className="text-base font-semibold text-gray-800 dark:text-gray-100 line-clamp-2 mb-1 leading-snug">{book.title}</p>
                         <p className="text-xs text-amber-600 dark:text-amber-400">
                           {book.last_read_at ? timeAgo(new Date(book.last_read_at)) : 'Never opened'}
                         </p>
-                        <p className="text-[10px] text-gray-400 mt-0.5">{srInterval(book.id)}d cycle</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{srInterval(book.id)}d cycle</p>
                       </Link>
                       <div className="flex border-t border-amber-100 dark:border-amber-900/30">
                         <button
                           onClick={() => { advanceSR(book.id); setSrVersion(v => v + 1) }}
                           title="Mark reviewed (advance schedule)"
-                          className="flex-1 text-[10px] py-1 text-gray-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors"
+                          className="flex-1 min-h-[44px] text-sm font-semibold text-gray-700 dark:text-gray-200 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors"
                         >
-                          ✓ done
+                          ✓ Done
                         </button>
                         <button
                           onClick={() => handleDelete(book.id)}
                           title="Delete from library"
-                          className="px-2 py-1 text-gray-300 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors border-l border-amber-100 dark:border-amber-900/30"
+                          aria-label="Delete from library"
+                          className="w-11 flex items-center justify-center text-gray-500 dark:text-gray-300 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors border-l border-amber-100 dark:border-amber-900/30"
                         >
-                          <Trash2 size={10} />
+                          <Trash2 size={18} />
                         </button>
                       </div>
                     </div>
@@ -936,7 +937,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                 <div className="mt-8">
                   <button
                     onClick={() => setShowTypstNotes(v => !v)}
-                    className="flex items-center gap-2 mb-3 group"
+                    className="tap mb-3 group"
                   >
                     <Calculator size={16} className="text-teal-500" />
                     <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
@@ -973,12 +974,12 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                             <div className="flex items-center gap-1.5 flex-shrink-0">
                               <a
                                 href={`/books/${note.book_id}?page=${note.page_num}`}
-                                className="text-xs text-teal-600 dark:text-teal-400 hover:underline whitespace-nowrap"
+                                className="tap-sm"
                               >
                                 Open
                               </a>
-                              <button onClick={handleDownloadNote} title="Download .typ" className="text-gray-300 hover:text-teal-500 transition-colors">
-                                <Download size={13} />
+                              <button onClick={handleDownloadNote} title="Download .typ" aria-label="Download .typ" className="tap-sm">
+                                <Download size={18} />
                               </button>
                             </div>
                           </div>
@@ -994,7 +995,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                 <div className="mt-8">
                   <button
                     onClick={() => setShowTrash(v => !v)}
-                    className="flex items-center gap-2 mb-3 group"
+                    className="tap mb-3 group"
                   >
                     <Trash2 size={16} className="text-gray-400" />
                     <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200 transition-colors">
@@ -1012,7 +1013,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                             <span className="text-xs text-gray-400 shrink-0">{book.deleted_at ? timeAgo(new Date(book.deleted_at)) : ''}</span>
                             <button
                               onClick={() => handleRestore(book.id)}
-                              className="text-xs text-primary-600 hover:text-primary-700 shrink-0 font-medium"
+                              className="tap-sm shrink-0"
                             >
                               Restore
                             </button>
@@ -1021,9 +1022,9 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                       </div>
                       <button
                         onClick={handleEmptyTrash}
-                        className="text-xs text-red-500 hover:text-red-600 font-medium flex items-center gap-1 transition-colors"
+                        className="tap text-red-600 dark:text-red-300"
                       >
-                        <Trash2 size={12} />Empty Trash
+                        <Trash2 size={18} />Empty Trash
                       </button>
                     </div>
                   )}
@@ -1042,7 +1043,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                   <div className="mt-8 p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Cloud Storage — {usedGB} GB of {limitGB} GB used ({pct}%)</span>
-                      <a href="/billing" className="text-xs text-primary-600 hover:underline">{isWarning ? 'Buy more →' : 'Manage'}</a>
+                      <a href="/billing" className="tap-sm">{isWarning ? 'Buy more →' : 'Manage'}</a>
                     </div>
                     <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
                       <div className={'h-2 rounded-full transition-all duration-500 ' + (isWarning ? 'bg-amber-500' : 'bg-primary-500')} style={{ width: pct + '%' }} />
@@ -1063,15 +1064,15 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
           if (section.id === 'feeds') {
             if (pinnedFeeds.length === 0) return null
             return (
-              <div key="feeds" className="mt-8">
-                <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-3">
-                  My Feeds <span className="text-gray-400 dark:text-gray-500 font-normal text-base">· Recent Posts</span>
+              <div key="feeds" className="mt-8 mb-8">
+                <h2 className="flex flex-wrap items-center gap-2 text-xl font-bold text-gray-900 dark:text-gray-100 mb-3">
+                  <span className="mr-2">My Feeds <span className="text-gray-400 dark:text-gray-500 font-normal text-base">· Recent Posts</span></span>
                   <button
                     onClick={() => setFeedsSignal(s => ({ open: !s.open, v: s.v + 1 }))}
-                    className="ml-2 text-xs text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 inline-flex items-center gap-0.5 font-normal transition-colors"
+                    className="tap"
                   >
-                    {feedsSignal.open ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-                    {feedsSignal.open ? 'close all' : 'open all'}
+                    {feedsSignal.open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                    {feedsSignal.open ? 'Close all' : 'Open all'}
                   </button>
                   <button
                     onClick={() => setGlobalCatalog(v => {
@@ -1081,9 +1082,10 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                       return next
                     })}
                     title={globalCatalog ? 'List view all' : 'Catalog view all'}
-                    className={`ml-2 inline-flex items-center gap-0.5 text-xs font-normal transition-colors ${globalCatalog ? 'text-blue-500 hover:text-blue-600' : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'}`}
+                    aria-label={globalCatalog ? 'List view all' : 'Catalog view all'}
+                    className={`tap-icon ${globalCatalog ? 'border-blue-500 text-blue-600 dark:text-blue-300' : ''}`}
                   >
-                    {globalCatalog ? <List size={13} /> : <LayoutGrid size={13} />}
+                    {globalCatalog ? <List size={20} /> : <LayoutGrid size={20} />}
                   </button>
                   <button
                     onClick={() => setGlobalImages(v => {
@@ -1093,9 +1095,10 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                       return next
                     })}
                     title={globalImages ? 'Hide images' : 'Show images'}
-                    className={`ml-1 inline-flex items-center gap-0.5 text-xs font-normal transition-colors ${globalImages ? 'text-green-500 hover:text-green-600' : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'}`}
+                    aria-label={globalImages ? 'Hide images' : 'Show images'}
+                    className={`tap-icon ${globalImages ? 'border-green-500 text-green-600 dark:text-green-300' : ''}`}
                   >
-                    <ImageIcon size={13} />
+                    <ImageIcon size={20} />
                   </button>
                 </h2>
                 <div className={`grid ${FEED_GRID[cardSizes.feeds]}`}>
@@ -1162,9 +1165,9 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                        for. */
                     onClick={() => { setMetaDrawerTab(null); setMetaDrawerSeed(null); setMetaDrawerOpen(o => !o) }}
                     title="Librarian"
-                    className={`btn btn-secondary text-sm flex items-center gap-1.5 relative ${metaDrawerOpen ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-300 text-indigo-700 dark:text-indigo-300' : ''}`}
+                    className={`tap relative ${metaDrawerOpen ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-300 text-indigo-700 dark:text-indigo-300' : ''}`}
                   >
-                    <BookOpen size={16} />
+                    <BookOpen size={20} />
                     Librarian
                   </button>
                 )}
@@ -1172,32 +1175,32 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                   <button
                     onClick={() => { setCustomizing(c => !c); setTimeout(() => document.getElementById('customize-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) }}
                     title="Customize layout"
-                    className={`btn btn-secondary p-2 flex items-center gap-1.5 ${customizing ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-300 text-indigo-700 dark:text-indigo-300' : ''}`}
+                    className={`tap-icon ${customizing ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-300 text-indigo-700 dark:text-indigo-300' : ''}`}
                   >
-                    <SlidersHorizontal size={16} />
+                    <SlidersHorizontal size={20} />
                   </button>
                 )}
-                <ThemeToggle />
+                <ThemeToggle className="tap-icon" />
                 {isAuthenticated === true ? (
                   <div className="flex items-center gap-2">
-                    <Link href="/settings" title="Settings" className="btn btn-secondary p-2">
-                      <Settings size={16} />
+                    <Link href="/settings" title="Settings" className="tap-icon">
+                      <Settings size={20} />
                     </Link>
-                    <button onClick={() => router.push('/billing')} className="btn btn-secondary text-sm" title={userEmail ?? undefined}>
-                      <CreditCard size={16} className="mr-2" />
+                    <button onClick={() => router.push('/billing')} className="tap" title={userEmail ?? undefined}>
+                      <CreditCard size={20} />
                       {userEmail ? userEmail.split('@')[0] : 'Account'}
                     </button>
-                    <button onClick={async () => { await supabase.auth.signOut(); window.location.reload() }} className="btn btn-secondary text-sm">
+                    <button onClick={async () => { await supabase.auth.signOut(); window.location.reload() }} className="tap">
                       Sign Out
                     </button>
                   </div>
                 ) : isAuthenticated === false ? (
                   <div className="flex items-center gap-2">
-                    <Link href="/settings" title="Settings" className="btn btn-secondary p-2">
-                      <Settings size={16} />
+                    <Link href="/settings" title="Settings" className="tap-icon">
+                      <Settings size={20} />
                     </Link>
-                    <a href="/auth/login" className="btn btn-secondary text-sm">Sign In</a>
-                    <a href="/auth/signup" className="btn btn-primary text-sm">Sign Up Free</a>
+                    <a href="/auth/login" className="tap">Sign In</a>
+                    <a href="/auth/signup" className="btn btn-primary inline-flex min-h-[44px] items-center text-sm font-semibold">Sign Up Free</a>
                   </div>
                 ) : (
                   <div className="w-36 h-9 bg-gray-100 dark:bg-gray-700 rounded animate-pulse" />
@@ -1222,9 +1225,10 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
               <div className="relative sm:hidden">
                 <button
                   onClick={() => setMobileMenuOpen(v => !v)}
-                  className="btn btn-secondary p-2"
+                  aria-label="Menu"
+                  className="tap-icon"
                 >
-                  <Menu size={18} />
+                  <Menu size={24} />
                 </button>
                 {mobileMenuOpen && (
                   <>
@@ -1233,38 +1237,38 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                       {isAuthenticated && (
                         <button
                           onClick={() => { setMetaDrawerTab(null); setMetaDrawerSeed(null); setMetaDrawerOpen(o => !o); setMobileMenuOpen(false) }}
-                          className="w-full text-left px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2"
+                          className="w-full text-left px-4 py-3 text-base text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2"
                         >
                           <BookOpen size={15} /> Librarian
                         </button>
                       )}
-                      <Link href="/play" onClick={() => setMobileMenuOpen(false)} className="w-full text-left px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2">
+                      <Link href="/play" onClick={() => setMobileMenuOpen(false)} className="w-full text-left px-4 py-3 text-base text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2">
                         <Shuffle size={15} /> Play Along
                       </Link>
                       {/* Signed-in only: /learn 401s without a user. The home
                           section is gated the same way, so the two entry points
                           agree about who can use it. */}
                       {isAuthenticated === true && (
-                        <Link href="/learn" onClick={() => setMobileMenuOpen(false)} className="w-full text-left px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2">
+                        <Link href="/learn" onClick={() => setMobileMenuOpen(false)} className="w-full text-left px-4 py-3 text-base text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2">
                           <Sigma size={15} /> Maths Practice
                         </Link>
                       )}
-                      <Link href="/settings" onClick={() => setMobileMenuOpen(false)} className="w-full text-left px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2">
+                      <Link href="/settings" onClick={() => setMobileMenuOpen(false)} className="w-full text-left px-4 py-3 text-base text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2">
                         <Settings size={15} /> Settings
                       </Link>
                       {isAuthenticated === true ? (
                         <>
-                          <button onClick={() => { router.push('/billing'); setMobileMenuOpen(false) }} className="w-full text-left px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2">
+                          <button onClick={() => { router.push('/billing'); setMobileMenuOpen(false) }} className="w-full text-left px-4 py-3 text-base text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2">
                             <CreditCard size={15} /> {userEmail ? userEmail.split('@')[0] : 'Account'}
                           </button>
-                          <button onClick={async () => { await supabase.auth.signOut(); window.location.reload() }} className="w-full text-left px-4 py-2.5 text-sm text-red-600 dark:text-red-400 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2">
+                          <button onClick={async () => { await supabase.auth.signOut(); window.location.reload() }} className="w-full text-left px-4 py-3 text-base text-red-600 dark:text-red-400 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2">
                             Sign Out
                           </button>
                         </>
                       ) : isAuthenticated === false ? (
                         <>
-                          <a href="/auth/login" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">Sign In</a>
-                          <a href="/auth/signup" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2.5 text-sm text-blue-600 dark:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-700 font-medium">Sign Up Free</a>
+                          <a href="/auth/login" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-3 text-base text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">Sign In</a>
+                          <a href="/auth/signup" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-3 text-base text-blue-600 dark:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-700 font-medium">Sign Up Free</a>
                         </>
                       ) : null}
                       <div className="border-t border-gray-100 dark:border-gray-700 mt-1 pt-1">
@@ -1300,7 +1304,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
             {isAuthenticated ? (
               <Link
                 href="/billing"
-                className={`flex items-center gap-1 font-semibold text-xs px-2 py-0.5 rounded-full hover:opacity-80 transition-opacity ${
+                className={`flex items-center gap-1 font-semibold text-sm px-3 py-1 rounded-full border border-gray-300 dark:border-gray-500 hover:border-indigo-500 transition-colors ${
                   quota?.tier === 'pro'
                     ? 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300'
                     : 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400'
@@ -1311,7 +1315,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
             ) : (
               <Link
                 href="/auth/signup"
-                className="flex items-center gap-1 font-semibold text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:opacity-80 transition-opacity"
+                className="flex items-center gap-1 font-semibold text-sm px-3 py-1 rounded-full border border-gray-300 dark:border-gray-500 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:border-indigo-500 transition-colors"
               >
                 Free
               </Link>
@@ -1332,11 +1336,11 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
               <a
                 href="/auth/signup"
                 onClick={() => track('upgrade_clicked', { source: 'hero-signup' })}
-                className="px-4 py-1.5 bg-white text-indigo-700 rounded-full font-semibold text-sm hover:bg-gray-100 transition-colors shadow"
+                className="px-6 py-3 bg-white text-indigo-700 rounded-full font-semibold text-base hover:bg-gray-100 transition-colors shadow"
               >
                 Get Started Free
               </a>
-              <a href="/auth/login" className="px-4 py-1.5 bg-white/10 text-white rounded-full font-semibold text-sm hover:bg-white/20 transition-colors border border-white/20">
+              <a href="/auth/login" className="px-6 py-3 bg-white/10 text-white rounded-full font-semibold text-base hover:bg-white/20 transition-colors border border-white/60">
                 Sign In
               </a>
             </div>
@@ -1383,7 +1387,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
               <a
                 href="/auth/signup"
                 onClick={() => track('upgrade_clicked', { source: 'free-tier-banner' })}
-                className="btn btn-sm btn-primary whitespace-nowrap"
+                className="btn btn-primary inline-flex min-h-[44px] items-center font-semibold whitespace-nowrap"
               >
                 Upgrade to Cloud
               </a>
@@ -1435,8 +1439,8 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
           */}
         {(isAuthenticated || books.length > 0) && (
           <div className="mb-4">
-            <div className="relative max-w-sm">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+            <div className="relative max-w-xl">
+              <Search size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
               <input
                 type="text"
                 value={search}
@@ -1468,7 +1472,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                   }, 500)
                 }}
                 placeholder="Search your books and their pages…"
-                className="input pl-9 w-full"
+                className="input min-h-[48px] pl-10 w-full"
               />
             </div>
             {/* Type filter chips — shown when 2+ distinct types exist */}
@@ -1486,7 +1490,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                     <button
                       key={t}
                       onClick={() => setTypeFilter(tf => tf === t ? null : t)}
-                      className={`text-xs px-2.5 py-0.5 rounded-full border transition-colors ${
+                      className={`min-h-[36px] text-sm font-medium px-3 py-1 rounded-full border transition-colors ${
                         typeFilter === t
                           ? 'bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 border-transparent'
                           : `bg-white dark:bg-gray-800 ${chipForType(t)} hover:opacity-80`
@@ -1496,7 +1500,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                     </button>
                   ))}
                   {typeFilter && (
-                    <button onClick={() => setTypeFilter(null)} className="text-xs px-2 py-0.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
+                    <button onClick={() => setTypeFilter(null)} className="tap-sm rounded-full">
                       ✕ clear
                     </button>
                   )}
@@ -1589,12 +1593,12 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
         )}
 
         {/* Layout customizer */}
-        <div id="customize-panel" className="flex justify-end mb-2">
+        <div id="customize-panel" className="flex justify-end mb-4">
           <button
             onClick={() => setCustomizing(c => !c)}
-            className={`text-xs flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-colors ${customizing ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
+            className={`tap ${customizing ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-500 text-indigo-700 dark:text-indigo-300' : ''}`}
           >
-            <SlidersHorizontal size={13} /> Customize
+            <SlidersHorizontal size={18} /> Customize
           </button>
         </div>
 
@@ -1622,9 +1626,9 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                   </span>
                   <button
                     onClick={() => updateSections(sections.map(x => x.id === s.id ? { ...x, visible: !x.visible } : x))}
-                    className={`flex items-center gap-2 text-sm py-1 ${s.visible ? 'text-gray-800 dark:text-gray-200' : 'text-gray-400 dark:text-gray-600'}`}
+                    className={`flex min-h-[44px] items-center gap-2 text-base py-1 hover:underline ${s.visible ? 'text-gray-800 dark:text-gray-200' : 'text-gray-400 dark:text-gray-600'}`}
                   >
-                    {s.visible ? <Eye size={14} /> : <EyeOff size={14} />}
+                    {s.visible ? <Eye size={20} /> : <EyeOff size={20} />}
                     {s.label}
                   </button>
                 </div>
@@ -1639,7 +1643,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                     localStorage.setItem(AUTO_COVER_KEY, String(next))
                     settingsQueries.setPref('auto_cover', next).catch(() => {})
                   }}
-                  className={`flex items-center gap-2 text-sm py-1 ${autoCover ? 'text-gray-800 dark:text-gray-200' : 'text-gray-400 dark:text-gray-600'}`}
+                  className={`flex min-h-[44px] items-center gap-2 text-base py-1 hover:underline ${autoCover ? 'text-gray-800 dark:text-gray-200' : 'text-gray-400 dark:text-gray-600'}`}
                 >
                   <ImageIcon size={14} />
                   Auto-generate cover art when adding texts
@@ -1647,8 +1651,8 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
               </div>
             )}
             <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
-              <Link href="/settings" className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors">
-                <Settings size={14} />
+              <Link href="/settings" className="tap">
+                <Settings size={18} />
                 AI prompts &amp; reader preferences
                 {Object.values(customPrompts).some(v => v?.trim()) && (
                   <span className="w-2 h-2 rounded-full bg-indigo-500 flex-shrink-0" title="Custom prompts active" />
@@ -1698,7 +1702,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
             links as much as its sections — Practice, Tutor, Flashcards,
             and Concept map all render regardless, and `empty` covers the
             rest. */}
-        <div className="mb-8 divide-y divide-gray-200 dark:divide-gray-700 border-y border-gray-200 dark:border-gray-700">
+        <div className="mb-8 space-y-3">
           {GROUPS.map(group => {
             const open = openBand === group.id
             /* Kept as (config, node) pairs rather than bare nodes, because each
@@ -1726,23 +1730,31 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                     try { localStorage.setItem(BAND_KEY, next ?? 'none') } catch {}
                   }}
                   aria-expanded={open}
-                  className="w-full flex items-baseline gap-2 text-left py-3 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                  className={`group w-full flex items-center gap-3 sm:gap-4 text-left p-4 rounded-xl border-2 shadow-sm transition-colors hover:border-indigo-500 dark:hover:border-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                    open
+                      ? 'bg-indigo-50 dark:bg-gray-800 border-indigo-300 dark:border-indigo-500/60'
+                      : 'bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600'
+                  }`}
                 >
-                  <ChevronDown
-                    size={16}
-                    className={`flex-shrink-0 mt-0.5 text-gray-400 transition-transform ${open ? '' : '-rotate-90'}`}
-                  />
-                  {group.id === 'read' && <BookOpen size={16} className="flex-shrink-0 mt-0.5 text-indigo-500" />}
-                  {group.id === 'play' && <Shuffle size={16} className="flex-shrink-0 mt-0.5 text-fuchsia-500" />}
-                  {group.id === 'learn' && <Sigma size={16} className="flex-shrink-0 mt-0.5 text-sky-500" />}
-                  <span className={`font-bold ${open ? 'text-lg text-gray-900 dark:text-gray-100' : 'text-base text-gray-600 dark:text-gray-400'}`}>
-                    {group.label}
+                  {group.id === 'read' && <BookOpen size={28} className="flex-shrink-0 text-indigo-500" />}
+                  {group.id === 'play' && <Shuffle size={28} className="flex-shrink-0 text-fuchsia-500" />}
+                  {group.id === 'learn' && <Sigma size={28} className="flex-shrink-0 text-sky-500" />}
+                  {group.id === 'connect' && <Users size={28} className="flex-shrink-0 text-emerald-500" />}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xl font-bold text-gray-900 dark:text-gray-100">{group.label}</span>
+                    <span className="block text-sm text-gray-600 dark:text-gray-300">{group.blurb}</span>
                   </span>
-                  <span className="text-xs text-gray-400 dark:text-gray-500 truncate">{group.blurb}</span>
+                  {/* Drawn as a button because the whole row is one, and a
+                      heading with a chevron does not say so. A span: a button
+                      cannot hold another. */}
+                  <span className="tap flex-shrink-0 px-3 sm:px-4 group-hover:border-indigo-500">
+                    {open ? 'Close' : 'Open'}
+                    <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+                  </span>
                 </button>
 
                 {open && (
-                  <div className="pb-6">
+                  <div className="pt-4 pb-6">
                     {/*
                       * THE TWO WAYS TO PUT SOMETHING ON THE SHELF.
                       *
@@ -1762,9 +1774,9 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                       * than no button.
                       */}
                     {group.id === 'read' && (
-                      <div className="flex flex-wrap items-center gap-2 mb-4 pl-8">
-                        <Link href="/upload" className="btn btn-primary text-sm whitespace-nowrap">
-                          <Plus size={16} className="mr-1.5" />
+                      <div className="flex flex-wrap items-center gap-3 mb-3">
+                        <Link href="/upload" className="btn btn-primary inline-flex min-h-[48px] items-center gap-2 px-5 text-base font-semibold shadow-sm">
+                          <Plus size={20} />
                           Add text
                         </Link>
                         {isAuthenticated === true && (
@@ -1788,10 +1800,10 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                               setMetaDrawerSeed('Pull together a reading sequence on ')
                               setMetaDrawerOpen(true)
                             }}
-                            className="btn btn-secondary text-sm whitespace-nowrap"
+                            className="tap min-h-[48px] text-base"
                             title="Ask the librarian to pull together a reading sequence and add it for you"
                           >
-                            <BookOpen size={16} className="mr-1.5" />
+                            <BookOpen size={20} />
                             Pull together a reading sequence
                           </button>
                         )}
@@ -1799,19 +1811,19 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                     )}
                     {/* Quick links only when open. On a collapsed row they would
                         compete with the heading for the same click. */}
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-5 pl-8">
+                    <div className="flex flex-wrap items-center gap-3 mb-6">
                       {group.links.map(l => (
                         <Link
                           key={l.href + l.label}
                           href={l.href}
-                          className="flex items-center gap-1 text-xs text-indigo-600 dark:text-indigo-400 hover:underline"
+                          className="tap text-indigo-700 dark:text-indigo-200"
                         >
-                          {l.label} <ArrowRight size={11} />
+                          {l.label} <ArrowRight size={16} />
                         </Link>
                       ))}
                     </div>
                     {rendered.length === 0 && (
-                      <p className="pl-8 text-xs text-gray-400 dark:text-gray-500">{group.empty}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">{group.empty}</p>
                     )}
                     {rendered.length > 0 && !perSection && rendered.map(r => r.node)}
                     {rendered.length > 0 && perSection && rendered.map(({ section, node }) => {
@@ -1821,15 +1833,16 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                           <button
                             onClick={() => toggleSection(section.id)}
                             aria-expanded={!shut}
-                            className="w-full flex items-center gap-1.5 text-left pl-8 py-1.5 group"
+                            className="mb-3 w-full min-h-[44px] flex items-center gap-2 text-left px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 hover:border-indigo-500 dark:hover:border-indigo-400 transition-colors group"
                           >
                             <ChevronDown
-                              size={12}
-                              className={`flex-shrink-0 text-gray-400 transition-transform ${shut ? '-rotate-90' : ''}`}
+                              size={20}
+                              className={`flex-shrink-0 text-gray-500 dark:text-gray-300 transition-transform ${shut ? '-rotate-90' : ''}`}
                             />
-                            <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200 transition-colors">
+                            <span className="flex-1 text-base font-semibold text-gray-800 dark:text-gray-100">
                               {section.label}
                             </span>
+                            <span className="text-sm text-gray-500 dark:text-gray-400">{shut ? 'Show' : 'Hide'}</span>
                           </button>
                           {/* Unmounted rather than hidden with a class. These
                               are not inert markup — DiveBackIn calls an edge
@@ -1867,14 +1880,11 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
           cannot. It sits next to /about rather than in the main nav because the
           games are guests on this origin, not part of the product the nav is
           advertising. */}
-      <footer className="container mx-auto px-4 pb-10 pt-6 text-center text-xs text-gray-400 dark:text-gray-500">
-        <Link href="/about" className="hover:text-gray-600 dark:hover:text-gray-300">What this is for</Link>
-        <span className="mx-2">·</span>
-        <Link href="/games" className="hover:text-gray-600 dark:hover:text-gray-300">Games</Link>
-        <span className="mx-2">·</span>
-        <Link href="/terms" className="hover:text-gray-600 dark:hover:text-gray-300">Terms</Link>
-        <span className="mx-2">·</span>
-        <Link href="/privacy" className="hover:text-gray-600 dark:hover:text-gray-300">Privacy</Link>
+      <footer className="container mx-auto px-4 pb-20 pt-6 flex flex-wrap justify-center gap-3">
+        <Link href="/about" className="tap">What this is for</Link>
+        <Link href="/games" className="tap">Games</Link>
+        <Link href="/terms" className="tap">Terms</Link>
+        <Link href="/privacy" className="tap">Privacy</Link>
       </footer>
 
       {isAuthenticated && (
