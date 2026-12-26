@@ -53,7 +53,8 @@ const WIKI_URL = 'https://en.wikipedia.org/wiki/Ada_Lovelace'
 // to sign up a fresh throwaway user, which only works ~once per hour.
 const STAMP    = new Date().toISOString().replace(/[:.]/g, '-')
 const EMAIL    = process.env.BZA_TEST_EMAIL    || `e2e-refactor-${STAMP}@aireadalong.com`
-const PASSWORD = process.env.BZA_TEST_PASSWORD || 'e2e-Refactor-P@ssw0rd!'
+// Signup mode makes a throwaway account, so its password is made up per run.
+const PASSWORD = process.env.BZA_TEST_PASSWORD || `E2e-${crypto.randomUUID()}`
 const MODE     = process.env.BZA_TEST_EMAIL ? 'login' : 'signup'
 // Pre-uploaded wiki book URL, e.g. https://aireadalong.com/books/1234 —
 // skips the upload step (avoids re-uploads for the persistent test user).
