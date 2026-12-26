@@ -7,9 +7,7 @@ import { CLASSICS, stripGutenberg } from '@/lib/classics'
 import { booksQueries } from '@/lib/queries'
 import { supabase } from '@/lib/supabase'
 import { saveLocalBook, saveBookContent } from '@/lib/localStorage'
-import { ChevronDown, ChevronUp } from 'lucide-react'
 
-const HIDDEN_KEY = 'bza-classics-hidden'
 
 /**
  * How many covers the quickstart shows before you ask for the rest.
@@ -26,11 +24,11 @@ const HIDDEN_KEY = 'bza-classics-hidden'
  * A number chosen to look right in one layout would be a hole in the other
  * four.
  *
- * NOT a replacement for the collapse above it. That is "I never want this",
- * remembered in localStorage; this is "not all of it right now", which is the
- * common case and should not need a preference. The two compose: collapsed
- * hides the section, expanded shows five, and the button below shows the rest
- * for this visit.
+ * NOT a replacement for the home page's Show/Hide bar, which is this section's
+ * heading and is remembered. This is "not all of it right now", which is the
+ * common case and should not need a preference. The two compose: the bar hides
+ * the section, showing it gives five, and the button below shows the rest for
+ * this visit.
  */
 const PREVIEW_COUNT = 5
 const classicIdKey = (slug: string) => `bza-classic-book-id-${slug}`
@@ -58,24 +56,10 @@ export default function ClassicLibrary({
   const [adding, setAdding] = useState<string | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [bookIds, setBookIds] = useState<Record<string, number>>({})
-  const [collapsed, setCollapsed] = useState(false)
-  /* Deliberately NOT persisted, unlike `collapsed`. "Show me all of them" is
+  /* Deliberately NOT persisted, unlike the section bar. "Show me all of them" is
      about this visit, not a standing preference — a reader who expanded the
      grid once should not get a 12,000px home page forever after. */
   const [showAll, setShowAll] = useState(false)
-
-  // Load collapsed preference
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setCollapsed(localStorage.getItem(HIDDEN_KEY) === '1')
-    }
-  }, [])
-
-  const toggleCollapsed = () => {
-    const next = !collapsed
-    setCollapsed(next)
-    localStorage.setItem(HIDDEN_KEY, next ? '1' : '0')
-  }
 
   // Resolve stored IDs against the current books list (also catches title matches
   // from other devices where localStorage was cleared)
@@ -194,98 +178,82 @@ export default function ClassicLibrary({
   }
 
   return (
-    <div className="mt-12">
-      {/* Section header with toggle */}
-      <button
-        onClick={toggleCollapsed}
-        className="flex items-center gap-2 min-h-[44px] w-full text-left group mb-1"
-      >
-        <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">Classic Library <span className="text-gray-400 dark:text-gray-500 font-normal">(Quickstart)</span></h2>
-        {collapsed
-          ? <ChevronDown size={24} className="text-gray-600 dark:text-gray-300 group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors" />
-          : <ChevronUp size={24} className="text-gray-600 dark:text-gray-300 group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors" />
-        }
-      </button>
+    <div className="mb-8">
+      <p className="text-sm text-gray-500 dark:text-gray-400 mb-5">
+        Timeless public domain texts — add any to your library.
+      </p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+        {(showAll ? CLASSICS : CLASSICS.slice(0, PREVIEW_COUNT)).map(classic => {
+          const added = classic.slug in bookIds
+          const loading = adding === classic.slug
+          const err = errors[classic.slug]
+          const bookId = bookIds[classic.slug]
 
-      {!collapsed && (
-        <>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-5">
-            Timeless public domain texts — add any to your library.
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-            {(showAll ? CLASSICS : CLASSICS.slice(0, PREVIEW_COUNT)).map(classic => {
-              const added = classic.slug in bookIds
-              const loading = adding === classic.slug
-              const err = errors[classic.slug]
-              const bookId = bookIds[classic.slug]
-
-              return (
-                <div
-                  key={classic.slug}
-                  className="card flex flex-col gap-2.5 border border-gray-200 dark:border-gray-700 p-0 overflow-hidden"
-                >
-                  {/* Default cover thumbnail */}
-                  <div className="aspect-[3/2] w-full overflow-hidden bg-gray-100 dark:bg-gray-800 flex-shrink-0">
-                    <img
-                      src={classic.defaultCoverUrl}
-                      alt={`Cover for ${classic.title}`}
-                      className="w-full h-full object-cover"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-
-                  <div className="px-3 pb-3 flex flex-col gap-2 flex-1">
-                    <div>
-                      <span className={`text-xs font-semibold uppercase tracking-wide ${classic.colorClass}`}>
-                        {classic.tradition}
-                      </span>
-                      <p className="font-semibold text-gray-900 dark:text-gray-100 text-sm leading-snug mt-0.5">
-                        {classic.title}
-                      </p>
-                      <p className="text-xs text-gray-400 dark:text-gray-500">{classic.subtitle}</p>
-                    </div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 flex-1 leading-relaxed">
-                      {classic.description}
-                    </p>
-                    {err && <p className="text-xs text-red-500 leading-snug">{err}</p>}
-                    {added && bookId ? (
-                      <Link href={`/books/${bookId}`} className="tap">
-                        Open →
-                      </Link>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => doAdd(classic.slug)}
-                        disabled={loading || adding !== null}
-                        className="btn btn-primary inline-flex min-h-[44px] items-center justify-center disabled:opacity-50 text-sm font-semibold"
-                      >
-                        {loading ? (
-                          <><span className="spinner mr-1.5 w-3 h-3" />Adding…</>
-                        ) : (
-                          'Add to Library'
-                        )}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-          {/* One-way, and that is the point. There is no "show fewer" because
-              the collapse in the header already does that better — a second
-              control that re-hid the same cards would be the duplicate this
-              page has had to delete elsewhere. The count is in the label so
-              the button says what it costs rather than just "More". */}
-          {!showAll && CLASSICS.length > PREVIEW_COUNT && (
-            <button
-              onClick={() => setShowAll(true)}
-              className="tap mt-4"
+          return (
+            <div
+              key={classic.slug}
+              className="card flex flex-col gap-2.5 border border-gray-200 dark:border-gray-700 p-0 overflow-hidden"
             >
-              Show all {CLASSICS.length} classics →
-            </button>
-          )}
-        </>
+              {/* Default cover thumbnail */}
+              <div className="aspect-[3/2] w-full overflow-hidden bg-gray-100 dark:bg-gray-800 flex-shrink-0">
+                <img
+                  src={classic.defaultCoverUrl}
+                  alt={`Cover for ${classic.title}`}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+
+              <div className="px-3 pb-3 flex flex-col gap-2 flex-1">
+                <div>
+                  <span className={`text-xs font-semibold uppercase tracking-wide ${classic.colorClass}`}>
+                    {classic.tradition}
+                  </span>
+                  <p className="font-semibold text-gray-900 dark:text-gray-100 text-sm leading-snug mt-0.5">
+                    {classic.title}
+                  </p>
+                  <p className="text-xs text-gray-400 dark:text-gray-500">{classic.subtitle}</p>
+                </div>
+                <p className="text-xs text-gray-500 dark:text-gray-400 flex-1 leading-relaxed">
+                  {classic.description}
+                </p>
+                {err && <p className="text-xs text-red-500 leading-snug">{err}</p>}
+                {added && bookId ? (
+                  <Link href={`/books/${bookId}`} className="tap">
+                    Open →
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => doAdd(classic.slug)}
+                    disabled={loading || adding !== null}
+                    className="btn btn-primary inline-flex min-h-[44px] items-center justify-center disabled:opacity-50 text-sm font-semibold"
+                  >
+                    {loading ? (
+                      <><span className="spinner mr-1.5 w-3 h-3" />Adding…</>
+                    ) : (
+                      'Add to Library'
+                    )}
+                  </button>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      {/* One-way, and that is the point. There is no "show fewer" because
+          the section bar on the home page already does that better — a second
+          control that re-hid the same cards would be the duplicate this
+          page has had to delete elsewhere. The count is in the label so
+          the button says what it costs rather than just "More". */}
+      {!showAll && CLASSICS.length > PREVIEW_COUNT && (
+        <button
+          onClick={() => setShowAll(true)}
+          className="tap mt-4"
+        >
+          Show all {CLASSICS.length} classics →
+        </button>
       )}
     </div>
   )

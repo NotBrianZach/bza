@@ -32,12 +32,13 @@ export default function HostedGamesRow({
   heading = 'Also here: math games',
   blurb = 'Games about mathematics. RPG mode keeps your journey in your account; the others need no account and save in the browser.',
 }: {
-  heading?: string
+  /** null when the page already names the section, as the home page's bar does. */
+  heading?: string | null
   blurb?: string
 }) {
   return (
     <section className="mb-10">
-      <h2 className="mb-1 text-lg font-semibold text-gray-700 dark:text-gray-200">{heading}</h2>
+      {heading && <h2 className="mb-1 text-lg font-semibold text-gray-700 dark:text-gray-200">{heading}</h2>}
       <p className="mb-4 max-w-2xl text-xs text-gray-500 dark:text-gray-400">{blurb}</p>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

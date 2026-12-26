@@ -93,16 +93,11 @@ export default function DiveBackIn({ customPrompt }: { customPrompt?: string }) 
           <BookOpen size={18} />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-              Dive back in
+          {book && (
+            <p className="mb-1 text-xs text-gray-500 dark:text-gray-400">
+              {book.title} · {progress}% through
             </p>
-            {book && (
-              <span className="text-xs text-gray-400 dark:text-gray-500">
-                · {book.title} · {progress}% through
-              </span>
-            )}
-          </div>
+          )}
           <p className="text-gray-900 dark:text-gray-100 font-medium leading-snug">{data.prompt}</p>
           {book && (
             <button

@@ -13,7 +13,7 @@ import { getLocalBooks, deleteLocalBook, getStorageUsage } from '@/lib/localStor
 import { onBookAdded } from '@/lib/libraryEvents'
 import BookCard from '@/components/BookCard'
 import Link from 'next/link'
-import { Plus, BookOpen, Image as ImageIcon, HardDrive, CreditCard, Search, GraduationCap, Clock, SlidersHorizontal, Eye, EyeOff, ChevronUp, ChevronDown, Trash2, Calculator, Download, Settings, Menu, LayoutGrid, List, Loader2, Shuffle, Sigma, ArrowRight, Users } from 'lucide-react'
+import { Plus, BookOpen, Image as ImageIcon, HardDrive, CreditCard, Search, GraduationCap, SlidersHorizontal, Eye, EyeOff, ChevronUp, ChevronDown, Trash2, Calculator, Download, Settings, Menu, LayoutGrid, List, Loader2, Shuffle, Sigma, ArrowRight, Users } from 'lucide-react'
 import { billingQueries, quizQueries, settingsQueries, UserPrefs } from '@/lib/queries'
 import { bookmarksQueries } from '@/lib/queries/bookmarks'
 import type { PageBookmark } from '@/lib/queries/types'
@@ -507,6 +507,16 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
           ))
         }
       }
+      // Classic Library used to keep its own collapse. Carried over once, so
+      // somebody who had hidden it does not get it back.
+      if (localStorage.getItem('bza-classics-hidden') === '1') {
+        setCollapsedSections(cur => {
+          const next: SectionId[] = cur.includes('classics') ? cur : [...cur, 'classics']
+          localStorage.setItem(COLLAPSED_KEY, JSON.stringify(next))
+          return next
+        })
+      }
+      localStorage.removeItem('bza-classics-hidden')
     } catch {}
     setCardSizes(getCardSizes())
     setAutoCover(autoCoverEnabled())
@@ -779,7 +789,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
           if (section.id === 'hostedgames') return (
             <HostedGamesRow
               key="hostedgames"
-              heading="Math games"
+              heading={null}
             />
           )
 
@@ -799,11 +809,6 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
             if (dueBooks.length === 0) return null
             return (
               <div key="revisit" className="mb-8">
-                <div className="flex items-center gap-2 mb-3">
-                  <Clock size={16} className="text-amber-500" />
-                  <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Due for revisit</h2>
-                  <span className="text-xs text-gray-400">· spaced repetition</span>
-                </div>
                 <div className="flex gap-3 overflow-x-auto pb-1">
                   {/* Jump to last read — most recently read book */}
                   {(() => {
@@ -859,10 +864,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
           }
 
           if (section.id === 'books') return (
-            <div key="books">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-3">
-                My Library
-              </h2>
+            <div key="books" className="mb-8">
               {/* Books Grid */}
               {(() => {
                 const q = search.toLowerCase().trim()
@@ -1056,6 +1058,10 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
           )
 
           if (section.id === 'suggested') {
+            // The component renders nothing signed out, and an element that
+            // renders nothing still counts as a section: it left a "Suggested"
+            // bar with nothing under it.
+            if (!isAuthenticated) return null
             return (
               <SuggestedFeedSection key="suggested" isAuthenticated={isAuthenticated} />
             )
@@ -1064,9 +1070,8 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
           if (section.id === 'feeds') {
             if (pinnedFeeds.length === 0) return null
             return (
-              <div key="feeds" className="mt-8 mb-8">
-                <h2 className="flex flex-wrap items-center gap-2 text-xl font-bold text-gray-900 dark:text-gray-100 mb-3">
-                  <span className="mr-2">My Feeds <span className="text-gray-400 dark:text-gray-500 font-normal text-base">· Recent Posts</span></span>
+              <div key="feeds" className="mb-8">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
                   <button
                     onClick={() => setFeedsSignal(s => ({ open: !s.open, v: s.v + 1 }))}
                     className="tap"
@@ -1100,7 +1105,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                   >
                     <ImageIcon size={20} />
                   </button>
-                </h2>
+                </div>
                 <div className={`grid ${FEED_GRID[cardSizes.feeds]}`}>
                   {pinnedFeeds.map(feed => (
                     <HomeFeedSection
@@ -1715,12 +1720,12 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
               .filter(s => SECTION_GROUP[s.id] === group.id)
               .map(s => ({ section: s, node: renderSection(s) }))
               .filter(r => !!r.node)
-            /* Per-section headings only where there are at least two of them.
-               A band holding one section — Play and Learn both do — would
-               otherwise get a chevron directly under its own chevron, naming
-               the same thing twice and making two clicks out of one. Read is
-               the band with seven, and the band this was asked for. */
-            const perSection = rendered.length > 1
+            /* The bar is the section's ONLY heading: the sections inside Read
+               and Play carry no title of their own, so those two bands always
+               draw it, even when hiding sections leaves just one. Learn and
+               Socialize hold one section each, which names itself; a bar there
+               would say the same thing twice. */
+            const perSection = group.id === 'read' || group.id === 'play' || rendered.length > 1
             return (
               <div key={group.id}>
                 <button
@@ -1830,10 +1835,11 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                       const shut = collapsedSections.includes(section.id)
                       return (
                         <div key={section.id}>
+                          <h2 className="mb-3">
                           <button
                             onClick={() => toggleSection(section.id)}
                             aria-expanded={!shut}
-                            className="mb-3 w-full min-h-[44px] flex items-center gap-2 text-left px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 hover:border-indigo-500 dark:hover:border-indigo-400 transition-colors group"
+                            className="w-full min-h-[44px] flex items-center gap-2 text-left px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 hover:border-indigo-500 dark:hover:border-indigo-400 transition-colors group"
                           >
                             <ChevronDown
                               size={20}
@@ -1844,6 +1850,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                             </span>
                             <span className="text-sm text-gray-500 dark:text-gray-400">{shut ? 'Show' : 'Hide'}</span>
                           </button>
+                          </h2>
                           {/* Unmounted rather than hidden with a class. These
                               are not inert markup — DiveBackIn calls an edge
                               function and the feed sections fetch — so a

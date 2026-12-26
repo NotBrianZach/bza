@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Loader2, RefreshCw, Sparkles } from 'lucide-react'
+import { ArrowRight, Loader2, RefreshCw } from 'lucide-react'
 import { authedFetch } from '@/lib/authedFetch'
 import { timeAgo } from '@/lib/timeAgo'
 import DigestList, { DigestItem } from './DigestList'
@@ -277,19 +277,14 @@ export default function SuggestedFeedSection({
   return (
     <div className="mb-8">
       <div className="mb-3 flex items-center gap-2">
-        <Link href="/suggest" className="group flex items-center gap-2">
-          <Sparkles size={20} className="text-violet-500" />
-          <h2 className="text-lg font-semibold group-hover:underline text-gray-700 transition-colors group-hover:text-gray-900 dark:text-gray-300 dark:group-hover:text-gray-100">
-            Suggested
-          </h2>
-        </Link>
-        {/* Refresh sits in the header, next to Open, because it acts on the
+        {/* No title here: the home page's section bar is the heading.
+            Refresh sits at the top, next to Open, because it acts on the
             whole section rather than on any row. Enabled even with no stored
             digest — "no digest yet" is one of the states it fixes. */}
         <button
           onClick={refresh}
           disabled={!!busy || loading}
-          className="tap ml-auto px-3"
+          className="tap px-3"
           title="Fetch what your feeds have published, then rebuild and save the digest"
         >
           {busy

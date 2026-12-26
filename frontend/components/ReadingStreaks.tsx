@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { readingStatsQueries, ReadingStats } from '@/lib/queries/stats'
-import { Flame, BookOpen, Clock, Calendar } from 'lucide-react'
+import { BookOpen, Clock, Calendar } from 'lucide-react'
 
 export default function ReadingStreaks() {
   const [stats, setStats] = useState<ReadingStats | null>(null)
@@ -32,12 +32,8 @@ export default function ReadingStreaks() {
 
   return (
     <div className="card mb-6">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-2">
-          <Flame size={16} className={stats.current_streak > 0 ? 'text-orange-500' : 'text-gray-400'} />
-          Reading Streak
-        </h2>
-        <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
+      <div className="mb-4">
+        <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
           <span className="flex items-center gap-1">
             <BookOpen size={12} />
             {stats.total_pages_read.toLocaleString()} pages total
@@ -84,9 +80,9 @@ export default function ReadingStreaks() {
             />
             <button
               onClick={() => { localStorage.setItem('bza-daily-goal', String(dailyGoal)); setEditingGoal(false) }}
-              className="text-xs text-green-600 hover:underline"
+              className="tap-sm"
             >Save</button>
-            <button onClick={() => setEditingGoal(false)} className="text-xs text-gray-400">Cancel</button>
+            <button onClick={() => setEditingGoal(false)} className="tap-sm">Cancel</button>
           </div>
         ) : dailyGoal > 0 ? (
           <div className="flex items-center gap-2 flex-1">
@@ -99,10 +95,10 @@ export default function ReadingStreaks() {
             <span className="text-xs text-gray-500 flex-shrink-0">
               {days[days.length - 1]?.pages ?? 0}/{dailyGoal} pages today
             </span>
-            <button onClick={() => setEditingGoal(true)} className="text-[10px] text-gray-400 hover:text-gray-600">Edit</button>
+            <button onClick={() => setEditingGoal(true)} className="tap-sm">Edit</button>
           </div>
         ) : (
-          <button onClick={() => setEditingGoal(true)} className="text-xs text-blue-600 dark:text-blue-400 hover:underline">
+          <button onClick={() => setEditingGoal(true)} className="tap-sm">
             + Set daily reading goal
           </button>
         )}
