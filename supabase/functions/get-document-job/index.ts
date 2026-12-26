@@ -80,31 +80,8 @@ Deno.serve(async (req) => {
       chunks_json: await signedUrlOrNull(serviceClient, bucket, job.chunks_json_path),
     };
 
-    // Record billing for Nougat when job first completes
-    if (job.status === "done" && job.processing_method === "nougat" && !job.billed_at) {
-      const pages = job.page_count ?? 0
-      if (pages > 0) {
-        const { data: nougPricing } = await serviceClient
-          .from("pricing_config").select("markup_multiplier").eq("model", "nougat").eq("active", true).maybeSingle()
-        const baseCost = pages * 0.002  // $0.002/page (cheaper than Mathpix)
-        await serviceClient.from("api_usage").insert({
-          user_id: userData.user.id,
-          api_provider: "cloud_run",
-          model: "nougat",
-          endpoint_type: "document",
-          request_type: "pdf_processing",
-          input_tokens: pages,
-          output_tokens: 0,
-          base_cost: baseCost,
-          markup_multiplier: (nougPricing?.markup_multiplier ?? 2.0),
-          book_id: null,
-          request_metadata: { job_id: jobId, processing_method: "nougat", num_pages: pages },
-        }).then(({ error }) => {
-          if (error) console.error("Failed to record Nougat usage:", error)
-          else serviceClient.from("document_jobs").update({ billed_at: new Date().toISOString() }).eq("id", jobId).then(() => {})
-        })
-      }
-    }
+    // Nougat is charged for by the worker (cloud-run-worker, bill_nougat), not here:
+    // this only runs while somebody keeps the page open.
 
     return jsonResponse({ job, signed_urls });
   } catch (error) {

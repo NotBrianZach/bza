@@ -26,6 +26,7 @@ from .marker_adapter import (
 from .nougat_adapter import run_nougat
 from .readable_md import markdown_to_readable_markdown
 from .supabase_io import (
+    bill_nougat,
     download_storage_bytes,
     get_job,
     get_supabase,
@@ -1021,5 +1022,13 @@ def process_job(job_id: str) -> None:
             metrics=chunks_payload.get('metrics', {}),
             finished_at=now_iso(),
         )
+
+        # After `done`: the reader has their document whatever happens here, and only
+        # a document they got is charged for.
+        if marker_result.nougat_pages:
+            try:
+                bill_nougat(client, job, marker_result.nougat_pages, settings.nougat_page_usd)
+            except Exception:
+                logger.exception('Could not record Nougat usage for job %s', job_id)
     finally:
         cleanup_paths(cleanup)

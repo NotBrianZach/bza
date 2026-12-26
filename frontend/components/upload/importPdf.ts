@@ -45,11 +45,6 @@ export function base64ToPdfFile(base64: string, filename: string): File {
   })
 }
 
-/** Bytes in a base64 string, without decoding it, for the size-based advice. */
-export function base64ByteLength(base64: string): number {
-  return Math.round(base64.length * 3 / 4)
-}
-
 export async function importPdfAsBook(opts: {
   /** The base64 payload from /api/fetch-url's `pdf` shape. */
   data: string

@@ -287,7 +287,7 @@ export function FileTab({
           method={processingMethod}
           onChange={setProcessingMethod}
           isPro={isPro}
-          fileSizeBytes={file.size}
+          file={file}
         />
       )}
 

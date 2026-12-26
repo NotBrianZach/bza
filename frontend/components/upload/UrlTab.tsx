@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { Youtube, Rss, Globe, Check, FileText, BookOpen } from 'lucide-react'
 import { authedFetch } from '@/lib/authedFetch'
@@ -8,7 +8,7 @@ import { classifyImport } from '@/lib/classifyImport'
 import { supabase } from '@/lib/supabase'
 import { isSupadataUrl } from '@/lib/supadata'
 import { importMarkdownAsBook } from './importMarkdown'
-import { base64ByteLength, importPdfAsBook } from './importPdf'
+import { base64ToPdfFile, importPdfAsBook } from './importPdf'
 /* `saveLocalBook`/`saveBookContent` went with the extracted body — the
    anonymous path lives in ./importMarkdown now, and this file no longer
    touches localStorage at all. `booksQueries`, `maybeAutoCover`,
@@ -70,6 +70,11 @@ export function UrlTab({
   const [progress, setProgress] = useState(0)
   const [processingMethod, setProcessingMethod] = useState<ProcessingMethod>('jina')
   const [fetchResult, setFetchResult] = useState<FetchResult | null>(null)
+  // Memoised: the selector re-reads the page count whenever this changes identity.
+  const pdfFile = useMemo(
+    () => fetchResult?.type === 'pdf' ? base64ToPdfFile(fetchResult.data, fetchResult.filename) : null,
+    [fetchResult],
+  )
   const [selectedRssItems, setSelectedRssItems] = useState<Set<number>>(new Set())
   const [urlMethod, setUrlMethod] = useState<'jina' | 'mathpix' | 'supadata'>('jina')
   // No `userId` here any more. /api/mathpix-status used to take one in the
@@ -408,12 +413,12 @@ export function UrlTab({
               ))}
             </div>
           </div>
-          <PdfMethodSelector
+          {pdfFile && <PdfMethodSelector
             method={processingMethod}
             onChange={setProcessingMethod}
             isPro={isPro}
-            fileSizeBytes={base64ByteLength(fetchResult.data)}
-          />
+            file={pdfFile}
+          />}
           <button
             type="button"
             onClick={handleImportPdf}

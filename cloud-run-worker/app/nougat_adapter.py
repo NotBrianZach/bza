@@ -27,6 +27,16 @@ def normalize_math_delimiters(text: str) -> str:
     return text
 
 
+def count_pages(path: Path) -> int:
+    import pypdfium2 as pdfium
+
+    pdf = pdfium.PdfDocument(str(path))
+    try:
+        return len(pdf)
+    finally:
+        pdf.close()
+
+
 def run_nougat(
     input_path: Path,
     settings: Settings,
@@ -101,4 +111,6 @@ def run_nougat(
     on_progress and on_progress(99)
     logger.info('nougat produced %d chars from %s', len(markdown), input_path)
 
-    return MarkerResult(markdown=markdown, assets=[], output_dir=workdir)
+    return MarkerResult(
+        markdown=markdown, assets=[], output_dir=workdir, nougat_pages=count_pages(input_path),
+    )
