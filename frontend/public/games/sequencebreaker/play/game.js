@@ -158,9 +158,11 @@ function stage(){
  }else if(s.mode==='road'){
   if(skillOptions().length)return talentChoice()
   if(s.event!=null)return trialStage()
+  if(s.ways&&s.way==null)return forkStage()
   let goods={rest:'Heal '+restAmount()+' HP',forge:'Upgrade a card (+3)',remove:'Remove a card',shop:s.shop?relics[s.shop][0]:''}
-  popup('Choose your path',`<div class="wallet">${icon('heart')} ${s.hp} / ${s.max} HP ${icon('coin')} ${s.gold} gold</div><h3>Wayside market</h3><div class="market">
-  ${Object.entries(goods).map(([k,title])=>title?btn('buy:'+k,'<section>'+title+(k==='shop'?'<small>'+relics[s.shop][2]+'</small>':'')+'</section><b>'+(s.bought.includes(k)?'Sold':icon('coin')+cost(k))+'</b>','basic','',s.gold<cost(k)||s.bought.includes(k)||k==='rest'&&s.hp===s.max):'').join('')}</div>
+  let market=!trading()?stopStage():`<h3>Wayside market</h3><div class="market">
+  ${Object.entries(goods).map(([k,title])=>title?btn('buy:'+k,'<section>'+title+(k==='shop'?'<small>'+relics[s.shop][2]+'</small>':'')+'</section><b>'+(s.bought.includes(k)?'Sold':icon('coin')+cost(k))+'</b>','basic','',s.gold<cost(k)||s.bought.includes(k)||k==='rest'&&s.hp===s.max):'').join('')}</div>`
+  popup(s.ways?stops[stopHere().t][0]:'Choose your path',`${wallet()}${market}
   <h3>${zone(s.floor+1)} · Floor ${s.floor+1}</h3>${s.stages===7?'<small>'+terrain[chapter(s.floor+1)]+'</small>':''}
   ${s.ahead.map((n,i)=>{
    // Elite is read off the node, never off the position. A row that narrows can
@@ -253,6 +255,12 @@ const ANY_COMMANDS={
  },
  forge:(a,id)=>{buy('forge',id);sfx([523,784]);render()},
  remove:(a,id)=>{buy('remove',id);sfx([523,784]);render()},
+ way:(a,id)=>{if(travel(id)){sfx([392,494]);render()}},
+ stopinfo:arg=>stopInfo(arg),
+ visit:(a,id)=>{if(visit(id)){sfx([494,659,784]);render()}},
+ bench:(a,id)=>popup(id?'Remove a card':'Upgrade a card','<p>'+(id?'Permanently remove one card from this run.':'Add 3 to this card’s suit bonus for the rest of the run.')+'</p>'+list(state.deck,id?'shed':'hone')+btn('close','Back','basic full'),'Workshop · Free'),
+ hone:(a,id)=>{if(visit(0,id)){sfx([523,784]);render()}},
+ shed:(a,id)=>{if(visit(1,id)){sfx([523,784]);render()}},
  go:(a,id)=>{close();onward(id);resetSelection();render();sfx([330,392,523])},
  share:()=>shareResult(),
 }

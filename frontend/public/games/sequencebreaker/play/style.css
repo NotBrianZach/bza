@@ -352,13 +352,13 @@ dialog h2,.line section,.nums{overflow-wrap:anywhere}
 .unit:is(.f7,.f8,.f10,.f11){--sz:min(51cqh,23vw)}
 /* ===== The drawn bosses =====
    Both sprite atlases are 3x2 and full — actors.webp holds the hero plus f1-f5,
-   rivals.webp holds f6-f11 — so there is no cell for a twelfth foe. These four
+   rivals.webp holds f6-f11 — so there is no cell for a twelfth foe. These eight
    are drawn in CSS instead of painted, which suits what they are: the roster's
    living things are illustrated, and the things that are theorems are not.
 
    Each is built from gradients on one element, so it costs no request and
    scales with --sz like every other sprite. */
-.f12 .sprite,.f13 .sprite,.f14 .sprite,.f15 .sprite{background-image:none;clip-path:none;image-rendering:auto}
+.f12 .sprite,.f13 .sprite,.f14 .sprite,.f15 .sprite,.f16 .sprite,.f17 .sprite,.f18 .sprite,.f19 .sprite{background-image:none;clip-path:none;image-rendering:auto}
 /* The Sieve Warden · a lattice with its composites struck out. */
 .f12 .sprite{
  background:
@@ -385,9 +385,38 @@ dialog h2,.line section,.nums{overflow-wrap:anywhere}
   radial-gradient(circle at 50% 50%,transparent 0 34%,#ff6f91 34% 37%,transparent 37%),
   radial-gradient(ellipse at 50% 50%,#45102a 0 46%,transparent 46%);
  filter:drop-shadow(0 0 10px #ff5f86)}
-.unit:is(.f12,.f13,.f14,.f15) .sprite{animation:breathe 4.2s ease-in-out infinite}
-.unit:is(.f12,.f13,.f14,.f15){--sz:min(53cqh,23vw)}
-.f12 .body,.f13 .body,.f14 .body,.f15 .body{bottom:19%}
+/* The Tide Reckoner · rings of water climbing a marked gauge. */
+.f16 .sprite{
+ background:
+  linear-gradient(90deg,transparent 48.5%,#e8fbff 48.5% 51.5%,transparent 51.5%) 50% 30%/100% 62% no-repeat,
+  repeating-linear-gradient(0deg,#e8fbff 0 2px,transparent 2px 12%) 50% 24%/20% 58% no-repeat,
+  repeating-radial-gradient(ellipse at 50% 100%,#2b7fc4 0 7%,#7fd4ff 7% 9%,#1d5a96 9% 16%) 50% 100%/92% 52% no-repeat;
+ border-radius:0 0 46% 46%;filter:drop-shadow(0 0 9px #4bb4ff)}
+/* The Mirror Magistrates · one mask and its reflection. */
+.f17 .sprite{
+ background:
+  linear-gradient(90deg,transparent 49%,#f4f7ff 49% 51%,transparent 51%),
+  radial-gradient(circle at 21% 40%,#1a2036 0 4%,transparent 4%),
+  radial-gradient(circle at 79% 40%,#1a2036 0 4%,transparent 4%),
+  radial-gradient(ellipse 20% 34% at 24% 46%,#dfe6ff 0 82%,#7d8cc9 82% 100%,transparent 100%),
+  radial-gradient(ellipse 20% 34% at 76% 46%,#aab6e6 0 82%,#5b69a8 82% 100%,transparent 100%);
+ filter:drop-shadow(0 0 9px #93a7ff)}
+/* The Remainder · a full disc with the part that would not divide. */
+.f18 .sprite{
+ background:
+  radial-gradient(circle at 50% 46%,#241a10 0 15%,transparent 15%),
+  conic-gradient(from 20deg at 50% 46%,#ffb35c 0 30%,#6b3d16 30% 33%,#f08c33 33% 63%,#6b3d16 63% 66%,#ffb35c 66% 90%,transparent 90%);
+ clip-path:circle(42% at 50% 46%);filter:drop-shadow(0 0 9px #ff9a3d)}
+/* The Threefold Weaver · three colors of thread on one loom. */
+.f19 .sprite{
+ background:
+  linear-gradient(#e9c79a,#a3743f) 50% 8%/84% 7% no-repeat,
+  linear-gradient(#e9c79a,#a3743f) 50% 88%/84% 7% no-repeat,
+  repeating-linear-gradient(90deg,#ff7a8a 0 3%,transparent 3% 6%,#7fb8ff 6% 9%,transparent 9% 12%,#ffc35a 12% 15%,transparent 15% 18%) 50% 48%/72% 78% no-repeat;
+ filter:drop-shadow(0 0 9px #ff6d8f)}
+.unit:is(.f12,.f13,.f14,.f15,.f16,.f17,.f18,.f19) .sprite{animation:breathe 4.2s ease-in-out infinite}
+.unit:is(.f12,.f13,.f14,.f15,.f16,.f17,.f18,.f19){--sz:min(53cqh,23vw)}
+.f12 .body,.f13 .body,.f14 .body,.f15 .body,.f16 .body,.f17 .body,.f18 .body,.f19 .body{bottom:19%}
 .portrait{position:relative;width:78px;aspect-ratio:1;flex-shrink:0;display:block}
 .portrait .sprite{animation:none}
 .rivalintro{display:flex;gap:14px;align-items:center}
@@ -583,22 +612,35 @@ dialog h2,.line section,.nums{overflow-wrap:anywhere}
 .seedline b{color:#ffdc99;font-variant-numeric:tabular-nums;letter-spacing:1px}
 /* Below College there is no Index, so the bar collapses but keeps its row. */
 .lensbar.collapsed{padding:0;border:0;box-shadow:none;background:none;min-height:0;font-size:0}
-/* The run map. One row per floor, one cell per column of that floor.
-   The four cell states are the whole point and must stay visually distinct:
-   `open` is still reachable, `shut` is a column this route has cut off, `done`
-   is the node actually fought, `gone` is an unwalked column behind you. Greying
-   `shut` and `gone` the same way would hide the one thing the map exists to
-   show, so `shut` keeps its outline and only `gone` fades out. */
-.maprow{gap:12px}
-.maprow>b{min-width:1.4em;color:#b4aac5;font-variant-numeric:tabular-nums}
-.mapcells{display:flex;gap:9px;align-items:center}
-.mapcells i{width:19px;height:19px;display:grid;place-items:center;border:2px solid #887a99;background:#2b243d;color:#cfc3e2;font-size:12px;font-style:normal;line-height:1}
-.mapcells svg{width:13px;height:13px}
-.mapcells .open{border-color:#b9a7d4;color:#efe6ff}
-.mapcells .shut{border-color:#4b4159;color:#564a68;background:#231d33}
-.mapcells .done{background:#ffcd66;border-color:#fff0ad;color:#3a2a10}
-.mapcells .current{background:#ffcd66;border-color:#fff0ad;color:#3a2a10;box-shadow:0 0 0 3px #573e32,0 0 15px #e68d44}
-.mapcells .gone{border-color:#3b3348;color:#3b3348;background:#1e1930}
+/* The run map. Fights are portraits, stops are small round icons, and the floor
+   number sits at the left of each row of fights. `open` can still be reached,
+   `shut` is ahead but cut off by this route, `done` was walked and `gone` is a
+   column behind you that was not. `shut` keeps its outline so that what a choice
+   cost stays visible, and only `gone` fades out. */
+.routemap{padding-left:20px;margin:10px 0;border:1px solid #564963;border-radius:9px;background:linear-gradient(#1b1a38,#231d33 45%,#22302f)}
+.mapfield{position:relative}
+.mapfield>svg{position:absolute;inset:0;width:100%;height:100%}
+.mapfield>svg path{fill:none;stroke:#54486a;stroke-width:2;stroke-dasharray:2 6;vector-effect:non-scaling-stroke}
+.mapfield>svg path.open{stroke:#b9a7d4;stroke-dasharray:6 5}
+.mapfield>svg path.done{stroke:#ffcd66;stroke-width:3;stroke-dasharray:none}
+.mapfloor{position:absolute;left:-13px;transform:translateY(-50%);color:#b4aac5;font-size:14px;font-variant-numeric:tabular-nums}
+.mapnode{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border:2px solid #b9a7d4;border-radius:10px;background:#2f2745}
+.mapnode .portrait{width:38px}
+.mapnode.stop{width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%}
+.mapnode.stop svg{width:18px;height:18px}
+.mapnode.elite{border-color:#ff9a7c}
+.mapnode em{position:absolute;right:-8px;top:-9px;color:#ffcd66;font-style:normal;font-size:17px;line-height:1;text-shadow:0 0 3px #1b1028,0 1px 2px #1b1028}
+.mapnode.summit{width:54px;height:54px;margin:-27px 0 0 -27px;border-color:#ffcd66}
+.mapnode.summit .portrait{width:46px}
+.mapnode.done{border-color:#ffcd66;background:#54422e}
+.mapnode.current{border-color:#fff0ad;background:#6d5330;box-shadow:0 0 0 3px #573e32,0 0 15px #e68d44}
+.mapnode.shut{border-color:#4b4159;background:#231d33}
+.mapnode.gone{border-color:#3b3348;background:#1e1930}
+.mapnode:is(.shut,.gone)>*{opacity:.3}
+.mapnode.pick{border-color:#5ae1ff;box-shadow:0 0 0 3px #1f5063}
+.maplegend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0;font-size:14px;color:#cfc3e2}
+.maplegend span{display:inline-flex;align-items:center;gap:5px}.maplegend svg{width:15px;height:15px}
+.stophead{display:flex;align-items:center;gap:8px}.stophead svg{width:22px;height:22px}
 .tuning,.bookrow,.booknav{display:flex;align-items:center;gap:14px}
 .tuning{margin:12px 0 18px}.tuning button{flex-shrink:0;font-size:15px;padding:7px 12px}
 .tuning small{margin:0;line-height:1.35}

@@ -367,9 +367,16 @@ const foes=[
  // promised at the camp — they replace the final floor's occupant on the
  // threshold, which is the whole effect. See `revealed`.
  ['The Keeper',205,[14,18,13,16],'The tower itself. Its count rises and falls like a Motzkin path; answer with the term it has reached.',38,'Closing walk'],
- ['The Nameless Ordinal',212,[15,13,19,14],'It knows every sequence you do. Cast one it has not yet named this battle.',15,'Unspoken name']
+ ['The Nameless Ordinal',212,[15,13,19,14],'It knows every sequence you do. Cast one it has not yet named this battle.',15,'Unspoken name'],
+ // Four more for the summit. Again each asks for a shape nothing else does: a
+ // total that has to be large, a pair of casts that match, cards left unheld, and
+ // a suit rather than a number.
+ ['The Tide Reckoner',152,[12,15,13,18],'The water rises through the triangular numbers. Total at least the marked height in one cast to hold it back.',7,'Rising tide'],
+ ['The Mirror Magistrates',158,[13,13,17],'Two judges, one verdict. Make a cast with as many cards as the one before it this turn.',48,'Twin verdict'],
+ ['The Remainder',150,[12,16,12,15],'It feeds on what you hold back. Finish a cast with two or fewer cards in hand.',45,'What is left'],
+ ['The Threefold Weaver',148,[13,11,17],'Each turn she threads one suit. Cast two cards of that suit together to cut the thread.',43,'Third thread']
 ]
-const bosses=[5,10,11,12,13,14,15],isBoss=f=>bosses.includes(f)
+const bosses=[5,10,11,12,13,14,15,16,17,18,19],isBoss=f=>bosses.includes(f)
 // Secret bosses are bosses in every way that matters to the engine — health,
 // rage, the final-floor check — and are simply never DRAWN. Keeping them inside
 // `bosses` rather than parallel to it is what makes that true for free: every
@@ -384,7 +391,7 @@ const SECRET_LINKS=12
 // column is the five-stage figure and is far too low for a final floor. A boss
 // absent from this table falls back to its own column scaled like a floor-7
 // enemy, so adding a boss cannot silently produce a NaN health bar.
-const bossRoll={5:196,10:184,11:199,12:206,13:214,14:248,15:256}
+const bossRoll={5:196,10:184,11:199,12:206,13:214,14:248,15:256,16:206,17:208,18:212,19:212}
 const bossHP=f=>bossRoll[f]??Math.round(foes[f][1]*1.3)
 function threat(s=state){
  let f=s.foe,t=s.turn,k=s.step||0,seq=seqs[foes[f][4]][2],at=i=>seq[wrap(i,seq.length)]
@@ -440,6 +447,19 @@ function threat(s=state){
   // changes every time it is met.
   goal='Name a new spell';result='Unspoken'
   detail='Every primary spell you cast is named and will not work twice. It has heard '+((s=>s.named?.length||0)(state))+' so far. A cast whose primary sequence is new deals full damage; a repeat deals half and heals it 6.';break
+ case 16:
+  // Capped lower without Index, where printed ranks have to reach the total.
+  v=at(Math.min(t+2,canIndex()?6:5));trail=seq.slice(t+1,t+4);bonus=Math.min(14,4+2*k);goal='Total '+v+' or more';result='Stop +'+bonus
+  detail='The water climbs 10, 15, 21'+(canIndex()?', 28':'')+' and holds there. Total at least '+v+' in one cast to cancel its bonus attack and weaken it by 3. Each turn you miss adds 2 more attack, up to 14.';break
+ case 17:
+  armor=6;bonus=Math.min(14,4+2*k);goal='Match your last cast';result='Stop +'+bonus
+  detail='Make two casts of the same size in one turn: a pair after a pair, or three cards after three. The second one breaks all armor and cancels the bonus attack. Each turn without a matching pair adds 2 attack, up to 14.';break
+ case 18:
+  bonus=Math.min(14,4+2*k);goal='Keep 2 cards or fewer';result='Stop +'+bonus
+  detail='Finish a cast with at most two cards left in hand, before any you draw from it. That cancels the bonus attack and inflicts 3 burn. Each turn you hold back more adds 2 attack, up to 14.';break
+ case 19:
+  v=(t-1)%3;armor=Math.min(14,5+3*k);goal='Two '+['swords','shields','flames'][v];result='Cut the thread'
+  detail='The thread runs swords, shields, flames and round again. Put two '+['swords','shields','flames'][v]+' in one cast to break all her armor and weaken her by 3. Armor grows by 3 for each thread left uncut, up to 14.';break
  }
  return {v,bonus,armor,heal,goal,result,detail,open,trail}
 }
@@ -465,6 +485,12 @@ function counter(nums,cards,m=null){
  case 13:return !!m?.trans
  case 14:return nums.includes(q.v)
  case 15:return !!m&&m.hits.length>0&&!(s.named||[]).includes(m.hits[0])
+ case 16:return sum>=q.v
+ // `prior` is the size of the last cast and outlives the turn it was made in, so
+ // this also needs a cast to have been spent since the turn began.
+ case 17:return s.casts<s.startCasts&&cards.length>0&&cards.length===s.prior
+ case 18:return cards.length>0&&s.hand.length-cards.length<=2
+ case 19:return cards.filter(c=>c.k===q.v).length>=2
  default:return nums.includes(q.v)
  }
 }
@@ -879,9 +905,9 @@ function finishCast(m,cards,source=[]){
  addMath(m,cards,source)
  let fx=m.fx,answer=m.counter=counter(m.nums,cards,m)
  if(answer){
-  if([2,5,6,12].includes(s.foe))fx.shatter=1
-  if([1,5].includes(s.foe))fx.weak=(fx.weak||0)+3
-  if([11,14].includes(s.foe))fx.burn=(fx.burn||0)+3
+  if([2,5,6,12,17,19].includes(s.foe))fx.shatter=1
+  if([1,5,16,19].includes(s.foe))fx.weak=(fx.weak||0)+3
+  if([11,14,18].includes(s.foe))fx.burn=(fx.burn||0)+3
  }
  journeyPreview(m,cards)
  // Three foes halve an unanswered cast rather than merely resisting it: the
@@ -1047,7 +1073,7 @@ const perkGrade=[0,0,1,1,0,0,0,0,2,2,0,0]
 // The Hollow Theorem demands a transform and the Nameless Ordinal demands a
 // second sequence to switch to, so neither is answerable at Elementary — the
 // one place a counter that cannot be met is a wall rather than a puzzle.
-const foeGrade=[0,0,0,0,0,0,0,0,2,1,2,0,0,1,2,2]
+const foeGrade=[0,0,0,0,0,0,0,0,2,1,2,0,0,1,2,2,0,0,0,0]
 const jobGrade=[0,1,0]
 const relicGrade={newton:1,kepler:2}
 const GRADE_DEFAULT=2
@@ -1595,74 +1621,109 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=roll(i+1);[a
 // makes a run a *path* — committing left at floor two is what puts the floor-five
 // elite out of reach, and that is the whole mechanic.
 //
-// ── ONE FOE PER ROW, AND WHY IT HAS TO BE ─────────────────────────────────
+// ── TWO FOES PER ROW ──────────────────────────────────────────────────────
 //
-// `foePool()` is seven foes at its widest and six regular floors stand before the
-// boss, so "every route meets seven distinct foes" — which `expedition-test`
-// asserts and which keeps a run from re-fighting the same enemy — leaves exactly
-// one assignment: the row picks the foe, the column does not. So a column choice
-// never changes WHICH enemy is on a floor. It changes whether that floor is an
-// elite and which goal it sets, and, through the edges, what you can still reach
-// two floors later. A narrow tier has fewer than six foes and repeats; that was
-// already true and is not made worse here.
+// On the seven-floor climb a floor holds two foes in alternate columns, so the
+// column decides who you fight as well as whether it is an elite and which goal
+// it sets. `foePool()` is only seven foes at its widest, so a route can meet one
+// of them twice, but never on neighboring floors. The five-stage run keeps one
+// foe per floor.
 //
 // ── THE LEFT EDGE IS THE OLD GAME ─────────────────────────────────────────
 //
 // Column 0 is never an elite and always leads to column 0. Walking `onward(0)`
-// from floor one therefore reproduces the previous route exactly, trials on
-// floors 2, 4 and 6 included. That is not nostalgia: it is what lets the existing
-// expedition and seed suites keep asserting what they assert, and it gives a
+// from floor one is therefore always a legal route, with trials on floors 2, 4
+// and 6. The expedition and seed suites rely on that, and it gives a
 // player who ignores the map a coherent run rather than an arbitrary one.
+//
+// ── WHAT STANDS BETWEEN THE FLOORS ────────────────────────────────────────
+//
+// On the seven-floor climb a row of stops lies between each pair of floors, in
+// `s.ways[r]` for the road from floor r to r+1. A fight leads to stops and a stop
+// leads to fights, so both the stop and the next opponent come from the path.
+// Each fight still carries `e`, the fights it can reach through any stop, so
+// everything that only asks about floors reads the map as it always did.
+//
+// A run saved before the stops existed has no `s.ways`, and keeps a market at
+// every camp as it had when it began.
+
+// Edges. The two rows are walked together from left to right, and every step moves
+// on in one row, in the other or in both, joining the pair it lands on. That
+// gives each node at least one road in and one out, and no two roads can cross:
+// a node never reaches further left than its left neighbor reaches right.
+//
+// Stepping both rows at once leaves a corridor, and a map of corridors is three
+// separate games played in parallel, so most steps move one row and make a fork
+// or a merge. The walk is kept near the diagonal so no road runs across the map.
+// It starts at the left edge of both rows, so column 0 always continues into
+// column 0 and `onward(0)` from floor one is a real route.
+function joinRows(here,next){
+ let w=here.length-1,v=next.length-1,i=0,j=0
+ for(let n of here)n.e=[]
+ here[0].e.push(0)
+ while(i<w||j<v){
+  let lean=(w?i/w:1)-(v?j/v:1),step=i===w?1:j===v?0:lean>.3?1:lean<-.3?0:roll(5)
+  // 0 and 2 move this row, 1 and 3 the next, 4 both.
+  if(step%2===0)i++
+  if(step%2||step===4)j++
+  here[i].e.push(j)
+ }
+}
+// The stops on one road, one more than the fights below it, so that every fight
+// leads to the two on either side of it and nobody is ever walked down a corridor.
+// Neighbors always differ, which makes those two a real choice. Before the boss
+// every other stop is a campfire, so everyone passes one. Treasure lies on one
+// road only, about halfway up.
+function stopRow(r,last,treasure,fights){
+ let kinds=shuffle(['market','rest','forge','mystery'])
+ if(r===last-1){let [x,y]=kinds.filter(k=>k!=='rest');kinds=['rest',x,'rest',y]}
+ else if(fights===1)kinds=kinds.slice(0,3)
+ else if(fights===4)kinds.push(kinds[roll(3)])
+ if(r===treasure)kinds[roll(kinds.length)]='chest'
+ return kinds.map(t=>t==='mystery'?{t,id:roll(encounters.length),e:[]}:{t,e:[]})
+}
 function buildMap(){
- let s=state,last=finalFloor(),pool=shuffle(foePool())
+ let s=state,last=finalFloor(),pool=shuffle(foePool()),climb=s.stages===7
  // Rows are 1-indexed to match `s.floor`; index 0 is left unused rather than
  // offset everywhere, because an off-by-one in a map is invisible until it is a
  // wrong enemy.
  let rows=[null,[{f:1,t:'battle',e:[]}]]
+ let main=r=>r<2||r>=last?null:pool[(r-2)%pool.length],second=[]
  for(let r=2;r<last;r++){
-  let f=pool[(r-2)%pool.length]
-  // Two or three columns. Width is drawn before the nodes so the edge pass can
-  // see the next row, and the final branching row is kept narrow so the funnel
-  // into the boss is not a cliff.
-  let w=r===last-1?2:2+roll(2)
+  let f=main(r)
+  if(!climb){
+   let w=r===last-1?2:2+roll(2)
+   rows[r]=Array.from({length:w},(_,i)=>({f,t:i===0?'battle':ascHas('allElite')||i===w-1?'elite':'battle',e:[]}))
+   continue
+  }
+  // Two foes share a floor in alternate columns, so most forks offer both. The
+  // first column's are all different. The second foe is never one from the floor
+  // above or below, and not from two away either when the catalogue can spare it.
+  let near=[main(r-1),f,main(r+1),second[r-1]],far=[...near,main(r-2),main(r+2),second[r-2]]
+  let free=ban=>pool.filter(x=>!ban.includes(x)),open=free(far).length?free(far):free(near)
+  let g=second[r]=open.length?open[roll(open.length)]:f
+  let w=r===2||r===last-1?3:3+roll(2)
   // Column 0 stays an ordinary battle at every rung. It is the route a player
   // who ignores the map walks, and the comment above is explicit that it has to
   // remain coherent — turning it elite would make "ignore the map" unplayable
   // rather than merely unambitious.
-  rows[r]=Array.from({length:w},(_,i)=>({f,t:i===0?'battle':ascHas('allElite')||i===w-1?'elite':'battle',e:[]}))
+  let guarded=shuffle(range(w-1,i=>i)).slice(0,w===4?1+roll(2):1)
+  rows[r]=Array.from({length:w},(_,i)=>({f:i%2?g:f,t:i>0&&(ascHas('allElite')||guarded.includes(i))?'elite':'battle',e:[]}))
  }
  rows[last]=[{f:s.boss,t:'boss',e:[]}]
- // Edges. Node i reaches the contiguous window [lo_i, hi_i] of the next row, and
- // both bounds are forced non-decreasing in i — that is exactly the condition for
- // no two edges to cross, which is what keeps the drawing readable and lets a
- // player see where a column goes without tracing it.
- //
- // `lo` is the position node i maps onto; `hi` may reach one column further
- // across. A window of width one is a corridor, and a map of corridors is three
- // separate games played in parallel — the whole point is that routes merge and
- // split, so the extra column is drawn from the seeded stream rather than fixed.
- for(let r=1;r<last;r++){
-  let here=rows[r],next=rows[r+1],w=here.length,v=next.length,ceiling=0
-  here.forEach((n,i)=>{
-   let lo=w===1?0:Math.round(i*(v-1)/(w-1))
-   let hi=Math.min(v-1,lo+(roll(2)?1:0))
-   // Running max, so a row where two nodes map onto the same column cannot hand
-   // the later one a lower ceiling than the earlier one and cross over it.
-   hi=ceiling=Math.max(ceiling,hi,lo)
-   for(let j=lo;j<=hi;j++)n.e.push(j)
-  })
-  // A node nothing points at is a column the player can see and never enter.
-  // The last node that can reach it without breaking monotonicity adopts it.
-  next.forEach((_,j)=>{
-   if(here.some(n=>n.e.includes(j)))return
-   let i=w-1
-   while(i>0&&here[i].e[0]>j)i--
-   here[i].e.push(j);here[i].e.sort((x,y)=>x-y)
-  })
-  // Column 0 always continues into column 0, so `onward(0)` from floor one is a
-  // real route and not an accident of the draw.
-  here[0].e.includes(0)||here[0].e.unshift(0)
- }
+ // Two bosses hold the summit, and the last roads decide between them.
+ let rival=climb&&shuffle(bossPool().filter(f=>f!==s.boss))[0]
+ if(rival)rows[last].push({f:rival,t:'boss',e:[]})
+ if(climb){
+  let treasure=3+roll(2)
+  s.ways=[null];s.way=null;s.trod=[]
+  for(let r=1;r<last;r++){
+   let stops=s.ways[r]=stopRow(r,last,treasure,rows[r].length)
+   rows[r].forEach((n,i)=>n.w=r===1?[0,1,2]:[i,i+1])
+   joinRows(stops,rows[r+1])
+   for(let n of rows[r])n.e=[...new Set(n.w.flatMap(k=>stops[k].e))].sort((x,y)=>x-y)
+  }
+ }else for(let r=1;r<last;r++)joinRows(rows[r],rows[r+1])
  s.map=rows;s.at=0
 }
 // `opts.prepare` draws whatever this profile has unlocked. Without it a caller gets
@@ -1975,7 +2036,7 @@ function reward(index){
  else if(g.type==='pattern')s.patterns.push(g.id)
  else if(g.type==='relic')s.relics.push(g.id)
  else s.deck.push({v:g.v,k:g.k,p:g.p,id:s.serial++})
- s.mode='road';s.bought=[];s.solved=null;s.event=null
+ s.mode='road';s.bought=[];s.solved=null;s.event=null;s.way=null;s.visited=null
  // The floor still decides WHICH SLOT, so trials remain on floors 2, 4 and 6.
  // What changed is that the slot now indexes the trio this run drew instead of
  // being the trial number itself.
@@ -2056,15 +2117,21 @@ function exportLink(j){
 //
 // Lives here rather than beside the view that draws it because it is the
 // mechanic, and map-test asserts against it without loading any presentation.
+// Fights are keyed 'floor:column' and stops 'w' + the same, for the road that
+// leaves that floor. A stop already chosen shuts the others on its road.
 function reachable(){
  let s=state,seen=new Set()
  if(!s.map)return seen
  let front=[[s.floor,s.at]]
  while(front.length){
-  let [r,i]=front.pop(),key=r+':'+i
-  if(seen.has(key))continue
+  let [r,i]=front.pop(),key=r+':'+i,node=s.map[r]?.[i],stops=s.ways?.[r]
+  if(!node||seen.has(key))continue
   seen.add(key)
-  for(let j of s.map[r]?.[i]?.e||[])front.push([r+1,j])
+  if(!stops){for(let j of node.e)front.push([r+1,j]);continue}
+  for(let k of r===s.floor&&s.way!=null?[s.way]:node.w){
+   seen.add('w'+r+':'+k)
+   for(let j of stops[k].e)front.push([r+1,j])
+  }
  }
  return seen
 }
@@ -2092,6 +2159,91 @@ function openRoad(){
   used.push(n.g)
  }
 }
+// ===== The stops between floors =====
+const stops={
+ market:['Market','coin','Spend gold on healing, a forge, a removal or a relic.'],
+ rest:['Campfire','fire','Heal, or train for more max HP.'],
+ forge:['Workshop','sword','Upgrade or remove one card for free.'],
+ mystery:['Unknown','eye','Anything could be waiting here.'],
+ chest:['Treasure','gem','A free relic, or a pile of gold.']
+}
+const hurt=n=>{state.hp=Math.max(1,state.hp-n)}
+const topCard=()=>state.deck.reduce((a,c)=>c.v>a.v?c:a)
+const lowCard=()=>state.deck.reduce((a,c)=>c.v<a.v?c:a)
+function findRelic(){
+ let s=state,id=shuffle(relicPool().filter(k=>!has(k)&&k!==s.shop))[0]
+ if(!id){s.gold+=30;return 'You already own every relic here, so take 30 gold.'}
+ s.relics.push(id);return 'You gained '+relics[id][0]+'.'
+}
+// Encounters: [title, text, choices]. A choice is [label, what it does, apply,
+// allowed?] and `apply` returns the line that reports it. The map stores an index
+// into this table, so append new ones. The last choice is always free to take.
+const encounters=[
+ ['The broken abacus','Beads and coins have spilled behind a tangle of sharp wire.',[
+  ['Reach in','Lose 6 HP and gain 35 gold.',()=>{hurt(6);state.gold+=35;return 'You lost 6 HP and gained 35 gold.'}],
+  ['Leave it','Gain nothing.',()=>'You walked on.']]],
+ ['The card counter','A stranger is collecting small numbers and will take one off your hands.',[
+  ['Hand one over','Remove your lowest card.',()=>{let c=lowCard();state.deck=state.deck.filter(x=>x!==c);return 'You gave away a '+c.v+'.'},()=>state.deck.length>12],
+  ['Tell a story','Gain 12 gold.',()=>{state.gold+=12;return 'You gained 12 gold.'}]]],
+ ['The shrine of zero','An empty plinth asks for something and offers something.',[
+  ['Offer yourself','Lose 6 max HP and gain a relic.',()=>{state.max-=6;state.hp=Math.min(state.hp,state.max);return findRelic()+' You lost 6 max HP.'},()=>state.max>30],
+  ['Sit a while','Heal 6 HP.',()=>{heal(6);return 'You rested for a moment.'}]]],
+ ['The fair coin','A gambler flips a coin that really is fair. Heads pays three to one.',[
+  ['Bet 15 gold','Half the time, win 45 gold back.',()=>{state.gold-=15;if(roll(2)){state.gold+=45;return 'Heads. You came out 30 gold ahead.'}return 'Tails. You lost 15 gold.'},()=>state.gold>=15],
+  ['Keep your gold','On average the bet favors you, but it can still lose.',()=>'You kept your gold.']]],
+ ['The copyist','She can reproduce one card perfectly, and always picks the largest.',[
+  ['Have it copied','Add a copy of your highest card.',()=>{let c=topCard();state.deck.push({...c,id:state.serial++});return 'You now hold another '+c.v+'.'}],
+  ['Sell her some ink','Gain 15 gold.',()=>{state.gold+=15;return 'You gained 15 gold.'}]]],
+ ['The wandering tutor','He knows a sequence you have not learned, and his price is fair.',[
+  ['Pay for a lesson','Spend 20 gold to learn a random sequence.',()=>{let i=shuffle(draftPool().filter(x=>!state.patterns.includes(x)))[0];state.gold-=20;state.patterns.push(i);return 'You learned '+seqs[i][0]+'.'},()=>state.gold>=20&&draftPool().some(x=>!state.patterns.includes(x))],
+  ['Share his lunch','Heal 6 HP.',()=>{heal(6);return 'You ate well.'}]]],
+ ['The cold forge','The coals can be woken, though not gently.',[
+  ['Work the bellows','Lose 5 HP. Two random cards gain +3.',()=>{hurt(5);let two=shuffle(state.deck).slice(0,2);two.forEach(c=>c.p+=3);return 'You lost 5 HP. Your '+two.map(c=>c.v).join(' and ')+' each gained +3.'}],
+  ['Warm your hands','Heal 5 HP.',()=>{heal(5);return 'The last heat did you good.'}]]],
+ ['The mirror pool','Whatever you drop in comes back as something else.',[
+  ['Drop in a relic','Trade a random relic for a different one.',()=>{let s=state,old=s.relics[roll(s.relics.length)],id=shuffle(relicPool().filter(k=>!has(k)&&k!==s.shop))[0];s.relics=s.relics.map(k=>k===old?id:k);return relics[old][0]+' became '+relics[id][0]+'.'},()=>state.relics.length>0&&relicPool().some(k=>!has(k)&&k!==state.shop)],
+  ['Drink','Heal 7 HP.',()=>{heal(7);return 'The water was cold and clear.'}]]]
+]
+const campHeal=()=>{
+ let heal=Math.round(state.max*.4)
+ return ascHas('grim')?Math.max(1,Math.floor(heal/2)):heal
+}
+// The stops this fight leads to, as [column, node].
+const roads=()=>(state.map?.[state.floor]?.[state.at]?.w||[]).map(k=>[k,state.ways[state.floor][k]])
+const stopHere=()=>state.ways&&state.way!=null?state.ways[state.floor][state.way]:null
+// A run from before the stops had a market at every camp, and still does.
+const trading=()=>!state.ways||stopHere()?.t==='market'
+function travel(k){
+ let s=state
+ if(s.mode!=='road'||!s.ways||s.way!=null||!roads().some(([j])=>j===k))return false
+ if(s.event!=null&&s.solved==null)roadside(-1)
+ s.event=null;s.way=k;s.trod=[...(s.trod||[]),k]
+ s.ahead=stopHere().e.map(i=>s.map[s.floor+1][i]);s.paths=s.ahead.map(n=>n.f)
+ if(s.journey)s.journey.routes=s.ahead.map(n=>n.g)
+ return true
+}
+// Use the stop once. `id` is the card, for the workshop.
+function visit(choice,id){
+ let s=state,here=stopHere(),c=s.deck.find(x=>x.id===id)
+ if(s.mode!=='road'||!here||s.visited!=null)return false
+ let done=null
+ if(here.t==='rest'){
+  if(choice===0){let from=s.hp;heal(campHeal());done='You slept by the fire and healed '+(s.hp-from)+' HP.'}
+  else if(choice===1){s.max+=8;s.hp+=8;done='You trained until dawn. Max HP rose by 8.'}
+ }else if(here.t==='forge'&&c){
+  if(choice===0){c.p+=3;done='Your '+c.v+' gained +3.'}
+  else if(choice===1){s.deck=s.deck.filter(x=>x!==c);done='You left the '+c.v+' behind.'}
+ }else if(here.t==='chest'){
+  if(choice===0)done=findRelic()
+  else if(choice===1){s.gold+=40;done='You filled your pockets with 40 gold.'}
+ }else if(here.t==='mystery'){
+  let pick=encounters[here.id][2][choice]
+  if(pick&&(!pick[3]||pick[3]()))done=pick[2]()
+ }
+ if(done==null)return false
+ s.visited=done
+ return true
+}
 function restAmount(){
  let base=state.journey?.mode==='master'?6:state.journey?.mode==='hard'?8:12
  return ascHas('grim')?Math.max(1,Math.floor(base/2)):base
@@ -2101,7 +2253,7 @@ const prices={rest:18,forge:20,remove:16,shop:32}
 // without the camp screen and `buy` drifting apart on what something costs.
 const cost=k=>Math.round(prices[k]*(1+ascSum('price')))
 function buy(k,id){
- let s=state;if(s.mode!=='road'||s.gold<cost(k)||s.bought.includes(k))return
+ let s=state;if(s.mode!=='road'||!trading()||s.gold<cost(k)||s.bought.includes(k))return
  let c=s.deck.find(c=>c.id===id)
  if(k==='rest')heal(restAmount())
  else if(k==='forge'&&c)c.p+=3
@@ -2150,18 +2302,28 @@ function onward(index){
  let s=state,node=s.ahead?.[index]
  if(s.mode!=='road'||!node)return
  if(s.event!=null&&s.solved==null)roadside(-1)
+ // The column comes from the edges, not from looking `node` up in the map: after
+ // a reload the two are separate copies and the lookup would find nothing.
+ let edges=stopHere()?.e??s.map[s.floor]?.[s.at]?.e,column=edges?edges[index]:index
+ // Walking on without choosing a stop passes through the first one that leads
+ // there, and leaves it unused.
+ if(s.ways&&s.way==null){
+  let to=column
+  s.trod=[...(s.trod||[]),roads().find(([,n])=>n.e.includes(to))[0]]
+ }
  if(s.journey){s.journey.pending=node.g;s.journey.puzzle=null}
  // Record which column was taken before the floor advances, so the map can draw
  // the route walked and `openRoad` can ask the right node what it reaches.
- s.at=s.map[s.floor+1].indexOf(node)
+ s.at=column
  s.taken=[...(s.taken||[]),s.at]
- s.floor++
+ s.floor++;s.way=null
  // The substitution happens HERE, on the threshold, and not when the map is
  // built. The camp screen has already named the ordinary boss and shown its
  // health; that promise being broken as you walk through the door is the entire
  // effect, and swapping any earlier would print the secret on the route map.
  let f=node.f
  if(s.floor===finalFloor()&&isBoss(f)){
+  s.boss=meta.lastBoss=f
   let secret=revealed()
   if(secret!=null)f=s.boss=s.secret=secret
  }

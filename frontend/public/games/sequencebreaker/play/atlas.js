@@ -92,7 +92,7 @@ function edgeInfo(j,center){
 function trialStage(){
  let s=state,[title,q,answers,right,why,r]=currentTrial()
  let solved=s.solved!=null
- popup(title,'<div class="vista region'+chapter(s.floor+1)+'"></div>'+(solved?'<h3>'+s.eventResult+'</h3>'+(s.solved<0?'':'<p>'+q+'</p><div class="spell"><b>'+answers[right]+'</b><small>'+why+'</small></div>')+btn('camp','Continue to market','primary full'):'<p>'+q+'</p><div class="line item">'+relic(r)+'</div><small>Choose correctly to earn this relic. A miss grants 5 gold. You can rest instead.</small><div class="choices">'+answers.map((x,i)=>btn('trial:'+i,x,'basic')).join('')+'</div>'+btn('trial:-1','Rest · Heal 10 HP','link')),'Crossing into '+zone(s.floor+1),true)
+ popup(title,'<div class="vista region'+chapter(s.floor+1)+'"></div>'+(solved?'<h3>'+s.eventResult+'</h3>'+(s.solved<0?'':'<p>'+q+'</p><div class="spell"><b>'+answers[right]+'</b><small>'+why+'</small></div>')+btn('camp',state.ways?'Continue':'Continue to market','primary full'):'<p>'+q+'</p><div class="line item">'+relic(r)+'</div><small>Choose correctly to earn this relic. A miss grants 5 gold. You can rest instead.</small><div class="choices">'+answers.map((x,i)=>btn('trial:'+i,x,'basic')).join('')+'</div>'+btn('trial:-1','Rest · Heal 10 HP','link')),'Crossing into '+zone(s.floor+1),true)
 }
 function atlasAction(cmd){
  let [k,arg,from]=cmd.split(':'),id=Number(arg)
