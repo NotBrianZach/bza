@@ -539,10 +539,6 @@ dialog h2,.line section,.nums{overflow-wrap:anywhere}
 .levelset.ladder{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
 .levelset.ladder button{flex:none;padding:7px 2px;font-size:14px}
 .ledger.dim{opacity:.45}
-/* The relic shelf grows from three entries to the whole catalogue, so it wraps
-   instead of running off the panel. */
-.shelf{display:flex;flex-wrap:wrap;gap:4px}
-.shelf>button{flex:1 1 46%}
 .levelhint{margin-top:10px;min-height:45px;font-size:15px;color:#dfd6ef}
 .review,.ledger,.entryrow summary{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#ecdcff}
 .review{margin:8px 0 14px;padding:10px;background:#1e1a30;border-radius:6px;font-size:14px;flex-wrap:wrap}

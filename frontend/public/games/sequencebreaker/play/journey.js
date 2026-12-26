@@ -1,5 +1,5 @@
 'use strict'
-let pendingLevel='normal',pendingTier=1,pendingSeed=0,pendingLesson=null,pendingAsc=0,pendingCard='',pendingExtra=null
+let pendingLevel='normal',pendingTier=1,pendingSeed=0,pendingLesson=null,pendingAsc=0
 // Complexity is remembered across runs; most players settle on one and stay.
 function gradeDetail(t){
  let extra=t===0?'A six-card hand and one way to cast.':t===3?'Worked hints are withheld.':''
@@ -45,41 +45,19 @@ function ascensionPicker(){
 }
 // The preparations panel: what finished runs have paid for, and what the next
 // one would pay. Every row is read from the `unlocks` table, so the gate and
-// the sentence describing the gate cannot drift apart — which they previously
-// could, with `meta.best >= 3` written once in the picker and once in the
-// end-of-run text.
+// the sentence describing the gate cannot drift apart. There is nothing to pick:
+// `newGame` draws them, and `preparedNote` says what came up.
 function preparations(){
- let shelf=boonPool(pendingTier)
- let out=''
- if(shelf.length){
-  // The chosen relic survives a complexity change only if the new tier can
-  // still teach it, the same rule the lesson picker follows.
-  if(boon&&!shelf.includes(boon))boon=''
-  out+='<h3>Starting relic</h3><div class="shelf">'+shelf.map(k=>btn('boon:'+k,relic(k),'line item '+(boon===k?'active':''))).join('')+'</div>'
- }
- if(unlocked('card')){
-  out+='<h3>Prepared card</h3>'+preparedCards.map(([id,name,desc,c])=>
-   btn('prep:'+id,'<section><b>'+name+'</b><small>'+desc+'</small></section><aside>'+c.v+'</aside>','line item '+(pendingCard===id?'active':''))).join('')+
-   (pendingCard?btn('prep:','Take no card','link'):'')
- }
- if(unlocked('pattern')){
-  // Same call `newGame` will make, so the shelf offers exactly what it accepts.
-  let start=pendingLesson?pendingLesson.slice(0,8):loadout(pendingTier,pendingJob,null)
-  let extra=draftPool(pendingTier,pendingJob,pendingLesson).filter(i=>!start.includes(i))
-  // Nothing to offer when the complexity equips everything it has. Say so
-  // rather than drawing an empty heading.
-  if(!extra.length)out+='<h3>Ninth sequence</h3><div class="levelhint">This scholar already opens with every sequence available to them here.</div>'
-  else{
-   if(pendingExtra!=null&&!extra.includes(pendingExtra))pendingExtra=null
-   out+='<h3>Ninth sequence</h3><div class="levelhint">Start with one sequence beyond the usual eight.</div><div class="shelf">'+
-    extra.map(i=>btn('extra:'+i,'<section><b>'+seqs[i][0]+'</b><small>'+lessons[i][0]+'</small></section>','line item '+(pendingExtra===i?'active':''))).join('')+'</div>'+
-    (pendingExtra!=null?btn('extra:','Take no sequence','link'):'')
-  }
- }
- let pending=unlocks.filter(u=>!u[3](meta))
- if(pending.length)out+='<h3>Still to earn</h3>'+pending.map(([,name,desc,,how])=>
-  '<div class="ledger dim"><b>'+name+'</b><span>'+desc+' '+how+'</span></div>').join('')
- return out
+ let row=dim=>([,name,desc,,how])=>'<div class="ledger'+(dim?' dim':'')+'"><b>'+name+'</b><span>'+desc+(dim?' '+how:'')+'</span></div>'
+ let open=unlocks.filter(u=>u[3](meta)),pending=unlocks.filter(u=>!u[3](meta))
+ return (open.length?'<h3>Preparations</h3>'+open.map(row(false)).join(''):'')+
+  (pending.length?'<h3>Still to earn</h3>'+pending.map(row(true)).join(''):'')
+}
+// What this run was dealt, or nothing for a run that had no preparations.
+function preparedNote(){
+ let p=state.prepared
+ if(!p)return ''
+ return [p.relic&&relics[p.relic][0],p.card&&preparedCard(p.card)[1],p.extra!=null&&seqs[p.extra][0]].filter(Boolean).join(' · ')
 }
 function ascensionList(){
  let cap=ascCap(pendingJob)
@@ -161,7 +139,7 @@ function planRun(){
 // crosses a threshold reports the threshold it just crossed.
 function unlockNote(){
  let had=state.had||[],now=unlockIds(),fresh=now.filter(id=>!had.includes(id))
- if(fresh.length)return '<p class="prize">Unlocked · '+fresh.map(id=>unlocks.find(u=>u[0]===id)[1]).join(' · ')+'. Prepare it before your next climb.</p>'
+ if(fresh.length)return '<p class="prize">Unlocked · '+fresh.map(id=>unlocks.find(u=>u[0]===id)[1]).join(' · ')+'. It applies from your next climb.</p>'
  let next=unlocks.find(u=>!u[3](meta))
  return next?'<p>Next preparation · <b>'+next[1]+'</b> · '+next[4]+'</p>':''
 }
@@ -248,9 +226,7 @@ function journeyAction(cmd){
  let [key,arg]=cmd.split(':'),p=state.journey
  switch(key){
  case 'level':pendingLevel=arg;planRun();break
- case 'asc':pendingAsc=Math.max(0,Math.min(Number(arg)||0,ascCap(pendingJob)));planRun();break
- case 'prep':pendingCard=preparedCard(arg)?arg:'';planRun();break
- case 'extra':pendingExtra=arg===''||arg==null?null:Number(arg);planRun();break
+ case 'asc':pendingAsc=Math.max(0,Math.min(Number(arg)||0,ascCap(pendingJob)));if(pendingAsc)pendingLevel='master';planRun();break
  case 'ascall':ascensionList();break
  case 'ascback':planRun();break
  case 'grade':pendingTier=Number(arg);planRun();break
@@ -265,7 +241,7 @@ function journeyAction(cmd){
   }
   planRun();break
  }
- case 'begin':close();score.fresh();newGame(false,boon,pendingJob,7,pendingLevel,false,{tier:pendingTier,seed:pendingSeed,lesson:pendingLesson,asc:pendingAsc,card:pendingCard,extra:pendingExtra});resetSelection();render();sfx([330,392,523]);break
+ case 'begin':close();score.fresh();newGame(false,'',pendingJob,7,pendingLevel,false,{tier:pendingTier,seed:pendingSeed,lesson:pendingLesson,asc:pendingAsc,prepare:true});resetSelection();render();sfx([330,392,523]);if(preparedNote())toast('Prepared · '+preparedNote(),5000);break
  case 'lesson':lessonPicker();break
  case 'lestoggle':{
   let pool=seqs.map((_,i)=>i).filter(i=>seqGrade[i]<=pendingTier)

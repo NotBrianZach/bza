@@ -1,0 +1,13 @@
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+pydantic>=2.0,<3
+pydantic-settings>=2.0,<3
+supabase==2.15.1
+python-multipart==0.0.20
+markdown-it-py==3.0.0
+marker-pdf==1.10.2
+nougat-ocr==0.1.17
+albumentations<1.4.0
+google-cloud-tasks==2.22.0
+google-auth==2.39.0
+httpx

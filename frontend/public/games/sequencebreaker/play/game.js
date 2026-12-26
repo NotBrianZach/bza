@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id)
 const game=$('game'),modal=$('modal'),storeKey='breaker.v1'
-let chosen=[],op='',busy=false,toastTimer,audio,undo=null,viewList=[],boon='',saved=true
+let chosen=[],op='',busy=false,toastTimer,audio,undo=null,viewList=[],saved=true
 const suits=['sword','shield','fire'],suitnames=['Sword','Shield','Flame']
 // One stream per UTC day, so everyone gets the same climb without a server.
 const dayKey=()=>new Date().toISOString().slice(0,10)
@@ -24,7 +24,7 @@ function sfx(notes,d=.11,type='sine'){
   })
  }catch{}
 }
-function toast(str){let el=$('toast');el.innerHTML=str;el.className='show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='',2500)}
+function toast(str,ms=2500){let el=$('toast');el.innerHTML=str;el.className='show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='',ms)}
 function btn(cmd,label,cl='',title='',disabled=false){return `<button class="${cl}" data-cmd="${cmd}" ${title?'aria-label="'+title+'" title="'+title+'"':''} ${disabled?'disabled':''}>${label}</button>`}
 function head(){
  let s=state
@@ -142,7 +142,7 @@ function deck(k){
 function settings(){
  popup('Settings',`<p>${saved?'Your run saves automatically in this browser.':'Storage unavailable. Keep this tab open to continue.'}</p>
  <div class="ledger"><b>${grades[grade()][0]}</b><span>${gradeSummary(grade())}</span></div>
- ${state.seed?'<div class="ledger"><b>Seed '+seedCode(state.seed)+'</b><span>'+(state.seed===dailySeed()?'Today\u2019s daily challenge':'Shared seed')+'</span></div>':''}<div class="choices">${btn('journal','Field journal','basic')}${btn('scholar','Scholar','basic')}${btn('toggle',icon(meta.sound?'sound':'mute')+' All sound '+(meta.sound?'on':'off'),'basic')}${btn('codex',icon('book')+' Rules & codex','basic')}${btn('bestiary','Bestiary','basic')}${btn('restart','New run','basic')}</div>${btn('manual:0','The Keeper’s Field Guide','basic full')}<h3>Soundtrack</h3>${score.controls()}${btn('jukebox','♫ Music box · 10 themes','basic full')}`,'Best floor '+meta.best+' · '+meta.wins+' victories')
+ ${state.seed?'<div class="ledger"><b>Seed '+seedCode(state.seed)+'</b><span>'+(state.seed===dailySeed()?'Today\u2019s daily challenge':'Shared seed')+'</span></div>':''}${preparedNote()?'<div class="ledger"><b>Prepared this run</b><span>'+preparedNote()+'</span></div>':''}<div class="choices">${btn('journal','Field journal','basic')}${btn('scholar','Scholar','basic')}${btn('toggle',icon(meta.sound?'sound':'mute')+' All sound '+(meta.sound?'on':'off'),'basic')}${btn('codex',icon('book')+' Rules & codex','basic')}${btn('bestiary','Bestiary','basic')}${btn('restart','New run','basic')}</div>${btn('manual:0','The Keeper’s Field Guide','basic full')}<h3>Soundtrack</h3>${score.controls()}${btn('jukebox','♫ Music box · 10 themes','basic full')}`,'Best floor '+meta.best+' · '+meta.wins+' victories')
 }
 function setup(){planRun()}
 function stage(){
@@ -245,11 +245,7 @@ const ANY_COMMANDS={
  sound:()=>toggleSound(false),
  toggle:()=>toggleSound(true),
  deck:arg=>deck('deck'),draw:()=>deck('draw'),discard:()=>deck('discard'),
- // Clear every preparation, not just the relic. A card or sequence left
- // selected from the last plan would be carried into a run the player never
- // chose it for.
- restart:()=>{boon='';pendingCard='';pendingExtra=null;setup()},
- boon:arg=>{boon=boon===arg?'':arg;setup()},
+ restart:()=>setup(),
  gift:(a,id)=>{reward(id);sfx([494,659]);render()},
  buy:arg=>{
   if(arg==='forge'||arg==='remove')return popup(arg==='forge'?'Upgrade a card':'Remove a card','<p>'+(arg==='forge'?'Add 3 to this card’s suit bonus for the rest of the run.':'Permanently remove one card from this run.')+'</p>'+list(state.deck,arg)+btn('close','Back to camp','basic full'),cost(arg)+' gold')

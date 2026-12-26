@@ -974,6 +974,20 @@ function fromV4(s){
  if(s.lens!=null)s.page=wrap(s.page||0,seqs[s.lens][2].length)
  s.lesson?.sort((a,b)=>a-b)
 }
+// Master wins from before the ladder existed were counted without a scholar, so
+// they opened nothing and the player who earned them saw no ladder at all. Nobody
+// can say now who won them, so they open the first rung for every scholar.
+//
+// Once per profile, and the mark is on `meta` because a new run migrates too. A
+// profile that begins here is marked before its first win, so from then on each
+// scholar earns their own ladder.
+function creditOldWins(){
+ if(meta.oldWins)return
+ meta.oldWins=true
+ if(!meta.records?.master?.wins)return
+ meta.ascension??={}
+ scholars.forEach((_,job)=>meta.ascension[job]??=0)
+}
 function migrate(){
  let s=state
  // Absent means version 1, which is every save written before the field existed.
@@ -991,10 +1005,8 @@ function migrate(){
  //
  // `meta.ascension` is left ABSENT rather than defaulted to `{}` with zeros in
  // it, because `ascUnlocked` reads absence as "this scholar has never won on
- // Master" and a zero would claim they had. An existing Master win does not
- // retroactively open the ladder: `meta.records.master.wins` says somebody won,
- // but not which scholar did it, and guessing would hand the Geometer a ladder
- // the Arithmetician earned.
+ // Master" and a zero would claim they had.
+ creditOldWins()
  s.asc??=0
  // A save from before the trial pool kept the fixed trio in its original order,
  // which is what [0,1,2] is. Restoring it rather than redrawing means a loaded
@@ -1435,20 +1447,17 @@ function closeFloor(won){
 // on victories a second reason to climb.
 const anyAscent=m=>Object.values(m.ascension||{}).some(v=>v>=1)
 const unlocks=[
- ['relic','Starting relic','Begin holding one relic of your choice.',m=>(m.best||0)>=3,'Clear floor 3.'],
- ['shelf','A wider shelf','Six starting relics to choose from instead of three.',m=>(m.best||0)>=6,'Reach floor 6.'],
- ['card','A prepared card','Add one card to your opening deck.',m=>(m.wins||0)>=1,'Win a run.'],
- ['pattern','A ninth sequence','Start with one extra sequence equipped.',m=>(m.wins||0)>=2,'Win two runs.'],
- ['vault','The whole shelf','Every relic your complexity reaches is offered at the start.',m=>(m.wins||0)>=4||anyAscent(m),'Win four runs, or clear any ascension rung.']
+ ['relic','Starting relic','Begin each run holding a random relic.',m=>(m.best||0)>=3,'Clear floor 3.'],
+ ['shelf','A wider shelf','Your starting relic is drawn from six instead of three.',m=>(m.best||0)>=6,'Reach floor 6.'],
+ ['card','A prepared card','Begin each run with a random extra card in your deck.',m=>(m.wins||0)>=1,'Win a run.'],
+ ['pattern','A ninth sequence','Begin each run with a random extra sequence equipped.',m=>(m.wins||0)>=2,'Win two runs.'],
+ ['vault','The whole shelf','Your starting relic can be any your complexity reaches.',m=>(m.wins||0)>=4||anyAscent(m),'Win four runs, or clear any ascension rung.']
 ]
 const unlocked=id=>!!unlocks.find(u=>u[0]===id)?.[3](meta)
 const unlockIds=()=>unlocks.filter(u=>u[3](meta)).map(u=>u[0])
-// The relics offered before the run begins. Three to start, six once a run has
+// The relics a run's starting relic is drawn from. Three to start, six once a run has
 // been won, and eventually the whole shelf — which is still filtered by
-// complexity, so Elementary is never offered a relic it cannot be taught.
-//
-// The first three are the original trio and stay first, so a returning player
-// finds what they already know in the place they left it.
+// complexity, so Elementary is never dealt a relic it cannot be taught.
 const BOONS=['shift','prism','ink','edge','mirror','echo']
 const boonPool=(t=grade())=>{
  if(!unlocked('relic'))return []
@@ -1460,15 +1469,25 @@ const boonPool=(t=grade())=>{
 // marginal upgrade rather than a new reach, and reaching further up a sequence
 // is the thing a deck cannot otherwise buy.
 //
-// One per suit, so the choice is never also a choice about which suit to
-// starve. The suit bonus matches a reward card rather than a starter card,
-// because this is earned.
+// One per suit, so the draw favors none of them. The suit bonus matches a reward
+// card rather than a starter card, because this is earned.
 const preparedCards=[
  ['twin','Twin Pillar','An 11 of swords. Reaches the Lucas and Pell terms that no starting card can.',{v:11,k:0,p:4}],
  ['clock','Clock Face','A 12 of shields. Lands on the oblong and abundant numbers.',{v:12,k:1,p:4}],
  ['ember','Thirteenth','A 13 of flames. The Fibonacci and Tribonacci term the deck is missing.',{v:13,k:2,p:4}]
 ]
 const preparedCard=id=>preparedCards.find(c=>c[0]===id)
+// One number per preparation, drawn whether or not it is unlocked. They come from
+// a stream of their own, so what a player has unlocked does not move the boss, the
+// map or the trials of a shared seed.
+function preparationDraws(seed){
+ let main=seedState
+ if(seed)setSeed(seedOf('preparations/'+seed))
+ let draws=[rnd(),rnd(),rnd()]
+ seedState=main
+ return draws
+}
+const pickAt=(list,x)=>list[Math.floor(x*list.length)]
 function skillOptions(){
  let s=state,p=s.journey
  if(!p||s.job==null||s.mode!=='road'||![2,4].includes(s.floor)||p.skills.length>=s.floor/2)return []
@@ -1646,6 +1665,8 @@ function buildMap(){
  }
  s.map=rows;s.at=0
 }
+// `opts.prepare` draws whatever this profile has unlocked. Without it a caller gets
+// exactly the relic, card and sequence it names, which is how the tests pin a run.
 function newGame(hard=false,boon='',job=null,stages=5,mode=hard?'hard':'normal',planning=false,opts={}){
  let tier=grades[opts.tier]?opts.tier:GRADE_DEFAULT
  // Seeding before the first shuffle puts the boss, the route and every reward
@@ -1668,8 +1689,9 @@ function newGame(hard=false,boon='',job=null,stages=5,mode=hard?'hard':'normal',
  // reason. What a tier cannot teach it still must not hand out, because the
  // codex would have no entry for it.
  //
- // The unlock gate lives in `preparations()`, which is the only place a PLAYER
- // chooses one, and the only place where "have you earned this" is the question.
+ // The unlocks gate the random draw instead, because that is what a player gets.
+ let draws=opts.prepare?preparationDraws(opts.seed||0):null
+ if(draws)boon=pickAt(boonPool(tier),draws[0])
  let gift=boon&&relicPool(tier).includes(boon)?boon:''
  state={planning,tier,lesson,asc,seed:opts.seed||0,rng:seedState,mode:'battle',boss:shuffle(bossPool(tier))[0],hard,deck:starter.map(([v,k],id)=>({v,k,id,p:1})),serial:18,relics:gift?[gift]:[],max:44,hp:44,gold:20,floor:1,seen:[],total:0,longest:0,route:[],castsMade:0}
  // Set before `patterns`, which is dealt from it.
@@ -1678,9 +1700,8 @@ function newGame(hard=false,boon='',job=null,stages=5,mode=hard?'hard':'normal',
  // end-of-run screen can report what THIS run newly opened rather than what is
  // open now — the two differ by exactly the run being summarised.
  state.had=unlockIds()
- // Same rule as the relic above: shape is checked here, entitlement is checked
- // in the planner. A caller naming a prepared card gets it.
- let card=preparedCard(opts.card)
+ // Same rule as the relic above: a caller naming a prepared card gets it.
+ let card=draws?unlocked('card')&&pickAt(preparedCards,draws[1]):preparedCard(opts.card)
  // card[3], not card[2]. Index 2 is the description, and spreading a string
  // yields a character-indexed object that passes every length check and holds
  // no card — which is exactly how `unlock-test` found this.
@@ -1688,7 +1709,12 @@ function newGame(hard=false,boon='',job=null,stages=5,mode=hard?'hard':'normal',
  state.patterns=lesson||state.school==null?seqPool(tier).slice(0,8):loadout(tier)
  // The ninth sequence has to be inside this scholar's pool and outside the
  // eight already equipped, or it is either unshowable or a no-op.
- if(draftPool(tier).includes(opts.extra)&&!state.patterns.includes(opts.extra))state.patterns.push(opts.extra)
+ let spare=draftPool(tier).filter(i=>!state.patterns.includes(i))
+ let extra=draws?unlocked('pattern')?pickAt(spare,draws[2]):null:opts.extra
+ if(spare.includes(extra))state.patterns.push(extra)
+ else extra=null
+ // Kept by name, so the screens can say what this run was dealt.
+ if(draws)state.prepared={relic:gift||null,card:card?card[0]:null,extra}
  // Drawn here, inside the seeded stream and before `startJourney`, so one seed
  // replays the same three trials in the same order as everything else it fixes.
  state.trials=drawTrials()
