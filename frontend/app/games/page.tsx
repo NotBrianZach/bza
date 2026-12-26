@@ -79,12 +79,14 @@ export default function GamesPage() {
 
         <section className="mt-10">
           <h2 className="mb-1">
-            <Link href={RPG_MODE.href} className="no-underline hover:underline">
+            <Link href={RPG_MODE.aboutHref} className="no-underline hover:underline">
               {RPG_MODE.name}
             </Link>
           </h2>
           <p className="mt-0 font-medium text-gray-700 dark:text-gray-300">{RPG_MODE.tagline}</p>
           <p>
+            <Link href={RPG_MODE.aboutHref}>About {RPG_MODE.name}</Link>
+            {' · '}
             <Link href={RPG_MODE.href}>Play now →</Link>
           </p>
         </section>

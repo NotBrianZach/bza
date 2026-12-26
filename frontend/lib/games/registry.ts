@@ -192,6 +192,8 @@ export const RPG_MODE = {
   name: 'RPG mode',
   tagline: 'Interactive text RPG with a narrator that hands you math problems along the way.',
   href: '/games/rpg',
+  /** Its own page, because `href` is the game rather than a landing page. */
+  aboutHref: '/games/rpg/about',
 } as const
 
 export function gameBySlug(slug: string): HostedGame | null {

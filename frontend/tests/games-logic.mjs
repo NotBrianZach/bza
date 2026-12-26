@@ -223,7 +223,9 @@ test('RPG mode is listed beside the hosted games and has a route', () => {
   // It has no static bundle, so an entry in HOSTED_GAMES would render a dead
   // Play link.
   assert(!HOSTED_GAMES.some(g => gameHref(g.slug) === RPG_MODE.href), 'RPG mode is in HOSTED_GAMES')
-  assert(existsSync(join(FRONTEND, 'app', RPG_MODE.href.slice(1), 'page.tsx')), `no page at ${RPG_MODE.href}`)
+  for (const href of [RPG_MODE.href, RPG_MODE.aboutHref]) {
+    assert(existsSync(join(FRONTEND, 'app', href.slice(1), 'page.tsx')), `no page at ${href}`)
+  }
 })
 
 test('gamesForConcept does not walk prerequisites', () => {

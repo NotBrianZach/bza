@@ -59,6 +59,7 @@ export default function RpgMode() {
             <h1 className='text-base font-semibold'>{RPG_MODE.name}</h1>
             <p className='truncate text-xs text-gray-500'>{RPG_MODE.tagline}</p>
           </div>
+          <Link href={RPG_MODE.aboutHref} className='text-xs text-gray-400 hover:text-gray-200'>About</Link>
           <Link href='/learn' className='text-xs text-gray-400 hover:text-gray-200'>Practice</Link>
           <ThemeToggle />
         </div>

@@ -51,6 +51,12 @@ export default function HostedGamesRow({
             >
               Play
             </Link>
+            <Link
+              href={RPG_MODE.aboutHref}
+              className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+            >
+              What it is →
+            </Link>
             <span className="text-gray-500 dark:text-gray-400">Sign in to play</span>
           </div>
         </div>
