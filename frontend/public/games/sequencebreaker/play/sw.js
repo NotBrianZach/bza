@@ -23,7 +23,7 @@
 // first play instead: whatever you have listened to is offline, and the rest
 // falls back to silence rather than to an error. music.js already treats a failed
 // load as "no track", so this needs no cooperation from it.
-const VERSION = 'sequencebreaker-v3'
+const VERSION = 'sequencebreaker-v4'
 
 // Every cache this worker is allowed to delete, and nothing else.
 //
@@ -48,7 +48,6 @@ const OWNED = /^sequencebreaker-/
 // aireadalong.com, the repository root when served locally.
 const SHELL = [
   './',
-  './index.html',
   './style.css',
   './manifest.webmanifest',
   './engine.js',
@@ -91,8 +90,19 @@ self.addEventListener('fetch', e => {
   // link out to oeis.org, which must stay a live request.
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return
 
+  // Opening the page, by either name, is answered with './'.
+  //
+  // The host redirects index.html to its directory, and a browser refuses to open
+  // a page from a response that was redirected. When './index.html' was cached
+  // under its own name, that is what it held: the first visit worked, and every
+  // later one through the site's link to index.html failed with ERR_FAILED. So
+  // only './' is stored, which is never redirected. Anything else opened inside
+  // this scope goes to the network as usual.
+  const at = new URL(req.url), home = new URL('./', self.location)
+  const page = req.mode === 'navigate' && (at.pathname === home.pathname || at.pathname === home.pathname + 'index.html')
+
   e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(hit => {
+    caches.match(page ? home.href : req, { ignoreSearch: true }).then(hit => {
       if (hit) return hit
       return fetch(req).then(res => {
         // Cache the music as it is heard. Opaque and error responses are not
