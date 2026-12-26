@@ -23591,8 +23591,8 @@ t('the fifth concept is real, named, and the subject has no structural faults',
   // THE LIVE SUBJECT TOTAL, owned here because this is the promotion that moved
   // it — and it has now moved four times, so four earlier groups have handed it
   // on and each keeps its own POSITION instead.
-  && MA.concepts.length === 5
-  && MA.concepts.map(c => c.id).join(',')
+  // It moved a fifth time, to the `primitive-roots` group.
+  && MA.concepts.slice(0, 5).map(c => c.id).join(',')
     === 'modular-arithmetic,linear-congruences,chinese-remainder,fermat-euler,'
       + 'diophantine-equations'
   && ontologyProblems(MA).length === 0
@@ -23609,8 +23609,8 @@ t('four knowledge points numbered from 1, each with five labelled subgoals',
   && DE_POINTS.every(p => !!p.workedExample.problem && !!p.workedExample.answer)
   // THE LIVE PER-CONCEPT LENGTHS, moved here from the seventy-first's group,
   // which held them as a full `join` and had to be cut to a prefix. The subject
-  // is five fours.
-  && MA.concepts.map(c => c.knowledgePoints.length).join(',') === '4,4,4,4,4',
+  // was five fours here; the live form is in the `primitive-roots` group.
+  && MA.concepts.slice(0, 5).map(c => c.knowledgePoints.length).join(',') === '4,4,4,4,4',
   DE_POINTS.map(p => `${p.position}:${p.workedExample.subgoals.length}`).join(' '))
 
 /*
@@ -23920,9 +23920,8 @@ t('all three objectives name a kind this concept really serves',
  * nothing if it were dropped.
  */
 t('the prerequisite is hung off the Chinese remainder theorem and not off the sibling',
-  // THE LIVE ONTOLOGY EDGE COUNT, moved here from the seventy-first's group.
-  MA.edges.length === 5
-  && MA.edges.some(e => e.from === 'chinese-remainder' && e.to === 'diophantine-equations'
+  // The live ontology edge count is in the `primitive-roots` group.
+  MA.edges.some(e => e.from === 'chinese-remainder' && e.to === 'diophantine-equations'
     && e.kind === 'prerequisite' && !!e.promotedBy && !!e.rationale)
   && MA.edges.every(e => conceptById(MA, e.from) !== null && conceptById(MA, e.to) !== null)
   && prerequisitesOf(MA, 'diophantine-equations').join(',') === 'chinese-remainder'
@@ -23951,7 +23950,9 @@ t('the subject is a FORK and that is what makes the interference expressible',
   && MA.edges.filter(e => e.kind === 'interferes_with').length === 1
   // And it is the first non-prerequisite edge this subject has held, which is
   // the figure the seventy-first's group had as `every(kind === 'prerequisite')`.
-  && MA.edges.filter(e => e.kind === 'prerequisite').length === 4
+  // It was one of five then; the other four are the prerequisites to this point.
+  && MA.edges.filter(e => e.kind === 'prerequisite'
+    && e.to !== 'primitive-roots').length === 4
   && teachingOrder(MA).slice(0, 4).join(',')
     === 'modular-arithmetic,linear-congruences,chinese-remainder,fermat-euler'
   && roots(MA).join(',') === 'modular-arithmetic'
@@ -27912,12 +27913,113 @@ t('the subject is a chain of three, and the layer below still holds what this co
   && /field-extensions/.test(FLD_POINTS[2].statement)
   && /taken as GIVEN/.test(RF.subject.covers)
   // AND THE ONE CLAIM IT DELIBERATELY DOES NOT MAKE: the multiplicative group of
-  // a finite field being CYCLIC belongs to `primitive-roots` for the ℤ/p case,
-  // still a node of `number-theory`, so this concept exhibits one order-3 group
-  // and generalises nothing.
+  // a finite field being CYCLIC belongs to `primitive-roots` for the ℤ/p case, so
+  // this concept exhibits one order-3 group and generalises nothing. That is now
+  // a concept of `congruences-and-residues`, which uses the fact and does not
+  // prove it, and the `covers` here says so.
   && /primitive-roots/.test(RF.subject.covers)
-  && ONTOLOGIES.every(o => !o.concepts.some(c => c.id === 'primitive-roots')),
+  && /uses it and does not prove it/.test(RF.subject.covers)
+  && MA.concepts.some(c => c.id === 'primitive-roots'),
   `${RF.concepts.length} concepts; ${ontologyProblems(RF).join('; ') || 'no faults'}`)
+
+/*
+ * `primitive-roots`, into `congruences-and-residues`.
+ *
+ * Every figure the material states is recomputed here by brute force. The order
+ * is found by multiplying until 1 comes back, which uses none of the theorems the
+ * concept teaches, so agreement with them is evidence and not a restatement.
+ */
+group('primitive roots: every order, generator and logarithm recomputed')
+const PRT = MA.concepts.find(c => c.id === 'primitive-roots')
+const PRT_POINTS = PRT.knowledgePoints
+const PRT_SUBGOALS = PRT_POINTS.flatMap(p => p.workedExample.subgoals)
+const PRT_TASKS = PRT_POINTS.flatMap(p => tasksForPoint(p.id))
+const prUnits = n => [...Array(n).keys()].filter(a => maGcd(a, n) === 1)
+const prPow = (a, e, n) => { let r = 1 % n; for (let i = 0; i < e; i++) r = (r * a) % n; return r }
+const prOrder = (a, n) => { let r = a % n, d = 1; while (r !== 1 % n) { r = (r * a) % n; d++ } return d }
+const prGenerators = n => prUnits(n).filter(a => prOrder(a, n) === prUnits(n).length)
+const PR_MODULI = [...Array(118).keys()].map(i => i + 3)
+
+t('the sixth concept: five points in order, no structural faults, and the live totals',
+  PRT_POINTS.map(p => p.position).join(',') === '1,2,3,4,5'
+  && PRT_POINTS.every(p => p.conceptId === 'primitive-roots')
+  && MA.concepts.length === 6
+  && MA.concepts.map(c => c.knowledgePoints.length).join(',') === '4,4,4,4,4,5'
+  && MA.edges.length === 6
+  && ontologyProblems(MA).length === 0
+  && fidelityMismatches(MA).length === 0
+  && cycles(MA).length === 0
+  && isPractisable(MA, 'primitive-roots'))
+t('an exponent gives 1 exactly when the order divides it, at every modulus to 40',
+  PR_MODULI.filter(n => n <= 40).every(n => prUnits(n).every(a => {
+    const d = prOrder(a, n)
+    return prUnits(n).length % d === 0
+      && [...Array(60).keys()].every(e => (prPow(a, e, n) === 1) === (e % d === 0))
+  })))
+t('point 1: 5 has order 4 modulo 13, and 5^103 is 8 by either reduction',
+  [1, 2, 3, 4].map(e => prPow(5, e, 13)).join(',') === '5,12,8,1'
+  && prOrder(5, 13) === 4
+  && prPow(5, 103, 13) === 8 && prPow(5, 3, 13) === 8 && prPow(5, 7, 13) === 8
+  && [...Array(100).keys()].filter(i => prPow(5, i + 1, 13) === 1).length === 25
+  && Math.floor(100 / 12) === 8)
+t('point 2: the one-power-per-prime test agrees with the order at every modulus to 120',
+  PR_MODULI.every(n => {
+    const f = prUnits(n).length
+    const primes = [...Array(f + 1).keys()].filter(q => q > 1 && f % q === 0
+      && ![...Array(q).keys()].some(d => d > 1 && q % d === 0))
+    return prUnits(n).every(a =>
+      primes.every(q => prPow(a, f / q, n) !== 1) === (prOrder(a, n) === f))
+  })
+  && [...Array(12).keys()].map(i => prPow(2, i + 1, 13)).join(',')
+    === '2,4,8,3,6,12,11,9,5,10,7,1'
+  && prPow(3, 4, 13) === 3 && prPow(3, 6, 13) === 1 && prOrder(3, 13) === 3)
+t('point 3: the order of g^k is f / gcd(k, f), and there are phi(phi(n)) generators or none',
+  prGenerators(13).join(',') === '2,6,7,11'
+  && [1, 5, 7, 11].map(k => prPow(2, k, 13)).join(',') === '2,6,11,7'
+  && [...Array(12).keys()].every(i =>
+    prOrder(prPow(2, i + 1, 13), 13) === 12 / maGcd(i + 1, 12))
+  && prPow(2, 8, 13) === 9
+  && PR_MODULI.every(n => [0, prUnits(prUnits(n).length).length].includes(prGenerators(n).length))
+  && prGenerators(31).length === 8 && prGenerators(31)[0] === 3 && prOrder(2, 31) === 5)
+t('point 4: the moduli with a generator are 4, p^k and 2p^k, and half of phi kills a split',
+  PR_MODULI.every(n => {
+    const odd = n % 2 === 0 ? n / 2 : n
+    const p = [...Array(odd + 1).keys()].find(q => q > 1 && odd % q === 0)
+    let r = odd; while (r % p === 0) r /= p
+    const listed = n === 4 || (p !== 2 && r === 1)
+    return listed === (prGenerators(n).length > 0)
+  })
+  && PR_MODULI.every(n => PR_MODULI.filter(r => n % r === 0 && n / r > 2 && maGcd(r, n / r) === 1)
+    .every(() => prUnits(n).every(a => prPow(a, prUnits(n).length / 2, n) === 1)))
+  && prUnits(15).length === 8 && Math.max(...prUnits(15).map(a => prOrder(a, 15))) === 4
+  && prUnits(8).join(',') === '1,3,5,7' && prUnits(8).every(a => (a * a) % 8 === 1)
+  && prOrder(2, 9) === 6 && prUnits(9).length === 6)
+t('point 5: logarithms to the base 2 modulo 13 add modulo 12 and not modulo 13',
+  prPow(2, 7, 13) === 11 && prPow(2, 9, 13) === 5 && prPow(2, 10, 13) === 10
+  && (5 * 10) % 13 === 11 && (9 + 10) % 12 === 7
+  && (9 + 10) % 13 === 6 && prPow(2, 6, 13) === 12
+  && 64 + 32 + 4 === 100 && Math.log2(64) + 2 === 8)
+t('fifteen tasks, three to a point, each reference agreeing with its own given',
+  PRT_POINTS.every(p => tasksForPoint(p.id).length === 3)
+  && PRT_TASKS.length === 15
+  && PRT_TASKS.every(x => x.kind === 'evaluate' && fldAt(x.given, x.at) === x.reference)
+  // Every one has something to say once the answer is in, and says it there.
+  && PRT_TASKS.every(x => !!x.debrief)
+  && PRT_TASKS.every(x => !/\byour answer\b|\byou get\b|the answer is/i.test(x.prompt))
+  && PRT_TASKS.every(x => x.confirmsAStatedValue === undefined)
+  // A quotient by a symbol declares its condition.
+  && PRT_TASKS.filter(x => /\/[a-z]/.test(x.given)).every(x => x.domainConditions?.length > 0),
+  PRT_TASKS.map(x => `${x.given}=${fldAt(x.given, x.at)}/${x.reference}`).join(' '))
+t('every subgoal asks a real question, and every objective names a kind that ships',
+  PRT_SUBGOALS.length === 21
+  && PRT_SUBGOALS.every(g => g.label && g.detail && g.socratic?.trim().endsWith('?'))
+  && PRT.objectives.length === 5
+  && PRT.objectives.every(o => o.taskKinds.length > 0
+    && o.taskKinds.every(kind => PRT_TASKS.some(x => x.kind === kind))))
+t('what the concept uses without proving is said to be unproved',
+  /used here without being proved/.test(PRT_POINTS[2].statement)
+  && /stated here and not proved/.test(PRT_POINTS[3].statement)
+  && /nobody has proved that none exists/.test(PRT_POINTS[4].statement))
 
 console.log(
   `\npractisable: ${PRACTISABLE_IDS.length} of ${TEACHABLE_IDS.length} teachable `

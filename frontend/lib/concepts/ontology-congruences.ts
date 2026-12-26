@@ -658,20 +658,30 @@ const subject: Subject = {
     + 'by 3 returns the same equation in smaller unknowns — a DESCENT, which the positive '
     + 'integers have no room for. And x² − 2y² = 1 is the third behaviour, infinitely many '
     + 'generated from one: (3, 2) since 9 − 8 = 1, composed with itself into (17, 12) since '
-    + '(3 + 2√2)² = 17 + 12√2 and 289 − 288 = 1. What is NOT here is a boundary '
+    + '(3 + 2√2)² = 17 + 12√2 and 289 − 288 = 1. Fourteenth, SOMETIMES ONE CLASS GENERATES ALL '
+    + 'THE REVERSIBLE ONES. The least exponent sending a to 1 is its ORDER d, and a^e ≡ 1 exactly '
+    + 'when d divides e: write e = dq + r, and a^r ≡ 1 with r < d forces r = 0. So the order '
+    + 'divides φ(n), which the tenth part stated without proof, and no group theory is needed for '
+    + 'it. The powers of a are d different classes, so a class of order φ(n) reaches every '
+    + 'reversible one and is a PRIMITIVE ROOT. The test is one power for each prime q dividing '
+    + 'φ(n): modulo 13, 2⁶ ≡ 12 and 2⁴ ≡ 3 are both not 1, so 2 has order 12. The order of g^k is '
+    + 'φ(n) ÷ gcd(k, φ(n)), so where there is one primitive root there are φ(φ(n)) of them — four '
+    + 'modulo 13, namely 2, 6, 7 and 11. And there may be none: if n = rs with r and s coprime and '
+    + 'both above 2, then φ(r) and φ(s) are both even and half of φ(n) already sends every '
+    + 'reversible class to 1, which is why 15 has none. Fifteenth, THE EXPONENT CAN BE ASKED FOR '
+    + 'BACKWARDS, AND THAT IS THE HARD DIRECTION. With g fixed, the x for which g^x ≡ h is the '
+    + 'DISCRETE LOGARITHM of h, a class modulo φ(n); logarithms of a product add, reduced modulo '
+    + 'φ(n) and not modulo n. Going forwards costs about two multiplications per binary digit of '
+    + 'x. Going back has no such shortcut known, because the powers of 2 modulo 13 run 2, 4, 8, 3, '
+    + '6, 12, 11 and a near miss says nothing about the exponent. What is NOT here is a boundary '
     + 'rather than a backlog. Which classes are SQUARES is `quadratic-reciprocity`; the ninth '
     + 'part asks only which classes square to 1, settled by enumerating three or four of them, '
     + 'and the tenth asks which powers are 1 without ever asking which classes are reached. '
-    + 'When the reversible classes are all powers of a SINGLE one is `primitive-roots`, directly '
-    + 'above: the tenth part is explicit that the least exponent can be smaller than φ(m) and '
-    + 'that the least divides φ(m), and it stops there — a class whose least exponent IS φ(m) is '
-    + 'a generator, which is that concept\'s whole subject, and the proof that the least divides '
-    + 'φ(m) needs the group structure `binary-operations` sets up — now authored in '
-    + '`operations-and-axioms`, which is where closure, associativity, an identity and inverses '
-    + 'are separated out — together with `subgroups-and-cosets`, which is still a node and is '
-    + 'the half the proof actually turns on. Nor is the asymmetry '
-    + 'that makes the discrete logarithm hard, which is the same concept and the reason RSA '
-    + 'belongs with `cryptographic-number-theory` rather than here, although the tenth part is '
+    + 'That every PRIME has a primitive root is used in the fourteenth part and not proved, and '
+    + 'neither is the full list of moduli that have one: 2, 4, the powers of an odd prime, and '
+    + 'twice those. The fifteenth part says that no fast way back is known and does not say that '
+    + 'none exists, which is an open question. What the gap is good for belongs with '
+    + '`cryptographic-number-theory` rather than here, RSA included, although the tenth part is '
     + 'what makes the arithmetic cheap enough for it. Equations required to have '
     + 'whole-number solutions were deferred from here to `diophantine-equations`, and that '
     + 'deferral is DISCHARGED: the twelfth and thirteenth parts are it. The boundary the deferral '
@@ -3342,9 +3352,450 @@ const CONCEPTS: Concept[] = [
       },
     ],
   },
+  {
+    id: 'primitive-roots',
+    name: 'Primitive roots and discrete logarithms',
+    subjectId: subject.id,
+    scope: {
+      id: 'primitive-roots',
+      label: 'Primitive roots and discrete logarithms',
+      hint: 'primitive root multiplicative order discrete logarithm cyclic',
+      /*
+       * Carried verbatim from the map node, as every promotion here has done:
+       * widening a pattern in the change that adds material moves two figures in
+       * one edit and hides which edit moved which.
+       *
+       * BOTH BRANCHES ARE LIVE, on "Primitive root modulo n" and "Discrete
+       * logarithm". The second is claimed by `logarithm-definition` too, whose
+       * pattern takes any `logarithm\w*`; that overlap predates this promotion
+       * and is honest, since the article is about both.
+       *
+       * THE MISS IS "Multiplicative order", which is the first point's subject
+       * and is claimed by nothing. The over-reach is "Primitive root of unity",
+       * the complex-number namesake.
+       */
+      match: /\b(primitive root|discrete logarithm)\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'produce-the-order-of-a-class-and-reduce-an-exponent-by-it',
+        statement:
+          'Produce the least exponent that sends a class to 1, and use it: count the exponents in '
+          + 'a range that work, and reduce a large exponent by the order rather than by φ(n).',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'test-a-class-for-being-a-primitive-root-from-the-primes-of-phi',
+        statement:
+          'Decide whether a class generates every reversible class by producing one power for each '
+          + 'prime dividing φ(n), and count the classes that a class failing the test never '
+          + 'reaches.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-the-other-generators-from-one-and-say-how-many-there-are',
+        statement:
+          'From one primitive root g, produce another as a power of it, produce the order of a '
+          + 'power that is not one, and count the primitive roots as φ(φ(n)).',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-the-smaller-exponent-that-rules-a-modulus-out',
+        statement:
+          'For a modulus with no primitive root, produce the exponent below φ(n) that already '
+          + 'sends every reversible class to 1.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-and-combine-discrete-logarithms-modulo-phi',
+        statement:
+          'Produce the power a proposed discrete logarithm gives, combine two logarithms by adding '
+          + 'them modulo φ(n), and count the multiplications the forward direction costs.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'the-exponents-that-give-1-are-the-multiples-of-the-least-one',
+        conceptId: 'primitive-roots',
+        statement:
+          'Euler\'s theorem hands every class a with gcd(a, n) = 1 an exponent that sends it to 1, '
+          + 'namely φ(n), and `fermat-euler` was careful to say that it need not be the least. Call '
+          + 'the least positive one the ORDER of a modulo n, and write it d. Knowing d settles every '
+          + 'other exponent at once: a^e ≡ 1 (mod n) EXACTLY WHEN d DIVIDES e. One direction is '
+          + 'a^(dq) = (a^d)^q ≡ 1. For the other, divide: e = dq + r with 0 ≤ r < d, and then '
+          + 'a^e = (a^d)^q · a^r ≡ a^r. If a^e ≡ 1 then a^r ≡ 1, and r is smaller than the least '
+          + 'positive exponent that works, so r can only be 0. Two things follow. Since φ(n) is an '
+          + 'exponent that works, THE ORDER DIVIDES φ(n) — which is why only the divisors of φ(n) '
+          + 'ever need trying. And exponents of a may be reduced modulo d, which is at least as good '
+          + 'as reducing them modulo φ(n) and often much better.',
+        position: 1,
+        workedExample: {
+          problem:
+            'Find the order of 5 modulo 13 without writing out twelve powers, and use it to compute '
+            + '5¹⁰³ modulo 13.',
+          subgoals: [
+            {
+              label: 'List the only exponents that could be the order',
+              detail:
+                '13 is prime, so φ(13) = 12 and 5¹² ≡ 1. The order divides 12, so it is one of 1, 2, '
+                + '3, 4, 6 and 12. Six candidates instead of twelve, and nothing about 5 has been '
+                + 'used yet beyond 13 not dividing it.',
+              socratic:
+                'You know one exponent that certainly sends 5 to 1 modulo 13. What is it, and what '
+                + 'does it tell you about where the least such exponent can be found?',
+            },
+            {
+              label: 'Try the candidates in increasing order, reducing as you go',
+              detail:
+                '5¹ = 5. 5² = 25 = 13 + 12, so 5² ≡ 12. 5³ ≡ 12·5 = 60 = 13·4 + 8, so 5³ ≡ 8. '
+                + '5⁴ ≡ 12² = 144 = 13·11 + 1, so 5⁴ ≡ 1. The first candidate that works is 4, so the '
+                + 'order of 5 is 4. Taking them in increasing order is what makes it the least rather '
+                + 'than merely one that works.',
+              socratic:
+                'Work through your candidates from the smallest, reducing modulo 13 each time. Where '
+                + 'do you first meet 1, and why does the order you tried them in matter?',
+            },
+            {
+              label: 'Explain why no exponent outside the multiples of 4 can work',
+              detail:
+                'Any exponent e is 4q + r with r one of 0, 1, 2, 3, and 5^e ≡ (5⁴)^q · 5^r ≡ 5^r. '
+                + 'The four possible values are 1, 5, 12 and 8, and only r = 0 gives 1. So the '
+                + 'exponents that work are 4, 8, 12, 16, … and no others, and 12 being on that list is '
+                + 'Euler\'s theorem turning up as one multiple among many.',
+              socratic:
+                'Write an arbitrary exponent as 4q + r. What does 5 to that exponent collapse to, and '
+                + 'which values of r leave you with 1?',
+            },
+            {
+              label: 'Reduce the large exponent by the order',
+              detail:
+                '103 = 4·25 + 3, so 5¹⁰³ ≡ 5³ ≡ 8 (mod 13). Reducing by φ(13) = 12 instead gives '
+                + '103 = 12·8 + 7 and leaves 5⁷ to evaluate, which is 5⁴ · 5³ ≡ 8 as well. Both are '
+                + 'right, because 12 is a multiple of 4; the order simply leaves less to do.',
+              socratic:
+                'You now have two numbers you could divide 103 by. Try both: do they agree about the '
+                + 'final class, and which one leaves you the smaller power?',
+            },
+          ],
+          answer:
+            'The order divides φ(13) = 12, and 5, 5², 5³, 5⁴ reduce to 5, 12, 8, 1, so it is 4. Then '
+            + '103 = 4·25 + 3 gives 5¹⁰³ ≡ 5³ ≡ 8 (mod 13).',
+        },
+      },
+      {
+        id: 'a-primitive-root-has-order-phi-so-its-powers-are-every-reversible-class',
+        conceptId: 'primitive-roots',
+        statement:
+          'If a has order d then a⁰, a¹, …, a^(d−1) are d DIFFERENT classes. Were two of them equal, '
+          + 'say a^i ≡ a^j with i < j, then cancelling a^i — allowed, because a is coprime to n — '
+          + 'would leave a^(j−i) ≡ 1 with j − i smaller than the order. So the powers of a reach '
+          + 'exactly d of the φ(n) reversible classes and then repeat. When d = φ(n) they reach ALL '
+          + 'of them, and a is called a PRIMITIVE ROOT modulo n: one class whose powers are every '
+          + 'class with a reverse. Testing for one does not need the whole list. The order divides '
+          + 'φ(n), and a divisor of φ(n) smaller than φ(n) divides φ(n) ÷ q for some prime q dividing '
+          + 'φ(n). So compute a^(φ(n)/q) once for each such prime: if none of them is 1, no smaller '
+          + 'order is possible and a is a primitive root; if any of them is 1, it is not.',
+        position: 2,
+        workedExample: {
+          problem:
+            'Decide whether 2 and 3 are primitive roots modulo 13, and for the one that is not, say '
+            + 'how many reversible classes its powers miss.',
+          subgoals: [
+            {
+              label: 'Find which exponents the test needs',
+              detail:
+                'φ(13) = 12 = 2²·3, and its primes are 2 and 3. So the exponents to check are '
+                + '12 ÷ 2 = 6 and 12 ÷ 3 = 4. Every proper divisor of 12 — 1, 2, 3, 4 and 6 — divides '
+                + 'one of those two, so an order below 12 would have to show up as a 1 at exponent 6 '
+                + 'or at exponent 4.',
+              socratic:
+                'The order of a class modulo 13 divides 12. If it were smaller than 12, which two '
+                + 'exponents between them would be certain to reveal it?',
+            },
+            {
+              label: 'Run the test on 2',
+              detail:
+                '2⁴ = 16 ≡ 3, and 2⁶ = 64 = 13·4 + 12 ≡ 12. Neither is 1, so the order of 2 is not a '
+                + 'proper divisor of 12. It is 12, and 2 is a primitive root modulo 13.',
+              socratic:
+                'Reduce 2⁴ and 2⁶ modulo 13. What would a 1 in either place have told you, and what '
+                + 'does its absence from both tell you?',
+            },
+            {
+              label: 'Check the conclusion against the full list of powers',
+              detail:
+                'The powers 2¹ to 2¹² reduce to 2, 4, 8, 3, 6, 12, 11, 9, 5, 10, 7, 1. That is each of '
+                + 'the classes 1 to 12 exactly once. The list is confirmation here and not the method: '
+                + 'two powers had already decided it.',
+              socratic:
+                'Double and reduce, starting from 2, until you reach 1. How many different classes '
+                + 'have you written, and is any class from 1 to 12 absent?',
+            },
+            {
+              label: 'Run the same test on 3 and measure what it misses',
+              detail:
+                '3⁴ = 81 = 13·6 + 3 ≡ 3 passes, but 3⁶ = 729 = 13·56 + 1 ≡ 1 fails, so 3 is not a '
+                + 'primitive root. Its order divides 6, and 3³ = 27 ≡ 1 with 3¹ = 3 and 3² = 9 not 1, '
+                + 'so the order is 3. The powers of 3 are 3, 9 and 1, over and over, which leaves '
+                + '12 − 3 = 9 reversible classes they never touch.',
+              socratic:
+                'Put 3 through the same two exponents. Which of them settles the matter, and once you '
+                + 'know the order of 3, how many of the twelve classes can its powers visit?',
+            },
+          ],
+          answer:
+            '2 is a primitive root modulo 13: 2⁴ ≡ 3 and 2⁶ ≡ 12, neither of them 1. 3 is not: '
+            + '3⁶ ≡ 1, and in fact 3³ ≡ 1, so its order is 3 and its powers miss 9 of the 12 classes.',
+        },
+      },
+      {
+        id: 'one-primitive-root-gives-the-rest-and-there-are-phi-of-phi',
+        conceptId: 'primitive-roots',
+        statement:
+          'Suppose g is a primitive root modulo n, and write f = φ(n) for its order. Every reversible '
+          + 'class is g^k for some k, so asking which classes are primitive roots is asking which '
+          + 'exponents k give one. By the first point (g^k)^t ≡ 1 exactly when f divides kt, and that '
+          + 'happens exactly when f ÷ gcd(k, f) divides t. So THE ORDER OF g^k IS f ÷ gcd(k, f). It '
+          + 'is the full f exactly when k is coprime to f, and the exponents from 1 to f that are '
+          + 'coprime to f number φ(f). So a modulus with one primitive root has φ(φ(n)) of them: φ '
+          + 'applied twice, once to count the classes and once to count the exponents. What this does '
+          + 'not do is produce the first one. No formula for that is known; you try 2, then 3, and '
+          + 'keep going until one passes the test. That there is always one to find when the modulus '
+          + 'is PRIME is a theorem, and it is used here without being proved.',
+        position: 3,
+        workedExample: {
+          problem:
+            'Given that 2 is a primitive root modulo 13, find all the others, and say what order the '
+            + 'class 2⁸ has.',
+          subgoals: [
+            {
+              label: 'Turn a question about classes into one about exponents',
+              detail:
+                'Every class from 1 to 12 is 2^k for one k from 1 to 12, because the powers of 2 '
+                + 'reach all twelve. So instead of testing twelve classes one at a time, ask which '
+                + 'twelve exponents give a power of order 12.',
+              socratic:
+                'Each reversible class modulo 13 is a power of 2. How does that let you replace '
+                + 'twelve separate tests with one question about the numbers 1 to 12?',
+            },
+            {
+              label: 'Find the order of a power from a gcd',
+              detail:
+                '(2⁸)^t = 2^(8t) is 1 exactly when 12 divides 8t. Since gcd(8, 12) = 4, divide both by '
+                + '4: that is 3 dividing 2t, and 3 is coprime to 2, so it is 3 dividing t. The least '
+                + 'such t is 3 = 12 ÷ 4. Checking directly, 2⁸ = 256 = 13·19 + 9 ≡ 9, and '
+                + '9² = 81 ≡ 3, 9³ ≡ 3·9 = 27 ≡ 1.',
+              socratic:
+                'For which t is 8t a multiple of 12, and what does the common factor of 8 and 12 have '
+                + 'to do with the smallest such t?',
+            },
+            {
+              label: 'Pick out the exponents that lose nothing',
+              detail:
+                'The order 12 ÷ gcd(k, 12) is 12 only when gcd(k, 12) = 1, and the exponents from 1 '
+                + 'to 12 coprime to 12 are 1, 5, 7 and 11. There are φ(12) = 4 of them.',
+              socratic:
+                'What must be true of k for the order of 2^k to stay at the full 12, and which k from '
+                + '1 to 12 qualify?',
+            },
+            {
+              label: 'Evaluate those powers to name the classes',
+              detail:
+                '2¹ = 2, 2⁵ = 32 = 13·2 + 6 ≡ 6, 2⁷ = 128 = 13·9 + 11 ≡ 11 and '
+                + '2¹¹ = 2048 = 13·157 + 7 ≡ 7. So the primitive roots modulo 13 are 2, 6, 7 and 11. '
+                + 'The exponents were 1, 5, 7 and 11, and the two lists are different things that '
+                + 'happen to share members: an exponent lives modulo 12 and a class modulo 13.',
+              socratic:
+                'Raise 2 to each exponent you kept and reduce modulo 13. You now have a list of '
+                + 'exponents and a list of classes — which of the two answers the question that was '
+                + 'asked?',
+            },
+          ],
+          answer:
+            'The order of 2^k is 12 ÷ gcd(k, 12), so 2⁸ has order 3 and the primitive roots are 2^k '
+            + 'for k = 1, 5, 7, 11, which are the classes 2, 6, 11 and 7 — four of them, φ(φ(13)).',
+        },
+      },
+      {
+        id: 'a-modulus-whose-parts-share-an-exponent-has-no-primitive-root',
+        conceptId: 'primitive-roots',
+        statement:
+          'Some moduli have no primitive root at all, and splitting the modulus shows why. Let '
+          + 'n = rs with r and s coprime and both greater than 2. Then φ(r) and φ(s) are both EVEN, '
+          + 'because above 2 the reversible classes pair off as c and −c, which are never the same '
+          + 'class. Take the exponent m = φ(r)φ(s) ÷ 2. It is φ(r) times the whole number φ(s) ÷ 2, '
+          + 'so a^m ≡ 1 (mod r); it is φ(s) times the whole number φ(r) ÷ 2, so a^m ≡ 1 (mod s). A '
+          + 'class that is 1 at both coprime parts is 1 modulo n, by `chinese-remainder`. So every '
+          + 'reversible class reaches 1 by HALF of φ(n), no class has order φ(n), and there is no '
+          + 'primitive root. That is an obstruction and not the only one: 8 has no such split, and '
+          + '3², 5² and 7² are all 1 modulo 8 while φ(8) = 4. The complete answer is that n > 1 has a '
+          + 'primitive root exactly when it is 2, 4, p^k or 2p^k with p an odd prime. That is stated '
+          + 'here and not proved; the argument above is the half of it that says why most composite '
+          + 'moduli fail.',
+        position: 4,
+        workedExample: {
+          problem:
+            'Show that 15 has no primitive root without computing the order of each of its reversible '
+            + 'classes, then show the same for 8, where that argument does not apply.',
+          subgoals: [
+            {
+              label: 'Count the reversible classes, which is the order a generator would need',
+              detail:
+                '15 = 3 × 5 with coprime parts, so φ(15) = φ(3)·φ(5) = 2 × 4 = 8. A primitive root '
+                + 'modulo 15 would be a class whose first power equal to 1 is the eighth.',
+              socratic:
+                'How many classes modulo 15 have a reverse, and so what order would a single class '
+                + 'need in order to reach them all?',
+            },
+            {
+              label: 'Find one exponent that suits both parts',
+              detail:
+                'Modulo 3 any exponent that is a multiple of 2 sends a reversible class to 1, and '
+                + 'modulo 5 any multiple of 4 does. The exponent 4 is a multiple of both. It is '
+                + '2 × 4 ÷ 2, and the halving is possible because the two exponents share the factor '
+                + '2: they do not need to be multiplied together to be satisfied together.',
+              socratic:
+                'Modulo 3 the exponent 2 always works and modulo 5 the exponent 4 always works. What '
+                + 'is the smallest exponent you can be sure works at both, and is it their product?',
+            },
+            {
+              label: 'Recombine the parts to get a statement about 15',
+              detail:
+                'If gcd(a, 15) = 1 then a⁴ ≡ 1 (mod 3) and a⁴ ≡ 1 (mod 5). The class 1 modulo 15 '
+                + 'presents that same pair of residues, and `chinese-remainder` says only one class '
+                + 'does, so a⁴ ≡ 1 (mod 15). For instance 7⁴ = 2401 = 15·160 + 1. Every order modulo '
+                + '15 therefore divides 4, none is 8, and there is no primitive root.',
+              socratic:
+                'a⁴ leaves 1 on division by 3 and by 5. How many classes modulo 15 do that, and what '
+                + 'does it force the order of a to divide?',
+            },
+            {
+              label: 'Handle 8, which has no coprime split to use',
+              detail:
+                '8 = 2³ has no split into two coprime parts bigger than 1, so the argument has nothing to work on. But its '
+                + 'reversible classes are only 1, 3, 5 and 7, and 3² = 9, 5² = 25 and 7² = 49 are each '
+                + 'one more than a multiple of 8. So no order exceeds 2 while φ(8) = 4, and 8 has no '
+                + 'primitive root either. By contrast 9 = 3² does have one: 2 has order 6 = φ(9), '
+                + 'since 2² = 4 and 2³ = 8 are not 1.',
+              socratic:
+                'Why does the argument for 15 have nothing to say about 8? Square each reversible '
+                + 'class modulo 8 instead: what is the largest order you find, and what order was '
+                + 'needed?',
+            },
+          ],
+          answer:
+            'Modulo 15 every reversible class satisfies a⁴ ≡ 1, since 4 is a multiple of both φ(3) = 2 '
+            + 'and φ(5) = 4, while a primitive root would need order φ(15) = 8. Modulo 8 every '
+            + 'reversible class squares to 1 while φ(8) = 4. Neither modulus has a primitive root.',
+        },
+      },
+      {
+        id: 'a-discrete-logarithm-is-an-exponent-modulo-phi-with-no-order-to-climb',
+        conceptId: 'primitive-roots',
+        statement:
+          'Fix a primitive root g modulo n. Every reversible class h is g^x for some x, and that x is '
+          + 'the DISCRETE LOGARITHM of h to the base g — `logarithm-definition`\'s question, "which '
+          + 'exponent gives this?", asked about classes. Because g^x repeats every φ(n) steps and not '
+          + 'before, x is one class modulo φ(n) and not one integer. The law for products carries '
+          + 'over with that change: g^x · g^y = g^(x+y), so the logarithm of a product is the sum of '
+          + 'the logarithms, reduced MODULO φ(n). What does not carry over is the way of finding one. '
+          + 'For ordinary powers, bigger exponents give bigger results, so an overshoot tells you to '
+          + 'go back. The powers of 2 modulo 13 run 2, 4, 8, 3, 6, 12, 11, …, up and down, so being '
+          + 'close to the target says nothing about the exponent. Going forwards, repeated squaring '
+          + 'reaches g^x in at most about twice as many multiplications as x has binary digits. Going '
+          + 'back, the obvious method is to try exponents in turn. There are better methods than '
+          + 'that, but none is known that is fast for every large modulus on an ordinary computer, '
+          + 'and nobody has proved that none exists. `cryptographic-number-theory` is built on that '
+          + 'gap.',
+        position: 5,
+        workedExample: {
+          problem:
+            'Working modulo 13 with the primitive root 2, find the discrete logarithm of 11, use '
+            + 'logarithms to multiply 5 by 10, and compare the cost of computing 2¹⁰⁰ with the cost of '
+            + 'undoing such a power.',
+          subgoals: [
+            {
+              label: 'Say what is being asked for in exponent form',
+              detail:
+                'The discrete logarithm of 11 to the base 2 is the x with 2^x ≡ 11 (mod 13). There is '
+                + 'exactly one from 0 to 11, because 2 is a primitive root and its powers visit each '
+                + 'of the twelve classes once per round.',
+              socratic:
+                'Rewrite "the discrete logarithm of 11 to the base 2, modulo 13" as a statement about '
+                + 'a power of 2. What guarantees that such an exponent exists at all?',
+            },
+            {
+              label: 'Search for it, and notice that nothing guides the search',
+              detail:
+                'The powers run 2, 4, 8, 3, 6, 12, 11, so x = 7: 2⁷ = 128 = 13·9 + 11. On the way '
+                + 'they passed 12, one away from the target, at exponent 6, and 8, three away, at '
+                + 'exponent 3. Ordinary powers of 2 only ever grow, so a miss says which way to move. '
+                + 'These wrap round, so a miss says nothing.',
+              socratic:
+                'Double and reduce from 2 until you reach 11, keeping count. When you hunted for '
+                + 'log₂(32), an answer that was too small told you something — does a wrong value tell '
+                + 'you anything here?',
+            },
+            {
+              label: 'Multiply two classes by adding their logarithms',
+              detail:
+                '2⁹ = 512 = 13·39 + 5 and 2¹⁰ = 1024 = 13·78 + 10, so the logarithms of 5 and 10 are 9 '
+                + 'and 10. Their sum is 19, and 19 = 12 + 7, so 5 · 10 has logarithm 7 and is the class '
+                + '11. Directly, 50 = 13·3 + 11. The sum was reduced by 12 and the product by 13: '
+                + 'reducing the sum by 13 would give 6, and 2⁶ ≡ 12 is the wrong class.',
+              socratic:
+                'The logarithms 9 and 10 add to 19, which is off the end of the list. Which number do '
+                + 'you reduce it by, 12 or 13, and how could you check your choice against 5 · 10?',
+            },
+            {
+              label: 'Count the forward direction',
+              detail:
+                '100 = 64 + 32 + 4. Squaring six times from 2 gives 2², 2⁴, 2⁸, 2¹⁶, 2³² and 2⁶⁴, and '
+                + 'two more multiplications combine 2⁶⁴, 2³² and 2⁴ into 2¹⁰⁰. That is 8 '
+                + 'multiplications in place of 99, each reduced modulo 13 so the numbers never grow. '
+                + 'Doubling the length of the exponent only about doubles this cost.',
+              socratic:
+                'If you may square whatever you already have, how few multiplications get you to 2⁶⁴? '
+                + 'And which of the powers you passed on the way multiply together to make 2¹⁰⁰?',
+            },
+            {
+              label: 'Set that against the backward direction',
+              detail:
+                'Undoing the power by trying exponents takes up to φ(n) − 1 steps. At 13 that is '
+                + 'eleven, and nobody would notice. With a modulus 600 digits long the forward count '
+                + 'is a few thousand multiplications and the search is hopeless. Cleverer methods '
+                + 'shorten the search without closing the gap, and that they cannot close it is a '
+                + 'long-standing belief and not a theorem.',
+              socratic:
+                'Imagine the modulus has 600 digits. How does the number of squarings grow with the '
+                + 'number of digits, and how does the number of exponents to try grow?',
+            },
+          ],
+          answer:
+            '2⁷ = 128 ≡ 11, so the discrete logarithm of 11 is 7 (modulo 12). The logarithms 9 and 10 '
+            + 'of 5 and 10 add to 19 ≡ 7 (mod 12), so 5 · 10 ≡ 11 (mod 13). Computing 2¹⁰⁰ takes 8 '
+            + 'multiplications; recovering an exponent has no comparable shortcut known.',
+        },
+      },
+    ],
+  },
 ]
 
 /*
+ * A SIXTH ENTRY, FROM `primitive-roots` (2026-12-25), and an ordinary one. That
+ * node declared `needs: ['fermat-euler', 'logarithm-definition']`. The first is a
+ * concept here, so its edge is the last entry below; the second belongs to
+ * `exponents-and-logarithms`, which this ontology may not name, so it is a
+ * `links` entry on `abstract-algebra`, the area that owned the node.
+ *
+ * No `interferes_with` goes with it. The node declared no `confusedWith`, and the
+ * one pair here that gating does not order, `diophantine-equations` with this,
+ * shares neither notation nor a name.
+ *
+ * ── THE SEVENTY-SECOND'S NOTE ─────────────────────────────────────────────
+ *
  * FIVE ENTRIES, AND FOR THE FIRST TIME ONE OF THEM IS NOT A PREREQUISITE.
  *
  * The seventy-second promotion added two: `chinese-remainder->diophantine-equations`,
@@ -3606,6 +4057,22 @@ const EDGES: ConceptEdge[] = [
       + 'are genuinely introducible together — both are dependents of `chinese-remainder` and '
       + 'neither gates the other — so the gate ordering does not separate them and only this '
       + 'edge does.',
+  },
+  {
+    id: 'fermat-euler->primitive-roots',
+    from: 'fermat-euler',
+    to: 'primitive-roots',
+    kind: 'prerequisite',
+    promotedBy: 'author:congruences-and-residues',
+    rationale:
+      'A primitive root is defined against φ(n): it is a class whose least exponent IS φ(n), so '
+      + 'without the count of reversible classes there is nothing for the order to be measured '
+      + 'against. Euler\'s theorem then does the work in every point above. It guarantees that some '
+      + 'exponent sends a class to 1, so that a least one exists; it is why the order divides φ(n) '
+      + 'and so why testing one power per prime of φ(n) is enough; and the multiplicativity of φ '
+      + 'is what computes both φ(φ(n)) and the smaller exponent that rules out a split modulus. '
+      + 'The concept below also leaves the question open in so many words, showing 7² ≡ 1 modulo '
+      + '12 while φ(12) = 4 and declining to say why 2 divides 4.',
   },
 ]
 

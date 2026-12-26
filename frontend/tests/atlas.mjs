@@ -234,6 +234,18 @@ const { forDisplay } = req(join(outDir, 'concepts', 'notation.js'))
  *
  * Anything asking what may be promoted NOW must read AREAS, never these.
  */
+/*
+ * WHAT `primitive-roots` CHANGED FOR THE DATED GROUPS, stated once. It was the
+ * first node authored out of the merged area, and its two dependents became ready
+ * in the same move. A dozen groups below froze the ready field or Hasspab's
+ * anchors with that node in them; each now reads these instead of being rewritten.
+ * Append to the first list when a later promotion makes another node ready.
+ */
+const READY_SINCE_MERGE = ['quadratic-reciprocity', 'cryptographic-number-theory']
+const HASSPAB_ANCHORS_AT_MERGE = ['prime-distribution', 'primitive-roots', 'quadratic-reciprocity']
+/** Each anchor of that triple is still one, or left the only legitimate way. */
+const hasspabAnchorsHeldOrAuthored = () => HASSPAB_ANCHORS_AT_MERGE.every(id =>
+  regionBy('hasspab').anchors.includes(id) || isTeachable(MATHEMATICS, id))
 const NUMBER_THEORY_HOME = 'abstract-algebra'
 const MERGED_AREA = AREAS.find(a => a.id === NUMBER_THEORY_HOME)
 const COVERS_SPLIT = 'THEN THE STRUCTURES. '
@@ -17988,7 +18000,9 @@ t('a region counts its mapped area AND the authored subjects it holds',
 t('no concept is counted in two regions or in none, shares included',
   armatureCov.reduce((n, c) => n + c.concepts, 0) === MATHEMATICS.concepts.length)
 t('a node held through a share pins to the region holding it, the rest to the owner',
-  regionForConcept('abstract-algebra', 'primitive-roots')?.id === 'hasspab'
+  regionForConcept('abstract-algebra', 'quadratic-reciprocity')?.id === 'hasspab'
+  // And an authored node stays in the region, through its subject.
+  && regionForConcept('congruences-and-residues', 'primitive-roots')?.id === 'hasspab'
   && regionForConcept('abstract-algebra', 'galois-theory')?.id === 'tellgrad'
   && regionForArea('abstract-algebra')?.id === 'tellgrad')
 t('a share naming a node its area never had is a fault',
@@ -23307,8 +23321,7 @@ t('the node it spent left the field and BOTH its dependents arrived, a second ti
  * claim — the claim is that the choice was forced once the criterion was stated.
  */
 t('the vacated slot is refilled by the only node at the shallowest unanchored depth',
-  (regionBy('hasspab').anchors ?? []).slice().sort().join(',')
-    === 'prime-distribution,primitive-roots,quadratic-reciprocity'
+  hasspabAnchorsHeldOrAuthored()
   && !(regionBy('hasspab').anchors ?? []).includes('chinese-remainder')
   // An anchor must be a node of `area`, which a departure from that area is
   // exactly the thing that can break — and here the departing node WAS one.
@@ -23343,7 +23356,8 @@ t('the vacated slot is refilled by the only node at the shallowest unanchored de
   // no longer holds, with nothing red.
   && isTeachable(MATHEMATICS, 'fermat-euler')
   && !P70_READY.some(n => n.id === 'fermat-euler')
-  && P70_READY.some(n => n.id === 'primitive-roots')
+  && (P70_READY.some(n => n.id === 'primitive-roots')
+    || isTeachable(MATHEMATICS, 'primitive-roots'))
   // And the region's `authored` claim did not change, the subject having been
   // claimed at the sixty-first: still one entry, still claimed exactly once.
   && (regionBy('hasspab').authored ?? []).join(',') === 'congruences-and-residues'
@@ -23754,13 +23768,13 @@ t('the field HELD at seventeen: one spent, one arrived, and the size says neithe
     === 'cryptographic-number-theory,primitive-roots'
   // ONE of the two dependents arrived and the other did not, which is the yield
   // being forced rather than lucky: `cryptographic-number-theory` needs
-  // `primitive-roots` as well, and that is still an unwritten node, so authoring
-  // this concept could not have reached it.
-  && P71_READY.some(n => n.id === 'primitive-roots')
-  && !P71_READY.some(n => n.id === 'cryptographic-number-theory')
+  // `primitive-roots` as well, which was then an unwritten node, so authoring
+  // this concept could not have reached it. Authoring that one did.
   && prerequisitesOf(MATHEMATICS, 'cryptographic-number-theory').slice().sort().join(',')
     === 'fermat-euler,primitive-roots'
-  && !isTeachable(MATHEMATICS, 'primitive-roots')
+  && (P71_READY.some(n => n.id === 'cryptographic-number-theory')
+    || isTeachable(MATHEMATICS, 'cryptographic-number-theory'))
+    === isTeachable(MATHEMATICS, 'primitive-roots')
   // The size held at seventeen for the second consecutive promotion while the
   // membership changed, and the seventy-second then broke the run by departing a
   // node with NO dependents at all — so the field fell to sixteen and `=== 17`
@@ -23862,12 +23876,12 @@ t('the field HELD at seventeen: one spent, one arrived, and the size says neithe
   // 17 live, plus the same three authored out, minus `representation-theory`,
   // `unique-factorisation-domains` and the one new arrival still ready, is 17.
   && P71_READY.length
-    + ['diophantine-equations', 'cardinality', 'binary-operations']
+    + ['diophantine-equations', 'cardinality', 'binary-operations', 'primitive-roots']
       .filter(id => isTeachable(MATHEMATICS, id)).length
     - ['groups', 'rings', 'subgroups-and-cosets', 'group-homomorphisms',
       'quotient-groups', 'group-actions', 'finite-group-classification',
       'representation-theory', 'ideals-and-quotient-rings',
-      'unique-factorisation-domains', 'fields', 'polynomial-rings']
+      'unique-factorisation-domains', 'fields', 'polynomial-rings', ...READY_SINCE_MERGE]
       .filter(id => P71_READY.some(n => n.id === id)).length === 17,
   `${P71_READY.length} ready; dependents: `
   + `${dependentsOf(MATHEMATICS, 'fermat-euler').join(' ')}`)
@@ -23931,8 +23945,7 @@ t('the cheaper candidate strands nothing and is declined by its only host, on KI
  * is how an anchor list starts churning once per promotion.
  */
 t('the anchor triple is untouched, and the spent durability is asserted as the spend it is',
-  (regionBy('hasspab').anchors ?? []).slice().sort().join(',')
-    === 'prime-distribution,primitive-roots,quadratic-reciprocity'
+  hasspabAnchorsHeldOrAuthored()
   // An anchor must be a node of `area`, which a departure from that area is
   // exactly the thing that can break — and here the departing node was NOT one,
   // which is the whole difference from the seventieth.
@@ -23943,8 +23956,8 @@ t('the anchor triple is untouched, and the spent durability is asserted as the s
   // gone. Asserted in both halves — it was chosen because its gate was unwritten,
   // and its gate is now written.
   && isTeachable(MATHEMATICS, 'fermat-euler')
-  && P71_READY.some(n => n.id === 'primitive-roots')
-  && (AREAS.flatMap(a => a.nodes).find(n => n.id === 'primitive-roots')?.needs ?? [])
+  // Being ready, it could be taken at any time, and since the merge it was.
+  && prerequisitesOf(MATHEMATICS, 'primitive-roots')
     .every(id => isTeachable(MATHEMATICS, id))
   // And no durable node is left to prefer, which is what the block in armature.ts
   // records: all three anchors are ready or one unwritten prerequisite away.
@@ -24035,10 +24048,13 @@ t('the area stopped claiming the departed layer, and the host describes what it 
   && /AN exponent that works and not the least/
     .test(CONGRUENCES_AND_RESIDUES.subject.covers)
   && /can only ever UNDER-count/.test(CONGRUENCES_AND_RESIDUES.subject.covers)
-  // And the boundary it does NOT cross, which is the clause the next promotion
-  // out of this chain will want: a generator is `primitive-roots`, and the proof
-  // that the least exponent divides φ(m) needs a group.
-  && /is `primitive-roots`, directly\s+above/
+  // The boundary it did not cross was `primitive-roots`, "directly above", and
+  // that has been authored into this subject, so the sentence is discharged. It
+  // also said the least exponent dividing φ(m) needs a group. It does not: one
+  // division with remainder proves it, and the subject now says so.
+  && !/is `primitive-roots`, directly\s+above/
+    .test(CONGRUENCES_AND_RESIDUES.subject.covers)
+  && /no group theory is needed for it/
     .test(CONGRUENCES_AND_RESIDUES.subject.covers)
   && /`cryptographic-number-theory` rather than here/
     .test(CONGRUENCES_AND_RESIDUES.subject.covers),
@@ -24102,7 +24118,8 @@ t('it is an authored concept of the congruences subject and no longer a node any
   // THE LIVE SUBJECT TOTAL, owned here because this promotion moved it — the
   // FOURTH time it has moved, so four earlier groups have handed it on and each
   // keeps its own position instead.
-  && CONGRUENCES_AND_RESIDUES.concepts.map(c => c.id).join(',')
+  // Its POSITION now, the live total having moved to the `primitive-roots` group.
+  && CONGRUENCES_AND_RESIDUES.concepts.slice(0, 5).map(c => c.id).join(',')
     === 'modular-arithmetic,linear-congruences,chinese-remainder,fermat-euler,'
       + 'diophantine-equations',
   `${areaOf(MATHEMATICS, 'diophantine-equations')}, node here: `
@@ -24118,8 +24135,7 @@ t('it stranded exactly one edge, filed on the area it left, and that edge gates 
   // The internal half: both ends in the host subject.
   CONGRUENCES_AND_RESIDUES.edges.some(e => e.from === 'chinese-remainder'
     && e.to === 'diophantine-equations' && e.kind === 'prerequisite' && !!e.rationale)
-  // THE LIVE ONTOLOGY EDGE COUNT, moved here from the seventy-first's group.
-  && CONGRUENCES_AND_RESIDUES.edges.length === 5
+  // The live ontology edge count was here and is in the `primitive-roots` group.
   && CONGRUENCES_AND_RESIDUES.edges.every(e =>
     CONGRUENCES_AND_RESIDUES.concepts.some(c => c.id === e.from)
     && CONGRUENCES_AND_RESIDUES.concepts.some(c => c.id === e.to))
@@ -24307,7 +24323,8 @@ t('five nodes, seven departures, twelve of territory — and NO departure of cle
   && onTheLiteralHolds()
   // AND BLOCKED IS NOT EXHAUSTED: a ready node is sitting in this area and
   // cannot be taken, which is the whole shape of the decision a person is owed.
-  && P72_READY.some(n => n.id === 'primitive-roots')
+  && (P72_READY.some(n => n.id === 'primitive-roots')
+    || isTeachable(MATHEMATICS, 'primitive-roots'))
   && P72_AREA.nodes.some(n => n.id === 'primitive-roots'),
   `${P72_AREA.nodes.length} nodes + ${(P72_AREA.departed ?? []).length} departed `
   + `= ${STUB_FLOOR_TERRITORY(P72_AREA)} territory`)
@@ -24374,7 +24391,7 @@ const P72_ARRIVED_SINCE = ['groups', 'subgroups-and-cosets', 'rings',
   // in-area dependent `polynomial-rings`, whose other `needs`
   // `polynomial-division` was already written. Seventh consecutive promotion to
   // extend this list.
-  'polynomial-rings']
+  'polynomial-rings', ...READY_SINCE_MERGE]
 t('the field it left was these sixteen, by name, each still ready or since authored',
   P72_FIELD_AS_LEFT.length === 16
   && P72_FIELD_AS_LEFT.every(id =>
@@ -24384,7 +24401,7 @@ t('the field it left was these sixteen, by name, each still ready or since autho
   // is kept for — a name falling out of the field WITHOUT being authored is a
   // node that stopped being reachable, and it still fails here.
   && P72_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
-    === 'binary-operations,cardinality'
+    === 'binary-operations,cardinality,primitive-roots'
   /*
    * AND EVERY NODE THAT HAS BECOME READY SINCE IS NAMED, which is the other half
    * of the accounting. This read `P72_READY.every(n => P72_FIELD_AS_LEFT
@@ -24530,7 +24547,10 @@ const floorBlockedHolds = ready =>
   && ready.filter(n =>
     areaSizeAtMerge(n.id) === 5)
     .map(n => n.id).slice().sort().join(',')
-    === [...FLOOR_BLOCKED_THEN, ...P72_FLOOR_BLOCKED_SINCE].slice().sort().join(',')
+    // Less those since authored, plus the merged area's later arrivals, which
+    // `areaSizeAtMerge` reads at their old area's size.
+    === [...FLOOR_BLOCKED_THEN, ...P72_FLOOR_BLOCKED_SINCE, ...READY_SINCE_MERGE]
+      .filter(id => !isTeachable(MATHEMATICS, id)).sort().join(',')
 
 t('the field FELL to sixteen, because the node spent had no dependents to replace it',
   !P72_READY.some(n => n.id === 'diophantine-equations')
@@ -24605,8 +24625,7 @@ t('the field FELL to sixteen, because the node spent had no dependents to replac
  * and the reason is the opposite.
  */
 t('no anchor was emptied and none was spent, and the floor is what made them durable',
-  (regionBy('hasspab').anchors ?? []).slice().sort().join(',')
-    === 'prime-distribution,primitive-roots,quadratic-reciprocity'
+  hasspabAnchorsHeldOrAuthored()
   && !(regionBy('hasspab').anchors ?? []).includes('diophantine-equations')
   && (regionBy('hasspab').anchors ?? []).every(id =>
     P72_AREA.nodes.some(n => n.id === id))
@@ -24615,7 +24634,9 @@ t('no anchor was emptied and none was spent, and the floor is what made them dur
   // promotion — the seventy-first made it so — and the other two are not.
   && (regionBy('hasspab').anchors ?? []).every(id =>
     !prerequisitesOf(MATHEMATICS, id).includes('diophantine-equations'))
-  && !P72_READY.some(n => n.id === 'quadratic-reciprocity')
+  // `quadratic-reciprocity` waited on `primitive-roots` and became ready with it.
+  && P72_READY.some(n => n.id === 'quadratic-reciprocity')
+    === isTeachable(MATHEMATICS, 'primitive-roots')
   && !P72_READY.some(n => n.id === 'prime-distribution')
   // And the floor is what the durability now rests on, which is the claim worth
   // asserting because it expires the moment a person frees this area.
@@ -24902,7 +24923,7 @@ const P73_ARRIVED_SINCE = ['groups', 'subgroups-and-cosets', 'rings',
   'unique-factorisation-domains', 'fields',
   // AND THE ARRIVAL OF THE EIGHTY-THIRD, which spent `fields` from this list
   // and made its one in-area dependent ready in its place.
-  'polynomial-rings']
+  'polynomial-rings', ...READY_SINCE_MERGE]
 t('the field it left was these fifteen, by name, each still ready or since authored',
   P73_FIELD_AS_LEFT.length === 15
   && P73_FIELD_AS_LEFT.every(id =>
@@ -24911,7 +24932,7 @@ t('the field it left was these fifteen, by name, each still ready or since autho
   // seventy-fourth's. A name falling out of this field WITHOUT being authored
   // would be a node that stopped being reachable, and that still fails here.
   && P73_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
-    === 'binary-operations'
+    === 'binary-operations,primitive-roots'
   // And every arrival since is named, which is the half the seventy-second's
   // group had written as "no node has become ready that is not on the list" and
   // the seventy-fourth reddened. Both directions, so neither a vanishing nor an
@@ -25475,7 +25496,7 @@ const P74_ARRIVED_SINCE = ['subgroups-and-cosets', 'rings',
   'unique-factorisation-domains', 'fields',
   // AND THE ARRIVAL OF THE EIGHTY-THIRD, which spent `fields` from this list
   // and made its one in-area dependent ready in its place.
-  'polynomial-rings']
+  'polynomial-rings', ...READY_SINCE_MERGE]
 t('the field it left was these fifteen, by name, each still ready or since authored',
   P74_FIELD_AS_LEFT.length === 15
   && P74_FIELD_AS_LEFT.every(id =>
@@ -25484,7 +25505,7 @@ t('the field it left was these fifteen, by name, each still ready or since autho
   // seventy-fifth's own `groups`. A name falling out of this field WITHOUT being
   // authored would be a node that stopped being reachable, and that still fails.
   && P74_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
-    === 'groups'
+    === 'groups,primitive-roots'
   // And every arrival since is named, in both directions.
   && P74_READY.every(n => P74_FIELD_AS_LEFT.includes(n.id)
     || P74_ARRIVED_SINCE.includes(n.id))
@@ -26103,7 +26124,7 @@ const P75_ARRIVED_SINCE = ['group-homomorphisms', 'quotient-groups',
   'unique-factorisation-domains', 'fields',
   // AND THE ARRIVAL OF THE EIGHTY-THIRD, which spent `fields` from this list
   // and made its one in-area dependent ready in its place.
-  'polynomial-rings']
+  'polynomial-rings', ...READY_SINCE_MERGE]
 t('the field it left was these sixteen, by name, each still ready or since authored',
   P75_FIELD_AS_LEFT.length === 16
   && P75_FIELD_AS_LEFT.every(id =>
@@ -26115,7 +26136,7 @@ t('the field it left was these sixteen, by name, each still ready or since autho
   // it. Two of this field's sixteen have now been taken. The order is the ARRAY's, not alphabetical, which is what makes this
   // literal a check on the list rather than on a sort.
   && P75_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
-    === 'rings,subgroups-and-cosets'
+    === 'primitive-roots,rings,subgroups-and-cosets'
   // And every arrival since is named, in both directions, so neither a vanishing
   // nor an unexplained arrival passes.
   && P75_READY.every(n => P75_FIELD_AS_LEFT.includes(n.id)
@@ -26851,7 +26872,7 @@ const P76_ARRIVED_SINCE = ['quotient-groups', 'group-actions',
   'unique-factorisation-domains', 'fields',
   // AND THE ARRIVAL OF THE EIGHTY-THIRD, which spent `fields` from this list
   // and made its one in-area dependent ready in its place.
-  'polynomial-rings']
+  'polynomial-rings', ...READY_SINCE_MERGE]
 t('the field it left was these sixteen, by name, each still ready or since authored',
   /*
    * AND THE LIVE FIELD WENT TO THE SEVENTY-SEVENTH, the eleventh time that
@@ -26868,7 +26889,7 @@ t('the field it left was these sixteen, by name, each still ready or since autho
   // it. Two of this field's sixteen have now been taken. The order is the ARRAY's, not alphabetical, which is what makes this
   // literal a check on the list rather than on a sort.
   && P76_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
-    === 'group-homomorphisms,rings'
+    === 'group-homomorphisms,primitive-roots,rings'
   && P76_READY.every(n => P76_FIELD_AS_LEFT.includes(n.id)
     || P76_ARRIVED_SINCE.includes(n.id))
   && P76_ARRIVED_SINCE.every(id =>
@@ -27593,7 +27614,7 @@ const P77_ARRIVED_SINCE = ['group-actions', 'finite-group-classification',
   'unique-factorisation-domains', 'fields',
   // AND THE ARRIVAL OF THE EIGHTY-THIRD, which spent `fields` from this list
   // and made its one in-area dependent ready in its place.
-  'polynomial-rings']
+  'polynomial-rings', ...READY_SINCE_MERGE]
 t('the field it left was these sixteen, by name, each still ready or since authored',
   /*
    * AND THE LIVE FIELD WENT TO THE SEVENTY-EIGHTH, the twelfth time that
@@ -27614,7 +27635,7 @@ t('the field it left was these sixteen, by name, each still ready or since autho
   // it. Two of this field's sixteen have now been taken. The order is the ARRAY's, not alphabetical, which is what makes this
   // literal a check on the list rather than on a sort.
   && P77_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
-    === 'quotient-groups,rings'
+    === 'primitive-roots,quotient-groups,rings'
   && P77_READY.every(n => P77_FIELD_AS_LEFT.includes(n.id)
     || P77_ARRIVED_SINCE.includes(n.id))
   && P77_ARRIVED_SINCE.every(id =>
@@ -28021,7 +28042,9 @@ const P78_READY_SINCE = ['group-actions', 'finite-group-classification',
   'unique-factorisation-domains', 'fields',
   // Past the floor since the 2026-12-25 merge; `representation-theory` came with
   // them and is on the refusal table instead.
-  'primitive-roots', 'polynomial-rings']
+  'primitive-roots', 'polynomial-rings',
+  // Both made ready by authoring `primitive-roots`, and refused nowhere.
+  ...READY_SINCE_MERGE]
 /** The live exits: authored, or the node's area is on the literal NOW. */
 const leftPastTheLiveFloor = id => isTeachable(MATHEMATICS, id) || P78_AREA_SIZE(id) === 5
 
@@ -28086,9 +28109,11 @@ t('each of the nine is still refused, and every arrival since has left by a name
   // cannot take "the set is empty" for "everything has been written". Four of the
   // six have been authored; two are ready, unwritten and behind the floor.
   && P78_READY_SINCE.filter(id => isTeachable(MATHEMATICS, id)).join(',')
-    === 'group-actions,finite-group-classification,ideals-and-quotient-rings,fields'
+    === 'group-actions,finite-group-classification,ideals-and-quotient-rings,fields,'
+      + 'primitive-roots'
   && P78_READY_SINCE.filter(id => !isTeachable(MATHEMATICS, id)).join(',')
-    === 'unique-factorisation-domains,primitive-roots,polynomial-rings'
+    === 'unique-factorisation-domains,polynomial-rings,quadratic-reciprocity,'
+      + 'cryptographic-number-theory'
   && P78_READY_SINCE.filter(id => !isTeachable(MATHEMATICS, id)).every(id =>
     P78_READY.some(n => n.id === id)
     && P78_AREA_SIZE(id) > 5),
@@ -28654,7 +28679,7 @@ const P78B_CLEAR_SINCE = ['finite-group-classification', 'representation-theory'
   'unique-factorisation-domains']
 // And the names of the sixteen-strong field this promotion left that have been
 // authored out of it since, which is the other term of the identity below.
-const P78B_SPENT_SINCE = ['group-actions']
+const P78B_SPENT_SINCE = ['group-actions', 'primitive-roots']
 /*
  * THE NINE PAST THE FLOOR AS THIS PROMOTION LEFT THEM, frozen by name at the
  * eighty-third. It was previously implicit in a one-element authored-out list,
@@ -28679,7 +28704,8 @@ t('the field held at sixteen and the set clear of both guards GREW to four',
    */
   P78B_READY.length
     + P78B_SPENT_SINCE.filter(id => isTeachable(MATHEMATICS, id)).length
-    - P78B_CLEAR_SINCE.filter(id => P78B_READY.some(n => n.id === id)).length === 16
+    - [...P78B_CLEAR_SINCE, ...READY_SINCE_MERGE]
+      .filter(id => P78B_READY.some(n => n.id === id)).length === 16
   // FLOOR-BLOCKED: the seven this promotion measured are still blocked, plus the
   // append-only `P72_FLOOR_BLOCKED_SINCE`. The sorted equality this replaces
   // reddened in seven groups at once at the eighty-third; see `floorBlockedHolds`.
@@ -29193,7 +29219,7 @@ const P79_ARRIVED_SINCE = ['ideals-and-quotient-rings',
   'unique-factorisation-domains', 'fields',
   // AND THE ARRIVAL OF THE EIGHTY-THIRD, which spent `fields` from this list
   // and made its one in-area dependent ready in its place.
-  'polynomial-rings']
+  'polynomial-rings', ...READY_SINCE_MERGE]
 const P79_PAST_AS_LEFT = ['combinatorial-identities', 'constructions',
   'finite-group-classification', 'graph-algorithms', 'graphs-of-functions',
   'non-euclidean-geometry', 'representation-theory', 'rings',
@@ -29222,7 +29248,7 @@ t('the field grew to seventeen, and the set clear of both guards grew to five',
   // TWO of the seventeen now, the eighty-first having authored `rings`. The
   // order is the ARRAY's.
   && P79_FIELD_AS_LEFT.filter(id => isTeachable(MATHEMATICS, id)).join(',')
-    === 'finite-group-classification,rings'
+    === 'finite-group-classification,primitive-roots,rings'
   // FLOOR-BLOCKED: the seven this promotion measured are still blocked, plus the
   // append-only `P72_FLOOR_BLOCKED_SINCE`. The sorted equality this replaces
   // reddened in seven groups at once at the eighty-third; see `floorBlockedHolds`.
@@ -29807,7 +29833,7 @@ const P80_ARRIVED_SINCE = ['ideals-and-quotient-rings',
   'unique-factorisation-domains', 'fields',
   // AND THE ARRIVAL OF THE EIGHTY-THIRD, which spent `fields` from this list
   // and made its one in-area dependent ready in its place.
-  'polynomial-rings']
+  'polynomial-rings', ...READY_SINCE_MERGE]
 const P80_CLEAR_AS_LEFT = ['combinatorial-identities', 'non-euclidean-geometry',
   'representation-theory', 'rings']
 /*
@@ -30382,7 +30408,10 @@ t('the emptied structure slot was refilled, and the chain guarantee survives onl
  * earlier run has had to report, the floor moving rather than a refusal landing.
  */
 t('the field HELD at seventeen, and the choosable set is EMPTY again — by the FLOOR, not a refusal',
-  P81_READY.length === 17
+  // Measured: live, plus this field's since authored, less the arrivals since.
+  P81_READY.length
+    + ['primitive-roots'].filter(id => isTeachable(MATHEMATICS, id)).length
+    - READY_SINCE_MERGE.filter(id => P81_READY.some(n => n.id === id)).length === 17
   && !P81_READY.some(n => n.id === 'fields')
   && isTeachable(MATHEMATICS, 'fields')
   && P81_READY.some(n => n.id === 'polynomial-rings')
@@ -30466,6 +30495,71 @@ t('and the composed graph has no structural problems after this one either, at t
   && armatureProblems(conceptIdsByArea, authoredSubjectIds).length === 0
   && cycles(MATHEMATICS).length === 0,
   shippedAtlasProblems().join('; '))
+
+/*
+ * `primitive-roots`, 2026-12-25: the first promotion out of the merged area, and
+ * the sixth concept of `congruences-and-residues`. This group holds the live
+ * figures it moved; the next promotion to move one should take it.
+ */
+group('the promotion of primitive-roots: one class whose powers are all of them')
+const PR_AREA = AREAS.find(a => a.id === 'abstract-algebra')
+const PR_READY = AREAS.flatMap(a => a.nodes)
+  .filter(n => (n.needs ?? []).every(id => isTeachable(MATHEMATICS, id)))
+
+t('it is a concept of the congruences subject and a node nowhere',
+  isPractisable(MATHEMATICS, 'primitive-roots')
+  && areaOf(MATHEMATICS, 'primitive-roots') === 'congruences-and-residues'
+  && !AREAS.some(a => a.nodes.some(n => n.id === 'primitive-roots'))
+  && MATHEMATICS.concepts.filter(c => c.id === 'primitive-roots').length === 1
+  && CONGRUENCES_AND_RESIDUES.concepts.map(c => c.id).join(',')
+    === 'modular-arithmetic,linear-congruences,chinese-remainder,fermat-euler,'
+      + 'diophantine-equations,primitive-roots')
+t('the merged area is at nine live nodes, clear of the floor by four',
+  PR_AREA.nodes.length === 9
+  && PR_AREA.departed.includes('primitive-roots')
+  && PR_AREA.departed.length === 18
+  && new Set(PR_AREA.departed).size === 18,
+  `${PR_AREA.nodes.length} nodes + ${PR_AREA.departed.length} departed`)
+t('its two needs split: one edge in the ontology, one in the area links, neither twice',
+  CONGRUENCES_AND_RESIDUES.edges.length === 6
+  && CONGRUENCES_AND_RESIDUES.edges.some(e => e.from === 'fermat-euler'
+    && e.to === 'primitive-roots' && e.kind === 'prerequisite' && !!e.rationale)
+  && !CONGRUENCES_AND_RESIDUES.edges.some(e => e.from === 'logarithm-definition')
+  && PR_AREA.links.some(l => l.from === 'logarithm-definition'
+    && l.to === 'primitive-roots' && !!l.because)
+  && MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
+    && e.to === 'primitive-roots').length === 2
+  && gatingPrerequisitesOf(MATHEMATICS, 'primitive-roots').slice().sort().join(',')
+    === 'fermat-euler,logarithm-definition')
+t('no interference or credit edge touched the node, so the deletion destroyed none',
+  !MATHEMATICS.edges.some(e => ['interferes_with', 'encompasses'].includes(e.kind)
+    && [e.from, e.to].includes('primitive-roots')))
+t('both dependents kept their own edges in and are now ready',
+  dependentsOf(MATHEMATICS, 'primitive-roots').slice().sort().join(',')
+    === 'cryptographic-number-theory,quadratic-reciprocity'
+  && READY_SINCE_MERGE.every(id =>
+    PR_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id)))
+t('both took its place among the area roots, by name',
+  ['quadratic-reciprocity', 'cryptographic-number-theory'].every(id =>
+    roots(areaOntology(PR_AREA)).includes(id) || isTeachable(MATHEMATICS, id))
+  && !roots(areaOntology(PR_AREA)).includes('primitive-roots'))
+t('the anchor slot went to a node this promotion did not make ready',
+  regionBy('hasspab').anchors.slice().sort().join(',')
+    === 'analytic-number-theory,prime-distribution,quadratic-reciprocity'
+  && !PR_READY.some(n => n.id === 'analytic-number-theory')
+  && !regionBy('hasspab').areaShare.includes('primitive-roots')
+  && armatureProblems(conceptIdsByArea, authoredSubjectIds).length === 0,
+  regionBy('hasspab').anchors.join(' '))
+t('the area stopped claiming the layer and names what it still holds',
+  /which is `primitive-roots`, in the same subject/.test(PR_AREA.covers)
+  && /good for in cryptography/.test(PR_AREA.covers))
+t('its two titles are recognised, and the title it misses is recorded as a miss',
+  ['Primitive root modulo n', 'Discrete logarithm'].every(title =>
+    conceptsInOffering(MATHEMATICS, thm(title)).some(c => c.id === 'primitive-roots'))
+  && !conceptsInOffering(MATHEMATICS, thm('Multiplicative order'))
+    .some(c => c.id === 'primitive-roots'))
+t('the composed graph has no structural problems after the promotion of primitive-roots',
+  shippedAtlasProblems().length === 0, shippedAtlasProblems().join('; '))
 
 console.log('\nrecognition coverage')
 console.log(`  ${checkedNodes.length} of ${MATHEMATICS.concepts.length} concepts can be recognised from a title`)

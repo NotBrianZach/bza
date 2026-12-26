@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { Loader2, MapPin, Plus, Sparkles, Trash2, Users, X, ExternalLink, Scissors } from 'lucide-react'
 import { authedFetch } from '@/lib/authedFetch'
 import {
@@ -8,6 +9,13 @@ import {
   type Criterion, type LatLon, type MeetingPoint, type Person,
 } from '@/lib/connect/geometry'
 import { PLACE_KINDS, type Place } from '@/lib/connect/places'
+import type { Meeting } from './MeetingMap'
+
+/* Browser only: Leaflet reads `window` when it is imported. */
+const MeetingMap = dynamic(() => import('./MeetingMap'), {
+  ssr: false,
+  loading: () => <div className="h-72 sm:h-96 rounded-xl bg-gray-100 dark:bg-gray-800" />,
+})
 
 /**
  * Where should we meet?
@@ -118,6 +126,18 @@ export default function MeetingPlanner() {
     }
     return worst
   }, [people])
+
+  /** Where the map puts its meeting pins: one, or one for each group. */
+  const meetings: Meeting[] = useMemo(() => {
+    if (clusters) {
+      return clusters.map((c, i) => ({
+        label: `Group ${i + 1} meets here`, point: c.meeting.point, memberIds: c.members.map(m => m.id),
+      }))
+    }
+    return chosen ? [{ label: 'Meet here', point: chosen.point, memberIds: people.map(p => p.id) }] : []
+  }, [clusters, chosen, people])
+  const shownPlaces = useMemo(() => places ?? [], [places])
+  const picks = useMemo(() => shortlist?.suggestions.map(s => s.id) ?? [], [shortlist])
 
   const setRow = (id: string, patch: Partial<Row>) =>
     setRows(rs => rs.map(r => (r.id === id ? { ...r, ...patch } : r)))
@@ -279,6 +299,16 @@ export default function MeetingPlanner() {
         </p>
       )}
 
+      {!!process.env.NEXT_PUBLIC_MAPBOX_TOKEN && (
+        <MeetingMap
+          people={people}
+          meetings={meetings}
+          places={shownPlaces}
+          picks={picks}
+          radiusKm={chosen ? radiusKm : null}
+        />
+      )}
+
       {/* ── 2. WHAT FAIR MEANS ──────────────────────────────────────────── */}
       {options && chosen && (
         <section className="rounded-xl border border-gray-200 dark:border-gray-700 p-4">
@@ -296,7 +326,12 @@ export default function MeetingPlanner() {
               return (
                 <button
                   key={c.id}
-                  onClick={() => setCriterion(c.id)}
+                  onClick={() => {
+                    if (active) return
+                    setCriterion(c.id)
+                    // The places found were around the point just left.
+                    setPlaces(null); setShortlist(null)
+                  }}
                   className={`text-left p-3 rounded-lg border-2 transition-colors ${
                     active
                       ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'

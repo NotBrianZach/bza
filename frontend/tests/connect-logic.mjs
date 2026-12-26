@@ -55,7 +55,7 @@ function build() {
 }
 
 const {
-  distanceKm, centroid, geometricMedian, minimaxCenter,
+  distanceKm, lonNear, centroid, geometricMedian, minimaxCenter,
   summarise, meetingOptions, splitGroup,
 } = build()
 
@@ -89,6 +89,9 @@ check('a point is zero from itself', distanceKm({ lat: 10, lon: 20 }, { lat: 10,
   check('across the date line is a short hop, not half the globe',
     Math.abs(d - 111) < 5, `got ${d.toFixed(1)} km`)
 }
+
+check('a longitude is drawn on the near side of the date line',
+  lonNear(-179, 179) === 181 && lonNear(179, -179) === -181 && lonNear(-0.1, 2.3) === -0.1)
 
 // ───────────────────────────────────────────────────────────────────────────
 console.log('\nthe centroid is computed on a sphere, not on a pair of numbers')

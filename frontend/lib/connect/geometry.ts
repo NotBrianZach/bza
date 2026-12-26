@@ -127,6 +127,16 @@ export function distanceKm(a: LatLon, b: LatLon): number {
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
+/**
+ * The same longitude, written so it is within half a turn of `origin`.
+ *
+ * For drawing. A flat map reads 179 and -179 as opposite edges, so a line
+ * between them crosses the planet; -179 near 179 is 181, which does not.
+ */
+export function lonNear(lon: number, origin: number): number {
+  return lon - 360 * Math.round((lon - origin) / 360)
+}
+
 type Vec3 = [number, number, number]
 
 function toVec(p: LatLon): Vec3 {

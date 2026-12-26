@@ -4155,6 +4155,67 @@ const TWO_PELL_SOLUTIONS_TO_COMPOSE: VariableDeclaration[] = [
   { name: 'y2', assumptions: { integer: true } },
 ]
 
+/** A base, a modulus, and the multiple of it to take off a small power. */
+const A_BASE_A_MODULUS_AND_A_MULTIPLE: VariableDeclaration[] = [
+  { name: 'a', assumptions: { integer: true } },
+  { name: 'm', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
+
+/** The last exponent of a range, and the order whose multiples are counted in it. */
+const A_RANGE_OF_EXPONENTS_AND_AN_ORDER: VariableDeclaration[] = [
+  { name: 'e', assumptions: { integer: true } },
+  { name: 'd', assumptions: { integer: true } },
+]
+
+/**
+ * A candidate generator, φ of the modulus, and one prime dividing φ.
+ *
+ * `g^(f/q) - m*k` is the power the primitive-root test turns on: 1 means the
+ * candidate fails, and anything else clears the prime q.
+ */
+const A_CANDIDATE_GENERATOR_AND_ONE_PRIME_OF_PHI: VariableDeclaration[] = [
+  { name: 'g', assumptions: { integer: true } },
+  { name: 'f', assumptions: { integer: true } },
+  { name: 'q', assumptions: { integer: true } },
+  { name: 'm', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
+
+/** A generator, the exponent it is raised to, and the reduction of the result. */
+const A_GENERATOR_AN_EXPONENT_AND_A_MODULUS: VariableDeclaration[] = [
+  { name: 'g', assumptions: { integer: true } },
+  { name: 'x', assumptions: { integer: true } },
+  { name: 'm', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
+
+/** The order f of a generator, and c = gcd(k, f), which is what g^k loses of it. */
+const AN_ORDER_AND_A_COMMON_FACTOR: VariableDeclaration[] = [
+  { name: 'f', assumptions: { integer: true } },
+  { name: 'c', assumptions: { integer: true } },
+]
+
+/** The primes of a φ(n) that is a product of three different ones. */
+const THREE_PRIMES_OF_A_SQUAREFREE_TOTIENT: VariableDeclaration[] = [
+  { name: 'p', assumptions: { integer: true } },
+  { name: 'q', assumptions: { integer: true } },
+  { name: 'r', assumptions: { integer: true } },
+]
+
+/** Two discrete logarithms, and the φ(n) their sum is reduced by. */
+const TWO_LOGARITHMS_AND_A_TOTIENT: VariableDeclaration[] = [
+  { name: 'x', assumptions: { integer: true } },
+  { name: 'y', assumptions: { integer: true } },
+  { name: 'f', assumptions: { integer: true } },
+]
+
+/** The squarings a power needs, and how many of the results are multiplied together. */
+const SQUARINGS_AND_POWERS_TO_COMBINE: VariableDeclaration[] = [
+  { name: 's', assumptions: { integer: true } },
+  { name: 't', assumptions: { integer: true } },
+]
+
 export const TASKS: PracticeTask[] = [
   /*
    * ── fraction-arithmetic ─────────────────────────────────────────────────
@@ -21951,6 +22012,262 @@ export const TASKS: PracticeTask[] = [
     // proved there, and nothing here claims otherwise.
     reference: '17',
     at: { x1: '3', x2: '3', y1: '2', y2: '2' },
+  },
+
+  // ── congruences-and-residues: primitive-roots
+  //
+  // Fifteen tasks, three on each of five points, all `evaluate`. The two asks
+  // this concept cannot make are "is 2 a primitive root?", a verdict, and "prove
+  // the order divides φ(n)", an argument. The first is asked as the power the
+  // test turns on, where 1 means failure and anything else means that prime is
+  // cleared; the second is asked as the consequence, a count of exponents.
+  //
+  // Everything about what a value MEANS is in `debrief`, so a prompt never says
+  // whether the test passed.
+  {
+    id: 'the-square-on-the-way-to-an-order-1',
+    knowledgePointId: 'the-exponents-that-give-1-are-the-multiples-of-the-least-one',
+    kind: 'evaluate',
+    prompt:
+      'To find the order of 5 modulo 13, start by reducing 5². Evaluate a^2 - m*k at a = 5, '
+      + 'm = 13, k = 1.',
+    debrief:
+      '5² ≡ 12, which is −1 modulo 13. Squaring once more gives (−1)² = 1, so 5⁴ ≡ 1 and the order '
+      + 'divides 4. Neither 5¹ nor 5² is 1, so it is 4.',
+    given: 'a^2 - m*k',
+    variables: A_BASE_A_MODULUS_AND_A_MULTIPLE,
+    reference: '12',
+    at: { a: '5', m: '13', k: '1' },
+  },
+  {
+    id: 'how-many-exponents-send-5-to-1-1',
+    knowledgePointId: 'the-exponents-that-give-1-are-the-multiples-of-the-least-one',
+    kind: 'evaluate',
+    prompt:
+      'The order of 5 modulo 13 is 4. How many of the exponents from 1 to 100 send 5 to the class '
+      + '1? Evaluate e/d at e = 100, d = 4.',
+    debrief:
+      'The exponents that work are exactly the multiples of 4, so counting them is one division. '
+      + 'Knowing only that 12 works would have found 8 of these 25 and left the rest unexplained.',
+    given: 'e/d',
+    variables: A_RANGE_OF_EXPONENTS_AND_AN_ORDER,
+    domainConditions: ['d != 0'],
+    // 100 ÷ 4 = 25; the multiples of 12 up to 100 number 8.
+    reference: '25',
+    at: { e: '100', d: '4' },
+  },
+  {
+    id: 'reducing-an-exponent-by-the-order-1',
+    knowledgePointId: 'the-exponents-that-give-1-are-the-multiples-of-the-least-one',
+    kind: 'evaluate',
+    prompt:
+      'The order of 5 modulo 13 is 4. Reduce the exponent in 5¹⁰³ by it: evaluate e - f*q at '
+      + 'e = 103, f = 4, q = 25.',
+    debrief:
+      'So 5¹⁰³ ≡ 5³ = 125 = 13·9 + 8, the class 8. Dividing by φ(13) = 12 instead leaves the '
+      + 'exponent 7, and 5⁷ = 5⁴ · 5³ is the same class reached with more work.',
+    given: 'e - f*q',
+    variables: AN_EXPONENT_A_TOTIENT_AND_A_QUOTIENT,
+    // 103 − 100 = 3. `f` is a totient in the task this declaration was written
+    // for and an order here, which is the point: both are exponents that work.
+    reference: '3',
+    at: { e: '103', f: '4', q: '25' },
+  },
+  {
+    id: 'the-generator-test-at-the-prime-2-1',
+    knowledgePointId: 'a-primitive-root-has-order-phi-so-its-powers-are-every-reversible-class',
+    kind: 'evaluate',
+    prompt:
+      'Test whether 2 is a primitive root modulo 13. φ(13) = 12 has the primes 2 and 3; take the '
+      + 'prime 2 first. Evaluate g^(f/q) - m*k at g = 2, f = 12, q = 2, m = 13, k = 4.',
+    debrief:
+      '2⁶ ≡ 12 is not 1, so the order of 2 is not a divisor of 6. That rules out 1, 2, 3 and 6 in '
+      + 'one step and leaves only 4 and 12.',
+    given: 'g^(f/q) - m*k',
+    variables: A_CANDIDATE_GENERATOR_AND_ONE_PRIME_OF_PHI,
+    domainConditions: ['q != 0'],
+    // 2⁶ = 64 = 13·4 + 12.
+    reference: '12',
+    at: { g: '2', f: '12', q: '2', m: '13', k: '4' },
+  },
+  {
+    id: 'the-generator-test-at-the-prime-3-1',
+    knowledgePointId: 'a-primitive-root-has-order-phi-so-its-powers-are-every-reversible-class',
+    kind: 'evaluate',
+    prompt:
+      'Finish testing 2 modulo 13 with the other prime of φ(13) = 12. Evaluate g^(f/q) - m*k at '
+      + 'g = 2, f = 12, q = 3, m = 13, k = 1.',
+    debrief:
+      '2⁴ ≡ 3 is not 1 either. Every proper divisor of 12 divides 6 or 4, so none of them is the '
+      + 'order of 2: the order is 12 and 2 is a primitive root. Two powers settled it.',
+    given: 'g^(f/q) - m*k',
+    variables: A_CANDIDATE_GENERATOR_AND_ONE_PRIME_OF_PHI,
+    domainConditions: ['q != 0'],
+    // 2⁴ = 16 = 13 + 3.
+    reference: '3',
+    at: { g: '2', f: '12', q: '3', m: '13', k: '1' },
+  },
+  {
+    id: 'the-classes-a-non-generator-misses-1',
+    knowledgePointId: 'a-primitive-root-has-order-phi-so-its-powers-are-every-reversible-class',
+    kind: 'evaluate',
+    prompt:
+      'Modulo 13 there are φ(13) = 12 reversible classes, and 3³ = 27 = 13·2 + 1, so 3 has order 3. '
+      + 'How many reversible classes are not a power of 3? Evaluate f - d at f = 12, d = 3.',
+    debrief:
+      'The powers of 3 are only 3, 9 and 1. This shortfall is 0 exactly for a primitive root, so it '
+      + 'measures how far 3 is from being one.',
+    given: 'f - d',
+    variables: A_TOTIENT_AND_A_LEAST_EXPONENT,
+    reference: '9',
+    at: { f: '12', d: '3' },
+  },
+  {
+    id: 'a-second-primitive-root-from-the-first-1',
+    knowledgePointId: 'one-primitive-root-gives-the-rest-and-there-are-phi-of-phi',
+    kind: 'evaluate',
+    prompt:
+      '2 is a primitive root modulo 13, and gcd(5, 12) = 1. Find the class of 2⁵: evaluate '
+      + 'g^x - m*k at g = 2, x = 5, m = 13, k = 2.',
+    debrief:
+      'The order of 2⁵ is 12 ÷ gcd(5, 12) = 12, so 6 is a primitive root as well, and it took no new '
+      + 'test to know it.',
+    given: 'g^x - m*k',
+    variables: A_GENERATOR_AN_EXPONENT_AND_A_MODULUS,
+    // 32 − 26 = 6.
+    reference: '6',
+    at: { g: '2', x: '5', m: '13', k: '2' },
+  },
+  {
+    id: 'the-order-of-a-power-of-a-generator-1',
+    knowledgePointId: 'one-primitive-root-gives-the-rest-and-there-are-phi-of-phi',
+    kind: 'evaluate',
+    prompt:
+      '2 has order 12 modulo 13. Find the order of 2⁸, using gcd(8, 12) = 4: evaluate f/c at '
+      + 'f = 12, c = 4.',
+    debrief:
+      '2⁸ = 256 ≡ 9, and 9, 9², 9³ reduce to 9, 3, 1, which confirms it. The factor 8 shares with 12 '
+      + 'is exactly what the order loses.',
+    given: 'f/c',
+    variables: AN_ORDER_AND_A_COMMON_FACTOR,
+    domainConditions: ['c != 0'],
+    // 12 ÷ 4 = 3.
+    reference: '3',
+    at: { f: '12', c: '4' },
+  },
+  {
+    id: 'how-many-primitive-roots-a-prime-has-1',
+    knowledgePointId: 'one-primitive-root-gives-the-rest-and-there-are-phi-of-phi',
+    kind: 'evaluate',
+    prompt:
+      '31 is prime, so it has a primitive root, and φ(31) = 30 = 2·3·5. How many primitive roots '
+      + 'does it have? Evaluate (p-1)*(q-1)*(r-1) at p = 2, q = 3, r = 5.',
+    debrief:
+      'This is φ(φ(31)) = φ(30). The smallest of them is 3. It is not 2, because 2⁵ = 32 ≡ 1 gives 2 '
+      + 'the order 5, so knowing how many there are does not tell you which they are.',
+    given: '(p-1)*(q-1)*(r-1)',
+    variables: THREE_PRIMES_OF_A_SQUAREFREE_TOTIENT,
+    // 1·2·4 = 8. That 3 is one: 3⁶ ≡ 16, 3¹⁰ ≡ 25, 3¹⁵ ≡ 30 modulo 31.
+    reference: '8',
+    at: { p: '2', q: '3', r: '5' },
+  },
+  {
+    id: 'an-exponent-that-suits-both-parts-1',
+    knowledgePointId: 'a-modulus-whose-parts-share-an-exponent-has-no-primitive-root',
+    kind: 'evaluate',
+    prompt:
+      '15 = 3 × 5, with φ(3) = 2 and φ(5) = 4, both even. Produce the exponent that sends every '
+      + 'reversible class to 1 at both parts together: evaluate r*s/2 at r = 2, s = 4.',
+    debrief:
+      'So a⁴ ≡ 1 (mod 15) for every a coprime to 15. A primitive root would need order φ(15) = 8, '
+      + 'and no order here can exceed 4.',
+    given: 'r*s/2',
+    variables: TWO_PART_COUNTS,
+    reference: '4',
+    at: { r: '2', s: '4' },
+  },
+  {
+    id: 'a-class-modulo-15-at-half-of-phi-1',
+    knowledgePointId: 'a-modulus-whose-parts-share-an-exponent-has-no-primitive-root',
+    kind: 'evaluate',
+    prompt:
+      '7 is reversible modulo 15, and φ(15) = 8. Reduce its fourth power: evaluate a^f - n*k at '
+      + 'a = 7, f = 4, n = 15, k = 160.',
+    debrief:
+      '7⁴ = 2401 has already come back to 1 at half of φ(15), so 7 is not a primitive root. The same '
+      + 'happens to all eight reversible classes, for the reason the split 3 × 5 gives.',
+    given: 'a^f - n*k',
+    variables: A_BASE_A_TOTIENT_AND_A_MODULUS,
+    // 2401 − 2400 = 1, and at any other k it is not.
+    reference: '1',
+    at: { a: '7', f: '4', n: '15', k: '160' },
+  },
+  {
+    id: 'the-classes-modulo-8-one-class-cannot-reach-1',
+    knowledgePointId: 'a-modulus-whose-parts-share-an-exponent-has-no-primitive-root',
+    kind: 'evaluate',
+    prompt:
+      'Modulo 8 there are φ(8) = 4 reversible classes, and 3² = 9 = 8 + 1, so 3 has order 2. How '
+      + 'many reversible classes are not a power of 3? Evaluate f - d at f = 4, d = 2.',
+    debrief:
+      'The powers of 3 are 3 and 1, so 5 and 7 are missed. Since 5² = 25 and 7² = 49 are also 1 '
+      + 'modulo 8, no class does better and 8 has no primitive root, although 8 has no coprime split '
+      + 'to blame.',
+    given: 'f - d',
+    variables: A_TOTIENT_AND_A_LEAST_EXPONENT,
+    reference: '2',
+    at: { f: '4', d: '2' },
+  },
+  {
+    id: 'the-class-an-exponent-of-7-produces-1',
+    knowledgePointId: 'a-discrete-logarithm-is-an-exponent-modulo-phi-with-no-order-to-climb',
+    kind: 'evaluate',
+    prompt:
+      'Working modulo 13 with the primitive root 2, find the class whose discrete logarithm is 7: '
+      + 'evaluate g^x - m*k at g = 2, x = 7, m = 13, k = 9.',
+    debrief:
+      'So the discrete logarithm of 11 is 7. This was the easy direction. Given 11 and asked for the '
+      + '7, you would have had to run through 2, 4, 8, 3, 6, 12 first.',
+    given: 'g^x - m*k',
+    variables: A_GENERATOR_AN_EXPONENT_AND_A_MODULUS,
+    // 128 − 117 = 11.
+    reference: '11',
+    at: { g: '2', x: '7', m: '13', k: '9' },
+  },
+  {
+    id: 'adding-two-discrete-logarithms-1',
+    knowledgePointId: 'a-discrete-logarithm-is-an-exponent-modulo-phi-with-no-order-to-climb',
+    kind: 'evaluate',
+    prompt:
+      'Modulo 13 with the primitive root 2, the discrete logarithms of 5 and 10 are 9 and 10. Find '
+      + 'the discrete logarithm, between 0 and 11, of the product 5 · 10: evaluate x + y - f at '
+      + 'x = 9, y = 10, f = 12.',
+    debrief:
+      '5 · 10 = 50 = 13·3 + 11, and 2⁷ ≡ 11, so the two routes agree. The sum is reduced by '
+      + 'φ(13) = 12. Reducing by 13 would give 6, and 2⁶ ≡ 12 is not the product.',
+    given: 'x + y - f',
+    variables: TWO_LOGARITHMS_AND_A_TOTIENT,
+    // 19 − 12 = 7.
+    reference: '7',
+    at: { x: '9', y: '10', f: '12' },
+  },
+  {
+    id: 'the-multiplications-a-power-costs-1',
+    knowledgePointId: 'a-discrete-logarithm-is-an-exponent-modulo-phi-with-no-order-to-climb',
+    kind: 'evaluate',
+    prompt:
+      'To reach 2¹⁰⁰, square repeatedly up to 2⁶⁴, which takes 6 squarings, then multiply together '
+      + 'the 3 powers in 100 = 64 + 32 + 4. How many multiplications is that altogether? Evaluate '
+      + 's + (t - 1) at s = 6, t = 3.',
+    debrief:
+      'Multiplying by 2 over and over would take 99. No saving of this kind is known for the reverse '
+      + 'question, and that difference is what makes a discrete logarithm useful for keeping a '
+      + 'secret.',
+    given: 's + (t - 1)',
+    variables: SQUARINGS_AND_POWERS_TO_COMBINE,
+    // 6 + 2 = 8. Joining three numbers takes two multiplications, not three.
+    reference: '8',
+    at: { s: '6', t: '3' },
   },
   /*
    * ── `binary-operations`, THE SEVENTY-FOURTH PROMOTION ─────────────────────
