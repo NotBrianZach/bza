@@ -332,7 +332,7 @@ export async function processDocumentViaCloudRun(
 
   onStatus?.('queuing')
   const { data: jobData, error: jobErr } = await supabase.functions.invoke('create-document-job', {
-    body: { bucket: 'documents', path: storagePath, profile, processingMethod: 'nougat' },
+    body: { bucket: 'documents', path: storagePath, profile },
   })
   if (jobErr) throw new Error(`Failed to create document job: ${jobErr.message}`)
 

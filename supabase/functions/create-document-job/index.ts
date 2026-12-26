@@ -8,7 +8,7 @@ type CreateJobBody = {
   bucket?: string;
   path?: string;
   profile?: "default" | "study" | "mobile" | "dense" | string;
-  processingMethod?: "default" | "nougat" | "mathpix" | "jina";
+  processingMethod?: "default" | "mathpix" | "jina";
   options?: Record<string, unknown>;
 };
 
@@ -132,13 +132,10 @@ Deno.serve(async (req) => {
 
     const processingMethod = body.processingMethod ?? "default"
 
-    // ── Pro tier check for Nougat ──────────────────────────────────────────────
-    if (processingMethod === "nougat") {
-      const { data: quotaRows2 } = await serviceClient.rpc("get_user_quota", { user_uuid: userData.user.id })
-      const tier = (quotaRows2?.[0] as any)?.tier ?? "free"
-      if (tier === "free") {
-        return errorResponse("Nougat requires a Pro account", 403)
-      }
+    // Nougat was removed in favour of Mathpix. A page loaded before that can still ask
+    // for it; say so rather than quietly running a different converter.
+    if ((processingMethod as string) === "nougat") {
+      return errorResponse("Nougat is no longer available. Reload the page and choose Mathpix.", 410)
     }
 
     // Cheap existence check. This also catches typos before creating a job.

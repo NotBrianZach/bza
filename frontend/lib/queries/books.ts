@@ -1,5 +1,5 @@
 import { supabase } from '../supabase'
-import { fileToTextWithPageMap, processDocumentViaJina, processDocumentViaCloudRun, processDocumentViaMathpix } from '../pdfToMarkdown'
+import { fileToTextWithPageMap, processDocumentViaJina, processDocumentViaMathpix } from '../pdfToMarkdown'
 import { dispatchWebhook } from '../webhookDispatch'
 import { scanDocument } from '../structureScanner'
 import type { Book, PageImage, UserQuota } from './types'
@@ -94,7 +94,7 @@ export const booksQueries = {
     charPageLength?: number
     wikiRevid?: string
     sourceUrl?: string
-    processingMethod?: 'jina' | 'nougat' | 'mathpix'
+    processingMethod?: 'jina' | 'mathpix'
     onStatus?: (status: string) => void
     onProgress?: (pct: number) => void
   }): Promise<Book> {
@@ -120,9 +120,7 @@ export const booksQueries = {
 
     if (isPdf) {
       const method = metadata.processingMethod ?? 'jina'
-      if (method === 'nougat') {
-        rawText = await processDocumentViaCloudRun(file, user.id, 'default', metadata.onStatus, metadata.onProgress)
-      } else if (method === 'mathpix') {
+      if (method === 'mathpix') {
         rawText = await processDocumentViaMathpix(file, user.id, metadata.onStatus, metadata.onProgress)
         usedJina = true // no client-side image extraction
       } else {

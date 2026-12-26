@@ -23,10 +23,8 @@ from .marker_adapter import (
     run_marker,
     write_temp_input,
 )
-from .nougat_adapter import run_nougat
 from .readable_md import markdown_to_readable_markdown
 from .supabase_io import (
-    bill_nougat,
     download_storage_bytes,
     get_job,
     get_supabase,
@@ -861,25 +859,8 @@ def _run_processor(
     profile: str,
     cleanup: list[Path],
     on_progress: Any,
-    processing_method: str = 'default',
 ) -> Any:
-    """Choose between Nougat and Marker based on settings and fall back gracefully.
-
-    Nougat is the default for scanned PDFs (USE_NOUGAT=true). It produces Mathpix
-    Markdown with LaTeX math. If Nougat fails (e.g. not installed, model unavailable),
-    we fall back to run_marker which handles everything else.
-    """
-    # Somebody who picked Nougat picked it for the maths, which the digital fast
-    # path below flattens to plain text. So it goes first, whatever USE_NOUGAT says.
-    wants_nougat = processing_method == 'nougat' and input_path.suffix.lower() == '.pdf'
-    if wants_nougat:
-        try:
-            result = run_nougat(input_path, settings, on_progress=on_progress)
-            cleanup.append(result.output_dir)
-            return result
-        except Exception as exc:
-            logger.warning('Nougat was requested and failed (%s); falling back', exc)
-
+    """Read the text layer of a digital PDF, or run Marker on anything else."""
     # Fast path: digital PDFs don't need OCR at all.
     if input_path.suffix.lower() == '.pdf':
         result = _try_digital_pdf_extract(input_path)
@@ -887,15 +868,6 @@ def _run_processor(
             on_progress and on_progress(99)
             cleanup.append(result.output_dir)
             return result
-
-    # Scanned PDF (or non-PDF): try Nougat first, fall back to Marker.
-    if settings.use_nougat and not wants_nougat:
-        try:
-            result = run_nougat(input_path, settings, on_progress=on_progress)
-            cleanup.append(result.output_dir)
-            return result
-        except Exception as exc:
-            logger.warning('Nougat failed (%s); falling back to marker_single', exc)
 
     result = run_marker(input_path, settings, on_progress=on_progress)
     cleanup.append(result.output_dir)
@@ -961,7 +933,6 @@ def process_job(job_id: str) -> None:
     try:
         marker_result = _run_processor(
             input_path, settings, profile, cleanup, _on_progress,
-            processing_method=job.get('processing_method') or 'default',
         )
 
         processed_prefix = f'users/{user_id}/processed/{job_id}'
@@ -1022,13 +993,5 @@ def process_job(job_id: str) -> None:
             metrics=chunks_payload.get('metrics', {}),
             finished_at=now_iso(),
         )
-
-        # After `done`: the reader has their document whatever happens here, and only
-        # a document they got is charged for.
-        if marker_result.nougat_pages:
-            try:
-                bill_nougat(client, job, marker_result.nougat_pages, settings.nougat_page_usd)
-            except Exception:
-                logger.exception('Could not record Nougat usage for job %s', job_id)
     finally:
         cleanup_paths(cleanup)

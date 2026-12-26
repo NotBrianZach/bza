@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timezone
 from typing import Any
 
 from supabase import Client, ClientOptions, create_client
@@ -63,37 +62,6 @@ def get_job(client: Client, job_id: str) -> dict[str, Any]:
 
 def update_job(client: Client, job_id: str, **fields: Any) -> None:
     client.table('document_jobs').update(fields).eq('id', job_id).execute()
-
-
-def bill_nougat(client: Client, job: dict[str, Any], pages: int, page_usd: float | None) -> None:
-    """Charge for one Nougat job, once.
-
-    `billed_at` is claimed first, and only by the caller that finds it empty, so a
-    retried task cannot charge twice. A failed insert gives the claim back.
-    """
-    table = client.table('document_jobs')
-    now = datetime.now(timezone.utc).isoformat()
-    claimed = table.update({'billed_at': now}).eq('id', job['id']).is_('billed_at', 'null').execute()
-    if not claimed.data:
-        return
-    try:
-        client.table('api_usage').insert({
-            'user_id': job['user_id'],
-            'api_provider': 'cloud_run',
-            'model': 'nougat',
-            'endpoint_type': 'document',
-            'request_type': 'pdf_processing',
-            'base_cost': round(pages * (page_usd or 0), 6),
-            'markup_multiplier': 2.0,
-            'request_metadata': {
-                'ref': f"nougat:{job['id']}",
-                'units': pages,
-                'cost_basis': 'unmetered' if page_usd is None else 'flat',
-            },
-        }).execute()
-    except Exception:
-        client.table('document_jobs').update({'billed_at': None}).eq('id', job['id']).execute()
-        raise
 
 
 def download_storage_bytes(client: Client, bucket: str, path: str) -> bytes:

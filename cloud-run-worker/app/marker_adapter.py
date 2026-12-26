@@ -35,9 +35,6 @@ class MarkerResult:
     markdown: str
     assets: list[MarkerAsset]
     output_dir: Path
-    # Pages Nougat converted. None for every other converter, which is what makes
-    # a job that fell back to one of them free.
-    nougat_pages: int | None = None
 
 
 IMAGE_LINK_RE = re.compile(r'!\[([^\]]*)\]\(([^)]+)\)')

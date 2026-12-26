@@ -1,4 +1,4 @@
-export type ProcessingMethod = 'jina' | 'nougat' | 'mathpix'
+export type ProcessingMethod = 'jina' | 'mathpix'
 
 export type FetchResult =
   | { type: 'youtube'; title: string; channelName: string; markdown: string }

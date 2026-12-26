@@ -80,9 +80,6 @@ Deno.serve(async (req) => {
       chunks_json: await signedUrlOrNull(serviceClient, bucket, job.chunks_json_path),
     };
 
-    // Nougat is charged for by the worker (cloud-run-worker, bill_nougat), not here:
-    // this only runs while somebody keeps the page open.
-
     return jsonResponse({ job, signed_urls });
   } catch (error) {
     return errorResponse(

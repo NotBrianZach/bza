@@ -48,18 +48,6 @@ class Settings(BaseSettings):
     marker_use_llm: bool = Field(default=False, alias='MARKER_USE_LLM')
     torch_device: str | None = Field(default=None, alias='TORCH_DEVICE')
 
-    # Nougat options. When enabled, Nougat (Meta's scientific OCR model) is used as the
-    # default processor for scanned PDFs instead of marker_single. Nougat outputs Mathpix
-    # Markdown with LaTeX math ($...$, $$...$$) — ideal for papers and textbooks.
-    # Set USE_NOUGAT=false to fall back to marker_single for all scanned PDFs.
-    use_nougat: bool = Field(default=True, alias='USE_NOUGAT')
-    nougat_checkpoint: str = Field(default='facebook/nougat-base', alias='NOUGAT_CHECKPOINT')
-    nougat_timeout_seconds: int = Field(default=3600, alias='NOUGAT_TIMEOUT_SECONDS')
-    nougat_batchsize: int = Field(default=1, alias='NOUGAT_BATCHSIZE')
-    # Operator-set price per page, before markup. Unset records the job at zero, flagged
-    # `unmetered`, the same rule as UNIT_PRICE_VARS in frontend/lib/apiCost.ts.
-    nougat_page_usd: float | None = Field(default=None, ge=0, alias='NOUGAT_PAGE_USD')
-
     def process_task_url(self) -> str:
         if self.cloud_tasks_target_url:
             return self.cloud_tasks_target_url
