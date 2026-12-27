@@ -518,7 +518,7 @@ export function UrlTab({
                   }}
                 />
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{item.title}</p>
+                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100 break-words">{item.title}</p>
                   {item.date && <p className="text-xs text-gray-400 dark:text-gray-500">{new Date(item.date).toLocaleDateString()}</p>}
                 </div>
                 {selectedRssItems.has(i) && <Check size={14} className="text-primary-500 shrink-0 mt-0.5 ml-auto" />}

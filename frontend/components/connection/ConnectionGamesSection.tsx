@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ChevronRight, Loader2, Pencil, Plus, Shuffle, Trash2 } from 'lucide-react'
+import { ArrowRight, Loader2, Pencil, Plus, Shuffle, Trash2 } from 'lucide-react'
 import { track } from '@/lib/analytics'
 import { timeAgo } from '@/lib/timeAgo'
 import { connectionQueries, fetchAvailableMedia } from '@/lib/queries/connection'
@@ -164,46 +164,15 @@ export default function ConnectionGamesSection({
 
   return (
     <div className="mb-8">
-      {/* The heading is the link people actually aim at, because a section title
-          that looks like a title but is not clickable reads as a dead end — so
-          the icon and the words both go to /play, as one Link rather than two,
-          which keeps the hover a single target.
-
-          IT HAS TO *LOOK* CLICKABLE WITHOUT A HOVER. A colour change on hover
-          only tells you the title was a link once you have already guessed it
-          might be, and nobody hovers a heading. Hence the chevron, which is
-          the same thing every other "go here" affordance on this page uses,
-          and the underline on hover to confirm the guess.
-
-          And it says what the click is FOR. "Active connection games" named
-          the strip, which is the one part of this section that is empty for
-          most people most of the time — a title describing an empty thing,
-          over a row of buttons that do the thing. "Start a connection game"
-          names what everything under it is for, which also retires the
-          "Start one" eyebrow that used to label the pills.
-
-          There was also an "All eleven" affordance on the right and a paragraph
-          below describing the games. Both are gone. This section only ever
-          renders inside the open Play band, which carries its own blurb and its
-          own link to /play, so the band and the section were saying the same
-          thing twice and pointing at the same page three times. What is left
-          is the one thing the band does NOT already say: the games themselves,
-          as buttons.
-
-          The wrapper div stays despite now holding a single child: it is what
-          keeps the Link shrunk to its content. Promoting the flex to the Link
-          itself would make it block-level and full-width, so hovering anywhere
-          along the empty right-hand side would highlight the title. */}
-      <div className="flex items-center gap-2 mb-3">
-        <Link href="/play" className="tap group">
-          <Shuffle size={20} className="text-fuchsia-500" />
-          <h2 className="text-base font-semibold text-gray-800 dark:text-gray-100 group-hover:text-gray-900 dark:group-hover:text-gray-100 group-hover:underline decoration-fuchsia-400 underline-offset-4 transition-colors">
-            Start a connection game
-          </h2>
-          <ChevronRight
-            size={18}
-            className="text-gray-400 dark:text-gray-500 group-hover:text-fuchsia-500 group-hover:translate-x-0.5 transition-all"
-          />
+      {/* ONE BUTTON TO /play. There were two, a "Start a connection game"
+          heading and a "Browse games" link, and both opened the same page.
+          Browse is the name that stays because starting is what the pills
+          below do. No title here: the home page's section bar already says
+          Connection Games. */}
+      <div className="mb-3">
+        <Link href="/play" className="tap text-indigo-700 dark:text-indigo-200">
+          <Shuffle size={18} className="text-fuchsia-500" />
+          Browse games <ArrowRight size={16} />
         </Link>
       </div>
 
@@ -235,14 +204,13 @@ export default function ConnectionGamesSection({
 
           Pills rather than a second row of cards because the information a card
           carried — tagline, media chips — is browsing, and browsing is what
-          /play is for and what the band's own link offers. The tagline survives
+          /play is for and what the Browse button above offers. The tagline survives
           as the title attribute, so it is still one hover away.
 
           `openingGames()` is derived, not listed, so a twelfth game arrives
           here by existing; see switching.ts.
 
-          No eyebrow label any more: the heading directly above now says Start,
-          so "START ONE" under it was the same word twice in two type sizes. */}
+          No eyebrow label: the plus on each pill says it starts one. */}
       <div className="flex flex-wrap items-center gap-2 mb-4">
         {openingGames().map(game => {
           const accent = ACCENT_CLASSES[game.accent]
@@ -264,12 +232,14 @@ export default function ConnectionGamesSection({
       </div>
 
       {/* GAMES IN PROGRESS, AND NOTHING WHEN THERE ARE NONE.
-          The strip is gated rather than left to render empty because its `pb-1`
-          and the heading's margin would otherwise hold open a gap below the
+          The strip is gated rather than left to render empty because its label
+          and `pb-1` would otherwise hold open a gap below the
           pills for every visitor who has not started a game yet — which, on a
           section whose whole purpose above this line is to get them started, is
           the majority of the people seeing it. */}
       {sessions.length > 0 && (
+        <>
+        <h3 className="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-200">Recent games</h3>
         <div className="flex gap-3 overflow-x-auto pb-1">
           {sessions.map(s => {
             const game = getGame(s.mode)
@@ -339,6 +309,7 @@ export default function ConnectionGamesSection({
             )
           })}
         </div>
+        </>
       )}
     </div>
   )

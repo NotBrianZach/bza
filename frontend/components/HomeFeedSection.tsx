@@ -284,7 +284,7 @@ export default function HomeFeedSection({ feed, isAuthenticated, onUnpinned, onR
                         </div>
                       )}
                       <div className="flex-1 p-3">
-                        <p className="font-medium text-sm text-gray-900 dark:text-gray-100 leading-snug line-clamp-2 mb-1.5">{post.title}</p>
+                        <p className="font-medium text-sm text-gray-900 dark:text-gray-100 leading-snug break-words mb-1.5">{post.title}</p>
                         {post.body && !post.board && (
                           <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-3 mb-2">{post.body.replace(/\n/g, ' ')}</p>
                         )}
@@ -363,7 +363,7 @@ export default function HomeFeedSection({ feed, isAuthenticated, onUnpinned, onR
                               />
                             )}
                             <div className="min-w-0 flex-1 overflow-hidden">
-                              <p className="font-medium text-gray-900 dark:text-gray-100 leading-snug truncate">{post.title}</p>
+                              <p className="font-medium text-gray-900 dark:text-gray-100 leading-snug break-words">{post.title}</p>
                               <div className="flex items-center gap-1.5 mt-0.5 text-xs text-gray-400 min-w-0 overflow-hidden">
                                 {post.subreddit && <span className="text-red-500 font-medium shrink-0">r/{post.subreddit}</span>}
                                 {post.board && <span className="text-green-600 dark:text-green-400 font-medium shrink-0">/{post.board}/</span>}

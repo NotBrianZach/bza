@@ -427,7 +427,7 @@ export default function FeedBrowser({ isAuthenticated, onBookAdded }: Props) {
                     <td className="px-3 py-2.5 min-w-0">
                       <div className="flex items-start gap-1.5 min-w-0">
                         <div className="min-w-0 flex-1">
-                          <p className="font-medium text-gray-900 dark:text-gray-100 leading-snug line-clamp-2">{post.title}</p>
+                          <p className="font-medium text-gray-900 dark:text-gray-100 leading-snug break-words">{post.title}</p>
                           <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                             {post.subreddit && <span className="text-xs text-red-500 font-medium">r/{post.subreddit}</span>}
                             {post.board && <span className="text-xs text-green-600 dark:text-green-400 font-medium">/{post.board}/</span>}

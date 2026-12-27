@@ -102,19 +102,11 @@ const GROUPS: {
      * SHOWS the song-and-painting move instead of claiming it.
      */
     blurb: 'games to explore or practice',
-    // "Browse games", not "Play games". Starting one is now something this
-    // page does — the strip below carries every game that opens on a scene of
-    // its own — so a link promising play would be promising what the reader
-    // already has in front of them. What /play has and this does not is the
-    // rest of it: every game in the registry, games in progress, retired ones,
-    // the trash. That is browsing, and the label should say which of the two
-    // things the click is for.
-    //
-    // No count here on purpose. This said "the six variants" and the registry
-    // holds nine (GAME_LIST in lib/connection/games.ts), with four more in
-    // RETIRED_GAMES — the number has moved twice and a comment is the last
-    // place to learn that from. "Every game in the registry" cannot go stale.
-    links: [{ label: 'Browse games', href: '/play' }],
+    // No links of its own. "Browse games" was here, above both sections, and
+    // /play only holds connection games — so it now sits inside that section
+    // (ConnectionGamesSection), where it cannot be read as covering the maths
+    // games too.
+    links: [],
     empty: 'No games in progress.',
   },
   {
@@ -1816,17 +1808,19 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                     )}
                     {/* Quick links only when open. On a collapsed row they would
                         compete with the heading for the same click. */}
-                    <div className="flex flex-wrap items-center gap-3 mb-6">
-                      {group.links.map(l => (
-                        <Link
-                          key={l.href + l.label}
-                          href={l.href}
-                          className="tap text-indigo-700 dark:text-indigo-200"
-                        >
-                          {l.label} <ArrowRight size={16} />
-                        </Link>
-                      ))}
-                    </div>
+                    {group.links.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-3 mb-6">
+                        {group.links.map(l => (
+                          <Link
+                            key={l.href + l.label}
+                            href={l.href}
+                            className="tap text-indigo-700 dark:text-indigo-200"
+                          >
+                            {l.label} <ArrowRight size={16} />
+                          </Link>
+                        ))}
+                      </div>
+                    )}
                     {rendered.length === 0 && (
                       <p className="text-sm text-gray-500 dark:text-gray-400">{group.empty}</p>
                     )}
