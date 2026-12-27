@@ -4,9 +4,10 @@ import { useState, useEffect } from 'react'
 import { Book } from '@/types'
 import { imageQueries, booksQueries, characterQueries, PageImage } from '@/lib/queries'
 import { supabase } from '@/lib/supabase'
-import { Image as ImageIcon, Plus, Trash2, Loader2, AlertCircle, Download, FileText, ExternalLink, X } from 'lucide-react'
+import { Image as ImageIcon, Plus, Trash2, Loader2, AlertCircle, Download, FileText, ExternalLink } from 'lucide-react'
 import type { InlineImage } from '@/components/BookReader'
 import { timeAgo } from '@/lib/timeAgo'
+import { PictureViewer } from '@/components/PictureViewer'
 
 interface SuggestedPrompt {
   label: string
@@ -29,7 +30,7 @@ export default function ImagePanel({ book, currentPage, prefill, onPrefillConsum
   const [showGenerateForm, setShowGenerateForm] = useState(false)
   const [isGenerating, setIsGenerating] = useState(false)
   const [showAllPages, setShowAllPages] = useState(false)
-  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null)
+  const [viewing, setViewing] = useState<{ src: string; alt: string } | null>(null)
   const [formData, setFormData] = useState({
     prompt: '',
     style: 'vivid',
@@ -347,7 +348,7 @@ export default function ImagePanel({ book, currentPage, prefill, onPrefillConsum
 
           const renderImage = (image: PageImage) => (
             <div key={image.id} className="card overflow-hidden">
-              <div className="relative aspect-video bg-gray-100 dark:bg-gray-700 cursor-pointer" onClick={() => setLightboxUrl(image.image_url)}>
+              <div className="relative aspect-video bg-gray-100 dark:bg-gray-700 cursor-pointer" onClick={() => setViewing({ src: image.image_url, alt: image.prompt ?? '' })}>
                 <img src={image.image_url} alt={image.prompt} className="w-full h-full object-cover hover:opacity-90 transition-opacity" />
               </div>
               <div className="p-3">
@@ -392,7 +393,7 @@ export default function ImagePanel({ book, currentPage, prefill, onPrefillConsum
                   )}
                   {inlineImages.map((img, i) => (
                     <figure key={`inline-${i}`}>
-                      <img src={img.url} alt={img.alt} referrerPolicy="no-referrer" className="w-full rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 cursor-pointer hover:opacity-90 transition-opacity" onClick={() => setLightboxUrl(img.url)} />
+                      <img src={img.url} alt={img.alt} referrerPolicy="no-referrer" className="w-full rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 cursor-pointer hover:opacity-90 transition-opacity" onClick={() => setViewing({ src: img.url, alt: img.alt })} />
                       <figcaption className="mt-1.5 text-xs text-gray-500 dark:text-gray-400 flex items-center justify-between gap-2">
                         {img.alt && <span className="truncate italic">{img.alt}</span>}
                         <div className="flex items-center gap-2 shrink-0 ml-auto">
@@ -447,26 +448,7 @@ export default function ImagePanel({ book, currentPage, prefill, onPrefillConsum
         })()}
       </div>
 
-      {/* Lightbox */}
-      {lightboxUrl && (
-        <div
-          className="fixed inset-0 z-[100] bg-black/80 flex items-center justify-center p-4"
-          onClick={() => setLightboxUrl(null)}
-        >
-          <img
-            src={lightboxUrl}
-            alt=""
-            className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
-            onClick={e => e.stopPropagation()}
-          />
-          <button
-            onClick={() => setLightboxUrl(null)}
-            className="absolute top-4 right-4 text-white/70 hover:text-white bg-black/40 rounded-full p-2"
-          >
-            <X size={20} />
-          </button>
-        </div>
-      )}
+      {viewing && <PictureViewer src={viewing.src} alt={viewing.alt} onClose={() => setViewing(null)} />}
     </div>
   )
 }

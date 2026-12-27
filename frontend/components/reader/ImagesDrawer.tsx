@@ -1,6 +1,7 @@
 'use client'
 
 import { Image as ImageIcon, X as XIcon } from 'lucide-react'
+import { ZoomableImage } from '@/components/PictureViewer'
 import type { InlineImage } from './textPipeline'
 
 interface ImagesDrawerProps {
@@ -46,7 +47,7 @@ export function ImagesDrawer({ bookImages, inlineImages, showSideImages, onGoToP
             const pageNum = pageOf(img)
             return (
               <figure key={img.id}>
-                <img src={img.image_url} alt={img.prompt} className="w-full rounded-lg shadow-sm border border-gray-200 dark:border-gray-700" />
+                <ZoomableImage src={img.image_url} alt={img.prompt} className="w-full rounded-lg shadow-sm border border-gray-200 dark:border-gray-700" />
                 <figcaption className="mt-1.5 text-xs text-gray-500 dark:text-gray-400 leading-snug flex items-start gap-1">
                   <span className="font-semibold text-gray-700 dark:text-gray-300 shrink-0">Fig. {i + 1}.</span>
                   <span className="flex-1">{img.prompt}</span>
@@ -64,10 +65,9 @@ export function ImagesDrawer({ bookImages, inlineImages, showSideImages, onGoToP
           })}
           {inlineImages.map((img, i) => (
             <figure key={`inline-${i}`}>
-              <img
+              <ZoomableImage
                 src={img.url}
                 alt={img.alt}
-                referrerPolicy="no-referrer"
                 className="w-full rounded-lg shadow-sm border border-gray-200 dark:border-gray-700"
               />
               {img.page > 0 && (

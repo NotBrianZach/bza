@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { Book as BookType, ScoreBar } from '@/types'
 import { imageQueries, toImgProxyUrl } from '@/lib/queries'
-import { BookOpen, Trash2, Calendar, FileText, Sparkles, Loader2, Pin, PinOff, Pencil, Check, X, ExternalLink, Bell, BellOff, Download, Tag, Languages, Volume2, BookImage, ChevronUp, ChevronDown } from 'lucide-react'
+import { BookOpen, Trash2, Calendar, FileText, Sparkles, Loader2, Maximize2, Pin, PinOff, Pencil, Check, X, ExternalLink, Bell, BellOff, Download, Tag, Languages, Volume2, BookImage, ChevronUp, ChevronDown } from 'lucide-react'
 import { PICTUREBOOK_PRESETS, PicturebookPreset, PicturebookProvider, OPENROUTER_IMAGE_MODELS, TRANSLATE_MODELS, TTS_MODELS, TTS_VOICES } from '@/lib/supabase-queries'
 import { booksQueries } from '@/lib/queries'
 import { authedFetch } from '@/lib/authedFetch'
@@ -14,6 +14,7 @@ import { getScoreBars } from '@/lib/queries/scores'
 import { buildCoverPrompt } from '@/lib/coverPrompt'
 import { isCoverPending, onCoverPending, onCoverReady } from '@/lib/libraryEvents'
 import { usePicturebook } from '@/lib/usePicturebook'
+import { PictureViewer } from '@/components/PictureViewer'
 
 type ContentType = BookType['content_type']
 
@@ -53,6 +54,7 @@ export default function BookCard({ book, onDelete, onPinToggled, onRenamed, onRe
   const [isGenerating, setIsGenerating] = useState(false)
   /** Not yet known whether there is a cover, or it is still downloading. */
   const [coverLoading, setCoverLoading] = useState(true)
+  const [viewingCover, setViewingCover] = useState(false)
   const shownCover = useRef<string | null>(null)
   const [showPromptEditor, setShowPromptEditor] = useState(false)
   const [coverPrompt, setCoverPrompt] = useState('')
@@ -292,11 +294,22 @@ export default function BookCard({ book, onDelete, onPinToggled, onRenamed, onRe
             <div className="absolute inset-0 bg-gray-200 dark:bg-gray-700 animate-pulse" aria-hidden="true" />
           )}
 
-          {/* Generate / regenerate cover */}
-          {!isGenerating && !coverLoading && !showPromptEditor && (
+          {/* A cover opens large, with Regenerate beside it there. */}
+          {coverUrl && !isGenerating && !coverLoading && !showPromptEditor && (
+            <button
+              type="button"
+              onClick={e => { e.preventDefault(); e.stopPropagation(); setViewingCover(true) }}
+              title="View cover"
+              aria-label={`View cover for ${book.title}`}
+              className="absolute inset-0 flex cursor-zoom-in items-center justify-center bg-black/40 text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:bg-transparent transition-opacity"
+            >
+              <Maximize2 size={16} />
+            </button>
+          )}
+          {!coverUrl && !isGenerating && !coverLoading && !showPromptEditor && (
             <button
               onClick={openPromptEditor}
-              title={coverUrl ? 'Regenerate cover' : 'Generate cover'}
+              title="Generate cover"
               className="absolute inset-0 flex items-center justify-center bg-black/40 text-white opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity"
             >
               <Sparkles size={12} />
@@ -314,6 +327,23 @@ export default function BookCard({ book, onDelete, onPinToggled, onRenamed, onRe
           )}
 
         </div>
+
+        {viewingCover && coverUrl && (
+          <PictureViewer
+            src={coverUrl}
+            alt={`Cover for ${displayTitle}`}
+            onClose={() => setViewingCover(false)}
+            actions={
+              <button
+                type="button"
+                onClick={e => { setViewingCover(false); openPromptEditor(e) }}
+                className="inline-flex h-11 items-center gap-1.5 rounded-lg px-3 text-sm text-white hover:bg-white/15"
+              >
+                <Sparkles size={16} /> Regenerate
+              </button>
+            }
+          />
+        )}
 
         {/* Prompt editor popout — floats over the card, larger than the thumbnail */}
         {showPromptEditor && (

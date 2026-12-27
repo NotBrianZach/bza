@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
+import { ZoomableImage } from '@/components/PictureViewer'
 
 // Renders an image whose src may be a storage:// URL, a legacy public
 // storage URL, a bare bucket path, or a plain HTTP URL. Signed URLs are
@@ -39,5 +40,5 @@ export function StorageImage({ src, alt }: { src?: string; alt?: string }) {
     setResolvedSrc(src)
   }, [src])
   if (!resolvedSrc) return null
-  return <img src={resolvedSrc} alt={alt ?? ''} referrerPolicy="no-referrer" style={{ maxWidth: '100%' }} loading="lazy" />
+  return <ZoomableImage src={resolvedSrc} alt={alt ?? ''} style={{ maxWidth: '100%' }} loading="lazy" />
 }
