@@ -59,7 +59,8 @@ export const SURFACES: Surface[] = [
     name: 'Your library',
     path: '/',
     is: 'The home page. Everything uploaded, grouped into Read, Play and Learn bands, '
-      + 'with whatever was in progress surfaced first.',
+      + 'with whatever was in progress surfaced first. My Feeds is here too, and the librarian '
+      + 'can find a feed and offer to add it.',
   },
   {
     name: 'Reading a book',
@@ -130,7 +131,8 @@ export const SURFACES: Surface[] = [
   {
     name: 'Flashcards',
     path: '/quiz',
-    is: 'Spaced repetition over cards made from the books.',
+    is: 'Spaced repetition over cards made from the books. The librarian can also write cards for '
+      + 'a book when asked, and shows them with a button to save them.',
   },
   {
     name: 'Settings',

@@ -15,6 +15,9 @@ import { chatQueries, UserPrefs } from '@/lib/queries'
 import type { Flashcard } from '@/lib/queries/flashcards'
 import type { TocEntry, InlineImage } from './BookReader'
 import ReactMarkdown from 'react-markdown'
+import AddProposal, { proposalKey, type Proposal } from './librarian/AddProposal'
+import LibrarianOffers from './librarian/LibrarianOffers'
+import LibrarianProse from './librarian/LibrarianProse'
 import remarkGfm from 'remark-gfm'
 import BookmarkPanel from './BookmarkPanel'
 import CharacterPanel from './CharacterPanel'
@@ -331,8 +334,8 @@ function ChatPanelContent({
    *
    * Held beside the message list rather than on a message, unlike the drawer
    * and the dock. Those two draw proposal cards DURING the wait and so need
-   * somewhere stable to mount them; this surface draws none (`canAdd` is not
-   * sent) and its list is shared with page scope's streaming chat, which has
+   * somewhere stable to mount them; here the cards arrive with the finished
+   * answer, and the list is shared with page scope's streaming chat, which has
    * its own ideas about message shape. One string next to the existing typing
    * indicator is the whole change here.
    */
@@ -633,17 +636,18 @@ function ChatPanelContent({
           pathname: `/books/${book.id}`,
           surface: 'reader',
           reading: { bookId: book.id, page: currentPageRef.current },
-          // No `canAdd`, as before: this surface draws no proposal cards, so
-          // `onProposal` is not passed either. Offering the tool to a surface
-          // that cannot execute it is the "I've added it" failure the route's
-          // own note describes.
+          // This surface draws the cards too, under the finished answer.
+          canAdd: true,
+          canOffer: true,
         },
         { onStatus: setLibStatus, signal: controller.signal },
       )
-      const content = answer.content || 'No response.'
+      const content = answer.content || (answer.additions.length || answer.offers.length ? 'Here is what I found.' : 'No response.')
       const replyId = `lib-bot-${stamp}`
       setLibMessages(m => [...m, {
         id: replyId, role: 'assistant', content, created_at: new Date().toISOString(),
+        additions: answer.additions,
+        offers: answer.offers,
       }])
       if (autoRead && getPersonaInfo()) speak(replyId, content)
 
@@ -1067,14 +1071,17 @@ function ChatPanelContent({
                 {msg.role === 'assistant' && (
                   <PersonaAvatar state={speakingId === msg.id ? 'talking' : avatarState === 'idle' ? 'idle' : 'idle'} size="sm" inline />
                 )}
-                <div className={`max-w-[80%] rounded-lg px-3 py-2 text-sm ${
+                <div className="max-w-[80%] min-w-0">
+                <div className={`rounded-lg px-3 py-2 text-sm ${
                   msg.role === 'user'
                     ? 'bg-blue-600 text-white'
                     : 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700 prose prose-sm max-w-none dark:prose-invert'
                 }`}>
                   {msg.role === 'assistant' ? (
                     <>
-                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
+                      {isLibrary
+                        ? <LibrarianProse>{msg.content}</LibrarianProse>
+                        : <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>}
                       {msg.streaming && <span className="inline-block w-1.5 h-4 bg-purple-500 animate-pulse ml-0.5 align-text-bottom rounded-sm" />}
                     </>
                   ) : (
@@ -1103,6 +1110,11 @@ function ChatPanelContent({
                       </button>
                     )}
                   </div>
+                </div>
+                {msg.additions?.map((a: Proposal) => (
+                  <AddProposal key={proposalKey(a)} proposal={a} compact onAsk={text => void sendMessage(text)} />
+                ))}
+                <LibrarianOffers offers={msg.offers} />
                 </div>
               </div>
             ))}

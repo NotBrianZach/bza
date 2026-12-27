@@ -188,6 +188,24 @@ const P = buildPage()
 const S = buildSurfaces()
 const A = buildAcquisition()
 
+/** readingList.ts imports nothing, so it compiles whole. */
+function buildReadingList() {
+  const tsc = join(FRONTEND, 'node_modules', 'typescript', 'bin', 'tsc')
+  execFileSync(process.execPath, [tsc, join(FRONTEND, 'lib', 'librarian', 'readingList.ts'),
+    '--outDir', outDir, '--module', 'commonjs', '--target', 'es2020',
+    '--moduleResolution', 'node', '--skipLibCheck'], { cwd: FRONTEND, stdio: 'pipe' })
+  return createRequire(import.meta.url)(join(outDir, 'readingList.js'))
+}
+function buildOffers() {
+  const tsc = join(FRONTEND, 'node_modules', 'typescript', 'bin', 'tsc')
+  execFileSync(process.execPath, [tsc, join(FRONTEND, 'lib', 'librarian', 'offers.ts'),
+    '--outDir', outDir, '--module', 'commonjs', '--target', 'es2020',
+    '--moduleResolution', 'node', '--skipLibCheck'], { cwd: FRONTEND, stdio: 'pipe' })
+  return createRequire(import.meta.url)(join(outDir, 'offers.js'))
+}
+const O = buildOffers()
+const R = buildReadingList()
+
 // ── harness ──────────────────────────────────────────────────────────────────
 
 let passed = 0
@@ -619,7 +637,6 @@ test('a proposal must be http(s), titled, and of a known type', () => {
     { ...good, url: 'ftp://example.com/x' },
     { ...good, url: 'javascript:alert(1)' },
     { ...good, url: 'gutenberg.org/x' },          // no scheme — unfetchable
-    { ...good, url: '' },
     { ...good, title: '   ' },
     { ...good, contentType: 'manga' },            // not addable
     { ...good, contentType: 'novel' },            // not a content type at all
@@ -654,6 +671,8 @@ test('an answer that promises a button is spotted, and ordinary prose is not', (
   for (const said of [
     "I've put buttons on the two I'm confident about — buttons below.",
     'Press the button below to add it.',
+    "I've put a card for r/Stoicism on your screen.",
+    'Press it and it goes into My Feeds.',
     'I can add them to your library if you like.',
     'Click below to add this one.',
   ]) {
@@ -687,6 +706,95 @@ test('a batch is capped and deduped against itself', () => {
     { url: 'https://www.example.com/a/', title: 'A', why: '', contentType: 'essay' },
   ])
   eq(twice.additions.length, 1, 'the same text twice in one message was offered twice')
+})
+
+// reading lists — every listed work gets a card
+
+test('a work with no address is still offered', () => {
+  const p = A.normaliseProposal({ title: 'The Obstacle Is the Way', author: 'Ryan Holiday', contentType: 'essay' })
+  assert(p, 'a text without a url was refused')
+  eq(p.url, '')
+  eq(p.author, 'Ryan Holiday')
+})
+
+test('the list the librarian wrote without calling its tool is read back', () => {
+  // The first and third shapes are verbatim from the live turn of 2026-12-27.
+  const got = R.listedWorks([
+    "Here's a starting order.",
+    '**1. [Problem of points](https://en.wikipedia.org/wiki/Problem_of_points)** — Wikipedia article.',
+    '2. [Force](https://en.wikipedia.org/wiki/Force_(physics)) — short.',
+    '3. **Typhoon** — Conrad, 1902. Short.',
+    '- *Middlemarch* by George Eliot, for the marriages.',
+    '- **Meditations** — Marcus Aurelius, on [Gutenberg](https://www.gutenberg.org/ebooks/2680)',
+    '- read slowly',
+    '**6. Lord Jim** — Conrad',
+    '**7. *Enchiridion* — Epictetus (trans. Carter)**',
+  ].join('\n'))
+  eq(got.map(w => w.title).join('|'), 'Problem of points|Force|Typhoon|Middlemarch|Meditations|Lord Jim|Enchiridion')
+  eq(got[5].author, 'Conrad')
+  eq(got[6].author, 'Epictetus')
+  eq(got[0].url, 'https://en.wikipedia.org/wiki/Problem_of_points')
+  eq(got[1].url, 'https://en.wikipedia.org/wiki/Force_(physics)')
+  eq(got[2].author, 'Conrad')
+  eq(got[3].author, 'George Eliot')
+  eq(got[4].url, 'https://www.gutenberg.org/ebooks/2680')
+})
+
+test('a catalogue hit must be the work that was named', () => {
+  const same = (a, b) => R.sameWork(a, b)
+  assert(same({ title: 'Moby-Dick', author: 'Melville' }, { title: 'Moby Dick; Or, The Whale', author: 'Herman Melville' }))
+  assert(same({ title: 'Twenty Thousand Leagues Under the Seas', author: 'Jules Verne' },
+    { title: 'Twenty Thousand Leagues under the Sea', author: 'Jules Verne' }))
+  assert(!same({ title: 'Typhoon', author: 'Joseph Conrad' }, { title: 'Typhoon', author: 'Someone Else' }))
+  assert(!same({ title: 'Lord Jim', author: 'Joseph Conrad' }, { title: 'Typhoon', author: 'Joseph Conrad' }))
+  const disc = { title: 'Discourses', author: 'Epictetus' }
+  assert(same(disc, { title: 'The Discourses of Epictetus, with the Encheiridion and Fragments', author: 'Epictetus' }))
+  assert(!same(disc, { title: 'A Selection from the Discourses of Epictetus with the Encheiridion', author: 'Epictetus' }))
+  assert(!same({ title: 'Emma', author: 'Jane Austen' }, { title: 'Emma' }), 'an unnamed author is not a match')
+})
+
+test('a Gutenberg link is recognised wherever it points, and a wrong one is caught', () => {
+  for (const u of ['https://www.gutenberg.org/ebooks/120', 'https://gutenberg.org/files/120/120-h/120-h.htm',
+    'https://www.gutenberg.org/cache/epub/120/pg120.txt']) eq(R.gutenbergId(u), '120')
+  eq(R.gutenbergId('https://example.com/ebooks/120'), null)
+  assert(!R.rightBook({ title: 'Lord Jim', author: 'Conrad' }, { title: 'Treasure Island', author: 'Robert Louis Stevenson' }))
+  assert(R.rightBook({ title: 'Selections from the Discourses', author: 'Epictetus' },
+    { title: 'A Selection from the Discourses of Epictetus with the Encheiridion', author: 'Epictetus' }))
+  // Offered as Conrad's, 2026-12-27, when no author was given.
+  const yellow = { title: 'The Yellow Typhoon', author: 'Harold MacGrath' }
+  assert(!R.rightBook({ title: 'Typhoon' }, yellow))
+  assert(!R.rightBook({ title: 'Typhoon', author: 'Joseph Conrad' }, yellow))
+})
+
+test('a list written before a tool call survives the remark after it', () => {
+  const list = '1. **A** — X\n2. **B** — Y'
+  assert(R.joinProse(list, 'Want me to look again?').startsWith(list), 'the list was thrown away')
+  eq(R.joinProse('Let me look.', 'Here it is.'), 'Here it is.')
+  eq(R.joinProse(list, '1. **A** — X\n2. **C** — Z'), '1. **A** — X\n2. **C** — Z')
+})
+
+// flashcards and feeds
+
+test('flashcards land on the one book that was meant', () => {
+  const shelf = [{ id: 1, title: 'The Shadow Line: A Confession' }, { id: 2, title: 'Meditations' },
+    { id: 3, title: 'Calculus Volume 1' }, { id: 4, title: 'Calculus Volume 2' }]
+  eq(O.resolveBook('meditations', shelf)?.id, 2)
+  eq(O.resolveBook('The Shadow-Line', shelf)?.id, 1)
+  eq(O.resolveBook('Calculus', shelf), null, 'two books match, so it must ask')
+  eq(O.resolveBook('Dracula', shelf), null)
+  eq(O.resolveBook('', shelf), null)
+})
+
+test('a card with a blank side, or asked twice, is not offered', () => {
+  const got = O.cleanCards([{ front: 'Q', back: 'A' }, { front: 'q', back: 'B' }, { front: 'X', back: ' ' }, null, 'no'])
+  eq(got.length, 1)
+  eq(O.cleanCards('nope').length, 0)
+  eq(O.cleanCards(Array.from({ length: 50 }, (_, i) => ({ front: 'Q' + i, back: 'A' }))).length, O.MAX_CARDS)
+})
+
+test('nothing is said to be saved or added before the button is pressed', () => {
+  assert(/never say it has been/i.test(O.describeOffers()))
+  for (const t of O.offerTools()) assert(/does NOT/.test(t.function.description), t.function.name)
 })
 
 // ── report ───────────────────────────────────────────────────────────────────

@@ -1,3 +1,5 @@
+import { IMPORTER_UA, mayFetch } from '@/lib/robots'
+import { hostHasRefused, isBanNotice, SiteRefused } from '@/lib/siteRefusal'
 import { createServerClient } from '@supabase/ssr'
 import { NextRequest, NextResponse } from 'next/server'
 import { logUnitCall } from '@/lib/apiCost'
@@ -8,7 +10,7 @@ import { isSupadataUrl } from '@/lib/supadata'
 // to make — this file no longer talks to PostgREST by hand at all.
 import { serverData } from '@/lib/supabaseSchema'
 
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+const UA = IMPORTER_UA
 
 async function fetchViaSupadata(url: string): Promise<{
   title: string; channelName?: string; markdown: string; requestType: string
@@ -933,6 +935,16 @@ async function resolveGoogleNews(url: string): Promise<string> {
   return res.url !== url ? res.url : url
 }
 
+/** Refuse, in words, unless the site's robots.txt lets us have this page. */
+async function assertMayFetch(url: string): Promise<void> {
+  if (hostHasRefused(url)) throw new SiteRefused(url)
+  const permission = await mayFetch(url)
+  if (permission === 'no') throw new SiteRefused(url)
+  if (permission === 'unknown') {
+    throw new Error(`Could not check whether ${new URL(url).hostname} allows its pages to be imported. Try again in a minute.`)
+  }
+}
+
 // ─── Route ────────────────────────────────────────────────────────────────────
 
 /**
@@ -1068,6 +1080,7 @@ export async function POST(req: NextRequest) {
      * equalled `url`, the resolver was a no-op, and the feed loaded.
      */
     if (/news\.google\.com\/(?:rss\/)?(?:articles?|read)\//i.test(url)) {
+      await assertMayFetch(url)
       try { url = await resolveGoogleNews(url) } catch { /* use original */ }
     }
 
@@ -1116,9 +1129,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ type: 'wikipedia', ...result })
     }
 
+    // Feeds are exempt below: a site that publishes one is offering it.
     // Feed URLs: always try direct fetch first regardless of domain
     // (e.g. lesswrong.com/feed.xml is in JINA_FIRST_DOMAINS but is perfectly fetchable directly)
     const looksLikeFeed = /\/(feed|rss|atom)(\.xml)?(\/|$|\?)|\.xml(\?|$)|(feed|rss|atom)\.xml/i.test(url)
+
+    if (!looksLikeFeed) await assertMayFetch(url)
 
     // JS-heavy sites — go straight to Jina, no wasted direct fetch (unless it looks like a feed)
     if (needsJina(url) && !looksLikeFeed) {
@@ -1231,14 +1247,17 @@ export async function POST(req: NextRequest) {
           'Accept-Language': 'en-US,en;q=0.9',
           'Accept-Encoding': 'gzip, deflate, br',
           'Cache-Control': 'no-cache',
-          'Referer': 'https://www.google.com/',
-          'Sec-Fetch-Dest': 'document',
-          'Sec-Fetch-Mode': 'navigate',
-          'Sec-Fetch-Site': 'cross-site',
         },
       }).finally(() => clearTimeout(fetchTimeout))
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      // A redirect can land on a site with rules of its own.
+      if (res.url && new URL(res.url).origin !== new URL(url).origin && !looksLikeFeed) {
+        await assertMayFetch(res.url)
+      }
+      if (!res.ok) {
+        if (isBanNotice(htmlToMarkdown(await res.text().catch(() => '')))) throw new SiteRefused(url)
+        throw new Error(`HTTP ${res.status}`)
+      }
 
       const contentType = res.headers.get('content-type') ?? ''
 
@@ -1274,6 +1293,8 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ type: 'rss', feedTitle, items })
       }
 
+      if (isBanNotice(htmlToMarkdown(body))) throw new SiteRefused(url)
+
       // Extract RSS/Atom autodiscovery links from HTML
       feedLinks = [...body.matchAll(/<link[^>]+type="application\/(?:rss|atom)\+xml"[^>]*>/gi)]
         .map(m => {
@@ -1287,33 +1308,8 @@ export async function POST(req: NextRequest) {
         })
         .filter(Boolean) as { url: string; title: string }[]
 
-      // If no autodiscovery tags, probe common feed paths
-      if (feedLinks.length === 0) {
-        const COMMON_FEED_PATHS = ['/rss', '/feed', '/rss.xml', '/feed.xml', '/atom.xml', '/index.xml', '/feed/rss', '/feeds/posts/default']
-        let origin: string
-        try { origin = new URL(url).origin } catch { origin = '' }
-        if (origin) {
-          const probes = await Promise.all(
-            COMMON_FEED_PATHS.map(async (path) => {
-              try {
-                const probeUrl = origin + path
-                const r = await fetch(probeUrl, {
-                  headers: { 'User-Agent': UA, 'Accept': 'application/rss+xml,application/atom+xml,application/xml,text/xml' },
-                  redirect: 'follow',
-                  signal: AbortSignal.timeout(5000),
-                })
-                if (!r.ok) return null
-                const snippet = await r.text().then(t => t.slice(0, 500))
-                if (/<rss|<feed|<\?xml/i.test(snippet)) {
-                  return { url: probeUrl, title: path.slice(1) }
-                }
-              } catch {}
-              return null
-            })
-          )
-          feedLinks = probes.filter(Boolean) as { url: string; title: string }[]
-        }
-      }
+      // Only feeds the page declares. This used to try eight likely addresses on
+      // every site without one, which is eight requests nobody asked for.
 
       const meta = extractMeta(body)
       title = meta.title
@@ -1343,7 +1339,9 @@ export async function POST(req: NextRequest) {
        */
       const floor = extracted.source === 'article' || extracted.source === 'main' ? 200 : 500
       if (markdown.length < floor) throw new Error('Insufficient content from direct fetch')
-    } catch {
+    } catch (directErr) {
+      // A refusal is an answer. The fallbacks are for pages that failed.
+      if (directErr instanceof SiteRefused) throw directErr
       // Fallback 1: Jina Reader — handles paywalls, JS rendering, bot blocks
       try {
         const jina = await fetchViaJina(url, userId)
@@ -1361,8 +1359,11 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    if (isBanNotice(markdown)) throw new SiteRefused(url)
+
     return NextResponse.json({ type: 'webpage', title, description, markdown, ...(feedLinks.length ? { feedLinks } : {}) })
   } catch (err: any) {
+    if (err instanceof SiteRefused) return NextResponse.json({ error: err.message }, { status: 422 })
     return NextResponse.json({ error: err.message ?? 'Unknown error' }, { status: 500 })
   }
 }

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { BookPlus, Check, ExternalLink, Loader2 } from 'lucide-react'
+import { BookPlus, Check, ExternalLink, Loader2, Search, Upload } from 'lucide-react'
 import { hasRealAccount } from '@/lib/anonAuth'
 import { classifyImport } from '@/lib/classifyImport'
 import { importMarkdownAsBook } from '@/components/upload/importMarkdown'
@@ -37,11 +37,16 @@ import { STATUS_LABELS_SHORT, type ContentType } from '@/components/upload/types
  */
 
 export interface Proposal {
+  /** Empty when no free copy was found. The card then offers other ways to get it. */
   url: string
   title: string
+  author?: string
   why: string
   contentType: ContentType
 }
+
+/** One text, one card. The title stands in when there is no address. */
+export const proposalKey = (p: Proposal) => p.url || p.title
 
 /**
  * What /api/fetch-url can come back with, narrowed to what this can use.
@@ -79,10 +84,12 @@ function fileAs(fetchType: string, url: string, proposed: ContentType): ContentT
   return derived as ContentType
 }
 
-export default function AddProposal({ proposal, compact = false }: {
+export default function AddProposal({ proposal, compact = false, onAsk }: {
   proposal: Proposal
   /** The dock is 22rem wide and the drawer is not. Type scale only. */
   compact?: boolean
+  /** Send the librarian a message, for the card that needs a copy found. */
+  onAsk?: (text: string) => void
 }) {
   const [busy, setBusy] = useState<null | 'fetching' | 'importing'>(null)
   const [error, setError] = useState('')
@@ -236,6 +243,7 @@ export default function AddProposal({ proposal, compact = false }: {
     <div className="mt-1.5 rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/30 px-2.5 py-2">
       <p className={`font-semibold text-gray-800 dark:text-gray-100 ${compact ? 'text-xs' : 'text-sm'} leading-snug`}>
         {proposal.title}
+        {proposal.author && <span className="font-normal text-gray-500 dark:text-gray-400"> · {proposal.author}</span>}
       </p>
       {proposal.why && (
         <p className={`${text} text-gray-600 dark:text-gray-300 mt-0.5 leading-relaxed`}>{proposal.why}</p>
@@ -243,7 +251,7 @@ export default function AddProposal({ proposal, compact = false }: {
       {/* The source, shown and clickable before anything is spent. A reader who
           recognises the host can decline without paying for the fetch, and one
           who does not can go and look. */}
-      <a
+      {proposal.url && <a
         href={proposal.url}
         target="_blank"
         rel="noopener noreferrer"
@@ -251,7 +259,7 @@ export default function AddProposal({ proposal, compact = false }: {
       >
         {proposal.url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)}
         <ExternalLink size={10} className="flex-shrink-0" />
-      </a>
+      </a>}
 
       {addedId !== null ? (
         <div className="mt-2 flex items-center gap-2">
@@ -264,6 +272,23 @@ export default function AddProposal({ proposal, compact = false }: {
           >
             Open it →
           </Link>
+        </div>
+      ) : !proposal.url ? (
+        <div className="mt-1.5">
+          <p className={`${text} text-gray-500 dark:text-gray-400`}>No free copy found.</p>
+          <div className="mt-1.5 flex flex-wrap gap-2">
+            {onAsk && (
+              <button
+                onClick={() => onAsk(`Search the web for a full copy of "${proposal.title}"${proposal.author ? ` by ${proposal.author}` : ''} that I can add.`)}
+                className={`tap-sm ${text}`}
+              >
+                <Search size={12} /> Search the web
+              </button>
+            )}
+            <Link href="/upload" className={`tap-sm ${text}`}>
+              <Upload size={12} /> Upload yours
+            </Link>
+          </div>
         </div>
       ) : (
         <button

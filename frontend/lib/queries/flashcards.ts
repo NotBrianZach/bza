@@ -76,6 +76,15 @@ export const flashcardQueries = {
     return data as Flashcard
   },
 
+  /** Save several at once, so a set is kept whole or not at all. */
+  async createMany(bookId: number, cards: { front: string; back: string }[]): Promise<void> {
+    const userId = await ensureSession()
+    if (!userId) throw new Error('Could not create session')
+    const { error } = await supabase.from('flashcards')
+      .insert(cards.map(c => ({ user_id: userId, book_id: bookId, front: c.front, back: c.back })))
+    if (error) throw new Error(error.message)
+  },
+
   /** Get all flashcards for a book, ordered by topic then created_at. */
   async list(bookId: number): Promise<Flashcard[]> {
     const { data, error } = await supabase

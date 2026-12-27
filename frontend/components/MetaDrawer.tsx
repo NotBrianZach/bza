@@ -13,7 +13,10 @@ import PersonaAvatar from './PersonaAvatar'
 // WikiUpdate import removed — Updates section deleted
 import type { Flashcard } from '@/lib/queries/flashcards'
 import { askLibrarian, LibrarianCancelled } from '@/lib/librarian/stream'
-import AddProposal, { type Proposal } from './librarian/AddProposal'
+import AddProposal, { proposalKey, type Proposal } from './librarian/AddProposal'
+import LibrarianOffers from './librarian/LibrarianOffers'
+import LibrarianProse from './librarian/LibrarianProse'
+import type { Offer } from '@/lib/librarian/offers'
 
 interface MetaDrawerProps {
   books: Book[]
@@ -58,6 +61,7 @@ interface ChatMessage {
    * added/failed state.
    */
   additions?: Proposal[]
+  offers?: Offer[]
   /**
    * What the librarian is doing right now, while this turn is still running.
    *
@@ -557,8 +561,8 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
       }))
   }
 
-  const sendChat = async () => {
-    const text = chatInput.trim()
+  const sendChat = async (ask?: string) => {
+    const text = (ask ?? chatInput).trim()
     if (!text || chatLoading) return
     const nextMessages: ChatMessage[] = [...chatMessages, { role: 'user', content: text }]
     /*
@@ -572,7 +576,8 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
     const controller = new AbortController()
     inFlightChat.current = controller
     setChatMessages([...nextMessages, { role: 'assistant', content: '', pending: true, status: 'Thinking…' }])
-    setChatInput('')
+    // A card's question leaves whatever was half-typed alone.
+    if (ask === undefined) setChatInput('')
     setChatLoading(true)
     const patchReply = (patch: Partial<ChatMessage>) =>
       setChatMessages(msgs => msgs.map((m, i) => (i === replyAt ? { ...m, ...patch } : m)))
@@ -601,7 +606,7 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
     try {
       const personaPrompt = (() => { try { const r = localStorage.getItem('bza-persona'); if (!r) return undefined; const p = JSON.parse(r); return p.id !== 'none' ? p.prompt : undefined } catch { return undefined } })()
       const answer = await askLibrarian(
-        { messages: nextMessages, books: bookContext, concepts: relevantConcepts, personaPrompt, canAdd: true, ...(() => { try { const c = JSON.parse(localStorage.getItem('bza-model-choices') ?? '{}'); const m = c.libraryChat; if (!m) return {}; return { model: m, provider: m.includes('/') ? 'openrouter' : 'openai' } } catch { return {} } })() },
+        { messages: nextMessages, books: bookContext, concepts: relevantConcepts, personaPrompt, canAdd: true, canOffer: true, ...(() => { try { const c = JSON.parse(localStorage.getItem('bza-model-choices') ?? '{}'); const m = c.libraryChat; if (!m) return {}; return { model: m, provider: m.includes('/') ? 'openrouter' : 'openai' } } catch { return {} } })() },
         {
           onStatus: status => patchReply({ status }),
           // Deduped on the url because `done` carries the full list too. See
@@ -609,7 +614,7 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
           onProposal: proposal => setChatMessages(msgs => msgs.map((m, i) => {
             if (i !== replyAt) return m
             const have = m.additions ?? []
-            return have.some(a => a.url === proposal.url) ? m : { ...m, additions: [...have, proposal] }
+            return have.some(a => proposalKey(a) === proposalKey(proposal)) ? m : { ...m, additions: [...have, proposal] }
           })),
           signal: controller.signal,
         },
@@ -618,8 +623,9 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
       patchReply({
         // 'No response.' only when there is nothing at all. A turn that put a
         // text forward and left the card to speak for itself has responded.
-        content: answer.content || (additions ? '' : 'No response.'),
+        content: answer.content || (additions || answer.offers.length ? '' : 'No response.'),
         additions,
+        offers: answer.offers,
         status: undefined,
         pending: false,
       })
@@ -767,7 +773,7 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
                             ? 'bg-indigo-600 text-white rounded-br-sm'
                             : 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-bl-sm'
                         }`}>
-                          {msg.content}
+                          {msg.role === 'assistant' ? <LibrarianProse>{msg.content}</LibrarianProse> : msg.content}
                         </div>
                       )}
                       {/* The step, named, instead of a bare "Thinking…" for
@@ -786,8 +792,9 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
                         </div>
                       )}
                       {msg.additions?.map(a => (
-                        <AddProposal key={a.url} proposal={a} />
+                        <AddProposal key={proposalKey(a)} proposal={a} onAsk={sendChat} />
                       ))}
+                      <LibrarianOffers offers={msg.offers} />
                     </div>
                   </div>
                 ))}
@@ -818,7 +825,7 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
                   </button>
                 ) : (
                   <button
-                    onClick={sendChat}
+                    onClick={() => sendChat()}
                     disabled={!chatInput.trim()}
                     className="flex-shrink-0 p-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   >

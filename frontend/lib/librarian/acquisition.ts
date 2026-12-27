@@ -78,10 +78,16 @@ export const ADDABLE_TYPES = [
 
 /** One thing the librarian is putting forward, for the reader to accept. */
 export interface ProposedAddition {
-  /** Where the text will be fetched from. http(s) only — see `normaliseProposal`. */
+  /**
+   * Where the text will be fetched from. http(s) only — see `normaliseProposal`.
+   * EMPTY when no free copy was found: the card then offers to look for one or
+   * to upload, rather than the work being listed with nothing to press.
+   */
   url: string
   /** What the book will be called. The reader can still rename it afterwards. */
   title: string
+  /** Who wrote it, when that was said. Needed to look a work up safely. */
+  author?: string
   /** Why this one. Shown beside the button, because a bare URL is not an answer. */
   why: string
   /** How the reader will be offered to read it. Narrowed to `ADDABLE_TYPES`. */
@@ -92,7 +98,7 @@ export interface ProposedAddition {
 export const MAX_SEARCHES_PER_TURN = 2
 
 /** How many proposals one chat turn may put forward. */
-export const MAX_PROPOSALS = 4
+export const MAX_PROPOSALS = 10
 
 export const SEARCH_TOOL = 'search_for_material'
 export const PROPOSE_TOOL = 'propose_addition'
@@ -146,12 +152,18 @@ export function acquisitionTools(opts: { canSearch: boolean; canAdd: boolean }) 
         description:
           'Offer the reader a text to add to their library. This does NOT add it: it draws a '
           + 'button they can press. Say so when you mention it — never tell them it is already '
-          + 'there. Only offer a URL that leads to the text ITSELF, not a review of it, a '
-          + 'bookshop listing or a search results page.',
+          + 'there. Call it once for EVERY text you list or recommend, so each has its button. '
+          + 'Only give a URL that leads to the text ITSELF, not a review of it, a bookshop '
+          + 'listing or a search results page. Without one, leave url out and give the author: '
+          + 'a free copy is looked up for you.',
         parameters: {
           type: 'object',
           properties: {
-            url: { type: 'string', description: 'The http(s) address of the text itself.' },
+            url: {
+              type: 'string',
+              description: 'The http(s) address of the text itself. Leave out if you do not have one; never guess.',
+            },
+            author: { type: 'string', description: 'Who wrote it, or the site it is from. A copy cannot be looked up without this.' },
             title: { type: 'string', description: 'What the book should be called in the library.' },
             why: {
               type: 'string',
@@ -165,7 +177,7 @@ export function acquisitionTools(opts: { canSearch: boolean; canAdd: boolean }) 
               description: 'How it should be read. Governs which reader tools are offered.',
             },
           },
-          required: ['url', 'title', 'why', 'contentType'],
+          required: ['title', 'author', 'why', 'contentType'],
           additionalProperties: false,
         },
       },
@@ -210,10 +222,16 @@ export function describeAcquisition(opts: { canSearch: boolean; canAdd: boolean 
       + 'pressing it is theirs. So write "I can add this if you want it" and never "I have '
       + 'added it" — the second is false at the moment you say it.',
       '',
-      'Only offer a URL that leads to the text itself: a Gutenberg or archive copy, a paper, '
+      'EVERY TEXT YOU LIST GETS A BUTTON. Whenever you list or recommend things to read that are '
+      + `not already on their shelf, call ${PROPOSE_TOOL} for each one, including those you have `
+      + 'no link for: leave the url out, give the author, and a free copy is looked up. You do '
+      + 'not need to search first for a well-known book. If none is found the card says so and '
+      + 'offers other ways to get it, so in-copyright books belong in the list too.',
+      '',
+      'Only give a URL that leads to the text itself: a Gutenberg or archive copy, a paper, '
       + 'an article, a wiki page. Not a bookshop, not a review, not a search page, not a '
       + 'paywall you cannot see behind. If the best you can find is a page ABOUT the text, say '
-      + 'that instead of offering it.',
+      + 'that and leave the url out.',
       '',
       'ASKED FOR A SEQUENCE, GIVE A SEQUENCE. "Pull together a reading sequence on X" wants '
       + 'several texts in an ORDER, not a pile: call the tool once per text in reading order, '
@@ -296,7 +314,7 @@ export function normaliseProposal(
   const r = raw as Record<string, unknown>
 
   const url = typeof r.url === 'string' ? r.url.trim() : ''
-  if (!/^https?:\/\/\S+$/i.test(url)) return null
+  if (url && !/^https?:\/\/\S+$/i.test(url)) return null
 
   const title = typeof r.title === 'string' ? r.title.trim().slice(0, 200) : ''
   if (!title) return null
@@ -310,6 +328,8 @@ export function normaliseProposal(
   return {
     url,
     title,
+    ...(typeof r.author === 'string' && r.author.trim()
+      ? { author: r.author.trim().slice(0, 120) } : {}),
     why: typeof r.why === 'string' ? r.why.trim().slice(0, 400) : '',
     contentType: type as ContentType,
   }
@@ -403,7 +423,7 @@ export function collectProposals(
  * enforces the invariant is the correction itself, which is handed the fact.
  */
 export function claimsAButton(text: string): boolean {
-  return /\bbuttons?\b|\bclick (?:it|them|below|to add)|\badd (?:it|them|these|those)\b/i
+  return /\bbuttons?\b|\bpress (?:it|them|that)\b|\bcards?\b[^.\n]{0,40}\bon (?:your |the )?screen\b|\bclick (?:it|them|below|to add)|\badd (?:it|them|these|those)\b/i
     .test(text ?? '')
 }
 
@@ -520,8 +540,10 @@ export async function runSearch(
  * thing standing between this and every reader's library. Same rule, and the
  * same reason, as `match_books(match_user_id, …)` in lib/librarian/run.ts.
  */
-export async function loadShelf(userId: string): Promise<{ urls: string[]; titles: string[] }> {
-  const empty = { urls: [], titles: [] }
+export async function loadShelf(userId: string): Promise<{
+  urls: string[]; titles: string[]; books: { id: number; title: string }[]
+}> {
+  const empty = { urls: [], titles: [], books: [] }
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !key || !userId) return empty
@@ -535,7 +557,7 @@ export async function loadShelf(userId: string): Promise<{ urls: string[]; title
     })
     const { data, error } = await db
       .from('books')
-      .select('title, source_url')
+      .select('id, title, source_url')
       .eq('user_id', userId)
       .is('deleted_at', null)
       // A cap so one enormous library cannot make a chat turn slow. Dedupe
@@ -548,6 +570,7 @@ export async function loadShelf(userId: string): Promise<{ urls: string[]; title
     return {
       urls: rows.map(r => r.source_url).filter((u): u is string => !!u),
       titles: rows.map(r => r.title).filter((t): t is string => !!t),
+      books: rows.filter(r => !!r.title).map(r => ({ id: r.id as number, title: r.title as string })),
     }
   } catch (e) {
     /*

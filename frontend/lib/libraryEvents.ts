@@ -142,3 +142,16 @@ export function onCoverReady(handler: (detail: { id: number; url: string }) => v
   window.addEventListener(COVER_READY_EVENT, listener)
   return () => window.removeEventListener(COVER_READY_EVENT, listener)
 }
+
+/** The list of pinned feeds changed somewhere other than the home page. */
+export const FEEDS_CHANGED_EVENT = 'bza:feeds-changed'
+
+export function emitFeedsChanged(): void {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(FEEDS_CHANGED_EVENT))
+}
+
+export function onFeedsChanged(handler: () => void): () => void {
+  if (typeof window === 'undefined') return () => {}
+  window.addEventListener(FEEDS_CHANGED_EVENT, handler)
+  return () => window.removeEventListener(FEEDS_CHANGED_EVENT, handler)
+}

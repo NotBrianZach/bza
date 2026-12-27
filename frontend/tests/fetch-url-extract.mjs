@@ -492,5 +492,51 @@ check(
   `got ${JSON.stringify(parseJinaReader('Markdown Content:\n# ![logo](a.png)\n\n## Real Heading\n\nBody text here.').title)}`,
 )
 
+console.log('\na site that has refused is not an article')
+{
+  const { execFileSync } = await import('node:child_process')
+  const { mkdtempSync, rmSync } = await import('node:fs')
+  const { createRequire } = await import('node:module')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { fileURLToPath } = await import('node:url')
+  const root = fileURLToPath(new URL('..', import.meta.url))
+  const out = mkdtempSync(join(tmpdir(), 'site-refusal-'))
+  execFileSync(process.execPath, [join(root, 'node_modules/typescript/bin/tsc'), join(root, 'lib/siteRefusal.ts'), join(root, 'lib/robots.ts'),
+    '--outDir', out, '--module', 'commonjs', '--target', 'es2020', '--skipLibCheck'], { cwd: root, stdio: 'pipe' })
+  const { isBanNotice, hostHasRefused } = createRequire(import.meta.url)(join(out, 'siteRefusal.js'))
+  const { rulesFor, allowedBy, IMPORTER_UA } = createRequire(import.meta.url)(join(out, 'robots.js'))
+  rmSync(out, { recursive: true, force: true })
+
+  const ok = (robots, path) => allowedBy(rulesFor(robots), 'https://x.test' + path)
+  check('the importer says who it is', /AIReadAlong/.test(IMPORTER_UA) && !/Mozilla|Chrome/.test(IMPORTER_UA))
+  check('no rules means yes', ok('', '/a') && ok('User-agent: *\nDisallow:', '/a'))
+  check('a closed site is closed', !ok('User-agent: *\nDisallow: /', '/a'))
+  check('rules for other agents are not ours', ok('User-agent: GPTBot\nDisallow: /', '/a'))
+  check('rules that name us replace the general ones',
+    ok('User-agent: *\nDisallow: /\n\nUser-agent: AIReadAlong\nDisallow: /private', '/a')
+    && !ok('User-agent: *\nAllow: /\n\nUser-agent: airEADalong/2\nDisallow: /', '/a'))
+  check('agents listed together share their rules', !ok('User-agent: Foo\nUser-agent: *\nDisallow: /a', '/a'))
+  check('the longest rule wins, and Allow wins a tie',
+    ok('User-agent: *\nDisallow: /a\nAllow: /a/b', '/a/b/c') && !ok('User-agent: *\nAllow: /a\nDisallow: /a/b', '/a/b')
+    && ok('User-agent: *\nDisallow: /a\nAllow: /a', '/a'))
+  check('wildcards and endings are honoured',
+    !ok('User-agent: *\nDisallow: /*.pdf$', '/x/y.pdf') && ok('User-agent: *\nDisallow: /*.pdf$', '/x/y.pdf?z')
+    && !ok('User-agent: *\nDisallow: /*?q=', '/s?q=1'))
+  check('CRLF files and comments are read', !ok('User-agent: * # all\r\nDisallow: /a # no\r\n', '/a'))
+
+  // Verbatim from the book it became, 2026-12-27.
+  const notice = 'Your IP address of 2a06:98c0:3600::103 has been blocked\nYou have been redirected to this page '
+    + 'because you (or someone who uses the same IP address) have been operating a crawler or automated fetches '
+    + 'in violation of robots.txt. This ban is permanent unless you can convince us that it\'s a mistake.'
+  check('the notice that was shelved as a book is caught', isBanNotice(notice))
+  check('and so is a plainer one', isBanNotice('Sorry. Your IP has been banned.'))
+  check('a long article quoting one is still an article', !isBanNotice(notice + ' word'.repeat(1000)))
+  check('ordinary prose about blocking is left alone',
+    !isBanNotice('The road was blocked. Crawlers should read robots.txt before they fetch a page.'))
+  check('the site that asked us to stop is not fetched', hostHasRefused('https://eprint.iacr.org/2026/3595'))
+  check('its namesakes are', !hostHasRefused('https://example.com/eprint.iacr.org') && !hostHasRefused('https://iacr.org/'))
+}
+
 console.log(failures === 0 ? '\nall checks passed\n' : `\n${failures} check(s) failed\n`)
 process.exit(failures === 0 ? 0 : 1)

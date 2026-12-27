@@ -10,7 +10,7 @@ import { chipForType, labelForType } from '@/lib/contentTypes'
 import { track } from '@/lib/analytics'
 import { booksQueries } from '@/lib/queries'
 import { getLocalBooks, deleteLocalBook, getStorageUsage } from '@/lib/localStorage'
-import { onBookAdded } from '@/lib/libraryEvents'
+import { onBookAdded, onFeedsChanged } from '@/lib/libraryEvents'
 import BookCard from '@/components/BookCard'
 import Link from 'next/link'
 import { Plus, BookOpen, Image as ImageIcon, HardDrive, CreditCard, Search, GraduationCap, SlidersHorizontal, Eye, EyeOff, ChevronUp, ChevronDown, Trash2, Calculator, Download, Settings, Menu, LayoutGrid, List, Loader2, Shuffle, Sigma, ArrowRight, Users } from 'lucide-react'
@@ -531,6 +531,9 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
     setPinnedFeeds(feeds)
     syncFeedsToDB(feeds)
   }
+
+  // A feed added from the librarian's chat.
+  useEffect(() => onFeedsChanged(refreshFeeds))
 
   // After auth + prefs load: pull feeds from DB (preferred) or bootstrap DB from localStorage
   useEffect(() => {

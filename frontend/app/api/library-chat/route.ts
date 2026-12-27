@@ -10,6 +10,12 @@ import {
   MAX_PROPOSALS, MAX_SEARCHES_PER_TURN, PROPOSE_TOOL, SEARCH_TOOL,
   type ProposedAddition,
 } from '@/lib/librarian/acquisition'
+import { findFeed } from '@/lib/librarian/findFeed'
+import {
+  CARDS_TOOL, cleanCards, describeOffers, FEED_TOOL, MAX_OFFERS, offerTools, resolveBook, type Offer,
+} from '@/lib/librarian/offers'
+import { settleUrl } from '@/lib/librarian/findCopy'
+import { joinProse, listedWorks, sameWork } from '@/lib/librarian/readingList'
 
 /**
  * The librarian.
@@ -89,19 +95,19 @@ interface BookContext {
 type TurnEvent =
   | { type: 'status'; text: string }
   | { type: 'addition'; proposal: ProposedAddition }
-  | { type: 'done'; content: string; additions: ProposedAddition[] }
+  | { type: 'done'; content: string; additions: ProposedAddition[]; offers: Offer[] }
   | { type: 'error'; error: string }
 
 /** What a turn comes back with, before it is either streamed or serialised. */
 type TurnResult =
-  | { ok: true; content: string; additions: ProposedAddition[] }
+  | { ok: true; content: string; additions: ProposedAddition[]; offers: Offer[] }
   | { ok: false; error: string; status: number }
 
 export async function POST(req: NextRequest) {
   const {
     messages, books, concepts, personaPrompt,
     model: requestModel, provider: requestProvider,
-    includeFeed, includePractice, pathname, surface, reading, canAdd, stream,
+    includeFeed, includePractice, pathname, surface, reading, canAdd, canOffer, stream,
   }: {
     messages: ChatMessage[]
     books: BookContext[]
@@ -171,6 +177,11 @@ export async function POST(req: NextRequest) {
      * told to hand over a link instead.
      */
     canAdd?: boolean
+    /**
+     * Whether this surface draws the flashcard and feed cards. Its own flag, so
+     * a page loaded before they existed is not promised buttons it cannot draw.
+     */
+    canOffer?: boolean
     /**
      * Whether to answer as a progress stream instead of one JSON body.
      *
@@ -271,9 +282,19 @@ export async function POST(req: NextRequest) {
       }).catch(() => '')
     : ''
 
-  const bookList = books.map(b =>
+  /*
+   * The shelf as the database has it. Loaded before the prompt is written
+   * because the dock sends no books: it told readers with a library that they
+   * had "0 texts", and would not make flashcards for them.
+   */
+  const shelf = (canAdd || canOffer) && userId
+    ? await loadShelf(userId) : { urls: [], titles: [], books: [] }
+  const unlisted = shelf.books.filter(s => !books.some(b => b.id === s.id))
+  const total = books.length + unlisted.length
+
+  const bookList = [...books.map(b =>
     `- "${b.title}"${b.content_type ? ` (${b.content_type.replace(/_/g, ' ')})` : ''}${b.summary ? `: ${b.summary.slice(0, 200)}` : ''}`
-  ).join('\n')
+  ), ...unlisted.slice(0, 150).map(b => `- "${b.title}"`)].join('\n')
 
   const conceptList = concepts?.length
     ? concepts.slice(0, 25).map(c =>
@@ -316,13 +337,13 @@ export async function POST(req: NextRequest) {
 
   const systemPrompt = `You are a reading assistant helping a user explore and connect ideas across their personal library.${personaLine}
 
-Their library (${books.length} text${books.length !== 1 ? 's' : ''}):
+Their library (${total} text${total !== 1 ? 's' : ''}${unlisted.length > 150 ? ', not all listed' : ''}):
 ${bookList}
 
 ${conceptList ? `Relevant concepts from their library:\n${conceptList}\n` : ''}${extraContext ? `\n${extraContext}\n` : ''}${readingLine ? `\n${readingLine}\n` : ''}${page ? `\n${describePage(page)}\n` : ''}
 ${describeSurfaces()}
 ${describeAcquisition({ canSearch, canAdd: !!canAdd })}
-
+${canOffer && userId ? `\n${describeOffers()}\n` : ''}${userId ? '' : '\nTHEY ARE NOT SIGNED IN. You cannot see their library, search the web, or offer flashcards or feeds in this message, and there will be no buttons for those. Asked for one, say they need to sign in first. Do not call their library empty: you cannot see it.\n'}
 Help them find connections between books, recall what they've read, explore ideas, and think deeper. When referencing content, cite the book title and page number. Keep responses concise and conversational.
 
 You can also discuss their suggested feed and their maths practice when the sections above are present — including why a particular item appeared, what their feed is or is not covering, and what they are ready to practise or blocked on. Connect the three where there is a real connection: an article that bears on something they are reading, or a feed topic that a concept in their practice would help them read critically. Where there is no real connection, do not manufacture one.`
@@ -384,7 +405,9 @@ You can also discuss their suggested feed and their maths practice when the sect
    * the round that decides WHETHER to search reasons about the same question,
    * and a truncated tool call is a worse failure than a truncated sentence.
    */
-  const MAX_ANSWER_TOKENS = 2048
+  // Doubled again on 2026-12-27: ten proposals in one round are ten tool calls
+  // sharing this budget, and a truncated call is a button that never appears.
+  const MAX_ANSWER_TOKENS = 4096
 
   /**
    * One model call: the provider fallback, the tool retry, and the billing.
@@ -488,7 +511,6 @@ You can also discuss their suggested feed and their maths practice when the sect
    * the only thing the result is used for. A turn that cannot offer anything
    * has nothing to deduplicate and should not pay for the query.
    */
-  const shelf = canAdd && userId ? await loadShelf(userId) : { urls: [], titles: [] }
   const have = [
     ...(books?.map(b => b.sourceUrl).filter((u): u is string => !!u) ?? []),
     ...shelf.urls,
@@ -511,10 +533,10 @@ You can also discuss their suggested feed and their maths practice when the sect
 
   const convo: any[] = [...aiMessages]
   const additions: ProposedAddition[] = []
+  const offers: Offer[] = []
   let searches = 0
+  let feedMisses = 0
   let content = ''
-  /** Whether this turn reached for a tool at all — see the correction below. */
-  let usedTools = false
 
   for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
     /*
@@ -526,12 +548,16 @@ You can also discuss their suggested feed and their maths practice when the sect
      * The final round offers nothing, which is what forces prose out of a model
      * that would otherwise keep calling.
      */
-    const roundTools = round < MAX_TOOL_ROUNDS
-      ? acquisitionTools({
-          canSearch: canSearch && searches < MAX_SEARCHES_PER_TURN,
-          canAdd: !!canAdd && additions.length < MAX_PROPOSALS,
-        })
-      : undefined
+    const available = round < MAX_TOOL_ROUNDS
+      ? [
+          ...(acquisitionTools({
+            canSearch: canSearch && searches < MAX_SEARCHES_PER_TURN,
+            canAdd: !!canAdd && additions.length < MAX_PROPOSALS,
+          }) ?? []),
+          ...(canOffer && userId && offers.length < MAX_OFFERS ? offerTools() : []),
+        ]
+      : []
+    const roundTools = available.length ? available : undefined
 
     /*
      * Two words, chosen so the reader can tell the rounds apart without being
@@ -552,7 +578,7 @@ You can also discuss their suggested feed and their maths practice when the sect
     // explains itself and then calls a tool has already said the useful part,
     // and dropping it left the reader with buttons and no sentence.
     if (typeof turn.message?.content === 'string' && turn.message.content.trim()) {
-      content = turn.message.content
+      content = joinProse(content, turn.message.content)
     }
     /*
      * `!roundTools` ends it as surely as an empty call list. A model can emit a
@@ -562,13 +588,33 @@ You can also discuss their suggested feed and their maths practice when the sect
      */
     if (!calls.length || !roundTools) break
 
-    usedTools = true
     convo.push(turn.message)
+
+    /*
+     * Every offer's address is settled before any is judged, all at once: a
+     * list of eight is eight lookups, and one at a time would be a minute.
+     */
+    const parse = (call: any) => {
+      try { return JSON.parse(call?.function?.arguments ?? '{}') ?? {} } catch { return {} }
+    }
+    const proposed = calls.filter(c => c?.function?.name === PROPOSE_TOOL && canAdd).slice(0, MAX_PROPOSALS)
+    const settled = new Map<any, string>()
+    if (proposed.length) {
+      emit({ type: 'status', text: proposed.length === 1 ? 'Finding a copy…' : `Finding copies of ${proposed.length} texts…` })
+      await Promise.all(proposed.map(async call => {
+        const a = parse(call)
+        settled.set(call, await settleUrl({
+          url: typeof a.url === 'string' ? a.url : undefined,
+          title: typeof a.title === 'string' ? a.title : '',
+          author: typeof a.author === 'string' ? a.author : undefined,
+        }))
+      }))
+    }
 
     for (const call of calls) {
       const name = call?.function?.name
-      let args: any = {}
-      try { args = JSON.parse(call?.function?.arguments ?? '{}') } catch { args = {} }
+      const args: any = parse(call)
+      if (settled.has(call)) args.url = settled.get(call)
 
       let result: string
       // The expensive one, and the one most worth not starting. A reader who
@@ -648,13 +694,58 @@ You can also discuss their suggested feed and their maths practice when the sect
            */
           for (const p of ok) emit({ type: 'addition', proposal: p })
           emit({ type: 'status', text: `Offering “${ok[0].title}”…` })
-          result = `Offered to the reader as a button for "${ok[0].title}". It is NOT in their `
-            + 'library yet. Mention that you can add it, not that you have.'
+          result = (ok[0].url
+            ? `Offered to the reader as a button for "${ok[0].title}", from ${ok[0].url}. It is `
+              + 'NOT in their library yet. Mention that you can add it, not that you have.'
+            : `"${ok[0].title}" has a card, but no free copy was found. The card says so and `
+              + 'offers to search for one or to upload their own. Do not say you can add it.')
+            + ' Anything you already wrote this turn is on their screen, so do not repeat it.'
         } else {
-          result = 'Not offered: the url must be http(s) and lead to the text itself, the title '
+          result = 'Not offered: a url, if given, must be http(s), the title '
             + 'must not be empty, the type must be one of the listed ones, and it must not '
             + 'already be on their shelf. Do not tell them you offered it. Say what you found '
             + 'and give them the link in your answer instead.'
+        }
+      } else if (name === CARDS_TOOL && canOffer && userId && offers.length < MAX_OFFERS) {
+        emit({ type: 'status', text: 'Writing flashcards…' })
+        // The book they have open is what they mean when no title is given.
+        const book = resolveBook(String(args?.book ?? ''), shelf.books)
+          ?? (!args?.book && reading ? shelf.books.find(b => b.id === reading.bookId) : undefined)
+        const cards = cleanCards(args?.cards)
+        if (!book) {
+          result = 'Not offered: that is not one book on their shelf. '
+            + (shelf.books.length
+              ? `Their books include: ${shelf.books.slice(0, 80).map(b => `"${b.title}"`).join(', ')}. `
+                + 'Call again with one of these if it is clearly the one they mean, or ask them which.'
+              : 'Their library is empty, and a flashcard has to belong to a book. Say so.')
+        } else if (!cards.length) {
+          result = 'Not offered: every card needs a front and a back.'
+        } else {
+          offers.push({ kind: 'flashcards', bookId: book.id, bookTitle: book.title, cards })
+          result = `${cards.length} cards for "${book.title}" are on screen with a button to save `
+            + 'them. They are NOT saved yet. Do not repeat the cards in your answer.'
+        }
+      } else if (name === FEED_TOOL && canOffer && userId && offers.length < MAX_OFFERS) {
+        const label = String(args?.label ?? '').trim().slice(0, 80)
+        emit({ type: 'status', text: label ? `Checking the feed for “${label}”…` : 'Checking that feed…' })
+        const feed = await findFeed(String(args?.url ?? ''), label)
+        if (!feed) {
+          // One retry, for a better address. Told only to try again, the model
+          // spent every round doing it and had none left to answer in.
+          feedMisses++
+          result = /reddit/i.test(String(args?.url ?? ''))
+            ? 'Not offered: Reddit feeds do not work in this app at the moment, and no other address '
+              + 'will help. Do not call this again for it. Tell them so in a sentence.'
+            : feedMisses > 1
+              ? 'Not offered, and do not try again. Tell them you could not find a working feed there.'
+              : 'Not offered: no working feed was found at that address. If you know the site\'s own '
+                + 'feed address, try that once. Otherwise tell them you could not find one.'
+        } else if (offers.some(o => o.kind === 'feed' && o.url === feed.url)) {
+          result = 'That feed is already on screen.'
+        } else {
+          offers.push(feed)
+          result = `"${feed.label}" is on screen with a button that adds it to My Feeds. It is NOT `
+            + 'added yet.'
         }
       } else if (name === PROPOSE_TOOL) {
         result = 'Nothing was offered: this surface cannot add to the library. Give them the '
@@ -664,6 +755,43 @@ You can also discuss their suggested feed and their maths practice when the sect
       }
 
       convo.push({ role: 'tool', tool_call_id: call?.id, content: result })
+    }
+  }
+
+  /**
+   * A LIST WITHOUT BUTTONS GETS THEM HERE.
+   *
+   * The prompt asks for one tool call per text and a model does not always
+   * oblige: live on 2026-12-27 it linked three texts and offered none. So the
+   * list is read off the answer itself. A linked item is taken at its word; an
+   * unlinked one only if a catalogue has it under the author named, because a
+   * bold phrase on a numbered line is not always a book.
+   */
+  if (canAdd && !abandoned()) {
+    const missing = listedWorks(content)
+      .filter(w => !additions.some(a => sameWork(w, a) || sameWork(a, w) || (!!w.url && a.url === w.url)))
+      .filter(w => w.url || w.author)
+      .slice(0, MAX_PROPOSALS - additions.length)
+    if (missing.length) {
+      emit({ type: 'status', text: 'Adding buttons to the list…' })
+      const urls = await Promise.all(missing.map(w => settleUrl(w)))
+      // Once most of a list has proved to be real books, the rest are taken to
+      // be too, and get the card that offers other ways to find them.
+      const books = urls.filter(Boolean).length * 2 >= missing.length
+      missing.forEach((w, i) => {
+        const url = urls[i]
+        if (!url && !(books && w.author)) return
+        const { additions: ok } = collectProposals([{
+          title: w.title, author: w.author, url, why: '',
+          contentType: /\bwikipedia\.org\//.test(url) ? 'wikipedia_article'
+            : /\barxiv\.org\//.test(url) ? 'academic_paper' : 'essay',
+        }], {
+          have: [...have, ...additions.map(a => a.url)],
+          haveTitles: [...haveTitles, ...additions.map(a => a.title)],
+        })
+        additions.push(...ok)
+        for (const p of ok) emit({ type: 'addition', proposal: p })
+      })
     }
   }
 
@@ -695,12 +823,12 @@ You can also discuss their suggested feed and their maths practice when the sect
    * is enforced by the CORRECTION — which is handed the ground truth as a
    * fact — not by the pattern that decides when to ask for one.
    *
-   * Only fires when tools were actually used and nothing was offered, so an
-   * ordinary chat turn never pays for it. `claimsAButton` lives in the
+   * Fires whether or not a tool was used. It used to need one, and an answer
+   * that called nothing said "I've put a card on your screen" unchallenged. `claimsAButton` lives in the
    * acquisition module, above its pure marker, so the pattern is under test —
    * a trigger nobody checks is one that silently stops triggering.
    */
-  if (usedTools && !additions.length && claimsAButton(content)) {
+  if ((canAdd || canOffer) && !additions.length && !offers.length && claimsAButton(content)) {
     // Said in the reader's terms rather than the mechanism's. "Checking what
     // it actually offered" is true and is the only honest way to explain why
     // an answer that looked finished is taking another few seconds.
@@ -731,7 +859,7 @@ You can also discuss their suggested feed and their maths practice when the sect
    * the button is what acts, and a surface that cannot render the buttons still
    * gets an answer it can show (see `canAdd`).
    */
-  return { ok: true, content, additions }
+  return { ok: true, content, additions, offers }
 
   } // end runTurn
 
@@ -745,7 +873,7 @@ You can also discuss their suggested feed and their maths practice when the sect
   if (!stream) {
     const result = await runTurn(() => {})
     return result.ok
-      ? NextResponse.json({ content: result.content, additions: result.additions })
+      ? NextResponse.json({ content: result.content, additions: result.additions, offers: result.offers })
       : NextResponse.json({ error: result.error }, { status: result.status })
   }
 
@@ -778,7 +906,7 @@ You can also discuss their suggested feed and their maths practice when the sect
       try {
         const result = await runTurn(send)
         send(result.ok
-          ? { type: 'done', content: result.content, additions: result.additions }
+          ? { type: 'done', content: result.content, additions: result.additions, offers: result.offers }
           : { type: 'error', error: result.error })
       } catch (e) {
         console.error('[library-chat] turn threw:', e)

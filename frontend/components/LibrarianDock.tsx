@@ -4,7 +4,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { BookOpen, Loader2, Send, Square, X } from 'lucide-react'
 import PersonaAvatar, { type AvatarState } from './PersonaAvatar'
-import AddProposal, { type Proposal } from './librarian/AddProposal'
+import AddProposal, { proposalKey, type Proposal } from './librarian/AddProposal'
+import LibrarianOffers from './librarian/LibrarianOffers'
+import LibrarianProse from './librarian/LibrarianProse'
+import type { Offer } from '@/lib/librarian/offers'
 import { getModelChoice, getPersonaInfo, getPersonaPrompt } from '@/lib/persona'
 import { pageContext } from '@/lib/librarian/page'
 import { askLibrarian, LibrarianCancelled } from '@/lib/librarian/stream'
@@ -70,6 +73,7 @@ interface Msg {
   role: 'user' | 'assistant'
   content: string
   additions?: Proposal[]
+  offers?: Offer[]
   /** What the librarian is doing right now. Cleared when the turn ends. */
   status?: string
   /** True while this turn is still running. */
@@ -293,8 +297,8 @@ export default function LibrarianDock() {
    */
   const suppressed = pathname.startsWith('/books/')
 
-  const send = useCallback(async () => {
-    const text = input.trim()
+  const send = useCallback(async (ask?: string) => {
+    const text = (ask ?? input).trim()
     if (!text || busy) return
     const next: Msg[] = [...messages, { role: 'user', content: text }]
     /*
@@ -308,7 +312,8 @@ export default function LibrarianDock() {
      */
     const replyAt = next.length
     setMessages([...next, { role: 'assistant', content: '', pending: true, status: 'Thinking…' }])
-    setInput('')
+    // A card's question leaves whatever was half-typed alone.
+    if (ask === undefined) setInput('')
     setError('')
     setBusy(true)
 
@@ -366,6 +371,7 @@ export default function LibrarianDock() {
           // a tool offered to a surface without one produces "I've added it"
           // and nothing added.
           canAdd: true,
+          canOffer: true,
         },
         {
           onStatus: status => patchReply({ status }),
@@ -379,7 +385,7 @@ export default function LibrarianDock() {
           onProposal: proposal => setMessages(m => m.map((msg, i) => {
             if (i !== replyAt) return msg
             const have = msg.additions ?? []
-            return have.some(a => a.url === proposal.url)
+            return have.some(a => proposalKey(a) === proposalKey(proposal))
               ? msg
               : { ...msg, additions: [...have, proposal] }
           })),
@@ -392,8 +398,9 @@ export default function LibrarianDock() {
         // A turn that put a text forward and said nothing is legitimate — the
         // card carries its own title and reason. A turn with neither is not,
         // and says so rather than rendering an empty bubble.
-        content: said || (additions ? '' : 'No answer came back.'),
+        content: said || (additions || answer.offers.length ? '' : 'No answer came back.'),
         additions,
+        offers: answer.offers,
         status: undefined,
         pending: false,
       })
@@ -545,13 +552,13 @@ export default function LibrarianDock() {
                 under the sentence rather than beside the avatar. */}
             <div className={m.role === 'user' ? '' : 'min-w-0 flex-1'}>
               {m.content && (
-                <p className={`inline-block text-xs leading-relaxed whitespace-pre-wrap rounded-xl px-2.5 py-1.5 ${
+                <div className={`inline-block max-w-full text-xs leading-relaxed rounded-xl px-2.5 py-1.5 ${
                   m.role === 'user'
-                    ? 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900 text-left'
+                    ? 'whitespace-pre-wrap bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900 text-left'
                     : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
                 }`}>
-                  {m.content}
-                </p>
+                  {m.role === 'assistant' ? <LibrarianProse>{m.content}</LibrarianProse> : m.content}
+                </div>
               )}
               {/* ── WHAT IT IS DOING, IN THE REPLY'S OWN BUBBLE ───────────
                   A turn that searches runs for the better part of a minute,
@@ -571,8 +578,9 @@ export default function LibrarianDock() {
                 </p>
               )}
               {m.additions?.map(a => (
-                <AddProposal key={a.url} proposal={a} compact />
+                <AddProposal key={proposalKey(a)} proposal={a} compact onAsk={text => void send(text)} />
               ))}
+              <LibrarianOffers offers={m.offers} />
             </div>
           </div>
         ))}

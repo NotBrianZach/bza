@@ -1,4 +1,5 @@
 import { authedFetch } from '@/lib/authedFetch'
+import type { Offer } from '@/lib/librarian/offers'
 import type { Proposal } from '@/components/librarian/AddProposal'
 
 /**
@@ -42,6 +43,8 @@ import type { Proposal } from '@/components/librarian/AddProposal'
 export interface LibrarianAnswer {
   content: string
   additions: Proposal[]
+  /** Flashcards and feeds, each waiting on its button. */
+  offers: Offer[]
 }
 
 export interface LibrarianStreamOptions {
@@ -78,7 +81,7 @@ export class LibrarianCancelled extends Error {
 type TurnEvent =
   | { type: 'status'; text?: string }
   | { type: 'addition'; proposal?: Proposal }
-  | { type: 'done'; content?: string; additions?: Proposal[] }
+  | { type: 'done'; content?: string; additions?: Proposal[]; offers?: Offer[] }
   | { type: 'error'; error?: string }
 
 const ENDPOINT = '/api/library-chat'
@@ -128,9 +131,9 @@ export async function askLibrarian(
 
   const isStream = (res.headers.get('content-type') ?? '').includes('ndjson')
   if (!isStream || !res.body) {
-    const data = await res.json().catch(() => ({})) as { content?: string; additions?: Proposal[]; error?: string }
+    const data = await res.json().catch(() => ({})) as { content?: string; additions?: Proposal[]; offers?: Offer[]; error?: string }
     if (data.error) throw new Error(data.error)
-    return { content: data.content ?? '', additions: data.additions ?? [] }
+    return { content: data.content ?? '', additions: data.additions ?? [], offers: data.offers ?? [] }
   }
 
   const reader = res.body.getReader()
@@ -156,9 +159,9 @@ export async function askLibrarian(
     if (event.type === 'status') {
       if (event.text) opts.onStatus?.(event.text)
     } else if (event.type === 'addition') {
-      if (event.proposal?.url) opts.onProposal?.(event.proposal)
+      if (event.proposal?.title) opts.onProposal?.(event.proposal)
     } else if (event.type === 'done') {
-      answer = { content: event.content ?? '', additions: event.additions ?? [] }
+      answer = { content: event.content ?? '', additions: event.additions ?? [], offers: event.offers ?? [] }
     } else if (event.type === 'error') {
       failure = event.error || 'The librarian could not answer.'
     }
