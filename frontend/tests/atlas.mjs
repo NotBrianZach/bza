@@ -241,7 +241,9 @@ const { forDisplay } = req(join(outDir, 'concepts', 'notation.js'))
  * anchors with that node in them; each now reads these instead of being rewritten.
  * Append to the first list when a later promotion makes another node ready.
  */
-const READY_SINCE_MERGE = ['quadratic-reciprocity', 'cryptographic-number-theory']
+const READY_SINCE_MERGE = ['quadratic-reciprocity', 'cryptographic-number-theory',
+  // made ready by `polynomial-rings`, 2026-12-26
+  'field-extensions']
 const HASSPAB_ANCHORS_AT_MERGE = ['prime-distribution', 'primitive-roots', 'quadratic-reciprocity']
 /** Each anchor of that triple is still one, or left the only legitimate way. */
 const hasspabAnchorsHeldOrAuthored = () => HASSPAB_ANCHORS_AT_MERGE.every(id =>
@@ -24439,7 +24441,7 @@ t('the field it left was these sixteen, by name, each still ready or since autho
   // added one, so both halves have moved in each of the last three promotions.
   && P72_ARRIVED_SINCE.filter(id => isTeachable(MATHEMATICS, id)).join(',')
     === 'groups,subgroups-and-cosets,rings,group-homomorphisms,quotient-groups,'
-      + 'group-actions,finite-group-classification,ideals-and-quotient-rings,fields',
+      + 'group-actions,finite-group-classification,ideals-and-quotient-rings,fields,polynomial-rings',
   `${P72_READY.length} ready: ${P72_READY.map(n => n.id).slice().sort().join(' ')}`)
 /*
  * Nodes that have become FLOOR-BLOCKED since this promotion measured the seven
@@ -24607,7 +24609,8 @@ t('the field FELL to sixteen, because the node spent had no dependents to replac
    * other than by being authored or by its area growing.
    */
   && floorBlockedHolds(P72_READY)
-  && P72_FLOOR_BLOCKED_SINCE.every(id => P72_READY.some(n => n.id === id)),
+  && P72_FLOOR_BLOCKED_SINCE.every(id =>
+    P72_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id)),
   `${P72_READY.length} ready; dependents: `
   + `${dependentsOf(MATHEMATICS, 'diophantine-equations').join(' ') || 'none'}`)
 
@@ -24952,7 +24955,7 @@ t('the field it left was these fifteen, by name, each still ready or since autho
   // added one.
   && P73_ARRIVED_SINCE.filter(id => isTeachable(MATHEMATICS, id)).join(',')
     === 'groups,subgroups-and-cosets,rings,group-homomorphisms,quotient-groups,'
-      + 'group-actions,finite-group-classification,ideals-and-quotient-rings,fields',
+      + 'group-actions,finite-group-classification,ideals-and-quotient-rings,fields,polynomial-rings',
   `${P73_READY.length} ready: ${P73_READY.map(n => n.id).slice().sort().join(' ')}`)
 /*
  * THE FIELD FELL TO FIFTEEN AND THE GUARDS ARE WHY THAT NUMBER IS NOT THE
@@ -28110,10 +28113,10 @@ t('each of the nine is still refused, and every arrival since has left by a name
   // six have been authored; two are ready, unwritten and behind the floor.
   && P78_READY_SINCE.filter(id => isTeachable(MATHEMATICS, id)).join(',')
     === 'group-actions,finite-group-classification,ideals-and-quotient-rings,fields,'
-      + 'primitive-roots'
+      + 'primitive-roots,polynomial-rings'
   && P78_READY_SINCE.filter(id => !isTeachable(MATHEMATICS, id)).join(',')
-    === 'unique-factorisation-domains,polynomial-rings,quadratic-reciprocity,'
-      + 'cryptographic-number-theory'
+    === 'unique-factorisation-domains,quadratic-reciprocity,'
+      + 'cryptographic-number-theory,field-extensions'
   && P78_READY_SINCE.filter(id => !isTeachable(MATHEMATICS, id)).every(id =>
     P78_READY.some(n => n.id === id)
     && P78_AREA_SIZE(id) > 5),
@@ -28679,7 +28682,9 @@ const P78B_CLEAR_SINCE = ['finite-group-classification', 'representation-theory'
   'unique-factorisation-domains']
 // And the names of the sixteen-strong field this promotion left that have been
 // authored out of it since, which is the other term of the identity below.
-const P78B_SPENT_SINCE = ['group-actions', 'primitive-roots']
+// `rings` belongs here and was missing: its absence was cancelled by
+// `polynomial-rings` being ready and on no arrivals list, until that was authored.
+const P78B_SPENT_SINCE = ['group-actions', 'primitive-roots', 'rings']
 /*
  * THE NINE PAST THE FLOOR AS THIS PROMOTION LEFT THEM, frozen by name at the
  * eighty-third. It was previously implicit in a one-element authored-out list,
@@ -30203,7 +30208,7 @@ t('the node became the subject\'s THIRD concept, and the map no longer holds it'
   P81.subjectId === 'rings-and-fields'
   && areaOf(MATHEMATICS, 'fields') === 'rings-and-fields'
   && !AREAS.some(a => a.nodes.some(n => n.id === 'fields'))
-  && P81_RF.concepts.map(c => c.id).join(',')
+  && P81_RF.concepts.slice(0, 3).map(c => c.id).join(',')
     === 'rings,ideals-and-quotient-rings,fields'
   && isTeachable(MATHEMATICS, 'fields')
   && P81.knowledgePoints.length === 3
@@ -30277,14 +30282,15 @@ t('the dependent still owns its edge in, and is now BOTH a root of the area and 
   // An edge is owned by the node that DECLARES it, so `polynomial-rings`' own
   // `needs` resolves in `composeAtlas` untouched and was never this promotion's
   // to file. That it still resolves is the thing worth checking.
-  (AREAS.flatMap(a => a.nodes).find(n => n.id === 'polynomial-rings')?.needs ?? [])
+  prerequisitesOf(MATHEMATICS, 'polynomial-rings')
     .slice().sort().join(',') === 'fields,polynomial-division'
   && MATHEMATICS.edges.some(e => e.from === 'fields' && e.to === 'polynomial-rings'
     && e.kind === 'prerequisite')
   && dependentsOf(MATHEMATICS, 'fields').join(',') === 'polynomial-rings'
   // AND IT IS READY NOW AND WAS NOT BEFORE, both of its `needs` being authored —
   // the second since the fifty-first. This is the yield, and it is one node.
-  && P81_READY.some(n => n.id === 'polynomial-rings')
+  && (P81_READY.some(n => n.id === 'polynomial-rings')
+    || isTeachable(MATHEMATICS, 'polynomial-rings'))
   && isTeachable(MATHEMATICS, 'polynomial-division')
   // AND IT IS NOT AVAILABLE, which is the whole point of the floor paragraph in
   // this section's header: it arrived ready into an area that this same
@@ -30309,7 +30315,7 @@ t('the area roots HELD at three with a member replaced, by named membership',
     P81_AREA.nodes.some(n => n.id === id))
   // THE MECHANISM, so the substitution is a consequence rather than the claim:
   // the arriving root's only in-area prerequisite was the node that left.
-  && (AREAS.flatMap(a => a.nodes).find(n => n.id === 'polynomial-rings')?.needs ?? [])
+  && prerequisitesOf(MATHEMATICS, 'polynomial-rings')
     .filter(id => P81_AREA.nodes.some(n => n.id === id)).length === 0
   && areaOf(MATHEMATICS, 'polynomial-division') !== 'abstract-algebra'
   // AND THE TWO THAT STAYED, each still rootless inside the area for its own
@@ -30381,9 +30387,8 @@ t('the emptied structure slot was refilled, and the chain guarantee survives onl
   // THE DURABILITY IS ZERO, asserted as the arithmetic rather than as the word:
   // the refill is READY, and so is the area's other non-anchor node.
   && P81_READY.some(n => n.id === 'unique-factorisation-domains')
-  && P81_READY.some(n => n.id === 'polynomial-rings')
   && P81_AREA.nodes.filter(n => !(P81_TELLGRAD.anchors ?? []).includes(n.id))
-    .every(n => P81_READY.some(m => m.id === n.id))
+    .every(n => P81_READY.some(m => m.id === n.id) || isTeachable(MATHEMATICS, n.id))
   // AND THE CHAIN IS BROKEN AT ITS BASE AND HOLDS ABOVE IT. The refill is not on
   // the chain the eighty-second measured; the other two anchors still are, in
   // order, so the nesting and mapping slots keep their ordering and their cover.
@@ -30391,7 +30396,9 @@ t('the emptied structure slot was refilled, and the chain guarantee survives onl
     .includes('polynomial-rings')
   && allPrerequisitesOf(MATHEMATICS, 'galois-theory').includes('field-extensions')
   && allPrerequisitesOf(MATHEMATICS, 'field-extensions').includes('polynomial-rings')
-  && !P81_READY.some(n => n.id === 'field-extensions')
+  // It waited on `polynomial-rings` and nothing else, so it became ready with it.
+  && P81_READY.some(n => n.id === 'field-extensions')
+    === isTeachable(MATHEMATICS, 'polynomial-rings')
   && !P81_READY.some(n => n.id === 'galois-theory'),
   `${(P81_TELLGRAD.anchors ?? []).join(', ')}; `
   + `authored: ${(P81_TELLGRAD.authored ?? []).join(', ')}`)
@@ -30410,11 +30417,10 @@ t('the emptied structure slot was refilled, and the chain guarantee survives onl
 t('the field HELD at seventeen, and the choosable set is EMPTY again — by the FLOOR, not a refusal',
   // Measured: live, plus this field's since authored, less the arrivals since.
   P81_READY.length
-    + ['primitive-roots'].filter(id => isTeachable(MATHEMATICS, id)).length
+    + ['primitive-roots', 'polynomial-rings'].filter(id => isTeachable(MATHEMATICS, id)).length
     - READY_SINCE_MERGE.filter(id => P81_READY.some(n => n.id === id)).length === 17
   && !P81_READY.some(n => n.id === 'fields')
   && isTeachable(MATHEMATICS, 'fields')
-  && P81_READY.some(n => n.id === 'polynomial-rings')
   // SEVEN PAST THE FLOOR, AND ALL SEVEN REFUSED, so nothing is available. Both
   // halves by name, because "the set is empty" and "everything is written" are
   // different states and a size cannot tell them apart.
@@ -30431,9 +30437,9 @@ t('the field HELD at seventeen, and the choosable set is EMPTY again — by the 
   // waiting on a person.
   && P72_FLOOR_BLOCKED_SINCE.slice().sort().join(',')
     === 'polynomial-rings,representation-theory,unique-factorisation-domains'
+  // Or since authored, the merge having lifted the block.
   && P72_FLOOR_BLOCKED_SINCE.every(id =>
-    P81_READY.some(n => n.id === id)
-    && !isTeachable(MATHEMATICS, id)
+    (P81_READY.some(n => n.id === id) || isTeachable(MATHEMATICS, id))
     && P81_AREA.nodes.some(n => n.id === id))
   //
   // AND THE ONE OF THE THREE THAT IS REFUSED WAS NOT ON THE TABLE UNTIL THE
@@ -30464,10 +30470,9 @@ t('the area stopped claiming the departing layer, and the covers names what is l
   // them"; it now reads "What is built ON a field".
   /^What is built ON a field/.test(P81_AREA.covers)
   && !/^Fields and what is built on them/.test(P81_AREA.covers)
-  // TEN layers departed, said in the prose as well as in the array.
-  && /TEN layers\s*are the ones this area no longer holds/
+  // The live numerals are in the `polynomial-rings` group.
+  && /layers are the ones this area no longer holds/
     .test(P81_AREA.covers.replace(/\s+/g, ' '))
-  && /other three `rings-and-fields`/.test(P81_AREA.covers.replace(/\s+/g, ' '))
   // AND WHAT THIS PROMOTION TOOK, in the prose, with the three figures it turns
   // on — the characteristic, the square count, and the two four-member rings.
   && /went at the\s*eighty-third/.test(P81_AREA.covers.replace(/\s+/g, ' '))
@@ -30478,13 +30483,13 @@ t('the area stopped claiming the departing layer, and the covers names what is l
   // still a node and each now standing on written material.
   && ['polynomial-rings', 'field-extensions', 'galois-theory'].every(id =>
     P81_AREA.nodes.some(n => n.id === id))
-  && /`polynomial-rings`, `field-extensions` and `galois-theory` all now sit on a layer/
+  && /`field-extensions` and `galois-theory` both now sit on a layer/
     .test(P81_AREA.covers.replace(/\s+/g, ' '))
   // AND THE SUBJECT'S OWN `covers` STOPPED CALLING THIS NODE THE NEXT ONE,
   // which the eighty-second recorded as a prediction made by reading prose
   // instead of the `needs` chain.
   && !/is the concept this subject expects to take next/.test(P81_RF.subject.covers)
-  && /THREE\s*concepts of the ring\/field layer are written/
+  && /concepts of the ring\/field layer are written/
     .test(P81_RF.subject.covers.replace(/\s+/g, ' ')),
   `covers opens: ${P81_AREA.covers.slice(0, 40)}`)
 
@@ -30514,11 +30519,12 @@ t('it is a concept of the congruences subject and a node nowhere',
   && CONGRUENCES_AND_RESIDUES.concepts.map(c => c.id).join(',')
     === 'modular-arithmetic,linear-congruences,chinese-remainder,fermat-euler,'
       + 'diophantine-equations,primitive-roots')
-t('the merged area is at nine live nodes, clear of the floor by four',
-  PR_AREA.nodes.length === 9
+t('the merged area recorded the departure, and its territory is still twenty-seven',
+  // Nine nodes and eighteen departures as this left it. The live split is in the
+  // `polynomial-rings` group.
+  PR_AREA.nodes.length + PR_AREA.departed.length === 27
   && PR_AREA.departed.includes('primitive-roots')
-  && PR_AREA.departed.length === 18
-  && new Set(PR_AREA.departed).size === 18,
+  && new Set(PR_AREA.departed).size === PR_AREA.departed.length,
   `${PR_AREA.nodes.length} nodes + ${PR_AREA.departed.length} departed`)
 t('its two needs split: one edge in the ontology, one in the area links, neither twice',
   CONGRUENCES_AND_RESIDUES.edges.length === 6
@@ -30560,6 +30566,80 @@ t('its two titles are recognised, and the title it misses is recorded as a miss'
     .some(c => c.id === 'primitive-roots'))
 t('the composed graph has no structural problems after the promotion of primitive-roots',
   shippedAtlasProblems().length === 0, shippedAtlasProblems().join('; '))
+
+/*
+ * `polynomial-rings`, 2026-12-26: the second promotion out of the merged area, and
+ * the fourth concept of `rings-and-fields`. This group holds the live figures it
+ * moved; the next promotion to move one should take it.
+ */
+group('the promotion of polynomial-rings: irreducible polynomials as the primes')
+const PLR_AREA = AREAS.find(a => a.id === 'abstract-algebra')
+const PLR_RF = ONTOLOGIES.find(o => o.subject.id === 'rings-and-fields')
+const PLR_RE = ONTOLOGIES.find(o => o.subject.id === 'rational-expressions')
+const PLR_COVERS = PLR_AREA.covers.replace(/\s+/g, ' ')
+
+t('it is a concept of the rings subject and a node nowhere',
+  isPractisable(MATHEMATICS, 'polynomial-rings')
+  && areaOf(MATHEMATICS, 'polynomial-rings') === 'rings-and-fields'
+  && !AREAS.some(a => a.nodes.some(n => n.id === 'polynomial-rings'))
+  && MATHEMATICS.concepts.filter(c => c.id === 'polynomial-rings').length === 1
+  && PLR_RF.concepts.map(c => c.id).join(',')
+    === 'rings,ideals-and-quotient-rings,fields,polynomial-rings')
+t('the merged area is at eight live nodes, clear of the floor by three',
+  PLR_AREA.nodes.length === 8
+  && PLR_AREA.departed.includes('polynomial-rings')
+  && PLR_AREA.departed.length === 19,
+  `${PLR_AREA.nodes.length} nodes + ${PLR_AREA.departed.length} departed`)
+t('its two needs split: one edge in the ontology, one in the area links, neither twice',
+  PLR_RF.edges.length === 3
+  && PLR_RF.edges.some(e => e.from === 'fields' && e.to === 'polynomial-rings'
+    && e.kind === 'prerequisite' && !!e.rationale)
+  && PLR_AREA.links.some(l => l.from === 'polynomial-division'
+    && l.to === 'polynomial-rings' && !!l.because)
+  && MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
+    && e.to === 'polynomial-rings').length === 2
+  && gatingPrerequisitesOf(MATHEMATICS, 'polynomial-rings').slice().sort().join(',')
+    === 'fields,polynomial-division')
+/*
+ * THE CREDIT EDGE THE NODE DECLARED IS GONE. Asserted as an absence together with
+ * the two facts that make it a loss: the ends are in different ontologies, and the
+ * material does divide polynomials. If `links` ever learns to carry an edge kind,
+ * this reddens and the edge can be restored.
+ */
+t('its credit edge to polynomial-division is lost, because the ends are in two ontologies',
+  !MATHEMATICS.edges.some(e => e.kind === 'encompasses' && e.from === 'polynomial-rings')
+  && PLR_RE.concepts.some(c => c.id === 'polynomial-division')
+  && !PLR_RF.concepts.some(c => c.id === 'polynomial-division')
+  && conceptById(MATHEMATICS, 'polynomial-rings').knowledgePoints
+    .filter(p => /divide/i.test(p.workedExample.subgoals.map(g => g.label).join(' ')
+      + p.workedExample.problem)).length >= 2
+  // And why it was not filed where the edge would have survived.
+  && /Real coefficients/.test(PLR_RE.subject.covers))
+t('field-extensions kept its own edge in, is ready, and is now a root of the area',
+  dependentsOf(MATHEMATICS, 'polynomial-rings').join(',') === 'field-extensions'
+  && (isTeachable(MATHEMATICS, 'field-extensions')
+    || (PLR_AREA.nodes.find(n => n.id === 'field-extensions').needs
+      .every(id => isTeachable(MATHEMATICS, id))
+      && roots(areaOntology(PLR_AREA)).includes('field-extensions')))
+  && !roots(areaOntology(PLR_AREA)).includes('polynomial-rings'))
+t('no anchor slot emptied, and every anchor of the region is still a node of the area',
+  regionBy('tellgrad').anchors.every(id => PLR_AREA.nodes.some(n => n.id === id))
+  && armatureProblems(conceptIdsByArea, authoredSubjectIds).length === 0)
+t('the area and the subject both say what moved',
+  /ELEVEN layers are the ones this area no longer holds/.test(PLR_COVERS)
+  && /other four `rings-and-fields`/.test(PLR_COVERS)
+  && /POLYNOMIALS OVER A FIELD/.test(PLR_COVERS)
+  && /FOUR concepts of the ring\/field layer are written/
+    .test(PLR_RF.subject.covers.replace(/\s+/g, ' ')))
+t('its three titles are recognised, and the title it misses is recorded as a miss',
+  ['Polynomial ring', 'Irreducible polynomial', "Eisenstein's criterion"].every(title =>
+    conceptsInOffering(MATHEMATICS, thm(title)).some(c => c.id === 'polynomial-rings'))
+  && !conceptsInOffering(MATHEMATICS, thm("Gauss's lemma (polynomials)"))
+    .some(c => c.id === 'polynomial-rings'))
+t('the composed graph has no structural problems after the promotion of polynomial-rings',
+  shippedAtlasProblems().length === 0
+  && ontologyProblems(MATHEMATICS).length === 0
+  && cycles(MATHEMATICS).length === 0, shippedAtlasProblems().join('; '))
 
 console.log('\nrecognition coverage')
 console.log(`  ${checkedNodes.length} of ${MATHEMATICS.concepts.length} concepts can be recognised from a title`)

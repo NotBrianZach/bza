@@ -48,7 +48,14 @@ import remarkParse from 'remark-parse'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import remarkRehype from 'remark-rehype'
-import { buildExtractors } from './_extractSlice.mjs'
+import rehypeRaw from 'rehype-raw'
+import rehypeKatex from 'rehype-katex'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { buildExtractors, FRONTEND } from './_extractSlice.mjs'
 
 const { htmlToMarkdown, extractArticleBody, parseJinaReader } = buildExtractors()
 
@@ -189,6 +196,73 @@ for (const [name, html] of ORDINARY) {
   const blocks = codeBlocks(fromHtml(html))
   check(name, blocks.length === 0, `drew ${blocks.length}: ${JSON.stringify(blocks[0]?.slice(0, 60))}`)
 }
+
+// ───────────────────────────────────────────────────────────────────────────
+console.log('\nformulas survive the page they are on (book 715)')
+// ───────────────────────────────────────────────────────────────────────────
+
+const outDir = mkdtempSync(join(tmpdir(), 'reader-render-'))
+execFileSync(process.execPath, [
+  join(FRONTEND, 'node_modules', 'typescript', 'bin', 'tsc'),
+  join('components', 'reader', 'textPipeline.ts'),
+  '--outDir', outDir, '--module', 'commonjs', '--target', 'es2020', '--moduleResolution', 'node', '--skipLibCheck',
+], { cwd: FRONTEND, stdio: 'pipe' })
+writeFileSync(join(outDir, 'package.json'), '{"type":"commonjs"}')
+const { computePageBreaks, sliceForPage, preprocessContent } =
+  createRequire(import.meta.url)(join(outDir, 'textPipeline.js'))
+
+const reader = unified().use(remarkParse).use(remarkGfm).use(remarkMath)
+  .use(remarkRehype, { allowDangerousHtml: true }).use(rehypeRaw)
+  .use(rehypeKatex, { throwOnError: false })
+
+/** What the reader draws: formulas, display formulas, KaTeX errors, and the prose left over. */
+function drawn(markdown, refs = {}) {
+  const found = { inline: 0, display: 0, errors: 0, prose: '' }
+  const walk = node => {
+    const cls = [].concat(node.properties?.className ?? [])
+    if (cls.includes('katex-error')) { found.errors++; return }
+    if (cls.includes('katex-display')) { found.display++; return }
+    if (cls.includes('katex')) { found.inline++; return }
+    if (node.type === 'text') found.prose += node.value
+    for (const child of node.children ?? []) walk(child)
+  }
+  walk(reader.runSync(reader.parse(preprocessContent(markdown, refs))))
+  return found
+}
+
+{
+  const block = String.raw`$$
+\begin{aligned}
+M(2) ={} & (e_1 + e_4) \otimes (e_1 + e_4). \\
+ & + (e_3 + e_4) \otimes e_1 \otimes (e_3 - e_4). \\
+ & + e_1 \otimes (e_2 - e_4) \otimes (e_2 + e_4).
+\end{aligned}
+$$`
+  const text = Array.from({ length: 30 }, (_, i) =>
+    `${'Some prose of varying length. '.repeat(1 + (i * 7) % 11)}\n${block}\nand so \\(x_{${i}} \\leq 1\\) holds.\n\n`).join('')
+  const breaks = computePageBreaks(text, 420)
+  const pages = breaks.map((_, i) => sliceForPage(text, i + 1, breaks, 420))
+  const all = pages.map(p => drawn(p))
+  const sum = key => all.reduce((n, p) => n + p[key], 0)
+  check('no formula is cut by a page break', sum('display') === 30 && sum('inline') === 30 && sum('errors') === 0,
+    JSON.stringify({ display: sum('display'), inline: sum('inline'), errors: sum('errors') }))
+  check('no raw TeX reaches the reader', !all.some(p => /[$\\]/.test(p.prose)))
+  check('the pages still rejoin to the original text', pages.join('') === text)
+}
+
+for (const [name, md, want] of [
+  ['a display formula inside a sentence', 'before $$x^2$$ after', { display: 1 }],
+  ['TeX on the same line as the opening $$', '$$\\begin{aligned}\na &= b\n\\end{aligned}$$', { display: 1 }],
+  ['\\[ \\] is a display formula', 'so\n\\[ x = 1 \\]\nthen', { display: 1 }],
+  ['a row gap \\\\[4pt] is not a delimiter', '$$\n\\begin{aligned} a &= 1 \\\\[4pt] b &= 2 \\end{aligned}\n$$', { display: 1 }],
+  ['a display formula in a quote', '> as\n> $$\n> y\n> $$\n> said', { display: 1 }],
+  ['a number in brackets inside a formula is not a citation', '\\(x_[1] + y\\) as in [1]', { inline: 1 }],
+]) {
+  const got = drawn(md, { 1: 'A reference' })
+  check(name, got.errors === 0 && Object.entries(want).every(([k, v]) => got[k] === v) && !/[$\\]/.test(got.prose),
+    JSON.stringify(got))
+}
+check('prices are not formulas', drawn('It costs $5 on Monday').inline === 0)
 
 console.log(failures === 0 ? '\nall checks passed\n' : `\n${failures} check(s) failed\n`)
 process.exit(failures === 0 ? 0 : 1)

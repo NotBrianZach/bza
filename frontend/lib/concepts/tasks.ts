@@ -24289,6 +24289,243 @@ export const TASKS: PracticeTask[] = [
       + 'here: that a field with p^k members exists for every prime power and for no other size '
       + 'is taken as given, the construction being `polynomial-rings`\' and `field-extensions`\'.',
   },
+
+  // ── rings-and-fields: polynomial-rings
+  //
+  // Two to a point. Four are `transform_to_form`, the first in this subject:
+  // here the answer IS a polynomial, so the engine can take it whole instead of
+  // asking for a number that stands in for it. They need the worker, so every
+  // point also has an `evaluate`, which does not.
+  //
+  // The expression language has no residue classes. A task over ℤ/p therefore
+  // writes its reduction out as a subtraction of p*k with k supplied, as the
+  // congruences subject does. The verdict "is this irreducible?" is not
+  // askable; the last value that decides one is.
+  {
+    id: 'a-quotient-coefficient-over-z-mod-p-1',
+    knowledgePointId: 'division-over-a-field-needs-only-the-leading-coefficient-inverted',
+    kind: 'evaluate',
+    prompt:
+      'In ℤ/7[x], divide 5x⁴ + x + 2 by 3x² + 1. The first quotient term is a coefficient times '
+      + 'x². The inverse of a modulo p is (p*k+1)/a, for the k that makes it whole; multiply that '
+      + 'by the leading coefficient c and take off p*m to land between 0 and 6. Evaluate '
+      + 'c*(p*k+1)/a - p*m at c = 5, p = 7, k = 2, a = 3, m = 3.',
+    given: 'c*(p*k+1)/a - p*m',
+    variables: [
+      { name: 'c', assumptions: { integer: true, positive: true } },
+      { name: 'p', assumptions: { integer: true, positive: true } },
+      { name: 'k', assumptions: { integer: true } },
+      { name: 'a', assumptions: { integer: true, positive: true } },
+      { name: 'm', assumptions: { integer: true } },
+    ],
+    domainConditions: ['a != 0'],
+    // 3·5 = 15 ≡ 1, so the inverse of 3 is 5; 5·5 = 25 = 21 + 4; and 4·3 = 12 ≡ 5.
+    reference: '4',
+    at: { c: '5', p: '7', k: '2', a: '3', m: '3' },
+    debrief:
+      'The inverse of 3 is 5, since 3 · 5 = 15 = 1 in ℤ/7, and 5 · 5 = 25 = 4. So the quotient '
+      + 'starts 4x². Check it: 4x² · 3x² = 12x⁴ = 5x⁴. Every later quotient term uses the same '
+      + 'inverse of 3, so one inverse is all the division ever asks the coefficients for. Over ℤ '
+      + 'you would need an integer c with 3c = 5, and the division could not begin.',
+  },
+  {
+    id: 'rebuild-a-dividend-1',
+    knowledgePointId: 'division-over-a-field-needs-only-the-leading-coefficient-inverted',
+    kind: 'transform_to_form',
+    prompt:
+      'Over ℚ, somebody divided a cubic by 2x² − 4 and reports the quotient x/2 + 1 and the '
+      + 'remainder 3x + 1. Work out which cubic they divided: expand and collect.',
+    given: '(x/2 + 1)*(2x^2 - 4) + 3x + 1',
+    form: 'expanded',
+    variables: REAL_X,
+    // x³ − 2x + 2x² − 4 + 3x + 1.
+    reference: 'x^3 + 2x^2 + x - 3',
+    debrief:
+      'x³ + 2x² + x − 3. The remainder has degree 1, below the divisor\'s 2, so this quotient and '
+      + 'remainder are the only pair there is. The quotient has a fraction in it although the '
+      + 'dividend and divisor do not: the leading coefficient 2 had to be inverted, which ℚ allows '
+      + 'and ℤ does not.',
+  },
+  {
+    id: 'a-gcd-as-a-combination-1',
+    knowledgePointId: 'degree-does-for-polynomials-what-size-does-for-integers',
+    kind: 'transform_to_form',
+    prompt:
+      'Let f = x³ + x² − 3x − 3 and g = x² + 3x + 2, over ℚ. Dividing f by g gives the quotient '
+      + 'x − 2 and a remainder of degree 1, and dividing g by that remainder leaves 0. So the '
+      + 'remainder is a gcd of f and g. Find it as f − (x − 2)g: expand and collect.',
+    given: 'x^3 + x^2 - 3x - 3 - (x - 2)*(x^2 + 3x + 2)',
+    form: 'expanded',
+    variables: REAL_X,
+    // (x − 2)(x² + 3x + 2) = x³ + x² − 4x − 4, so the difference is x + 1. The
+    // pair is chosen so the remainder is already monic: dividing the whole given
+    // by a constant reads as expanded already, and would accept itself.
+    reference: 'x + 1',
+    debrief:
+      'The gcd is x + 1, and it is already monic, so nothing has to be scaled. It divides both, '
+      + 'since f = (x + 1)(x² − 3) and g = (x + 1)(x + 2). The expression you simplified is itself '
+      + 'a combination of f and g, so x + 1 lies in the ideal they generate and generates all of '
+      + 'it.',
+  },
+  {
+    id: 'the-gcd-of-two-powers-less-one-1',
+    knowledgePointId: 'degree-does-for-polynomials-what-size-does-for-integers',
+    kind: 'evaluate',
+    prompt:
+      'Dividing x^m − 1 by x^n − 1 leaves the remainder x^(m−n*q) − 1, where q is the whole number '
+      + 'of times n goes into m. Take m = 20 and n = 8, so q = 2. The next division, of x⁸ − 1 by '
+      + 'that remainder, leaves 0, so the remainder is the gcd of the two polynomials. Evaluate it '
+      + 'at x = 2: that is, x^(m-n*q)-1 at x = 2, m = 20, n = 8, q = 2.',
+    given: 'x^(m-n*q)-1',
+    variables: [
+      { name: 'x', assumptions: { integer: true, positive: true } },
+      { name: 'm', assumptions: { integer: true, positive: true } },
+      { name: 'n', assumptions: { integer: true, positive: true } },
+      { name: 'q', assumptions: { integer: true, positive: true } },
+    ],
+    // x²⁰ − 1 = (x¹² + x⁴)(x⁸ − 1) + x⁴ − 1, and x⁸ − 1 = (x⁴ + 1)(x⁴ − 1).
+    // As integers: 1048575 = 4112·255 + 15 and 255 = 17·15.
+    reference: '15',
+    at: { x: '2', m: '20', n: '8', q: '2' },
+    debrief:
+      'The gcd is x⁴ − 1, and at x = 2 it is 15. The exponents ran the Euclidean algorithm on 20 '
+      + 'and 8, whose gcd is 4. The integers agree: 2²⁰ − 1 = 1048575 and 2⁸ − 1 = 255 have gcd 15. '
+      + 'That agreement is special to this family. In general the value of a polynomial gcd at a '
+      + 'number need not be the gcd of the values: x and x + 2 have gcd 1, but at x = 2 they are 2 '
+      + 'and 4.',
+  },
+  {
+    id: 'the-last-value-that-decides-a-cubic-1',
+    knowledgePointId: 'irreducible-means-no-factors-of-lower-degree-and-the-field-decides',
+    kind: 'evaluate',
+    prompt:
+      'Is x³ + x + 1 irreducible over ℤ/5? A cubic that factors must have a root, so try every '
+      + 'class. At 0, 1, 2 and 3 the values are 1, 3, 1 and 1. Find the value at the one class '
+      + 'left: evaluate a^3+a+1-p*k at a = 4, p = 5, k = 13.',
+    given: 'a^3+a+1-p*k',
+    variables: [
+      { name: 'a', assumptions: { integer: true } },
+      { name: 'p', assumptions: { integer: true, positive: true } },
+      { name: 'k', assumptions: { integer: true } },
+    ],
+    // 64 + 4 + 1 = 69 = 65 + 4. The others: 1, 3, 11 = 1, 31 = 1.
+    reference: '4',
+    at: { a: '4', p: '5', k: '13' },
+    debrief:
+      '69 − 65 = 4, which is not 0. So no class is a root, and a cubic with no root is irreducible: '
+      + 'x³ + x + 1 is irreducible over ℤ/5. Over ℤ/3 the same cubic has the root 1, since '
+      + '1 + 1 + 1 = 3 = 0, and so it factors there. The argument needed the degree to be 2 or 3. '
+      + 'For a quartic, five nonzero values would have left a product of two quadratics possible.',
+  },
+  {
+    id: 'factor-a-quartic-with-no-root-1',
+    knowledgePointId: 'irreducible-means-no-factors-of-lower-degree-and-the-field-decides',
+    kind: 'transform_to_form',
+    prompt:
+      'x⁴ + 64 is positive at every rational number, so it has no root in ℚ. Show that it is not '
+      + 'irreducible over ℚ all the same: write it as a product of two quadratics with rational '
+      + 'coefficients. Start by comparing it with (x² + 8)².',
+    given: 'x^4 + 64',
+    form: 'factored',
+    variables: REAL_X,
+    // (x² + 8)² − 16x² ; the cross terms: 8x² + 8x² − 16x² = 0.
+    reference: '(x^2 + 4x + 8)*(x^2 - 4x + 8)',
+    debrief:
+      '(x² + 8)² is x⁴ + 16x² + 64, so x⁴ + 64 = (x² + 8)² − (4x)², a difference of squares: '
+      + '(x² + 4x + 8)(x² − 4x + 8). Each quadratic has discriminant 16 − 32 = −16, so neither has a '
+      + 'rational root and the factoring stops there. The trick needs the middle term to be a '
+      + 'square. For x⁴ + 1 it would be 2x², which is not the square of a rational multiple of x, '
+      + 'and x⁴ + 1 is in fact irreducible over ℚ.',
+  },
+  {
+    id: 'shift-a-quartic-until-a-prime-appears-1',
+    knowledgePointId: 'one-prime-can-certify-a-polynomial-irreducible-over-the-rationals',
+    kind: 'transform_to_form',
+    prompt:
+      'Every coefficient of x⁴ + x³ + x² + x + 1 is 1, so no prime can satisfy Eisenstein\'s '
+      + 'criterion. Replace x by x + 1, which does not affect irreducibility, then expand and '
+      + 'collect. Look for a prime in the result.',
+    given: '(x+1)^4 + (x+1)^3 + (x+1)^2 + (x+1) + 1',
+    form: 'expanded',
+    variables: REAL_X,
+    // x³: 4+1; x²: 6+3+1; x: 4+3+2+1; constant: 5.
+    reference: 'x^4 + 5x^3 + 10x^2 + 10x + 5',
+    debrief:
+      'x⁴ + 5x³ + 10x² + 10x + 5. The prime 5 divides 5, 10, 10 and 5, and 25 does not divide the '
+      + 'constant term 5, so this is irreducible over ℚ, and therefore so is x⁴ + x³ + x² + x + 1. '
+      + 'The same shift works for xᵖ⁻¹ + … + x + 1 at any prime p, because the coefficients that '
+      + 'appear are the binomial coefficients of row p.',
+  },
+  {
+    id: 'the-square-condition-on-the-constant-term-1',
+    knowledgePointId: 'one-prime-can-certify-a-polynomial-irreducible-over-the-rationals',
+    kind: 'evaluate',
+    prompt:
+      'In x⁴ + 12x³ + 18x + 30, the prime 3 divides every coefficient after the leading one. '
+      + 'Eisenstein\'s criterion has one more condition, on the constant term c. Find the remainder '
+      + 'of c on division by p²: evaluate c-p^2*k at c = 30, p = 3, k = 3.',
+    given: 'c-p^2*k',
+    variables: [
+      { name: 'c', assumptions: { integer: true } },
+      { name: 'p', assumptions: { integer: true, positive: true } },
+      { name: 'k', assumptions: { integer: true } },
+    ],
+    reference: '3',
+    at: { c: '30', p: '3', k: '3' },
+    debrief:
+      'The remainder is 3 and not 0, so 9 does not divide 30, the criterion applies, and the '
+      + 'polynomial is irreducible over ℚ. The prime 2 would have done as well, since 4 does not '
+      + 'divide 30. Change the constant term to 36 and both primes fail, because 4 and 9 each divide '
+      + '36. That would not show the new polynomial factors. It would only mean this criterion has '
+      + 'nothing to say about it.',
+  },
+  {
+    id: 'the-units-of-a-field-built-from-a-cubic-1',
+    knowledgePointId: 'dividing-by-an-irreducible-polynomial-builds-a-field',
+    kind: 'evaluate',
+    prompt:
+      'x³ + x + 1 is 1 at both classes of ℤ/2, so it has no root there and is irreducible. The '
+      + 'classes of ℤ/2[x] modulo x³ + x + 1 are the remainders of degree less than 3. How many of '
+      + 'them have an inverse? Evaluate p^d-1 at p = 2, d = 3.',
+    given: 'p^d-1',
+    variables: [
+      { name: 'p', assumptions: { integer: true, positive: true } },
+      { name: 'd', assumptions: { integer: true, positive: true } },
+    ],
+    reference: '7',
+    at: { p: '2', d: '3' },
+    debrief:
+      'There are 2³ = 8 remainders a + bx + cx², and the quotient is a field, so all of them but 0 '
+      + 'have inverses: 7. ℤ/8 also has eight members and only four units, 1, 3, 5 and 7. So this is '
+      + 'a field with eight members, and it is not ℤ/8.',
+  },
+  {
+    id: 'multiply-in-a-field-of-forty-nine-1',
+    knowledgePointId: 'dividing-by-an-irreducible-polynomial-builds-a-field',
+    kind: 'evaluate',
+    prompt:
+      'No class of ℤ/7 squares to −1, so x² + 1 is irreducible over ℤ/7, and ℤ/7[x] modulo x² + 1 '
+      + 'is a field with 49 members, in which x² = −1. Multiply 3 + 2x by 4 + x there. In general '
+      + 'the coefficient of x in (a + bx)(c + dx) is ad + bc, reduced modulo p. Evaluate '
+      + 'a*d+b*c-p*k at a = 3, b = 2, c = 4, d = 1, p = 7, k = 1.',
+    given: 'a*d+b*c-p*k',
+    variables: [
+      { name: 'a', assumptions: { integer: true } },
+      { name: 'b', assumptions: { integer: true } },
+      { name: 'c', assumptions: { integer: true } },
+      { name: 'd', assumptions: { integer: true } },
+      { name: 'p', assumptions: { integer: true, positive: true } },
+      { name: 'k', assumptions: { integer: true } },
+    ],
+    // 12 + 3x + 8x + 2x² = 12 − 2 + 11x = 10 + 11x = 3 + 4x.
+    reference: '4',
+    at: { a: '3', b: '2', c: '4', d: '1', p: '7', k: '1' },
+    debrief:
+      'The product is 12 + 11x + 2x². With x² = −1 the last term joins the constant: 12 − 2 = 10 = 3, '
+      + 'and 11x = 4x. So the answer in the field is 3 + 4x. The rule ac − bd and ad + bc is the one '
+      + 'for multiplying complex numbers, for the same reason: those are the real polynomials modulo '
+      + 'x² + 1.',
+  },
 ]
 
 /**

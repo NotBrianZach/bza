@@ -27882,8 +27882,9 @@ t('every objective names a kind this concept ships, every subgoal carries a ques
   + `${FLD_SUBGOALS.filter(g => g.socratic?.trim().endsWith('?')).length} questions`)
 
 t('the subject is a chain of three, and the layer below still holds what this concept cites',
-  RF.concepts.map(c => c.id).join(',') === 'rings,ideals-and-quotient-rings,fields'
-  && RF.edges.map(e => `${e.from}->${e.to}`).join(',')
+  RF.concepts.slice(0, 3).map(c => c.id).join(',')
+    === 'rings,ideals-and-quotient-rings,fields'
+  && RF.edges.slice(0, 2).map(e => `${e.from}->${e.to}`).join(',')
     === 'rings->ideals-and-quotient-rings,ideals-and-quotient-rings->fields'
   && RF.edges.every(e => e.kind === 'prerequisite' && e.rationale)
   && ontologyProblems(RF).length === 0
@@ -28020,6 +28021,119 @@ t('what the concept uses without proving is said to be unproved',
   /used here without being proved/.test(PRT_POINTS[2].statement)
   && /stated here and not proved/.test(PRT_POINTS[3].statement)
   && /nobody has proved that none exists/.test(PRT_POINTS[4].statement))
+
+/*
+ * `polynomial-rings`, into `rings-and-fields`.
+ *
+ * Every figure the material states is recomputed with polynomials as coefficient
+ * arrays, lowest degree first. Irreducibility over ℤ/p is decided by trying every
+ * product, not by the root test, so the root test is checked rather than assumed.
+ */
+group('polynomial rings: every division, gcd, factorisation and field recomputed')
+const PLR = RF.concepts.find(c => c.id === 'polynomial-rings')
+const PLR_POINTS = PLR.knowledgePoints
+const PLR_SUBGOALS = PLR_POINTS.flatMap(p => p.workedExample.subgoals)
+const PLR_TASKS = PLR_POINTS.flatMap(p => tasksForPoint(p.id))
+const plMod = (a, p) => p ? ((a % p) + p) % p : a
+const plTrim = a => { const r = a.slice(); while (r.length && r[r.length - 1] === 0) r.pop(); return r }
+const plAdd = (f, g, p) => plTrim([...Array(Math.max(f.length, g.length)).keys()]
+  .map(i => plMod((f[i] ?? 0) + (g[i] ?? 0), p)))
+const plMul = (f, g, p) => {
+  const r = Array(Math.max(0, f.length + g.length - 1)).fill(0)
+  f.forEach((a, i) => g.forEach((b, j) => { r[i + j] = plMod(r[i + j] + a * b, p) }))
+  return plTrim(r)
+}
+const plAt = (f, x, p) => plMod(f.reduceRight((acc, c) => acc * x + c, 0), p)
+const plIs = (f, g) => f.join(',') === g.join(',')
+/** Every polynomial over ℤ/p with exactly this many coefficients, leading one nonzero. */
+const plAll = (len, p) => [...Array(p ** len).keys()]
+  .map(n => [...Array(len).keys()].map(i => Math.floor(n / p ** i) % p))
+  .filter(f => f[len - 1] !== 0)
+const plIrreducible = (f, p) => {
+  const d = f.length - 1
+  for (let a = 1; 2 * a <= d; a++) {
+    for (const g of plAll(a + 1, p)) for (const h of plAll(d - a + 1, p)) {
+      if (plIs(plMul(g, h, p), f)) return false
+    }
+  }
+  return true
+}
+
+t('the fourth concept: five points in order, two tasks to each, and no structural faults',
+  PLR_POINTS.map(p => p.position).join(',') === '1,2,3,4,5'
+  && PLR_POINTS.every(p => p.conceptId === 'polynomial-rings')
+  && RF.concepts.length === 4
+  && RF.edges.length === 3
+  && ontologyProblems(RF).length === 0
+  && fidelityMismatches(RF).length === 0
+  && PLR_POINTS.every(p => tasksForPoint(p.id).length === 2)
+  && isPractisable(RF, 'polynomial-rings'))
+t('point 1: the division over Z/5 multiplies back, and nothing else of the right degrees does',
+  plIs(plAdd(plMul([3, 3], [1, 0, 2], 5), [1, 4], 5), [4, 2, 1, 1])
+  && [...Array(5 ** 4).keys()].filter(n => {
+    const c = [0, 1, 2, 3].map(i => Math.floor(n / 5 ** i) % 5)
+    return plIs(plAdd(plMul(plTrim(c.slice(0, 2)), [1, 0, 2], 5), plTrim(c.slice(2)), 5), [4, 2, 1, 1])
+  }).length === 1)
+t('point 2: x - 2 divides both polynomials and is the stated combination of them',
+  plIs(plMul([-2, 1], [1, 0, 1]), [-2, 1, -2, 1])
+  && plIs(plMul([-2, 1], [-3, 1]), [6, -5, 1])
+  && plIs(plAdd([-2, 1, -2, 1], plMul([-3, -1], [6, -5, 1])), [-20, 10]))
+t('point 3: the root test agrees with a full search in degrees 2 and 3, and not in degree 4',
+  [2, 3].every(p => [3, 4].every(len => plAll(len, p).every(f =>
+    plIrreducible(f, p) === ![...Array(p).keys()].some(x => plAt(f, x, p) === 0))))
+  && plAll(5, 2).some(f => !plIrreducible(f, 2) && [0, 1].every(x => plAt(f, x, 2) !== 0))
+  && plIrreducible([1, 0, 1], 3) && !plIrreducible([1, 0, 1], 5)
+  && plIs(plMul([-2, 1], [2, 1], 5), [1, 0, 1])
+  && plIs(plMul([2, 2, 1], [2, -2, 1]), [4, 0, 0, 0, 1])
+  // The task's cubic: the five values, and that it factors over Z/3.
+  && [0, 1, 2, 3, 4].map(x => plAt([1, 1, 0, 1], x, 5)).join(',') === '1,3,1,1,4'
+  && plIrreducible([1, 1, 0, 1], 5) && !plIrreducible([1, 1, 0, 1], 3))
+t('point 4: Eisenstein holds where the material says it does and nowhere it says it is silent',
+  (() => {
+    const primes = [2, 3, 5, 7, 11, 13]
+    const fits = f => primes.filter(p => f[f.length - 1] % p !== 0
+      && f.slice(0, -1).every(c => c % p === 0) && f[0] % (p * p) !== 0).join(',')
+    return fits([3, -6, 0, 0, 0, 1]) === '3'
+      && fits([1, 0, 1]) === '' && fits([4, 0, 0, 0, 1]) === ''
+      && fits([2, 2, 1]) === '2' && fits([5, 10, 10, 5, 1]) === '5'
+      && fits([30, 18, 0, 12, 1]) === '2,3' && fits([36, 18, 0, 12, 1]) === ''
+  })()
+  && plIs(plAdd(plMul([1, 1], [1, 1]), [1]), [2, 2, 1]))
+t('point 5: the nine-member field has eight units, and the reducible modulus does not',
+  (() => {
+    const members = [0, 1, 2].flatMap(a => [0, 1, 2].map(b => [a, b]))
+    // x² = s, so (a + bx)(c + dx) = ac + bds + (ad + bc)x.
+    const units = s => members.filter(([a, b]) => members.some(([c, d]) =>
+      plMod(a * c + b * d * s, 3) === 1 && plMod(a * d + b * c, 3) === 0)).length
+    return members.length === 9 && units(-1) === 8 && units(-2) < 8
+  })()
+  && plIs(plMul([1, 1], [2, 1], 3), [2, 0, 1])
+  && plIrreducible([1, 1, 0, 1], 2)
+  && ![...Array(7).keys()].some(x => plAt([1, 0, 1], x, 7) === 0)
+  && plMod(3 * 4 - 2 * 1, 7) === 3)
+t('every task reference agrees with its own given, the rewritten ones at more points than their degree',
+  PLR_TASKS.length === 10
+  && PLR_TASKS.filter(x => x.kind === 'evaluate').length === 6
+  && PLR_TASKS.filter(x => x.kind === 'evaluate').every(x => fldAt(x.given, x.at) === x.reference)
+  && PLR_TASKS.filter(x => x.kind === 'transform_to_form').every(x =>
+    [-4, -3, -2, -1, 1, 2, 3, 4].every(v =>
+      fldAt(x.given, { x: String(v) }) === fldAt(x.reference, { x: String(v) }))
+    && checkForm(parseExpression(x.reference, ['x']), x.form, 'x').held === true
+    && checkForm(parseExpression(x.given, ['x']), x.form, 'x').held === false)
+  // Every point has a task that is ruled without the worker.
+  && PLR_POINTS.every(p => tasksForPoint(p.id).some(x => x.kind === 'evaluate')),
+  PLR_TASKS.map(x => x.at ? `${fldAt(x.given, x.at)}/${x.reference}` : x.id).join(' '))
+t('nothing about the answer is in a prompt, and every task has a debrief',
+  PLR_TASKS.every(x => !!x.debrief && x.confirmsAStatedValue === undefined)
+  && PLR_TASKS.every(x => !/\byour answer\b|\byou get\b|the answer is/i.test(x.prompt)))
+t('every subgoal asks a real question, and every objective names a kind its points ship',
+  PLR_SUBGOALS.length === 25
+  && PLR_SUBGOALS.every(g => g.label && g.detail && g.socratic?.trim().endsWith('?'))
+  && PLR.objectives.length === 5
+  && PLR.objectives.every((o, i) => o.taskKinds.length > 0 && o.taskKinds.every(kind =>
+    tasksForPoint(PLR_POINTS[i].id).some(x => x.kind === kind))))
+t('what the concept uses without proving is said to be unproved',
+  /is true and is not proved here/.test(PLR_POINTS[4].statement.replace(/\s+/g, ' ')))
 
 console.log(
   `\npractisable: ${PRACTISABLE_IDS.length} of ${TEACHABLE_IDS.length} teachable `

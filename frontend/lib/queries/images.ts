@@ -1,7 +1,7 @@
 import { supabase } from '../supabase'
 import type { PageImage } from './types'
 import { buildCoverPrompt, isContentRefusal } from '../coverPrompt'
-import { emitCoverReady } from '../libraryEvents'
+import { emitCoverReady, setCoverPending } from '../libraryEvents'
 
 const FUNCTIONS_BASE =
   (process.env.NEXT_PUBLIC_FUNCTIONS_URL || process.env.NEXT_PUBLIC_SUPABASE_URL) +
@@ -157,6 +157,15 @@ export const imageQueries = {
    * the title alone. A refusal costs nothing, and a plain cover beats none.
    */
   async generateCover(book: CoverSubject, customPrompt?: string): Promise<PageImage> {
+    setCoverPending(book.id, true)
+    try {
+      return await this.drawCover(book, customPrompt)
+    } finally {
+      setCoverPending(book.id, false)
+    }
+  },
+
+  async drawCover(book: CoverSubject, customPrompt?: string): Promise<PageImage> {
     if (customPrompt) return this.generate(book.id, 0, customPrompt)
     const prompt = await this.coverPromptFor(book).catch(() => buildCoverPrompt(book.title, book.summary))
     try {

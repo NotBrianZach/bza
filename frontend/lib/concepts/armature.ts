@@ -1820,6 +1820,12 @@ export const REGIONS: Region[] = [
     // atlas-structures.ts records in terms that this is the last departure from
     // here free of the merge question. That is where a successor should look
     // first, not here.
+    //
+    // `polynomial-rings` LEFT ON 2026-12-26 AND EMPTIED NO SLOT, never having been
+    // an anchor. It did spend the nesting slot's cover: it was the last unwritten
+    // prerequisite of `field-extensions`, which is now READY. So two of the three
+    // anchors can be taken at the next promotion, and only `galois-theory` still
+    // waits on another. The five nodes above are eight since the merge.
     authored: ['operations-and-axioms', 'rings-and-fields'],
     anchors: ['unique-factorisation-domains', 'field-extensions', 'galois-theory'],
     because: 'The Choir rules by the collective respect of the other kulns, and Morrenian philosophy holds a society together through "local cohesion and understood hierarchical responsibilities". Structure, nesting, and what is preserved when you map one hierarchy onto another.',

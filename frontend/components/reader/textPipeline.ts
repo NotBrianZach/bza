@@ -35,6 +35,10 @@ export const DEFAULT_CHAR_PAGE_LENGTH = 420
  * ±20% window, then a paragraph break within 300 chars, then a sentence
  * boundary within 200, then the target itself.
  */
+/** Fenced code, inline code, and TeX in any of the four delimiters. */
+const MATH_OR_CODE =
+  /^```[^\n]*\n[^]{0,4000}?\n```[ \t]*$|`[^`\n]+`|(?<!\\)\$\$[^]{1,6000}?\$\$|(?<!\\)\\\[[^]{1,6000}?\\\]|(?<!\\)\\\([^]{1,2000}?\\\)|(?<![\\$])\$(?![\s$])[^$\n]{1,500}?(?<![\s\\])\$(?![\d$])/gm
+
 export function computePageBreaks(text: string, len: number): number[] {
   // Heading pattern — prefer breaking before headings
   const headingRe = /^(?:#{1,6}\s|\\(?:section|chapter)|(?:CHAPTER|Chapter|PART|Part)\s+[IVXLCDM\d])/gm
@@ -64,13 +68,26 @@ export function computePageBreaks(text: string, len: number): number[] {
    */
   const unsplittable: { start: number; end: number }[] = []
   const linkRe = /!?\[[^\]\n]*\]\([^)\s]*(?:\s+"[^"]*")?\)/g
-  let lm: RegExpExecArray | null
-  while ((lm = linkRe.exec(text)) !== null) {
-    unsplittable.push({ start: lm.index, end: lm.index + lm[0].length })
+  /*
+   * Formulas and code listings are the same case. Half a `$$` block is raw TeX
+   * on one page, and its closing `$$` then opens a formula on the next that
+   * swallows the prose after it (book 715).
+   */
+  for (const re of [linkRe, MATH_OR_CODE]) {
+    for (const m of text.matchAll(re)) {
+      unsplittable.push({ start: m.index!, end: m.index! + m[0].length })
+    }
   }
-  /** The span containing `i`, if `i` is strictly inside one. */
-  const spanAt = (i: number) =>
-    unsplittable.find(s => i > s.start && i < s.end) ?? null
+  unsplittable.sort((a, b) => a.start - b.start)
+  let next = 0
+  /** Where the span strictly containing `i` ends, or `i`. Call with rising `i`. */
+  const pastSpan = (i: number) => {
+    while (next < unsplittable.length && unsplittable[next].start < i) {
+      i = Math.max(i, unsplittable[next].end)
+      next++
+    }
+    return i
+  }
 
   const breaks = [0]
   let pos = 0
@@ -120,8 +137,8 @@ export function computePageBreaks(text: string, len: number): number[] {
      * That is the right trade: `len` is documented as a target rather than a
      * rule, and a slightly long page reads fine where a severed URL does not.
      */
-    const span = spanAt(end)
-    if (span) end = span.end
+    end = pastSpan(end)
+    if (end >= text.length) break
 
     breaks.push(end)
     pos = end
@@ -284,15 +301,42 @@ const toSuperscript = (digits: string) =>
  * a bracket than a reference nobody defined.
  */
 export function preprocessContent(content: string, refs: Record<number, string> = {}): string {
+  const held: string[] = []
   return content
-    .replace(/\\\[([^]*?)\\\]/g, (_, m) => `$$${m}$$`)
-    .replace(/\\\(([^]*?)\\\)/g, (_, m) => `$${m}$`)
+    // Set aside first: `x_[1]` in a formula or `a[1]` in code is not a citation.
+    .replace(MATH_OR_CODE, (span, offset: number) => {
+      held.push(normaliseMath(span, content, offset))
+      return `\uE000${held.length - 1}\uE001`
+    })
     .replace(/\[\[(\d+)\]\]/g, (_, n: string) => `[${toSuperscript(n)}](fn:${n})`)
     // Convert bare [N] reference citations to clickable superscripts
     .replace(/(?<!\[)\[(\d+)\](?!\])/g, (match, n: string) =>
       refs[parseInt(n)] ? `[${toSuperscript(n)}](fn:${n})` : match)
     // Inject anchor spans for 4chan post numbers so reply links can scroll+highlight
     .replace(/\bNo\.(\d+)\b/g, '<span id="post-$1">No.$1</span>')
+    .replace(/\uE000(\d+)\uE001/g, (whole, i: string) => held[Number(i)] ?? whole)
+}
+
+/**
+ * One span in the form remark-math draws correctly.
+ *
+ * It only treats `$$` as a display block when the fences have lines to
+ * themselves. `$$x$$` in a sentence comes out inline-sized, and anything after
+ * an opening `$$` on the same line (`$$\begin{aligned}`) is dropped as a label.
+ * A quote or list prefix is carried on to the new lines so the block stays in
+ * its container; in a table row there is no room for one, so it stays inline.
+ */
+function normaliseMath(span: string, content: string, offset: number): string {
+  if (span.startsWith('\\(')) return `$${span.slice(2, -2).trim()}$`
+  if (!span.startsWith('$$') && !span.startsWith('\\[')) return span
+  const tex = span.slice(2, -2).trim()
+  const lineStart = content.lastIndexOf('\n', offset - 1) + 1
+  const before = content.slice(lineStart, offset)
+  if (/^\s*\|/.test(before)) return `$${tex.replace(/\s*\n\s*/g, ' ')}$`
+  const prefix = (before.match(/^[ \t>]*(?:[-*+]\s+|\d+[.)]\s+)?/)?.[0] ?? '').replace(/[^>\s]/g, ' ')
+  const after = content.slice(offset + span.length).match(/^[^\n]*/)![0]
+  const lines = ['$$', ...tex.split('\n').map(l => l.replace(/^[ \t>]+/, '')).filter(Boolean), '$$']
+  return (before.trim() ? '\n' + prefix : '') + lines.join('\n' + prefix) + (after.trim() ? '\n' + prefix : '')
 }
 
 /** The post-anchor half of `preprocessContent`, for content that needs nothing else. */

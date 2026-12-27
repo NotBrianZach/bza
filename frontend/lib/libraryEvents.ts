@@ -91,6 +91,46 @@ export function onBookAdded(handler: (detail: BookAddedDetail) => void): () => v
  */
 export const COVER_READY_EVENT = 'bza:cover-ready'
 
+/**
+ * Covers being drawn right now, so a card can say so.
+ *
+ * Kept in localStorage rather than only announced: the drawing usually starts
+ * before the card exists (a book is added, THEN the shelf re-reads), and it
+ * goes on at the server across a reload or in another tab. Each entry expires,
+ * because a tab closed midway never gets to clear its own.
+ */
+const COVER_PENDING_KEY = 'bza-covers-pending'
+const COVER_PENDING_EVENT = 'bza:cover-pending'
+/** Most covers take 20 to 60 seconds; the slowest measured was just under 240. */
+export const COVER_PENDING_MS = 4 * 60 * 1000
+
+function pendingCovers(): Record<string, number> {
+  try {
+    const all = JSON.parse(localStorage.getItem(COVER_PENDING_KEY) ?? '{}') as Record<string, number>
+    return Object.fromEntries(Object.entries(all).filter(([, at]) => Date.now() - at < COVER_PENDING_MS))
+  } catch { return {} }
+}
+
+export function isCoverPending(id: number): boolean {
+  return typeof window !== 'undefined' && String(id) in pendingCovers()
+}
+
+export function setCoverPending(id: number, pending: boolean): void {
+  if (typeof window === 'undefined') return
+  const all = pendingCovers()
+  if (pending) all[id] = Date.now()
+  else delete all[id]
+  try { localStorage.setItem(COVER_PENDING_KEY, JSON.stringify(all)) } catch { /* the event below still works */ }
+  window.dispatchEvent(new CustomEvent(COVER_PENDING_EVENT, { detail: { id, pending } }))
+}
+
+export function onCoverPending(handler: (detail: { id: number; pending: boolean }) => void): () => void {
+  if (typeof window === 'undefined') return () => {}
+  const listener = (e: Event) => handler((e as CustomEvent<{ id: number; pending: boolean }>).detail)
+  window.addEventListener(COVER_PENDING_EVENT, listener)
+  return () => window.removeEventListener(COVER_PENDING_EVENT, listener)
+}
+
 export function emitCoverReady(id: number, url: string): void {
   if (typeof window === 'undefined') return
   window.dispatchEvent(new CustomEvent(COVER_READY_EVENT, { detail: { id, url } }))

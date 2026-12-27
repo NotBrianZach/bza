@@ -414,6 +414,45 @@ ${'Body prose to clear the one-third guard. '.repeat(20)}
   check('ordered markers are normalised too', markdown.includes('1. an ordered item'))
 }
 
+// ───────────────────────────────────────────────────────────────────────────
+console.log('\na page of formulas (book 715)')
+// ───────────────────────────────────────────────────────────────────────────
+
+{
+  const page = String.raw`<html><head><link rel="stylesheet" href="s.css"><title>T</title></head><body>
+    <h1>Tensors</h1><br><br>
+    <p>See the diagram:</p>
+    <img src="media/d.png" alt="A diagram" style="width: 50%;">
+    <p>A bound \(a < b\) and \(c > d\), and an <i>italic</i> word.</p>
+    <p>The sum is:
+
+        $$
+        \begin{aligned}
+        x &amp;= 1 \\
+
+        y &lt; 2
+        \end{aligned}
+        $$
+    </p>
+    <ul>
+      <li>
+        First \(x\)
+      </li>
+    </ul>
+    <table><tr><th>Set</th><th>Size</th></tr><tr><td>\(S\)</td><td>\(|S|\)</td></tr></table>
+  </body></html>`
+  const out = htmlToMarkdown(extractArticleBody(page).body, 'https://example.com/w/post.html')
+  const has = (name, text) => check(name, out.includes(text), JSON.stringify(out))
+  has('a "<" in a formula does not start a tag', String.raw`\(a < b\) and \(c > d\)`)
+  has('a display block has its own lines and no blank ones', '$$\n\\begin{aligned}\nx &= 1 \\\\\ny < 2\n\\end{aligned}\n$$')
+  has('<img> is a picture, not the start of italics', '![A diagram](https://example.com/w/media/d.png)')
+  has('and the real italics are intact', 'an *italic* word')
+  has('a list item starts on its marker line', '- First \\(x\\)')
+  has('a table with headers is a table, with no bar left in a formula',
+    '| Set | Size |\n| --- | --- |\n| \\(S\\) | \\(\\vert S\\vert \\)')
+  check('<br> and <link> leave no stray marks', !/^(?:-|\*+)$/m.test(out), JSON.stringify(out))
+}
+
 check(
   'with no stated title, the first heading that has words in it is used',
   parseJinaReader('Markdown Content:\n# ![logo](a.png)\n\n## Real Heading\n\nBody text here.').title === 'Real Heading',

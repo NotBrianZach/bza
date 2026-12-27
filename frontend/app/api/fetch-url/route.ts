@@ -85,8 +85,28 @@ function stripChrome(html: string): string {
     .replace(/<form[\s\S]*?<\/form>/gi, '')
 }
 
-function htmlToMarkdown(html: string): string {
-  let h = stripChrome(html)
+/**
+ * One HTML table as a markdown table, or null when it is not one.
+ *
+ * Only a table with header cells, at least two columns and no block content
+ * qualifies. Older sites lay whole pages out in `<table>`, and turning one of
+ * those into a grid would be worse than the run-together text it gets today.
+ */
+function tableToMarkdown(table: string): string | null {
+  if (!/<th[\s>]/i.test(table) || /<(?:p|div|ul|ol|table|h[1-6])[\s>]/i.test(table.replace(/^<table/i, ''))) return null
+  const rows = [...table.matchAll(/<tr(?:\s[^>]*)?>([\s\S]*?)<\/tr>/gi)].map(row =>
+    [...row[1].matchAll(/<t[hd](?:\s[^>]*)?>([\s\S]*?)<\/t[hd]>/gi)]
+      .map(cell => cell[1].replace(/<br\s*\/?>/gi, ' ').replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim()))
+    .filter(cells => cells.length > 0)
+  const width = Math.max(0, ...rows.map(cells => cells.length))
+  if (rows.length < 2 || width < 2) return null
+  const line = (cells: string[]) =>
+    `| ${Array.from({ length: width }, (_, i) => cells[i] ?? '').join(' | ')} |`
+  return [line(rows[0]), line(Array(width).fill('---')), ...rows.slice(1).map(line)].join('\n')
+}
+
+function htmlToMarkdown(html: string, baseUrl?: string): string {
+  let h = stripChrome(html).replace(/<head[\s>][\s\S]*?<\/head>/i, '')
 
   /**
    * ── PREFORMATTED TEXT IS SET ASIDE AND PUT BACK AT THE END ───────────────
@@ -109,19 +129,75 @@ function htmlToMarkdown(html: string): string {
     return `\n\nPREBLOCK${pres.length - 1}ENDPRE\n\n`
   })
 
+  /**
+   * ── TeX IS SET ASIDE TOO ─────────────────────────────────────────────────
+   *
+   * A formula is not HTML or markdown, and every rule below would edit it as
+   * though it were: `a < b` and a later `>` read as one long tag and vanish,
+   * and a `|` splits a table cell. The delimiters are the ones MathJax acts on
+   * by default. Inline `<code>` is skipped, as MathJax skips it.
+   */
+  const maths: string[] = []
+  h = h.replace(
+    /<code[\s>][\s\S]*?<\/code>|\$\$([\s\S]{1,6000}?)\$\$|(?<!\\)\\\[([\s\S]{1,6000}?)\\\]|(?<!\\)\\\(([\s\S]{1,2000}?)\\\)|(\\begin\{(equation|align|gather|multline|eqnarray)(\*?)\}[\s\S]{1,6000}?\\end\{\5\6\})/g,
+    (whole, dollars?: string, brackets?: string, inline?: string, env?: string) => {
+      const display = dollars ?? brackets ?? env
+      const raw = display ?? inline
+      // A paragraph boundary inside means these were two unrelated delimiters.
+      if (raw === undefined || /<\/?(?:p|div|li|td|th|tr|h[1-6])[\s>]/i.test(raw)) return whole
+      const tex = decodeEntities(raw.replace(/<\/?[a-zA-Z][^>]*>/g, ''))
+      maths.push(display === undefined
+        ? `\\(${tex.replace(/\s+/g, ' ')}\\)`
+        : `$$\n${tex.split('\n').map(l => l.trim()).filter(Boolean).join('\n')}\n$$`)
+      const token = `MATHSPAN${maths.length - 1}ENDMATH`
+      return display === undefined ? token : `\n${token}\n`
+    })
+
+  h = h.replace(/<table(?:\s[^>]*)?>(?:(?!<table[\s>])[\s\S])*?<\/table>/gi, table => {
+    const markdown = tableToMarkdown(table)
+    if (!markdown) return table
+    // A bar inside a formula would still end the cell once it is put back.
+    for (const [, i] of markdown.matchAll(/MATHSPAN(\d+)ENDMATH/g)) {
+      maths[Number(i)] = maths[Number(i)]
+        .replace(/\\\|/g, '\\Vert ').replace(/\|/g, '\\vert ')
+        .replace(/^\$\$\n([\s\S]*)\n\$\$$/, (_, tex: string) => `\\(${tex.replace(/\n/g, ' ')}\\)`)
+    }
+    return `\n\n${markdown}\n\n`
+  })
+
+  /*
+   * Tag names below end in `(?:\s[^>]*)?>` rather than `[^>]*>`. With the
+   * loose form `<i` matched `<img>`, `<b` matched `<br>` and `<li` matched
+   * `<link>`, which left stray asterisks and italics that ran on for pages.
+   */
   h = h
+    .replace(/<img\s[^>]*>/gi, tag => {
+      const attr = (name: string) =>
+        decodeEntities(tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i'))?.slice(1).find(v => v !== undefined) ?? '')
+      const alt = attr('alt').replace(/[[\]\n]/g, ' ').trim()
+      const src = attr('src').trim()
+      // A picture the author described. Icons, avatars and trackers mostly are
+      // not, and a small declared size catches most of the rest.
+      const small = ['width', 'height'].some(n => { const v = parseInt(attr(n)); return v > 0 && v < 100 })
+      if (!alt || small || !baseUrl) return ''
+      try {
+        const url = new URL(src, baseUrl)
+        if (!src || !/^https?:$/.test(url.protocol)) return ''
+        return `\n\n![${alt}](${url.href.replace(/\(/g, '%28').replace(/\)/g, '%29')})\n\n`
+      } catch { return '' }
+    })
     .replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, '\n\n# $1\n\n')
     .replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, '\n\n## $1\n\n')
     .replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi, '\n\n### $1\n\n')
     .replace(/<h[4-6][^>]*>([\s\S]*?)<\/h[4-6]>/gi, '\n\n#### $1\n\n')
-    .replace(/<p[^>]*>([\s\S]*?)<\/p>/gi, '\n\n$1\n\n')
+    .replace(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/gi, '\n\n$1\n\n')
     .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, '\n- $1')
+    .replace(/<li(?:\s[^>]*)?>([\s\S]*?)<\/li>/gi, (_, item: string) => `\n- ${item.trim()}`)
     .replace(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/gi, '\n> $1\n')
     .replace(/<strong[^>]*>([\s\S]*?)<\/strong>/gi, '**$1**')
-    .replace(/<b[^>]*>([\s\S]*?)<\/b>/gi, '**$1**')
-    .replace(/<em[^>]*>([\s\S]*?)<\/em>/gi, '*$1*')
-    .replace(/<i[^>]*>([\s\S]*?)<\/i>/gi, '*$1*')
+    .replace(/<b(?:\s[^>]*)?>([\s\S]*?)<\/b>/gi, '**$1**')
+    .replace(/<em(?:\s[^>]*)?>([\s\S]*?)<\/em>/gi, '*$1*')
+    .replace(/<i(?:\s[^>]*)?>([\s\S]*?)<\/i>/gi, '*$1*')
     .replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, (_, c: string) =>
       // Only inline code reaches this — the block kind was set aside above.
       // A backtick inside the text would close the span early, so it goes.
@@ -160,6 +236,7 @@ function htmlToMarkdown(html: string): string {
     .join('\n')
 
   h = h.replace(/\n{3,}/g, '\n\n').trim()
+    .replace(/MATHSPAN(\d+)ENDMATH/g, (whole, i: string) => maths[Number(i)] ?? whole)
 
   return h.replace(/PREBLOCK(\d+)ENDPRE/g, (whole, i: string) => {
     const code = pres[Number(i)]
@@ -590,7 +667,7 @@ async function fetchViaWayback(url: string): Promise<{ title: string; markdown: 
   if (!res.ok) throw new Error(`Wayback Machine fetch failed: ${res.status}`)
   const body = await res.text()
   const meta = extractMeta(body)
-  const markdown = htmlToMarkdown(extractArticleBody(body).body)
+  const markdown = htmlToMarkdown(extractArticleBody(body).body, url)
   if (markdown.length < 100) throw new Error('Insufficient content from Wayback Machine snapshot')
   return { title: meta.title || 'Article', markdown }
 }
@@ -1428,7 +1505,7 @@ export async function POST(req: NextRequest) {
       title = meta.title
       description = meta.description
       const extracted = extractArticleBody(body)
-      markdown = htmlToMarkdown(extracted.body)
+      markdown = htmlToMarkdown(extracted.body, url)
 
       /**
        * ── THE FLOOR IS HIGHER WHEN THE CONTAINER WAS A GUESS ───────────────

@@ -1,11 +1,12 @@
 /**
- * Rings and fields — the twenty-first subject, and three concepts.
+ * Rings and fields — the twenty-first subject, and four concepts.
  *
  * `rings` was a node of `abstract-algebra` in atlas-structures.ts, promoted out
  * of it at the eighty-first, `ideals-and-quotient-rings` followed out of the
  * same area at the eighty-second, and `fields` at the eighty-third — three
  * consecutive promotions out of one area into one subject, which is the longest
- * run any subject has had. `atlasProblems` rejects a map node whose id
+ * run any subject has had. `polynomial-rings` made it four on 2026-12-26, out of
+ * the same area after its merge with number theory. `atlasProblems` rejects a map node whose id
  * collides with an authored concept — the composed list would hold two entries
  * for the id and the shadowing copy has no knowledge points, so a fully authored
  * concept would read as unteachable — so promoting is a MOVE out of that array
@@ -58,13 +59,13 @@
  *
  * ── WHAT IS WRITTEN HERE AND WHAT THE NAME PROMISES ───────────────────────
  *
- * THREE concepts of two operations, and the name is now HALF honest rather than
- * a promise: both of the words in it have material behind them. What is still
- * absent is what is built ON a field. `unique-factorisation-domains`,
- * `polynomial-rings`, `field-extensions` and `galois-theory` are all still NODES
- * on the map in atlas-structures.ts, so factorisation, irreducibility,
- * extensions and the Galois correspondence are unwritten, and `covers` below
- * says so by name rather than leaving a reader to infer it from the contents.
+ * FOUR concepts, and both words in the name have material behind them. The fourth
+ * is the first thing built ON a field: polynomials over one, and the fields that
+ * an irreducible polynomial builds in turn. `unique-factorisation-domains`,
+ * `field-extensions` and `galois-theory` are still NODES on the map in
+ * atlas-structures.ts, so factorisation in a general ring, extensions measured by
+ * degree and the Galois correspondence are unwritten, and `covers` below says so
+ * by name rather than leaving a reader to infer it from the contents.
  *
  * WHERE THE THIRD CONCEPT STOPS IS AT WHICH SIZES A FINITE FIELD CAN HAVE, and
  * the boundary is not a matter of taste. It proves that ℤ/n is a field exactly
@@ -73,15 +74,15 @@
  * from a ring `rings` already established, so nothing expensive is checked
  * twice. What it takes as GIVEN is that a field with pᵏ members exists for every
  * prime power and for no other size. The forward half needs a root of an
- * irreducible polynomial adjoined, and `polynomial-arithmetic` grants
- * polynomial division with remainder over the reals while explicitly NOT
- * granting irreducibility — that being `polynomial-rings`. The reverse half
- * needs the field read as a vector space over the copy of ℤ/p inside it, which
- * is `field-extensions`. Two nodes own the pieces, so the material to cross is
- * not available rather than merely unwritten, and the four-member case is in
+ * irreducible polynomial adjoined. `polynomial-rings`, the fourth concept, does
+ * that construction for any irreducible polynomial you can produce, and still
+ * takes as given that one of every degree exists. The reverse half needs the
+ * field read as a vector space over the copy of ℤ/p inside it, which is
+ * `field-extensions`, a node. The four-member case is in the third concept
  * because it can be written down and checked without either of them.
  *
- * `EDGES` HAS TWO ENTRIES, AND THE SECOND COST NOTHING. See the notes above the
+ * `EDGES` HAS THREE ENTRIES, AND THE SECOND COST NOTHING. The third is
+ * `fields` → `polynomial-rings`; what follows was written at two. See the notes above the
  * array. The short form: `rings` → `ideals-and-quotient-rings` → `fields`, a
  * chain, with the first arrival's other `needs` — `modular-arithmetic`, a
  * concept of `congruences-and-residues` — stranded as the SEVENTH `links` entry
@@ -92,8 +93,9 @@
  * `links` assertions in tests/atlas.mjs, which is the quieter failure and the
  * reason those assertions name every edge by hand.
  *
- * THE ONE EDGE THIS SUBJECT OWES AND CANNOT WRITE ANYWHERE is a CREDIT edge, and
- * it is the first in this subject. The arriving node declared
+ * THIS SUBJECT OWES TWO CREDIT EDGES IT CANNOT WRITE ANYWHERE. The later is
+ * `polynomial-rings` → `polynomial-division`, set out above the array. The first
+ * came with the second concept, whose node declared
  * `exercises: ['modular-arithmetic']`, which `expandEdges` would have turned
  * into an `encompasses` — and a credit edge whose two ends sit in different
  * ontologies is expressible in no file: not in either ontology's `EDGES`, an
@@ -259,20 +261,25 @@ const subject: Subject = {
     + 'the pᵏ − pᵏ⁻¹ proved above for ℤ/pᵏ, so 3 against 2 at four members and 8 against 6 at '
     + 'nine, a gap of pᵏ⁻¹ − 1 that is 0 exactly at k = 1 — which is why nothing below this '
     + 'subject ever had to tell the two apart. '
-    + 'What is NOT here is what is built ON a field, and the honest statement is that THREE '
-    + 'concepts of the ring/field layer are written and the name is now half earned rather than '
-    + 'a promise. `unique-factorisation-domains`, `polynomial-rings`, `field-extensions` and '
-    + '`galois-theory` are all still NODES on the map in atlas-structures.ts. Nothing about '
-    + 'FACTORISATION, irreducibility or extensions is in here, and no attempt is made to gesture '
-    + 'at them. The boundary is not a matter of taste either: WHICH SIZES a finite field can '
-    + 'have is taken as GIVEN — one field for each prime power and no field of any other size — '
-    + 'because the forward half needs a root of an irreducible polynomial adjoined and '
-    + '`polynomial-arithmetic` grants polynomial division with remainder over the reals while '
-    + 'declining irreducibility by name, that being `polynomial-rings`, and the reverse half '
-    + 'needs the field read as a vector space over the ℤ/p inside it, that being '
-    + '`field-extensions`. Two nodes own the pieces, so the material to cross is not available '
-    + 'rather than merely unwritten, and the four-member field is in because it can be written '
-    + 'down and checked without either of them. Also still absent: the direct product of two '
+    + 'AND THEN POLYNOMIALS OVER A FIELD, which is the fourth concept and the first thing built ON '
+    + 'one. Division with remainder asks only that the divisor\'s leading coefficient has an '
+    + 'inverse, so it works over every field and can fail over ℤ. Degree then does the work size '
+    + 'does for integers: the Euclidean algorithm runs, a gcd is a combination of the two '
+    + 'polynomials, and every ideal has one generator. An IRREDUCIBLE polynomial is one with no '
+    + 'factors of lower degree, which depends on the field, x² + 1 factoring over ℤ/5 and not '
+    + 'over ℤ/3. Having no root settles it in degrees 2 and 3 and not in degree 4, where '
+    + 'x⁴ + 4 factors with no root. Over ℚ, Gauss\'s lemma and Eisenstein\'s criterion let one '
+    + 'prime certify it. And ℤ/p[x] modulo an irreducible polynomial of degree d is a field with '
+    + 'pᵈ members, for the same reason ℤ/p is one. '
+    + 'What is NOT here is the rest of what is built on a field. FOUR '
+    + 'concepts of the ring/field layer are written. `unique-factorisation-domains`, '
+    + '`field-extensions` and `galois-theory` are still NODES on the map in atlas-structures.ts, '
+    + 'so nothing here says which rings beyond ℤ and F[x] have unique factorisation, and no '
+    + 'field is measured as a vector space over a smaller one. WHICH SIZES a finite field can '
+    + 'have is taken as GIVEN — one field for each prime power and no field of any other size. '
+    + 'The fourth concept builds one from any irreducible polynomial in hand and does not prove '
+    + 'that one of every degree exists, and ruling the other sizes out needs `field-extensions`. '
+    + 'Also still absent: the direct product of two '
     + 'rings, the isomorphism theorems for rings — the second concept builds the quotient and '
     + 'does not identify it with the image of a homomorphism, a kernel never being mentioned — '
     + 'and the multiplicative group of a finite field being CYCLIC. Its ℤ/p case is '
@@ -283,14 +290,15 @@ const subject: Subject = {
     + 'exclusion a reader is most likely to think a mistake, this subject being the newest and '
     + 'the node being homeless. A representation is a group realised inside linear algebra, not '
     + 'a structure whose axioms name two operations and a law relating them, so it is not of '
-    + 'this layer however convenient a home would be. No ring appears anywhere below that is '
+    + 'this layer however convenient a home would be. No ring appears in the first three concepts that is '
     + 'not one of the four the first concept works in — ℤ, ℚ[x], ℤ/n and the 2×2 matrices: the '
     + 'second takes its one non-commutative example from the upper-triangular members of the '
     + 'fourth, and the third\'s four-member field is a SUBRING of the fourth over ℤ/2 — the '
     + 'exact ring the first concept counts the six units of — which is why its ring demands '
-    + 'need no second check. And no task below asks for a verdict, '
-    + 'a matrix, a polynomial or a SET: the engine grades an expression, so every question asks '
-    + 'for a COUNT, and the nine counts are a number of checks twice over, a number of zero '
+    + 'need no second check. No task asks for a verdict, '
+    + 'a matrix or a SET, because the engine grades an expression. The fourth concept is the first '
+    + 'where the answer can be a polynomial, and four of its tasks ask for one. The first three '
+    + 'ask only for a COUNT, and their nine counts are a number of checks twice over, a number of zero '
     + 'divisors twice over, a number of units twice over, the size of an ideal, a number of '
     + 'squares, and a difference of two unit counts. "Is this subset an ideal?", "which '
     + 'quotients are fields?" and "are these two rings of the same size the same ring?" are the '
@@ -1678,11 +1686,11 @@ const CONCEPTS: Concept[] = [
           + 'pᵏ − pᵏ⁻¹ for ℤ/pᵏ as everything outside its one maximal ideal — 3 against 2 at four '
           + 'members and 8 against 6 at nine, a gap of pᵏ⁻¹ − 1 that is 0 exactly at k = 1. WHICH '
           + 'SIZES OCCUR IS NOT SETTLED HERE. That a field with pᵏ members exists for every prime '
-          + 'power and for no other size is taken as GIVEN: the forward half needs a root of an '
-          + 'irreducible polynomial adjoined, which is `polynomial-rings`, and the reverse half '
-          + 'needs the field read as a vector space over the copy of ℤ/p inside it, which is '
-          + '`field-extensions`. Both are still nodes on the map, and this concept builds the one '
-          + 'case that can be written down and checked.',
+          + 'power and for no other size is taken as GIVEN. `polynomial-rings`, the next concept, '
+          + 'builds one from any irreducible polynomial of degree k over ℤ/p, but does not prove '
+          + 'that there is one for every k. Ruling out the other sizes needs the field read as a '
+          + 'vector space over the copy of ℤ/p inside it, which is `field-extensions`, still a node '
+          + 'on the map. This concept builds the one case that can be checked by hand.',
         position: 3,
         workedExample: {
           problem:
@@ -1761,8 +1769,7 @@ const CONCEPTS: Concept[] = [
                 + 'argument. ℤ/pᵏ has pᵏ − pᵏ⁻¹, which `ideals-and-quotient-rings` proved by '
                 + 'counting everything outside the single maximal ideal (p). At four members: 3 '
                 + 'against 2. At nine: 8 against 6, taking the nine-member field as given, since '
-                + 'its construction is `polynomial-rings`\' and `field-extensions`\' and not this '
-                + 'concept\'s. The difference is '
+                + 'its construction is the next concept\'s, `polynomial-rings`. The difference is '
                 + 'pᵏ − 1 − (pᵏ − pᵏ⁻¹) = pᵏ⁻¹ − 1, which is 1 at four and 2 at nine. AND IT IS 0 '
                 + 'EXACTLY AT k = 1, where pᵏ⁻¹ = p⁰ = 1 — the case in which ℤ/p IS the field '
                 + 'with p members. That is why nothing below this concept ever had to tell the '
@@ -1787,6 +1794,459 @@ const CONCEPTS: Concept[] = [
             + 'a field only for prime q. The unit counts separate them: q − 1 for a field of size '
             + 'q against pᵏ − pᵏ⁻¹ for ℤ/pᵏ, so 3 against 2 at four and 8 against 6 at nine, a '
             + 'gap of pᵏ⁻¹ − 1 that vanishes exactly at k = 1, where ℤ/p is the field',
+        },
+      },
+    ],
+  },
+
+  {
+    id: 'polynomial-rings',
+    name: 'Polynomial rings and irreducibility',
+    subjectId: subject.id,
+    scope: {
+      id: 'polynomial-rings',
+      label: 'Polynomial rings and irreducibility',
+      hint: 'polynomial ring irreducible eisenstein gauss lemma',
+      /*
+       * Carried verbatim from the map node, as every promotion here has done.
+       * All three branches are live, on "Polynomial ring", "Irreducible
+       * polynomial" and "Eisenstein's criterion". The miss is "Gauss's lemma
+       * (polynomials)", which the fourth point uses and nothing claims.
+       */
+      match: /\b(polynomial ring|irreducible polynomial|eisenstein('|’)?s criterion)\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'divide-polynomials-over-any-field-by-inverting-one-coefficient',
+        statement:
+          'Divide one polynomial by another over ℚ or ℤ/p, producing each quotient coefficient '
+          + 'from the inverse of the leading coefficient, and check the result by multiplying back.',
+        taskKinds: ['evaluate', 'transform_to_form'],
+      },
+      {
+        id: 'run-euclid-on-polynomials-and-write-the-gcd-as-a-combination',
+        statement:
+          'Run the Euclidean algorithm on two polynomials, make the gcd monic, and write it as a '
+          + 'combination of the two you started from.',
+        taskKinds: ['transform_to_form', 'evaluate'],
+      },
+      {
+        id: 'decide-irreducibility-in-low-degree-and-factor-without-a-root',
+        statement:
+          'Settle whether a quadratic or cubic is irreducible over ℤ/p by evaluating it at every '
+          + 'class, and factor a quartic that has no root at all.',
+        taskKinds: ['evaluate', 'transform_to_form'],
+      },
+      {
+        id: 'check-eisenstein-and-shift-a-polynomial-until-it-applies',
+        statement:
+          'Check the conditions of the Eisenstein criterion at a prime, and rewrite a polynomial '
+          + 'in x + 1 so that a prime appears where there was none.',
+        taskKinds: ['transform_to_form', 'evaluate'],
+      },
+      {
+        id: 'compute-in-the-field-an-irreducible-polynomial-builds',
+        statement:
+          'Count the members of ℤ/p[x] modulo an irreducible polynomial of degree d, and multiply '
+          + 'two of them.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'division-over-a-field-needs-only-the-leading-coefficient-inverted',
+        conceptId: 'polynomial-rings',
+        statement:
+          'Write F[x] for the polynomials with coefficients in a field F. For any f and any '
+          + 'nonzero g there is exactly one pair q, r with f = qg + r and r either 0 or of lower '
+          + 'degree than g. This is the long division you know over the real numbers, and the only '
+          + 'thing it asks of the coefficients is that the leading coefficient of g has an inverse. '
+          + 'In a field every nonzero member has one, so the method works unchanged over ℚ and over '
+          + 'ℤ/p. Over ℤ it can fail at the first step.',
+        position: 1,
+        workedExample: {
+          problem:
+            'In ℤ/5[x], divide x³ + x² + 2x + 4 by 2x² + 1. Then say why the same division cannot '
+            + 'start in ℤ[x].',
+          subgoals: [
+            {
+              label: 'Invert the leading coefficient of the divisor',
+              detail:
+                '2 · 3 = 6 = 1 in ℤ/5, so the inverse of 2 is 3. Every quotient term below is a '
+                + 'leading coefficient multiplied by 3, so this is the only inverse the whole '
+                + 'division needs.',
+              socratic:
+                'To clear a leading term you must multiply 2x² by something and land on a '
+                + 'coefficient of your choosing. Which class of ℤ/5 undoes multiplication by 2, and '
+                + 'how many different inverses will the rest of the division call for?',
+            },
+            {
+              label: 'Clear the cubic term',
+              detail:
+                'x³ over 2x² is 3x. Then 3x(2x² + 1) = 6x³ + 3x = x³ + 3x, and subtracting leaves '
+                + 'x² + (2 − 3)x + 4 = x² + 4x + 4, since −1 = 4 in ℤ/5.',
+              socratic:
+                'What must 2x² + 1 be multiplied by for its leading term to become x³? Carry out '
+                + 'that product with every coefficient reduced modulo 5 and subtract it. What is '
+                + 'left, and what is its degree?',
+            },
+            {
+              label: 'Clear the square term and stop',
+              detail:
+                'x² over 2x² is 3. Then 3(2x² + 1) = 6x² + 3 = x² + 3, and subtracting leaves '
+                + '4x + 1. Its degree is 1 and the divisor has degree 2, so the division is over: '
+                + 'q = 3x + 3 and r = 4x + 1.',
+              socratic:
+                'You are holding x² + 4x + 4 and the divisor still has degree 2. Do the same move '
+                + 'again. What comparison tells you whether a third round is possible?',
+            },
+            {
+              label: 'Multiply back, and see why the pair is the only one',
+              detail:
+                '(3x + 3)(2x² + 1) + 4x + 1 = 6x³ + 6x² + 3x + 3 + 4x + 1 = x³ + x² + 2x + 4 after '
+                + 'reducing. If a second pair q′, r′ also worked, then (q − q′)g = r′ − r. Degrees add '
+                + 'in F[x], so unless q = q′ the left side has degree at least 2 while the right '
+                + 'side has degree at most 1. So q = q′, and then r = r′.',
+              socratic:
+                'Which product and sum should reproduce the polynomial you started from, and does '
+                + 'it? Now suppose somebody else finds a different quotient and remainder. Subtract '
+                + 'their identity from yours: what degree can each side of the result have?',
+            },
+            {
+              label: 'Try it in ℤ[x]',
+              detail:
+                'The first quotient term would need an integer c with 2c = 1, and there is none. So '
+                + 'x³ + x² + 2x + 4 has no division by 2x² + 1 with integer coefficients. A divisor '
+                + 'whose leading coefficient is 1 or −1 is fine over ℤ, because those are the two '
+                + 'integers with integer inverses.',
+              socratic:
+                'With integer coefficients only, what would the first quotient coefficient have to '
+                + 'satisfy? Which leading coefficients would have let you begin?',
+            },
+          ],
+          answer:
+            'q = 3x + 3 and r = 4x + 1 in ℤ/5[x]. In ℤ[x] the division cannot start, because 2 has '
+            + 'no inverse there.',
+        },
+      },
+      {
+        id: 'degree-does-for-polynomials-what-size-does-for-integers',
+        conceptId: 'polynomial-rings',
+        statement:
+          'A remainder has lower degree than its divisor, so repeated division has to stop, and the '
+          + 'Euclidean algorithm runs in F[x] as it does in ℤ. A ring with a division like this is '
+          + 'called a EUCLIDEAN DOMAIN. Its last nonzero remainder is a greatest common divisor, and '
+          + 'working back up writes it as uf + vg. Any nonzero constant is a unit, so a gcd is only '
+          + 'fixed up to a constant multiple, and by convention we take the MONIC one, with leading '
+          + 'coefficient 1. It follows, by the argument used for ℤ, that every ideal of F[x] '
+          + 'other than {0} is generated by a single polynomial: any nonzero member of least degree.',
+        position: 2,
+        workedExample: {
+          problem:
+            'Over ℚ, find the monic gcd of f = x³ − 2x² + x − 2 and g = x² − 5x + 6, write it as a '
+            + 'combination of f and g, and describe the ideal the two generate.',
+          subgoals: [
+            {
+              label: 'Divide f by g',
+              detail:
+                'x · g = x³ − 5x² + 6x, leaving 3x² − 5x − 2. Then 3 · g = 3x² − 15x + 18, leaving '
+                + '10x − 20. So f = (x + 3)g + (10x − 20).',
+              socratic:
+                'What quotient and remainder does long division give for f by g? Compare the degree '
+                + 'of the remainder with the degree of g: what does that promise about how many more '
+                + 'rounds there can be?',
+            },
+            {
+              label: 'Divide g by that remainder',
+              detail:
+                'x² − 5x + 6 = (10x − 20)(x/10 − 3/10) + 0. Expanding the product gives '
+                + 'x² − 3x − 2x + 6, which is g. The remainder is 0, so the last nonzero remainder is '
+                + '10x − 20.',
+              socratic:
+                'In the integer version, which two numbers go into the next round? Do the matching '
+                + 'step here. Fractions will appear in the quotient: is that a fault, given which '
+                + 'ring the coefficients live in?',
+            },
+            {
+              label: 'Make it monic',
+              detail:
+                '10x − 20 = 10(x − 2), and 10 is a unit of ℚ[x]. So 10x − 20 and x − 2 divide exactly '
+                + 'the same polynomials, and x − 2 is the monic gcd. Both really are multiples: '
+                + 'f = (x − 2)(x² + 1) and g = (x − 2)(x − 3).',
+              socratic:
+                'Does multiplying a polynomial by 10 change which polynomials it divides over ℚ? If '
+                + 'not, which multiple of 10x − 20 is the tidiest to report, and does it divide both '
+                + 'f and g?',
+            },
+            {
+              label: 'Write it as a combination, and read off the ideal',
+              detail:
+                'The first division says 10x − 20 = f − (x + 3)g, so x − 2 = f/10 − (x + 3)g/10. '
+                + 'Hence x − 2 is in the ideal generated by f and g, and since it divides both, every '
+                + 'member of that ideal is a multiple of it. The ideal is (x − 2).',
+              socratic:
+                'Which line of your working already expresses 10x − 20 using f and g alone? Once '
+                + 'x − 2 is known to belong to the ideal, what must be checked to be sure nothing in '
+                + 'the ideal escapes being a multiple of it?',
+            },
+            {
+              label: 'See what fails without a field',
+              detail:
+                'In ℤ[x], take the ideal of all 2a + xb. A single generator would have to divide '
+                + 'both 2 and x, so it would be 1 or −1. But every member 2a + xb has an even '
+                + 'constant term, so 1 is not in the ideal. It has no single generator, which is one '
+                + 'more way of seeing that ℤ[x] has no such division.',
+              socratic:
+                'Collect every polynomial 2a + xb with integer coefficients. What would one '
+                + 'generator of all of them have to divide? Look at the constant terms: can that '
+                + 'generator itself be of the form 2a + xb?',
+            },
+          ],
+          answer:
+            'The monic gcd is x − 2 = f/10 − (x + 3)g/10, and the ideal generated by f and g is '
+            + '(x − 2).',
+        },
+      },
+      {
+        id: 'irreducible-means-no-factors-of-lower-degree-and-the-field-decides',
+        conceptId: 'polynomial-rings',
+        statement:
+          'A polynomial of degree at least 1 is IRREDUCIBLE over F when it is not a product of two '
+          + 'polynomials over F of lower degree. The field is part of the question: x² + 1 is '
+          + 'irreducible over ℚ and over ℤ/3, and factors over ℤ/5. A factor of degree 1 is the same '
+          + 'thing as a root in F, so in degrees 2 and 3 a polynomial is irreducible exactly when it '
+          + 'has no root. From degree 4 on that test is not enough. Irreducible polynomials play the '
+          + 'part of the primes: if one divides a product, it divides one of the factors, and so '
+          + 'every polynomial of degree at least 1 factors into irreducibles in one way, up to order '
+          + 'and constant multiples.',
+        position: 3,
+        workedExample: {
+          problem:
+            'Decide whether x² + 1 is irreducible over ℤ/3 and over ℤ/5. Then decide whether x⁴ + 4 '
+            + 'is irreducible over ℚ.',
+          subgoals: [
+            {
+              label: 'Search ℤ/3 for a root',
+              detail:
+                'At 0, 1 and 2 the values of x² + 1 are 1, 2 and 5 = 2. None is 0, so there is no '
+                + 'root and hence no factor of degree 1. Two factors of lower degree would each have '
+                + 'degree 1, so x² + 1 is irreducible over ℤ/3.',
+              socratic:
+                'If x² + 1 were a product of two polynomials of lower degree, what degrees would '
+                + 'they have? What would such a factor force some class of ℤ/3 to do, and how many '
+                + 'classes are there to try?',
+            },
+            {
+              label: 'Search ℤ/5',
+              detail:
+                '2² + 1 = 5 = 0, so 2 is a root, and so is −2 = 3. Indeed '
+                + '(x − 2)(x + 2) = x² − 4 = x² + 1 in ℤ/5[x]. The same expression is irreducible over '
+                + 'one field and not over another.',
+              socratic:
+                'Run the same search over ℤ/5. If a class gives 0, which factor does it hand you, '
+                + 'and what is the other one? What does comparing the two fields tell you about '
+                + 'asking whether a polynomial is irreducible without naming a field?',
+            },
+            {
+              label: 'Find where the root test stops being enough',
+              detail:
+                'A cubic that factors has a factor of degree 1, because 3 = 1 + 2 is the only split. '
+                + 'A quartic can also split as 2 + 2, and then neither factor need have a root. So '
+                + '"no root" settles degrees 2 and 3 and leaves degree 4 open.',
+              socratic:
+                'List the ways to write 3 as a sum of two smaller positive degrees, and then the '
+                + 'ways to write 4. In which of those splits is a factor of degree 1 not forced?',
+            },
+            {
+              label: 'Factor x⁴ + 4 over ℚ',
+              detail:
+                'It is at least 4 at every rational, so it has no root. But '
+                + 'x⁴ + 4 = (x² + 2)² − (2x)² = (x² + 2x + 2)(x² − 2x + 2). Each quadratic has '
+                + 'discriminant 4 − 8 = −4, so neither has a rational root and both are irreducible. '
+                + 'So x⁴ + 4 is not irreducible, with no root to give it away.',
+              socratic:
+                'Can x⁴ + 4 ever be 0 at a rational number? Now compare it with (x² + 2)²: what has '
+                + 'to be subtracted to get back to x⁴ + 4, and what shape is the expression you are '
+                + 'left with?',
+            },
+            {
+              label: 'Prove the prime property',
+              detail:
+                'Let m be irreducible and divide ab without dividing a. The monic gcd of m and a '
+                + 'divides m, so it is 1 or a constant multiple of m, and the second would divide a. '
+                + 'So it is 1, and um + va = 1 for some u, v. Multiply by b: umb + vab = b, and m '
+                + 'divides both terms, so m divides b. This is the proof for primes with "integer" '
+                + 'changed to "polynomial".',
+              socratic:
+                'Suppose m is irreducible, divides ab, and does not divide a. What are the possible '
+                + 'monic common divisors of m and a? Write the gcd as a combination, multiply '
+                + 'through by b, and ask of each term: does m divide it?',
+            },
+          ],
+          answer:
+            'x² + 1 is irreducible over ℤ/3 and equals (x − 2)(x + 2) over ℤ/5. Over ℚ, x⁴ + 4 has no '
+            + 'root and still factors, as (x² + 2x + 2)(x² − 2x + 2).',
+        },
+      },
+      {
+        id: 'one-prime-can-certify-a-polynomial-irreducible-over-the-rationals',
+        conceptId: 'polynomial-rings',
+        statement:
+          'ℚ has no finite list of classes to try, so irreducibility over ℚ needs another tool. '
+          + 'GAUSS\'S LEMMA says that an integer polynomial which factors over ℚ into lower degrees '
+          + 'already factors over ℤ into the same degrees, which lets you work modulo a prime. '
+          + 'EISENSTEIN\'S CRITERION uses that: if some prime p does not divide the leading '
+          + 'coefficient, divides every other one, and p² does not divide the constant term, then the polynomial is '
+          + 'irreducible over ℚ. It works in one direction only. When no prime fits, the criterion '
+          + 'has said nothing.',
+        position: 4,
+        workedExample: {
+          problem:
+            'Show that x⁵ − 6x + 3 is irreducible over ℚ. Then deal with x² + 1, to which no prime '
+            + 'applies.',
+          subgoals: [
+            {
+              label: 'Move the question from ℚ to ℤ',
+              detail:
+                'Call an integer polynomial primitive when no prime divides all its coefficients. A '
+                + 'product of two primitive polynomials is primitive: modulo any prime p both are '
+                + 'nonzero in ℤ/p[x], which has no zero divisors, so the product is nonzero modulo p '
+                + 'too. Given a factorisation over ℚ, rescale each factor to a primitive one. The '
+                + 'constant left over must be 1 or −1, since x⁵ − 6x + 3 is primitive as well. So a '
+                + 'factorisation over ℚ gives one over ℤ with the same degrees.',
+              socratic:
+                'Suppose a prime p divided every coefficient of a product of two integer '
+                + 'polynomials. Read both factors modulo p: what is their product in ℤ/p[x], and '
+                + 'what does having no zero divisors then say about one of them?',
+            },
+            {
+              label: 'Check the conditions at 3',
+              detail:
+                'The coefficients after the leading 1 are 0, 0, 0, −6 and 3, and 3 divides all of '
+                + 'them. 9 does not divide 3. So Eisenstein applies at p = 3.',
+              socratic:
+                'Which primes divide every coefficient after the leading one, counting the missing '
+                + 'powers as coefficients too? For such a prime, what else has to be checked, and of '
+                + 'which coefficient?',
+            },
+            {
+              label: 'See why the conditions are enough',
+              detail:
+                'Suppose x⁵ − 6x + 3 = gh with integer coefficients and both degrees at least 1. '
+                + 'Modulo 3 the left side is x⁵, and x is irreducible in ℤ/3[x], so by unique '
+                + 'factorisation g and h are each a constant times a power of x modulo 3. Neither '
+                + 'drops in degree, since the leading coefficients multiply to 1. So both constant '
+                + 'terms are 0 modulo 3, and their product is divisible by 9. That product is 3, a '
+                + 'contradiction.',
+              socratic:
+                'Reduce x⁵ − 6x + 3 modulo 3. If it had come from a product gh, which irreducible '
+                + 'factors could g and h contain modulo 3? What does that say about the constant '
+                + 'term of each, and so about the constant term of the product?',
+            },
+            {
+              label: 'Notice what silence means',
+              detail:
+                'For x² + 1 the last coefficient is 1, which no prime divides, so the criterion '
+                + 'never applies. Yet x² + 1 is irreducible over ℚ, having degree 2 and no rational '
+                + 'root. For x⁴ + 4 it is silent as well, because 2 divides 4 but so does 2², and that '
+                + 'one does factor. Silence is compatible with either answer.',
+              socratic:
+                'Try to find a prime for x² + 1, and then for x⁴ + 4. You know from before whether '
+                + 'each of those factors over ℚ. What can you conclude about a polynomial from the '
+                + 'criterion failing to apply?',
+            },
+            {
+              label: 'Shift the variable to make a prime appear',
+              detail:
+                'Replacing x by x + 1 turns a factorisation into a factorisation, and replacing x by '
+                + 'x − 1 turns it back, so irreducibility is unaffected. (x + 1)² + 1 = x² + 2x + 2, '
+                + 'and there 2 divides 2 and 2 while 4 does not divide 2. Eisenstein applies at '
+                + 'p = 2, so x² + 1 is irreducible.',
+              socratic:
+                'If p(x) factors, what happens to p(x + 1), and can the step be undone? Expand x² + 1 '
+                + 'with x replaced by x + 1 and look at the new coefficients: what do they have that '
+                + 'the old ones lacked?',
+            },
+          ],
+          answer:
+            'x⁵ − 6x + 3 is irreducible over ℚ by Eisenstein at 3. x² + 1 is too: the criterion is '
+            + 'silent on it directly, and applies at 2 once x is replaced by x + 1.',
+        },
+      },
+      {
+        id: 'dividing-by-an-irreducible-polynomial-builds-a-field',
+        conceptId: 'polynomial-rings',
+        statement:
+          'ℤ/n is a field exactly when n is prime. In the same way F[x]/(m), the polynomials with '
+          + 'multiples of m counted as 0, is a field exactly when m is irreducible. Each class has '
+          + 'one representative of degree less than d, where d is the degree of m, so over ℤ/p there '
+          + 'are pᵈ members. You compute with those representatives, replacing xᵈ by what m says it '
+          + 'equals. When d is at least 2 this is a field that is not any ℤ/p. That an irreducible polynomial of every degree exists over every ℤ/p is true '
+          + 'and is not proved here.',
+        position: 5,
+        workedExample: {
+          problem:
+            'Build a field with nine members from x² + 1 over ℤ/3, and find the inverse of x + 1 in '
+            + 'it. Then say what goes wrong with x² + 2.',
+          subgoals: [
+            {
+              label: 'Check the polynomial is irreducible',
+              detail:
+                'Over ℤ/3 the values of x² + 1 at 0, 1 and 2 are 1, 2 and 2. There is no root, and '
+                + 'the degree is 2, so x² + 1 is irreducible.',
+              socratic:
+                'What property must the polynomial have before the quotient can be a field? For a '
+                + 'quadratic over ℤ/3, what is the quickest complete check of it?',
+            },
+            {
+              label: 'List the members',
+              detail:
+                'Every polynomial leaves one remainder a + bx on division by x² + 1, and two '
+                + 'different remainders are never in the same class, since their difference has '
+                + 'degree below 2. There are 3 choices for a and 3 for b, so nine members.',
+              socratic:
+                'What can a remainder on division by x² + 1 look like? How many choices does each of '
+                + 'its coefficients have, and could two different remainders differ by a multiple of '
+                + 'x² + 1?',
+            },
+            {
+              label: 'Find the rule for multiplying',
+              detail:
+                'x² + 1 counts as 0, so x² = −1 = 2. For example '
+                + '(x + 1)(x + 1) = x² + 2x + 1 = 2 + 2x + 1 = 2x, since 3 = 0.',
+              socratic:
+                'If x² + 1 is counted as 0, what may you write in place of x²? Use it to bring '
+                + '(x + 1)(x + 1) back to the form a + bx: what do you get?',
+            },
+            {
+              label: 'Invert x + 1 by dividing',
+              detail:
+                'Division over ℤ/3 gives x² + 1 = (x + 1)(x + 2) + 2, because '
+                + '(x + 1)(x + 2) = x² + 3x + 2 = x² + 2, and x² + 2 + 2 = x² + 1. In the quotient the '
+                + 'left side is 0, so (x + 1)(x + 2) = −2 = 1. The inverse of x + 1 is x + 2. '
+                + 'The same works for any nonzero member, because its gcd with an irreducible m is 1.',
+              socratic:
+                'Divide x² + 1 by x + 1 over ℤ/3. Now read that identity in the quotient, where the '
+                + 'left side is 0. What does it say about the product on the right, and why was the '
+                + 'remainder bound to be a nonzero constant?',
+            },
+            {
+              label: 'Repeat with a polynomial that factors',
+              detail:
+                'Over ℤ/3, x² + 2 = (x + 1)(x + 2), as just computed. Modulo x² + 2 both factors are '
+                + 'nonzero and their product is 0. So that quotient has nine members and zero '
+                + 'divisors, and is not a field, exactly as ℤ/6 is not because 2 · 3 = 0.',
+              socratic:
+                'You have already seen a factorisation of x² + 2 over ℤ/3. If x² + 2 is counted as 0, '
+                + 'what does that factorisation say about two nonzero members, and which integers '
+                + 'modulo n behave the same way?',
+            },
+          ],
+          answer:
+            'ℤ/3[x]/(x² + 1) is a field with nine members a + bx, where x² = 2, and the inverse of '
+            + 'x + 1 is x + 2. Modulo x² + 2 there are also nine classes, but (x + 1)(x + 2) = 0, so '
+            + 'that is not a field.',
         },
       },
     ],
@@ -1845,6 +2305,26 @@ const CONCEPTS: Concept[] = [
  * twice and `ideals-and-quotient-rings`. No far end is `fields`, so none of the
  * seven becomes an ordinary `needs` here. That case is real and no test catches
  * it — `composeAtlas` would emit the same edge twice and say nothing.
+ *
+ * ── THE THIRD ENTRY, AND THE SECOND CREDIT EDGE LOST ─────────────────────
+ *
+ * `polynomial-rings` arrived on 2026-12-26 with two `needs`. `fields` is a concept
+ * of this subject, so that edge is below. `polynomial-division` is a concept of
+ * `rational-expressions`, so that one is a `links` entry on `ABSTRACT_ALGEBRA`.
+ *
+ * The node also declared `exercises: ['polynomial-division']`, and that edge is
+ * GONE. An `encompasses` edge can only be declared by an ontology holding both
+ * ends, and `links` carries prerequisites only. So a learner who has just divided
+ * polynomials here will still find polynomial division coming due.
+ *
+ * Filing the concept in `rational-expressions` would have kept the edge, and the
+ * binomial theorem was filed there for exactly that reason. It was not done here
+ * because that subject's `covers` bounds it at real coefficients, and most of this
+ * concept is over ℤ/p; and because `fields` and the four-member field, which the
+ * last point generalises, are in this one. The loss is asserted with its reason in
+ * tests/atlas.mjs.
+ *
+ * The paragraph below was written while the node was still on the map.
  *
  * WHAT IS STILL OUTSIDE THIS ARRAY is the one edge pointing the other way:
  * `polynomial-rings` declares `needs: ['fields', 'polynomial-division']` and is
@@ -1912,13 +2392,27 @@ const EDGES: ConceptEdge[] = [
       + 'and the units of ℤ/pᵏ at p = 2, k = 2 are exactly what the prerequisite\'s third task '
       + 'counts. AND THE PREREQUISITE\'S OWN BOUNDARY BOUNDS WHAT THE DEPENDENT MAY CITE. Its '
       + 'subject puts irreducibility in `polynomial-rings` and the vector-space reading of an '
-      + 'extension in `field-extensions`, both still nodes of `abstract-algebra`, so the '
+      + 'extension in `field-extensions`, neither of which comes before it, so the '
       + 'dependent may not construct a general finite field. It therefore EXHIBITS the '
       + 'four-member one as a closed subset of the 2×2 matrices over ℤ/2 — a ring `rings` '
       + 'established — and takes the prime-power sizes as given rather than proving them. Taken '
       + 'the other way round, a learner meets "every nonzero member is a unit" with no reason '
       + 'to find that remarkable: the rarity of units is the layer below\'s subject, and the '
       + 'single modulus for which it fails to be rare is the layer below\'s theorem.',
+  },
+  {
+    id: 'fields->polynomial-rings',
+    from: 'fields',
+    to: 'polynomial-rings',
+    kind: 'prerequisite',
+    promotedBy: 'author:rings-and-fields',
+    rationale:
+      'Every division step inverts a leading coefficient, and "every nonzero member has an '
+      + 'inverse" is the definition of a field, so the dependent\'s first claim is unreadable '
+      + 'without it. The absence of zero divisors is what makes degrees add, which gives the '
+      + 'uniqueness of the quotient and remainder and the proof of Gauss\'s lemma. And the last '
+      + 'point builds finite fields that are not any ℤ/p, which is only news to somebody who has '
+      + 'already seen that a field is not determined by its size.',
   },
 ]
 

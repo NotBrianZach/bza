@@ -3380,9 +3380,9 @@ const ABSTRACT_ALGEBRA: MapArea = {
     'What is built ON a field, and what a group does once its subgroups are allowed to ' +
     'be special: what ' +
     'follows from the axioms ' +
-    'alone, up to the Galois correspondence and why the quintic has no formula. TEN layers ' +
+    'alone, up to the Galois correspondence and why the quintic has no formula. ELEVEN layers ' +
     'are the ones this area no longer holds, seven of them `operations-and-axioms` and the ' +
-    'other three `rings-and-fields`. The axioms ' +
+    'other four `rings-and-fields`. The axioms ' +
     'themselves — closure, associativity, an identity and inverses, as four separable demands on ' +
     'a rule — went at the seventy-fourth promotion. The GROUP they add up to went at the ' +
     'seventy-fifth, along with the symmetries of a figure read as one and the order of a member. ' +
@@ -3421,13 +3421,16 @@ const ABSTRACT_ALGEBRA: MapArea = {
     'characteristic 2 and all of them at it; and a field NOT being determined by its size, ℤ/4 ' +
     'and the four-member field being different rings with unit counts 2 and 3 — went at the ' +
     'eighty-third, to the same subject. ' +
+    'And then POLYNOMIALS OVER A FIELD — division with remainder, the gcd it gives, what it ' +
+    'means for a polynomial to be irreducible and how to tell, and the field that each ' +
+    'irreducible polynomial builds — went after the merge, to that subject again. ' +
     'What begins here is what a group looks like once it is carried onto matrices, and what ' +
     'happens to a ring once its FACTORISATIONS and its EXTENSIONS are asked about — the ideals, ' +
     'the quotients and the fields themselves having gone. The fields are the sharpest case of ' +
-    'that: `polynomial-rings`, `field-extensions` and `galois-theory` all now sit on a layer ' +
-    'whose base is written, so what is left here is three questions about an object the learner ' +
-    'already has rather than three questions and the object too. Everything below still rests ' +
-    'on all ten departed layers.',
+    'that: `field-extensions` and `galois-theory` both now sit on a layer ' +
+    'whose base is written, so what is left here is two questions about an object the learner ' +
+    'already has rather than two questions and the object too. Everything below still rests ' +
+    'on all eleven departed layers.',
   /*
    * ── THE FIRST DEPARTURE FROM THIS AREA, AND IT TOOK THE ROOT ─────────────
    *
@@ -4321,7 +4324,7 @@ const ABSTRACT_ALGEBRA: MapArea = {
         + 'variable through partial fractions, so polynomial DIVISION with remainder is '
         + 'available and irreducibility is not — the authored concept therefore stops at which '
         + 'polynomials are units and says nothing about which are irreducible, that being '
-        + '`polynomial-rings`, still a node of this area.',
+        + '`polynomial-rings`, a later concept of the same subject.',
     },
     /*
      * THE SEVENTH ENTRY, OWED BY THE EIGHTY-SECOND'S `ideals-and-quotient-rings`.
@@ -4364,8 +4367,25 @@ const ABSTRACT_ALGEBRA: MapArea = {
         + 'is the claim the concept is making, and the arithmetic coinciding with φ(pᵏ) is a '
         + 'coincidence of this one case.',
     },
+    /*
+     * Owed by `polynomial-rings`. Like the entry above it, this one stands where the
+     * node also declared a CREDIT edge to the same far end, and carries only the gate.
+     */
+    {
+      from: 'polynomial-division',
+      to: 'polynomial-rings',
+      because:
+        'The long division is taken whole and not taught again. What the authored concept adds is '
+        + 'which coefficients it works over: it reads the method for the one step that needs an '
+        + 'inverse, and finds that any field will do and that ℤ will not. The Euclidean algorithm, '
+        + 'the test that a root gives a factor of degree 1, and the remainders that make up the '
+        + 'field with pᵈ members are all that same division, used again.',
+    },
   ],
   /*
+   * `polynomial-rings` followed on 2026-12-26, from the algebra half, and the merged
+   * area is at EIGHT live nodes: three more can leave before the five-node floor.
+   *
    * AN EIGHTH HAS GONE SINCE THE NOTE BELOW WAS WRITTEN, because the merge of
    * 2026-12-25 answered the question it ends on. `primitive-roots` was the first
    * node to leave the MERGED area, which went from ten live nodes to NINE. It can
@@ -4780,7 +4800,8 @@ const ABSTRACT_ALGEBRA: MapArea = {
     // from number theory
     'division-algorithm', 'euclidean-algorithm', 'modular-arithmetic', 'linear-congruences',
     'chinese-remainder', 'fermat-euler', 'diophantine-equations', 'primitive-roots',
-    // from abstract algebra
+    // from abstract algebra, and `polynomial-rings` after the merge
+    'polynomial-rings',
     'binary-operations',
     'groups',
     'subgroups-and-cosets',
@@ -5186,15 +5207,33 @@ const ABSTRACT_ALGEBRA: MapArea = {
       needs: ['ideals-and-quotient-rings', 'prime-factorisation'],
       terms: 'euclidean domain principal ideal domain unique factorisation irreducible',
     },
-    {
-      id: 'polynomial-rings',
-      match: /\b(polynomial ring|irreducible polynomial|eisenstein('|’)?s criterion)\b/i,
-      name: 'Polynomial rings and irreducibility',
-      is: 'Polynomials over a field as a Euclidean domain, with irreducibility playing the role of primality.',
-      needs: ['fields', 'polynomial-division'],
-      exercises: ['polynomial-division'],
-      terms: 'polynomial ring irreducible eisenstein gauss lemma',
-    },
+    /*
+     * `polynomial-rings` WAS HERE AND IS NOW AUTHORED, 2026-12-26, as the fourth
+     * concept of `rings-and-fields` in ontology-rings.ts. It was the second node to
+     * leave the merged area: NINE LIVE NODES BECOME EIGHT, so three more can go
+     * before the floor. It had to go rather than be filled in, because
+     * `atlasProblems` rejects a node whose id collides with an authored concept.
+     *
+     * Its `is` read "Polynomials over a field as a Euclidean domain, with
+     * irreducibility playing the role of primality". The first two knowledge points
+     * are the first clause, the third is the second, and the last two are what the
+     * comparison buys: a certificate over ℚ, and a field from each irreducible
+     * polynomial as ℤ/p is one from each prime.
+     *
+     * ITS TWO `needs` SPLIT. `fields` is in the host subject, so that edge is in
+     * ontology-rings.ts. `polynomial-division` is a concept of
+     * `rational-expressions`, so it is the last `links` entry above.
+     *
+     * IT DECLARED `exercises: ['polynomial-division']` AND THAT EDGE IS LOST. A
+     * credit edge between two ontologies has nowhere to live, `links` holding only
+     * prerequisites. The note above `EDGES` in ontology-rings.ts says why the
+     * concept was not filed where the edge would have survived. It declared no
+     * `confusedWith`, and no other node named it in either field.
+     *
+     * `field-extensions` names it in its own `needs`, so that edge resolves
+     * untouched. This was that node's last unwritten prerequisite: it is now READY,
+     * and takes this one's place among the area's roots.
+     */
     {
       id: 'field-extensions',
       match: /\bfield extension\b|\balgebraic extension\b/i,

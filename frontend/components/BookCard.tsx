@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { Book as BookType, ScoreBar } from '@/types'
 import { imageQueries, toImgProxyUrl } from '@/lib/queries'
@@ -12,7 +12,7 @@ import { wikiNewsQueries } from '@/lib/queries'
 import { timeAgo } from '@/lib/timeAgo'
 import { getScoreBars } from '@/lib/queries/scores'
 import { buildCoverPrompt } from '@/lib/coverPrompt'
-import { onCoverReady } from '@/lib/libraryEvents'
+import { isCoverPending, onCoverPending, onCoverReady } from '@/lib/libraryEvents'
 import { usePicturebook } from '@/lib/usePicturebook'
 
 type ContentType = BookType['content_type']
@@ -49,7 +49,11 @@ const SIZE_STYLES = {
 
 export default function BookCard({ book, onDelete, onPinToggled, onRenamed, onReclassified, size = 'medium' }: BookCardProps) {
   const [coverUrl, setCoverUrl] = useState<string | null>(null)
+  /** Drawn now, by this card or by whatever added the book. */
   const [isGenerating, setIsGenerating] = useState(false)
+  /** Not yet known whether there is a cover, or it is still downloading. */
+  const [coverLoading, setCoverLoading] = useState(true)
+  const shownCover = useRef<string | null>(null)
   const [showPromptEditor, setShowPromptEditor] = useState(false)
   const [coverPrompt, setCoverPrompt] = useState('')
   const [pinned, setPinned] = useState(!!book.pinned)
@@ -72,10 +76,35 @@ export default function BookCard({ book, onDelete, onPinToggled, onRenamed, onRe
   const pb = usePicturebook(book.id)
 
   useEffect(() => {
-    imageQueries.getCover(book.id).then(url => setCoverUrl(url)).catch(() => {})
+    let live = true
+    setCoverLoading(true)
+    setIsGenerating(isCoverPending(book.id))
+    imageQueries.getCover(book.id)
+      .then(url => { if (live) { showCover(url); if (!url) setCoverLoading(false) } })
+      .catch(() => { if (live) setCoverLoading(false) })
     setScoreBars(getScoreBars().filter(b => b.enabled))
-    return onCoverReady(({ id, url }) => { if (id === book.id) setCoverUrl(url) })
+    const offReady = onCoverReady(({ id, url }) => { if (id === book.id) showCover(url) })
+    const offPending = onCoverPending(({ id, pending }) => { if (id === book.id) setIsGenerating(pending) })
+    return () => { live = false; offReady(); offPending() }
   }, [book.id])
+
+  /* A drawing started before a reload, or in another tab, finishes without an
+     event here. Ask until it lands or its entry is cleared or expires. */
+  useEffect(() => {
+    if (!isGenerating) return
+    const timer = setInterval(async () => {
+      const url = await imageQueries.getCover(book.id).catch(() => null)
+      if (url && url !== shownCover.current) { showCover(url); setIsGenerating(false) }
+      else if (!isCoverPending(book.id)) setIsGenerating(false)
+    }, 5000)
+    return () => clearInterval(timer)
+  }, [isGenerating, book.id])
+
+  const showCover = (url: string | null) => {
+    if (url && url !== shownCover.current) setCoverLoading(true)
+    shownCover.current = url
+    setCoverUrl(url)
+  }
 
   const handleDelete = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -118,10 +147,9 @@ export default function BookCard({ book, onDelete, onPinToggled, onRenamed, onRe
       const img = await imageQueries.generateCover(book, coverPrompt || undefined)
       // Use the returned image URL directly — avoids race if DB write is slow
       if (img?.image_url) {
-        setCoverUrl(toImgProxyUrl(img.image_url))
+        showCover(toImgProxyUrl(img.image_url))
       } else {
-        const url = await imageQueries.getCover(book.id)
-        setCoverUrl(url)
+        showCover(await imageQueries.getCover(book.id))
       }
     } catch (err: any) {
       alert(err.message || 'Failed to generate cover')
@@ -247,26 +275,41 @@ export default function BookCard({ book, onDelete, onPinToggled, onRenamed, onRe
         {/* Cover thumbnail */}
         <div className={`relative flex-shrink-0 self-start ${SIZE_STYLES[size].cover} rounded overflow-hidden`} style={{ aspectRatio: '2/3' }}>
           {coverUrl ? (
-            <img src={coverUrl} alt={`Cover for ${book.title}`} className="w-full h-full object-cover" />
+            <img
+              key={coverUrl}
+              src={coverUrl}
+              alt={`Cover for ${book.title}`}
+              onLoad={() => setCoverLoading(false)}
+              onError={() => { setCoverUrl(null); setCoverLoading(false) }}
+              className="w-full h-full object-cover"
+            />
           ) : (
             <div className="w-full h-full bg-gradient-to-br from-primary-100 to-primary-200 flex items-center justify-center">
-              <BookOpen size={20} className="text-primary-600" />
+              {!coverLoading && !isGenerating && <BookOpen size={20} className="text-primary-600" />}
             </div>
+          )}
+          {coverLoading && !isGenerating && (
+            <div className="absolute inset-0 bg-gray-200 dark:bg-gray-700 animate-pulse" aria-hidden="true" />
           )}
 
           {/* Generate / regenerate cover */}
-          {!isGenerating && !showPromptEditor && (
+          {!isGenerating && !coverLoading && !showPromptEditor && (
             <button
               onClick={openPromptEditor}
               title={coverUrl ? 'Regenerate cover' : 'Generate cover'}
               className="absolute inset-0 flex items-center justify-center bg-black/40 text-white opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity"
             >
-              {isGenerating ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
+              <Sparkles size={12} />
             </button>
           )}
           {isGenerating && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-white">
-              <Loader2 size={12} className="animate-spin" />
+            <div
+              role="status"
+              title="Drawing a cover"
+              className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/50 text-white"
+            >
+              <Loader2 size={18} className="animate-spin" />
+              <span className="text-[10px] leading-none">Drawing…</span>
             </div>
           )}
 

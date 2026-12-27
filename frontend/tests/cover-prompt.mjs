@@ -51,11 +51,14 @@ A returning honeybee [dances](https://x.test/a) on the vertical comb, and the an
 /* The real lib/queries/images.ts, with Supabase, storage and fetch stubbed. */
 const store = new Map()
 globalThis.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }
-globalThis.window = {}
+globalThis.window = new EventTarget()
 const announced = []
+const events = load('../lib/libraryEvents.ts')
+const pendingLog = []
+events.onCoverPending(({ id, pending }) => pendingLog.push(`${id}:${pending}`))
 const images = load('../lib/queries/images.ts', id => {
   if (id === '../coverPrompt') return cover
-  if (id === '../libraryEvents') return { emitCoverReady: (...a) => announced.push(a) }
+  if (id === '../libraryEvents') return { ...events, emitCoverReady: (...a) => announced.push(a) }
   if (id === '../supabase') return { supabase: {
     auth: { getSession: async () => ({ data: { session: { access_token: 't' } } }) },
     storage: { from: () => ({ download: async () => ({ data: new Blob([BEES]) }) }) },
@@ -79,6 +82,16 @@ check('a reader who never touched the setting gets a cover', sent.length === 1 &
 check('drawn from the text', sent[0]?.prompt.includes('returning honeybee'))
 check('and the shelf is told when it lands', announced[0]?.[0] === 7 && announced[0]?.[1] === '/api/img/page-images/u/7_page0.png')
 
+check('the card can say it is being drawn, from the start until it lands',
+  pendingLog.join() === '7:true,7:false' && !events.isCoverPending(7), pendingLog.join())
+events.setCoverPending(8, true)
+check('a card made later, or after a reload, still knows', events.isCoverPending(8) && !events.isCoverPending(9))
+{
+  const now = Date.now; Date.now = () => now() + events.COVER_PENDING_MS + 1
+  check('one that never finished stops being shown', !events.isCoverPending(8))
+  Date.now = now
+}
+
 store.set('bza-auto-cover', 'false')
 answer(drawn); images.maybeAutoCover(book); await settle()
 check('switching it off stops it', sent.length === 0)
@@ -95,6 +108,7 @@ console.warn = warn
 
 const msg = await images.imageQueries.generateCover(book).catch(e => e.message)
 check('the reason reaches the reader who pressed Generate', msg === 'Monthly AI quota reached.')
+check('and a failure clears the indicator', !events.isCoverPending(7))
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed')
 process.exit(failures ? 1 : 0)
