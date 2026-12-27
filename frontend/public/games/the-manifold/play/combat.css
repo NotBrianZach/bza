@@ -55,6 +55,7 @@
 .disposition,.lifeNotes{display:block;color:#aadecd;font: .84rem/1.32 Text;margin-top:4px;overflow-wrap:anywhere}
 .disposition em,.lifeNotes em,.lastBell{color:#ffb294}
 .disposition em{display:inline-block;margin-left:6px}
+.quirks{display:flex;flex-wrap:wrap;gap:2px 10px;font:.84rem/1.32 Text;margin-top:4px}.quirks .gift{color:#aadecd}.quirks .burden{color:#ffb294}
 .lastBell{padding:6px 10px;background:#451e20;border-left:3px solid #d9936e;margin-bottom:5px}
 .obit,.oath,.petition{display:flex;gap:13px;align-items:center;text-align:left}
 .obit,.roll,.oath,dialog .candidate{padding:12px 0;border-top:1px solid var(--filigree);margin-top:12px}

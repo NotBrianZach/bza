@@ -441,7 +441,7 @@ console.log('\na page of formulas (book 715)')
     </ul>
     <table><tr><th>Set</th><th>Size</th></tr><tr><td>\(S\)</td><td>\(|S|\)</td></tr></table>
   </body></html>`
-  const out = htmlToMarkdown(extractArticleBody(page).body, 'https://example.com/w/post.html')
+  const out = htmlToMarkdown(extractArticleBody(page).body, { baseUrl: 'https://example.com/w/post.html' })
   const has = (name, text) => check(name, out.includes(text), JSON.stringify(out))
   has('a "<" in a formula does not start a tag', String.raw`\(a < b\) and \(c > d\)`)
   has('a display block has its own lines and no blank ones', '$$\n\\begin{aligned}\nx &= 1 \\\\\ny < 2\n\\end{aligned}\n$$')
@@ -451,6 +451,39 @@ console.log('\na page of formulas (book 715)')
   has('a table with headers is a table, with no bar left in a formula',
     '| Set | Size |\n| --- | --- |\n| \\(S\\) | \\(\\vert S\\vert \\)')
   check('<br> and <link> leave no stray marks', !/^(?:-|\*+)$/m.test(out), JSON.stringify(out))
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+console.log('\na newsletter with formulas')
+// ───────────────────────────────────────────────────────────────────────────
+
+{
+  const mail = String.raw`<html><head><title>Hidden</title></head><body>
+    <header><h1>Weekly Maths</h1></header>
+    <table><tr><td>
+      <p>A bound \(a < b\) and \(c > d\), <img src="https://s0.wp.com/latex.php?latex=x" class="latex" alt="x &lt; 2|y|" width="40"> too.<br>Next.</p>
+      <p>Read <a href="https://example.com/a?x=1&amp;y=(2)">the <b>post</b></a>.</p>
+      <a href="https://example.com/b"><h2>A linked heading</h2></a>
+      <a href="https://example.com/c"><img src="https://example.com/p.png" alt="A plot"></a>
+      <img src="https://t.example.com/open.gif" width="1" height="1" alt="x"><img src="cid:logo" alt="Logo">
+      $$
+        \int_0^1 f
+      $$
+    </td></tr></table><footer>You get this weekly.</footer></body></html>`
+  const out = htmlToMarkdown(mail, { email: true })
+  const has = (name, text) => check(name, out.includes(text), JSON.stringify(out))
+  has('typed formulas survive', String.raw`\(a < b\) and \(c > d\)`)
+  has('a formula sent as a picture becomes a formula', String.raw`\(x < 2|y|\) too.`)
+  has('a display formula has its own lines', '$$\n\\int_0^1 f\n$$')
+  has('links are kept', '[the **post**](https://example.com/a?x=1&y=%282%29)')
+  has('a linked heading is a heading', '## [A linked heading](https://example.com/b)')
+  has('a described picture is kept', '![A plot](https://example.com/p.png)')
+  has('and so are its header and footer', '# Weekly Maths')
+  has('(footer)', 'You get this weekly.')
+  check('nothing hidden, tracking or unreachable gets in', !/Hidden|open\.gif|cid:/.test(out), JSON.stringify(out))
+  check('nothing reads as a code block', indentedLines(out) === 0)
+  check('a web page still drops its links and menus',
+    htmlToMarkdown('<nav>Menu</nav><p>See <a href="https://x.test">this</a>.</p>') === 'See this.')
 }
 
 check(

@@ -10,31 +10,11 @@
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { schemaHeaders } from '@/lib/supabaseSchema'
+import { htmlToMarkdown } from '@/lib/htmlToMarkdown'
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const SERVICE_KEY  = process.env.SUPABASE_SERVICE_ROLE_KEY!
 const WEBHOOK_SECRET = process.env.NEWSLETTER_WEBHOOK_SECRET ?? ''
-
-function htmlToMarkdown(html: string): string {
-  return html
-    .replace(/<style[\s\S]*?<\/style>/gi, '')
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, '\n\n# $1\n\n')
-    .replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, '\n\n## $1\n\n')
-    .replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi, '\n\n### $1\n\n')
-    .replace(/<p[^>]*>([\s\S]*?)<\/p>/gi, '\n\n$1\n\n')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, '\n- $1')
-    .replace(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/gi, '\n> $1\n')
-    .replace(/<(?:strong|b)[^>]*>([\s\S]*?)<\/(?:strong|b)>/gi, '**$1**')
-    .replace(/<(?:em|i)[^>]*>([\s\S]*?)<\/(?:em|i)>/gi, '*$1*')
-    .replace(/<a[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, '[$2]($1)')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
-    .replace(/\n{3,}/g, '\n\n')
-    .trim()
-}
 
 function extractToken(to: string): string | null {
   // e.g. "abc-123-...@aireadalong.com" or "Name <abc-123...@aireadalong.com>"
@@ -139,7 +119,7 @@ export async function POST(req: NextRequest) {
     if (!userId) return NextResponse.json({ error: 'Unknown token' }, { status: 404 })
 
     const markdown = html.trim().length > 100
-      ? `# ${subject}\n\n*From: ${from}*\n\n${htmlToMarkdown(html)}`
+      ? `# ${subject}\n\n*From: ${from}*\n\n${htmlToMarkdown(html, { email: true })}`
       : `# ${subject}\n\n*From: ${from}*\n\n${text.trim()}`
 
     if (markdown.length < 50) return NextResponse.json({ error: 'Empty email body' }, { status: 400 })

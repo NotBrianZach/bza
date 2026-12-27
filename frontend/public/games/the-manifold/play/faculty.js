@@ -1,4 +1,5 @@
 // All choices are generated from save data. Forecasts never roll for survival.
+import * as Q from './quirks.js'
 export const gifts={
  Resolute:'2 extra guard when at half health or below.',
  Watchful:'2 extra guard on the first round.',
@@ -50,19 +51,25 @@ export function background(h){
  return `<span class="disposition"><span title="${gifts[h.trait]}">✦ ${h.trait}</span>${h.affliction?`<em title="${burdens[h.affliction]}">☾ ${h.affliction}</em>`:''}</span>`
 }
 export function details(h){
- return `<small class="lifeNotes"><b>${h.trait}</b> · ${gifts[h.trait]}${h.affliction?`<br><em>${h.affliction} · ${burdens[h.affliction]}</em>`:''}</small>`
+ return `<small class="lifeNotes"><b>${h.trait}</b> · ${gifts[h.trait]}${h.affliction?`<br><em>${h.affliction} · ${burdens[h.affliction]}</em>`:''}</small>${Q.ledger(h)}`
 }
 export function spirit(h,round,fallen){
- if(!h.trait)return
  const hurt=h.hp*2<=h.max
- const boost={Resolute:hurt?2:0,Watchful:round===1?2:0,Patient:round>=3?1:0,Devoted:fallen?2:0,Defiant:round%4===0?2:0,Vigilant:round%2===0?1:0}
- h.guard=Math.min(6,h.guard+(boost[h.trait]||0))
+ // Quirks are not traits, so a scholar without a trait still gets theirs: this
+ // must not return early on a missing one.
+ if(h.trait){
+  const boost={Resolute:hurt?2:0,Watchful:round===1?2:0,Patient:round>=3?1:0,Devoted:fallen?2:0,Defiant:round%4===0?2:0,Vigilant:round%2===0?1:0}
+  h.guard=Math.min(6,h.guard+(boost[h.trait]||0))
+ }
+ h.guard=Math.max(0,Math.min(6,h.guard+Q.sum(h,'guard',round,fallen,hurt)))
+ // An affliction still zeroes the lot. It outranks every gift a scholar has
+ // earned, which is the point of curing it.
  if(h.affliction==='Nightmares'&&round===1||h.affliction==='Despair'&&hurt||h.affliction==='Grief'&&fallen)h.guard=0
 }
 // Subtract, then add. A scholar can carry an affliction from an earlier week
 // and be tempered in this one, so the two are composed rather than chosen
 // between — the old ternary could only ever report one of them.
-export const brace=(h,n)=>n-(h.affliction==='Tremor'?2:h.affliction==='Nightmares'?1:0)+(h.response==='Stalwart'?1:0)
+export const brace=(h,n)=>Math.max(0,n-(h.affliction==='Tremor'?2:h.affliction==='Nightmares'?1:0)+(h.response==='Stalwart'?1:0)+Q.sum(h,'brace'))
 export function scar(h,kind){
  // Counted separately from `affliction`, which a Chapel cure clears. Having
  // once been afflicted is not undone by being treated for it.

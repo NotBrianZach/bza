@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url'
 
 export const FRONTEND = resolve(fileURLToPath(new URL('.', import.meta.url)), '..')
 
-const START_MARKER = 'function decodeEntities'
+const START_MARKER = 'function extractMeta'
 /*
  * Ends at the first function that touches the network. `parseJinaReader` and
  * its helpers sit just above it on purpose, so the only part of the Jina path
@@ -57,7 +57,10 @@ export function buildExtractors() {
 
   const outDir = mkdtempSync(join(tmpdir(), 'extract-slice-'))
   const file = join(outDir, 'extract.ts')
-  writeFileSync(file, src.slice(start, end) + `\nexport { ${EXPORTS.join(', ')} }\n`)
+  // The converter is a module of its own; put back in front of the slice, whose
+  // import of it falls outside the markers.
+  const converter = readFileSync(join(FRONTEND, 'lib', 'htmlToMarkdown.ts'), 'utf8').replace(/^export (?=function|interface)/gm, '')
+  writeFileSync(file, converter + src.slice(start, end) + `\nexport { ${EXPORTS.join(', ')} }\n`)
 
   const tsc = join(FRONTEND, 'node_modules', 'typescript', 'bin', 'tsc')
   try {
