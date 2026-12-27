@@ -2,11 +2,13 @@ import { canonicalFeedUrl, labelForFeedUrl, parseFeedUrl } from '@/lib/feedSourc
 import { fetchPseudoFeed } from '@/lib/feedSources'
 import { IMPORTER_UA, mayFetch } from '@/lib/robots'
 import { parseFeed } from '@/lib/suggest/parse'
+import { spend, type Budget } from './budget'
 import type { Offer } from './offers'
 
 type FeedOffer = Extract<Offer, { kind: 'feed' }>
 
-async function read(url: string): Promise<string | null> {
+async function read(url: string, budget: Budget): Promise<string | null> {
+  if (!spend(budget)) return null
   try {
     const res = await fetch(url, {
       headers: {
@@ -26,12 +28,15 @@ async function read(url: string): Promise<string | null> {
  * guess at addresses. A button for a feed that will not load is an error panel
  * on somebody's home page.
  */
-export async function findFeed(address: string, label: string): Promise<FeedOffer | null> {
+export async function findFeed(
+  address: string, label: string, budget: Budget,
+): Promise<FeedOffer | null> {
   const given = address.trim()
   if (parseFeedUrl(given)) {
     // Read as well as parsed: Reddit refuses without credentials, and a button
     // for it would add a panel that can only show an error.
     const url = canonicalFeedUrl(given)
+    if (!spend(budget, 2)) return null
     const posts = await fetchPseudoFeed(url, 30).catch(() => [])
     if (!posts.length) return null
     return { kind: 'feed', url, label: label || labelForFeedUrl(url) || url, entries: posts.length }
@@ -44,11 +49,12 @@ export async function findFeed(address: string, label: string): Promise<FeedOffe
     return { kind: 'feed', url, label: label || doc.feedTitle || new URL(url).hostname, entries: doc.entries.length }
   }
 
-  const body = await read(given)
+  const body = await read(given, budget)
   if (!body) return null
   const direct = asFeed(given, body)
   if (direct) return direct
-  if ((await mayFetch(given)) !== 'yes') return null
+  // robots.txt is tried twice when a site is slow to answer.
+  if (!spend(budget, 2) || (await mayFetch(given)) !== 'yes') return null
 
   const hrefs = (body.match(/<link\b[^>]*>/gi) ?? [])
     .filter(t => /application\/(?:rss|atom)\+xml/i.test(t) && !/comments/i.test(t))
@@ -58,7 +64,7 @@ export async function findFeed(address: string, label: string): Promise<FeedOffe
   const found = await Promise.all(hrefs.map(async href => {
     try {
       const url = new URL(href, given).href
-      const text = await read(url)
+      const text = await read(url, budget)
       return text ? asFeed(url, text) : null
     } catch { return null }
   }))

@@ -14,6 +14,7 @@ import { findFeed } from '@/lib/librarian/findFeed'
 import {
   CARDS_TOOL, cleanCards, describeOffers, FEED_TOOL, MAX_OFFERS, offerTools, resolveBook, type Offer,
 } from '@/lib/librarian/offers'
+import { LOOKUPS_PER_TURN, type Budget } from '@/lib/librarian/budget'
 import { settleUrl } from '@/lib/librarian/findCopy'
 import { joinProse, listedWorks, sameWork } from '@/lib/librarian/readingList'
 
@@ -536,6 +537,7 @@ You can also discuss their suggested feed and their maths practice when the sect
   const offers: Offer[] = []
   let searches = 0
   let feedMisses = 0
+  const budget: Budget = { left: LOOKUPS_PER_TURN }
   let content = ''
 
   for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
@@ -607,7 +609,7 @@ You can also discuss their suggested feed and their maths practice when the sect
           url: typeof a.url === 'string' ? a.url : undefined,
           title: typeof a.title === 'string' ? a.title : '',
           author: typeof a.author === 'string' ? a.author : undefined,
-        }))
+        }, budget))
       }))
     }
 
@@ -728,7 +730,7 @@ You can also discuss their suggested feed and their maths practice when the sect
       } else if (name === FEED_TOOL && canOffer && userId && offers.length < MAX_OFFERS) {
         const label = String(args?.label ?? '').trim().slice(0, 80)
         emit({ type: 'status', text: label ? `Checking the feed for “${label}”…` : 'Checking that feed…' })
-        const feed = await findFeed(String(args?.url ?? ''), label)
+        const feed = await findFeed(String(args?.url ?? ''), label, budget)
         if (!feed) {
           // One retry, for a better address. Told only to try again, the model
           // spent every round doing it and had none left to answer in.
@@ -774,7 +776,7 @@ You can also discuss their suggested feed and their maths practice when the sect
       .slice(0, MAX_PROPOSALS - additions.length)
     if (missing.length) {
       emit({ type: 'status', text: 'Adding buttons to the list…' })
-      const urls = await Promise.all(missing.map(w => settleUrl(w)))
+      const urls = await Promise.all(missing.map(w => settleUrl(w, budget)))
       // Once most of a list has proved to be real books, the rest are taken to
       // be too, and get the card that offers other ways to find them.
       const books = urls.filter(Boolean).length * 2 >= missing.length

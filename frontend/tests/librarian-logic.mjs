@@ -797,6 +797,52 @@ test('nothing is said to be saved or added before the button is pressed', () => 
   for (const t of O.offerTools()) assert(/does NOT/.test(t.function.description), t.function.name)
 })
 
+// ── one turn may not outspend a Worker ───────────────────────────────────────
+//
+// Live on 2026-12-27 a reading list and 'make 4 flashcards' both ended in an
+// error: too many requests in one invocation. Neither shows up under next dev.
+
+{
+  const tsc = join(FRONTEND, 'node_modules', 'typescript', 'bin', 'tsc')
+  const dir = join(outDir, 'lookups')
+  execFileSync(process.execPath, [tsc, join(FRONTEND, 'lib', 'librarian', 'findCopy.ts'),
+    '--outDir', dir, '--module', 'commonjs', '--target', 'es2020', '--lib', 'es2023,dom,dom.iterable',
+    '--moduleResolution', 'node', '--skipLibCheck'], { cwd: FRONTEND, stdio: 'pipe' })
+  const load = createRequire(import.meta.url)
+  const { settleUrl } = load(join(dir, 'librarian', 'findCopy.js'))
+  const { LOOKUPS_PER_TURN } = load(join(dir, 'librarian', 'budget.js'))
+  const real = globalThis.fetch
+  let calls = 0
+  // The worst case: a catalogue full of numbers, none of them the book.
+  globalThis.fetch = async url => {
+    calls++
+    return String(url).includes('openlibrary')
+      ? Response.json({ docs: [{ id_project_gutenberg: ['1', '2', '3', '4', '5', '6', '7'] }] })
+      : new Response('Title: Something Else\nAuthor: Nobody\n')
+  }
+  const budget = { left: LOOKUPS_PER_TURN }
+  const urls = await Promise.all(Array.from({ length: 10 }, (_, i) =>
+    settleUrl({ title: `Lost Book ${i}`, author: 'A Writer' }, budget)))
+  const before = calls
+  const late = await settleUrl({ url: 'https://www.gutenberg.org/ebooks/120', title: 'Treasure Island', author: 'Stevenson' }, budget)
+  globalThis.fetch = real
+  test('ten lookups that all miss stay inside one turn', () => {
+    assert(before <= LOOKUPS_PER_TURN, `${before} requests`)
+    assert(LOOKUPS_PER_TURN <= 22, 'a turn took 23 of its own when measured, and is stopped at 50')
+    assert(urls.every(u => u === ''), 'a miss is no button address')
+  })
+  test('an address that could not be checked is not offered', () => {
+    eq(late, ''); eq(calls, before)
+  })
+}
+
+test('practice state is read once, not once per subject', () => {
+  const src = readFileSync(join(FRONTEND, 'lib', 'librarian', 'context.ts'), 'utf8')
+  const loop = src.slice(src.indexOf('for (const ontology of subjects)'), src.indexOf('export const GROUNDING_RULES'))
+  assert(loop.length > 500, 'loop not found')
+  assert(!/\bawait\b/.test(loop), 'a read inside the loop is 21 reads')
+})
+
 // ── report ───────────────────────────────────────────────────────────────────
 
 rmSync(outDir, { recursive: true, force: true })

@@ -206,28 +206,32 @@ export async function practiceContext(userId: string): Promise<string> {
   const subjects = ONTOLOGIES.length > 0 ? ONTOLOGIES : [RATIONAL_EXPRESSIONS]
 
   // The chat has no save open, so it talks about the one played last. On an
-  // error the loads below fail too, and say so for each subject.
+  // error the loads below fail too, and say so.
   const save = await latestSave(userId).catch(() => 1)
 
-  for (const ontology of subjects) {
-    let strengths
-    let world
-    try {
-      /* `loadJourney`, like both learn routes. This read `loadTraversal(userId,
-         ontology.subject.id)` — the per-subject key from before a journey
-         spanned every authored subject — so after the widening it found an
-         empty world for every subject and the librarian reported, confidently,
-         that no journey had been started. A third copy of the same drift. */
-      ;[strengths, world] = await Promise.all([
-        loadStrengths(userId),
-        loadJourney(userId, save),
-      ])
-    } catch (e) {
-      lines.push(`SUBJECT "${ontology.subject.name}": state could not be loaded (${e instanceof Error ? e.message : 'unknown'}). Say you cannot see it rather than guessing.`)
-      lines.push('')
-      continue
-    }
+  /*
+   * Read ONCE, outside the loop: both cover every subject. Inside it they were
+   * the same rows fetched 21 times, 50 seconds and 63 requests, which is over
+   * what a Worker allows, so any message about practice ended in an error.
+   */
+  let strengths
+  let world
+  try {
+    /* `loadJourney`, like both learn routes. This read `loadTraversal(userId,
+       ontology.subject.id)` — the per-subject key from before a journey
+       spanned every authored subject — so after the widening it found an
+       empty world for every subject and the librarian reported, confidently,
+       that no journey had been started. A third copy of the same drift. */
+    ;[strengths, world] = await Promise.all([
+      loadStrengths(userId),
+      loadJourney(userId, save),
+    ])
+  } catch (e) {
+    lines.push(`Their practice state could not be loaded for any subject (${e instanceof Error ? e.message : 'unknown'}). Say you cannot see it rather than guessing.`)
+    return lines.join('\n')
+  }
 
+  for (const ontology of subjects) {
     const progress = summarise(ontology, strengths, now)
     const name = (id: string) => conceptById(ontology, id)?.name ?? id
 

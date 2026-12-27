@@ -28,7 +28,7 @@ export function mainTitle(title: string): string {
 }
 
 /** Any one name in common: "Conrad" is "Joseph Conrad", Dostoevsky is Fyodor. */
-function sameAuthor(asked: string, found?: string): boolean {
+export function sameAuthor(asked: string, found?: string): boolean {
   const names = new Set(words(found ?? ''))
   return words(asked).some(w => w.length > 2 && names.has(w))
 }
