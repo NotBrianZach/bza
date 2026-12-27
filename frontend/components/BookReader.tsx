@@ -24,7 +24,6 @@ import { WikiDiffModal } from './reader/WikiDiffModal'
 import { MobilePageNav, DesktopPageNav } from './reader/PageNav'
 import {
   DEFAULT_CHAR_PAGE_LENGTH,
-  addPostAnchors,
   citedReferences,
   computePageBreaks,
   extractInlineImages,
@@ -743,10 +742,11 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
             if (postMatch) {
               return <a className="text-orange-500 hover:underline cursor-pointer font-mono text-sm" onClick={e => { e.preventDefault(); const content = contentCacheRef.current; if (!content) return; const idx = content.indexOf(`No.${postMatch[1]}`); if (idx === -1) return; const page = Math.max(1, Math.round((idx / content.length) * totalLocalPages)); goToPage(page); setHighlightedPostId(postMatch[1]) }}>{children}</a>
             }
+            if (href?.startsWith('fn:')) return <sup className="text-amber-600 dark:text-amber-400">{children}</sup>
             return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
           },
         }}
-      >{addPostAnchors(fullContent)}</ReactMarkdown>
+      >{preprocessContent(fullContent)}</ReactMarkdown>
     )
   }, [fullContent, showInlineImages])
 

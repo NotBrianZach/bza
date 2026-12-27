@@ -67,7 +67,7 @@ export function computePageBreaks(text: string, len: number): number[] {
    * pass over the text instead of a search per page.
    */
   const unsplittable: { start: number; end: number }[] = []
-  const linkRe = /!?\[[^\]\n]*\]\([^)\s]*(?:\s+"[^"]*")?\)/g
+  const linkRe = /!?\[[^\]\n]{0,1000}\]\([^)\s]*(?:\s+"[^"]*")?\)/g
   /*
    * Formulas and code listings are the same case. Half a `$$` block is raw TeX
    * on one page, and its closing `$$` then opens a formula on the next that
@@ -330,18 +330,15 @@ function normaliseMath(span: string, content: string, offset: number): string {
   if (span.startsWith('\\(')) return `$${span.slice(2, -2).trim()}$`
   if (!span.startsWith('$$') && !span.startsWith('\\[')) return span
   const tex = span.slice(2, -2).trim()
-  const lineStart = content.lastIndexOf('\n', offset - 1) + 1
-  const before = content.slice(lineStart, offset)
+  // Only near the formula: some imports are one enormous line, and looking for
+  // its start from every formula takes minutes.
+  const near = content.slice(Math.max(0, offset - 1000), offset)
+  const before = near.slice(near.lastIndexOf('\n') + 1)
   if (/^\s*\|/.test(before)) return `$${tex.replace(/\s*\n\s*/g, ' ')}$`
   const prefix = (before.match(/^[ \t>]*(?:[-*+]\s+|\d+[.)]\s+)?/)?.[0] ?? '').replace(/[^>\s]/g, ' ')
-  const after = content.slice(offset + span.length).match(/^[^\n]*/)![0]
+  const after = content.slice(offset + span.length, offset + span.length + 200).match(/^[^\n]*/)![0]
   const lines = ['$$', ...tex.split('\n').map(l => l.replace(/^[ \t>]+/, '')).filter(Boolean), '$$']
   return (before.trim() ? '\n' + prefix : '') + lines.join('\n' + prefix) + (after.trim() ? '\n' + prefix : '')
-}
-
-/** The post-anchor half of `preprocessContent`, for content that needs nothing else. */
-export function addPostAnchors(content: string): string {
-  return content.replace(/\bNo\.(\d+)\b/g, '<span id="post-$1">No.$1</span>')
 }
 
 // ---------------------------------------------------------------------------

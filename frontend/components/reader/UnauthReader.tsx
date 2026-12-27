@@ -162,11 +162,12 @@ export function UnauthReader({
                     </a>
                   )
                 }
+                if (href?.startsWith('fn:')) return <sup className="text-amber-600 dark:text-amber-400">{children}</sup>
                 return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
               },
             }}
           >
-            {fullContent.replace(/\bNo\.(\d+)\b/g, '<span id="post-$1">No.$1</span>')}
+            {preprocessContent(fullContent)}
           </ReactMarkdown>
         </div>
       </div>

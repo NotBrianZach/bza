@@ -51,7 +51,7 @@ import remarkRehype from 'remark-rehype'
 import rehypeRaw from 'rehype-raw'
 import rehypeKatex from 'rehype-katex'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -261,6 +261,15 @@ for (const [name, md, want] of [
   const got = drawn(md, { 1: 'A reference' })
   check(name, got.errors === 0 && Object.entries(want).every(([k, v]) => got[k] === v) && !/[$\\]/.test(got.prose),
     JSON.stringify(got))
+}
+{
+  // The signed-out views once passed the text through a post-anchor helper only,
+  // so \\( \\) reached markdown raw and every formula printed as its source.
+  const views = ['BookReader.tsx', 'reader/AuthReader.tsx', 'reader/UnauthReader.tsx']
+    .map(f => readFileSync(join(FRONTEND, 'components', f), 'utf8')).join('\n')
+  const bodies = [...views.matchAll(/>\s*\{([^{}]*(?:cached|[cC]ontent|getSliceForPage)[^{}]*)\}\s*<\/ReactMarkdown>/g)].map(m => m[1].trim())
+  check('every reader view prepares its text before markdown sees it',
+    bodies.length === 5 && bodies.every(b => b === 'content' || b.startsWith('preprocessContent(')), JSON.stringify(bodies))
 }
 check('prices are not formulas', drawn('It costs $5 on Monday').inline === 0)
 
