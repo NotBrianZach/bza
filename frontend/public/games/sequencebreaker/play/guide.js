@@ -66,7 +66,7 @@ function fieldManual(arg){
  let i=Number(arg)-1
  if(!folios[i]){
   const here=state.foe===1?2:[2,3,4,6].includes(state.foe)?7:[7,8,9].includes(state.foe)?8:9
-  let jump=state.mode==='battle'?btn('manual:'+here,portrait(state.foe)+'<section><b>Facing '+foes[state.foe][0]+'</b><small>'+folios[here-1][1]+'</small></section>','line rivalrow'):''
+  let jump=state.mode==='battle'&&!onStart?btn('manual:'+here,portrait(state.foe)+'<section><b>Facing '+foes[state.foe][0]+'</b><small>'+folios[here-1][1]+'</small></section>','line rivalrow'):''
   let rows=folios.map(([,title],j)=>btn('manual:'+(j+1),'<span>'+String(j+1).padStart(2,'0')+'</span><b>'+title+'</b>','bookrow')).join('')
   return popup('The Keeper’s Field Guide','<div class="vista region3"></div>'+jump+rows+btn('close','Return to the tower','basic full'),'Sequencebreaker · The Last Observatory')
  }

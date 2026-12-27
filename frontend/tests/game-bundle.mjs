@@ -91,5 +91,19 @@ for (const slug of slugs) {
   })
 }
 
+console.log('start screen')
+await check('every hosted game opens on the same start screen', () => {
+  for (const file of ['startscreen.js', 'startscreen.css']) {
+    const copies = slugs.map(s => readFileSync(join(GAMES, s, 'play', file), 'utf8'))
+    assert(copies.every(c => c === copies[0]), `${file} differs between games; copy the newer one to all of them and to their own repositories`)
+  }
+})
+await check('RPG mode draws the same start screen', () => {
+  const script = readFileSync(join(GAMES, 'sequencebreaker', 'play', 'startscreen.js'), 'utf8')
+  const page = readFileSync(fileURLToPath(new URL('../components/games/StartScreen.tsx', import.meta.url)), 'utf8')
+  const missing = [...new Set(script.match(/\bss[A-Z]\w+/g))].filter(c => !new RegExp(`\\b${c}\\b`).test(page))
+  assert.deepEqual(missing, [], 'StartScreen.tsx does not use: ' + missing.join(', '))
+})
+
 if (failed) { console.error(`\n${failed} check(s) failed. This bundle would break the live game.`); process.exit(1) }
 console.log('Hosted games open')

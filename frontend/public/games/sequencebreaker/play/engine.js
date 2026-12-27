@@ -1608,7 +1608,10 @@ const relics={
  ink:['Gold Ink','coin','Gain 10 extra gold and heal 4 HP after each fight.']
 }
 const starter=[ [1,0],[2,1],[3,0],[4,2],[5,1],[7,0],[8,2],[1,1],[2,0],[3,2],[4,1],[5,0],[6,1],[6,0],[7,1],[8,0],[9,2],[10,0]]
-let state,meta={wins:0,best:0,known:[],sound:true}
+const blankMeta=()=>({wins:0,best:0,known:[],sound:true})
+// `onStart` is true while the start screen is up. No save is open then, and
+// `state` is only a placeholder.
+let state,meta=blankMeta(),onStart=false
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=roll(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 // The route map, generated once per run and then navigated.
 //

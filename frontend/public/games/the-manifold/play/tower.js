@@ -2,22 +2,25 @@ import {sigil,illuminateVolume} from './illuminations.js'
 import * as F from './faculty.js'
 import {chapterMark,tale} from './chronicle.js'
 import * as C from './cathedral.js'
+import * as A from './annals.js'
 import {copy,roles} from './engine.js'
 import {levels} from './encounters.js'
 import {volume,camera} from './volume.js'
 import {same,key} from './space.js'
-const saveKey='manifold.cathedral.1'
+import * as S from './slots.js'
 const {alive,foes,floors,position,at,pads}=C
 export function cathedral({openLibrary,btn,portrait,hp,app,flash,tone,exit,faculty}){
  let mortal=false,g,k=0,yaw=0,slice=0,mode='',draft=[],showPads=true,rods=false,hints=true,difficulty=1,backup,stash
- try{backup=JSON.parse(localStorage.getItem(saveKey))}catch{}
+ // Read on entry rather than at construction. The ledger can change between one
+ // visit to the cathedral and the next, and this module is built once.
+ const saveKey=()=>S.key('cathedral')
  const b=(id,label,cl='',off=false,title='')=>btn('v:'+id,label,cl,off,title)
  const heading=()=>`<header>${b('exit','The Manifold','brand')}<div class="kicker">II · The Inverted Cathedral</div>
  <div class="actions">${g?b('home','Chapters','mini'):''}${b('help','Field notes','mini')}</div></header>`
  function save(){
   if(!g||g.page==='start')return
   backup=copy(g)
-  try{localStorage.setItem(saveKey,JSON.stringify(g))}catch{flash('Storage unavailable · keep this tab open')}
+  try{localStorage.setItem(saveKey(),JSON.stringify(g));S.touch()}catch{flash('Storage unavailable · keep this tab open')}
  }
  function reset(){
   draft=[];mode='';k=g?.team?.find(h=>h.hp&&!h.done)?.k??0
@@ -36,6 +39,7 @@ export function cathedral({openLibrary,btn,portrait,hp,app,flash,tone,exit,facul
   return `<main class="wrap short"><h1>Field notes</h1><p>Pick a scholar. Walk up to two steps and use one technique in either order. Select a bright point to walk. Choose a technique to aim. Review expected losses before committing. Undo takes back a plan. A commitment is final.</p>
   ${F.register(g?.band)}<h3>The brass plate</h3><p>A square has three numbers. The first two locate it on a floor. The third is height. Climbing one floor costs one step, anywhere. In the stacked view, a point directly above another has the same first two numbers. Switch to a single floor to inspect it. Select Stack to see everyone again.</p>
   <h3>When the bell rings</h3><p>After all standing scholars commit, the old gold echo hits everyone inside it for 3. Surviving enemies fire in order at their fixed red marks. Guard blocks damage for this round only. Each damaging hit adds one strain. At six, a scholar can walk only one step and loses starting guard on the next reveal. Strain resets. Every survivor recovers one strain between rooms.</p>
+  <h3>Closing ranks</h3><p>A break is not certain. When strain reaches six the cathedral looks at where everyone is standing. With two companions still standing within 2, the scholar <strong>takes hold</strong> instead, and does not lose the step or the guard. Which virtue arrives is decided by that moment, never by a roll. A companion already down makes it <strong>Courageous</strong> · three steps instead of two, and a climb is a step like any other. Otherwise, being at half health or below makes it <strong>Stalwart</strong> · 2 extra guard at reveal, and Brace gives 1 more. A clean break makes it <strong>Focused</strong> · 1 guard at reveal to every companion within 2. A virtue lasts the rest of the descent, and a scholar who holds takes no further strain. Retrying a chamber returns the party as it entered, so a virtue earned in a lost room is not kept.</p>
   <h3>Four corners</h3><p>A tetrahedron is a triangle with a fourth point off its plane. Imagine stretching thread between every pair of scholars. Tetrahedron hits foes on or inside that cage. The Architect must be strictly inside to break his shell. The threads are only a projection. Trust the enclosure indicator.</p>
   <h3>Second chances</h3><p>${g?.band?'At zero HP a scholar dies permanently. Appoint successors between encounters or before retrying. Three damaging hits leave a lasting affliction.':'By default fallen scholars return with 1 HP on victory. Retry restores the party as it entered. Mortal company makes deaths and wounds permanent for that descent.'} Keep four scholars alive until the final shell breaks.</p>
   ${C.names.map((name,i)=>`<article class="entry">${portrait({art:16+i})}<div><strong>${name}</strong><p>${C.laws[i]}</p></div></article>`).join('')}
@@ -54,7 +58,11 @@ export function cathedral({openLibrary,btn,portrait,hp,app,flash,tone,exit,facul
    <small>${faculty()?'Your returning faculty begins at full health.':'Start here with the original faculty, or finish Chapter I to bring your scholars.'} Chapter II has its own skills and save.</small></main>`
  }
  function roster(){
-  return `<aside class="panel supplies"><h3>Field party</h3>${F.register(g.band)}<p>${g.salves} salves · 6 HP each</p>${g.team.map(h=>`<div class="line">${portrait(h)}<div class="grow"><strong>${h.name}</strong>${hp(h)}<small>${h.hp}/${h.max} · ${h.strain} strain</small></div>${b('heal:'+h.k,'Heal','mini',h.hp===h.max||!g.salves)}</div>`).join('')}</aside>`
+  return `<aside class="panel supplies"><h3>Field party</h3>${F.register(g.band)}<p>${g.salves} salves · 6 HP each</p>${g.team.map(h=>{
+   const line=A.latest(h)
+   return `<div class="line">${portrait(h)}<div class="grow"><strong>${h.name}</strong>${hp(h)}<small>${h.hp}/${h.max} · ${h.strain} strain${A.composed(h)?' · ✦ Composed':''}</small></div>${b('heal:'+h.k,'Heal','mini',h.hp===h.max||!g.salves)}</div>`
+    +(line?`<blockquote class="margin"><small>${line.title}</small><p>${line.text}</p></blockquote>`:'')
+  }).join('')}</aside>`
  }
  function map(){
   tale.discover('bell')
@@ -105,9 +113,15 @@ export function cathedral({openLibrary,btn,portrait,hp,app,flash,tone,exit,facul
   const v=plan(),h=v.team[k],future=C.forecast(v),allowed=legal(v),boss=g.id==='vault'
   const suggested=hints&&!mode&&!walked()&&allowed.length?C.suggestion(v,h):null
   const where=t=>floors[t.p[2]]+' '+position(t.p)
+  // A held scholar's strain is zero and stays there, so the readout would be a
+  // permanent "0 strain" that says nothing. Name the virtue in its place, with
+  // its rule on hover, and show the step allowance whenever it is not two.
+  const condition=t=>t.shaken?'1 step':F.virtues[t.response]
+   ?`<span class="brass" title="${F.virtues[t.response]}">✦ ${t.response}${C.steps(t)===3?' · 3 steps':''}</span>`
+   :t.strain+' strain'
   const team=v.team.map(t=>{
    const loss=t.hp-future.team[t.k].hp
-   return b('pick:'+t.k,`${portrait(t)}<div class="grow"><div class="line"><strong>${t.name}</strong>${t.hp}/${t.max}</div><small>${t.role} · ${t.done?'Acted':t.guard+' guard'}</small>${hp(t)}${F.background(t)}<small>${t.hp?where(t):'Fallen'} · ${t.shaken?'1 step':t.strain+' strain'}</small></div>`,'scholar '+(k===t.k?'current':''),!t.hp||t.done)
+   return b('pick:'+t.k,`${portrait(t)}<div class="grow"><div class="line"><strong>${t.name}</strong>${t.hp}/${t.max}</div><small>${t.role} · ${t.done?'Acted':t.guard+' guard'}</small>${hp(t)}${F.background(t)}<small>${t.hp?where(t):'Fallen'} · ${condition(t)}</small></div>`,'scholar '+(k===t.k?'current':''),!t.hp||t.done)
   }).join('')
   const enemies=foes(v).map(e=>{
    const aim=mode&&allowed.some(p=>same(p,e.p))
@@ -154,7 +168,10 @@ export function cathedral({openLibrary,btn,portrait,hp,app,flash,tone,exit,facul
   if(!overlay&&g&&g.page!=='fight'&&F.vacancy(g.band)>=0)page='<main class="wrap short">'+F.roll(g.band,b,portrait,roles)+F.register(g.band)+'</main>'
   app.innerHTML=heading()+page
  }
- function open(){g=null;overlay='';draw();window.scrollTo(0,0)}
+ function open(){
+  try{backup=JSON.parse(localStorage.getItem(saveKey()))}catch{backup=null}
+  g=null;overlay='';draw();window.scrollTo(0,0)
+ }
  function change(){save();reset();draw();window.scrollTo(0,0)}
  function ask(message,accept){
   const dialog=document.createElement('dialog')
@@ -177,7 +194,7 @@ export function cathedral({openLibrary,btn,portrait,hp,app,flash,tone,exit,facul
    if(F.replace(g.band,n)){
     const h=g.team[slot]
     delete h.affliction
-    Object.assign(h,g.band.crew[slot],{hp:h.max,strain:0,guard:0,shaken:false})
+    Object.assign(h,g.band.crew[slot],{hp:h.max,strain:0,guard:0,shaken:false,response:null})
     save();draw()
    }
    return

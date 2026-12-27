@@ -114,13 +114,15 @@ export function illuminateRooms(v,after,k,step,indices){
   const box=field.querySelector('[data-a="folio:tile:'+p.join(',')+'"]')?.getBoundingClientRect()
   return box&&[box.left-bounds.left+box.width/2,box.top-bounds.top+box.height/2]
  }
- const start=v.team[k].p,walk=Array.isArray(step)
+ // The Library addresses scholars by id, so resolve rather than index.
+ const actor=t=>t.team.find(h=>h.id===k)
+ const start=actor(v).p,walk=Array.isArray(step)
  const s=walk?(step[3]!==start[3]?'Cross':'Walk'):step
  let points=walk?[step]:indices.map(j=>v.parts[j])
  if(!points.length)points=after.team.filter((t,i)=>t.hp>v.team[i].hp||t.guard>v.team[i].guard).map(t=>t.p)
  const visible=points.map(center).filter(Boolean)
  let effect=flourish(s,center(start)||visible[0],visible)
  if(s==='Quarter turn')effect=v.parts.map((p,i)=>flourish(s,center(p),[center(after.parts[i])].filter(Boolean))).join('')
- if(v.seal&&!after.seal)effect+=flourish('Seal',center(after.team[k].p),after.team.map(t=>center(t.p)).filter(Boolean))
+ if(v.seal&&!after.seal)effect+=flourish('Seal',center(actor(after).p),after.team.map(t=>center(t.p)).filter(Boolean))
  mount(field,`<svg aria-hidden="true" class="roomCast" viewBox="0 0 ${bounds.width} ${bounds.height}">${effect}</svg>`)
 }

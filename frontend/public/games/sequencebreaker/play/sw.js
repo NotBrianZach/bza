@@ -23,7 +23,7 @@
 // first play instead: whatever you have listened to is offline, and the rest
 // falls back to silence rather than to an error. music.js already treats a failed
 // load as "no track", so this needs no cooperation from it.
-const VERSION = 'sequencebreaker-v8'
+const VERSION = 'sequencebreaker-v9'
 
 // Every cache this worker is allowed to delete, and nothing else.
 //
@@ -48,6 +48,7 @@ const OWNED = /^sequencebreaker-/
 // aireadalong.com, the repository root when served locally.
 const SHELL = [
   './',
+  './startscreen.css',
   './style.css',
   './manifest.webmanifest',
   './engine.js',
@@ -61,6 +62,8 @@ const SHELL = [
   './guide.js',
   './melody.js',
   './music.js',
+  './startscreen.js',
+  './saves.js',
   './game.js',
   './valley.webp',
   './actors.webp',

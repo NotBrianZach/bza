@@ -28,6 +28,7 @@ import RpnCalculator from '@/components/concepts/RpnCalculator'
 import SocraticWalk from '@/components/concepts/SocraticWalk'
 import ProbePanel from '@/components/concepts/ProbePanel'
 import Scratchpad, { type ScratchpadHandle } from '@/components/concepts/Scratchpad'
+import { openSave } from '@/lib/games/rpgSave'
 import TraversalMap, { type TraversalView } from '@/components/concepts/TraversalMap'
 
 export const dynamic = 'force-dynamic'
@@ -489,7 +490,7 @@ export default function LearnPage() {
     const mine = ++newestLoad.current
     setLoading(true)
     try {
-      const query = subject ? `?size=8&subject=${encodeURIComponent(subject)}` : '?size=8'
+      const query = `?size=8&save=${openSave()}` + (subject ? `&subject=${encodeURIComponent(subject)}` : '')
       const response = await authedFetch(`/api/learn/session${query}`)
       const data = (await response.json()) as SessionResponse
       if (mine === newestLoad.current) setState(data)

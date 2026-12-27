@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Loader2, Sigma } from 'lucide-react'
+import { openSave } from '@/lib/games/rpgSave'
 import { authedFetch } from '@/lib/authedFetch'
 
 /**
@@ -57,7 +58,7 @@ export default function MathPracticeSection({
     setLoading(true)
     // size=1 rather than the page's 8. This strip reports counts, and assembling
     // eight tasks costs the scheduler work whose result is then thrown away.
-    authedFetch('/api/learn/session?size=1')
+    authedFetch(`/api/learn/session?size=1&save=${openSave()}`)
       .then(r => r.json())
       .then((d: SessionPeek) => { if (!cancelled) setPeek(d) })
       .catch(() => { if (!cancelled) setPeek({ error: 'unavailable' }) })

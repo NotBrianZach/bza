@@ -1,17 +1,46 @@
 const $=id=>document.getElementById(id)
-const game=$('game'),modal=$('modal'),storeKey='breaker.v1'
-let chosen=[],op='',busy=false,toastTimer,audio,undo=null,viewList=[],saved=true
+const game=$('game'),modal=$('modal')
+let chosen=[],op='',busy=false,toastTimer,audio,undo=null,viewList=[],saved=true,slot=0
 const suits=['sword','shield','fire'],suitnames=['Sword','Shield','Flame']
 // One stream per UTC day, so everyone gets the same climb without a server.
 const dayKey=()=>new Date().toISOString().slice(0,10)
 const dailySeed=()=>seedOf('sequencebreaker/'+dayKey())
 const gradeSummary=t=>[['Numbers',0],['Δ Transform',1],['Index',2],['Atlas',2]].map(([x,need])=>(t>=need?'✓ ':'· ')+x).join('  ')
-function save(){try{localStorage.setItem(storeKey,JSON.stringify({state,meta}))}catch{saved=false}}
-try{let data=JSON.parse(localStorage.getItem(storeKey));if(data?.state){state=data.state;meta=data.meta}}catch{saved=false}
-const firstVisit=!state
-if(firstVisit)newGame(false,'',null,7,'normal',true)
-migrate()
-pendingLevel=state.journey?.mode||'normal'
+function save(){
+ // A run still choosing its scholar has nothing in it, so its save stays empty.
+ let open=!onStart&&!state.planning
+ try{
+  localStorage.setItem(OPTION_KEY,JSON.stringify(optionsOf(meta)))
+  if(open)localStorage.setItem(saveKey(slot),JSON.stringify({state,meta,at:Date.now()}))
+ }catch{saved=false;if(open)held[slot]={state,meta}}
+}
+function blankRun(){meta={...blankMeta(),...readOptions()};newGame(false,'',null,7,'normal',true);migrate()}
+function openStart(){
+ save();close();score.leave();resetSelection()
+ onStart=true;blankRun();render()
+}
+function openSlot(n){
+ let data=readSave(n)
+ try{
+  blankRun()
+  if(data?.state){state=data.state;meta={...data.meta,...readOptions()};migrate()}
+  slot=n;onStart=false;pendingLevel=state.journey?.mode||'normal'
+  pendingTier=1;pendingSeed=0;pendingLesson=null;pendingAsc=0;pendingJob=1
+  close();resetSelection();score.fresh();render()
+ }catch(e){
+  console.error(e);onStart=true;blankRun();render();return toast('That save could not be opened.')
+ }
+ if(state.mode==='battle'&&state.job==null){if(state.journey&&!state.castsMade)planRun();else school()}
+}
+function start(){
+ return startScreen({name:'Sequencebreaker',lead:'A card game about integer sequences',attr:'data-cmd',
+  saves:range(SAVES,i=>saveRow(i-1)),settings:'settings',guide:'manual:0',
+  warning:saved?'':'This browser is not storing progress. Keep this tab open.'})
+}
+function confirmWipe(n){
+ let row=saveRow(n)
+ popup('Erase save '+(n+1)+'?','<p>'+[row.title,row.detail].filter(Boolean).join(' · ')+'</p><p>This also erases its wins, unlocks and records.</p><div class="choices">'+btn('close','Cancel','basic')+btn('burn:'+n,'Erase','primary')+'</div>')
+}
 function sfx(notes,d=.11,type='sine'){
  if(!meta.sound||meta.effects===false)return
  try{
@@ -28,7 +57,7 @@ function toast(str,ms=2500){let el=$('toast');el.innerHTML=str;el.className='sho
 function btn(cmd,label,cl='',title='',disabled=false){return `<button class="${cl}" data-cmd="${cmd}" ${title?'aria-label="'+title+'" title="'+title+'"':''} ${disabled?'disabled':''}>${label}</button>`}
 function head(){
  let s=state
- return `<header><div class="left"><span class="title">${icon('logo')}Sequencebreaker</span><span class="gold" title="Gold to spend between battles">${icon('coin')} ${s.gold}</span></div>
+ return `<header><div class="left">${btn('start',icon('logo')+'Sequencebreaker','title','Saved games')}<span class="gold" title="Gold to spend between battles">${icon('coin')} ${s.gold}</span></div>
  ${btn('map','<span>'+(s.journey?'<span class="levelname">'+levelName()+' · </span>':s.hard?'Hard · ':'')+'Floor '+s.floor+' <em>/ '+finalFloor()+'</em></span><div class="track">'+range(finalFloor(),i=>'<i class="'+(i===s.floor?'current':i<s.floor?'done':'')+'">'+(i===finalFloor()?icon('crown'):'')+'</i>').join('')+'</div>','progress','View route')}
  <nav>${canLink()?btn('atlas',icon('map')+'<span>Atlas</span>','codex atlasnav','Link atlas'):''}${btn('codex',icon('book')+'<span>Codex</span>','codex','Sequence codex and rules')}${btn('deck',icon('deck'),'navicon','Deck and relics')}${btn('sound',icon(meta.sound?'sound':'mute'),'navicon',meta.sound?'Mute sound':'Enable sound')}${btn('settings',icon('settings'),'navicon','Settings')}</nav></header>`
 }
@@ -92,8 +121,10 @@ function keepFocus(redraw){
  if(back&&!back.disabled)back.focus({preventScroll:true})
 }
 function swap(sel,html){let el=game.querySelector(sel);if(el)el.outerHTML=html}
+function refreshHead(){let el=game.querySelector('header');if(el)el.outerHTML=head()}
 function render(){
  save();score.sync()
+ if(onStart){game.classList.remove('journey');game.innerHTML=start();return}
  game.classList.toggle('journey',!!state.journey&&state.mode==='battle')
  keepFocus(()=>{game.innerHTML=head()+scene()+goalBar()+lensBar()+panel()})
  if(state.mode!=='battle')stage()
@@ -140,9 +171,10 @@ function deck(k){
  popup(all?'Your deck':k==='draw'?'Draw pile':'Discard pile',(cards.length?list(cards):'<p>This pile is empty.</p>')+(all?'<h3>Relics</h3>'+(s.relics.map(r=>'<div class="line item">'+relic(r)+'</div>').join('')||'<p>Defeat a foe to draft your first relic.</p>'):'<p>Cards are shown in numerical order.</p>'),cards.length+' cards')
 }
 function settings(){
+ if(onStart)return popup('Settings','<div class="choices">'+btn('toggle',icon(meta.sound?'sound':'mute')+' All sound '+(meta.sound?'on':'off'),'basic')+'</div><h3>Soundtrack</h3>'+score.controls()+btn('jukebox','♫ Music box · 10 themes','basic full'),'Shared by all three saves')
  popup('Settings',`<p>${saved?'Your run saves automatically in this browser.':'Storage unavailable. Keep this tab open to continue.'}</p>
  <div class="ledger"><b>${grades[grade()][0]}</b><span>${gradeSummary(grade())}</span></div>
- ${state.seed?'<div class="ledger"><b>Seed '+seedCode(state.seed)+'</b><span>'+(state.seed===dailySeed()?'Today\u2019s daily challenge':'Shared seed')+'</span></div>':''}${preparedNote()?'<div class="ledger"><b>Prepared this run</b><span>'+preparedNote()+'</span></div>':''}<div class="choices">${btn('journal','Field journal','basic')}${btn('scholar','Scholar','basic')}${btn('toggle',icon(meta.sound?'sound':'mute')+' All sound '+(meta.sound?'on':'off'),'basic')}${btn('codex',icon('book')+' Rules & codex','basic')}${btn('bestiary','Bestiary','basic')}${btn('restart','New run','basic')}</div>${btn('manual:0','The Keeper’s Field Guide','basic full')}<h3>Soundtrack</h3>${score.controls()}${btn('jukebox','♫ Music box · 10 themes','basic full')}`,'Best floor '+meta.best+' · '+meta.wins+' victories')
+ ${state.seed?'<div class="ledger"><b>Seed '+seedCode(state.seed)+'</b><span>'+(state.seed===dailySeed()?'Today\u2019s daily challenge':'Shared seed')+'</span></div>':''}${preparedNote()?'<div class="ledger"><b>Prepared this run</b><span>'+preparedNote()+'</span></div>':''}<div class="choices">${btn('journal','Field journal','basic')}${btn('scholar','Scholar','basic')}${btn('toggle',icon(meta.sound?'sound':'mute')+' All sound '+(meta.sound?'on':'off'),'basic')}${btn('codex',icon('book')+' Rules & codex','basic')}${btn('bestiary','Bestiary','basic')}${btn('restart','New run','basic')}${btn('start','Saved games','basic')}</div>${btn('manual:0','The Keeper’s Field Guide','basic full')}<h3>Soundtrack</h3>${score.controls()}${btn('jukebox','♫ Music box · 10 themes','basic full')}`,'Best floor '+meta.best+' · '+meta.wins+' victories')
 }
 function setup(){planRun()}
 function stage(){
@@ -237,6 +269,10 @@ const ANY_COMMANDS={
  profile:(a,id)=>profile(id),
  foelesson:(a,id)=>{origin='codex';lesson(id)},
  settings:()=>settings(),
+ start:()=>openStart(),
+ slot:(a,id)=>openSlot(id),
+ wipe:(a,id)=>confirmWipe(id),
+ burn:(a,id)=>{eraseSave(id);close();render()},
  enemy:()=>enemyInfo(),
  counterpick:arg=>{chosen=arg.split(',').map(Number);op='';close();update()},
  align:(arg,id,cmd)=>{
@@ -305,7 +341,7 @@ const CAST_COMMANDS={
 }
 function toggleSound(reopen){
  meta.sound=!meta.sound;score.sync();save()
- game.querySelector('header').outerHTML=head();sfx([523,659])
+ refreshHead();sfx([523,659])
  if(reopen)settings()
 }
 function applyOrArm(k){
@@ -338,7 +374,7 @@ document.addEventListener('click',e=>{
 })
 modal.addEventListener('cancel',e=>{e.preventDefault();if(modal.querySelector('.x'))action('close')})
 document.addEventListener('keydown',e=>{
- if(modal.open||e.repeat||busy||e.ctrlKey||e.metaKey||e.altKey)return
+ if(onStart||modal.open||e.repeat||busy||e.ctrlKey||e.metaKey||e.altKey)return
  let k=e.key.toLowerCase(),c=state.hand[Number(k)-1]
  if(c)action('card:'+c.id)
  if(k==='enter'&&document.activeElement.tagName==='BUTTON')return
@@ -347,5 +383,6 @@ document.addEventListener('keydown',e=>{
  if(cmd==='atlas'&&!canLink())cmd=null
  if(cmd){e.preventDefault();action(cmd)}
 })
+onStart=true
+blankRun()
 render()
-if(state.mode==='battle'&&state.job==null){if(state.journey&&!state.castsMade)planRun();else school()}

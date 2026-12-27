@@ -128,7 +128,7 @@ function planRun(){
  let start=btn('begin','Start as '+scholars[pendingJob][0],'primary full')
  let boons=preparations()
  let warn=fresh||['won','lost'].includes(s.mode)?'':'<small class="prize">Starting a new expedition replaces your current run.</small>'
- popup('Choose your scholar','<h3>Complexity</h3>'+complexityPicker()+'<h3>Difficulty</h3>'+difficultyPicker()+extreme+replay+ascensionPicker()+seedPicker()+lessonSummary()+'<h3>Scholar</h3>'+scholarOptions(true)+boons+warn+start,'Seven floors · Two specializations · Two bosses at the top',fresh)
+ popup('Choose your scholar','<h3>Complexity</h3>'+complexityPicker()+'<h3>Difficulty</h3>'+difficultyPicker()+extreme+replay+ascensionPicker()+seedPicker()+lessonSummary()+'<h3>Scholar</h3>'+scholarOptions(true)+boons+warn+start+(fresh?btn('start','Saved games','basic full'):''),'Seven floors · Two specializations · Two bosses at the top',fresh)
  modal.scrollTop=scroll
 }
 // What the end-of-run screen says about the ladder. Read AFTER `recordAscent`

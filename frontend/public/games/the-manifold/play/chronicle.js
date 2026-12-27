@@ -1,5 +1,6 @@
 // The journal is shared by the three campaigns. Its keys are story events,
 // independent of combat saves, party composition, retries and practice.
+import * as S from './slots.js'
 const entries={
  supper:[0,'The fifth place','The kitchen ledger','Four scholars came down to supper on the night the eastern stair fell. Cook laid five places. When I went to clear the spare bowl, someone had eaten the broth and picked out every onion.','By morning the faculty of medicine had vanished. In the west window, a finger had traced a little stair in the frost. Beneath it, two words. “Count again.”'],
  chalk:[0,'The answer','On the back of a slate','We drew a line. A heartbeat later, a hand we could not see drew it again. I tapped the slate twice. Two taps came back, then three more.','I knew that knock once.'],
@@ -90,7 +91,11 @@ export const tale=journal(local)
 function loadChapter(key){
  try{return JSON.parse(local?.getItem(key))}catch{return null}
 }
-tale.recover(loadChapter('manifold.chapter1.1'),loadChapter('manifold.cathedral.1'),loadChapter('manifold.library.1'))
+// Every ledger, not just the open one. The Chronicle is the reader's, not the
+// party's, so a page found in the third ledger stays found while the first is
+// open — and erasing one ledger does not take its pages with it.
+for(let slot=0;slot<S.count;slot++)
+ tale.recover(...S.parts.map(which=>loadChapter(S.keyFor(slot,which))))
 export function chapterMark(i){
  const drawing=[
   'M30 9 9 46H51ZM30 9V46M9 46 40.5 27.5M51 46 19.5 27.5',

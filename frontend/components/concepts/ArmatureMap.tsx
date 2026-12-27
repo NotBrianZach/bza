@@ -116,7 +116,9 @@ interface TraverseResponse {
   error?: string
 }
 
-export default function ArmatureMap({ onBrowse, onPractise, onTakeWork, journey, openings, onTravelled }: {
+export default function ArmatureMap({ onBrowse, onPractise, onTakeWork, journey, openings, onTravelled, save = 1 }: {
+  /** Which RPG save is being played. */
+  save?: number
   /**
    * Look at a region's mathematics — the mapped area, in the concept graph.
    *
@@ -254,7 +256,7 @@ export default function ArmatureMap({ onBrowse, onPractise, onTakeWork, journey,
       const response = await authedFetch('/api/learn/traverse', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ ...body, save }),
       })
       const data = (await response.json()) as TraverseResponse
       setLast(data)
@@ -292,7 +294,7 @@ export default function ArmatureMap({ onBrowse, onPractise, onTakeWork, journey,
     } finally {
       setBusy(false)
     }
-  }, [busy, onTravelled, hereRegion, visitedNames, narrate])
+  }, [busy, onTravelled, hereRegion, visitedNames, narrate, save])
 
   return (
     <div className='space-y-3'>
@@ -479,6 +481,7 @@ export default function ArmatureMap({ onBrowse, onPractise, onTakeWork, journey,
         return standing
           ? (
             <TablePanel
+              save={save}
               region={standing}
               held={(journey.route ?? []).map(r => r.conceptName)}
             />

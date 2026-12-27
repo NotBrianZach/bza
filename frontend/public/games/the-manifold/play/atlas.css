@@ -20,6 +20,8 @@
 .aBar h2{margin:0;font-size:2.2rem}
 .aBrief{color:#f5e9cc;background:#15212ad9;border-left:3px solid var(--gold);padding:9px 13px;margin:12px 0;font-size:1.07rem}
 .aBrief strong{color:var(--gold);margin-right:9px}
+.aVeil{color:#cfe0df;background:#131d26b3;border-left:3px solid #6f93a8;padding:7px 13px;margin:-6px 0 12px;font-size:.97rem}
+.aVeil strong{color:#9dc0d2;margin-right:9px}
 .aLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(215px,23%);gap:12px}
 .aTable{padding:10px;min-width:0;display:grid;align-content:center}
 .atlasBoards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1vw;justify-content:center}
@@ -61,7 +63,7 @@
 }
 @media(max-width:650px){
  .aBar h2{font-size:1.65rem}.aHead{margin-bottom:8px;padding:6px 0}.aHead .mini,.aFloors .mini{padding:4px 7px}
- .aBrief,.aHint{font-size:.93rem}.aBrief{padding:6px;margin:6px 0}
+ .aBrief,.aHint,.aVeil{font-size:.93rem}.aBrief{padding:6px;margin:6px 0}.aVeil{padding:5px 6px;margin:-4px 0 6px}
  .aLayout{gap:6px}.aTable,.aKeys{padding:6px}.wTitle{font-size:1.16rem}.wTitle small,.aWorld small{font-size:.7rem}
  .aParty{gap:3px}.aParty button{font-size:.78rem;padding:4px}.aParty small{font-size:.69rem}
  .aLegend{font-size:.76rem}.atlasBoards{gap:4px}.aWorld{padding:2px}

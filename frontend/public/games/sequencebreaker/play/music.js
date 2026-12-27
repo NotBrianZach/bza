@@ -19,6 +19,7 @@ const score=(()=>{
  const ending=k=>k==='won'||k==='lost'
  const level=()=>meta.musicVolume??35
  function cue(s){
+  if(onStart)return 'rest'
   if(ending(s.mode))return s.mode
   if(s.mode!=='battle')return 'rest'
   return ({5:'king',10:'meridian',11:'serpent'})[s.foe]||['garden','forest','city','stars'][chapter(s.floor)]
@@ -167,7 +168,7 @@ const score=(()=>{
    }
   }
   failed='';sync();save()
-  game.querySelector('header').outerHTML=head()
+  refreshHead()
   if(document.getElementById('tracklist'))player()
   else settings()
   return true

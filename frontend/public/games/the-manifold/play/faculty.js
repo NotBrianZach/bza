@@ -15,10 +15,10 @@ export const burdens={
 }
 // The other side of a break. Afflictions are what reaching six strain does to a
 // scholar standing alone; these are what it does to one whose companions had
-// already closed ranks. Nothing here is rolled for — engine.tempered reads the
-// party's shape at the moment of the break and names exactly one of them, which
-// is the point: the geometry that is already the combat mechanic is also what
-// decides whether breaking ruins a scholar or tempers them.
+// already closed ranks. Nothing here is rolled for — each chapter's `tempered`
+// reads the party's shape at the moment of the break and names exactly one of
+// them, which is the point: the geometry that is already the combat mechanic is
+// also what decides whether breaking ruins a scholar or tempers them.
 //
 // Deliberately NOT a cure. A virtue is taken INSTEAD of this expedition's
 // affliction; it does not clear one carried in from an earlier week. That still
@@ -27,6 +27,21 @@ export const virtues={
  Stalwart:'2 extra guard at reveal. Brace gives 1 more.',
  Courageous:'Three steps instead of two, and healing from others arrives whole.',
  Focused:'1 guard at reveal to every companion within 2.'
+}
+// Which virtue a break earns, given the three facts a chapter has to measure for
+// itself. The measuring genuinely differs and has to: the Academy counts `dist`
+// across a flat board, the Cathedral counts squared distance through a lattice
+// where climbing a floor is a step. But the ORDER is one statement about what
+// the game values, so it lives here once instead of being restated per chapter
+// and drifting the first time one of them is tuned.
+//
+// The order is urgency, not value: a companion already down outranks your own
+// wounds, and both outrank a clean break.
+export function virtue({ranked,fallen,hurt}){
+ if(!ranked)return null
+ if(fallen)return 'Courageous'
+ if(hurt)return 'Stalwart'
+ return 'Focused'
 }
 export const types=Object.keys(gifts)
 export const legacy=h=>h.trait||['Resolute','Devoted','Defiant','Resolute','Watchful','Patient','Vigilant','Devoted'][h.id%8]
@@ -49,7 +64,9 @@ export function spirit(h,round,fallen){
 // between — the old ternary could only ever report one of them.
 export const brace=(h,n)=>n-(h.affliction==='Tremor'?2:h.affliction==='Nightmares'?1:0)+(h.response==='Stalwart'?1:0)
 export function scar(h,kind){
- if(!h.affliction)h.affliction=kind
+ // Counted separately from `affliction`, which a Chapel cure clears. Having
+ // once been afflicted is not undone by being treated for it.
+ if(!h.affliction){h.affliction=kind;h.scarred=(h.scarred||0)+1}
 }
 export function applicant(serial,k,n,week=1){
  const names=[['Mira','Bram','Signe','Vesper'],['Idris','Hilde','Lucan','Lin']]
@@ -67,14 +84,17 @@ export function join(g,band){
  for(const h of g.team){
   const member=g.band.crew[h.k]
   if(!member)continue
-  if(h.name!==member.name){h.hp=h.max;h.strain=0;h.shaken=false;delete h.affliction}
+  // A different name in this chair is a different person. They arrive whole,
+  // which also means they do not inherit the virtue the scholar they replaced
+  // earned by holding — a successor has not stood in anyone's rank yet.
+  if(h.name!==member.name){h.hp=h.max;h.strain=0;h.shaken=false;delete h.affliction;delete h.response}
   Object.assign(h,member)
   if(g.state==='play')spirit(h,g.round,false)
  }
 }
 export function bury(g,h,room){
  const band=g.band
- if(!band||h.k===4||!band.crew[h.k])return
+ if(!band||h.witness||!band.crew[h.k])return
  band.graves.unshift({...band.crew[h.k],room,round:g.round})
  band.crew[h.k]=null
 }

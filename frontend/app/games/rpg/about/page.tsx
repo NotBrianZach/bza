@@ -217,7 +217,8 @@ export default function AboutRpgModePage() {
 
         <h2>What is saved</h2>
         <p>
-          Your journey and your practice results are saved to your account. Your character and the
+          There are three saves, each with its own journey, character and story. Your journeys and
+          your practice results are saved to your account, and practice counts in every save. Your character and the
           story so far are saved only in the browser you played in.
         </p>
 

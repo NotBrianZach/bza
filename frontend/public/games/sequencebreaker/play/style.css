@@ -661,3 +661,6 @@ dialog h2,.line section,.nums{overflow-wrap:anywhere}
    none on buttons. */
 .resultblock{font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;overflow-x:auto;
  margin:14px 0;padding:13px 15px;background:#1b162b;border:1px solid #574966;color:#efe6ff;user-select:text}
+
+/* The start screen. Its layout is in startscreen.css, shared with the other games. */
+.ss{--ss-back:linear-gradient(#0c091f8c,#0c091fd9),url(valley.webp);--ss-panel:#1b192ef2;--ss-edge:#d3a86566;--ss-accent:var(--gold);--ss-dim:var(--muted)}

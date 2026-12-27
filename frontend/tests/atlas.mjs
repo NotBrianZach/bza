@@ -18067,8 +18067,8 @@ const JOURNEY_ROUTES = [
 const journeySources = JOURNEY_ROUTES.map(p => ({ p, text: readFileSync(join(FRONTEND, p), 'utf8') }))
 
 t('both journey routes load it through loadJourney',
-  journeySources.every(s => /loadJourney\(userId\)/.test(s.text)),
-  journeySources.filter(s => !/loadJourney\(userId\)/.test(s.text)).map(s => s.p).join(', '))
+  journeySources.every(s => /loadJourney\(userId, save\)/.test(s.text)),
+  journeySources.filter(s => !/loadJourney\(userId, save\)/.test(s.text)).map(s => s.p).join(', '))
 
 /* Calling loadTraversal directly is how the adoption gets skipped. The shared
    loader is the only caller that should name it.

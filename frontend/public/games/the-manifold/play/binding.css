@@ -27,12 +27,24 @@ button.gateway:hover:not(:disabled),.gateway:focus-visible,.aList button:hover:n
 .gateway:hover .chapterMark,.gateway:focus-visible .chapterMark{transform:scale(1.13)}
 .gateway:hover>i,.gateway:focus-visible>i{transform:translateX(7px)}
 .gate1 .chapterMark{color:#a5d4ce}.gate2 .chapterMark{color:#b7c9ed}
+.shelfmark{margin:0 auto 1vh}
+.shelfmark .mini{background:none;border:0;color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:.72rem}
+.shelfmark .mini:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
 .margins{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin-top:2vh}
 button.tome{font:1.28rem Book;min-height:35px;color:#d1c8b5;padding:6px}
 button.tome:nth-child(-n+2){color:#ffdb9e;font-size:1.47rem}
 button.tome .icon{width:19px;height:19px}
 button.tome:hover:not(:disabled){color:white;background:none;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:5px}
 body:is(.still) *{animation:none!important;transition:none!important}
+/* A margin note sits beside a scholar's numbers, in their hand rather than the
+   Academy's: italic, indented, quieter than the statistics above it. */
+.margin{margin:10px 0 4px;padding:2px 0 2px 14px;border-left:1px solid var(--filigree)}
+.margin small{display:block;font:normal .66rem/1.4 Text;letter-spacing:.17em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.margin p{font:italic 1rem/1.45 Georgia,serif;color:#dcd0b8;text-wrap:pretty;margin:0}
+.margin .mini{margin-top:6px}
+.margin.none{font:italic .92rem/1.4 Georgia,serif;color:#9d947f;border-left-style:dotted}
+.obit .margin{margin-top:8px}
+.obit .margin p{font-size:.95rem;color:#cfc3ab}
 .fragment{margin:18px auto;text-align:center;max-width:66ch;padding:5px 12px 10px}
 .fragment p,.aPanel .fragment p{font:normal 1.1rem/1.5 Georgia,serif;color:#ebdfc7;text-wrap:pretty;margin:.6em 0}
 .scribe{margin:12px 0 6px;letter-spacing:.19em}
@@ -109,3 +121,5 @@ dialog#modal.readingDesk{width:min(94vw,680px);padding:12px;background:#0a171a}
 .bookmarks .mini.active{border-color:var(--leaf);background:#c69d5124}
 .pagesFound{color:var(--leaf);font-size:.8rem;border:1px solid var(--filigree);border-radius:50%;min-width:22px;line-height:20px}
 @media(max-width:460px){.margins{gap:0}.margins .tome{gap:5px}.bookmarks{gap:0}.bookmarks .mini{padding:4px 6px;font-size:.8rem}}
+/* The start screen. Its layout is in startscreen.css, shared with the other games. */
+.ss{--ss-panel:#08171cf0;--ss-edge:var(--edge);--ss-accent:var(--gold);--ss-dim:var(--dim);--ss-text:var(--cream);--ss-display:Book,Georgia,serif;--ss-body:Text,sans-serif}

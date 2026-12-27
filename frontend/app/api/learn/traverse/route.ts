@@ -4,17 +4,19 @@ import { composeAtlas } from '@/lib/concepts/atlas'
 import { ONTOLOGIES, RATIONAL_EXPRESSIONS } from '@/lib/concepts/ontology'
 import { conceptById, prerequisitesOf } from '@/lib/concepts/registry'
 import { conceptStrength, MASTERY_FLOOR, type StrengthTable } from '@/lib/concepts/scheduling'
-import { JOURNEY_KEY, loadJourney, loadStrengths, saveTraversal } from '@/lib/concepts/store'
+import { journeyKey, loadJourney, loadStrengths, saveTraversal } from '@/lib/concepts/store'
 import {
   arrive, frontier, offerKey, openingDoors, traversalProgress, unmetPrerequisites,
   type TraversalWorld,
 } from '@/lib/concepts/traversal'
+import { parseSave } from '@/lib/games/rpgSave'
 
 /**
  * Walk the concept graph. `navigation`, with the doors being prerequisites.
  *
  * POST { start: conceptId }    the opening move only, and only to a root
  * POST { offer: conceptId }    offer a key you hold; the graph picks the door
+ * Either takes `save`, 1 to 3, for which journey moves. Absent means 1.
  *
  * THE REFUSAL IS THE REPLY. In the connection engine a checked scope is relaxed
  * at salvage, because a guarantee that every legal turn carries a real reply
@@ -119,7 +121,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Body must be JSON' }, { status: 400 })
   }
 
-  const subjectId = JOURNEY_KEY
+  const save = parseSave(body.save)
+  if (save === null) return NextResponse.json({ error: 'No such save' }, { status: 400 })
+  const subjectId = journeyKey(save)
   const now = new Date().toISOString()
 
   let world: TraversalWorld
@@ -130,7 +134,7 @@ export async function POST(req: NextRequest) {
        these two cannot drift — they did, and the symptom was being offered a
        landfall and then told the journey had already started. */
     const [loadedWorld, loaded] = await Promise.all([
-      loadJourney(userId),
+      loadJourney(userId, save),
       loadStrengths(userId),
     ])
     world = loadedWorld

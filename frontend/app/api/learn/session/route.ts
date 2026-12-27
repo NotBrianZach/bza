@@ -9,6 +9,7 @@ import { assemble, summarise } from '@/lib/concepts/scheduling'
 import { liveClaims, loadJourney, loadStrengths, pendingReviewCount } from '@/lib/concepts/store'
 import { frontier, openingDoors, traversalProgress } from '@/lib/concepts/traversal'
 import { verifierConfig } from '@/lib/concepts/verify'
+import { parseSave } from '@/lib/games/rpgSave'
 
 /**
  * One practice set, plus enough state for the page to explain itself.
@@ -24,7 +25,7 @@ import { verifierConfig } from '@/lib/concepts/verify'
  * that before they spend twenty minutes on a set that cannot be marked — not
  * discover it one ruling at a time.
  *
- * GET /api/learn/session?size=8
+ * GET /api/learn/session?size=8&save=2      `save` is the RPG journey, 1 by default
  */
 
 export const dynamic = 'force-dynamic'
@@ -73,6 +74,8 @@ export async function GET(req: NextRequest) {
   const requested = Number(req.nextUrl.searchParams.get('size') ?? 8)
   const size = Number.isFinite(requested) ? Math.max(1, Math.min(Math.trunc(requested), 20)) : 8
   const now = new Date().toISOString()
+  const save = parseSave(req.nextUrl.searchParams.get('save'))
+  if (save === null) return NextResponse.json({ error: 'No such save' }, { status: 400 })
 
   /**
    * Which subject to practise. The build ships two, and without this parameter
@@ -103,7 +106,7 @@ export async function GET(req: NextRequest) {
   try {
     ;[strengths, world, awaitingReview] = await Promise.all([
       loadStrengths(userId),
-      loadJourney(userId),
+      loadJourney(userId, save),
       // Counted here so the tab can carry a badge. A review queue nobody can see
       // the size of is a review queue nobody works, and the rows in it are the
       // engine's own failures — the most informative ones in the table.
@@ -209,6 +212,8 @@ export async function GET(req: NextRequest) {
      * asked.
      */
     traversal: {
+      /** Which save this is, so a move from the page goes back to the same one. */
+      save,
       ...traversalProgress(TRAVERSAL_ONTOLOGY, world),
       here: world.here,
       hereName: world.here ? wideName(world.here) : null,

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Dices, Hammer, Hourglass, Loader2, RotateCcw, Send, User } from 'lucide-react'
+import { characterKey, storyKey } from '@/lib/games/rpgSave'
 import { authedFetch } from '@/lib/authedFetch'
 import type { PlacedRegion } from '@/lib/concepts/armature'
 import { openStake, type TableTurn } from '@/lib/concepts/narrate'
@@ -60,17 +61,13 @@ import {
 
 const MAX_TURNS = 40
 
-function storageKey(regionId: string) { return `bza-table-${regionId}` }
-
-function loadLog(regionId: string): TableTurn[] {
+function loadLog(save: number, regionId: string): TableTurn[] {
   try {
-    const raw = localStorage.getItem(storageKey(regionId))
+    const raw = localStorage.getItem(storyKey(save, regionId))
     const parsed = raw ? JSON.parse(raw) : []
     return Array.isArray(parsed) ? parsed.slice(-MAX_TURNS) : []
   } catch { return [] }
 }
-
-const CHARACTER_KEY = 'bza-table-character'
 
 /**
  * A stored character, merged onto the defaults.
@@ -83,9 +80,9 @@ const CHARACTER_KEY = 'bza-table-character'
  * data written by an older version of the code, and that is exactly the claim
  * nobody is in a position to make.
  */
-function loadCharacter(): Character {
+function loadCharacter(save: number): Character {
   try {
-    const raw = localStorage.getItem(CHARACTER_KEY)
+    const raw = localStorage.getItem(characterKey(save))
     const parsed = raw ? JSON.parse(raw) : null
     if (parsed && typeof parsed === 'object') {
       return {
@@ -134,7 +131,9 @@ function closeStake(
       : t))
 }
 
-export default function TablePanel({ region, held }: {
+export default function TablePanel({ save, region, held }: {
+  /** Which RPG save. Its character and scenes are kept apart from the others'. */
+  save: number
   region: PlacedRegion
   /** Concept names the player has reached. Flavour on the sheet — see the route. */
   held: string[]
@@ -151,23 +150,23 @@ export default function TablePanel({ region, held }: {
   const endRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
-    const loaded = loadCharacter()
+    const loaded = loadCharacter(save)
     setCharacter(loaded)
     if (!isMade(loaded)) setSheetOpen(true)
-  }, [])
-  useEffect(() => { setLog(loadLog(region.id)) }, [region.id])
+  }, [save])
+  useEffect(() => { setLog(loadLog(save, region.id)) }, [save, region.id])
   useEffect(() => { endRef.current?.scrollIntoView({ block: 'nearest' }) }, [log, busy])
 
   const persist = useCallback((next: TableTurn[], regionId: string) => {
     setLog(next)
-    try { localStorage.setItem(storageKey(regionId), JSON.stringify(next.slice(-MAX_TURNS))) }
+    try { localStorage.setItem(storyKey(save, regionId), JSON.stringify(next.slice(-MAX_TURNS))) }
     catch { /* a full quota costs the transcript, not the turn */ }
-  }, [])
+  }, [save])
 
   const saveCharacter = useCallback((next: Character) => {
     setCharacter(next)
-    try { localStorage.setItem(CHARACTER_KEY, JSON.stringify(next)) } catch { /* ignore */ }
-  }, [])
+    try { localStorage.setItem(characterKey(save), JSON.stringify(next)) } catch { /* ignore */ }
+  }, [save])
 
   /**
    * One turn: what the player said, and/or that they asked for work.
@@ -208,7 +207,7 @@ export default function TablePanel({ region, held }: {
       const post = (payload: Record<string, unknown>) => authedFetch('/api/learn/table', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ regionId, character, held, ...payload }),
+        body: JSON.stringify({ save, regionId, character, held, ...payload }),
       }).then(r => r.json() as Promise<{
         text?: string
         roll?: TableTurn['roll']
@@ -273,7 +272,7 @@ export default function TablePanel({ region, held }: {
     } finally {
       setBusy(false)
     }
-  }, [busy, log, region.id, character, held, persist])
+  }, [busy, log, save, region.id, character, held, persist])
 
   /**
    * Ask the game master to narrate a ruling that has ALREADY been recorded.
@@ -303,6 +302,7 @@ export default function TablePanel({ region, held }: {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          save,
           regionId,
           character,
           held,
@@ -356,7 +356,7 @@ export default function TablePanel({ region, held }: {
     } finally {
       setBusy(false)
     }
-  }, [region.id, character, held, persist])
+  }, [save, region.id, character, held, persist])
 
   /**
    * The verifier has ruled on work that was on the table, so record it and

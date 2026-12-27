@@ -23,6 +23,8 @@ import { authedFetch } from '@/lib/authedFetch'
 interface Named { conceptId: string; conceptName: string }
 
 export interface TraversalView {
+  /** The RPG save this journey is. */
+  save?: number
   reached: number
   total: number
   frontier: number
@@ -71,7 +73,7 @@ export default function TraversalMap({
       const response = await authedFetch('/api/learn/traverse', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ ...body, save: traversal.save }),
       })
       const data = (await response.json()) as TraverseResponse
       setLast(data)
@@ -81,7 +83,7 @@ export default function TraversalMap({
     } finally {
       setBusy(false)
     }
-  }, [busy, onChanged])
+  }, [busy, onChanged, traversal.save])
 
   const started = traversal.route.length > 0
 

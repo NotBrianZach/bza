@@ -1,3 +1,4 @@
+import { parseSave } from '@/lib/games/rpgSave'
 import { NextRequest, NextResponse } from 'next/server'
 import { checkQuota, getUserFromToken } from '@/lib/apiQuota'
 import { regionBy } from '@/lib/concepts/armature'
@@ -130,7 +131,7 @@ interface TableWork {
  * the scene stands on its own. A table that invented a problem because the
  * scheduler had none would be the exact thing this function exists to stop.
  */
-async function pickWork(userId: string, region: { id: string }): Promise<TableWork | null> {
+async function pickWork(userId: string, region: { id: string }, save: number): Promise<TableWork | null> {
   const { regions } = await import('@/lib/concepts/armature')
   const { getOntology } = await import('@/lib/concepts/ontology')
   const { conceptById } = await import('@/lib/concepts/registry')
@@ -144,7 +145,7 @@ async function pickWork(userId: string, region: { id: string }): Promise<TableWo
   const now = new Date().toISOString()
   const [strengths, world] = await Promise.all([
     loadStrengths(userId),
-    loadJourney(userId),
+    loadJourney(userId, save),
   ])
 
   for (const subjectId of authored) {
@@ -203,6 +204,9 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null) as Record<string, unknown> | null
   const region = regionBy(String(body?.regionId ?? ''))
   if (!region) return NextResponse.json({ error: 'no such region' }, { status: 400 })
+
+  const save = parseSave(body?.save)
+  if (save === null) return NextResponse.json({ error: 'No such save' }, { status: 400 })
 
   const action = String(body?.action ?? '').trim().slice(0, MAX_ACTION)
   const resolved = body?.resolved as TableTurn['roll'] | undefined
@@ -270,7 +274,7 @@ export async function POST(req: NextRequest) {
    * arrives.
    */
   const pending = unansweredWork(log)
-  const offer = resolved || pending ? null : await pickWork(userId, region)
+  const offer = resolved || pending ? null : await pickWork(userId, region, save)
 
   /*
    * The player pressed Work while a card was already out. Answered straight

@@ -29,6 +29,7 @@ import { emptyStrength } from './scheduling'
 import type { TraversalWorld } from './traversal'
 import { seedTraversal } from './traversal'
 import { needsReview } from './verify'
+import { RPG_SAVES } from '../games/rpgSave'
 
 /**
  * `serverData` rather than `dbSchema`, and the difference is not cosmetic: it
@@ -492,6 +493,8 @@ export async function loadTraversal(userId: string, subjectId: string): Promise<
  * every existing row untouched — see app/api/learn/traverse.
  */
 export const JOURNEY_KEY = 'armature'
+/** Each of the three saves is its own row. Save 1 keeps the key it always had. */
+export const journeyKey = (save: number) => (save === 1 ? JOURNEY_KEY : `${JOURNEY_KEY}-${save}`)
 /** Literal rather than imported: ontology.ts is large and this is one string. */
 const LEGACY_JOURNEY_KEY = 'rational-expressions'
 
@@ -514,16 +517,58 @@ const LEGACY_JOURNEY_KEY = 'rational-expressions'
  * both routes call this — which is the only version of that warning that
  * cannot be ignored by the next person in a hurry.
  *
- * The old row is read but never written and never deleted: adoption is a
- * read-through, so reverting the widening leaves that walk exactly where it
- * was.
+ * The old row is read but never written: adoption is a read-through, so
+ * reverting the widening leaves that walk exactly where it was. Only
+ * `eraseJourney` removes it. It belongs to save 1.
  */
-export async function loadJourney(userId: string): Promise<TraversalWorld> {
+export async function loadJourney(userId: string, save: number): Promise<TraversalWorld> {
+  if (save !== 1) return loadTraversal(userId, journeyKey(save))
   const [fresh, legacy] = await Promise.all([
     loadTraversal(userId, JOURNEY_KEY),
     loadTraversal(userId, LEGACY_JOURNEY_KEY),
   ])
   return fresh.route.length === 0 && legacy.route.length > 0 ? legacy : fresh
+}
+
+export interface SavedJourney { save: number; world: TraversalWorld; updatedAt: string | null }
+
+/** All three saves in order, empty ones included. */
+export async function listJourneys(userId: string): Promise<SavedJourney[]> {
+  const saves = Array.from({ length: RPG_SAVES }, (_, i) => i + 1)
+  const { data, error } = await db()
+    .from('concept_traversals')
+    .select('subject_id, world, updated_at')
+    .eq('user_id', userId)
+    .in('subject_id', [...saves.map(journeyKey), LEGACY_JOURNEY_KEY])
+  if (error) throw new Error(`could not load the saves: ${error.message}`)
+  const rows = (data ?? []) as { subject_id: string; world: unknown; updated_at: string | null }[]
+  const read = (key: string) => {
+    const row = rows.find(r => r.subject_id === key)
+    return { world: coerceWorld(row?.world), updatedAt: row?.updated_at ?? null }
+  }
+  return saves.map(save => {
+    const own = read(journeyKey(save))
+    // The same adoption `loadJourney` makes.
+    const legacy = save === 1 && own.world.route.length === 0 ? read(LEGACY_JOURNEY_KEY) : null
+    return { save, ...(legacy?.world.route.length ? legacy : own) }
+  })
+}
+
+/** The save played most recently, for a reader with no save of its own to name. */
+export async function latestSave(userId: string): Promise<number> {
+  const started = (await listJourneys(userId)).filter(j => j.world.route.length > 0)
+  started.sort((a, b) => (Date.parse(b.updatedAt ?? '') || 0) - (Date.parse(a.updatedAt ?? '') || 0))
+  return started[0]?.save ?? 1
+}
+
+/** Erase one save. Save 1 takes the old row too, or that walk would come back. */
+export async function eraseJourney(userId: string, save: number): Promise<void> {
+  const { error } = await db()
+    .from('concept_traversals')
+    .delete()
+    .eq('user_id', userId)
+    .in('subject_id', save === 1 ? [JOURNEY_KEY, LEGACY_JOURNEY_KEY] : [journeyKey(save)])
+  if (error) throw new Error(`could not erase the save: ${error.message}`)
 }
 
 export async function saveTraversal(

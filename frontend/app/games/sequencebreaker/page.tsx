@@ -35,15 +35,16 @@ import { gameBySlug, playHref } from '@/lib/games/registry'
  * to plain native audio. Hosting it here is therefore the better of the two
  * environments, which is worth knowing before anyone "optimises" the ten MP3s out.
  *
- * SAVES: the bundle writes THREE localStorage keys, all shared with the rest of
+ * SAVES: the bundle writes these localStorage keys, all shared with the rest of
  * the app on this origin, and all checked as unique against the app's `bza-*`
  * and `bza_*` keys and against The Manifold's `manifold.*`:
  *
- *   breaker.v1        the save itself
+ *   breaker.v1        save 1 (breaker.s2.v1 and breaker.s3.v1 are the others)
+ *   breaker.options   sound settings, shared by the saves
  *   breaker.obs.v1    a ring of the last 200 answered Codex questions
  *   breaker.offer.v1  Atlas discoveries shaped as connection-game offerings
  *
- * Both have readers below, and they treat their queues differently on purpose.
+ * The last two have readers below, and they treat their queues differently on purpose.
  * PracticeRecord DRAINS `breaker.obs.v1`: a practice record is a note on the
  * session just played and is spent once shown. DiscoveredConnections only READS
  * `breaker.offer.v1`, validating each entry against the turn route's contract,
@@ -105,7 +106,7 @@ export default function SequencebreakerPage() {
           </a>
         </p>
         <p>
-          Runs in the browser, no account needed. Progress is saved in this browser for this site.
+          Runs in the browser, no account needed. There are three saves, kept in this browser for this site.
         </p>
 
         <h2>Complexity is not difficulty</h2>

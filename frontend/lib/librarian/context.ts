@@ -36,7 +36,7 @@ import { RATIONAL_EXPRESSIONS } from '@/lib/concepts/ontology'
 import { ONTOLOGIES } from '@/lib/concepts/ontology'
 import { conceptById } from '@/lib/concepts/registry'
 import { assemble, MASTERY_FLOOR, summarise } from '@/lib/concepts/scheduling'
-import { loadJourney, loadStrengths, pendingReviewCount } from '@/lib/concepts/store'
+import { latestSave, loadJourney, loadStrengths, pendingReviewCount } from '@/lib/concepts/store'
 import { frontier, openingDoors } from '@/lib/concepts/traversal'
 import { verifierConfig } from '@/lib/concepts/verify'
 
@@ -205,6 +205,10 @@ export async function practiceContext(userId: string): Promise<string> {
   // packaging mistake degrades to one subject rather than to silence.
   const subjects = ONTOLOGIES.length > 0 ? ONTOLOGIES : [RATIONAL_EXPRESSIONS]
 
+  // The chat has no save open, so it talks about the one played last. On an
+  // error the loads below fail too, and say so for each subject.
+  const save = await latestSave(userId).catch(() => 1)
+
   for (const ontology of subjects) {
     let strengths
     let world
@@ -216,7 +220,7 @@ export async function practiceContext(userId: string): Promise<string> {
          that no journey had been started. A third copy of the same drift. */
       ;[strengths, world] = await Promise.all([
         loadStrengths(userId),
-        loadJourney(userId),
+        loadJourney(userId, save),
       ])
     } catch (e) {
       lines.push(`SUBJECT "${ontology.subject.name}": state could not be loaded (${e instanceof Error ? e.message : 'unknown'}). Say you cannot see it rather than guessing.`)

@@ -58,6 +58,84 @@ export function lattice(extents){
  }
  return {size:Object.freeze(size),inside,points,neighbors,reach}
 }
+// An affine map with integer entries, written y = Bx + t. The game only ever
+// composes and inverts these, so they are kept exact rather than numeric.
+export const affine=(B,t=B.map(()=>0))=>({B,t})
+export const applied=(m,x)=>m.B.map((row,i)=>dot(row,x)+m.t[i])
+export const compose=(m,n)=>affine(m.B.map(row=>n.B[0].map((_,j)=>row.reduce((s,v,k)=>s+v*n.B[k][j],0))),applied(m,n.t))
+// A transition map must be a bijection of the lattice, so its determinant is
+// ±1 and the inverse is integral. Anything else would let a crossing land
+// between squares, or collapse two squares onto one.
+export function invert(m){
+ const n=m.B.length,minor=(r,c)=>m.B.filter((_,i)=>i!==r).map(row=>row.filter((_,j)=>j!==c))
+ const det=M=>M.length===1?M[0][0]:M[0].reduce((s,v,j)=>s+(j%2?-v:v)*det(M.slice(1).map(row=>row.filter((_,c)=>c!==j))),0)
+ const d=det(m.B)
+ if(Math.abs(d)!==1)throw RangeError('Transition map is not a lattice bijection')
+ const B=m.B.map((_,i)=>m.B.map((__,j)=>((i+j)%2?-1:1)*det(minor(j,i))/d))
+ return affine(B,applied(affine(B,B.map(()=>0)),m.t).map(v=>-v))
+}
+const eye=n=>[...Array(n)].map((_,i)=>[...Array(n)].map((_,j)=>+(i===j)))
+export const identity=n=>affine(eye(n))
+// The four generators the Library needs. Each is its own kind of confusion:
+// swap two axes, run one backwards, or let one axis bleed into another.
+export const swap=(n,i,j)=>{const B=eye(n);[B[i],B[j]]=[B[j],B[i]];return affine(B)}
+export const mirror=(n,i,extent)=>{const B=eye(n);B[i][i]=-1;const t=B.map(()=>0);t[i]=extent+1;return affine(B,t)}
+export const shear=(n,i,j,c=1,about=0)=>{const B=eye(n);B[i][j]=c;const t=B.map(()=>0);t[i]=-c*about;return affine(B,t)}
+// A lattice whose last axis labels charts rather than measuring a direction.
+// `veils[i]` carries chart i+1 to chart i+2, so the charts form a path and any
+// composite is the product of the maps between its ends — there is no cocycle
+// condition to satisfy. Closing the path is what would create holonomy, and is
+// deliberately not expressible here.
+export function manifold(extents,veils){
+ const space=lattice(extents),n=extents.length-1,sheets=extents[n]
+ if(veils.length!==sheets-1)throw RangeError('One transition map per veil')
+ if(veils.some(m=>m.B.length!==n))throw RangeError('Transition map has the wrong rank')
+ const back=veils.map(invert)
+ // Rewrite p's local coordinates as chart `w` would write them. The chart
+ // index is left alone, so a separation in charts still costs distance.
+ function pull(w,p){
+  let q=[...p]
+  while(q[n]>w){const m=back[q[n]-2];q=[...applied(m,q.slice(0,n)),q[n]-1]}
+  while(q[n]<w){const m=veils[q[n]-1];q=[...applied(m,q.slice(0,n)),q[n]+1]}
+  return [...q.slice(0,n),p[n]]
+ }
+ // Where p actually is when read in chart w. Null where the charts fail to
+ // overlap: a veil only exists where the image is on the board.
+ function image(p,w){
+  const q=pull(w,p);q[n]=w
+  return space.inside(q)?q:null
+ }
+ const cross=(p,dir)=>p[n]+dir<1||p[n]+dir>sheets?null:image(p,p[n]+dir)
+ function neighbors(p){
+  if(!space.inside(p))throw RangeError('Point outside lattice')
+  const out=[]
+  for(let i=0;i<n;i++)for(const step of [1,-1]){
+   const q=[...p];q[i]+=step
+   if(space.inside(q))out.push(q)
+  }
+  for(const dir of [1,-1]){const q=cross(p,dir);if(q)out.push(q)}
+  return out
+ }
+ function reach(p,budget,blocked=()=>false){
+  if(!space.inside(p)||!Number.isInteger(budget)||budget<0)throw RangeError('Invalid walk')
+  const seen=new Set([key(p)]),out=[]
+  let wave=[p]
+  while(budget--&&wave.length){
+   const next=[]
+   for(const a of wave)for(const b of neighbors(a)){
+    if(seen.has(key(b))||blocked(b))continue
+    seen.add(key(b));next.push(b);out.push(b)
+   }
+   wave=next
+  }
+  return out
+ }
+ // Range read from the attacker's chart. A shear makes the same two squares
+ // near from one side of the veil and far from the other, which is correct:
+ // the charts agree about the lattice and disagree about the metric.
+ const apart=(from,to)=>sq(from,pull(from[n],to))
+ return {size:space.size,inside:space.inside,points:space.points,neighbors,reach,cross,image,pull,apart}
+}
 // Reduce a rectangular system with partial pivoting. A nonzero residual
 // means the target lies off the affine span, even when its projection fits.
 export function reduce(columns,target){

@@ -48,7 +48,8 @@ import { gameBySlug, playHref } from '@/lib/games/registry'
  *
  * SAVES ARE SHARED-ORIGIN NOW. The bundle writes `manifold.options`,
  * `manifold.chapter1.1`, `manifold.cathedral.1`, `manifold.library.1` and
- * `manifold.chronicle.1` to localStorage, which on aireadalong.com is the same
+ * `manifold.chronicle.1` to localStorage, plus `manifold.s2.*` and `manifold.s3.*`
+ * for the second and third saves, `manifold.ledger` and `manifold.stamp`, which on aireadalong.com is the same
  * store the rest of the app uses. The prefixes are unique today (checked
  * against the app and against Sequencebreaker's `breaker.v1`) and should stay
  * namespaced for that reason. Each chapter keeps its own save and the Chronicle
@@ -94,7 +95,7 @@ export default function TheManifoldPage() {
           </a>
         </p>
         <p>
-          Runs in the browser, no account needed. Progress is saved in this browser for this site.
+          Runs in the browser, no account needed. There are three saves, kept in this browser for this site.
         </p>
 
         <h2>How a round works</h2>
@@ -127,6 +128,7 @@ export default function TheManifoldPage() {
         </p>
 
         <h2>Where to start</h2>
+        <p>Choose a save, then one of these:</p>
         <ul>
           <li>
             <strong>Learn to play</strong> walks you through two short fights, leaving campaign saves
@@ -147,7 +149,7 @@ export default function TheManifoldPage() {
             scholars bring their names.
           </li>
         </ul>
-        <p>The in-game Field book explains enemy patterns and constructions.</p>
+        <p>The game guide on the start screen explains enemy patterns and constructions.</p>
 
         {GAME && <GameConcepts game={GAME} />}
 

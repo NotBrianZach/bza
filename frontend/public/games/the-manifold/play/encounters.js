@@ -4,7 +4,7 @@ export const extraRooms={
  tiles:['The Checkered Court',['Harlequin','Scribe'],4,0,'One step changes color. Two steps restore it. Watch the ink between your farthest pair.'],
  pit:['The Bell Pit',['Binder','Bellmouth','Leech'],4,1,'Break the chain before the bell rings. Its first toll strikes the inner disk.'],
  armillary:['The Armillary',['Axle','Binder','Harlequin'],5,1,'Displace the axis, split the chain and find the safe color.'],
- mirror:['The Glass Cloister',['Mirror Prior'],6,2,'A reflection needs a second body. Form pairs across the gilded axis to wound the Prior.'],
+ mirror:['The Glass Cloister',['Mirror Prior'],6,2,'A reflection needs a second body. The gilded axis moves every round, so pair across the one that is lit — or stand square to both at once.'],
  choir:['The Null Choir',['Cantatrix'],6,2,'Each scholar sings the value of their tile. Silence the sum to turn her song against her.']
 }
 export const visitors={Harlequin:[12,10],Axle:[15,11],Bellmouth:[13,12],Binder:[11,13],'Mirror Prior':[47,14],Cantatrix:[52,15]}
@@ -23,7 +23,7 @@ export const codex={
  Axle:'A line through the Axle turns 45° clockwise each round, starting vertical. All points on it take 6. Use Fulcrum or Shoulder to move the line with its center.',
  Bellmouth:'Odd tolls deal 5 within radius 2, including the boundary. Even tolls deal 5 in the annulus 2 < r ≤ 4. Compare squared distances with 4 and 16. Moving the bell moves both circles.',
  Binder:'The nearest scholar at reveal anchors a chain. Ties favor the lower roster ID. Link scholars at distance ≤ 2, even through intermediaries. Everyone connected to the anchor takes 2 plus the size of that group. Pull a middle link away.',
- 'Mirror Prior':'Odd rounds reflect across y = 4. Even rounds use x = 5. At half HP on reveal, the axes shift to y = 3 and x = 4. Matched pairs deal 4 per pair through guard. Each unpaired scholar takes 5. A lone survivor can stand on the axis to return 4. The Prior refreshes 5 guard (3 on Pilgrim).',
+ 'Mirror Prior':'Odd rounds reflect across y = 4. Even rounds use x = 5. At half HP on reveal, the axes shift to y = 3 and x = 4. Matched pairs deal 4 per pair through guard. Each unpaired scholar takes 5. Pairing for one axis usually breaks the pairing for the other, and a round spent re-forming costs the party 20. Four scholars on the corners of a rectangle centred where the two axes cross are paired across both at once, so the same formation answers every round and needs rebuilding only when the shift moves the crossing. A lone survivor can stand on the axis to return 4. The Prior refreshes 5 guard (3 on Pilgrim).',
  Cantatrix:'Each living voice contributes ((x + 2y + round) mod 3) − 1. At half HP on reveal use 2x instead of x. A zero sum deals 7 through her guard. In this second phase, a balanced chord also hits anyone standing on 0 for 4. Otherwise everyone takes 2 + 2|sum|, capped at 8. She refreshes 5 guard (3 on Pilgrim). Try trading a +1 for a −1 when the total is +2.'
 }
 export const rooted=name=>['Rector','Cantor','Mirror Prior','Cantatrix'].includes(name)
