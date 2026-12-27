@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { Book } from '@/types'
-import { MessageCircle, Bookmark, Users, Image, X, Send, Square, AlertCircle, BookOpen, GraduationCap } from 'lucide-react'
+import { MessageCircle, Bookmark, Users, Image, X, Send, Square, AlertCircle, BookOpen, GraduationCap, Sparkles } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { ensureSession } from '@/lib/anonAuth'
 import { getLocalBooks } from '@/lib/localStorage'
@@ -24,6 +24,8 @@ import CharacterPanel from './CharacterPanel'
 import StructurePanel from './StructurePanel'
 import ImagePanel from './ImagePanel'
 import QuizPanel from './QuizPanel'
+import IdeasPanel from './reader/IdeasPanel'
+import type { Section } from '@/lib/knowledge/sections'
 
 interface PageSidebarProps {
   book: Book
@@ -41,9 +43,12 @@ interface PageSidebarProps {
   externalChatPrompt?: string | null
   onExternalChatPromptConsumed?: () => void
   getPageSource?: (page: number) => string | null
+  sections?: Section[]
+  /** Bumped each time the reader asks for the Ideas tab from outside. */
+  ideasRequest?: number
 }
 
-type TabType = 'chat' | 'bookmarks' | 'characters' | 'images' | 'quiz'
+type TabType = 'chat' | 'ideas' | 'bookmarks' | 'characters' | 'images' | 'quiz'
 
 const SIDEBAR_MIN = 280
 const SIDEBAR_MAX = 720
@@ -52,18 +57,18 @@ const SIDEBAR_DEFAULT = 384
 // Which tabs are shown by default for each content type.
 // 'characters' renders as "Characters" panel for fiction/biography, "Structure" panel for everything else.
 export const DEFAULT_TABS_BY_TYPE: Record<string, TabType[]> = {
-  fiction:           ['chat', 'bookmarks', 'characters', 'images', 'quiz'],
-  biography:         ['chat', 'bookmarks', 'characters', 'images', 'quiz'],
-  textbook:          ['chat', 'bookmarks', 'characters', 'images', 'quiz'],
-  math_textbook:     ['chat', 'bookmarks', 'characters', 'images', 'quiz'],
-  academic_paper:    ['chat', 'bookmarks', 'characters', 'images', 'quiz'],
-  wikipedia_article: ['chat', 'bookmarks', 'characters', 'images', 'quiz'],
-  news_article:      ['chat', 'bookmarks', 'images', 'quiz'],
-  forum_thread:      ['chat', 'bookmarks', 'images', 'quiz'],
-  essay:             ['chat', 'bookmarks', 'images', 'quiz'],
-  reference:         ['chat', 'bookmarks', 'characters', 'images', 'quiz'],
+  fiction:           ['chat', 'ideas', 'bookmarks', 'characters', 'images', 'quiz'],
+  biography:         ['chat', 'ideas', 'bookmarks', 'characters', 'images', 'quiz'],
+  textbook:          ['chat', 'ideas', 'bookmarks', 'characters', 'images', 'quiz'],
+  math_textbook:     ['chat', 'ideas', 'bookmarks', 'characters', 'images', 'quiz'],
+  academic_paper:    ['chat', 'ideas', 'bookmarks', 'characters', 'images', 'quiz'],
+  wikipedia_article: ['chat', 'ideas', 'bookmarks', 'characters', 'images', 'quiz'],
+  news_article:      ['chat', 'ideas', 'bookmarks', 'images', 'quiz'],
+  forum_thread:      ['chat', 'ideas', 'bookmarks', 'images', 'quiz'],
+  essay:             ['chat', 'ideas', 'bookmarks', 'images', 'quiz'],
+  reference:         ['chat', 'ideas', 'bookmarks', 'characters', 'images', 'quiz'],
 }
-const FALLBACK_TABS: TabType[] = ['chat', 'bookmarks', 'characters', 'images', 'quiz']
+const FALLBACK_TABS: TabType[] = ['chat', 'ideas', 'bookmarks', 'characters', 'images', 'quiz']
 
 // Tab metadata — label/icon vary by content type for 'characters'
 const CHARACTERS_LABEL: Record<string, string> = {
@@ -72,6 +77,7 @@ const CHARACTERS_LABEL: Record<string, string> = {
 function getTabDef(id: TabType, contentType?: string): { id: TabType; label: string; icon: any; color: string } {
   switch (id) {
     case 'chat':       return { id, label: 'Chat',      icon: MessageCircle, color: 'blue' }
+    case 'ideas':      return { id, label: 'Ideas',     icon: Sparkles,      color: 'blue' }
     case 'bookmarks':  return { id, label: 'Bookmarks', icon: Bookmark,      color: 'blue' }
     case 'characters': return { id, label: CHARACTERS_LABEL[contentType ?? ''] ?? 'Structure', icon: Users, color: contentType === 'fiction' || contentType === 'biography' ? 'purple' : 'indigo' }
     case 'images':     return { id, label: 'Images',    icon: Image,         color: 'green' }
@@ -79,7 +85,7 @@ function getTabDef(id: TabType, contentType?: string): { id: TabType; label: str
   }
 }
 
-export default function PageSidebar({ book, currentPage, isOpen, onClose, prefs, newFlashcard, onFlashcardConsumed, externalChatPrompt, onExternalChatPromptConsumed, onTocNavigate, onOpenProblemSet, getPageSource, bookmarkedPages }: PageSidebarProps & { onOpenProblemSet?: (problem?: string) => void }) {
+export default function PageSidebar({ book, currentPage, isOpen, onClose, prefs, newFlashcard, onFlashcardConsumed, externalChatPrompt, onExternalChatPromptConsumed, onTocNavigate, onOpenProblemSet, getPageSource, bookmarkedPages, sections, ideasRequest }: PageSidebarProps & { onOpenProblemSet?: (problem?: string) => void }) {
   const [activeTab, setActiveTab] = useState<TabType>('chat')
   const [chatPrefill, setChatPrefill] = useState<string | null>(null)
   const [imagePrefill, setImagePrefill] = useState<string | null>(null)
@@ -99,6 +105,10 @@ export default function PageSidebar({ book, currentPage, isOpen, onClose, prefs,
       onExternalChatPromptConsumed?.()
     }
   }, [externalChatPrompt])
+
+  useEffect(() => {
+    if (ideasRequest) setActiveTab('ideas')
+  }, [ideasRequest])
 
   const openImagesWith = (prompt: string) => {
     setImagePrefill(prompt)
@@ -130,11 +140,14 @@ export default function PageSidebar({ book, currentPage, isOpen, onClose, prefs,
   // Compute which tabs to show: user pref override → type default → fallback
   // Must be before early return so the useEffect below is always called (Rules of Hooks)
   const ct = book.content_type
-  const enabledTabIds: TabType[] = (
+  const chosenTabIds: TabType[] = (
     (prefs?.sidebar_tabs_by_type?.[ct ?? ''] ??
     DEFAULT_TABS_BY_TYPE[ct ?? ''] ??
     FALLBACK_TABS) as TabType[]
   )
+  // Tabs chosen in Settings before Ideas existed cannot have included it, so
+  // asking for it always shows it.
+  const enabledTabIds: TabType[] = ideasRequest && !chosenTabIds.includes('ideas') ? [...chosenTabIds, 'ideas'] : chosenTabIds
   const tabs = enabledTabIds.map(id => getTabDef(id, ct))
 
   // If active tab is no longer in the enabled list, switch to first available
@@ -182,7 +195,7 @@ export default function PageSidebar({ book, currentPage, isOpen, onClose, prefs,
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={`
-                    flex-1 min-w-0 flex items-center justify-center gap-1.5 px-2 py-3 text-sm font-medium
+                    flex-1 min-w-0 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-1 sm:px-2 py-2 sm:py-3 text-sm font-medium
                     border-b-2 transition-colors
                     ${isActive
                       ? `border-${tab.color}-600 text-${tab.color}-600 bg-${tab.color}-50/50`
@@ -191,7 +204,7 @@ export default function PageSidebar({ book, currentPage, isOpen, onClose, prefs,
                   `}
                 >
                   <Icon size={16} className="flex-shrink-0" />
-                  <span className="truncate text-xs">{tab.label}</span>
+                  <span className="truncate max-w-full text-[11px] sm:text-xs">{tab.label}</span>
                 </button>
               )
             })}
@@ -218,6 +231,17 @@ export default function PageSidebar({ book, currentPage, isOpen, onClose, prefs,
                 getPageSource={getPageSource}
               />
             </div>
+          )}
+
+          {activeTab === 'ideas' && (
+            <IdeasPanel
+              bookId={book.id} bookTitle={book.title} sections={sections ?? []} currentPage={currentPage}
+              onDiscuss={openChatWith}
+              onNavigate={page => {
+                onTocNavigate?.(page)
+                if (window.innerWidth < 1024) onClose()
+              }}
+            />
           )}
 
           {activeTab === 'bookmarks' && (

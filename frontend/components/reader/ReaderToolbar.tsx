@@ -3,7 +3,7 @@
 import type { RefObject } from 'react'
 import {
   AlignJustify, ArrowLeft, Columns2, Image as ImageIcon, ImageOff, Languages,
-  Loader2, Maximize2, PanelRight, RefreshCw, Search, Volume2, VolumeX, X as XIcon,
+  Loader2, Maximize2, PanelRight, RefreshCw, Search, Sparkles, Volume2, VolumeX, X as XIcon,
 } from 'lucide-react'
 
 interface ReaderToolbarProps {
@@ -58,6 +58,9 @@ interface ReaderToolbarProps {
   wikiChecking: boolean
   onCheckWikiUpdates: () => void
 
+  /** Absent where there is nothing to analyze it into. */
+  onAnalyze?: () => void
+
   // sidebar
   sidebarMode: 'hidden' | 'normal' | 'wide'
   onToggleSidebar: () => void
@@ -96,7 +99,7 @@ export function ReaderToolbar({
   canTranslate, showTranslatePanel, onToggleTranslate,
   narrating, narrateLoading, onToggleNarration,
   isWiki, wikiChecking, onCheckWikiUpdates,
-  sidebarMode, onToggleSidebar,
+  onAnalyze, sidebarMode, onToggleSidebar,
 }: ReaderToolbarProps) {
   const setAndStorePagesPerView = (n: 1 | 2 | 3) => {
     setPagesPerView(n)
@@ -217,6 +220,13 @@ export function ReaderToolbar({
           className="btn btn-secondary p-2 flex-shrink-0 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/30 disabled:opacity-50"
         >
           <RefreshCw size={18} className={wikiChecking ? 'animate-spin' : ''} />
+        </button>
+      )}
+
+      {/* A phone has no room for it here. There it is the Ideas tab. */}
+      {onAnalyze && (
+        <button onClick={onAnalyze} title="Analyze this chapter" className="btn btn-secondary p-2 flex-shrink-0 hidden sm:inline-flex items-center gap-1.5">
+          <Sparkles size={18} /> <span className="hidden xl:inline text-xs">Analyze this chapter</span>
         </button>
       )}
 

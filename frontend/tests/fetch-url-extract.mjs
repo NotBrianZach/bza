@@ -492,6 +492,7 @@ check(
   `got ${JSON.stringify(parseJinaReader('Markdown Content:\n# ![logo](a.png)\n\n## Real Heading\n\nBody text here.').title)}`,
 )
 
+let fetchForTask, taskAgent
 console.log('\na site that has refused is not an article')
 {
   const { execFileSync } = await import('node:child_process')
@@ -503,9 +504,12 @@ console.log('\na site that has refused is not an article')
   const root = fileURLToPath(new URL('..', import.meta.url))
   const out = mkdtempSync(join(tmpdir(), 'site-refusal-'))
   execFileSync(process.execPath, [join(root, 'node_modules/typescript/bin/tsc'), join(root, 'lib/siteRefusal.ts'), join(root, 'lib/robots.ts'),
+    join(root, 'lib/librarian/taskFetch.ts'),
     '--outDir', out, '--module', 'commonjs', '--target', 'es2020', '--skipLibCheck'], { cwd: root, stdio: 'pipe' })
   const { isBanNotice, hostHasRefused } = createRequire(import.meta.url)(join(out, 'siteRefusal.js'))
   const { rulesFor, allowedBy, IMPORTER_UA } = createRequire(import.meta.url)(join(out, 'robots.js'))
+  fetchForTask = createRequire(import.meta.url)(join(out, 'librarian/taskFetch.js')).fetchForTask
+  taskAgent = IMPORTER_UA
   rmSync(out, { recursive: true, force: true })
 
   const ok = (robots, path) => allowedBy(rulesFor(robots), 'https://x.test' + path)
@@ -537,6 +541,50 @@ console.log('\na site that has refused is not an article')
     !isBanNotice('The road was blocked. Crawlers should read robots.txt before they fetch a page.'))
   check('the site that asked us to stop is not fetched', hostHasRefused('https://eprint.iacr.org/2026/3595'))
   check('its namesakes are', !hostHasRefused('https://example.com/eprint.iacr.org') && !hostHasRefused('https://iacr.org/'))
+}
+
+console.log('\na scheduled task asks before it fetches')
+{
+  const real = globalThis.fetch
+  let asked = []
+  const site = pages => {
+    asked = []
+    globalThis.fetch = async (url, init) => {
+      asked.push([String(url), init?.headers?.['User-Agent']])
+      const page = pages[String(url)]
+      if (page === undefined) return new Response('', { status: 404 })
+      return new Response(page.body ?? null, { status: page.status ?? 200, headers: page.to ? { location: page.to } : {} })
+    }
+  }
+  const failure = async url => { try { return void await fetchForTask(url) } catch (e) { return e.message } }
+  const asks = url => asked.some(([u]) => u === url)
+  try {
+    site({ 'https://a.test/robots.txt': { body: 'User-agent: *\nDisallow: /api/' }, 'https://a.test/page': { body: 'hello' } })
+    check('an allowed page is returned', await fetchForTask('https://a.test/page') === 'HTTP 200\n\nhello')
+    check('robots.txt was asked first, and by name', asked[0][0] === 'https://a.test/robots.txt'
+      && asked.length === 2 && asked.every(([, ua]) => ua === taskAgent))
+    const refused = await failure('https://a.test/api/x')
+    check('a forbidden one is not fetched, and the model is told not to retry',
+      !asks('https://a.test/api/x') && /does not allow/.test(refused) && /another source/.test(refused), refused)
+
+    site({ 'https://b.test/robots.txt': { status: 503 }, 'https://b.test/x': { body: 'x' } })
+    check('no answer is not a yes', /could not check/.test(await failure('https://b.test/x')) && !asks('https://b.test/x'))
+
+    site({ 'https://c.test/go': { status: 302, to: 'https://d.test/closed' }, 'https://c.test/near': { status: 301, to: '/end' },
+      'https://c.test/end': { body: 'arrived' }, 'https://d.test/robots.txt': { body: 'User-agent: *\nDisallow: /' }, 'https://d.test/closed': { body: 'x' } })
+    check('a redirect is followed', /arrived/.test(await fetchForTask('https://c.test/near')))
+    check('but not onto a site that says no', /d\.test does not allow/.test(await failure('https://c.test/go')) && !asks('https://d.test/closed'))
+
+    site({ 'https://e.test/loop': { status: 302, to: '/loop' }, 'https://e.test/down': { status: 302, to: 'http://e.test/x' } })
+    check('a loop of redirects ends', /too many/.test(await failure('https://e.test/loop')))
+    check('nor off https', /only https/.test(await failure('https://e.test/down')) && !asks('http://e.test/x'))
+
+    site({ 'https://f.test/x': { status: 403, body: '<h1>Your IP has been banned</h1>' } })
+    check('a ban notice is not handed over as the page', /has blocked this app/.test(await failure('https://f.test/x')))
+    site({})
+    check('a site that asked us to stop is not contacted at all',
+      /does not allow/.test(await failure('https://eprint.iacr.org/2026/1')) && asked.length === 0)
+  } finally { globalThis.fetch = real }
 }
 
 console.log(failures === 0 ? '\nall checks passed\n' : `\n${failures} check(s) failed\n`)

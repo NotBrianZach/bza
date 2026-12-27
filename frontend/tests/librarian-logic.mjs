@@ -879,7 +879,7 @@ test('nothing is said to be saved or added before the button is pressed', () => 
   globalThis.fetch = real
   test('ten lookups that all miss stay inside one turn', () => {
     assert(before <= LOOKUPS_PER_TURN, `${before} requests`)
-    assert(LOOKUPS_PER_TURN <= 22, 'a turn took 23 of its own when measured, and is stopped at 50')
+    assert(LOOKUPS_PER_TURN <= 21, 'a turn takes up to 24 of its own, and is stopped at 50')
     assert(urls.every(u => u === ''), 'a miss is no button address')
   })
   test('an address that could not be checked is not offered', () => {

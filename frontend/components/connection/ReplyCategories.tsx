@@ -1,12 +1,11 @@
 'use client'
 
 import { useMemo } from 'react'
-import { Repeat2, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { getMedium } from '@/lib/connection/media'
-import {
-  djHomeLabel, suggestDjsForReply, SWITCHES_OFFERED, type Dj,
-} from '@/lib/connection/djs'
+import type { Dj } from '@/lib/connection/djs'
 import type { MediumId } from '@/lib/connection/types'
+import PartnerOffer from './PartnerOffer'
 
 /**
  * What can come back — the other half of the composer.
@@ -214,20 +213,6 @@ export default function ReplyCategories({
   if (rows.length === 0) return null
 
   /*
-   * Keyed on the whole asked list rather than the last pill clicked, because the
-   * question is whether the partner can answer the request AS IT NOW STANDS. A
-   * row keyed on the last click would offer a switch for art and keep offering it
-   * after the next click added music, with the partner able to answer perfectly
-   * well in music all along.
-   *
-   * Computed after the `rows.length` return above so a game with nothing
-   * replyable cannot offer a partner for a row it does not render.
-   */
-  const candidates = suggestDjsForReply(asked, dj ?? null, customDjs)
-  const offered = candidates.slice(0, SWITCHES_OFFERED)
-  const hidden = candidates.length - offered.length
-
-  /*
    * Both rebuilds keep `replyable` order — registry order — rather than the order
    * things were clicked in, so the header line reads the same whichever way the
    * list was assembled and the pills do not reshuffle as media go in and out.
@@ -360,48 +345,12 @@ export default function ReplyCategories({
 
       {/* BELOW the pills, not above: it is a consequence of what was just
           clicked, and a line that pushed the pills down as you used them would
-          move the thing being clicked out from under the cursor.
-
-          `hidden` is counted rather than dropped, same as the medium tabs' row —
-          the panel's picker holds all of them, grouped, and a silent truncation
-          would read as "these are the only three". */}
-      {offered.length > 0 && onSwitchDj && (
-        <div className="text-[11px] space-y-1 mt-2">
-          <p className="text-gray-400 dark:text-gray-500">
-            {/* Names what the current partner DOES know rather than what they do
-                not. The asked media are already on screen as orange pills one
-                line up, so restating them here would be the third time the
-                request is spelled out; what is not on screen anywhere is why
-                this line appeared. */}
-            {dj?.name} knows {djHomeLabel(dj)}. For what you asked back:
-          </p>
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {offered.map(d => (
-              <button
-                key={d.id}
-                onClick={() => onSwitchDj(d.id)}
-                disabled={disabled}
-                title={d.is}
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border transition-colors disabled:opacity-50 ${
-                  d.custom
-                    ? 'border-gray-400 dark:border-gray-400 text-gray-800 dark:text-gray-100 font-medium'
-                    : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-gray-400 dark:hover:border-gray-500'
-                }`}
-              >
-                <Repeat2 size={11} />
-                {d.name}
-                <span className="text-gray-400 dark:text-gray-500">
-                  {d.custom ? 'yours' : d.from}
-                </span>
-              </button>
-            ))}
-            {hidden > 0 && (
-              <span className="text-gray-400 dark:text-gray-500">
-                +{hidden} more in Your partner
-              </span>
-            )}
-          </div>
-        </div>
+          move the thing being clicked out from under the cursor. Keyed on the
+          whole asked list, since the question is whether the partner can answer
+          the request as it now stands. */}
+      {onSwitchDj && (
+        <PartnerOffer asked={asked} dj={dj} customDjs={customDjs} onSwitchDj={onSwitchDj}
+          lead="For what you asked back:" disabled={disabled} />
       )}
     </div>
   )

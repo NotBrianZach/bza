@@ -7381,12 +7381,51 @@ t('and clearing it deletes the key rather than storing []', (() => {
   const cleared = setFrom(asked, [], ['music', 'artwork'])
   return !('setIn' in cleared)
 })())
-t('it does not touch the shares the way askFor does', (() => {
-  const muted = normalizeTuning({ shares: { artwork: 0 } }, ['music', 'artwork'])
-  const asked = setFrom(muted, ['artwork'], ['music', 'artwork'])
-  // The request stands; the mute is still exactly where the player left it.
-  return asked.setIn.join() === 'artwork' && asked.shares.artwork === 0
+/*
+ * The tags and the partner's settings are one state, as they are for the reply
+ * tags. This asserted the opposite until 2026-12-27, when a player reported the
+ * tags as broken because the panel never moved.
+ */
+t('asking for a medium does to the partner exactly what askFor does',
+  ALL_MEDIA.every(m => DJS.every(d => {
+    const start = choosePartner(TAG_START, d, ALL_MEDIA)
+    const a = setFrom(start, [m], ALL_MEDIA, d), b = askFor(start, [m], ALL_MEDIA, d)
+    return JSON.stringify([a.shares, a.djKnows]) === JSON.stringify([b.shares, b.djKnows])
+      && !mutedMedia(a, [m]).includes(m) && a.dj === d.id
+  })))
+t('the partner panel says what the sets are made of, before the shares',
+  /^sets of art · /.test(tuningSummary(setFrom(TAG_START, ['artwork'], ALL_MEDIA), ALL_MEDIA))
+  && /^sets of knots · /.test(tuningSummary(
+    setKindFrom(setFrom(TAG_START, [OPEN_MEDIUM], requestableSetMedia(ALL_MEDIA)), 'knots'), ALL_MEDIA)),
+  tuningSummary(setFrom(TAG_START, ['artwork'], ALL_MEDIA), ALL_MEDIA))
+t('an unpicked partner is not taught, only offered an alternative to', (() => {
+  const a = setFrom(TAG_START, ['artwork'], ALL_MEDIA, getDj('cambridge'))
+  return a.djKnows === undefined && !a.dj && shareOf(a, 'artwork') === PARTNER_MEDIUM_SHARE
 })())
+t('clearing it re-mutes nothing and unteaches nothing', (() => {
+  const picked = choosePartner(TAG_START, getDj('cambridge'), ALL_MEDIA)
+  const asked = setFrom(picked, ['artwork'], ALL_MEDIA, getDj('cambridge'))
+  const cleared = setFrom(asked, [], ALL_MEDIA, getDj('cambridge'))
+  return cleared.djKnows.join() === 'artwork' && shareOf(cleared, 'artwork') === PARTNER_MEDIUM_SHARE
+})())
+t('the open medium is asked for without a share or a lesson', (() => {
+  const picked = choosePartner(TAG_START, getDj('cambridge'), ALL_MEDIA)
+  const a = setFrom(picked, [OPEN_MEDIUM], requestableSetMedia(ALL_MEDIA), getDj('cambridge'))
+  return a.setIn.join() === OPEN_MEDIUM && a.djKnows === undefined
+    && JSON.stringify(a.shares) === JSON.stringify(picked.shares)
+})())
+t('a game that opens with a remembered request still takes its partner\'s weighting', (() => {
+  const opened = setFrom(TAG_START, ['artwork'], ALL_MEDIA)
+  const after = choosePartner(opened, getDj('cambridge'), ALL_MEDIA)
+  return shareOf(after, 'theorem') === 100 && shareOf(after, 'music') === 15
+    && shareOf(after, 'artwork') === PARTNER_MEDIUM_SHARE
+})())
+t('but a slider the player moved is still theirs', (() => {
+  const moved = { ...TAG_START, shares: { ...TAG_START.shares, artwork: 40 } }
+  return shareOf(choosePartner(setFrom(moved, ['artwork'], ALL_MEDIA), getDj('cambridge'), ALL_MEDIA), 'music') === 100
+})())
+t('the board hands the tags its partner', /setFrom\(tuning, next, askableSetMedia, dj\)/
+  .test(readFileSync(join(FRONTEND, 'components/connection/ConnectionBoard.tsx'), 'utf8')))
 /*
  * A standing request is not "nothing asked for", on the same test `replyIn`
  * passes: it narrows the media the setter is handed, so a tuning carrying one

@@ -583,15 +583,11 @@ export interface Tuning {
    * copies deliberately is the precedence: a body value beats this, for the
    * reason stated on `replyIn` — the narrower statement is the later one.
    *
-   * ── IT OUTRANKS A MUTE, AND DOES NOT LIFT IT ──────────────────────────────
+   * ── IT OUTRANKS A MUTE, AND LIFTS IT ──────────────────────────────────────
    *
-   * Naming a medium here is a request about sets, not an edit to the shares, so
-   * the route honours it even where the share is zero and the stored weighting is
-   * left alone. That is the same answer `replyIn` gives a one-turn ask and the
-   * opposite of what `askFor` does, which lifts the mute permanently because a
-   * partner taught a medium should stay taught. A player who muted music and then
-   * asked for a set of records has said something about this set; they have not
-   * changed their mind about the game.
+   * The route honours a named medium even where its share is zero. `setFrom`
+   * also lifts the mute as it stores the request, as `askFor` does, so the panel
+   * never shows as muted a medium the sets are being made of.
    *
    * Absent and `[]` mean the same thing — no request, so the set is drawn from
    * whatever the shares leave open. They are NOT the same as naming every
@@ -1165,7 +1161,16 @@ export function askFor(
     return next
   }
   next.replyIn = want
+  return allowAsked(next, want, dj)
+}
 
+/**
+ * What asking for media does to the partner, whichever row it was asked in:
+ * lift the mutes, and teach the game's own partner. Shared by `askFor` and
+ * `setFrom` so the two rows cannot come to mean different things.
+ */
+function allowAsked(tuning: Tuning, want: MediumId[], dj?: Dj | null): Tuning {
+  const next: Tuning = { ...tuning }
   const lift = want.filter(m => shareOf(tuning, m) === MUTED_SHARE)
   if (lift.length > 0) {
     next.shares = { ...tuning.shares }
@@ -1229,15 +1234,19 @@ export function setMedia(tuning: Tuning, media: MediumId[]): MediumId[] {
 /**
  * Record which media a set should be drawn from. Empty clears the request.
  *
- * Deliberately NOT `askFor`'s shape, and the difference is the mute. `askFor`
- * lifts a muted share to `PARTNER_MEDIUM_SHARE` permanently, because a partner
- * asked to answer in a medium has been taught it and should stay taught. A set
- * request is a statement about sets: the route honours it over a mute without
- * editing the weighting, so a player who muted music, asked for one set of
- * records, and cleared the request is back exactly where they were. See the
- * field comment on `setIn`.
+ * `askFor`'s twin, down to what it does to the partner. It used to leave the
+ * weighting alone, on the reasoning that a set request is about sets. But the
+ * route honoured the request while the panel beside it went on showing the same
+ * media muted, and players read that as the tags not working (2026-12-27).
+ *
+ * Clearing the request re-mutes nothing and unteaches nothing, as in `askFor`.
  */
-export function setFrom(tuning: Tuning, asked: MediumId[], media: MediumId[]): Tuning {
+export function setFrom(
+  tuning: Tuning,
+  asked: MediumId[],
+  media: MediumId[],
+  dj?: Dj | null,
+): Tuning {
   const want = [...new Set(asked.filter(m => media.includes(m)))]
   const next: Tuning = { ...tuning }
   if (want.length === 0) {
@@ -1245,7 +1254,8 @@ export function setFrom(tuning: Tuning, asked: MediumId[], media: MediumId[]): T
     return next
   }
   next.setIn = want
-  return next
+  // The open medium has no share and nobody can be at home in it.
+  return allowAsked(next, want.filter(m => m !== OPEN_MEDIUM), dj)
 }
 
 /** The kind a set should be drawn from, or '' when none was named. */
@@ -1301,7 +1311,12 @@ export function sharesAreStarting(
   coreMedia: MediumId[] = [],
 ): boolean {
   const start = startingTuning(media, coreMedia)
-  return media.every(m => shareOf(tuning, m) === shareOf(start, m))
+  // A mute lifted by asking for the medium is not a slider the player moved.
+  // Without this, a game that opens with a remembered set request could never
+  // be given its partner's weighting.
+  const asked = [...(tuning.replyIn ?? []), ...(tuning.setIn ?? [])]
+  return media.every(m => shareOf(tuning, m) === shareOf(start, m)
+    || (asked.includes(m) && shareOf(start, m) === MUTED_SHARE && shareOf(tuning, m) === PARTNER_MEDIUM_SHARE))
 }
 
 /**
@@ -2106,6 +2121,12 @@ export function restateTuning(tuning: Tuning): string {
 export function tuningSummary(tuning: Tuning, media: MediumId[]): string {
   if (isUntouched(tuning)) return ''
   const bits: string[] = []
+
+  // First, because it decides the next set outright and the shares below do not.
+  if (tuning.setIn?.length) {
+    bits.push(`sets of ${tuning.setIn.map(m =>
+      ((m === OPEN_MEDIUM && setKindOf(tuning)) || getMedium(m)?.plural || m).toLowerCase()).join(', ')}`)
+  }
 
   // Named by the share they were actually given, biggest first, so the summary
   // cannot disagree with the percentages in the panel.

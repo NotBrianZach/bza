@@ -3,6 +3,7 @@ import { logProviderCall } from '@/lib/apiCost'
 import { CHAT_MODEL } from '@/lib/models'
 import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 import { librarianContext, sectionsNeeded } from '@/lib/librarian/context'
+import { readerKnowledge } from '@/lib/knowledge/store'
 import { describeSurfaces } from '@/lib/librarian/surfaces'
 import { describePage, pageContext } from '@/lib/librarian/page'
 import {
@@ -280,12 +281,16 @@ export async function POST(req: NextRequest) {
   // rounds of database reads over the feed and the practice state, and it is
   // the first thing that takes any real time.
   emit({ type: 'status', text: 'Looking over your library…' })
+  const mapRead = userId
+    ? readerKnowledge(userId, messages.slice(-4).map(m => m.content).join('\n'), reading?.bookId ?? null)
+    : Promise.resolve('')
   const extraContext = userId
     ? await librarianContext(userId, {
         feed: includeFeed ?? (needed.feed || !!page?.wants.feed),
         practice: includePractice ?? (needed.practice || !!page?.wants.practice),
       }).catch(() => '')
     : ''
+  const map = await mapRead
 
   /*
    * The shelf as the database has it. Loaded before the prompt is written
@@ -345,7 +350,7 @@ export async function POST(req: NextRequest) {
 Their library (${total} text${total !== 1 ? 's' : ''}${unlisted.length > 150 ? ', not all listed' : ''}):
 ${bookList}
 
-${conceptList ? `Relevant concepts from their library:\n${conceptList}\n` : ''}${extraContext ? `\n${extraContext}\n` : ''}${readingLine ? `\n${readingLine}\n` : ''}${page ? `\n${describePage(page)}\n` : ''}
+${conceptList ? `Relevant concepts from their library:\n${conceptList}\n` : ''}${map ? `\n${map}\n` : ''}${extraContext ? `\n${extraContext}\n` : ''}${readingLine ? `\n${readingLine}\n` : ''}${page ? `\n${describePage(page)}\n` : ''}
 ${describeSurfaces()}
 ${describeAcquisition({ canSearch, canAdd: !!canAdd })}
 ${canOffer && userId ? `\n${describeOffers()}\n\n${describePlay(PLAYABLE_GAMES)}\n` : ''}${userId ? '' : '\nTHEY ARE NOT SIGNED IN. You cannot see their library, search the web, or offer flashcards, feeds, games or practice in this message, and there will be no buttons for those. Asked for one, say they need to sign in first. Do not call their library empty: you cannot see it.\n'}

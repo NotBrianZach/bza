@@ -1,0 +1,61 @@
+# A map built from what you read
+
+"Analyze this chapter" in the reader finds a chapter's ideas, places them among
+what the reader has already kept, and proposes them. The reader decides. What
+they keep is their map, and the librarian reads it.
+
+## Three layers
+
+| layer | where | who writes it |
+|---|---|---|
+| canonical | the maths atlas, `lib/concepts` | people, in review. Nothing here writes to it. |
+| candidate | `knowledge_proposals` | a model |
+| personal | `knowledge_entities`, `knowledge_assertions` | `knowledge_accept()`, called as the reader |
+
+The schema and its rules are in `supabase/setup/90_knowledge.sql`. Personal
+knowledge lives in Supabase and never in TempleDB.
+
+Four things stay apart: how sure the model was (`proposals.confidence`), whether
+the reader kept it (`proposals.status`), whether they believe it
+(`entities.stance`), and whether they can do it (`concept_point_strength`, which
+nothing here touches). Keeping "the book claims X" says nothing about X.
+
+## A reading
+
+`lib/knowledge/ingest.ts`, three separate calls:
+
+1. **Extract**, told nothing about the reader's map, so it cannot be led by it.
+2. **Reconcile** with the map, the atlas, and what was turned down before.
+3. **Criticise**: does the passage say this, or does the model know it already?
+
+Every idea must quote the text. The quotation is looked up in the book, and what
+is stored is the book's own words there. No match, no idea.
+
+One reading is keyed on the text, the model and `PROMPT_VERSION`. Asking twice
+costs nothing; "Analyze again" is a deliberate new run. Pass 1 is saved, so a
+reading that is cut off resumes. A chapter took 24 outside requests when measured;
+a Worker is stopped at 50.
+
+## Measured, 2026-12-27
+
+Per 18,000 characters, on Theaetetus, Bayes' theorem and The War of the Worlds:
+
+| model | time | cost | |
+|---|---|---|---|
+| claude-haiku-5.5 | 33–40s | $0.007 | used |
+| claude-haiku-4.5 | 23–35s | $0.04 | called a claim about perception "the same as" Relativism |
+| claude-sonnet-5.6 | 37–41s | $0.11 | somewhat better, sixteen times the price |
+| deepseek flash (the usual pin) | 75–99s | $0.009 | ran out of room in 1 call in 4 or 5 |
+
+`KNOWLEDGE_MODEL` overrides it. Two prompt lessons: the critic has to be shown
+what a kept idea means or it marks down every tie to one, and has to be told
+that recognising a kept idea is not repetition.
+
+## Not built
+
+- Embeddings for finding related ideas. Up to 120 are shown to the model whole;
+  past that they are chosen by shared words.
+- `SPLIT` and `MERGE` as model proposals. The reader can merge.
+- A page for the whole map, comparing two readings, and reading a whole book.
+- Curriculum, RPG regions, synthesis across subjects, mechanics, and projecting
+  any of this into TempleDB.

@@ -242,8 +242,8 @@ export async function POST(req: NextRequest) {
    * make the control silently do nothing in precisely the case it exists for,
    * which is the failure mode the four-stop weights had.
    *
-   * What it does NOT do is edit the shares, unlike `askFor`. The request stands
-   * until the player clears it and the weighting is exactly where they left it.
+   * Nothing is edited HERE. `setFrom` lifted the mute when the tag was clicked;
+   * a request that arrives beside a mute anyway is still honoured.
    */
   /*
    * ── THE OPEN MEDIUM IS ADMISSIBLE HERE AND NOWHERE ELSE ───────────────────

@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabase'
 import { ensureSession } from '@/lib/anonAuth'
 import BookReader, { TocEntry, InlineImage } from '@/components/BookReader'
 import PageSidebar from '@/components/PageSidebar'
+import type { Section } from '@/lib/knowledge/sections'
 import dynamic from 'next/dynamic'
 const ProblemMapWidget = dynamic(() => import('@/components/ProblemMapWidget'), { ssr: false })
 import { ArrowLeft, Layers, Loader2, MessageCircle, ClipboardList, Copy, Check, FileCode, X, Bookmark } from 'lucide-react'
@@ -80,6 +81,8 @@ export default function BookPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null)
   const [prefs, setPrefs] = useState<UserPrefs | null>(null)
   const [tocEntries, setTocEntries] = useState<TocEntry[]>([])
+  const [sections, setSections] = useState<Section[]>([])
+  const [ideasRequest, setIdeasRequest] = useState(0)
   const [inlineImages, setInlineImages] = useState<InlineImage[]>([])
   const [bookmarkedPages, setBookmarkedPages] = useState<Set<number>>(new Set())
   const navigateRef = useRef<(page: number) => void>(() => {})
@@ -359,6 +362,11 @@ export default function BookPage() {
             frequency: prefs.serendipity_frequency ?? 5,
           } : undefined}
           onTocReady={setTocEntries}
+          onSectionsReady={setSections}
+          onAnalyze={isAuthenticated ? () => {
+            setSidebarMode(m => (m === 'hidden' ? 'normal' : m))
+            setIdeasRequest(n => n + 1)
+          } : undefined}
           onRegisterNavigate={fn => { navigateRef.current = fn }}
           onRegisterGetPageSource={(fn: (page: number) => string | null) => { getPageSourceRef.current = fn }}
           onInlineImagesReady={setInlineImages}
@@ -423,6 +431,8 @@ export default function BookPage() {
         bookmarkedPages={bookmarkedPages}
         onOpenProblemSet={openProblemSet}
         getPageSource={(page: number) => getPageSourceRef.current(page)}
+        sections={isAuthenticated ? sections : []}
+        ideasRequest={ideasRequest}
       />
     </div>
   )

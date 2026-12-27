@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import { logProviderCall } from '@/lib/apiCost'
 import { serverData } from '@/lib/supabaseSchema'
 import { EMBEDDING_MODEL, embed, toVectorLiteral } from './embeddings'
+import { fetchForTask } from './taskFetch'
 
 /**
  * Running one librarian task.
@@ -29,7 +30,6 @@ import { EMBEDDING_MODEL, embed, toVectorLiteral } from './embeddings'
  */
 const MAX_STEPS = 4
 const MODEL = process.env.LIBRARIAN_MODEL || 'anthropic/claude-haiku-4-5'
-const FETCH_BUDGET = 60_000
 
 export interface TaskRow {
   id: string
@@ -77,30 +77,6 @@ async function searchLibrary(userId: string, description: string, limit: number)
   })
   if (error) throw new Error(`library search failed: ${error.message}`)
   return (data ?? []) as { book_id: number; title: string; similarity: number; frecency: number; score: number }[]
-}
-
-/**
- * The web tool, deliberately thin.
- *
- * Text only, size-capped, and it returns the body rather than interpreting it
- * — the model is better at reading an API response than any parser this could
- * contain, and a parser here would be a third thing to keep in step with
- * whatever the user's task happens to call.
- *
- * No credentials are ever attached. A task runs unattended on the user's
- * behalf and must not be able to reach anything that trusts this server.
- */
-async function fetchUrl(url: string): Promise<string> {
-  let parsed: URL
-  try { parsed = new URL(url) } catch { throw new Error(`not a url: ${url}`) }
-  if (parsed.protocol !== 'https:') throw new Error('only https urls can be fetched')
-  const res = await fetch(parsed.toString(), {
-    headers: { 'User-Agent': 'bza-librarian/1.0 (+https://aireadalong.com)', Accept: '*/*' },
-    cache: 'no-store',
-    signal: AbortSignal.timeout(20_000),
-  })
-  const body = await res.text()
-  return `HTTP ${res.status}\n\n${body.slice(0, FETCH_BUDGET)}`
 }
 
 const TOOLS = [
@@ -242,7 +218,7 @@ export async function runTask(task: TaskRow): Promise<RunResult> {
       try {
         const args = JSON.parse(call.function.arguments || '{}')
         if (call.function.name === 'fetch_url') {
-          result = await fetchUrl(String(args.url))
+          result = await fetchForTask(String(args.url))
         } else if (call.function.name === 'search_library') {
           const hits = await searchLibrary(task.user_id, String(args.description), Number(args.limit))
           // Recorded as cited the moment they are SHOWN to the model, not

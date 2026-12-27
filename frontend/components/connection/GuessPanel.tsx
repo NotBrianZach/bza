@@ -4,7 +4,9 @@ import { Layers, Loader2, Send } from 'lucide-react'
 import { SET_MAX, SET_MIN } from '@/lib/connection/puzzles'
 import { NOTES_MAX, SET_KIND_MAX } from '@/lib/connection/tuning'
 import { getMedium, OPEN_MEDIUM } from '@/lib/connection/media'
+import type { Dj } from '@/lib/connection/djs'
 import type { MediumId } from '@/lib/connection/types'
+import PartnerOffer from './PartnerOffer'
 import { VoiceHint } from './VoiceBar'
 
 /**
@@ -37,6 +39,8 @@ export default function GuessPanel({
   onSetKindChange,
   djs,
   djId,
+  dj,
+  customDjs,
   onDjChange,
   guess,
   onGuessChange,
@@ -121,6 +125,9 @@ export default function GuessPanel({
    * says so rather than leaving somebody to think the field does nothing.
    */
   djId: string | null
+  /** Who will lay it, picked or not, and the player's own personas. */
+  dj?: Dj | null
+  customDjs?: Dj[]
   onDjChange: (id: string | null) => void
   guess: string
   onGuessChange: (next: string) => void
@@ -206,7 +213,7 @@ export default function GuessPanel({
                     title={m === OPEN_MEDIUM
                       ? 'Name a kind of thing nothing here catalogues — recipes, buildings, chess games. The setter writes the items instead of looking them up, so you are shown them as composed rather than as records.'
                       : muted && !on
-                        ? `${getMedium(m)?.plural ?? m} are muted for this game — picking them here asks for them anyway, for this set, without changing the weighting.`
+                        ? `${getMedium(m)?.plural ?? m} are muted for this game. Picking them asks for them, and stops them being muted.`
                         : undefined}
                     /*
                      * THREE unselected styles, not two, and the third is the fix
@@ -282,10 +289,12 @@ export default function GuessPanel({
 
             {setIn.length > 0 && (
               <p className="text-[10px] text-gray-400 dark:text-gray-500 leading-relaxed mt-1">
-                Just these, for this set and the next, until you clear it. Overrides the panel’s
-                weighting — including anything muted.
+                Just these, for this set and the next, until you clear it. Your partner’s settings
+                follow what you pick.
               </p>
             )}
+            <PartnerOffer asked={setIn} dj={dj} customDjs={customDjs} onSwitchDj={onDjChange}
+              lead="For what you picked:" disabled={laying || disabled} />
           </div>
         )}
 

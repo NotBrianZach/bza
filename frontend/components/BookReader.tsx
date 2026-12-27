@@ -51,15 +51,19 @@ interface BookReaderProps {
   initialPage?: number
   serendipityPrefs?: { enabled: boolean; sources: string[]; customUrls: string[]; frequency: number }
   onTocReady?: (entries: TocEntry[]) => void
+  onSectionsReady?: (sections: Section[]) => void
+  /** Open the ideas found in this chapter. Absent where there is no account to keep them. */
+  onAnalyze?: () => void
   onRegisterNavigate?: (fn: (page: number) => void) => void
   onRegisterGetPageSource?: (fn: (page: number) => string | null) => void
   onInlineImagesReady?: (images: InlineImage[]) => void
 }
 
 import SerendipityOverlay from './SerendipityOverlay'
+import { readingSections, type Section } from '@/lib/knowledge/sections'
 import { supabase } from '@/lib/supabase'
 
-export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode, onPageChange, isAuthenticated = false, initialPage, serendipityPrefs, onTocReady, onRegisterNavigate, onRegisterGetPageSource, onInlineImagesReady }: BookReaderProps) {
+export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode, onPageChange, isAuthenticated = false, initialPage, serendipityPrefs, onTocReady, onSectionsReady, onAnalyze, onRegisterNavigate, onRegisterGetPageSource, onInlineImagesReady }: BookReaderProps) {
   const [currentPage, setCurrentPage] = useState(initialPage ?? 1)
   const [pageContent, setPageContent] = useState<Page | null>(null)  // auth path only
   const [progressPercent, setProgressPercent] = useState(0)
@@ -299,6 +303,7 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
     setInlineImages(extractInlineImages(content, pageBreaksRef.current))
     const entries = parseToc(content, pageBreaksRef.current)
     if (entries.length > 0) onTocReady?.(entries)
+    onSectionsReady?.(readingSections(entries, pageBreaksRef.current, content.length))
   }
 
   // Debounced search
@@ -811,6 +816,7 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ position: 'relative' }}>
       <ReaderToolbar
+        onAnalyze={onAnalyze}
         title={book.title}
         onBack={onBack}
         currentPage={currentPage}

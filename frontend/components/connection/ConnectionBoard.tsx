@@ -3454,6 +3454,9 @@ export default function ConnectionBoard({
                  "nobody in particular" means the game chooses, not that nothing
                  does. A set has to be laid by somebody. */
               djId={tuning.dj ?? null}
+              /* Who lays it when nobody was picked, for the offer under the tags. */
+              dj={dj}
+              customDjs={djs.filter(d => d.custom)}
               onDjChange={id => {
                 /* Through `choosePartner`, like the other pickers, which also
                    lifts the mute off the media this persona knows — picking the
@@ -3485,7 +3488,9 @@ export default function ConnectionBoard({
                * remember the value before the click.
                */
               onSetInChange={next => {
-                changeTuning(setFrom(tuning, next, askableSetMedia))
+                /* `dj` so the partner is taught what was asked for, as the
+                   reply tags do it. */
+                changeTuning(setFrom(tuning, next, askableSetMedia, dj))
                 setSetRequest({ setIn: next, setKind: setKindOf(tuning) })
               }}
               mutedSettable={mutedMedia(tuning, settableSetMedia)}

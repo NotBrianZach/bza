@@ -44,6 +44,7 @@ const CONTENT_TYPES = [
 
 const TAB_IDS = [
   { id: 'chat',       label: 'Chat' },
+  { id: 'ideas',      label: 'Ideas' },
   { id: 'bookmarks',  label: 'Bookmarks' },
   { id: 'characters', label: 'Chars/Struct' },
   { id: 'images',     label: 'Images' },
