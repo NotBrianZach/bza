@@ -127,6 +127,29 @@ export interface FeedMeta {
   feedTitle?: string
   /** The resolved feed URL, when it differs from what was requested. */
   feedUrl?: string
+  /** When these posts were fetched, if they are a saved copy. */
+  savedAt?: number
+}
+
+/*
+ * The last good copy of each feed, kept in this browser. Google News refuses
+ * our server about half the time, and an hour-old list beats an error panel.
+ */
+const KEPT = 'bza-feed-copy:'
+const KEEP_MS = 3 * 24 * 60 * 60 * 1000
+
+function keepCopy(url: string, posts: FeedPost[], at: number) {
+  try {
+    const text = JSON.stringify({ at, posts })
+    if (posts.length && text.length < 200_000) localStorage.setItem(KEPT + url, text)
+  } catch { /* storage full or off: only the fallback is lost */ }
+}
+
+function keptCopy(url: string): { at: number; posts: FeedPost[] } | null {
+  try {
+    const kept = JSON.parse(localStorage.getItem(KEPT + url) ?? 'null')
+    return kept?.posts?.length && Date.now() - kept.at < KEEP_MS ? kept : null
+  } catch { return null }
 }
 
 async function fetchRss(
@@ -138,8 +161,13 @@ async function fetchRss(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ url }),
   })
-  const d = await res.json()
-  if (d.error) throw new Error(d.error)
+  const d = await res.json().catch(() => ({ error: `Could not load that feed (${res.status}).` }))
+  if (d.error) {
+    const kept = keptCopy(url)
+    if (!kept) throw new Error(d.error)
+    onMeta?.({ savedAt: kept.at })
+    return kept.posts
+  }
   if (d.type !== 'rss') {
     if (d.feedLinks?.length) {
       throw new FeedDiscoveryError(
@@ -149,8 +177,11 @@ async function fetchRss(
     }
     throw new Error('URL did not return an RSS feed')
   }
-  onMeta?.({ feedTitle: d.feedTitle, feedUrl: d.feedUrl })
-  return (d.items ?? []).map((item: any, i: number) => ({
+  // The server's own copy is up to fifteen minutes old by design. Only one kept
+  // past that, because the site refused, is worth mentioning.
+  const old = d.savedAt && Date.now() - d.savedAt > 20 * 60 * 1000
+  onMeta?.({ feedTitle: d.feedTitle, feedUrl: d.feedUrl, savedAt: old ? d.savedAt : undefined })
+  const posts: FeedPost[] = (d.items ?? []).map((item: any, i: number) => ({
     id: String(i),
     title: item.title,
     url: item.url,
@@ -158,6 +189,8 @@ async function fetchRss(
     body: item.content ?? '',
     source: 'rss',
   }))
+  keepCopy(url, posts, d.savedAt ?? Date.now())
+  return posts
 }
 
 // ── 4chan thread content ─────────────────────────────────────────────────────

@@ -786,6 +786,17 @@ export default function LearnPage() {
   }, [takeWork])
 
   /*
+   * Open on the linked concept's problem when the set has one. Once: after
+   * that the learner is moving through the set and must not be pulled back.
+   */
+  const openedLink = useRef(false)
+  useEffect(() => {
+    if (!linkedConcept || openedLink.current || !state?.tasks) return
+    const task = state.tasks.find(t => t.conceptId === linkedConcept)
+    if (task) { openedLink.current = true; setFocusTaskId(task.id) }
+  }, [linkedConcept, state])
+
+  /*
    * Keep ?subject= in the URL so the choice survives a reload.
    *
    * The note on `linkedConcept` says nothing is pushed back into the URL
@@ -904,7 +915,7 @@ export default function LearnPage() {
           return (
             <div className='rounded-lg border border-sky-900/50 bg-sky-950/30 px-3 py-2 text-[12px] text-sky-100'>
               <p className='flex flex-wrap items-center gap-x-2 gap-y-1'>
-                <span className='text-sky-300'>from a theorem in play:</span>
+                <span className='text-sky-300'>you came here for:</span>
                 <strong>{c.name}</strong>
                 {teachable ? (
                   <>

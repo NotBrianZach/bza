@@ -14,6 +14,10 @@ import { findFeed } from '@/lib/librarian/findFeed'
 import {
   CARDS_TOOL, cleanCards, describeOffers, FEED_TOOL, MAX_OFFERS, offerTools, resolveBook, type Offer,
 } from '@/lib/librarian/offers'
+import {
+  describePlay, GAME_TOOL, gameOffer, namedOffers, playTools, PRACTICE_TOOL, practiceOffer,
+} from '@/lib/librarian/play'
+import { PLAYABLE_GAMES, practiceTopics } from '@/lib/librarian/playCatalog'
 import { LOOKUPS_PER_TURN, type Budget } from '@/lib/librarian/budget'
 import { settleUrl } from '@/lib/librarian/findCopy'
 import { joinProse, listedWorks, sameWork } from '@/lib/librarian/readingList'
@@ -344,7 +348,7 @@ ${bookList}
 ${conceptList ? `Relevant concepts from their library:\n${conceptList}\n` : ''}${extraContext ? `\n${extraContext}\n` : ''}${readingLine ? `\n${readingLine}\n` : ''}${page ? `\n${describePage(page)}\n` : ''}
 ${describeSurfaces()}
 ${describeAcquisition({ canSearch, canAdd: !!canAdd })}
-${canOffer && userId ? `\n${describeOffers()}\n` : ''}${userId ? '' : '\nTHEY ARE NOT SIGNED IN. You cannot see their library, search the web, or offer flashcards or feeds in this message, and there will be no buttons for those. Asked for one, say they need to sign in first. Do not call their library empty: you cannot see it.\n'}
+${canOffer && userId ? `\n${describeOffers()}\n\n${describePlay(PLAYABLE_GAMES)}\n` : ''}${userId ? '' : '\nTHEY ARE NOT SIGNED IN. You cannot see their library, search the web, or offer flashcards, feeds, games or practice in this message, and there will be no buttons for those. Asked for one, say they need to sign in first. Do not call their library empty: you cannot see it.\n'}
 Help them find connections between books, recall what they've read, explore ideas, and think deeper. When referencing content, cite the book title and page number. Keep responses concise and conversational.
 
 You can also discuss their suggested feed and their maths practice when the sections above are present — including why a particular item appeared, what their feed is or is not covering, and what they are ready to practise or blocked on. Connect the three where there is a real connection: an article that bears on something they are reading, or a feed topic that a concept in their practice would help them read critically. Where there is no real connection, do not manufacture one.`
@@ -475,7 +479,13 @@ You can also discuss their suggested feed and their maths practice when the sect
     let lastStatus = 0
     let lastBody: any = {}
     for (const a of attempts) {
-      const res = await send(a.url, a.key, a.model, a.or, a.withTools)
+      // Unreachable counts as a failed attempt too. It used to throw past the
+      // fallback below, which exists for exactly that.
+      const res = await send(a.url, a.key, a.model, a.or, a.withTools).catch(e => {
+        console.error('[library-chat] model unreachable:', e)
+        return null
+      })
+      if (!res) { lastBody = { error: { message: 'The AI service could not be reached. Try again in a moment.' } }; continue }
       if (res.ok) {
         const data = await res.json()
         if (userId) await logProviderCall(userId, data, { model: a.model, endpoint: 'library-chat' })
@@ -556,7 +566,8 @@ You can also discuss their suggested feed and their maths practice when the sect
             canSearch: canSearch && searches < MAX_SEARCHES_PER_TURN,
             canAdd: !!canAdd && additions.length < MAX_PROPOSALS,
           }) ?? []),
-          ...(canOffer && userId && offers.length < MAX_OFFERS ? offerTools() : []),
+          ...(canOffer && userId && offers.length < MAX_OFFERS
+            ? [...offerTools(), ...playTools(PLAYABLE_GAMES)] : []),
         ]
       : []
     const roundTools = available.length ? available : undefined
@@ -749,6 +760,30 @@ You can also discuss their suggested feed and their maths practice when the sect
           result = `"${feed.label}" is on screen with a button that adds it to My Feeds. It is NOT `
             + 'added yet.'
         }
+      } else if (name === GAME_TOOL && canOffer && userId && offers.length < MAX_OFFERS) {
+        const game = gameOffer(String(args?.game ?? ''), PLAYABLE_GAMES)
+        if (!game) {
+          result = `Not offered: there is no such game. There are: ${PLAYABLE_GAMES.map(g => g.id).join(', ')}.`
+        } else if (offers.some(o => o.kind === 'game' && o.id === game.id)) {
+          result = 'That game is already on screen.'
+        } else {
+          offers.push(game)
+          result = `${game.name} is on screen with a button that starts it. It has NOT started.`
+        }
+      } else if (name === PRACTICE_TOOL && canOffer && userId && offers.length < MAX_OFFERS) {
+        const found = practiceOffer(String(args?.topic ?? ''), practiceTopics())
+        if ('near' in found) {
+          result = found.near.length
+            ? `Not offered: no one topic matches that. The nearest with problems are: ${found.near.join(', ')}. `
+              + 'Call again with one of these if it is clearly what they mean, or ask them which.'
+            : 'Not offered: there are no practice problems on that. Say so. Practice here is mathematics only.'
+        } else if (offers.some(o => o.kind === 'practice' && o.href === found.offer.href)) {
+          result = 'That practice is already on screen.'
+        } else {
+          offers.push(found.offer)
+          result = `Practice on "${found.offer.name}" is on screen with a button that opens it. It has NOT `
+            + 'started. If they have not met what it rests on, the page says so and lets them open it anyway.'
+        }
       } else if (name === PROPOSE_TOOL) {
         result = 'Nothing was offered: this surface cannot add to the library. Give them the '
           + 'link and point at [Upload](/upload) instead.'
@@ -795,6 +830,11 @@ You can also discuss their suggested feed and their maths practice when the sect
         for (const p of ok) emit({ type: 'addition', proposal: p })
       })
     }
+  }
+
+  if (canOffer && userId && !offers.length && !additions.length) {
+    offers.push(...namedOffers(
+      messages.filter(m => m.role === 'user').at(-1)?.content ?? '', content, PLAYABLE_GAMES, practiceTopics()))
   }
 
   /**

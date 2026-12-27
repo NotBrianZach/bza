@@ -531,7 +531,8 @@ console.log('\na site that has refused is not an article')
     + 'in violation of robots.txt. This ban is permanent unless you can convince us that it\'s a mistake.'
   check('the notice that was shelved as a book is caught', isBanNotice(notice))
   check('and so is a plainer one', isBanNotice('Sorry. Your IP has been banned.'))
-  check('a long article quoting one is still an article', !isBanNotice(notice + ' word'.repeat(1000)))
+  check('at its real length too', isBanNotice('# ' + notice + ' word'.repeat(2000)))
+  check('a long article quoting one is still an article', !isBanNotice('It began on a Tuesday. ' + notice + ' word'.repeat(1000)))
   check('ordinary prose about blocking is left alone',
     !isBanNotice('The road was blocked. Crawlers should read robots.txt before they fetch a page.'))
   check('the site that asked us to stop is not fetched', hostHasRefused('https://eprint.iacr.org/2026/3595'))

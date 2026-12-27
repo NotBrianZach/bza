@@ -1,7 +1,8 @@
 import { sameWork } from './readingList'
 
 /**
- * Things the librarian can offer besides a text: flashcards, and a feed.
+ * Things the librarian can offer besides a text: flashcards, a feed, and, from
+ * play.ts, a game or practice.
  *
  * Same bargain as `propose_addition`. The model proposes, the server checks,
  * and nothing happens until the reader presses the button. Pure, so it is
@@ -13,6 +14,9 @@ export interface CardDraft { front: string; back: string }
 export type Offer =
   | { kind: 'flashcards'; bookId: number; bookTitle: string; cards: CardDraft[] }
   | { kind: 'feed'; url: string; label: string; entries: number | null }
+  /** `href` is null for a connection game, which is created when it starts. */
+  | { kind: 'game'; id: string; name: string; tagline: string; href: string | null }
+  | { kind: 'practice'; name: string; subject: string; href: string }
 
 export const CARDS_TOOL = 'propose_flashcards'
 export const FEED_TOOL = 'propose_feed'
@@ -63,7 +67,7 @@ export function offerTools(): unknown[] {
           properties: {
             url: {
               type: 'string',
-              description: 'An RSS or Atom address, a website, or feed://hn, feed://reddit/<subreddit>, feed://4chan/<board>.',
+              description: 'An RSS or Atom address, a website, or feed://hn, feed://4chan/<board>. Not Reddit.',
             },
             label: { type: 'string', description: 'What to call it.' },
           },
@@ -83,8 +87,9 @@ export function describeOffers(): string {
     + 'from here, so make cards from what is in this conversation, from the summaries and concepts '
     + 'above, or from what you reliably know of the subject, and say which. If it is not clear which '
     + 'book they mean, ask.',
-    `Asked to follow a site, blog, podcast or subreddit, call ${FEED_TOOL}. It puts a button that `
-    + 'adds the feed to My Feeds on their home page. Offer a feed only when they want one.',
+    `Asked to follow a site, blog or podcast, call ${FEED_TOOL}. It puts a button that `
+    + 'adds the feed to My Feeds on their home page. Offer a feed only when they want one. '
+    + 'Reddit feeds are not available in this app: do not suggest one, and if asked, say so.',
     'Neither is done until they press the button, so never say it has been.',
   ].join('\n\n')
 }

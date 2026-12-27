@@ -797,6 +797,57 @@ test('nothing is said to be saved or added before the button is pressed', () => 
   for (const t of O.offerTools()) assert(/does NOT/.test(t.function.description), t.function.name)
 })
 
+// ── starting a game or practice ─────────────────────────────────────────────
+
+{
+  const tsc = join(FRONTEND, 'node_modules', 'typescript', 'bin', 'tsc')
+  const dir = join(outDir, 'play')
+  execFileSync(process.execPath, [tsc, join(FRONTEND, 'lib', 'librarian', 'play.ts'),
+    '--outDir', dir, '--module', 'commonjs', '--target', 'es2020',
+    '--moduleResolution', 'node', '--skipLibCheck'], { cwd: FRONTEND, stdio: 'pipe' })
+  const L = createRequire(import.meta.url)(join(dir, 'play.js'))
+  const games = [
+    { id: 'tag', name: 'Tag', tagline: 't', href: null },
+    { id: 'rpg', name: 'RPG mode', tagline: 'r', href: '/games/rpg' },
+  ]
+  const at = (id, name, subjectId, subjectName) => ({ id, name, subjectId, subjectName })
+  const topics = [
+    at('long-division', 'Long division', 'arithmetic', 'Arithmetic foundations'),
+    at('polynomial-division', 'Polynomial long division', 'rational', 'Rational expressions'),
+    at('adding-fractions', 'Adding fractions', 'arithmetic', 'Arithmetic foundations'),
+    at('partial-fractions', 'Partial fractions', 'rational', 'Rational expressions'),
+  ]
+  test('a game is offered by id or name, and an unknown one is not', () => {
+    eq(L.gameOffer('tag', games).href, null)
+    eq(L.gameOffer('RPG Mode', games).href, '/games/rpg')
+    eq(L.gameOffer('chess', games), null)
+  })
+  test('an exact topic wins over a longer one that contains it', () => {
+    eq(L.practiceOffer('long division', topics).offer.href, '/learn?tab=practice&subject=arithmetic&concept=long-division')
+  })
+  test('plurals and case do not matter', () => {
+    eq(L.practiceOffer('Partial Fraction', topics).offer.name, 'Partial fractions')
+  })
+  test('a subject opens the subject and names no concept', () => {
+    eq(L.practiceOffer('rational expressions', topics).offer.href, '/learn?tab=practice&subject=rational')
+  })
+  test('an unclear topic is handed back, not guessed', () => {
+    eq(L.practiceOffer('fractions', topics).near.join(), 'Adding fractions,Partial fractions')
+    eq(L.practiceOffer('French verbs', topics).near.length, 0)
+    eq(L.practiceOffer('', topics).near.length, 0)
+  })
+  test('a topic the answer only talked about gets its button', () => {
+    const names = (asked, answer) => L.namedOffers(asked, answer, games, topics).map(o => o.name).join()
+    eq(names('I want to practise division', 'That is **Long division**. Shall I open it?'), 'Long division')
+    eq(names('can we play something', 'Try **Tag**, or [RPG mode](/games/rpg).'), 'Tag,RPG mode')
+    eq(names('what is long division', '**Long division** is a method.'), '', 'they did not ask to practise')
+    eq(names('practise with me', 'Long books are **hard**.'), '')
+  })
+  test('nothing in these tools claims to start anything', () => {
+    for (const t of L.playTools(games)) assert(/does NOT/.test(t.function.description), t.function.name)
+  })
+}
+
 // ── one turn may not outspend a Worker ───────────────────────────────────────
 //
 // Live on 2026-12-27 a reading list and 'make 4 flashcards' both ended in an

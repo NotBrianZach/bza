@@ -6,6 +6,7 @@ import { ChevronDown, ChevronUp, RefreshCw, ExternalLink, MessageSquare, ArrowUp
 import { booksQueries } from '@/lib/queries'
 import { maybeAutoCover } from '@/lib/queries/images'
 import { PinnedFeed, unpinFeed, setFeedExpanded, renameFeed } from '@/lib/pinnedFeeds'
+import { timeAgo } from '@/lib/timeAgo'
 import type { Book } from '@/types'
 import { fetchFeed, fetchHNDiscussion, fetch4chanThreadMarkdown, fetchRedditDiscussion, FeedPost } from '@/lib/feedFetcher'
 
@@ -29,6 +30,8 @@ export default function HomeFeedSection({ feed, isAuthenticated, onUnpinned, onR
   const [addedIds, setAddedIds] = useState<Record<string, number>>({})
   const [addErrors, setAddErrors] = useState<Record<string, string>>({})
   const [loaded, setLoaded] = useState(false)
+  /** Set when the site refused us and these posts are an earlier copy. */
+  const [savedAt, setSavedAt] = useState<number | null>(null)
   const [editingLabel, setEditingLabel] = useState(false)
   const [labelDraft, setLabelDraft] = useState(feed.label)
   const [displayLabel, setDisplayLabel] = useState(feed.label)
@@ -40,7 +43,7 @@ export default function HomeFeedSection({ feed, isAuthenticated, onUnpinned, onR
     setLoading(true)
     setError('')
     try {
-      setPosts(await fetchFeed(feed.url))
+      setPosts(await fetchFeed(feed.url, m => setSavedAt(m.savedAt ?? null)))
       setLoaded(true)
     } catch (e: any) {
       setError(e.message ?? 'Failed to load feed')
@@ -262,6 +265,11 @@ export default function HomeFeedSection({ feed, isAuthenticated, onUnpinned, onR
       {!collapsed && (
         <div className="border-t border-gray-200 dark:border-gray-700">
           {error && <p className="text-sm text-red-500 px-4 py-2">{error}</p>}
+          {!error && savedAt && (
+            <p className="text-xs text-gray-500 dark:text-gray-400 px-4 pt-2">
+              This site is not answering right now. Showing a copy from {timeAgo(new Date(savedAt))}.
+            </p>
+          )}
           {!error && posts.length > 0 ? (
             viewMode === 'catalog' ? (
               /* Catalog / grid view */

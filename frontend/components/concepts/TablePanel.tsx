@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Dices, Hammer, Hourglass, Loader2, RotateCcw, Send, User } from 'lucide-react'
 import { characterKey, storyKey } from '@/lib/games/rpgSave'
 import { authedFetch } from '@/lib/authedFetch'
@@ -147,15 +147,41 @@ export default function TablePanel({ save, region, held }: {
      Set from the stored character once it loads, not on first render, since
      before that every character looks unmade. */
   const [sheetOpen, setSheetOpen] = useState(false)
-  const endRef = useRef<HTMLDivElement | null>(null)
+  const scrollRef = useRef<HTMLDivElement | null>(null)
+  /**
+   * The first turn of the exchange being read: what the player just did, or,
+   * when they said nothing, the scene that answers. Null after loading a save.
+   */
+  const exchangeRef = useRef<number | null>(null)
 
   useEffect(() => {
     const loaded = loadCharacter(save)
     setCharacter(loaded)
     if (!isMade(loaded)) setSheetOpen(true)
   }, [save])
-  useEffect(() => { setLog(loadLog(save, region.id)) }, [save, region.id])
-  useEffect(() => { endRef.current?.scrollIntoView({ block: 'nearest' }) }, [log, busy])
+  useEffect(() => {
+    exchangeRef.current = null
+    setLog(loadLog(save, region.id))
+  }, [save, region.id])
+  /*
+   * Hold the START of the exchange at the top. This followed the end of the
+   * text, so every reply longer than the box arrived already scrolled past its
+   * first line. A roll adds a second scene below, and that must not move the
+   * first one while it is being read.
+   */
+  useLayoutEffect(() => {
+    const box = scrollRef.current
+    if (!box) return
+    if (fault && !busy) { box.scrollTop = box.scrollHeight; return }
+    const lastSaid = log.map(t => t.who).lastIndexOf('player')
+    const at = exchangeRef.current ?? (lastSaid < 0 ? log.length - 1 : lastSaid)
+    const turn = box.querySelector(`[data-turn="${at}"]`)
+    box.scrollTop = turn
+      ? box.scrollTop + turn.getBoundingClientRect().top - box.getBoundingClientRect().top - 8
+      : box.scrollHeight
+    // On a phone the top of the box can be off the screen too.
+    if (exchangeRef.current !== null) box.scrollIntoView({ block: 'nearest' })
+  }, [log, busy, fault])
 
   const persist = useCallback((next: TableTurn[], regionId: string) => {
     setLog(next)
@@ -182,6 +208,7 @@ export default function TablePanel({ save, region, held }: {
     /* The rollback point. A failed turn rewinds to here, so the transcript
        never contains half an exchange. */
     const before = log
+    exchangeRef.current = before.length
     setBusy(true)
     setFault(null)
     /* A bare "take on work" adds no player line — there is nothing they said.
@@ -295,6 +322,7 @@ export default function TablePanel({ save, region, held }: {
     const work = from[turnIndex]?.work
     if (!work?.ruling) return
     const { ruling, assisted } = work
+    exchangeRef.current = from.length
     setBusy(true)
     setFault(null)
     try {
@@ -429,7 +457,7 @@ export default function TablePanel({ save, region, held }: {
         />
       )}
 
-      <div className='max-h-72 space-y-2 overflow-y-auto px-3 py-2'>
+      <div ref={scrollRef} className='max-h-[min(60vh,32rem)] scroll-mt-20 space-y-2 overflow-y-auto px-3 py-2'>
         {log.length === 0 && (
           <p className='text-[11px] leading-snug text-gray-500'>
             You are standing in {region.name}. Say what you do — talk to somebody, look at
@@ -438,7 +466,7 @@ export default function TablePanel({ save, region, held }: {
           </p>
         )}
         {log.map((turn, i) => (
-          <div key={i}>
+          <div key={i} data-turn={i}>
             {turn.who === 'player'
               ? <p className='text-xs text-sky-300'>&rsaquo; {turn.text}</p>
               : turn.text.split(/\n{2,}/).map((para, j) => (
@@ -530,7 +558,6 @@ export default function TablePanel({ save, region, held }: {
             </button>
           </div>
         )}
-        <div ref={endRef} />
       </div>
 
       {/* No composer until there is somebody to act.

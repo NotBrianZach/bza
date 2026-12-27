@@ -13,12 +13,10 @@
  * suggested feed's ingest want exactly it. So this is extracted rather than
  * copied, and app/api/feed/route.ts now imports it.
  *
- * Moved here verbatim. The UA strings in particular are load-bearing and were
- * not touched: 4chan wants a browser UA and a Referer, and swapping it breaks
- * in a way that looks like rate limiting.
+ * 4chan was sent a browser UA until 2026-12-27, on the belief that it needed
+ * one. It does not: a.4cdn.org is its public API and answers ours the same.
  *
- * THE REDDIT HALF OF THAT SENTENCE IS NO LONGER TRUE and used to read "Reddit
- * 403s a browser UA server-side and wants a descriptive bot one". Measured
+ * Reddit was thought to want a descriptive one. Measured
  * 2026-11-27, every unauthenticated route is closed and the UA makes no
  * difference to any of them:
  *
@@ -40,7 +38,7 @@
  * would therefore import almost nothing and look broken, so the digest has to
  * be able to ingest these too.
  */
-
+import { IMPORTER_UA } from './robots'
 
 /**
  * Reddit wants a descriptive UA on the token request and on every API call.
@@ -48,8 +46,8 @@
  * it is still what they ask for, and a generic one invites a throttle.
  */
 export const REDDIT_UA = 'bza-reader/1.0 (read-along app; +https://aireadalong.com)'
-// Generic UA for non-Reddit fetches
-export const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+/** For everything else: the importer's, which says who we are. */
+export const UA = IMPORTER_UA
 
 /** Thrown when the only thing missing is credentials, so callers can say so. */
 export class RedditNeedsCredentials extends Error {

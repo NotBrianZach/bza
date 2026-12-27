@@ -37,9 +37,12 @@ const NOTICES = [
 /**
  * Is this text a ban notice?
  *
- * Short texts only. A long piece that quotes one is an article about being
- * blocked, which is a perfectly good thing to read.
+ * In a short text, anywhere. In a long one, only as the opening words: the
+ * notice that was shelved runs to ten thousand characters and starts with its
+ * verdict, while an article about being blocked quotes one further down.
  */
 export function isBanNotice(text: string): boolean {
-  return text.length < 4000 && NOTICES.some(n => n.test(text.replace(/\s+/g, ' ')))
+  const plain = text.replace(/\s+/g, ' ').replace(/^[\s#*]+/, '')
+  return NOTICES.some(n => n.test(text.length < 4000 ? plain : ''))
+    || (NOTICES[0].exec(plain)?.index === 0)
 }

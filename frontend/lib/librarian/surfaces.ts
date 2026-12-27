@@ -92,13 +92,14 @@ export const SURFACES: Surface[] = [
     path: '/play',
     is: 'Connection games. A player offers something — a song, a painting, a passage — and '
       + 'a partner answers it with something from another medium, and the connection is the '
-      + 'move. Tag is the one to start with; its variants are inside its card.',
+      + 'move. Tag is the one to start with; its variants are inside its card. The librarian can '
+      + 'start one from the chat.',
   },
   {
     name: 'Practice',
     path: '/learn',
     is: 'Mathematics problems with the answer checked by an engine rather than compared to a '
-      + 'string. The default tab of the learn pages.',
+      + 'string. The default tab of the learn pages. The librarian can open it on a topic.',
   },
   {
     name: 'Concept map',

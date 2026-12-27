@@ -558,9 +558,9 @@ export interface FeedItem {
 }
 
 /** How long a cached feed is served without re-asking the upstream. */
-const FEED_FRESH_MS = 5 * 60 * 1000
+const FEED_FRESH_MS = 15 * 60 * 1000
 /** How long a cached feed survives to be served when the upstream refuses. */
-const FEED_STALE_S = 6 * 60 * 60
+const FEED_STALE_S = 24 * 60 * 60
 
 function cdata(s: string): string {
   return s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').trim()
@@ -1158,7 +1158,7 @@ export async function POST(req: NextRequest) {
      *
      *   1. Dedup. Every reader loading the home page triggered a fresh fetch
      *      of a feed whose contents are identical for all of them. One fetch
-     *      per five minutes per colo is a large constant-factor cut.
+     *      per fifteen minutes per colo is a large constant-factor cut.
      *   2. Serve stale on failure. A feed that answered ten minutes ago is
      *      overwhelmingly better than the error the reader gets today, and it
      *      is what every real feed reader does.
@@ -1167,7 +1167,9 @@ export async function POST(req: NextRequest) {
      * absent under `next dev` on Node — hence the feature test. When it is
      * missing this degrades to exactly the old single-fetch behaviour.
      */
-    if (looksLikeFeed) {
+    // A Google News story lives under /rss/articles/ and is a page, not a feed.
+    if (looksLikeFeed && !/\/rss\/articles\//.test(url)) {
+      let refused = false
       const cache = typeof caches !== 'undefined' ? await caches.open('feeds').catch(() => null) : null
       /*
        * Keyed on this worker's own origin. The Cache API will not store a
@@ -1184,7 +1186,7 @@ export async function POST(req: NextRequest) {
           if (hit) {
             const cached = await hit.json() as { feedTitle: string; items: FeedItem[]; at: number }
             if (Date.now() - cached.at < FEED_FRESH_MS) {
-              return NextResponse.json({ type: 'rss', feedTitle: cached.feedTitle, items: cached.items })
+              return NextResponse.json({ type: 'rss', feedTitle: cached.feedTitle, items: cached.items, savedAt: cached.at })
             }
             stale = cached
           }
@@ -1202,6 +1204,7 @@ export async function POST(req: NextRequest) {
             'Accept-Language': 'en-US,en;q=0.9',
           },
         }).finally(() => clearTimeout(t))
+        refused = [403, 429, 503].includes(res.status)
         if (res.ok) {
           const body = await res.text()
           const contentType = res.headers.get('content-type') ?? ''
@@ -1221,12 +1224,24 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ type: 'rss', feedTitle, items })
           }
         }
-      } catch { /* fall through to stale, then to the HTML path */ }
+      } catch { refused = true /* no answer in 15 seconds; a second wait will not help */ }
 
       // Upstream refused or returned something that is not a feed. A copy from
       // within FEED_STALE_S beats the "URL did not return an RSS feed" error.
       if (stale) {
-        return NextResponse.json({ type: 'rss', feedTitle: stale.feedTitle, items: stale.items, stale: true })
+        return NextResponse.json({ type: 'rss', feedTitle: stale.feedTitle, items: stale.items, savedAt: stale.at })
+      }
+      /*
+       * Stop here when the site said no. This used to ask again as a web page
+       * and then pay r.jina.ai to read it, fifteen seconds for something no feed
+       * panel can show. Measured 2026-12-27 from a Worker: Google answers about
+       * half of these with 429 or 503 and its "unusual traffic" page, because
+       * every Worker shares one address. The User-Agent makes no difference.
+       */
+      if (refused) {
+        return NextResponse.json({
+          error: `${new URL(url).hostname.replace(/^www\./, '')} is turning away requests from our server right now. Try again in a few minutes.`,
+        }, { status: 503 })
       }
     }
 
