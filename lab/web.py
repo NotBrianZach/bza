@@ -6,6 +6,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from contextlib import closing
 import core
+import os
+import jobs
+import release
 
 
 def human(db, key):
@@ -16,6 +19,8 @@ def human(db, key):
 
 
 def route(db,path,p):
+    if path=='/api/train':
+        return jobs.launch(db,p['source'],p['profile'])
     if path=='/api/propose':
         return {'id':core.propose(db,'Human',p['body'],{})}
     if path=='/api/mirror':
@@ -59,9 +64,17 @@ class Handler(BaseHTTPRequestHandler):
         if self.path=='/':
             page = Path(__file__).resolve().parents[1]/'frontend/public/transfer-lab.html'
             return self.reply(200,page.read_bytes(),'text/html')
+        if self.path=='/api/training':
+            with closing(core.connect()) as db:
+                sources = [dict(r) for r in db.execute(
+                    'SELECT id,author,substr(body,1,90) AS title FROM cards ORDER BY created DESC LIMIT 50')]
+                for row in db.execute("SELECT * FROM studies WHERE phase='trial' ORDER BY created DESC LIMIT 20"):
+                    if core.progress(db,dict(row))['complete']:
+                        sources.insert(0,dict(id=row['id'],author='Trial',title=row['learner']))
+                return self.reply(200,dict(sources=sources,jobs=jobs.snapshot(),release=release.status))
         if self.path=='/api/dashboard':
             with closing(core.connect()) as db:
-                return self.reply(200,core.dashboard(db))
+                return self.reply(200,dict(core.dashboard(db),jobs=jobs.snapshot(),release=release.status))
         self.reply(404,{})
 
     def do_POST(self):
@@ -75,11 +88,15 @@ class Handler(BaseHTTPRequestHandler):
             with closing(core.connect()) as db:
                 result = route(db,self.path,json.loads(self.rfile.read(size)))
             self.reply(200,result)
-        except (ValueError,KeyError,IndexError,TypeError,sqlite3.IntegrityError,ImportError):
+        except (ValueError,OSError) as e:
+            self.reply(400,dict(error=str(e)))
+        except (KeyError,IndexError,TypeError,sqlite3.IntegrityError,ImportError):
             self.reply(400,{'error':'Check the session and installed dataset, then try again.'})
 
 
 def serve(port):
+    if os.getenv('BZA_CHANNEL') in release.CHANNELS:
+        release.watch(os.environ['BZA_CHANNEL'])
     server = ThreadingHTTPServer(('127.0.0.1',port),Handler)
     print(f'http://127.0.0.1:{server.server_port}',flush=True)
     server.serve_forever()

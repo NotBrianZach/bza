@@ -30,7 +30,7 @@ code{color:#f6cc8a;font-size:14px}.gold,#feedback{color:#ffcf87}#error{color:#ff
 <div class="row"><a class="btn primary" href="http://127.0.0.1:8765/">Open local lab ↗</a><label>Load snapshot <input type="file" accept=".json" id="file"></label></div>
 <code>nix run .#lab -- snapshot &gt; progress.json</code>
 </aside>
-<div id="error" role="alert"></div>
+<aside hidden id="release"></aside><div id="error" role="alert"></div>
 <div class="grid">
 <div>
 <section id="practice">
@@ -51,6 +51,7 @@ code{color:#f6cc8a;font-size:14px}.gold,#feedback{color:#ffcf87}#error{color:#ff
 <div id="feedback" role="status"></div><button id="next" hidden>Next puzzle →</button> <button id="exit">Leave</button>
 </div>
 </section>
+<section><small>Paired LoRA</small><h2>Training runs</h2><div id="jobs"></div></section>
 <section id="write">
 <small>02 / Invent</small><h2>Teach a shortcut</h2>
 <form id="teacher"><textarea rows="4" required maxlength="1400" placeholder="Describe the trick, when it works and a case that breaks it." aria-label="Lesson"></textarea>
@@ -83,6 +84,19 @@ function error(e){$('error').textContent=e.message}
 function draw(data){
  const json=JSON.stringify(data)
  if(json===last)return
+ const version=data.release
+ $('release').hidden=!version?.available&&!version?.error
+ if(version)$('release').textContent=version.error||('Update available · '+version.channel+' '+version.available?.slice(0,8)+' · run python lab/release.py '+version.channel+' update and restart serve')
+ $('jobs').replaceChildren()
+ for(const j of data.jobs||[]){
+  const n=el('article','')
+  n.append(el('small',j.profile+' · '+j.phase),el('p',j.id,'muted'))
+  if(j.error)n.append(el('p',j.error))
+  for(const a of j.arms)n.append(el('div',a.seed+' / '+a.arm+' · '+a.phase+(a.total?' '+a.done+'/'+a.total:'')+(a.losses.length?' · loss '+a.losses.at(-1).toFixed(3):'')))
+  if(j.result)n.append(el('p',j.profile==='cpu-check'?'Pipeline check only':'M − E '+pp(j.result.delta)+' · after interference '+pp(j.result.retained),'gold'))
+  $('jobs').append(n)
+ }
+ if(!data.jobs?.length)$('jobs').append(el('p','Launch a paired run in TempleDB → Transfer Lab, or use bza-lab train with a lesson ID.'))
  $('count').textContent=data.runs.length+' recent'
  $('runs').replaceChildren();$('cards').replaceChildren()
  if(!data.runs.length)$('runs').append(el('p','Start a practice session or run a model from the terminal.'))

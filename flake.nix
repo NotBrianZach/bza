@@ -28,6 +28,8 @@
         apps.lab = { type = "app"; program = "${lab}/bin/bza-lab"; };
         devShells.lab = pkgs.mkShell {
           packages = [ lab pkgs.python312 pkgs.sqlite pkgs.uv ];
+          LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [ pkgs.stdenv.cc.cc.lib pkgs.zlib ] + ":/run/opengl-driver/lib";
+          UV_PYTHON = "${pkgs.python312}/bin/python3";
         };
         checks.lab = pkgs.runCommand "lab-tests" {} ''
           cd ${source}/lab

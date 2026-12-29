@@ -115,4 +115,72 @@ The optional dataset uses upstream partial credit. The five-arm experiment is re
 - [DreamCoder](https://arxiv.org/abs/2006.08381) motivates discovering reusable operations and evaluating reuse. Our lessons are plain language with human review. They are not executable program synthesis.
 - [Skill-It!](https://arxiv.org/abs/2307.14430) motivates recording directional transfer effects by skill. This pilot does not automate curriculum allocation.
 
-The first release covers discovery and prompt transfer. It leaves adaptive simulator queries, formal lesson validation, fully matched text budgets, hidden evaluator infrastructure, randomized human follow-up, LoRA training and automatic atlas publication for subsequent work.
+The first release covers discovery and prompt transfer. Paired LoRA training is now available below. Adaptive simulator queries, formal lesson validation, fully matched text budgets, hidden evaluator infrastructure and automatic atlas publication remain future work.
+
+## Paired LoRA · solo workstation
+
+No participants, human scores or hosted AI accounts are required. TempleDB and the BZA job supervisor run on the same machine. The browser can use your own card, an invented card or a completed prompt trial. Starting directly from a card is exploratory. Prefer a frozen trial for an experiment and record your selection before running it.
+
+### Install the preview
+
+Use a trusted Git checkout with origin pointing to NotBrianZach/bza. In the root:
+
+~~~bash
+nix develop .#lab
+uv venv --python "$UV_PYTHON" lab/.venv
+export BZA_TRAIN_PYTHON="$PWD/lab/.venv/bin/python"
+uv pip install --python "$BZA_TRAIN_PYTHON" torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+uv pip install --python "$BZA_TRAIN_PYTHON" -r lab/requirements-train.txt
+python lab/release.py preview update
+python lab/release.py preview cli teach 'Choose a price for A. Price B and C so every move preserves the sum. If totals differ, reject. If equal, check that the required directions are legal.'
+python lab/release.py preview serve
+~~~
+
+The wheel above targets CUDA 12.4. Use the CPU wheel index ending in /whl/cpu for a CPU-only installation. Keep BZA_TRAIN_PYTHON exported when restarting. You can also run the service directly through the venv. The flake supplies a Python shell and library search paths. The large training dependencies and weights live outside the Nix store.
+
+In TempleDB's web GUI choose **Transfer Lab → preview → CPU check → Launch paired run**. Use the matching TempleDB branch with the Transfer Lab router. Both dashboards show the two arms and their loss. This smoke test uses a tiny random Qwen2 model, 128 examples and 8 updates per arm, followed by one interference update. The test confirms adapter changes and matched initializations. No inference about the lesson is valid from it.
+
+For actual GPU work, obtain the Hugging Face checkpoint (an Ollama quantization cannot replace it). Ensure there is space for the model, Python wheels, six adapters and their retention checkpoints.
+
+~~~bash
+export BZA_MODEL="$HOME/.local/share/bza-models/qwen2.5-3b-instruct"
+lab/.venv/bin/huggingface-cli download Qwen/Qwen2.5-3B-Instruct --local-dir "$BZA_MODEL"
+python lab/release.py preview serve
+~~~
+
+Restart the server with both exported variables before selecting **Two GPUs**. Stop competing Ollama jobs first. This profile uses CUDA devices 0 and 1, swaps the assignment between seeds and runs one pair at a time. The single-GPU profile runs the same arms sequentially on device 0. Each deployment serializes training with a file lock. Do not run two deployments against the same GPUs at once.
+
+For model-generated candidates in a second shell, or for headless operation:
+
+~~~bash
+python lab/release.py preview cli invent --count 4
+python lab/release.py preview cli snapshot
+read -r -p "Card or completed trial ID: " source
+python lab/release.py preview cli train "$source" --profile dual-gpu
+python lab/release.py preview cli jobs
+~~~
+
+### What the scores mean
+
+Each of seeds 41, 42 and 43 starts from fresh BF16 base weights with identical adapter initialization inside the pair. Rank 16, alpha 32, dropout .05, Q and V projections, AdamW at 1e-4. E and M receive identical questions, order and answer tokens. A different prompt lesson is shown on the same 512 of 1,024 examples. Only the final Y or N token receives loss. Input length differences are logged. Each adapter takes 64 optimizer steps of 16 examples (microbatch 2). Classification uses the higher of the Y and N logits. This differs from the earlier free-text Ollama trial, so compare E and M within this experiment.
+
+Measure the untouched model and the adapted model with lessons removed. Evaluate four structural families (60 each), 120 directed cases and 120 ordering controls. Then take 16 updates on 256 unrelated ordering examples and retest on a separate matched bank. The matched score after interference is a second M minus E contrast, not a time-based memory test. Exact duplicate questions are excluded across these banks and against a supplied parent trial. The original public generator and rule families are reused, so this is a pilot, not a sealed replication on unseen topologies. The summary marks a positive screen only with average structural improvement ≥5 points, at least two positive seeds and mean gate and ordering losses each ≤3 points. Read individual seed results too.
+
+Artifacts live in ~/.local/state/bza-deploy/preview/data/jobs/JOB_ID for managed preview, or $BZA_LAB_HOME/jobs for an unmanaged server. Inspect plan.json, state.json, run.log and the SEED-ARM directories with their status, per-question scores and train/ and interference/ checkpoints. The base model fingerprint, code digest, token counts, seed schedule and initial adapter checks are recorded. Failed jobs retain logs. Relaunch as a new pair after correcting a failure. Interrupted adapter jobs do not resume mid-optimizer. TempleDB reads live state through BZA's local API. The project command above still publishes prompt trials only.
+
+### Releases and rollback
+
+Preview follows codex/bza-transfer-lab-de072c7 on port 8765. Stable follows master on port 8766 and becomes available when the lab is merged. Each has its own data directory, installation pointer and detached Git worktrees. These are local lab deployments. They do not deploy the public Next.js site or change production TempleDB. An unmanaged checkout on port 8765 is labeled checkout and does not check the network for updates.
+
+Managed serve checks origin at startup and every 30 minutes. BZA and the TempleDB Transfer Lab page display a notification on fast-forward updates. Review the revision before running update. It installs beside the old worktree and runs the Python tests before switching the pointer. Your running process stays on its original revision. Stop and restart serve after jobs finish. An update never overwrites a dirty development checkout or deletes old runs. After dependency changes reinstall the matching requirements. Rollback switches code only and does not undo data or environment changes.
+
+~~~bash
+python lab/release.py preview check
+python lab/release.py preview update
+python lab/release.py preview serve
+# If needed, after stopping the server
+python lab/release.py preview rollback
+python lab/release.py preview serve
+~~~
+
+Use stable instead of preview for the merged version. Run these commands from the original checkout. Background checks require working noninteractive Git credentials for private repositories.

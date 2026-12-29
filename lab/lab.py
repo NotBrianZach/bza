@@ -9,6 +9,7 @@ import urllib.request
 from pathlib import Path
 
 import core
+import jobs
 from gym import Exchange
 
 
@@ -157,6 +158,10 @@ def main():
         if name=='resume':
             cmd.add_argument('--ports',type=int,nargs='+',default=[11434])
     commands.add_parser('snapshot')
+    cmd = commands.add_parser('train')
+    cmd.add_argument('source')
+    cmd.add_argument('--profile',choices=jobs.PROFILES,default='cpu-check')
+    commands.add_parser('jobs')
     commands.add_parser('teach').add_argument('text')
     for name in ['invent','rank','trial','practice']:
         cmd = commands.add_parser(name)
@@ -183,8 +188,12 @@ def main():
             serve(args.port)
         case 'teach':
             print(core.propose(db,'Human',args.text,{}))
+        case 'train':
+            print(json.dumps(jobs.launch(db,args.source,args.profile)))
+        case 'jobs':
+            print(json.dumps(jobs.snapshot(),indent=2))
         case 'snapshot':
-            print(json.dumps(core.dashboard(db)))
+            print(json.dumps(dict(core.dashboard(db),jobs=jobs.snapshot())))
         case 'invent':
             invent(db,args)
         case 'report':
