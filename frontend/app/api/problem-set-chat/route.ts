@@ -14,6 +14,9 @@ const MATH_SYNTAX = `Use GitHub-flavored markdown with LaTeX math. CRITICAL RULE
 - Use numbered lists (1. 2. 3.) for steps
 - Use ## headings for sections`
 
+/** Models here think first, and that counts against the limit: at 1200, one solution in five was cut off. */
+const THINKING_ROOM = 4000
+
 export async function POST(req: NextRequest) {
   const { problem, bookTitle, pageNum, instruction, mode, scratchpad, selectedSpaces, pageSource, personaPrompt, model: requestModel, provider: requestProvider, problems, edges, stepsRevealed, conceptId } = await req.json() as {
     problem: string
@@ -180,7 +183,7 @@ Return ONLY the markdown content.`
     const modelId = requestModel || (useOpenRouter ? 'anthropic/claude-haiku-4-5' : 'gpt-4o-mini')
 
     const cRes = await fetch(apiUrl, { method: 'POST', headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: modelId, messages: [{ role: 'system', content: checkPrompt }], max_tokens: 800, ...(useOpenRouter ? { usage: { include: true } } : {}) }) })
+      body: JSON.stringify({ model: modelId, messages: [{ role: 'system', content: checkPrompt }], max_tokens: useOpenRouter ? THINKING_ROOM : 800, ...(useOpenRouter ? { usage: { include: true } } : {}) }) })
     if (!cRes.ok) return NextResponse.json({ error: 'Check failed' }, { status: 500 })
     const cData = await cRes.json()
     let content = cData.choices?.[0]?.message?.content?.trim() ?? ''
@@ -223,7 +226,7 @@ Return ONLY the markdown content for this one step.`
     const modelId = requestModel || (useOpenRouter ? 'anthropic/claude-haiku-4-5' : 'gpt-4o-mini')
 
     const sRes = await fetch(apiUrl, { method: 'POST', headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: modelId, messages: [{ role: 'system', content: stepPrompt }], max_tokens: 600, ...(useOpenRouter ? { usage: { include: true } } : {}) }) })
+      body: JSON.stringify({ model: modelId, messages: [{ role: 'system', content: stepPrompt }], max_tokens: useOpenRouter ? THINKING_ROOM : 600, ...(useOpenRouter ? { usage: { include: true } } : {}) }) })
     if (!sRes.ok) return NextResponse.json({ error: 'Step generation failed' }, { status: 500 })
     const sData = await sRes.json()
     let content = sData.choices?.[0]?.message?.content?.trim() ?? ''
@@ -316,7 +319,7 @@ Return ONLY the markdown content. No code fences around the whole response.`
     body: JSON.stringify({
       model: modelId,
       messages: [{ role: 'system', content: systemPrompt }],
-      max_tokens: 1200,
+      max_tokens: useOpenRouter ? THINKING_ROOM : 1200,
       // Makes OpenRouter return the real cost; see lib/apiCost.ts.
       ...(useOpenRouter ? { usage: { include: true } } : {}),
     }),
