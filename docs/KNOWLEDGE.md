@@ -169,6 +169,29 @@ look often gives one 0.4 on one run and 0.7 on the next, and the cut is 0.6.
 A run cost under a cent and took 10 to 20 seconds. It has not been tried on
 ideas kept from real books.
 
+## Planning a path
+
+"Plan a path", on the map, works back from something the reader wants to understand to
+where to start. It writes nothing and asks no model. `lib/knowledge/curriculum.ts` has
+the rules, `/api/knowledge/curriculum` reads what they need, `tests/curriculum.mjs`
+checks them, on every goal in the atlas among others.
+
+- **A maths goal walks the atlas's prerequisites**, never the proposed ones. A shared one
+  is a single step that says everything it is needed for. What is over the mastery floor
+  now is left out with whatever lies behind it; saying you know something is not enough.
+- **Strengths and gates are the practice engine's**, called and not copied.
+- **Each step starts with** a passage the reader accepted, else a worked example, else
+  practice. With none of them it is a gap, and is said to be one.
+- **What the reader's books lean on is advice beside a step.** It adds none, moves none
+  and locks none. Links across books are not read.
+- **Anything else** ("Plan the way here", on an idea) walks the "depends on" links the
+  reader kept, while a passage behind each still stands. It offers reading and saying it
+  back, and no score. An idea linked to the atlas is pointed to its maths plan.
+- **A loop is named**, and everything in it still appears once.
+
+A new reader's plan starts at the very beginning: 23 steps to geometric sequences, from
+place value, and 117 for the longest. Only practice shortens it.
+
 ## Not built
 
 - Whether a local model is good enough at this has not been measured.
@@ -179,5 +202,6 @@ ideas kept from real books.
 - Comparing two readings of one chapter.
 - Merging or splitting ideas already on the map. "Merge" on a card adds a name.
 - Reader settings for what the librarian and the models may be sent.
-- Curriculum, librarian modes (challenge, plan), RPG regions, mechanics, and projecting
+- A plan that fits a time budget or preferred books, or that is saved.
+- Librarian modes (challenge, plan), RPG regions, mechanics, and projecting
   any of this into TempleDB.

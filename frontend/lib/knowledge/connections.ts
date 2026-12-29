@@ -13,7 +13,7 @@ import { gameHref, gamesForConcept } from '../games/registry'
  */
 
 /** Best first: what to read when you have not met the idea. */
-const TEACHES = ['explains', 'introduces', 'demonstrates', 'proves']
+export const TEACHES = ['explains', 'introduces', 'demonstrates', 'proves']
 const FURTHER = ['applies', 'exercises', 'assesses']
 export const teaches = (predicate: string) => TEACHES.includes(predicate)
 

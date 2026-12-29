@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import NextLink from 'next/link'
 import { knowledgeQueries } from '@/lib/queries/knowledge'
 import { mapQueries, type Idea, type Link, type PassageRef } from '@/lib/queries/knowledgeMap'
 import { PREDICATE_WORDS, type Stance } from '@/lib/knowledge/types'
@@ -75,6 +76,8 @@ export default function IdeaDetail({ id, onOpen, onChanged }: { id: string; onOp
               className={`${quiet} ${idea.stance === v ? 'bg-gray-200 dark:bg-gray-700' : ''}`}>{t}</button>
           ))}
         </div>
+        <p className="mt-2 text-sm"><NextLink scroll={false} className={link}
+          href={concept && concept !== 'retired' ? `/knowledge?plan=${encodeURIComponent(concept.conceptId)}` : `/knowledge?way=${idea.id}`}>Plan the way here</NextLink></p>
       </header>
       {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
 
