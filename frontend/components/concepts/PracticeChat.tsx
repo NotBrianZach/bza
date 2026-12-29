@@ -6,6 +6,7 @@ import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import { ArrowDownToLine, Loader2, Send, Sigma } from 'lucide-react'
 import { authedFetch } from '@/lib/authedFetch'
+import { PRACTICE_TUTOR, slips } from '@/lib/concepts/modelCards'
 import type { ScratchpadHandle } from './Scratchpad'
 
 /**
@@ -85,6 +86,8 @@ export default function PracticeChat({
   const [busy, setBusy] = useState<Mode | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  const record = slips(PRACTICE_TUTOR, conceptId)
+
   async function ask(mode: Mode) {
     if (busy) return
     setBusy(mode)
@@ -101,6 +104,8 @@ export default function PracticeChat({
           instruction: asked ?? undefined,
           bookTitle: subjectName,
           conceptId: conceptId ?? undefined,
+          provider: 'openrouter',
+          model: PRACTICE_TUTOR,
         }),
       })
       const d = await res.json()
@@ -129,6 +134,12 @@ export default function PracticeChat({
           explains — does not mark. Submitting is what gets ruled.
         </span>
       </div>
+
+      {record && (
+        <p className='border-b border-gray-800 px-3 py-1.5 text-[11px] text-amber-300/80'>
+          This tutor slips here too: in our tests it got {record.right} of {record.marked} right on this topic. Check its working.
+        </p>
+      )}
 
       <div className='flex flex-wrap gap-1 border-b border-gray-800 px-3 py-2'>
         {INTENTS.map(i => (

@@ -227,7 +227,29 @@ problem's concept and what it rests on (solid, only with help, not practised her
 what it is often confused with. The passages they kept on it go too. It informs a hint
 and decides nothing. Whether it makes the help better has not been measured.
 
+## The model card
+
+`scripts/model-card.mjs` gives a model the practice problems learners get, marks it with
+the same verifier, and writes its score by concept to `lib/concepts/modelCards.ts`. Where
+the tutor got more than one in ten wrong, it is told so, and the learner sees one line in
+the tutor panel. Problems needing the maths worker are left out. Run it again when the
+tutor's model changes; it takes about a minute.
+
+Measured 2026-12-29, 664 problems three times each: gpt-4o-mini, the tutor until then, missed
+about 2%; claude-haiku-5.5 missed none. Whether the warning improves the help has not been
+measured. The first run looked worse because ten or so problems ask for two values and mark
+only the first, which is unfair to learners as well.
+
+The card is about solving, not about checking a learner's work, which is a separate and
+worse problem. On 80 problems with correct working, "Check my working" on gpt-4o-mini said
+it was wrong 67 times; claude-haiku-5.5, given the same prompt, 2 times. Both nearly always
+caught wrong working (77 and 80 of 80). Asking gpt-4o-mini to work the problem out first
+cut 67 to 18. So the practice tutor on /learn is now claude-haiku-5.5. Other callers of
+`/api/problem-set-chat` still default to gpt-4o-mini.
+
 ## Not built
+
+- Comparing the reader's map with a model's card, side by side.
 
 - Whether a local model is good enough at this has not been measured.
 

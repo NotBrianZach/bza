@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { logProviderCall } from '@/lib/apiCost'
 import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 import { learnerContext } from '@/lib/concepts/learnerContext'
+import { ownRecord } from '@/lib/concepts/modelCards'
 
 const MATH_SYNTAX = `Use GitHub-flavored markdown with LaTeX math. CRITICAL RULES:
 - EVERY math expression, even simple ones like 3^3 or x+y, MUST be wrapped in dollar signs
@@ -32,6 +33,9 @@ export async function POST(req: NextRequest) {
     /** The atlas concept a /learn problem is on. The tutor is told what the learner has shown on it. */
     conceptId?: string
   }
+
+  const viaOpenRouter = requestProvider === 'openrouter' && process.env.OPENROUTER_API_KEY
+  const record = ownRecord(requestModel || (viaOpenRouter ? 'anthropic/claude-haiku-4-5' : 'gpt-4o-mini'), conceptId)
 
   // Extract mode: AI-powered exercise extraction from page source
   if (mode === 'extract') {
@@ -157,7 +161,7 @@ Problem:
 ${problem}
 
 Student's working:
-${scratchpad}${learner}
+${scratchpad}${learner}${record}
 
 Check if the student's approach and answer are CORRECT. Respond with:
 1. ✅ or ❌ — is the final answer correct?
@@ -199,7 +203,7 @@ Return ONLY the markdown content.`
     const stepPrompt = `You are a math tutor revealing solutions ONE STEP AT A TIME. ${bookTitle ? `From "${bookTitle}"${pageNum ? `, page ${pageNum}` : ''}.` : ''}${personaPrompt ? `\nPERSONALITY: ${personaPrompt}` : ''}
 
 Problem:
-${problem}${prevContext}${spacesCtx}${learner}
+${problem}${prevContext}${spacesCtx}${learner}${record}
 
 Give ONLY step ${stepNum} of the solution. This should be a single logical step (one operation, one transformation, one key insight). Do NOT give subsequent steps.
 
@@ -258,7 +262,7 @@ Return ONLY the markdown content for this one step.`
     systemPrompt = `You are a math/science tutor. ${contextLine}${personaLine}
 
 Problem:
-${problem}${scratchpadContext}${spacesContext}${learner}
+${problem}${scratchpadContext}${spacesContext}${learner}${record}
 
 Generate a HINT — guide the student toward the right approach WITHOUT revealing the full answer or final result. If the student has written working above, acknowledge what they have right and gently point toward the next step. The hint should:
 - Point out the key insight or first step
@@ -287,7 +291,7 @@ Return ONLY the markdown content. No code fences around the whole response.`
     systemPrompt = `You are a math expert. ${contextLine}${personaLine}
 
 Problem:
-${problem}${scratchpadContext}${spacesContext}${learner}
+${problem}${scratchpadContext}${spacesContext}${learner}${record}
 
 Instruction: ${userInstruction}
 

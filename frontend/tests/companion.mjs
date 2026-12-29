@@ -26,7 +26,7 @@ try {
       outDir: js, rootDir: join(ROOT, 'lib'), baseUrl: ROOT, paths: { '@/*': ['./*'] }, module: 'commonjs', target: 'es2020', lib: ['es2022', 'dom'],
       moduleResolution: 'node', skipLibCheck: true, strict: true, types: ['node'], typeRoots: [join(ROOT, 'node_modules/@types')],
     },
-    files: ['knowledge/companion.ts', 'knowledge/passages.ts', 'concepts/learnerCard.ts'].map(f => join(ROOT, 'lib', f)),
+    files: ['knowledge/companion.ts', 'knowledge/passages.ts', 'concepts/learnerCard.ts', 'concepts/modelCards.ts', 'concepts/atlas.ts'].map(f => join(ROOT, 'lib', f)),
   }))
   execFileSync(process.execPath, [join(ROOT, 'node_modules/typescript/bin/tsc'), '-p', js], { cwd: ROOT, stdio: 'inherit' })
   const need = createRequire(import.meta.url)
@@ -109,6 +109,26 @@ try {
     assert.match(card, /rests on A: only done with help/)
     assert.match(card, /confuse it with B: they look alike/)
     assert.ok(!/rests on B/.test(card))
+  })
+
+  test('a tutor is warned where it was weak, and one slip is not weak', () => {
+    const { MODEL_CARDS, ownRecord, slips } = need(join(dir, 'js/concepts/modelCards.js'))
+    MODEL_CARDS['openai/t'] = { measured: '', concepts: { weak: [3, 5], slip: [17, 18], fine: [9, 9] } }
+    assert.deepEqual(slips('openai/t', 'weak'), { right: 3, marked: 5 })
+    for (const c of ['slip', 'fine', 'untested', 'constructor', null]) assert.equal(slips('openai/t', c), null)
+    assert.equal(slips('nobody', 'weak'), null)
+    assert.match(ownRecord('t', 'weak'), /you got 3 of 5 right/)
+    assert.equal(ownRecord('t', 'fine'), '')
+  })
+  test('the cards name concepts that exist, and count no more right than marked', () => {
+    const { MODEL_CARDS, PRACTICE_TUTOR } = need(join(dir, 'js/concepts/modelCards.js'))
+    const { MATHEMATICS } = need(join(dir, 'js/concepts/atlas.js'))
+    const known = new Set(MATHEMATICS.concepts.map(c => c.id))
+    assert.ok(Object.keys(MODEL_CARDS[PRACTICE_TUTOR].concepts).length > 100)
+    for (const [m, c] of Object.entries(MODEL_CARDS)) for (const [id, [right, marked]] of Object.entries(m === 'openai/t' ? {} : c.concepts)) {
+      assert.ok(known.has(id), id)
+      assert.ok(right <= marked && marked > 0, id)
+    }
   })
 
   // ── The database ──────────────────────────────────────────────────────────
