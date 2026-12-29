@@ -28062,8 +28062,8 @@ const plIrreducible = (f, p) => {
 t('the fourth concept: five points in order, two tasks to each, and no structural faults',
   PLR_POINTS.map(p => p.position).join(',') === '1,2,3,4,5'
   && PLR_POINTS.every(p => p.conceptId === 'polynomial-rings')
-  && RF.concepts.length === 4
-  && RF.edges.length === 3
+  // The live totals are in the `field-extensions` group.
+  && RF.concepts[3].id === 'polynomial-rings'
   && ontologyProblems(RF).length === 0
   && fidelityMismatches(RF).length === 0
   && PLR_POINTS.every(p => tasksForPoint(p.id).length === 2)
@@ -28134,6 +28134,154 @@ t('every subgoal asks a real question, and every objective names a kind its poin
     tasksForPoint(PLR_POINTS[i].id).some(x => x.kind === kind))))
 t('what the concept uses without proving is said to be unproved',
   /is true and is not proved here/.test(PLR_POINTS[4].statement.replace(/\s+/g, ' ')))
+
+/*
+ * `field-extensions`, into `rings-and-fields`.
+ *
+ * Arithmetic in F(α) is done here as polynomials reduced modulo the minimal one,
+ * with fractions kept exact as [numerator, denominator]. The finite fields are
+ * built and searched, so the sizes and subfields are counted and not assumed.
+ */
+group('field extensions: every minimal polynomial, inverse, degree and finite field recomputed')
+const FEX = RF.concepts.find(c => c.id === 'field-extensions')
+const FEX_POINTS = FEX.knowledgePoints
+const FEX_SUBGOALS = FEX_POINTS.flatMap(p => p.workedExample.subgoals)
+const FEX_TASKS = FEX_POINTS.flatMap(p => tasksForPoint(p.id))
+/** Remainder on division by a MONIC m, over ℤ (p absent) or ℤ/p. */
+const fxRem = (f, m, p) => {
+  let r = plTrim(f.map(c => plMod(c, p)))
+  while (r.length >= m.length) {
+    const shift = Array(r.length - m.length).fill(0).concat(m.map(c => -c * r[r.length - 1]))
+    r = plAdd(r, shift, p)
+  }
+  return r
+}
+const fxMul = (f, g, m, p) => fxRem(plMul(f, g, p), m, p)
+/*
+ * ℚ(√a, √b) as integer coordinates on 1, √a, √b, √ab. Exact, so a stated root is
+ * checked as a root and not as a small number.
+ */
+const fxBi = (a, b) => {
+  const mul = (u, v) => [
+    u[0] * v[0] + a * u[1] * v[1] + b * u[2] * v[2] + a * b * u[3] * v[3],
+    u[0] * v[1] + u[1] * v[0] + b * (u[2] * v[3] + u[3] * v[2]),
+    u[0] * v[2] + u[2] * v[0] + a * (u[1] * v[3] + u[3] * v[1]),
+    u[0] * v[3] + u[3] * v[0] + u[1] * v[2] + u[2] * v[1]]
+  const at = (f, g) => f.reduceRight((acc, c) => mul(acc, g).map((x, i) => i ? x : x + c), [0, 0, 0, 0])
+  return { mul, at }
+}
+/** The field with p^d members from a monic irreducible m, as coefficient lists. */
+const fxField = (m, p) => [...Array(p ** (m.length - 1)).keys()]
+  .map(n => plTrim([...Array(m.length - 1).keys()].map(i => Math.floor(n / p ** i) % p)))
+const fxPow = (a, e, m, p) => { let r = [1]; for (let i = 0; i < e; i++) r = fxMul(r, a, m, p); return r }
+
+t('the fifth concept: five points in order, two tasks to each, and the live totals',
+  FEX_POINTS.map(p => p.position).join(',') === '1,2,3,4,5'
+  && FEX_POINTS.every(p => p.conceptId === 'field-extensions')
+  && RF.concepts.length === 5
+  && RF.concepts.map(c => c.knowledgePoints.length).join(',') === '3,3,3,5,5'
+  && RF.edges.length === 4
+  && ontologyProblems(RF).length === 0
+  && fidelityMismatches(RF).length === 0
+  && FEX_POINTS.every(p => tasksForPoint(p.id).length === 2)
+  && isPractisable(RF, 'field-extensions'))
+t('point 1: the cubic is x + 1 times the minimal polynomial, and the constant term is a product',
+  plIs(plMul([1, 1], [-1, -1, 1]), [-1, -2, 0, 1])
+  && plIs(fxRem([-1, -2, 0, 1], [-1, -1, 1]), [])
+  // (1 + √5)/2 doubled is 1 + √5, a root of y² − 2y − 4, which is 4(x² − x − 1).
+  && fxBi(5, 2).at([-4, -2, 1], [1, 1, 0, 0]).every(c => c === 0)
+  && fxBi(5, 2).at([4, -6, 1], [3, 1, 0, 0]).every(c => c === 0)
+  && fxBi(6, 5).at([1, -10, 1], [5, 2, 0, 0]).every(c => c === 0))
+t('point 2: 1 + α times α² − α + 1 is 3, and the task product reduces as stated',
+  plIs(fxMul([1, 1], [1, -1, 1], [-2, 0, 0, 1]), [3])
+  && plIs(fxMul([1, 0, 1], [0, 1, 1], [-2, 0, 0, 1]), [2, 3, 1])
+  // (1 + 2√3)(−1 + 2√3) = 11.
+  && fxBi(3, 2).mul([1, 2, 0, 0], [-1, 2, 0, 0]).join(',') === '11,0,0,0')
+t('point 3: both sums of roots satisfy their quartic and generate both roots',
+  [[2, 3, [1, 0, -10, 0, 1], 9, 2], [2, 5, [9, 0, -14, 0, 1], 11, 6]].every(([a, b, f, k, c]) => {
+    const { mul, at } = fxBi(a, b)
+    const g = [0, 1, 1, 0]
+    const cube = mul(g, mul(g, g))
+    // γ³ − kγ = c√a, so √a is in ℚ(γ), and then so is √b.
+    return at(f, g).every(x => x === 0)
+      && cube.map((x, i) => x - k * g[i]).join(',') === [0, c, 0, 0].join(',')
+      // Independence of 1, γ, γ², γ³ is the degree being 4 and not less.
+      && (() => {
+        const m = [[1, 0, 0, 0], g, mul(g, g), cube]
+        const det = r => r.length === 1 ? r[0][0] : r[0].reduce((s, x, j) =>
+          s + (j % 2 ? -x : x) * det(r.slice(1).map(q => q.filter((_, i) => i !== j))), 0)
+        return det(m) !== 0
+      })()
+  })
+  && fxBi(2, 3).mul([0, 1, 1, 0], fxBi(2, 3).mul([0, 1, 1, 0], [0, 1, 1, 0])).join(',') === '0,11,9,0'
+  && fxBi(2, 5).mul([0, 1, 1, 0], fxBi(2, 5).mul([0, 1, 1, 0], [0, 1, 1, 0])).join(',') === '0,17,11,0'
+  && 4 % 3 !== 0 && 12 % 3 === 0)
+t('point 4: the cubic with a square discriminant has all three roots in one step',
+  (() => {
+    const m = [1, -3, 0, 1]
+    const val = a => fxRem(plAdd(plAdd(fxMul(a, fxMul(a, a, m), m), a.map(c => -3 * c)), [1]), m)
+    // The three roots named in the debrief, as polynomials in the first.
+    const others = [[-2, 0, 1], [2, -1, -1]]
+    return val([0, 1]).length === 0 && others.every(r => val(r).length === 0)
+      && plAdd(plAdd([0, 1], others[0]), others[1]).length === 0
+      && plIs(fxMul([-4, 1, 2], [-4, 1, 2], m), [12, 0, -3])
+      && [1, -1].every(x => plAt(m, x) !== 0)
+  })()
+  // x³ − 2 leaves a quadratic of discriminant α² − 4α², and the quartic's other
+  // roots are the sign changes of the first.
+  && [[0, 1, 1, 0], [0, 1, -1, 0], [0, -1, 1, 0], [0, -1, -1, 0]].every(r =>
+    fxBi(2, 3).at([1, 0, -10, 0, 1], r).every(c => c === 0)))
+t('point 5: the field with 8 is the roots of x^8 - x, and holds no field with 4',
+  (() => {
+    const m = [1, 1, 0, 1]
+    const K = fxField(m, 2)
+    const fixed = e => K.filter(a => plIs(fxPow(a, e, m, 2), a)).length
+    return K.length === 8 && fixed(8) === 8 && fixed(4) === 2 && fixed(2) === 2
+  })()
+  && plIs(plMul(plMul([0, 1], [1, 1], 2), plMul([1, 1, 0, 1], [1, 0, 1, 1], 2), 2),
+    [0, 1, 0, 0, 0, 0, 0, 0, 1])
+  && plIrreducible([1, 1, 0, 1], 2) && plIrreducible([1, 0, 1, 1], 2))
+t('point 5: the field with 64 holds one with 8 and one with 4, and there are nine sextics',
+  (() => {
+    const m = [1, 1, 0, 0, 0, 0, 1]
+    const K = fxField(m, 2)
+    const fixed = e => K.filter(a => plIs(fxPow(a, e, m, 2), a))
+    const four = new Set(fixed(4).map(String))
+    return plIrreducible(m, 2) && fixed(64).length === 64
+      && fixed(8).length === 8 && four.size === 4
+      && fixed(8).filter(a => four.has(String(a))).length === 2
+  })()
+  && plAll(7, 2).filter(f => plIrreducible(f, 2)).length === 9)
+t('every task reference agrees with its own given, the rewritten ones at more points than their degree',
+  FEX_TASKS.length === 10
+  && FEX_TASKS.filter(x => x.kind === 'evaluate').length === 6
+  && FEX_TASKS.filter(x => x.kind === 'evaluate').every(x => fldAt(x.given, x.at) === x.reference)
+  && FEX_TASKS.filter(x => x.kind === 'transform_to_form').every(x =>
+    [-4, -3, -2, -1, 1, 2, 3, 4].every(v =>
+      fldAt(x.given, { x: String(v) }) === fldAt(x.reference, { x: String(v) }))
+    && checkForm(parseExpression(x.reference, ['x']), x.form, 'x').held === true
+    && checkForm(parseExpression(x.given, ['x']), x.form, 'x').held === false)
+  && FEX_POINTS.every(p => tasksForPoint(p.id).some(x => x.kind === 'evaluate')),
+  FEX_TASKS.map(x => x.at ? `${fldAt(x.given, x.at)}/${x.reference}` : x.id).join(' '))
+t('nothing about the answer is in a prompt, and every task has a debrief',
+  FEX_TASKS.every(x => !!x.debrief && x.confirmsAStatedValue === undefined)
+  && FEX_TASKS.every(x => !/\byour answer\b|\byou get\b|the answer is/i.test(x.prompt))
+  && FEX_TASKS.filter(x => /\/\(?[a-z]/.test(x.given)).every(x => x.domainConditions?.length > 0))
+t('every subgoal asks a real question, and every objective names a kind its points ship',
+  FEX_SUBGOALS.length === 25
+  && FEX_SUBGOALS.every(g => g.label && g.detail && g.socratic?.trim().endsWith('?'))
+  && FEX.objectives.length === 5
+  && FEX.objectives.every((o, i) => o.taskKinds.length > 0 && o.taskKinds.every(kind =>
+    tasksForPoint(FEX_POINTS[i].id).some(x => x.kind === kind))))
+t('what the concept uses without proving is said to be unproved',
+  [0, 3, 4].every(i => /is true and is not proved here/
+    .test(FEX_POINTS[i].statement.replace(/\s+/g, ' '))))
+// The third concept took the sizes as given and pointed here. This is the payment.
+t('the sizes the third concept took as given are proved in the last point',
+  /which is `field-extensions`, a later concept/
+    .test(FLD_POINTS[2].statement.replace(/\s+/g, ' '))
+  && /No other sizes are possible/.test(FEX_POINTS[4].statement.replace(/\s+/g, ' '))
+  && /Every prime power does occur/.test(FEX_POINTS[4].statement.replace(/\s+/g, ' ')))
 
 console.log(
   `\npractisable: ${PRACTISABLE_IDS.length} of ${TEACHABLE_IDS.length} teachable `

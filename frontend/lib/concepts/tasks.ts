@@ -24526,6 +24526,215 @@ export const TASKS: PracticeTask[] = [
       + 'for multiplying complex numbers, for the same reason: those are the real polynomials modulo '
       + 'x² + 1.',
   },
+
+  // ── rings-and-fields: field-extensions
+  //
+  // Two to a point, and every point has an `evaluate`, which is ruled without the
+  // worker. The other four ask for a polynomial. Members of an extension have no
+  // syntax of their own, so a computation modulo a minimal polynomial is written
+  // with x in place of the root and a multiple of that polynomial taken off.
+  {
+    id: 'a-minimal-polynomial-from-one-square-root-1',
+    knowledgePointId: 'the-minimal-polynomial-is-the-one-every-other-is-a-multiple-of',
+    kind: 'transform_to_form',
+    prompt:
+      'Let α = 3 + √5. Then α − 3 squares to 5, so α is a root of (x − 3)² − 5. Expand and collect '
+      + 'to write that polynomial by its coefficients.',
+    given: '(x-3)^2 - 5',
+    form: 'expanded',
+    variables: REAL_X,
+    // 9 − 5 = 4.
+    reference: 'x^2 - 6x + 4',
+    debrief:
+      'x² − 6x + 4. It is monic with rational coefficients, and α is irrational, so no polynomial of '
+      + 'degree 1 over ℚ has it as a root. This is therefore the minimal polynomial of 3 + √5. Its '
+      + 'other root is 3 − √5: a polynomial with rational coefficients cannot have one without the '
+      + 'other.',
+  },
+  {
+    id: 'the-constant-term-of-a-minimal-polynomial-1',
+    knowledgePointId: 'the-minimal-polynomial-is-the-one-every-other-is-a-multiple-of',
+    kind: 'evaluate',
+    prompt:
+      'When √d is irrational and b is not 0, the minimal polynomial of a + b√d over ℚ is '
+      + 'x² − 2ax + (a² − db²). Find its constant term for 5 + 2√6: evaluate a^2-d*b^2 at a = 5, '
+      + 'b = 2, d = 6.',
+    given: 'a^2-d*b^2',
+    variables: [
+      { name: 'a', assumptions: { rational: true } },
+      { name: 'b', assumptions: { rational: true } },
+      { name: 'd', assumptions: { integer: true, positive: true } },
+    ],
+    // 25 − 24.
+    reference: '1',
+    at: { a: '5', b: '2', d: '6' },
+    debrief:
+      'The minimal polynomial is x² − 10x + 1. The constant term is the product of the two roots, '
+      + '5 + 2√6 and 5 − 2√6. Since that product is 1, each is the inverse of the other. And '
+      + '5 + 2√6 is the square of √2 + √3, which is why x⁴ − 10x² + 1 has √2 + √3 as a root.',
+  },
+  {
+    id: 'a-coordinate-of-an-inverse-1',
+    knowledgePointId: 'the-degree-counts-the-powers-of-the-root-you-need',
+    kind: 'evaluate',
+    prompt:
+      'ℚ(√3) has basis 1, √3 over ℚ. Multiplying a + b√3 by a − b√3 gives the rational number '
+      + 'a² − 3b², so the inverse of a + b√3 is (a − b√3)/(a² − 3b²). Find the coefficient of √3 in '
+      + 'the inverse of 1 + 2√3: evaluate -b/(a^2-d*b^2) at a = 1, b = 2, d = 3.',
+    given: '-b/(a^2-d*b^2)',
+    variables: [
+      { name: 'a', assumptions: { rational: true } },
+      { name: 'b', assumptions: { rational: true } },
+      { name: 'd', assumptions: { integer: true, positive: true } },
+    ],
+    domainConditions: ['a^2 - d*b^2 != 0'],
+    // −2/(1 − 12) = 2/11.
+    reference: '2/11',
+    at: { a: '1', b: '2', d: '3' },
+    debrief:
+      '1/(1 + 2√3) = −1/11 + (2/11)√3. Check it: (1 + 2√3)(−1 + 2√3) = −1 + 12 = 11. The '
+      + 'denominator a² − 3b² is never 0 unless a and b both are, because a² = 3b² with b not 0 '
+      + 'would make √3 rational. So every nonzero member has an inverse in the same form.',
+  },
+  {
+    id: 'multiply-in-the-field-of-a-cube-root-1',
+    knowledgePointId: 'the-degree-counts-the-powers-of-the-root-you-need',
+    kind: 'transform_to_form',
+    prompt:
+      'Let α = ∛2, so ℚ(α) has basis 1, α, α². Multiply α² + 1 by α² + α there. Written with x for '
+      + 'α, the product has degree 4, and taking off (x + 1)(x³ − 2) brings it below degree 3 '
+      + 'without changing its value at α. Expand and collect.',
+    given: '(x^2+1)*(x^2+x) - (x+1)*(x^3-2)',
+    form: 'expanded',
+    variables: REAL_X,
+    // x⁴ + x³ + x² + x − (x⁴ + x³ − 2x − 2).
+    reference: 'x^2 + 3x + 2',
+    debrief:
+      'So (α² + 1)(α² + α) = α² + 3α + 2. The multiple of x³ − 2 is 0 at α, so nothing was lost by '
+      + 'taking it off. You can get the same result by replacing α³ with 2 and α⁴ with 2α in '
+      + 'α⁴ + α³ + α² + α. The coordinates 2, 3, 1 are the only ones this member has.',
+  },
+  {
+    id: 'the-upper-step-of-a-tower-1',
+    knowledgePointId: 'degrees-multiply-along-a-tower-of-fields',
+    kind: 'evaluate',
+    prompt:
+      'Let β be the real number with β¹² = 2. The polynomial x¹² − 2 is irreducible over ℚ by '
+      + 'Eisenstein at 2, so K = ℚ(β) has degree 12. Inside it is E = ℚ(β⁴), and β⁴ is a root of '
+      + 'x³ − 2, so E has degree 3. Find [K : E]: evaluate n/m at n = 12, m = 3.',
+    given: 'n/m',
+    variables: [
+      { name: 'n', assumptions: { integer: true, positive: true } },
+      { name: 'm', assumptions: { integer: true, positive: true } },
+    ],
+    domainConditions: ['m != 0'],
+    reference: '4',
+    at: { n: '12', m: '3' },
+    debrief:
+      '[K : E] = 4, since 12 = 4 · 3. K is E(β), so the minimal polynomial of β over E has degree 4. '
+      + 'β is a root of x⁴ − β⁴, whose coefficients are in E, so that is the minimal polynomial, and '
+      + 'it is irreducible over E. Checking that directly would have meant looking for factors with '
+      + 'coefficients in a field of degree 3.',
+  },
+  {
+    id: 'the-minimal-polynomial-of-a-sum-of-two-roots-1',
+    knowledgePointId: 'degrees-multiply-along-a-tower-of-fields',
+    kind: 'transform_to_form',
+    prompt:
+      'Let γ = √2 + √5. Then γ² = 7 + 2√10, so γ² − 7 squares to 40 and γ is a root of '
+      + '(x² − 7)² − 40. Expand and collect.',
+    given: '(x^2-7)^2 - 40',
+    form: 'expanded',
+    variables: REAL_X,
+    // 49 − 40 = 9.
+    reference: 'x^4 - 14x^2 + 9',
+    debrief:
+      'x⁴ − 14x² + 9, and the tower shows it is minimal. ℚ(√2, √5) has degree 2 · 2 = 4 over ℚ. '
+      + 'Since γ³ = 17√2 + 11√5, √2 = (γ³ − 11γ)/6, so γ generates the whole of that field and its '
+      + 'minimal polynomial has degree 4. No search for factors was needed.',
+  },
+  {
+    id: 'a-discriminant-that-is-a-square-in-the-field-1',
+    knowledgePointId: 'a-splitting-field-holds-every-root-and-one-root-may-not-be-enough',
+    kind: 'transform_to_form',
+    prompt:
+      'x³ − 3x + 1 has no rational root, so it is irreducible over ℚ. Let α be a root. Dividing out '
+      + 'x − α leaves x² + αx + (α² − 3), whose discriminant is 12 − 3α². The other two roots are in '
+      + 'ℚ(α) exactly when that is a square there. Test the square of 2α² + α − 4: with x for α, '
+      + 'take off a multiple of x³ − 3x + 1, then expand and collect.',
+    given: '(2x^2+x-4)^2 - (4x+4)*(x^3-3x+1)',
+    form: 'expanded',
+    variables: REAL_X,
+    // 4x⁴ + 4x³ − 15x² − 8x + 16 less 4x⁴ + 4x³ − 12x² − 8x + 4.
+    reference: '12 - 3x^2',
+    debrief:
+      'The square of 2α² + α − 4 is 12 − 3α², which is the discriminant. So the quadratic formula '
+      + 'stays inside ℚ(α), and the other two roots are α² − 2 and 2 − α − α². One root brought the '
+      + 'other two with it, and the splitting field has degree 3. For x³ − 2 the discriminant is '
+      + 'negative, no square root of it is in ℚ(∛2), and the degree is 6.',
+  },
+  {
+    id: 'the-degree-of-a-splitting-field-1',
+    knowledgePointId: 'a-splitting-field-holds-every-root-and-one-root-may-not-be-enough',
+    kind: 'evaluate',
+    prompt:
+      'Let α be the positive real number with α⁴ = 2. x⁴ − 2 is irreducible over ℚ, so E = ℚ(α) has '
+      + 'degree 4. Over E, x⁴ − 2 = (x − α)(x + α)(x² + α²). Every member of E is real and α² is '
+      + 'positive, so x² + α² has no root in E, and adjoining one is a step of degree 2. Find the '
+      + 'degree of the splitting field over ℚ: evaluate m*n at m = 4, n = 2.',
+    given: 'm*n',
+    variables: [
+      { name: 'm', assumptions: { integer: true, positive: true } },
+      { name: 'n', assumptions: { integer: true, positive: true } },
+    ],
+    reference: '8',
+    at: { m: '4', n: '2' },
+    debrief:
+      'The degree is 8. The bound for a quartic is 4! = 24. It is not reached here because the first '
+      + 'root α brought −α with it, and the last quadratic gives up both of its roots in one step.',
+  },
+  {
+    id: 'the-members-outside-a-subfield-1',
+    knowledgePointId: 'a-finite-field-has-a-prime-power-size-and-every-prime-power-occurs',
+    kind: 'evaluate',
+    prompt:
+      'A field K contains a field E with 9 members, and [K : E] = 3. Each member of K is given by '
+      + 'three coordinates in E. How many members of K are not in E? Evaluate q^d-q at q = 9, d = 3.',
+    given: 'q^d-q',
+    variables: [
+      { name: 'q', assumptions: { integer: true, positive: true } },
+      { name: 'd', assumptions: { integer: true, positive: true } },
+    ],
+    // 729 − 9.
+    reference: '720',
+    at: { q: '9', d: '3' },
+    debrief:
+      'K has 9³ = 729 members, and 729 − 9 = 720 of them are outside E. The characteristic is 3, and '
+      + '729 = 3⁶, so K has degree 6 over ℤ/3: that is 3 · 2, the degree of K over E times the '
+      + 'degree of E over ℤ/3. A field with 27 members could not contain E, because 27 is not a '
+      + 'power of 9.',
+  },
+  {
+    id: 'count-the-irreducible-sextics-over-two-elements-1',
+    knowledgePointId: 'a-finite-field-has-a-prime-power-size-and-every-prime-power-occurs',
+    kind: 'evaluate',
+    prompt:
+      'The field with 2⁶ = 64 members contains one field with 8 members and one with 4, and those '
+      + 'two share only the 2 members of ℤ/2. A member in neither of them has a minimal polynomial '
+      + 'of degree 6 over ℤ/2, and each such polynomial has 6 different roots in the field. How many '
+      + 'irreducible polynomials of degree 6 are there over ℤ/2? Evaluate (p^6-p^3-p^2+p)/6 at '
+      + 'p = 2.',
+    given: '(p^6-p^3-p^2+p)/6',
+    variables: [{ name: 'p', assumptions: { integer: true, positive: true } }],
+    // (64 − 8 − 4 + 2)/6 = 54/6.
+    reference: '9',
+    at: { p: '2' },
+    debrief:
+      'There are 9. The members in neither smaller field number 64 − 8 − 4 + 2 = 54, the 2 being '
+      + 'added back because ℤ/2 was taken off twice. They fall into sixes, one six for each '
+      + 'polynomial. Since the count is not 0, there is an irreducible polynomial of degree 6 over '
+      + 'ℤ/2, found without writing one down.',
+  },
 ]
 
 /**

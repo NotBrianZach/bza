@@ -1,3 +1,4 @@
+import ConceptReadings from '@/components/knowledge/ConceptReadings'
 import { ONTOLOGIES } from '@/lib/concepts/ontology'
 import { conceptHref } from '@/lib/concepts/offerings'
 import { isPractisable } from '@/lib/concepts/tasks'
@@ -67,6 +68,8 @@ export default function GameConcepts({ game }: { game: HostedGame }) {
           </li>
         ))}
       </ul>
+      {/* Fetched by the browser: this page is the same static file for everyone. */}
+      <ConceptReadings ids={concepts.map(c => c.id)} heading='From your own books' />
     </>
   )
 }

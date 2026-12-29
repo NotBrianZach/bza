@@ -3,7 +3,7 @@ import { logProviderCall } from '@/lib/apiCost'
 import { CHAT_MODEL } from '@/lib/models'
 import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 import { librarianContext, sectionsNeeded } from '@/lib/librarian/context'
-import { readerKnowledge } from '@/lib/knowledge/store'
+import { readerKnowledge, readerPassages } from '@/lib/knowledge/store'
 import { describeSurfaces } from '@/lib/librarian/surfaces'
 import { describePage, pageContext } from '@/lib/librarian/page'
 import {
@@ -16,7 +16,7 @@ import {
   CARDS_TOOL, cleanCards, describeOffers, FEED_TOOL, MAX_OFFERS, offerTools, resolveBook, type Offer,
 } from '@/lib/librarian/offers'
 import {
-  describePlay, GAME_TOOL, gameOffer, namedOffers, playTools, PRACTICE_TOOL, practiceOffer,
+  describeExercises, describePlay, GAME_TOOL, gameOffer, namedOffers, playTools, PRACTICE_TOOL, practiceOffer,
 } from '@/lib/librarian/play'
 import { PLAYABLE_GAMES, practiceTopics } from '@/lib/librarian/playCatalog'
 import { LOOKUPS_PER_TURN, type Budget } from '@/lib/librarian/budget'
@@ -284,13 +284,15 @@ export async function POST(req: NextRequest) {
   const mapRead = userId
     ? readerKnowledge(userId, messages.slice(-4).map(m => m.content).join('\n'), reading?.bookId ?? null)
     : Promise.resolve('')
+  const passagesRead = userId
+    ? readerPassages(userId, messages.filter(m => m.role === 'user').at(-1)?.content ?? '') : Promise.resolve('')
   const extraContext = userId
     ? await librarianContext(userId, {
         feed: includeFeed ?? (needed.feed || !!page?.wants.feed),
         practice: includePractice ?? (needed.practice || !!page?.wants.practice),
       }).catch(() => '')
     : ''
-  const map = await mapRead
+  const map = [await mapRead, await passagesRead].filter(Boolean).join('\n\n')
 
   /*
    * The shelf as the database has it. Loaded before the prompt is written
@@ -352,6 +354,7 @@ ${bookList}
 
 ${conceptList ? `Relevant concepts from their library:\n${conceptList}\n` : ''}${map ? `\n${map}\n` : ''}${extraContext ? `\n${extraContext}\n` : ''}${readingLine ? `\n${readingLine}\n` : ''}${page ? `\n${describePage(page)}\n` : ''}
 ${describeSurfaces()}
+${describeExercises(PLAYABLE_GAMES)}
 ${describeAcquisition({ canSearch, canAdd: !!canAdd })}
 ${canOffer && userId ? `\n${describeOffers()}\n\n${describePlay(PLAYABLE_GAMES)}\n` : ''}${userId ? '' : '\nTHEY ARE NOT SIGNED IN. You cannot see their library, search the web, or offer flashcards, feeds, games or practice in this message, and there will be no buttons for those. Asked for one, say they need to sign in first. Do not call their library empty: you cannot see it.\n'}
 Help them find connections between books, recall what they've read, explore ideas, and think deeper. When referencing content, cite the book title and page number. Keep responses concise and conversational.

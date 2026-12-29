@@ -1,5 +1,7 @@
 import { supabase } from '@/lib/supabase'
 import { authedFetch } from '@/lib/authedFetch'
+import type { BookChapter, Connections } from '@/lib/knowledge/connections'
+import type { Kept } from '@/lib/knowledge/locate'
 import type { Ingestion, Operation, Proposal, ProposalPayload, Stance } from '@/lib/knowledge/types'
 
 /** Reviewing what was found in a chapter. RLS scopes every call to its reader. */
@@ -13,7 +15,7 @@ const fail = (what: string, error: { message: string } | null) => {
 
 export const knowledgeQueries = {
   /** The latest reading of the stretch starting here, if there has been one. */
-  async latest(bookId: number, startOffset: number): Promise<{ ingestion: Ingestion; proposals: Proposal[]; stances: Record<string, Stance> } | null> {
+  async latest(bookId: number, startOffset: number): Promise<{ ingestion: Ingestion; proposals: Proposal[]; stances: Record<string, Stance>; anchors: Record<string, string> } | null> {
     const { data, error } = await supabase.from('knowledge_ingestions').select(INGESTION)
       .eq('book_id', bookId).eq('start_offset', startOffset)
       .order('created_at', { ascending: false }).limit(1)
@@ -24,17 +26,25 @@ export const knowledgeQueries = {
       .eq('ingestion_id', ingestion.id).order('position')
     fail('Could not load', e2)
     const proposals = (rows ?? []) as unknown as Proposal[]
-    const held = proposals.map(p => p.result_entity).filter((x): x is string => !!x)
+    const held = [...new Set(proposals.flatMap(p => [p.result_entity, p.payload.target?.entity]).filter((x): x is string => !!x))]
     const stances: Record<string, Stance> = {}
+    /** Ideas already on the map → the atlas concept each is linked to. */
+    const anchors: Record<string, string> = {}
     if (held.length) {
-      const { data: es } = await supabase.from('knowledge_entities').select('id, stance').in('id', held)
-      for (const e of (es ?? []) as { id: string; stance: Stance }[]) stances[e.id] = e.stance
+      const { data: es } = await supabase.from('knowledge_entities').select('id, stance, canonical_concept_id').in('id', held)
+      for (const e of (es ?? []) as { id: string; stance: Stance; canonical_concept_id: string | null }[]) {
+        stances[e.id] = e.stance
+        if (e.canonical_concept_id) anchors[e.id] = e.canonical_concept_id
+      }
     }
-    return { ingestion, proposals, stances }
+    return { ingestion, proposals, stances, anchors }
   },
 
-  async accept(ids: string[]) {
-    const { error } = await supabase.rpc('knowledge_accept', { p_ids: ids })
+  /** `shown`: atlas concepts the reader was shown on ideas they already hold. */
+  async accept(ids: string[], shown: { proposal: string; concept: string }[] = []) {
+    const { error } = shown.length
+      ? await supabase.rpc('knowledge_accept_linked', { p_ids: ids, p_anchors: shown })
+      : await supabase.rpc('knowledge_accept', { p_ids: ids })
     fail('Could not add that', error)
   },
   async undo(ids: string[]) {
@@ -59,6 +69,32 @@ export const knowledgeQueries = {
   },
   async setStance(entityId: string, stance: Stance) {
     const { error } = await supabase.from('knowledge_entities').update({ stance }).eq('id', entityId)
+    fail('Could not save that', error)
+  },
+  /** Games, practice and kept passages for some atlas concepts. Works signed out. */
+  async connections(ids: string[], all = false): Promise<Connections[]> {
+    const res = await authedFetch(`/api/knowledge/connections?concepts=${ids.map(encodeURIComponent).join(',')}${all ? '&all=1' : ''}`)
+    if (!res.ok) throw new Error('Could not load')
+    return ((await res.json()) as { connections: Connections[] }).connections
+  },
+  /** What one book's kept passages lead to. */
+  async chapters(bookId: number): Promise<BookChapter[]> {
+    const res = await authedFetch(`/api/knowledge/connections?book=${bookId}`)
+    const data = res.ok ? await res.json() as { libraryState: string; chapters: BookChapter[] } : null
+    if (!data || data.libraryState === 'unavailable') throw new Error('Could not load')
+    return data.chapters
+  },
+  /** A kept passage, to find it again. Null once it is off the map. */
+  async passage(evidenceId: string, bookId: number): Promise<(Kept & { stale: boolean }) | null> {
+    const { data, error } = await supabase.from('knowledge_evidence').select('char_offset, content_hash, excerpt, stale_at')
+      .eq('id', evidenceId).eq('book_id', bookId).maybeSingle()
+    fail('Could not load', error)
+    const e = data as { char_offset: number | null; content_hash: string; excerpt: string; stale_at: string | null } | null
+    return e && { offset: e.char_offset ?? -1, hash: e.content_hash, excerpt: e.excerpt, stale: !!e.stale_at }
+  },
+  async markPassage(evidenceId: string, stale: boolean) {
+    const { error } = await supabase.from('knowledge_evidence')
+      .update({ stale_at: stale ? new Date().toISOString() : null }).eq('id', evidenceId)
     fail('Could not save that', error)
   },
   /** Things already on the map, to say "this is the same as". */

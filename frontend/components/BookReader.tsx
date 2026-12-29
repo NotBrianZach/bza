@@ -51,7 +51,7 @@ interface BookReaderProps {
   initialPage?: number
   serendipityPrefs?: { enabled: boolean; sources: string[]; customUrls: string[]; frequency: number }
   onTocReady?: (entries: TocEntry[]) => void
-  onSectionsReady?: (sections: Section[]) => void
+  onSectionsReady?: (sections: Section[], text: string, breaks: number[]) => void
   /** Open the ideas found in this chapter. Absent where there is no account to keep them. */
   onAnalyze?: () => void
   onRegisterNavigate?: (fn: (page: number) => void) => void
@@ -303,7 +303,7 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
     setInlineImages(extractInlineImages(content, pageBreaksRef.current))
     const entries = parseToc(content, pageBreaksRef.current)
     if (entries.length > 0) onTocReady?.(entries)
-    onSectionsReady?.(readingSections(entries, pageBreaksRef.current, content.length))
+    onSectionsReady?.(readingSections(entries, pageBreaksRef.current, content.length), content, pageBreaksRef.current)
   }
 
   // Debounced search

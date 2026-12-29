@@ -68,7 +68,7 @@ export function splitPassages(text: string, start: number, end: number, breaks: 
 }
 
 /** Letters and digits only, lowercased, with the way back to the original. */
-function skeleton(s: string): { key: string; at: number[] } {
+export function skeleton(s: string): { key: string; at: number[] } {
   let key = ''
   const at: number[] = []
   for (let i = 0; i < s.length; i++) {

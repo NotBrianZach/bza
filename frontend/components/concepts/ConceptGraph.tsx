@@ -10,6 +10,7 @@ import { MATHEMATICS } from '@/lib/concepts/atlas'
 import { openingsForConcept } from '@/lib/concepts/socratic'
 import { isPractisable } from '@/lib/concepts/tasks'
 import { gameHref, gamesForConcept, playHref } from '@/lib/games/registry'
+import ConceptReadings from '@/components/knowledge/ConceptReadings'
 
 /**
  * The concept graph, drawn as a graph.
@@ -898,6 +899,8 @@ export default function ConceptGraph({
               </ul>
             </div>
           )}
+
+          <ConceptReadings ids={[sel.id]} heading='From what you have read' className='mt-2 border-t border-gray-800 pt-1.5 text-[11px] text-gray-300' />
 
           {/* ── Where this concept is played ──────────────────────────────
 

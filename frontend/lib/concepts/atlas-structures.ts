@@ -3380,9 +3380,9 @@ const ABSTRACT_ALGEBRA: MapArea = {
     'What is built ON a field, and what a group does once its subgroups are allowed to ' +
     'be special: what ' +
     'follows from the axioms ' +
-    'alone, up to the Galois correspondence and why the quintic has no formula. ELEVEN layers ' +
+    'alone, up to the Galois correspondence and why the quintic has no formula. TWELVE layers ' +
     'are the ones this area no longer holds, seven of them `operations-and-axioms` and the ' +
-    'other four `rings-and-fields`. The axioms ' +
+    'other five `rings-and-fields`. The axioms ' +
     'themselves — closure, associativity, an identity and inverses, as four separable demands on ' +
     'a rule — went at the seventy-fourth promotion. The GROUP they add up to went at the ' +
     'seventy-fifth, along with the symmetries of a figure read as one and the order of a member. ' +
@@ -3424,13 +3424,15 @@ const ABSTRACT_ALGEBRA: MapArea = {
     'And then POLYNOMIALS OVER A FIELD — division with remainder, the gcd it gives, what it ' +
     'means for a polynomial to be irreducible and how to tell, and the field that each ' +
     'irreducible polynomial builds — went after the merge, to that subject again. ' +
+    'And then ONE FIELD MEASURED AGAINST A SMALLER ONE — the minimal polynomial of a root, the ' +
+    'degree as a dimension, degrees multiplying along a tower, the splitting field, and the ' +
+    'sizes a finite field can have — followed it there. ' +
     'What begins here is what a group looks like once it is carried onto matrices, and what ' +
-    'happens to a ring once its FACTORISATIONS and its EXTENSIONS are asked about — the ideals, ' +
-    'the quotients and the fields themselves having gone. The fields are the sharpest case of ' +
-    'that: `field-extensions` and `galois-theory` both now sit on a layer ' +
-    'whose base is written, so what is left here is two questions about an object the learner ' +
-    'already has rather than two questions and the object too. Everything below still rests ' +
-    'on all eleven departed layers.',
+    'happens to a ring once its FACTORISATIONS are asked about, and to an extension once its ' +
+    'SYMMETRIES are — the ideals, the quotients, the fields and the extensions themselves having ' +
+    'gone. `galois-theory` now sits directly on written material, the extensions on one side and ' +
+    'the quotient groups on the other. Everything below still rests ' +
+    'on all twelve departed layers.',
   /*
    * ── THE FIRST DEPARTURE FROM THIS AREA, AND IT TOOK THE ROOT ─────────────
    *
@@ -4381,8 +4383,24 @@ const ABSTRACT_ALGEBRA: MapArea = {
         + 'the test that a root gives a factor of degree 1, and the remainders that make up the '
         + 'field with pᵈ members are all that same division, used again.',
     },
+    /*
+     * Owed by `field-extensions`. Both ends are authored, so it gates now.
+     */
+    {
+      from: 'basis-and-dimension',
+      to: 'field-extensions',
+      because:
+        'The degree of an extension IS a dimension, so without a basis there is no number to '
+        + 'state. The authored concept checks spanning and independence of 1, α, …, αᵈ⁻¹, gets the '
+        + 'product rule for a tower by multiplying two bases, and counts a finite field by its '
+        + 'coordinates. What changes is where the scalars come from: a smaller field, which may be '
+        + 'ℚ or ℤ/p, in place of the real numbers.',
+    },
   ],
   /*
+   * `field-extensions` followed on 2026-12-28 and the area is at SEVEN live nodes:
+   * two more can leave before the five-node floor. What follows was written before.
+   *
    * `polynomial-rings` followed on 2026-12-26, from the algebra half, and the merged
    * area is at EIGHT live nodes: three more can leave before the five-node floor.
    *
@@ -4800,8 +4818,8 @@ const ABSTRACT_ALGEBRA: MapArea = {
     // from number theory
     'division-algorithm', 'euclidean-algorithm', 'modular-arithmetic', 'linear-congruences',
     'chinese-remainder', 'fermat-euler', 'diophantine-equations', 'primitive-roots',
-    // from abstract algebra, and `polynomial-rings` after the merge
-    'polynomial-rings',
+    // from abstract algebra, the first two after the merge
+    'polynomial-rings', 'field-extensions',
     'binary-operations',
     'groups',
     'subgroups-and-cosets',
@@ -5233,15 +5251,30 @@ const ABSTRACT_ALGEBRA: MapArea = {
      * `field-extensions` names it in its own `needs`, so that edge resolves
      * untouched. This was that node's last unwritten prerequisite: it is now READY,
      * and takes this one's place among the area's roots.
+     *
+     * AND `field-extensions` FOLLOWED IT on 2026-12-28, as the fifth concept of the
+     * same subject and the third node to leave the merged area: EIGHT LIVE NODES
+     * BECOME SEVEN, so two more can go before the floor. It had to go for the reason
+     * above, an id may not be both a node and an authored concept.
+     *
+     * Its `is` read "Building a bigger field by adjoining a root, and measuring the
+     * result as a vector space over the smaller one". The first knowledge point is
+     * the root, the second is the measuring, and the other three are what the
+     * measure is good for: a tower, a splitting field, and the finite fields, whose
+     * possible sizes `fields` had to take as given.
+     *
+     * ITS TWO `needs` SPLIT. `polynomial-rings` is in the host subject, so that edge
+     * is in ontology-rings.ts. `basis-and-dimension` is a concept of
+     * `vectors-and-independence`, so it is the last `links` entry above. It declared
+     * no `confusedWith`, `exercises` or `encompasses`, and no other node named it in
+     * any of them, so no interference or credit edge went with it.
+     *
+     * `galois-theory` names it in its own `needs`, so that edge resolves untouched.
+     * This was that node's last unwritten prerequisite: it is now READY, and takes
+     * this one's place among the area's roots.
+     *
+     * It was one of Tellgrad's three anchors. armature.ts has the refill.
      */
-    {
-      id: 'field-extensions',
-      match: /\bfield extension\b|\balgebraic extension\b/i,
-      name: 'Field extensions',
-      is: 'Building a bigger field by adjoining a root, and measuring the result as a vector space over the smaller one.',
-      needs: ['polynomial-rings', 'basis-and-dimension'],
-      terms: 'field extension degree algebraic element minimal polynomial splitting field',
-    },
     {
       id: 'galois-theory',
       match: /\bgalois\b/i,

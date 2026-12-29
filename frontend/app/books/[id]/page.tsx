@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabase'
 import { ensureSession } from '@/lib/anonAuth'
 import BookReader, { TocEntry, InlineImage } from '@/components/BookReader'
 import PageSidebar from '@/components/PageSidebar'
+import PassageNotice, { type LoadedText } from '@/components/knowledge/PassageNotice'
 import type { Section } from '@/lib/knowledge/sections'
 import dynamic from 'next/dynamic'
 const ProblemMapWidget = dynamic(() => import('@/components/ProblemMapWidget'), { ssr: false })
@@ -82,6 +83,9 @@ export default function BookPage() {
   const [prefs, setPrefs] = useState<UserPrefs | null>(null)
   const [tocEntries, setTocEntries] = useState<TocEntry[]>([])
   const [sections, setSections] = useState<Section[]>([])
+  /** A kept passage to open at. Read once: turning a page rewrites the address. */
+  const [passage, setPassage] = useState(() => searchParams.get('passage'))
+  const [loaded, setLoaded] = useState<LoadedText | null>(null)
   const [ideasRequest, setIdeasRequest] = useState(0)
   const [inlineImages, setInlineImages] = useState<InlineImage[]>([])
   const [bookmarkedPages, setBookmarkedPages] = useState<Set<number>>(new Set())
@@ -343,12 +347,16 @@ export default function BookPage() {
       )}
 
       <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        {passage && isAuthenticated && (
+          <PassageNotice bookId={bookId} evidenceId={passage} loaded={loaded}
+            onNavigate={page => navigateRef.current(page)} onClose={() => setPassage(null)} />
+        )}
         <BookReader
           book={book}
           onBack={() => router.push('/')}
           onToggleSidebar={cycleSidebar}
           sidebarMode={sidebarMode}
-          initialPage={urlPage > 1 ? urlPage : undefined}
+          initialPage={urlPage > 1 || passage ? urlPage : undefined}
           onPageChange={(page) => {
             setCurrentPage(page)
             const url = page > 1 ? `/books/${bookId}?page=${page}` : `/books/${bookId}`
@@ -362,7 +370,10 @@ export default function BookPage() {
             frequency: prefs.serendipity_frequency ?? 5,
           } : undefined}
           onTocReady={setTocEntries}
-          onSectionsReady={setSections}
+          onSectionsReady={(found, text, breaks) => {
+            setSections(found)
+            setLoaded({ text, sections: found, breaks })
+          }}
           onAnalyze={isAuthenticated ? () => {
             setSidebarMode(m => (m === 'hidden' ? 'normal' : m))
             setIdeasRequest(n => n + 1)

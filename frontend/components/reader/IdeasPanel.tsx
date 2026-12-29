@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Loader2, MessageCircle, Pencil, RotateCcw, Sparkles, X } from 'lucide-react'
 import { knowledgeQueries } from '@/lib/queries/knowledge'
+import { gameLinks, teaches, type BookChapter } from '@/lib/knowledge/connections'
 import {
   PREDICATE_WORDS, type EndRef, type Ingestion, type Operation, type Proposal, type ReviewSection, type Stance,
 } from '@/lib/knowledge/types'
@@ -46,6 +47,10 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
   const [ingestion, setIngestion] = useState<Ingestion | null>(null)
   const [proposals, setProposals] = useState<Proposal[]>([])
   const [stances, setStances] = useState<Record<string, Stance>>({})
+  /** Ideas already on the map → the atlas concept each is linked to. */
+  const [anchors, setAnchors] = useState<Record<string, string>>({})
+  /** What this book's kept passages lead to. Null if that could not be read. */
+  const [chapters, setChapters] = useState<BookChapter[] | null>([])
   const [loading, setLoading] = useState(true)
   const [status, setStatus] = useState<{ start: number; text: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -61,6 +66,9 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
       setIngestion(found?.ingestion ?? null)
       setProposals(found?.proposals ?? [])
       setStances(found?.stances ?? {})
+      setAnchors(found?.anchors ?? {})
+      const led = await knowledgeQueries.chapters(bookId).catch(() => null)
+      if (shown.current === start) setChapters(led)
     } catch {
       if (shown.current === start) setError('Your ideas could not be loaded. Check your connection.')
     } finally {
@@ -112,8 +120,16 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
   const missing = (p: Proposal) => (p.section !== 'connection' ? []
     : [end(p.payload.from!).proposal, end(p.payload.to!).proposal].filter((x): x is Proposal => !!x && x.status !== 'accepted'))
   const blocked = (p: Proposal) => missing(p).find(x => x.status === 'rejected')
-  const accept = (ps: Proposal[]) => act(() => knowledgeQueries.accept(
-    [...new Set(ps.filter(p => !blocked(p)).flatMap(p => [p.id, ...missing(p).map(x => x.id)]))]))
+  /** The atlas concept a card says it is about. */
+  const conceptOf = (p: Proposal) => p.payload.target?.canonical ?? (p.payload.target?.entity ? anchors[p.payload.target.entity] : undefined)
+  const accept = (ps: Proposal[]) => act(() => {
+    const all = [...new Map(ps.filter(p => !blocked(p)).flatMap(p => [p, ...missing(p)]).map(p => [p.id, p])).values()]
+    // Each of these cards named its concept, so accepting it covers the link too.
+    return knowledgeQueries.accept(all.map(p => p.id), all.flatMap(p => {
+      const concept = p.payload.target?.entity ? conceptOf(p) : undefined
+      return concept ? [{ proposal: p.id, concept }] : []
+    }))
+  })
 
   if (!section) {
     return <p className="p-4 text-sm text-gray-500 dark:text-gray-400">
@@ -200,6 +216,7 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
                   {mine.map(p => (
                     <Card key={p.id} p={p} busy={busy} from={p.payload.from && end(p.payload.from).title} to={p.payload.to && end(p.payload.to).title}
                       needs={missing(p).map(x => x.payload.title!)} blockedBy={blocked(p)?.payload.title}
+                      concept={conceptOf(p)}
                       stance={p.result_entity ? stances[p.result_entity] : undefined}
                       onAccept={() => accept([p])} onAct={act} onNavigate={onNavigate}
                       onDiscuss={() => onDiscuss(discussion(p, bookTitle, p.payload.from && end(p.payload.from).title, p.payload.to && end(p.payload.to).title))} />
@@ -208,6 +225,7 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
               </section>
             )
           })}
+          <Chapters chapters={chapters} current={section.start} />
           <button disabled={busy || !!status} onClick={() => analyze(true)} className={quiet} title="Reads it afresh. What you kept stays.">
             <RotateCcw size={12} /> Analyze again
           </button>
@@ -227,8 +245,48 @@ function discussion(p: Proposal, book: string, from?: string, to?: string): stri
   return `Is this a fair reading of ${book}? ${idea}\n\nThe passage: ${quote}`
 }
 
-function Card({ p, busy, from, to, needs, blockedBy, stance, onAccept, onAct, onNavigate, onDiscuss }: {
-  p: Proposal; busy: boolean; from?: string; to?: string; needs: string[]; blockedBy?: string; stance?: Stance
+/** Where the kept ideas lead: this chapter first, then the rest of the book. */
+function Chapters({ chapters, current }: { chapters: BookChapter[] | null; current: number }) {
+  if (!chapters) return <p className="text-xs text-gray-500 dark:text-gray-400">The games and practice for these ideas could not be loaded.</p>
+  if (!chapters.length) return null
+  const link = 'font-medium text-blue-600 dark:text-blue-400 hover:underline'
+  const list = (c: BookChapter) => (
+    <ul className="space-y-1 text-sm">
+      {c.concepts.map(x => (
+        <li key={x.conceptId}>
+          {x.name}
+          {x.games.map(g => <span key={g.slug}> · <a href={g.href} className={link}>Play {g.title}</a></span>)}
+          {x.practiceHref && <> · <a href={x.practiceHref} className={link}>Practise</a></>}
+        </li>
+      ))}
+    </ul>
+  )
+  const here = chapters.find(c => c.start === current)
+  const rest = chapters.filter(c => c !== here)
+  return (
+    <section aria-label="Where this leads" className="space-y-2">
+      <h4 className="text-sm font-semibold">Where this leads</h4>
+      {here && list(here)}
+      {rest.length > 0 && (
+        <details>
+          <summary className="cursor-pointer text-xs text-gray-500 dark:text-gray-400">Elsewhere in this book</summary>
+          {rest.map(c => <div key={c.start} className="mt-2"><p className="text-xs text-gray-500 dark:text-gray-400">{c.section}</p>{list(c)}</div>)}
+        </details>
+      )}
+    </section>
+  )
+}
+
+/** What accepting would do, beyond keeping the idea. */
+function consequence(p: Proposal, concept: string): string {
+  const name = `“${concept.replace(/-/g, ' ')}” in the maths atlas`
+  if (!teaches(p.payload.predicate)) return `Linked to ${name}.`
+  const games = gameLinks(concept).map(g => g.title)
+  return `Linked to ${name}. Accepting suggests this passage there${games.length ? ` and beside ${games.join(' and ')}` : ''}.`
+}
+
+function Card({ p, busy, from, to, needs, blockedBy, concept, stance, onAccept, onAct, onNavigate, onDiscuss }: {
+  p: Proposal; busy: boolean; from?: string; to?: string; needs: string[]; blockedBy?: string; concept?: string; stance?: Stance
   onAccept: () => void
   onAct: (work: () => Promise<unknown>) => Promise<void>
   onNavigate?: (page: number) => void
@@ -339,6 +397,7 @@ function Card({ p, busy, from, to, needs, blockedBy, stance, onAccept, onAct, on
 
       {mode === 'view' && (
         <>
+          {concept && <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{consequence(p, concept)}</p>}
           {needs.length > 0 && <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">Accepting also keeps {needs.map(n => `“${n}”`).join(' and ')}.</p>}
           <div className="mt-2 -ml-1 flex flex-wrap gap-0.5">
             <button disabled={busy} onClick={onAccept} className={`${small} bg-blue-600 text-white hover:bg-blue-700`}><Check size={12} /> Accept</button>

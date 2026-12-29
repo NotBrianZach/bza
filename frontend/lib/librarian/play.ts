@@ -14,6 +14,8 @@ export interface PlayableGame {
   tagline: string
   /** Where it is played, or null for a connection game, which has to be created. */
   href: string | null
+  /** Names of the atlas concepts it makes you use, from the game registry. */
+  exercises?: string[]
 }
 export interface PracticeTopic {
   id: string
@@ -76,6 +78,17 @@ export function describePlay(games: PlayableGame[]): string {
     'Call the tool instead of asking whether to: the button is the question, and ignoring it costs '
     + 'them nothing. If no topic has the name they used, offer the one that covers it.',
     'Neither starts until they press the button, so never say it has.',
+  ].join('\n')
+}
+
+/** Which game uses which idea. True for everyone, so it is said signed out as well. */
+export function describeExercises(games: PlayableGame[]): string {
+  const listed = games.filter(g => g.exercises?.length)
+  if (!listed.length) return ''
+  return [
+    'WHICH GAMES USE WHICH IDEAS. Asked what to play for a topic, answer from this list and nothing else:',
+    ...listed.map(g => `- ${g.name} (${g.href}): ${g.exercises!.join(', ')}`),
+    'Playing is not scored and does not show that they have mastered anything.',
   ].join('\n')
 }
 

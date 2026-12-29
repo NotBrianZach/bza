@@ -51,6 +51,27 @@ Per 18,000 characters, on Theaetetus, Bayes' theorem and The War of the Worlds:
 what a kept idea means or it marks down every tie to one, and has to be told
 that recognising a kept idea is not repetition.
 
+## From a page to a game and back
+
+A kept passage that teaches an atlas concept is offered under the games that use
+it, on the concept, on a blocked RPG road, and to the librarian. The chapter
+offers the games. `lib/knowledge/connections.ts` joins the game registry to the
+`knowledge_readings` view (`supabase/setup/91_knowledge_readings.sql`).
+
+- An idea pointing at a concept is not enough. The reader must have accepted a
+  proposal naming that concept, or been shown it on an idea they already held
+  (`knowledge_anchor_reviews`). Otherwise one new link would speak for every
+  older book that mentions the idea.
+- `explains`, `introduces`, `demonstrates` and `proves` teach. `applies`,
+  `exercises` and `assesses` are further work. Nothing else counts.
+- The passage is found again by its hash when it is opened. If it moved and there
+  is one place it could be, it is followed. Otherwise it is marked stale and no
+  longer offered. A changed text is only noticed when someone opens it.
+- Reading, keeping and playing never change strength.
+
+`tests/knowledge-db.mjs` runs 90 and 91 on a throwaway Postgres with two readers.
+Apply 91 before deploying code that uses it.
+
 ## Not built
 
 - Embeddings for finding related ideas. Up to 120 are shown to the model whole;

@@ -1826,8 +1826,25 @@ export const REGIONS: Region[] = [
     // prerequisite of `field-extensions`, which is now READY. So two of the three
     // anchors can be taken at the next promotion, and only `galois-theory` still
     // waits on another. The five nodes above are eight since the merge.
+    //
+    // `field-extensions` LEFT ON 2026-12-28 AND EMPTIED THE NESTING SLOT, and
+    // the refill was forced. Four of the area's seven nodes are Hasspab's through
+    // its `areaShare`, which leaves this region three, and two of them were already
+    // anchors. The third is `representation-theory`.
+    //
+    // IT DOES NOT SERVE NESTING, SO THE CLAUSES MOVED ROUND. It realises a group as
+    // matrices, which is the mapping clause. `galois-theory` held that one and
+    // takes nesting instead: its `is` is a correspondence between subfields and
+    // subgroups, one nested family set against another. So `because` stands.
+    //
+    // THERE IS NO SPARE NODE LEFT. `galois-theory` became ready with this move and
+    // `unique-factorisation-domains` already was, so the next promotion of either
+    // empties a slot this region cannot refill. It would have to go to two anchors,
+    // or take a node back from Hasspab. `representation-theory` is ready too, but a
+    // person refused it a home in `rings-and-fields`, so it is the one anchor here
+    // that no promotion can take until that is revisited.
     authored: ['operations-and-axioms', 'rings-and-fields'],
-    anchors: ['unique-factorisation-domains', 'field-extensions', 'galois-theory'],
+    anchors: ['unique-factorisation-domains', 'galois-theory', 'representation-theory'],
     because: 'The Choir rules by the collective respect of the other kulns, and Morrenian philosophy holds a society together through "local cohesion and understood hierarchical responsibilities". Structure, nesting, and what is preserved when you map one hierarchy onto another.',
   },
   {

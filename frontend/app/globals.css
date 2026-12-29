@@ -222,3 +222,9 @@ body {
 .dark .prose blockquote {
   @apply border-gray-600 text-gray-400;
 }
+
+/* The words a reader kept, when they come back to them. See markExcerpt.ts. */
+::highlight(kept-passage) {
+  background-color: #fde68a;
+  color: #111827;
+}

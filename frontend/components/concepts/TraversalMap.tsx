@@ -1,5 +1,6 @@
 'use client'
 
+import ConceptReadings from '@/components/knowledge/ConceptReadings'
 import { useCallback, useState } from 'react'
 import { DoorOpen, KeyRound, Loader2, MapPin } from 'lucide-react'
 import { authedFetch } from '@/lib/authedFetch'
@@ -195,6 +196,9 @@ function Outcome({ response }: { response: TraverseResponse }) {
         <p className='mt-1 text-gray-400'>
           Still missing: {response.missing.map(m => m.conceptName).join(', ')}
         </p>
+      )}
+      {response.outcome === 'blocked' && response.missing && (
+        <ConceptReadings ids={response.missing.map(m => m.conceptId)} heading='From what you have read' newTab className='mt-2 text-gray-300' />
       )}
     </div>
   )

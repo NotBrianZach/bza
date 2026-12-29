@@ -1,5 +1,6 @@
 'use client'
 
+import ConceptReadings from '@/components/knowledge/ConceptReadings'
 import { useCallback, useMemo, useState } from 'react'
 import Image from 'next/image'
 import { ArrowRight, BookOpen, Hammer, KeyRound, Loader2, MapPin } from 'lucide-react'
@@ -679,6 +680,9 @@ function Outcome({ response, onTakeWork }: {
             )
           ))}
         </div>
+      )}
+      {response.outcome === 'blocked' && response.missing && (
+        <ConceptReadings ids={response.missing.map(m => m.conceptId)} heading='From what you have read' newTab className='mt-2 text-amber-100' />
       )}
     </div>
   )

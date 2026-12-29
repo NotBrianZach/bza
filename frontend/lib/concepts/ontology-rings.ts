@@ -1,12 +1,13 @@
 /**
- * Rings and fields — the twenty-first subject, and four concepts.
+ * Rings and fields — the twenty-first subject, and five concepts.
  *
  * `rings` was a node of `abstract-algebra` in atlas-structures.ts, promoted out
  * of it at the eighty-first, `ideals-and-quotient-rings` followed out of the
  * same area at the eighty-second, and `fields` at the eighty-third — three
  * consecutive promotions out of one area into one subject, which is the longest
  * run any subject has had. `polynomial-rings` made it four on 2026-12-26, out of
- * the same area after its merge with number theory. `atlasProblems` rejects a map node whose id
+ * the same area after its merge with number theory, and `field-extensions` five on
+ * 2026-12-28. `atlasProblems` rejects a map node whose id
  * collides with an authored concept — the composed list would hold two entries
  * for the id and the shadowing copy has no knowledge points, so a fully authored
  * concept would read as unteachable — so promoting is a MOVE out of that array
@@ -59,13 +60,13 @@
  *
  * ── WHAT IS WRITTEN HERE AND WHAT THE NAME PROMISES ───────────────────────
  *
- * FOUR concepts, and both words in the name have material behind them. The fourth
+ * FIVE concepts, and both words in the name have material behind them. The fourth
  * is the first thing built ON a field: polynomials over one, and the fields that
- * an irreducible polynomial builds in turn. `unique-factorisation-domains`,
- * `field-extensions` and `galois-theory` are still NODES on the map in
- * atlas-structures.ts, so factorisation in a general ring, extensions measured by
- * degree and the Galois correspondence are unwritten, and `covers` below says so
- * by name rather than leaving a reader to infer it from the contents.
+ * an irreducible polynomial builds in turn. The fifth measures those fields by
+ * degree. `unique-factorisation-domains` and `galois-theory` are still NODES on
+ * the map in atlas-structures.ts, so factorisation in a general ring and the
+ * Galois correspondence are unwritten, and `covers` below says so by name rather
+ * than leaving a reader to infer it from the contents.
  *
  * WHERE THE THIRD CONCEPT STOPS IS AT WHICH SIZES A FINITE FIELD CAN HAVE, and
  * the boundary is not a matter of taste. It proves that ℤ/n is a field exactly
@@ -77,12 +78,14 @@
  * irreducible polynomial adjoined. `polynomial-rings`, the fourth concept, does
  * that construction for any irreducible polynomial you can produce, and still
  * takes as given that one of every degree exists. The reverse half needs the
- * field read as a vector space over the copy of ℤ/p inside it, which is
- * `field-extensions`, a node. The four-member case is in the third concept
+ * field read as a vector space over the copy of ℤ/p inside it. `field-extensions`,
+ * the fifth concept, does both: the size is pⁿ by counting coordinates, and the
+ * roots of x^q − x are a field with q members. The four-member case is in the third concept
  * because it can be written down and checked without either of them.
  *
- * `EDGES` HAS THREE ENTRIES, AND THE SECOND COST NOTHING. The third is
- * `fields` → `polynomial-rings`; what follows was written at two. See the notes above the
+ * `EDGES` HAS FOUR ENTRIES, AND THE SECOND COST NOTHING. The third is
+ * `fields` → `polynomial-rings` and the fourth `polynomial-rings` →
+ * `field-extensions`; what follows was written at two. See the notes above the
  * array. The short form: `rings` → `ideals-and-quotient-rings` → `fields`, a
  * chain, with the first arrival's other `needs` — `modular-arithmetic`, a
  * concept of `congruences-and-residues` — stranded as the SEVENTH `links` entry
@@ -271,14 +274,23 @@ const subject: Subject = {
     + 'x⁴ + 4 factors with no root. Over ℚ, Gauss\'s lemma and Eisenstein\'s criterion let one '
     + 'prime certify it. And ℤ/p[x] modulo an irreducible polynomial of degree d is a field with '
     + 'pᵈ members, for the same reason ℤ/p is one. '
-    + 'What is NOT here is the rest of what is built on a field. FOUR '
-    + 'concepts of the ring/field layer are written. `unique-factorisation-domains`, '
-    + '`field-extensions` and `galois-theory` are still NODES on the map in atlas-structures.ts, '
-    + 'so nothing here says which rings beyond ℤ and F[x] have unique factorisation, and no '
-    + 'field is measured as a vector space over a smaller one. WHICH SIZES a finite field can '
-    + 'have is taken as GIVEN — one field for each prime power and no field of any other size. '
-    + 'The fourth concept builds one from any irreducible polynomial in hand and does not prove '
-    + 'that one of every degree exists, and ruling the other sizes out needs `field-extensions`. '
+    + 'AND THEN ONE FIELD MEASURED AGAINST A SMALLER ONE INSIDE IT, which is the fifth concept. A '
+    + 'root α of some polynomial over F has a MINIMAL POLYNOMIAL there, monic and irreducible, '
+    + 'which divides every polynomial over F with that root. If its degree is d, then F(α) is a '
+    + 'vector space over F with basis 1, α, …, αᵈ⁻¹, and d is the DEGREE of the extension. Degrees '
+    + 'multiply along a tower, which keeps ∛2 out of ℚ(√2, √3) because 3 does not divide 4, and '
+    + 'settles a minimal polynomial without a search for factors. A SPLITTING FIELD holds every '
+    + 'root: degree 6 for x³ − 2, where one root does not bring the others, and 3 for x³ − 3x + 1, '
+    + 'where it does. And WHICH SIZES a finite field can have, taken as GIVEN by the third concept '
+    + 'and half done by the fourth, is proved here: a field is a vector space over the ℤ/p inside '
+    + 'it, so it has pⁿ members, and the roots of x^q − x are a field with q members for every '
+    + 'prime power q. '
+    + 'What is NOT here is the rest of what is built on a field. FIVE '
+    + 'concepts of the ring/field layer are written. `unique-factorisation-domains` '
+    + 'and `galois-theory` are still NODES on the map in atlas-structures.ts, '
+    + 'so nothing here says which rings beyond ℤ and F[x] have unique factorisation, and nothing '
+    + 'is said about the symmetries of an extension. That two splitting fields of one polynomial, '
+    + 'or two finite fields of one size, are the same up to renaming is stated and not proved. '
     + 'Also still absent: the direct product of two '
     + 'rings, the isomorphism theorems for rings — the second concept builds the quotient and '
     + 'does not identify it with the image of a homomorphism, a kernel never being mentioned — '
@@ -297,7 +309,7 @@ const subject: Subject = {
     + 'exact ring the first concept counts the six units of — which is why its ring demands '
     + 'need no second check. No task asks for a verdict, '
     + 'a matrix or a SET, because the engine grades an expression. The fourth concept is the first '
-    + 'where the answer can be a polynomial, and four of its tasks ask for one. The first three '
+    + 'where the answer can be a polynomial, and it and the fifth ask for four each. The first three '
     + 'ask only for a COUNT, and their nine counts are a number of checks twice over, a number of zero '
     + 'divisors twice over, a number of units twice over, the size of an ideal, a number of '
     + 'squares, and a difference of two unit counts. "Is this subset an ideal?", "which '
@@ -1689,8 +1701,8 @@ const CONCEPTS: Concept[] = [
           + 'power and for no other size is taken as GIVEN. `polynomial-rings`, the next concept, '
           + 'builds one from any irreducible polynomial of degree k over ℤ/p, but does not prove '
           + 'that there is one for every k. Ruling out the other sizes needs the field read as a '
-          + 'vector space over the copy of ℤ/p inside it, which is `field-extensions`, still a node '
-          + 'on the map. This concept builds the one case that can be checked by hand.',
+          + 'vector space over the copy of ℤ/p inside it, which is `field-extensions`, a later '
+          + 'concept of this subject. This concept builds the one case that can be checked by hand.',
         position: 3,
         workedExample: {
           problem:
@@ -2251,6 +2263,442 @@ const CONCEPTS: Concept[] = [
       },
     ],
   },
+
+  {
+    id: 'field-extensions',
+    name: 'Field extensions',
+    subjectId: subject.id,
+    scope: {
+      id: 'field-extensions',
+      label: 'Field extensions',
+      hint: 'field extension degree algebraic element minimal polynomial splitting field',
+      /*
+       * Carried verbatim from the map node. Both branches are live, on "Field
+       * extension" and "Algebraic extension". "Splitting field" and "Minimal
+       * polynomial (field theory)" are missed, and nothing else claims them.
+       */
+      match: /\bfield extension\b|\balgebraic extension\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'find-the-minimal-polynomial-of-a-number',
+        statement:
+          'Turn a number built from square roots into a monic polynomial over ℚ that it satisfies, '
+          + 'and read the coefficients of its minimal polynomial.',
+        taskKinds: ['transform_to_form', 'evaluate'],
+      },
+      {
+        id: 'compute-in-an-extension-using-the-powers-of-one-root',
+        statement:
+          'Multiply and invert members of F(α), bringing every result back to a combination of '
+          + '1, α, …, αᵈ⁻¹.',
+        taskKinds: ['evaluate', 'transform_to_form'],
+      },
+      {
+        id: 'find-a-degree-by-multiplying-or-dividing-along-a-tower',
+        statement:
+          'Find the degree of one step of a tower from the other two degrees, and use a degree to '
+          + 'settle which polynomial is minimal.',
+        taskKinds: ['evaluate', 'transform_to_form'],
+      },
+      {
+        id: 'find-the-degree-of-a-splitting-field',
+        statement:
+          'Adjoin the roots of a polynomial one at a time, deciding at each step whether the next '
+          + 'root is already there, and find the degree of its splitting field.',
+        taskKinds: ['transform_to_form', 'evaluate'],
+      },
+      {
+        id: 'count-inside-a-finite-field-by-its-subfields',
+        statement:
+          'Find the size of a finite field from a smaller field inside it, and count the members '
+          + 'that lie in no smaller field.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'the-minimal-polynomial-is-the-one-every-other-is-a-multiple-of',
+        conceptId: 'field-extensions',
+        statement:
+          'When a field K contains a field F, K is called an EXTENSION of F. A member α of K is '
+          + 'ALGEBRAIC over F when some nonzero polynomial over F has α as a root. Among those '
+          + 'polynomials exactly one is monic of least degree, the MINIMAL POLYNOMIAL of α over F. It '
+          + 'is irreducible, and every polynomial over F with root α is a multiple of it. So a monic '
+          + 'irreducible polynomial over F with root α has to be the minimal one. The field matters: '
+          + '√5 has minimal polynomial x² − 5 over ℚ and x − √5 over the real numbers. Not every '
+          + 'number is algebraic over ℚ. π is not, which is true and is not proved here.',
+        position: 1,
+        workedExample: {
+          problem:
+            'Let α = (1 + √5)/2. Find its minimal polynomial over ℚ, and explain why x³ − 2x − 1, '
+            + 'which also has α as a root, is a multiple of it.',
+          subgoals: [
+            {
+              label: 'Isolate the root sign and square it away',
+              detail:
+                '2α − 1 = √5, so (2α − 1)² = 5. That is 4α² − 4α + 1 = 5, and dividing by 4 gives '
+                + 'α² − α − 1 = 0. So α is a root of x² − x − 1, which is monic with rational '
+                + 'coefficients.',
+              socratic:
+                'You want an equation for α with rational coefficients, and √5 is in the way. How '
+                + 'can you rearrange α = (1 + √5)/2 so that one operation removes the root sign, and '
+                + 'what equation does that leave?',
+            },
+            {
+              label: 'Rule out anything of lower degree',
+              detail:
+                'A monic polynomial of degree 1 with root α is x − α, and it is over ℚ only if α is '
+                + 'rational. Then √5 = 2α − 1 would be rational too, and it is not. So 2 is the '
+                + 'least degree possible and x² − x − 1 is the minimal polynomial.',
+              socratic:
+                'What would a monic polynomial of degree 1 with root α have to be? For its '
+                + 'coefficients to be rational, what would have to be true of √5?',
+            },
+            {
+              label: 'Divide the cubic by it',
+              detail:
+                'x³ − 2x − 1 = (x + 1)(x² − x − 1), with remainder 0. Expanding the product gives '
+                + 'x³ − x² − x + x² − x − 1, which is the cubic.',
+              socratic:
+                'Carry out the long division of x³ − 2x − 1 by x² − x − 1. What are the quotient and '
+                + 'the remainder?',
+            },
+            {
+              label: 'See why the remainder had to be 0',
+              detail:
+                'Let f be any polynomial over ℚ with f(α) = 0, let m be the minimal one, and divide: '
+                + 'f = qm + r. At α this says 0 = 0 + r(α). So r has α as a root and has lower degree '
+                + 'than m. The least degree of a nonzero polynomial with that root is the degree of '
+                + 'm, so r is 0.',
+              socratic:
+                'Write f = qm + r for any f with root α, and put α in for x. What do you learn about '
+                + 'r, and how does that sit with its degree and with the way m was chosen?',
+            },
+            {
+              label: 'See why the minimal polynomial cannot factor',
+              detail:
+                'If m = gh with both factors of lower degree, then g(α)h(α) = 0. A field has no zero '
+                + 'divisors, so one of g and h has α as a root, at a degree below the least. So m is '
+                + 'irreducible. This also gives the quick route in reverse: x³ − 2 is monic with '
+                + 'root ∛2, and is irreducible over ℚ by Eisenstein at 2, so it is the minimal '
+                + 'polynomial of ∛2 with nothing more to check.',
+              socratic:
+                'Suppose m were a product of two polynomials of lower degree. Put α into both '
+                + 'factors: what can you say about the two values? Then turn it round: you know that '
+                + 'x³ − 2 is irreducible over ℚ, so what does that tell you about ∛2?',
+            },
+          ],
+          answer:
+            'The minimal polynomial is x² − x − 1, and x³ − 2x − 1 = (x + 1)(x² − x − 1). Any '
+            + 'polynomial over ℚ with root α leaves remainder 0 on division by it.',
+        },
+      },
+      {
+        id: 'the-degree-counts-the-powers-of-the-root-you-need',
+        conceptId: 'field-extensions',
+        statement:
+          'An extension K of F is a vector space over F: add members of K, and scale them by '
+          + 'members of F. Its dimension is the DEGREE of the extension, written [K : F]. Write F(α) '
+          + 'for the smallest field containing F and α. If α is algebraic with minimal polynomial of '
+          + 'degree d, then 1, α, α², …, αᵈ⁻¹ is a basis of F(α) over F, so [F(α) : F] = d. Every '
+          + 'member can be written in exactly one way as a combination of those powers, and inverses '
+          + 'can be too. You multiply by using the minimal polynomial to replace αᵈ.',
+        position: 2,
+        workedExample: {
+          problem:
+            'Let α = ∛2. Find a basis of ℚ(α) over ℚ and its degree, and write 1/(1 + α) as a '
+            + 'combination of the basis.',
+          subgoals: [
+            {
+              label: 'Bring every power down',
+              detail:
+                'The minimal polynomial is x³ − 2, so α³ = 2, α⁴ = 2α, α⁵ = 2α², and so on. Every '
+                + 'polynomial in α is therefore a + bα + cα² with a, b, c rational.',
+              socratic:
+                'What does the minimal polynomial let you write in place of α³? Use it on α⁴ and α⁵: '
+                + 'which powers of α are ever still needed?',
+            },
+            {
+              label: 'Check that the powers are independent',
+              detail:
+                'If a + bα + cα² = 0 with a, b, c not all 0, then a + bx + cx² would be a nonzero '
+                + 'polynomial of degree at most 2 with root α. The least possible degree is 3. So '
+                + 'a = b = c = 0, and no two different combinations are the same number.',
+              socratic:
+                'Suppose a + bα + cα² = 0 with rational coefficients. Read the left side as a '
+                + 'polynomial with α put in. What does the degree of the minimal polynomial say '
+                + 'about it?',
+            },
+            {
+              label: 'Invert 1 + α',
+              detail:
+                'x³ + 1 = (x + 1)(x² − x + 1). At α the left side is 2 + 1 = 3, so '
+                + '(α + 1)(α² − α + 1) = 3 and 1/(1 + α) = (α² − α + 1)/3 = 1/3 − α/3 + α²/3.',
+              socratic:
+                'You want something that multiplies 1 + α to a rational number. Which '
+                + 'factorisation has x + 1 as a factor and a value at α that you already know?',
+            },
+            {
+              label: 'See that every nonzero member can be inverted this way',
+              detail:
+                'A nonzero member is g(α) with g of degree at most 2. Since x³ − 2 is irreducible '
+                + 'and g has lower degree, their gcd is 1, so ug + v(x³ − 2) = 1 for some u and v. '
+                + 'At α that reads u(α)g(α) = 1. So the combinations of 1, α and α² already form a '
+                + 'field, and that field is ℚ(α).',
+              socratic:
+                'Take any nonzero g of degree at most 2. What is its gcd with an irreducible cubic? '
+                + 'Write that gcd as a combination of the two and put α in: what have you found?',
+            },
+            {
+              label: 'Read off the degree',
+              detail:
+                'The basis 1, α, α² has three members, so [ℚ(∛2) : ℚ] = 3, the degree of the minimal '
+                + 'polynomial. 1 and α alone would not do. α² is not a + bα for rational a and b, by '
+                + 'the independence above.',
+              socratic:
+                'How many members does the basis have, and where have you seen that number already? '
+                + 'What would go wrong if you tried to manage with 1 and α only?',
+            },
+          ],
+          answer:
+            'The basis is 1, α, α², so the degree is 3, and 1/(1 + ∛2) = (α² − α + 1)/3.',
+        },
+      },
+      {
+        id: 'degrees-multiply-along-a-tower-of-fields',
+        conceptId: 'field-extensions',
+        statement:
+          'If F ⊆ E ⊆ K are fields and both steps have finite degree, then '
+          + '[K : F] = [K : E] · [E : F]. Multiplying each member of a basis of K over E by each '
+          + 'member of a basis of E over F gives a basis of K over F. So the degree of any field in '
+          + 'between divides [K : F], and so does the degree of the minimal polynomial over F of any '
+          + 'member of K. That is often the quickest way to show that a number is not in a field.',
+        position: 3,
+        workedExample: {
+          problem:
+            'Let K = ℚ(√2, √3), the smallest field containing ℚ, √2 and √3. Find its degree over ℚ, '
+            + 'decide whether ∛2 is in it, and find the minimal polynomial of γ = √2 + √3.',
+          subgoals: [
+            {
+              label: 'Take the first step',
+              detail:
+                '√2 is irrational and a root of x² − 2, so that is its minimal polynomial. '
+                + 'E = ℚ(√2) has degree 2 over ℚ, with basis 1, √2.',
+              socratic:
+                'Adjoin one number at a time, starting with √2. What is its minimal polynomial over '
+                + 'ℚ, and what basis does that give for the first field?',
+            },
+            {
+              label: 'Check that the second step really is a step',
+              detail:
+                'If √3 = a + b√2 with a, b rational, squaring gives 3 = a² + 2b² + 2ab√2. Since √2 is '
+                + 'irrational, ab = 0. With b = 0, a² = 3, and with a = 0, b² = 3/2. No rational '
+                + 'number does either. So √3 is not in E, x² − 3 is its minimal polynomial over E, '
+                + 'and [K : E] = 2.',
+              socratic:
+                'What would be the degree of the second step if √3 were already in E? To find out, '
+                + 'suppose √3 = a + b√2 with rational a and b, and square both sides. What must a and '
+                + 'b satisfy, and can they?',
+            },
+            {
+              label: 'Multiply the two bases together',
+              detail:
+                'A member of K is u + v√3 with u and v in E. Writing u = a + b√2 and v = c + d√2 '
+                + 'gives a + b√2 + c√3 + d√6. If that is 0, then u = v = 0 because 1, √3 are '
+                + 'independent over E, and then a = b = c = d = 0. So 1, √2, √3, √6 is a basis over ℚ '
+                + 'and the degree is 2 · 2 = 4.',
+              socratic:
+                'A member of K is u + v√3 with u and v in E. Write u and v out in the basis of E: '
+                + 'which four numbers appear? If the total is 0, which independence do you use first '
+                + 'and which second?',
+            },
+            {
+              label: 'Use the degree to keep a number out',
+              detail:
+                'If ∛2 were in K, then ℚ(∛2) would be a field between ℚ and K. Its degree is 3, and 3 '
+                + 'does not divide 4. So ∛2 is not in ℚ(√2, √3), and no equation in √2, √3 and √6 had '
+                + 'to be attempted.',
+              socratic:
+                'Suppose ∛2 were in K. Which field would then sit between ℚ and K, what is its '
+                + 'degree, and what does the product rule require of that degree?',
+            },
+            {
+              label: 'Use the degree to settle a minimal polynomial',
+              detail:
+                'γ² = 5 + 2√6, so (γ² − 5)² = 24 and γ is a root of x⁴ − 10x² + 1. Is a lower degree '
+                + 'possible? γ³ = 11√2 + 9√3, so √2 = (γ³ − 9γ)/2, and √3 = γ − √2. Both are in ℚ(γ), '
+                + 'so ℚ(γ) = K has degree 4. The minimal polynomial has degree 4, and it is '
+                + 'x⁴ − 10x² + 1.',
+              socratic:
+                'Square γ, isolate the root that is left, and square again: which quartic do you '
+                + 'get? Rather than trying to factor it, work out γ³ and combine it with γ. Which '
+                + 'field does γ generate by itself, and what does that say about the degree?',
+            },
+          ],
+          answer:
+            '[K : ℚ] = 4, with basis 1, √2, √3, √6. ∛2 is not in K, because 3 does not divide 4. The '
+            + 'minimal polynomial of √2 + √3 is x⁴ − 10x² + 1.',
+        },
+      },
+      {
+        id: 'a-splitting-field-holds-every-root-and-one-root-may-not-be-enough',
+        conceptId: 'field-extensions',
+        statement:
+          'Any irreducible polynomial m over F has a root in some extension: in F[x]/(m) the class '
+          + 'of x is one. Repeating this, any polynomial f over F can be given all its roots. The '
+          + 'field generated over F by all the roots of f is its SPLITTING FIELD, where f becomes a '
+          + 'product of factors of degree 1. Adjoining one root sometimes brings in the others and '
+          + 'sometimes does not. When f has degree n the splitting field has degree at most n!, '
+          + 'because after each root is divided out the polynomial left has degree one lower. Any '
+          + 'two splitting fields of f are the same up to renaming, which is true and is not proved '
+          + 'here.',
+        position: 4,
+        workedExample: {
+          problem:
+            'Find the degree over ℚ of the splitting field of x³ − 2, and compare x⁴ − 10x² + 1.',
+          subgoals: [
+            {
+              label: 'Adjoin one root and divide it out',
+              detail:
+                'Let α = ∛2, the real cube root, and E = ℚ(α), of degree 3. Over E, '
+                + 'x³ − 2 = (x − α)(x² + αx + α²), since the right side expands to x³ − α³.',
+              socratic:
+                'Adjoin the real cube root α first. What degree is that step, and what is left when '
+                + 'x − α is divided out of x³ − 2?',
+            },
+            {
+              label: 'Ask whether the other two roots came with it',
+              detail:
+                'The quadratic x² + αx + α² has discriminant α² − 4α² = −3α², which is negative. '
+                + 'Every member of E is a real number, so E contains no square root of it, and the '
+                + 'quadratic has no root in E.',
+              socratic:
+                'What is the discriminant of the quadratic that is left, and what is its sign? What '
+                + 'kind of numbers does E consist of?',
+            },
+            {
+              label: 'Take the second step',
+              detail:
+                'With no root in E and degree 2, the quadratic is irreducible over E. Adjoining one '
+                + 'root β of it is a step of degree 2. The third root is −α − β, since the two roots '
+                + 'of the quadratic add to −α, so no further step is needed. The degree is '
+                + '3 · 2 = 6.',
+              socratic:
+                'Adjoin a root β of that quadratic. What degree is the step? The two roots of a '
+                + 'quadratic have a known sum: does the last root call for another step?',
+            },
+            {
+              label: 'Compare a quartic where one root is enough',
+              detail:
+                'x⁴ − 10x² + 1 has the root γ = √2 + √3, and ℚ(γ) = ℚ(√2, √3). The four roots are '
+                + '√2 + √3, √2 − √3, −√2 + √3 and −√2 − √3, since each of them squares to 5 + 2√6 or '
+                + '5 − 2√6. All four are in ℚ(√2, √3). So the splitting field has degree 4, reached '
+                + 'in one step.',
+              socratic:
+                'You know that √2 + √3 is a root of x⁴ − 10x² + 1. Which other sums of ±√2 and ±√3 '
+                + 'have squares that satisfy the same condition? Which field are they in, and how '
+                + 'many steps did it take to reach it?',
+            },
+            {
+              label: 'Set both against the bound',
+              detail:
+                'For degree 3 the bound is 3! = 6, and x³ − 2 reaches it. For degree 4 it is '
+                + '4! = 24, and x⁴ − 10x² + 1 stops at 4. So the degree of f alone does not '
+                + 'determine the degree of its splitting field. You have to ask, after each step, '
+                + 'which roots have already arrived.',
+              socratic:
+                'If every step were as large as it could be, what would the degrees multiply to for a '
+                + 'cubic and for a quartic? Which of the two examples gets there, and what stopped '
+                + 'the other?',
+            },
+          ],
+          answer:
+            'The splitting field of x³ − 2 has degree 6 over ℚ. That of x⁴ − 10x² + 1 has degree 4, '
+            + 'one root being enough to give the rest.',
+        },
+      },
+      {
+        id: 'a-finite-field-has-a-prime-power-size-and-every-prime-power-occurs',
+        conceptId: 'field-extensions',
+        statement:
+          'A finite field K has prime characteristic p, so it contains a copy of ℤ/p and is a vector '
+          + 'space over it. If the dimension is n, then K has pⁿ members. No other sizes are '
+          + 'possible. Every prime power does occur: the splitting field of x^q − x over ℤ/p, with '
+          + 'q = pⁿ, has exactly q members. If a field with pⁿ members contains one with pᵐ, then m '
+          + 'divides n, because degrees multiply along a tower. Any two fields with the same finite '
+          + 'number of members are the same up to renaming, which is true and is not proved here.',
+        position: 5,
+        workedExample: {
+          problem:
+            'Is there a field with 12 members? Show that there is one with 8, and decide whether it '
+            + 'contains a field with 4.',
+          subgoals: [
+            {
+              label: 'Count a finite field by its coordinates',
+              detail:
+                'Let K have characteristic p and dimension n over its copy of ℤ/p. Each member is '
+                + 'one combination of n basis members, with p choices for each coefficient. So K has '
+                + 'pⁿ members. 12 = 2² · 3 is not a power of a prime, so no field has 12 members.',
+              socratic:
+                'Treat K as a vector space over the ℤ/p inside it, of dimension n. How many choices '
+                + 'does each coordinate have, and so how many members are there? Can that number be '
+                + '12?',
+            },
+            {
+              label: 'Collect the roots of x⁸ − x',
+              detail:
+                'Over ℤ/2, take a splitting field of x⁸ − x and let S be the set of its roots there. '
+                + 'If a⁸ = a and b⁸ = b then (ab)⁸ = ab, and 1/a is a root when a ≠ 0. Squaring is '
+                + 'additive in characteristic 2, and an eighth power is three squarings, so '
+                + '(a + b)⁸ = a⁸ + b⁸ = a + b. So S is itself a field.',
+              socratic:
+                'Let a and b satisfy a⁸ = a and b⁸ = b. Does ab satisfy the same equation? For '
+                + 'a + b, what does squaring do to a sum in characteristic 2, and how many squarings '
+                + 'make an eighth power?',
+            },
+            {
+              label: 'Check that the eight roots are different',
+              detail:
+                'Let a be a root. In characteristic 2, (x − a)⁸ = x⁸ − a⁸ = x⁸ − a, so '
+                + 'x⁸ − x = (x − a)⁸ − (x − a) = (x − a)((x − a)⁷ − 1). At a the second factor is −1, '
+                + 'which is not 0, so a is a root only once. That holds for every root, so there are '
+                + 'eight different ones and S has 8 members.',
+              socratic:
+                'A polynomial of degree 8 could have a repeated root. Write x⁸ − x in terms of x − a '
+                + 'for a root a, and take out one factor x − a. What is the value at a of what is '
+                + 'left?',
+            },
+            {
+              label: 'Match it with a field you can compute in',
+              detail:
+                'Over ℤ/2, x⁸ − x = x(x + 1)(x³ + x + 1)(x³ + x² + 1). Let β be a root of the first '
+                + 'cubic. It is irreducible, so ℤ/2(β) has 2³ = 8 members, and it lies in S, so it is '
+                + 'all of S. The other cubic splits in the same field.',
+              socratic:
+                'x³ + x + 1 is one of the factors of x⁸ − x over ℤ/2. How many members does the '
+                + 'field generated by one of its roots have, and how does that compare with S?',
+            },
+            {
+              label: 'Look for a field with 4 members inside it',
+              detail:
+                'Suppose E has 4 members and lies in the field with 8. Then K is a vector space over '
+                + 'E, so 8 would be a power of 4. It is not. In degrees, 3 would have to be a '
+                + 'multiple of 2. So the only smaller field inside is ℤ/2, although 4 divides 8.',
+              socratic:
+                'If a field with 4 members sat inside the one with 8, the larger would be a vector '
+                + 'space over it. What sizes can such a vector space have? Is it enough that 4 '
+                + 'divides 8?',
+            },
+          ],
+          answer:
+            'No field has 12 members, since 12 is not a prime power. The roots of x⁸ − x over ℤ/2 form '
+            + 'a field with 8, and it contains no field with 4, because 8 is not a power of 4.',
+        },
+      },
+    ],
+  },
 ]
 
 /*
@@ -2324,7 +2772,15 @@ const CONCEPTS: Concept[] = [
  * last point generalises, are in this one. The loss is asserted with its reason in
  * tests/atlas.mjs.
  *
- * The paragraph below was written while the node was still on the map.
+ * ── THE FOURTH ENTRY ─────────────────────────────────────────────────────
+ *
+ * `field-extensions` arrived on 2026-12-28 with two `needs`. `polynomial-rings`
+ * is a concept of this subject, so that edge is below. `basis-and-dimension` is a
+ * concept of `vectors-and-independence`, so that one is a `links` entry on
+ * `ABSTRACT_ALGEBRA`. The node declared no `confusedWith`, `exercises` or
+ * `encompasses`, and no `links` entry of any area named it, so nothing else moved.
+ *
+ * The paragraph below was written while `polynomial-rings` was still on the map.
  *
  * WHAT IS STILL OUTSIDE THIS ARRAY is the one edge pointing the other way:
  * `polynomial-rings` declares `needs: ['fields', 'polynomial-division']` and is
@@ -2413,6 +2869,18 @@ const EDGES: ConceptEdge[] = [
       + 'uniqueness of the quotient and remainder and the proof of Gauss\'s lemma. And the last '
       + 'point builds finite fields that are not any ℤ/p, which is only news to somebody who has '
       + 'already seen that a field is not determined by its size.',
+  },
+  {
+    id: 'polynomial-rings->field-extensions',
+    from: 'polynomial-rings',
+    to: 'field-extensions',
+    kind: 'prerequisite',
+    promotedBy: 'author:rings-and-fields',
+    rationale:
+      'A minimal polynomial is an irreducible one, and every claim about it is a division with '
+      + 'remainder read at the root. That F(α) has inverses is the gcd written as a combination, '
+      + 'Eisenstein is how the degree of a root such as ∛2 is settled, and the field in which a '
+      + 'polynomial first gets a root is the quotient the prerequisite ends on.',
   },
 ]
 
