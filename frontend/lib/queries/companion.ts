@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase'
 import { authedFetch } from '@/lib/authedFetch'
+import { compareMaps, type DrawnLink, type MapLink, type SideBySide } from '@/lib/knowledge/companionMap'
 import { follow } from './knowledge'
 
 /** What the companion wrote, and what the reader made of it. RLS scopes every call to its reader. */
@@ -16,6 +17,9 @@ export interface Belief {
 }
 /** What it thinks now, and what it thought before, latest first. */
 export interface Line { now: Belief; before: Belief[] }
+
+/** The latest map it drew, beside the reader's. */
+export interface TwoMaps { drawn: string | null; shown: number; total: number; titles: Map<string, string>; compared: SideBySide }
 
 const MOMENT = 'id, book_id, book_title, section_title, start_page, reader_take, status, shared, difference, question, recall, updated_at'
 const BELIEF = 'id, moment_id, statement, because, doubt, page, excerpt, state, replaces, credit, credit_words, response, reader_words, reply, entity_id, moment:companion_moments!inner(book_id, book_title, section_title)'
@@ -60,6 +64,27 @@ export const companionQueries = {
     return { moment, notes: (await beliefs()).filter(l => [l.now, ...l.before].some(b => b.moment_id === moment.id)) }
   },
   readTogether: (body: { bookId: number; page: number; take: string }, onStatus: (text: string) => void) => post(body, onStatus),
+  draw: (onStatus: (text: string) => void) => post({ draw: true }, onStatus),
+  async sideBySide(): Promise<TwoMaps> {
+    const ok = <T,>({ data, error }: { data: T | null; error: { message: string } | null }) => { if (error) throw new Error(error.message); return data }
+    const [latest, count] = await Promise.all([
+      supabase.from('companion_maps').select('ideas, links, created_at').order('created_at', { ascending: false }).limit(1),
+      supabase.from('knowledge_ideas').select('id', { count: 'exact', head: true }),
+    ])
+    ok(count)
+    const map = ok(latest)?.[0] as { ideas: string[]; links: DrawnLink[]; created_at: string } | undefined
+    const ids = map?.ideas ?? []
+    if (!map || !ids.length) return { drawn: null, shown: 0, total: count.count ?? 0, titles: new Map(), compared: compareMaps([], [], []) }
+    const [ideas, links, across] = await Promise.all([
+      supabase.from('knowledge_ideas').select('id, title').in('id', ids),
+      supabase.from('knowledge_assertions').select('from:subject_id, to:object_id, predicate').in('subject_id', ids).in('object_id', ids).limit(1000),
+      supabase.from('knowledge_across').select('from:from_entity, to:to_entity, predicate').eq('status', 'kept').in('from_entity', ids).in('to_entity', ids).limit(200),
+    ])
+    // One they have removed since is not on either map.
+    const titles = new Map((ok(ideas) as unknown as { id: string; title: string }[]).map(i => [i.id, i.title]))
+    const yours = [...(ok(links) ?? []), ...(ok(across) ?? [])] as unknown as MapLink[]
+    return { drawn: map.created_at, shown: titles.size, total: count.count ?? 0, titles, compared: compareMaps([...titles.keys()], yours, map.links) }
+  },
   disagree: (belief: string, words: string) => post({ belief, words }, () => {}),
   async review(id: string, action: 'agree' | 'keep' | 'undo') {
     const { error } = await supabase.rpc('companion_review', { p_id: id, p_action: action })

@@ -5530,7 +5530,7 @@ export const TASKS: PracticeTask[] = [
     id: 'complete-non-monic-h-1',
     knowledgePointId: 'complete-non-monic',
     kind: 'evaluate',
-    prompt: 'For the same quadratic, 2x² + 8x + 5, what is h?',
+    prompt: 'For the same quadratic, 2x² + 8x + 5 written as a(x + h)² + k, what is h?',
     given: 'b/(2*a)',
     variables: REAL_ABC,
     at: { a: '2', b: '8', c: '5' },
@@ -5926,7 +5926,7 @@ export const TASKS: PracticeTask[] = [
     knowledgePointId: 'excluded-points',
     kind: 'evaluate',
     prompt:
-      'Now the same denominator at x = −3. Note that the numerator vanishes there too, and ' +
+      'Now evaluate the same denominator at x = −3. Note that the numerator vanishes there too, and ' +
       'that 0/0 is still not a value.',
     given: 'x^2 - 2*x - 15',
     variables: REAL_X,
@@ -6985,7 +6985,7 @@ export const TASKS: PracticeTask[] = [
     knowledgePointId: 'terms-collect-only-when-the-letters-match',
     kind: 'evaluate',
     prompt:
-      'Collect 5x + 2 + 3x − 7 + x² into three terms, then evaluate it at x = 3. Your collected '
+      'Collect 5x + 2 + 3x − 7 + x² into three terms, and use them to work out its value at x = 3. Submit that number. Your collected '
       + 'answer must give the same number at x = 3 as the original does — that agreement is what '
       + 'is being checked here, because "collected" is a claim about the expression and no form '
       + 'in this build can ask for it directly.',
@@ -10459,8 +10459,8 @@ export const TASKS: PracticeTask[] = [
     // evaluating one position twice would be asking none.
     prompt:
       'Same claim: 1 + 2 + … + n = n(n + 1)/2 + 3. You might hope it goes wrong only near the '
-      + 'start. Evaluate n(n + 1)/2 + c at n = 4, c = 3, then add up 1 + 2 + 3 + 4 by hand and '
-      + 'compare the two — the size of the difference is what the question is about.',
+      + 'start. Your answer is the right-hand side at n = 4: evaluate n(n + 1)/2 + c at n = 4, c = 3. '
+      + 'After it is marked, set it beside the real total of the first four numbers.',
     given: 'n*(n + 1)/2 + c',
     variables: INDUCTION_OFFSET,
     at: { n: '4', c: '3' },
@@ -21164,7 +21164,7 @@ export const TASKS: PracticeTask[] = [
       + 'five-member set f was declared into, and it was handed to you rather than computed. '
       + 'Evaluate c - i at c = 5, i = 3. Your answer is how many members of the codomain nothing '
       + 'reaches — here 2 and 3 — so f is not onto, and onto would be an answer of 0. Now '
-      + 'declare the SAME five pairs into {0, 1, 4} instead and evaluate c - i again at c = 3, '
+      + 'declare the SAME five pairs into {0, 1, 4} instead and compare c - i at c = 3, '
       + 'i = 3: the answer is 0 and f is onto. Not one pair changed, which is what "onto is a '
       + 'claim about the codomain" means.',
     given: 'c - i',
@@ -22339,7 +22339,7 @@ export const TASKS: PracticeTask[] = [
       + 'member of S — so a table for it has one cell per pair and each cell may be filled with '
       + 'any member. For S = {−1, 0, 1} that is 3 · 3 = 9 cells with 3 choices each, '
       + 'independently. Evaluate n^(n*n) at n = 3. Your answer is how many operations on a '
-      + 'three-member set there are, of which a · b is one and a + b is not. Now evaluate the '
+      + 'three-member set there are, of which a · b is one and a + b is not. Compare the '
       + 'same expression at n = 2, where the whole thing can be checked by hand: 4 cells, 2 '
       + 'choices each, 16 operations. The exponent is the pair count and the base is the set the '
       + 'answers come from, which is why specifying a useful operation is the only way to get '
@@ -22370,7 +22370,7 @@ export const TASKS: PracticeTask[] = [
       + '(1 ∗ 0) ∗ 0 = 2 ∗ 0 = 4 and the right grouping is 1 ∗ (0 ∗ 0) = 1 ∗ 0 = 2. Evaluate '
       + 'l - r at l = 4, r = 2. Your answer is the gap between the two groupings, and a gap that '
       + 'is not 0 is itself the refutation: associativity asks for every triple, so one triple '
-      + 'where the two differ settles it. Now evaluate the same expression at the triple '
+      + 'where the two differ settles it. Compare the same expression at the triple '
       + '(2, 3, 2), where (2 ∗ 3) ∗ 2 = 10 ∗ 2 = 24 and 2 ∗ (3 ∗ 2) = 2 ∗ 10 = 24, so l = 24 and '
       + 'r = 24: the gap is 0 and the test reports nothing. Expanding both sides gives '
       + '4a + 4b + 2c and 2a + 4b + 4c, which differ by 2a − 2c — so the gap vanishes exactly '
@@ -22414,7 +22414,7 @@ export const TASKS: PracticeTask[] = [
       + 'inverse is twice the identity less the member. Evaluate 2*e - a at e = 7, a = 3. Your '
       + 'answer is the inverse of 3, and 3 ∗ 11 = 3 + 11 − 7 = 7 checks it. Now restrict the '
       + 'same rule to T = {7, 8, 9, …}: it is still closed, still associative, and 7 is still '
-      + 'the identity and still a member. Evaluate the same expression at e = 7, a = 9 — the '
+      + 'the identity and still a member. Compare the same expression at e = 7, a = 9 — the '
       + 'answer is 5, which is not in T, so 9 has no inverse there. An identity does not bring '
       + 'inverses with it.',
     given: '2*e - a',
@@ -22524,7 +22524,7 @@ export const TASKS: PracticeTask[] = [
       + 'as an identity — so of the three demands a group makes, only the inverse one is in '
       + 'doubt. An inverse of a is a b with a · b equal to that identity, so a is its OWN '
       + 'inverse exactly when multiplying it by itself gives 1. Evaluate a*a at a = −1. Your '
-      + 'answer is the identity, so −1 is its own inverse. Now evaluate the same expression at '
+      + 'answer is the identity, so −1 is its own inverse. Compare the same expression at '
       + 'a = 2: the answer is 4, and no other integer does better either, since the size of a '
       + 'product is the product of the sizes and 2 · b is at least 2 in size whenever b is not '
       + '0. Only 1 and −1 have an inverse here — two integers out of infinitely many — so '
@@ -22562,7 +22562,7 @@ export const TASKS: PracticeTask[] = [
       + 'Subtracting, the two differ by (−x − c) − (−x + c), and the x cancels: the gap is −2c at '
       + 'every x at once. Evaluate -2*c at c = 3. Your answer is the gap between the two orders '
       + 'of doing, and a gap that is not 0 is itself the refutation — commutativity asks for '
-      + 'every pair, so one pair where the two orders differ settles it. Now evaluate the same '
+      + 'every pair, so one pair where the two orders differ settles it. Compare the same '
       + 'expression at c = 0, where the gap is 0: that is the shift that shifts by nothing, and '
       + 'it is the ONLY shift the flip commutes with. So the failure is not an awkward case, it '
       + 'is every shift that does anything.',
@@ -22595,7 +22595,7 @@ export const TASKS: PracticeTask[] = [
       + 'The ORDER of the rotation is the smallest k above 0 for which that happens, and it has '
       + 'to be counted rather than divided. Take the 240° rotation of an equilateral triangle. '
       + 'Evaluate t*k at t = 240, k = 3: your answer is 720, which is two full turns, so three '
-      + 'copies return and the order is 3. Now evaluate the same expression at t = 240, k = 2: '
+      + 'copies return and the order is 3. Compare the same expression at t = 240, k = 2: '
       + 'the answer is 480, which is not a multiple of 360, so two copies do not return — and '
       + 'one copy gives 240, which does not either. Set that against the division: 360 ÷ 240 is '
       + 'not a whole number at all, while the order is 3. Counting a figure\'s rotations is what '
@@ -22710,8 +22710,8 @@ export const TASKS: PracticeTask[] = [
       + '— and one of those copies is a\'s inverse, because composing a with one more copy each '
       + 'time reaches aⁿ. Evaluate n-1 at n = 3. Your answer is WHICH copy inverts a member of '
       + 'order 3: in {e, r, r²}, the two rotations of an equilateral triangle with doing '
-      + 'nothing, r has order 3 and r² is what undoes it — and r² is already in the set. Now '
-      + 'evaluate the same expression at n = 2: the answer is 1, so a member of order 2 is '
+      + 'nothing, r has order 3 and r² is what undoes it — and r² is already in the set. Compare '
+      + 'the same expression at n = 2: the answer is 1, so a member of order 2 is '
       + 'inverted by its FIRST copy, which is itself, and a reflection undoing itself is that '
       + 'case. Either way the inverse is a copy, so a closed subset has nothing left to add, '
       + 'and that is why closure alone is the whole subgroup test here.',
@@ -22745,7 +22745,7 @@ export const TASKS: PracticeTask[] = [
       + 'divided by the subgroup\'s, and the division is legitimate only because the blocks are '
       + 'equal. Take the six symmetries of an equilateral triangle. Evaluate g/h at g = 6, '
       + 'h = 2: your answer is the number of cosets of {e, s₁}, which are {e, s₁}, {r, s₂} and '
-      + '{r², s₃}. Now evaluate the same expression at g = 6, h = 3: the answer is 2, the '
+      + '{r², s₃}. Compare the same expression at g = 6, h = 3: the answer is 2, the '
       + 'cosets of {e, r, r²} being the rotations and the reflections. The group did not change, '
       + 'so a larger subgroup gives fewer blocks and the two numbers multiply to the same six. '
       + 'Set that against a partition of twelve members into classes of 5, 4 and 3: three '
@@ -22777,7 +22777,7 @@ export const TASKS: PracticeTask[] = [
       + 'blocks of n covering the group exactly once — so the group has nc members, and n '
       + 'divides that total. Evaluate n*c at n = 3, c = 2: your answer is 6, the size of a group '
       + 'in which a member of order 3 generates a subgroup with two cosets, and the symmetries '
-      + 'of an equilateral triangle are such a group. Now evaluate the same expression at n = 4, '
+      + 'of an equilateral triangle are such a group. Compare the same expression at n = 4, '
       + 'c = 2: the answer is 8, and the symmetries of a SQUARE are such a group — its '
       + 'quarter-turn has order 4 and its copies are four of the eight. Now read it backwards, '
       + 'which is how the theorem is actually used: for a member of order 4 to sit in a group of '
@@ -22901,7 +22901,7 @@ export const TASKS: PracticeTask[] = [
       + 'reflection, with ordinary multiplication on {1, −1}: that is a homomorphism. Evaluate '
       + 'p*q at p = -1, q = -1. Your answer is the sign of a reflection followed by a '
       + 'reflection, so it says that composition is a ROTATION — and composing s₁ and s₂ in the '
-      + 'triangle does give r², which is the case nobody guesses. Now evaluate the same '
+      + 'triangle does give r², which is the case nobody guesses. Compare the same '
       + 'expression at p = -1, q = 1: the answer is −1, so a reflection followed by a rotation '
       + 'is a reflection, and s₁ ∗ r is indeed s₃. The multiplication is trivial; what the '
       + 'equation buys is that it is allowed at all — without it you would have to compose the '
@@ -22937,7 +22937,7 @@ export const TASKS: PracticeTask[] = [
       + 'the number of symmetries of an equilateral triangle, accounted for by the sign map, '
       + 'whose image is {1, −1} and whose kernel is the three rotations {e, r, r²} — and those '
       + 'two blocks are the rotations and the reflections, which are exactly that subgroup\'s '
-      + 'two cosets. Now evaluate the same expression at i = 2, k = 4: the answer is 8, and the '
+      + 'two cosets. Compare the same expression at i = 2, k = 4: the answer is 8, and the '
       + 'symmetries of a SQUARE are such a group — the same sign map, whose kernel is the four '
       + 'rotations. Neither factor exists one layer down: without a homomorphism there is no '
       + 'kernel to divide by. And the kernel being 1 is what one-to-one MEANS, since that is '
@@ -22974,8 +22974,8 @@ export const TASKS: PracticeTask[] = [
       + 'member of the target reached, and its failure is counted by |H| − |image|. Evaluate '
       + 'h-i at h = 6, i = 2: your answer is how many of the triangle\'s six symmetries are '
       + 'never reached by the map sending every rotation to e and every reflection to s₁, whose '
-      + 'image is {e, s₁}. That map fails BOTH halves — its kernel has three members. Now '
-      + 'evaluate the same expression at h = 6, i = 3: the answer is 3, and the map is the '
+      + 'image is {e, s₁}. That map fails BOTH halves — its kernel has three members. Compare '
+      + 'the same expression at h = 6, i = 3: the answer is 3, and the map is the '
       + 'inclusion of {e, r, r²} into the six, sending each rotation to itself. Its kernel is '
       + '{e}, so it IS one-to-one and fails only this half — which is why an isomorphism has to '
       + 'ask for both. Then read it with no map at all: an image divides |G| by the block count '
@@ -23099,7 +23099,7 @@ export const TASKS: PracticeTask[] = [
       + 'themselves. Now read it against Lagrange, which is how this subject uses a count — 4 '
       + 'does NOT divide 6, so an N of that size cannot exist at all, and no normal subgroup of '
       + 'order 2 or 3 contains a reflection. The only one left that could is the whole group. '
-      + 'Now evaluate the same expression at c = 2: the answer is 3, and the group is the '
+      + 'Compare the same expression at c = 2: the answer is 3, and the group is the '
       + 'SQUARE, where a reflection through two opposite vertices has just one other conjugate. '
       + '3 does not divide 8 either, so there the floor is the next divisor up, 4 — and the '
       + 'square really does have a normal subgroup of four holding both of those reflections. '
@@ -23135,7 +23135,7 @@ export const TASKS: PracticeTask[] = [
       + 'triangle\'s six symmetries with N = {e, r, r²}, whose quotient has two blocks. '
       + 'Evaluate n/m at n = 3, m = 1: r has order 3, and its block is N itself, the identity '
       + 'of the quotient, whose order is 1 — so your answer is the factor by which the order '
-      + 'collapsed, and the whole of it went. Now evaluate the same expression at n = 2, m = 2: '
+      + 'collapsed, and the whole of it went. Compare the same expression at n = 2, m = 2: '
       + 'the answer is 1, because s₁ has order 2 and its block is the reflections, which squares '
       + 'to N and so has order 2 as well — nothing was absorbed. A member inside N loses all of '
       + 'its order and a member outside may lose none, and the ratio is a whole number either '
@@ -23169,7 +23169,7 @@ export const TASKS: PracticeTask[] = [
       + 'i = 2: your answer is how many blocks there are BESIDES the evens, and it is the odds. '
       + 'Notice what you did not use. |G| = |image| × |kernel| reads infinite = 2 × infinite '
       + 'here and constrains nothing at all, so the count the layer below gives cannot produce '
-      + 'this number — the image alone did. Now evaluate the same expression at i = 3, sending '
+      + 'this number — the image alone did. Compare the same expression at i = 3, sending '
       + 'n to rⁿ in the triangle\'s three rotations: the image is {e, r, r²}, the kernel is the '
       + 'multiples of 3, and the answer is 2. The group is infinite both times and the quotient '
       + 'is pinned exactly both times, which is the whole difference between an isomorphism and '
@@ -23273,7 +23273,7 @@ export const TASKS: PracticeTask[] = [
       + 'size of the orbit of a reflection — the three reflections, which is the conjugate '
       + 'count `quotient-groups` asked for: your answer is how many of the six lie OUTSIDE that '
       + 'orbit. Those are not one further orbit and not three orbits of one; they are {e} on '
-      + 'its own and the two rotations together, of sizes 1 and 2. Now evaluate the same '
+      + 'its own and the two rotations together, of sizes 1 and 2. Compare the same '
       + 'expression at s = 2, the orbit of a rotation: the answer is 4, and those four come '
       + 'apart as 1 and 3. Either way the leftover splits unevenly — where a subgroup of 3 in a '
       + 'group of 6 leaves exactly one more block of 3, and a subgroup of 2 leaves exactly two '
@@ -23308,7 +23308,7 @@ export const TASKS: PracticeTask[] = [
       + 'its orbit. Take the triangle\'s six symmetries acting on its three vertices, so g = 6, '
       + 'and vertex 1 can be sent to all three, so o = 3. Evaluate g/o at g = 6, o = 3: your '
       + 'answer is how many of the six carry vertex 1 to vertex 2, and they are r and s₃ — the '
-      + 'coset {e, s₁} ∗ r. Now evaluate the same expression at g = 8, o = 2: the group is the '
+      + 'coset {e, s₁} ∗ r. The same expression at g = 8, o = 2 is another case: the group is the '
       + 'SQUARE\'s eight symmetries and the set is its two DIAGONALS, where a diagonal can only '
       + 'go to itself or to the other one, and the answer is 4 — the two quarter-turns and the '
       + 'two reflections in the lines through opposite edge midpoints. A larger stabiliser '
@@ -23346,7 +23346,7 @@ export const TASKS: PracticeTask[] = [
       + 'identity leaves 2³ = 8, each rotation 2¹ = 2 and each reflection 2² = 4. Evaluate t/g '
       + 'at t = 24, g = 6, the total being 8 + 2 + 2 + 4 + 4 + 4: your answer is the number of '
       + 'colourings up to symmetry, and it checks by listing — all black, two black, one black, '
-      + 'none. Now evaluate the same expression at t = 60, g = 6: three colours instead of two, '
+      + 'none. Compare the same expression at t = 60, g = 6: three colours instead of two, '
       + 'where the identity leaves 3³ = 27, each rotation 3 and each reflection 3² = 9, and the '
       + 'answer is 10. Both totals divide by 6 exactly where neither 8 nor 27 does, and the '
       + 'proof says why — each orbit puts one whole copy of the group into that total.',
@@ -23454,7 +23454,7 @@ export const TASKS: PracticeTask[] = [
       + 'identity is the identity, so the three shifts act on it and every orbit has size 1 '
       + 'or 3. The three of size 1 are the CONSTANT triples — e, r and r² being the members '
       + 'whose cube is the identity — and the other 33 make 11 orbits of three, so 3 divides '
-      + 'your answer and divides 33 and therefore divides 3. Now evaluate the same expression '
+      + 'your answer and divides 33 and therefore divides 3. Compare the same expression '
       + 'at n = 12, p = 2: the group is the twelve ROTATIONS of a regular tetrahedron, the '
       + 'tuples are the pairs (a, b) with a ∗ b = e, and the answer is 12 — one per member, '
       + 'since b is always a⁻¹. The constant ones there are the 4 members with a ∗ a = e, the '
@@ -23498,7 +23498,7 @@ export const TASKS: PracticeTask[] = [
       + 'of which has order 3 — so there is one place for it and n_2 is forced to 1 by this '
       + 'count rather than by either Sylow condition. The twelve rotations of a regular '
       + 'tetrahedron are that case: 8 of order 3, the identity and three half-turns, 8 + 3 + 1 = '
-      + '12. Now evaluate the same expression at k = 1, p = 5: the group has order 15, where '
+      + '12. Compare the same expression at k = 1, p = 5: the group has order 15, where '
       + 'both Sylow counts are forced to 1, and the answer is 4 — the non-identity members of '
       + 'the single subgroup of order 5.',
     given: 'k*(p-1)',
@@ -23536,8 +23536,8 @@ export const TASKS: PracticeTask[] = [
       + 'it is not the identity and every slot squares to its own identity — all 2^k of them do, '
       + 'so the count is 2^k-1. Evaluate 2^k-1 at k = 2: your answer is how many members of '
       + 'C_2 × C_2 have order 2, which is also the count for C_4 × C_2, whose first slot offers '
-      + 'the identity and the half-turn and whose second offers both of its members. Now '
-      + 'evaluate the same expression at k = 3: the group is C_2 × C_2 × C_2 and the answer is '
+      + 'the identity and the half-turn and whose second offers both of its members. Compare '
+      + 'the same expression at k = 3: the group is C_2 × C_2 × C_2 and the answer is '
       + '7, every member but the identity. C_8 has just 1, its half-turn alone. So the three '
       + 'counts are 1, 3 and 7, three different numbers, and the three groups are genuinely '
       + 'three — while the square\'s eight symmetries have 5, and are not abelian, and are on no '
@@ -23661,7 +23661,7 @@ export const TASKS: PracticeTask[] = [
       + 'forms are demanded separately, because multiplication is not required to commute and '
       + 'so neither follows from the other. Each form is a condition on an ordered TRIPLE of '
       + 'members, where associativity of a single operation was n^3 checks on a set of n '
-      + 'members. Evaluate 2*n^3 at n = 3, then evaluate the same expression at n = 2.',
+      + 'members. At n = 2 that is 2*2^3 = 16. Evaluate 2*n^3 at n = 3.',
     given: '2*n^3',
     variables: [
       { name: 'n', assumptions: { integer: true, positive: true } },
@@ -23701,8 +23701,8 @@ export const TASKS: PracticeTask[] = [
       + 'factor with n. Now let n = p·q with p and q DISTINCT primes. The zero divisors are '
       + 'then the multiples of p lying below n together with the multiples of q lying below n, '
       + 'and no member below n is a multiple of both, the smallest such being n itself. '
-      + 'Counting each family in terms of the other prime gives p+q-2. Evaluate p+q-2 at p = 3, '
-      + 'q = 5 — the case n = 15 — and then evaluate it at p = 5, q = 7.',
+      + 'Counting each family in terms of the other prime gives p+q-2. For n = 35 that is '
+      + '5 + 7 - 2 = 10. Evaluate p+q-2 at p = 3, q = 5 — the case n = 15.',
     given: 'p+q-2',
     variables: [
       { name: 'p', assumptions: { integer: true, positive: true } },
@@ -23746,7 +23746,7 @@ export const TASKS: PracticeTask[] = [
       + 'the FIRST row may be any nonzero vector, and the SECOND may be anything that is not a '
       + 'multiple of the first — where the multiples of a nonzero vector are 0 together with its '
       + 'nonzero scalar multiples. Choosing the rows in that order gives (q^2-1)*(q^2-q). '
-      + 'Evaluate (q^2-1)*(q^2-q) at q = 2, then evaluate it at q = 3.',
+      + 'At q = 3 that is 8*6 = 48. Evaluate (q^2-1)*(q^2-q) at q = 2.',
     given: '(q^2-1)*(q^2-q)',
     variables: [
       { name: 'q', assumptions: { integer: true, positive: true } },
@@ -23876,8 +23876,8 @@ export const TASKS: PracticeTask[] = [
       + 'ring\'s multiplication is not required to commute. So on a ring of n members with a '
       + 'candidate subset of m members, closure under multiplication is m^2 checks — one per '
       + 'ordered pair drawn from the subset — while absorption is 2*n*m, one factor coming from '
-      + 'the ring and one from the subset, doubled for the two sides. Evaluate 2*n*m at n = 12, '
-      + 'm = 3 — the case of {0, 4, 8} inside Z/12 — and then evaluate it at n = 6, m = 2.',
+      + 'the ring and one from the subset, doubled for the two sides. At n = 6, m = 2 that is '
+      + '24. Evaluate 2*n*m at n = 12, m = 3 — the case of {0, 4, 8} inside Z/12.',
     given: '2*n*m',
     variables: [
       { name: 'n', assumptions: { integer: true, positive: true } },
@@ -23927,9 +23927,9 @@ export const TASKS: PracticeTask[] = [
       + 'c·r — which is to say exactly the classes that multiplying by c can reach. That set is '
       + 'the multiples of g = gcd(c, m): every multiple of c is a multiple of g because g '
       + 'divides c, and g is itself reachable from c because Bezout writes g = u·c + v·m and the '
-      + 'v·m vanishes modulo m. The multiples of g in Z/m number m/g. Evaluate m/g at m = 12, '
-      + 'g = 4 — the case c = 8, where the ideal turns out to be {0, 4, 8} and so is equally the '
-      + 'ideal generated by 4 — and then evaluate it at m = 30, g = 6.',
+      + 'v·m vanishes modulo m. The multiples of g in Z/m number m/g: at m = 30, g = 6 '
+      + 'there are 5. Evaluate m/g at m = 12, g = 4 — the case c = 8, whose ideal is equally the '
+      + 'ideal generated by 4.',
     given: 'm/g',
     variables: [
       { name: 'm', assumptions: { integer: true, positive: true } },
@@ -23979,8 +23979,8 @@ export const TASKS: PracticeTask[] = [
       + 'are precisely the multiples of p — which is the ideal generated by p, and the only '
       + 'MAXIMAL ideal there is, any ideal strictly above it containing something coprime to p '
       + 'and so containing 1. The multiples of p in Z/p^k number p^(k-1), so counting the units '
-      + 'is counting everything OUTSIDE one ideal. Evaluate p^k-p^(k-1) at p = 2, k = 3 — the '
-      + 'case Z/8 — and then evaluate it at p = 3, k = 2.',
+      + 'is counting everything OUTSIDE one ideal. For Z/9, p = 3 and k = 2, that is '
+      + '9 - 3 = 6. Evaluate p^k-p^(k-1) at p = 2, k = 3 — the case Z/8.',
     given: 'p^k-p^(k-1)',
     variables: [
       { name: 'p', assumptions: { integer: true, positive: true } },
@@ -24119,8 +24119,8 @@ export const TASKS: PracticeTask[] = [
       + 'injective, since a*x = a*y gives a*(x-y) = 0 and a kills nothing nonzero, and an '
       + 'injective map from a finite set to ITSELF is onto — so 1 is in the image and a is a '
       + 'unit. So in Z/n, if the units number u, the zero divisors number n-1-u: every class '
-      + 'except 0 is one or the other. Evaluate n-1-u at n = 15, u = 8 — the units of Z/15 '
-      + 'being 1, 2, 4, 7, 8, 11, 13 and 14 — and then evaluate it at n = 4, u = 2.',
+      + 'except 0 is one or the other. In Z/4, with 2 units, that is 4 - 1 - 2 = 1. '
+      + 'Evaluate n-1-u at n = 15, u = 8 — the units of Z/15 being 1, 2, 4, 7, 8, 11, 13 and 14.',
     given: 'n-1-u',
     variables: [
       { name: 'n', assumptions: { integer: true, positive: true } },
@@ -24177,8 +24177,8 @@ export const TASKS: PracticeTask[] = [
       + 'factors must be 0, so y = x or y = -x. When the CHARACTERISTIC is not 2, a nonzero x is '
       + 'not its own negative, so those are two different classes and the nonzero members pair '
       + 'off two to each square. The squares are then the (q-1)/2 nonzero ones together with 0, '
-      + 'which is (q+1)/2 of the q members. Take a field whose characteristic is not 2 and '
-      + 'evaluate (q+1)/2 at q = 7, and then evaluate it at q = 11.',
+      + 'which is (q+1)/2 of the q members. At q = 11 that is 6. Evaluate (q+1)/2 at q = 7, '
+      + 'a field whose characteristic is not 2.',
     given: '(q+1)/2',
     variables: [
       { name: 'q', assumptions: { integer: true, positive: true } },
@@ -24232,8 +24232,8 @@ export const TASKS: PracticeTask[] = [
       + 'needs no counting. Z/p^k has p^k-p^(k-1), which `ideals-and-quotient-rings` got by '
       + 'counting everything outside its single maximal ideal (p). For k above 1 these are two '
       + 'DIFFERENT rings of the same size — Z/4 has a zero divisor and the four-member field has '
-      + 'none — and subtracting one count from the other leaves p^(k-1)-1. Evaluate p^(k-1)-1 at '
-      + 'p = 2, k = 2, and then evaluate it at p = 3, k = 2.',
+      + 'none — and subtracting one count from the other leaves p^(k-1)-1. For nine members, p = 3 '
+      + 'and k = 2, the gap is 2. Evaluate p^(k-1)-1 at p = 2, k = 2.',
     given: 'p^(k-1)-1',
     variables: [
       { name: 'p', assumptions: { integer: true, positive: true } },

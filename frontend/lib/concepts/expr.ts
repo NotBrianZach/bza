@@ -270,6 +270,10 @@ export function parseExpression(input: string, symbols: string[]): ExprNode {
       } else if (eat('op', '/')) {
         node = { kind: 'divide', numerator: node, denominator: unary() }
       } else if (startsAtom()) {
+        // "54 16" is two answers, not 864, and "1 2/3" is not 2/3.
+        if (peek().type === 'number' && tokens[pos - 1].type === 'number') {
+          throw new ParseError('two numbers side by side: give one answer, and write a mixed number like 1 2/3 as 5/3', at())
+        }
         node = flatMultiply(node, unary())
       } else {
         return node

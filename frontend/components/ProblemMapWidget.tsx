@@ -5,6 +5,7 @@ import { Book } from '@/types'
 import { X, Loader2, ChevronDown, ChevronRight, BookOpen, Image as ImageIcon } from 'lucide-react'
 import { authedFetch } from '@/lib/authedFetch'
 import { getModelChoice } from '@/lib/persona'
+import { EXERCISE_HEADER_RE, extractProblems } from '@/lib/problemMap'
 import { imageQueries } from '@/lib/queries/images'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -44,91 +45,9 @@ interface ProblemMapWidgetProps {
 
 // ── Extraction regexes ──
 
-const EXERCISE_HEADER_RE = /^(?:#{1,4}\s+)?(?:\*{0,2})?(?:EXERCISES?\b|PROBLEMS?\s*(?:SETS?)?\b|HOMEWORK|WORKSHEET|PRACTICE|ASSIGNMENT|DRILL)\b/i
-const SECTION_BREAK_RE = /^(?:#{1,4}\s|\\(?:section|subsection|chapter)\*?\{|(?:\*{0,2})?(?:EXERCISES?|EXAMPLES?|PROBLEMS?\s|THEOREMS?|LEMMAS?|DEFINITIONS?|PROOFS?|SOLUTIONS?)\s+[\d\[])/i
-// Strict: require "Exercise/Problem/Question" prefix for numbered items
-const STRICT_PROBLEM_RE = /^(?:\*{0,2})?(?:Exercise|Problem|Question)\s+(\d+[\.\):]?[a-z]?)\s*(?:\*{0,2})?[.:]?\s*(.{8,})/i
 // Chapter/section heading detection
 const CHAPTER_RE = /^(?:#{1,4}\s+)?(?:\*{0,2})?(?:Chapter|CHAPTER)\s+(\d+)/i
 const SECTION_RE = /^(?:#{1,4}\s+)?(?:\*{0,2})?(?:Section|SECTION|§)\s*(\d+)(?:[.\-–](\d+))?/i
-
-/**
- * Extract problems from a page. For full-book scanning, this is strict:
- * - Only extract from pages that have exercise/problem headers
- * - Only match lines with explicit "Exercise/Problem/Question" prefixes
- * - Skip TOC, index, and other non-exercise content
- */
-function extractProblemsStrict(source: string, pageNum: number): Problem[] {
-  const lines = source.split('\n')
-
-  // First check: does this page have exercise headers?
-  let hasExerciseHeader = false
-  const exerciseStarts: number[] = []
-  const allBreaks: number[] = []
-
-  for (let i = 0; i < lines.length; i++) {
-    const trimmed = lines[i].trim()
-    if (EXERCISE_HEADER_RE.test(trimmed)) {
-      hasExerciseHeader = true
-      exerciseStarts.push(i)
-      allBreaks.push(i)
-    } else if (SECTION_BREAK_RE.test(trimmed)) {
-      allBreaks.push(i)
-    }
-  }
-
-  // No exercise header on this page → skip entirely
-  if (!hasExerciseHeader) return []
-
-  // Extract exercise blocks (whole sections)
-  if (exerciseStarts.length > 0) {
-    const blocks: Problem[] = []
-    for (const start of exerciseStarts) {
-      const nextBreak = allBreaks.find(b => b > start) ?? lines.length
-      const blockLines = lines.slice(start + 1, nextBreak) // skip the header itself
-
-      // Extract individual numbered problems within the block
-      let i = 0
-      while (i < blockLines.length) {
-        const line = blockLines[i].trim()
-        const m = line.match(STRICT_PROBLEM_RE)
-        if (m) {
-          const textLines = [line]
-          let j = i + 1
-          while (j < blockLines.length && blockLines[j].trim() && !blockLines[j].trim().match(STRICT_PROBLEM_RE)) {
-            textLines.push(blockLines[j].trim())
-            j++
-          }
-          const text = textLines.join('\n')
-          if (text.length > 15) {
-            blocks.push({
-              id: `map-${pageNum}-${start}-${i}`,
-              title: m[1].replace(/[.:)]$/, '').trim(),
-              text,
-              pageNum,
-            })
-          }
-          i = j
-        } else {
-          i++
-        }
-      }
-
-      // If no individual problems found, add the whole block
-      if (blocks.length === 0) {
-        const text = lines.slice(start, nextBreak).join('\n').trim()
-        if (text.length > 20) {
-          const rawTitle = lines[start].trim().replace(/^#{1,4}\s+/, '').replace(/\*{1,2}/g, '').trim()
-          const title = rawTitle.length > 45 ? rawTitle.slice(0, 45) + '…' : rawTitle
-          blocks.push({ id: `map-blk-${pageNum}-${start}`, title, text, pageNum })
-        }
-      }
-    }
-    return blocks
-  }
-
-  return []
-}
 
 /** Detect chapter/section context from a page's source */
 function detectContext(source: string): { chapter?: string; section?: string } {
@@ -255,6 +174,7 @@ export default function ProblemMapWidget({ book, getPageSource, onClose, onNavig
   const [narrative, setNarrative] = useState<NarrativeNode[]>([])
   const [activeNarrativeId, setActiveNarrativeId] = useState<string | null>(null)
   const [scanProgress, setScanProgress] = useState(0)
+  const [failed, setFailed] = useState<string | null>(null)
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
 
   // Options
@@ -293,9 +213,13 @@ export default function ProblemMapWidget({ book, getPageSource, onClose, onNavig
         if (data.problems?.length) {
           setProblems(data.problems)
           if (data.tree?.length) setTree(data.tree)
-          if (data.edges?.length) setEdges(data.edges)
-          if (data.narrative?.length) { setNarrative(data.narrative); setActiveNarrativeId(data.narrative[0].id) }
-          setStage(data.narrative?.length ? 'narrated' : data.edges?.length ? 'graphed' : 'scanned')
+          // Links and stories saved before 2026-12-29 name no problem here, and show nothing.
+          const ids = new Set(data.problems.map(p => p.id))
+          const links = (data.edges ?? []).filter(e => ids.has(e.from) && ids.has(e.to))
+          const story = (data.narrative ?? []).filter(n => ids.has(n.id))
+          if (links.length) setEdges(links)
+          if (story.length) { setNarrative(story); setActiveNarrativeId(story[0].id) }
+          setStage(story.length ? 'narrated' : links.length ? 'graphed' : 'scanned')
         }
       }
     } catch {}
@@ -351,7 +275,7 @@ export default function ProblemMapWidget({ book, getPageSource, onClose, onNavig
     for (let page = 1; page <= total; page++) {
       const src = getPageSource(page)
       if (src) {
-        const extracted = extractProblemsStrict(src, page)
+        const extracted = extractProblems(src, page)
         for (const p of extracted) {
           const fp = p.text.trim().slice(0, 80)
           if (!fingerprints.has(fp)) {
@@ -392,6 +316,7 @@ export default function ProblemMapWidget({ book, getPageSource, onClose, onNavig
     const p = probs ?? problems
     if (p.length < 2) return
     setStage('graphing')
+    setFailed(null)
     try {
       const res = await authedFetch('/api/problem-set-chat', {
         method: 'POST',
@@ -406,6 +331,7 @@ export default function ProblemMapWidget({ book, getPageSource, onClose, onNavig
         }),
       })
       const data = await res.json()
+      if (data.error) throw new Error(data.error)
       const newEdges = data.edges ?? []
       setEdges(newEdges)
       setStage('graphed')
@@ -416,6 +342,7 @@ export default function ProblemMapWidget({ book, getPageSource, onClose, onNavig
       }
     } catch (e) {
       console.error('graph error', e)
+      setFailed(`The links between problems could not be made. ${e instanceof Error ? e.message : ''}`)
       setStage('scanned')
     }
   }, [problems, book.title, textModel, textModelInfo.provider, wantNarrative, persistCache])
@@ -426,6 +353,7 @@ export default function ProblemMapWidget({ book, getPageSource, onClose, onNavig
     const p = probs ?? problems
     const e = graphEdges ?? edges
     setStage('narrating')
+    setFailed(null)
     try {
       const res = await authedFetch('/api/problem-set-chat', {
         method: 'POST',
@@ -442,6 +370,7 @@ export default function ProblemMapWidget({ book, getPageSource, onClose, onNavig
         }),
       })
       const data = await res.json()
+      if (data.error) throw new Error(data.error)
       const newNodes = data.nodes ?? []
       setNarrative(newNodes)
       if (newNodes.length) setActiveNarrativeId(newNodes[0].id)
@@ -453,6 +382,7 @@ export default function ProblemMapWidget({ book, getPageSource, onClose, onNavig
       }
     } catch (e) {
       console.error('narrative error', e)
+      setFailed(`The story could not be made. ${e instanceof Error ? e.message : ''}`)
       setStage(graphEdges?.length ? 'graphed' : 'scanned')
     }
   }, [problems, edges, book.title, narrativeStyle, textModel, textModelInfo.provider, wantImages, persistCache])
@@ -691,6 +621,8 @@ export default function ProblemMapWidget({ book, getPageSource, onClose, onNavig
                   ))}
                 </div>
               )}
+
+              {failed && <p role="alert" className="px-5 py-3 text-sm text-red-600 dark:text-red-400">{failed}</p>}
 
               {/* Graph edges */}
               {!activeNode && edges.length > 0 && (

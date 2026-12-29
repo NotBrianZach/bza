@@ -3,6 +3,7 @@ import { logProviderCall } from '@/lib/apiCost'
 import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
 import { learnerContext } from '@/lib/concepts/learnerContext'
 import { ownRecord } from '@/lib/concepts/modelCards'
+import { edgesPrompt, readEdges, readStory, storyPrompt, type MapEdge, type MapProblem } from '@/lib/problemMap'
 
 const MATH_SYNTAX = `Use GitHub-flavored markdown with LaTeX math. CRITICAL RULES:
 - EVERY math expression, even simple ones like 3^3 or x+y, MUST be wrapped in dollar signs
@@ -18,7 +19,7 @@ const MATH_SYNTAX = `Use GitHub-flavored markdown with LaTeX math. CRITICAL RULE
 const THINKING_ROOM = 4000
 
 export async function POST(req: NextRequest) {
-  const { problem, bookTitle, pageNum, instruction, mode, scratchpad, selectedSpaces, pageSource, personaPrompt, model: requestModel, provider: requestProvider, problems, edges, stepsRevealed, conceptId } = await req.json() as {
+  const { problem, bookTitle, pageNum, instruction, mode, scratchpad, selectedSpaces, pageSource, personaPrompt, model: requestModel, provider: requestProvider, problems, edges, narrativeStyle, stepsRevealed, conceptId } = await req.json() as {
     problem: string
     bookTitle?: string
     pageNum?: number
@@ -30,8 +31,9 @@ export async function POST(req: NextRequest) {
     personaPrompt?: string
     model?: string
     provider?: 'openai' | 'openrouter'
-    problems?: { title: string; text: string }[]
-    edges?: { from: string; to: string; label: string; type: string }[]
+    problems?: MapProblem[]
+    edges?: MapEdge[]
+    narrativeStyle?: string
     stepsRevealed?: number
     /** The atlas concept a /learn problem is on. The tutor is told what the learner has shown on it. */
     conceptId?: string
@@ -98,55 +100,25 @@ Return ONLY valid JSON array, no other text.`
     }
   }
 
-  // Graph mode: identify relationships between problems
-  if (mode === 'graph') {
-    if (!problems?.length) return NextResponse.json({ edges: [] })
-    const graphPrompt = `You are a math curriculum expert. Given these problems from "${bookTitle || 'a textbook'}":
-
-${problems.map((p, i) => `[${i}] ${p.title}: ${p.text.slice(0, 200)}`).join('\n')}
-
-Identify relationships between them. Return a JSON array of edges:
-[{"from": "Problem Title", "to": "Problem Title", "label": "brief description", "type": "prerequisite|builds_on|same_technique|alternative|harder_version"}]
-
-Only include real pedagogical relationships. Return ONLY valid JSON array.`
-
-    const gRes = await fetch('https://api.openai.com/v1/chat/completions', {
+  // How a book's problems relate, and a story through them.
+  if (mode === 'graph' || mode === 'narrative') {
+    if (!problems?.length) return NextResponse.json(mode === 'graph' ? { edges: [] } : { nodes: [] })
+    const userId = await getUserFromToken(req.headers.get('authorization'))
+    if (userId) { const q = await checkQuota(userId); if (q) return NextResponse.json({ error: q }, { status: 429 }) }
+    const from = bookTitle ? `"${bookTitle}"` : 'a textbook'
+    const prompt = mode === 'graph' ? edgesPrompt(from, problems) : storyPrompt(from, problems, edges ?? [], narrativeStyle?.trim().slice(0, 200) ?? '')
+    const modelId = viaOpenRouter ? requestModel || 'anthropic/claude-haiku-5.5' : 'gpt-4o-mini'
+    const res = await fetch(viaOpenRouter ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions', {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'system', content: graphPrompt }], max_tokens: 1500, temperature: 0.2 }),
+      headers: { 'Authorization': `Bearer ${viaOpenRouter ? process.env.OPENROUTER_API_KEY : process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: modelId, messages: [{ role: 'system', content: prompt }], max_tokens: 8000, ...(viaOpenRouter ? { usage: { include: true } } : {}) }),
     })
-    if (!gRes.ok) return NextResponse.json({ edges: [] })
-    const gData = await gRes.json()
-    let raw = gData.choices?.[0]?.message?.content?.trim() ?? '[]'
-    raw = raw.replace(/^```[\w]*\n?/, '').replace(/\n?```$/, '').trim()
-    try { return NextResponse.json({ edges: JSON.parse(raw) }) } catch { return NextResponse.json({ edges: [] }) }
-  }
-
-  // Narrative mode: create CYOA story linking problems
-  if (mode === 'narrative') {
-    if (!problems?.length) return NextResponse.json({ nodes: [] })
-    const edgeContext = edges?.length ? `\nKnown relationships:\n${edges.map(e => `${e.from} → ${e.to} (${e.type}: ${e.label})`).join('\n')}` : ''
-    const narrativePrompt = `You are a creative math storyteller. Given these problems from "${bookTitle || 'a textbook'}":
-
-${problems.map((p, i) => `[${i}] ${p.title}: ${p.text.slice(0, 150)}`).join('\n')}${edgeContext}
-
-Create a Choose-Your-Own-Adventure narrative that guides a student through these problems in a logical order. Each node is a story beat that introduces or contextualizes a problem.
-
-Return a JSON array of nodes:
-[{"id": "node_1", "text": "narrative paragraph (2-3 sentences, engaging)", "problemIdx": 0, "choices": [{"label": "choice text", "target": "node_2"}]}]
-
-Make it fun and educational. Use $...$ for any inline math. Return ONLY valid JSON array.`
-
-    const nRes = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'system', content: narrativePrompt }], max_tokens: 2000, temperature: 0.7 }),
-    })
-    if (!nRes.ok) return NextResponse.json({ nodes: [] })
-    const nData = await nRes.json()
-    let raw = nData.choices?.[0]?.message?.content?.trim() ?? '[]'
-    raw = raw.replace(/^```[\w]*\n?/, '').replace(/\n?```$/, '').trim()
-    try { return NextResponse.json({ nodes: JSON.parse(raw) }) } catch { return NextResponse.json({ nodes: [] }) }
+    const data = res.ok ? await res.json() : null
+    if (userId && data) await logProviderCall(userId, data, { model: modelId, endpoint: `problem-set-${mode}` })
+    const raw = data?.choices?.[0]?.message?.content ?? ''
+    const made = mode === 'graph' ? readEdges(raw, problems) : readStory(raw, problems)
+    if (!made) return NextResponse.json({ error: 'The answer could not be read. Try again.' }, { status: 502 })
+    return NextResponse.json(mode === 'graph' ? { edges: made } : { nodes: made })
   }
 
   // Check mode: validate student's work without revealing the answer

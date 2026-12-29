@@ -289,7 +289,7 @@ export default function PracticePanel({
             onChange={e => setAnswer(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') submit() }}
             disabled={busy}
-            placeholder='Type your answer, e.g. 1/(x + 3) + 2/(x - 5)'
+            placeholder={task.at && Object.keys(task.at).length > 0 ? 'One value, e.g. 3/4' : 'Type your answer, e.g. 1/(x + 3) + 2/(x - 5)'}
             className='w-full rounded border border-gray-700 bg-gray-950 px-3 py-2 font-mono text-sm text-gray-100 placeholder:text-gray-600 focus:border-emerald-700 focus:outline-none disabled:opacity-60'
           />
         </label>

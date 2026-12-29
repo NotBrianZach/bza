@@ -10,6 +10,7 @@ import AcrossBooks from './AcrossBooks'
 import CompanionNotebook from './CompanionNotebook'
 import Curriculum from './Curriculum'
 import IdeaDetail from './IdeaDetail'
+import SideBySide from './SideBySide'
 
 /**
  * /knowledge: what the reader kept, one idea and its neighbours at a time.
@@ -144,6 +145,7 @@ export default function KnowledgeMap() {
               {chosen ? <IdeaDetail key={chosen} id={chosen} onOpen={open} onChanged={() => void load()} />
                 : planning ? <Curriculum concept={params.get('plan')} idea={params.get('way')} onOpen={open}
                     onGoal={id => router.push(`/knowledge?plan=${encodeURIComponent(id)}`, { scroll: false })} />
+                : companion && params.get('companion') === 'maps' ? <SideBySide onOpen={open} onBack={() => router.push('/knowledge?companion=1', { scroll: false })} />
                 : companion ? <CompanionNotebook onOpen={id => { open(id); if (!id) void load() }} />
                 : across ? <AcrossBooks onOpen={id => { open(id); if (!id) void load() }} />
                 : !!list?.total && <p className="hidden text-sm text-gray-500 dark:text-gray-400 lg:block">Pick an idea to see what it connects to and the words it came from.</p>}

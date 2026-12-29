@@ -3,6 +3,7 @@ import {
   blindPrompt, COMPANION_VERSION, comparePrompt, readBlind, readCompared, readReconsidered, reconsiderPrompt,
   type Blind, type Idea, type Note,
 } from './companion'
+import { chooseIdeas, FEWEST_IDEAS, MAP_VERSION, mapPrompt, readMap, type DrawnLink, type MapIdea } from './companionMap'
 import { db, IngestError, KNOWLEDGE_MODEL, online, openBook, sectionsOf, sha, STALE_MS, type Answer } from './ingest'
 import { splitPassages } from './passages'
 import { sectionAt } from './sections'
@@ -123,4 +124,28 @@ export async function reconsider(opts: { userId: string; belief: string; words: 
   })
   if (failed) throw new Error(`could not save the answer: ${failed.message}`)
   if (!ok) throw new IngestError('Your companion no longer thinks this.', 409)
+}
+
+/** It connects the reader's ideas its own way. How the reader connected them is used to choose which to show, and is not in the prompt. */
+export async function drawMap(opts: { userId: string; answer?: Answer }): Promise<void> {
+  const supabase = db()
+  const [ideas, links, across, before] = await Promise.all([
+    supabase.from('knowledge_ideas').select('id, kind, title, description').eq('user_id', opts.userId).order('created_at', { ascending: false }).limit(1000),
+    supabase.from('knowledge_assertions').select('from:subject_id, to:object_id').eq('user_id', opts.userId).order('created_at', { ascending: false }).limit(1000),
+    supabase.from('knowledge_across').select('from:from_entity, to:to_entity').eq('user_id', opts.userId).eq('status', 'kept').limit(200),
+    supabase.from('companion_maps').select('links').eq('user_id', opts.userId).order('created_at', { ascending: false }).limit(1),
+  ])
+  const failed = ideas.error ?? links.error ?? across.error ?? before.error
+  if (failed) throw new Error(`could not read the map: ${failed.message}`)
+  const all = (ideas.data ?? []) as unknown as MapIdea[]
+  if (all.length < FEWEST_IDEAS) throw new IngestError(`Keep at least ${FEWEST_IDEAS} ideas first.`)
+  const known = new Set(all.map(i => i.id))
+  const joined = ([...(links.data ?? []), ...(across.data ?? [])] as unknown as { from: string; to: string }[]).filter(l => known.has(l.from) && known.has(l.to))
+  const shown = chooseIdeas(all, joined)
+  const { reply } = await (opts.answer ?? online(opts.userId))('map', mapPrompt(shown, (before.data?.[0]?.links ?? []) as DrawnLink[]), 'map')
+  if (!Array.isArray(reply.links)) throw new IngestError('Your companion did not give a clear answer. Try again.', 502)
+  const { error } = await supabase.from('companion_maps').insert({
+    user_id: opts.userId, ideas: shown.map(i => i.id), links: readMap(reply, shown), model: KNOWLEDGE_MODEL, prompt_version: MAP_VERSION,
+  })
+  if (error) throw new Error(`could not save its map: ${error.message}`)
 }

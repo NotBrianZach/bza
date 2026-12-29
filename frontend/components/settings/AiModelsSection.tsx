@@ -68,7 +68,7 @@ const AI_MODELS = [
 
 const MODEL_FEATURES = [
   { key: 'chat', label: 'Book Chat', desc: 'Sidebar tutor / Q&A' },
-  { key: 'problemSet', label: 'Problem Set', desc: 'Hints, solutions, format working' },
+  { key: 'problemSet', label: 'Problem Set', desc: 'Links and stories between a book’s problems' },
   { key: 'libraryChat', label: 'Library Chat', desc: 'Cross-book intelligence' },
 ] as const
 

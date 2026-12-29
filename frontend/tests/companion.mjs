@@ -26,7 +26,7 @@ try {
       outDir: js, rootDir: join(ROOT, 'lib'), baseUrl: ROOT, paths: { '@/*': ['./*'] }, module: 'commonjs', target: 'es2020', lib: ['es2022', 'dom'],
       moduleResolution: 'node', skipLibCheck: true, strict: true, types: ['node'], typeRoots: [join(ROOT, 'node_modules/@types')],
     },
-    files: ['knowledge/companion.ts', 'knowledge/passages.ts', 'concepts/learnerCard.ts', 'concepts/modelCards.ts', 'concepts/atlas.ts'].map(f => join(ROOT, 'lib', f)),
+    files: ['knowledge/companion.ts', 'knowledge/passages.ts', 'concepts/learnerCard.ts', 'concepts/modelCards.ts', 'concepts/atlas.ts', 'concepts/tasks.ts', 'concepts/verify.ts', 'knowledge/companionMap.ts', 'problemMap.ts'].map(f => join(ROOT, 'lib', f)),
   }))
   execFileSync(process.execPath, [join(ROOT, 'node_modules/typescript/bin/tsc'), '-p', js], { cwd: ROOT, stdio: 'inherit' })
   const need = createRequire(import.meta.url)
@@ -131,6 +131,73 @@ try {
     }
   })
 
+  // ── Two maps ──────────────────────────────────────────────────────────────
+  const M = need(join(dir, 'js/knowledge/companionMap.js'))
+  const ideas = ['a', 'b', 'c', 'd'].map(x => ({ id: x, kind: 'claim', title: `Idea ${x}`, description: null }))
+  const l = (from, predicate, to, more = {}) => ({ from, to, predicate, ...more })
+  test('it is shown the ideas, connected first, and not the connections', () => {
+    const many = Array.from({ length: 60 }, (_, i) => ({ ...ideas[0], id: `x${i}`, title: `T${i}` }))
+    const shown = M.chooseIdeas(many, [{ from: 'x59', to: 'x58' }])
+    assert.equal(shown.length, M.MOST_IDEAS)
+    assert.ok(shown.some(i => i.id === 'x59') && shown.some(i => i.id === 'x0') && !shown.some(i => i.id === 'x57'))
+    assert.equal(M.mapPrompt.length, 2, 'the ideas, and what it drew itself')
+    assert.match(M.mapPrompt(ideas, [l('a', 'supports', 'gone', { why: 'w' })]).user, /^IDEAS:(?![\s\S]*BEFORE)/)
+  })
+  test('what it drew has two real ends, a known relation and a reason', () => {
+    const r = (from, relation, to, why = 'since I2') => ({ from, relation, to, why })
+    const got = M.readMap({ links: [r('I1', 'supports', 'I2'), r('I2', 'refines', 'I1'), r('I1', 'supports', 'I1'), r('I1', 'likes', 'I3'), r('I1', 'supports', 'I9'), r('I3', 'supports', 'I4', ''), null] }, ideas)
+    assert.deepEqual(got, [l('a', 'supports', 'b', { why: 'since “Idea b”' })])
+    assert.deepEqual(M.readMap({ links: 'no' }, ideas), [])
+  })
+  test('the same connection said the other way round is the same', () => {
+    assert.ok(M.sameLink(l('a', 'refines', 'b'), l('b', 'generalizes', 'a')))
+    assert.ok(M.sameLink(l('a', 'contradicts', 'b'), l('b', 'contradicts', 'a')))
+    assert.ok(!M.sameLink(l('a', 'supports', 'b'), l('b', 'supports', 'a')))
+    assert.ok(!M.sameLink(l('a', 'refines', 'b'), l('a', 'generalizes', 'b')))
+  })
+  test('side by side: apart, together, and only what it was shown', () => {
+    const c = M.compareMaps(['a', 'b', 'c', 'd'],
+      [l('a', 'supports', 'b'), l('b', 'analogous_to', 'c'), l('c', 'supports', 'd'), l('a', 'supports', 'unseen')],
+      [l('b', 'contradicts', 'a'), l('c', 'analogous_to', 'b'), l('a', 'assumes', 'd')].map(x => ({ ...x, why: 'w' })))
+    const n = k => c[k].map(r => [r.yours.length, r.its?.predicate ?? null])
+    assert.deepEqual([n('differ'), n('same'), n('onlyIts'), n('onlyYours')], [[[1, 'contradicts']], [[1, 'analogous_to']], [[0, 'assumes']], [[1, null]]])
+  })
+
+  // ── A book's problems ─────────────────────────────────────────────────────
+  const P = need(join(dir, 'js/problemMap.js'))
+  const probs = ['p', 'q', 'r'].map(id => ({ id, title: 'Problem 1', text: 'x' }))
+  test('links between problems name the problems, even when titles repeat', () => {
+    const e = (from, to, type = 'builds_on') => ({ from, to, label: 'why', type })
+    assert.deepEqual(P.readEdges('```json\n' + JSON.stringify([e(0, 1), e(0, 1), e(1, 1), e(0, 9), e(1, 2, 'odd')]) + '\n```', probs), [{ from: 'p', to: 'q', label: 'why', type: 'builds_on' }])
+    assert.equal(P.readEdges('[{"from": 0, "to"', probs), null, 'cut off is not none')
+    assert.deepEqual(P.readEdges('[]', probs), [])
+  })
+  test('a story leads only to scenes it has', () => {
+    const s = P.readStory(JSON.stringify([
+      { problem: 0, text: 'Once', image: 'a gate', choices: [{ text: 'on', problem: 1 }, { text: 'nowhere', problem: 2 }] }, { problem: 1, text: 'Then' }]), probs)
+    assert.deepEqual(s, [{ id: 'p', narrative: 'Once', imagePrompt: 'a gate', choices: [{ targetId: 'q', text: 'on' }] }, { id: 'q', narrative: 'Then', imagePrompt: '', choices: [] }])
+  })
+
+  test('every numbered problem on a page is found, with its number', () => {
+    const page = '# Exercises\n\nExercise 1.2. Prove that 2 divides n.\nHint: halve it.\n\n**Problem 3** Show that 5 is prime.\n\nTheorem 4. Not a problem at all.\n\nQuestion 5a) Why is this true?'
+    assert.deepEqual(P.extractProblems(page, 7).map(p => [p.title, p.text.split('\n').length]), [['1.2', 2], ['3', 1], ['5a', 1]])
+    assert.deepEqual(P.extractProblems('Problem 1. First of several here.\n\nProblem 2. Second of several here.', 1).map(p => p.title), ['1', '2'])
+    assert.equal(P.extractProblems('## Homework\n1. Add them all.\n2. Take them away.', 1).length, 1, 'a section with other numbering is kept whole')
+    assert.deepEqual(P.extractProblems('The question 5 people asked was why.', 1), [])
+  })
+
+  // ── One question, one answer ──────────────────────────────────────────────
+  const { TASKS } = need(join(dir, 'js/concepts/tasks.js'))
+  const { tryParse } = need(join(dir, 'js/concepts/expr.js'))
+  test('no problem asks for a second value it will not mark', () => {
+    const flat = TASKS.map(t => [t.id, t.prompt])
+    assert.deepEqual(flat.filter(([, p]) => /then evaluate (it|the same)|\b[Nn]ow evaluate the same expression/.test(p)).map(([i]) => i), [])
+  })
+  test('two numbers side by side are not multiplied', () => {
+    for (const s of ['54 16', '1 2/3']) assert.match(tryParse(s, ['x']).message, /two numbers/)
+    for (const s of ['2 x', '2(3)', '3 -1', '54']) assert.ok(tryParse(s, ['x']).ok, s)
+  })
+
   // ── The database ──────────────────────────────────────────────────────────
   let postgres = true
   try { execFileSync('initdb', ['--version'], { stdio: 'ignore' }) } catch { postgres = false }
@@ -162,7 +229,7 @@ try {
         grant select on bza_public.books to anon, authenticated, service_role;
         insert into auth.users values ('${A}'), ('${B}'); insert into bza_public.books values (1, '${A}', 'On Memory');`)
       const run = f => psql(readFileSync(join(SETUP, f), 'utf8'))
-      ;['90_knowledge.sql', '91_knowledge_readings.sql', '92_knowledge_map.sql', '93_knowledge_queue.sql', '94_knowledge_across.sql', '95_knowledge_companion.sql', '95_knowledge_companion.sql'].forEach(run)
+      ;['90_knowledge.sql', '91_knowledge_readings.sql', '92_knowledge_map.sql', '93_knowledge_queue.sql', '94_knowledge_across.sql', '95_knowledge_companion.sql', '95_knowledge_companion.sql', '96_companion_maps.sql', '96_companion_maps.sql'].forEach(run)
 
       const evidence = { page: 2, offset: 5, hash: 'h', excerpt: 'we make it again' }
       const v = (statement, more = {}) => ({ statement, because: 'b', doubt: 'd', ...more })
@@ -225,6 +292,14 @@ try {
         const b = third()
         assert.equal(answer(b, 'withdraw', { words: 'my words' }), 't')
         assert.equal(psql(`select state, credit_words from bza_public.companion_beliefs where id = '${b}'`), 'withdrawn|my words')
+      })
+      test('only the server draws a map, and only its reader sees it', () => {
+        const put = `insert into bza_public.companion_maps (user_id, ideas, links, model, prompt_version) values ('${A}', '{}', '[]', 'm', 'm1')`
+        refused(() => as(A, put), /permission denied/)
+        server(put)
+        assert.equal(as(A, 'select count(*) from bza_public.companion_maps'), '1')
+        assert.equal(as(B, 'select count(*) from bza_public.companion_maps'), '0')
+        refused(() => as(A, 'delete from bza_public.companion_maps'), /permission denied/)
       })
       test('the notebook outlives the book', () => {
         const n = states()

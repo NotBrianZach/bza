@@ -33,6 +33,10 @@ export default function CompanionNotebook({ onOpen }: { onOpen: (id: string | nu
           {yours > 0 && ` You have changed its mind ${yours === 1 ? 'about one of these' : `about ${yours} of these`}.`}
         </p>
       </div>
+      <button type="button" onClick={() => router.push('/knowledge?companion=maps', { scroll: false })}
+        className="w-full rounded-xl border border-gray-300 px-3 py-2 text-left text-sm hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800">
+        <span className="font-medium">Side by side</span> <span className="text-gray-500 dark:text-gray-400">How it connects your ideas, next to how you do</span>
+      </button>
       {failed && <p role="alert" className="text-sm">The notebook could not be loaded. <button type="button" className="underline" onClick={() => void load()}>Try again</button></p>}
       {notes?.length === 0 && !failed && <p className="text-sm">Nothing yet. Open a book, choose Ideas, and write what you took from a chapter. Your companion will do the same.</p>}
       {[...books].map(([key, list]) => {

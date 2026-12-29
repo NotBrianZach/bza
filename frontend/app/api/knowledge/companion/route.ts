@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { checkQuota, getUserFromToken } from '@/lib/apiQuota'
-import { readTogether, reconsider } from '@/lib/knowledge/companionRun'
+import { drawMap, readTogether, reconsider } from '@/lib/knowledge/companionRun'
 import { IngestError } from '@/lib/knowledge/ingest'
 
 /**
@@ -8,6 +8,7 @@ import { IngestError } from '@/lib/knowledge/ingest'
  *
  * POST { bookId, page, take }   both sides of a chapter
  * POST { belief, words }        the reader disagrees with one of its notes
+ * POST { draw: true }           it connects the reader's ideas its own way
  *   → one JSON object per line, as /analyze does:
  *     {type:'status',text} … then {type:'done'} or {type:'error',error}
  */
@@ -25,7 +26,8 @@ export async function POST(req: NextRequest) {
   const [bookId, page] = [Number(body?.bookId), Number(body?.page)]
   const belief = typeof body?.belief === 'string' && UUID.test(body.belief) ? body.belief : null
   const chapter = take && Number.isInteger(bookId) && bookId > 0 && Number.isInteger(page) && page > 0
-  if (!chapter && !(belief && words)) return NextResponse.json({ error: 'Write something first.' }, { status: 400 })
+  const draw = body?.draw === true
+  if (!chapter && !draw && !(belief && words)) return NextResponse.json({ error: 'Write something first.' }, { status: 400 })
   const quota = await checkQuota(userId)
   if (quota) return NextResponse.json({ error: quota }, { status: 429 })
 
@@ -35,7 +37,10 @@ export async function POST(req: NextRequest) {
       const send = (e: object) => { try { controller.enqueue(encoder.encode(JSON.stringify(e) + '\n')) } catch {} }
       try {
         if (chapter) await readTogether({ userId, bookId, page, take, onStatus: text => send({ type: 'status', text }) })
-        else {
+        else if (draw) {
+          send({ type: 'status', text: 'Your companion is drawing its map…' })
+          await drawMap({ userId })
+        } else {
           send({ type: 'status', text: 'Your companion is thinking it over…' })
           await reconsider({ userId, belief: belief!, words: words! })
         }

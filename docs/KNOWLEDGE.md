@@ -220,6 +220,22 @@ not been tried on a real book, or for long enough to know if the notebook stays 
 
 Apply 95 before deploying: the Ideas panel and the librarian both read it.
 
+### Side by side
+
+The companion also draws its own map of the reader's ideas (`companionMap.ts`,
+`supabase/setup/96_companion_maps.sql`), opened from its notebook.
+
+- **It is shown the ideas and never the connections.** Up to 40, connected ones first.
+- **Code compares the two maps, not a model**: joined differently, only by it, only by the
+  reader, joined the same. Ideas it was not shown are left out.
+- **Each drawing is kept.** The next one is shown its last, to keep or change.
+- **The reader's side is not purely theirs.** Connections start as a model's suggestion that
+  the reader accepted. So this compares two maps, and is not yet evidence of how a person
+  and a model organize ideas on their own. That needs a way to draw a connection yourself.
+
+Tried on ten invented ideas: 8 to 10 connections, about 10 seconds and a tenth of a cent.
+Apply 96 before deploying it.
+
 ## What the practice tutor is told
 
 `lib/concepts/learnerCard.ts` tells the tutor on /learn how the learner stands on the
@@ -237,8 +253,9 @@ tutor's model changes; it takes about a minute.
 
 Measured 2026-12-29, 664 problems three times each: gpt-4o-mini, the tutor until then, missed
 about 2%; claude-haiku-5.5 missed none. Whether the warning improves the help has not been
-measured. The first run looked worse because ten or so problems ask for two values and mark
-only the first, which is unfair to learners as well.
+measured. The first run looked worse because some problems asked for two values and marked only
+the first. Those are reworded, and two numbers typed side by side are now sent back as
+unreadable where they used to be multiplied and marked wrong.
 
 The card is about solving, not about checking a learner's work, which is a separate and
 worse problem. On 80 problems with correct working, "Check my working" on gpt-4o-mini said
@@ -249,7 +266,7 @@ cut 67 to 18. So the practice tutor on /learn is now claude-haiku-5.5. Other cal
 
 ## Not built
 
-- Comparing the reader's map with a model's card, side by side.
+- Drawing a connection between two ideas yourself, without a suggestion.
 
 - Whether a local model is good enough at this has not been measured.
 
