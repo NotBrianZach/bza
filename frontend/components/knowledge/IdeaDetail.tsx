@@ -5,6 +5,9 @@ import { knowledgeQueries } from '@/lib/queries/knowledge'
 import { mapQueries, type Idea, type Link, type PassageRef } from '@/lib/queries/knowledgeMap'
 import { PREDICATE_WORDS, type Stance } from '@/lib/knowledge/types'
 import type { Connections } from '@/lib/knowledge/connections'
+import { acrossQueries } from '@/lib/queries/knowledgeAcross'
+import type { AcrossCard } from '@/lib/knowledge/across'
+import Across from './AcrossCards'
 import Neighbours from './Neighbours'
 
 type Around = Awaited<ReturnType<typeof mapQueries.around>>
@@ -17,6 +20,7 @@ export default function IdeaDetail({ id, onOpen, onChanged }: { id: string; onOp
   const [around, setAround] = useState<Around | null>(null)
   /** Undefined while asking, null if it could not be read. */
   const [concept, setConcept] = useState<Connections | 'retired' | null | undefined>(undefined)
+  const [across, setAcross] = useState<AcrossCard[]>([])
   const [by, setBy] = useState<'relation' | 'source'>('relation')
   const [picked, setPicked] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -28,11 +32,12 @@ export default function IdeaDetail({ id, onOpen, onChanged }: { id: string; onOp
       setIdea(found)
       if (!found) return
       const c = found.canonical_concept_id
-      const [a, k] = await Promise.all([
+      const [a, k, x] = await Promise.all([
         mapQueries.around(found),
         c ? knowledgeQueries.connections([c]).then(l => l[0] ?? 'retired' as const, () => null) : undefined,
+        acrossQueries.cards(id),
       ])
-      setAround(a); setConcept(k)
+      setAround(a); setConcept(k); setAcross(x)
     } catch { setError('This idea could not be loaded. Check your connection.') }
   }, [id])
   useEffect(() => { void load() }, [load])
@@ -131,6 +136,12 @@ export default function IdeaDetail({ id, onOpen, onChanged }: { id: string; onOp
               </ul>
             </div>
           ))}
+          {across.length > 0 && (
+            <div className="mt-4 space-y-2">
+              <h3 className="text-sm font-semibold">Across books</h3>
+              {across.map(c => <Across key={c.id} card={c} onOpen={onOpen} onChanged={load} />)}
+            </div>
+          )}
           {around.more && <p className="mt-2 text-xs text-gray-500">Only the latest 200 connections are shown.</p>}
         </section>
       )}

@@ -50,7 +50,8 @@ export class IngestError extends Error {
 /** Someone else has this reading now, or it was called off. Nothing to tell anyone. */
 export class Lapsed extends Error {}
 
-export type Step = 'extract' | 'reconcile' | 'check'
+export type Step = 'extract' | 'reconcile' | 'check' | 'connect' | 'doubt'
+const DOING: Record<Step, string> = { extract: 'reading', reconcile: 'comparing', check: 'checking', connect: 'looking for connections', doubt: 'checking them' }
 export interface Prompt { system: string; user: string }
 type Reply = Record<string, unknown>
 /** Whoever answers: the online model, or the reader's own computer. `charged` is in dollars, to them. */
@@ -88,7 +89,7 @@ export const online = (userId: string): Answer => async (step, prompt) => {
       last = (e as Error)?.name === 'TimeoutError' ? 'the AI service took too long' : 'the AI service could not be reached'
     }
   }
-  throw new IngestError(`Stopped while ${step === 'extract' ? 'reading' : step === 'reconcile' ? 'comparing' : 'checking'}: ${last}. Try again in a moment.`, 502, charged)
+  throw new IngestError(`Stopped while ${DOING[step]}: ${last}. Try again in a moment.`, 502, charged)
 }
 
 /** Split between passages, so nothing is quoted across a cut. */

@@ -134,6 +134,41 @@ online readings are shown. The button says so.
 published twice or paid for twice. Apply 93 before deploying: even a single chapter
 is now published through it.
 
+## Across books
+
+"Find connections", on the map, looks among what the reader has kept from two to six
+books for connections neither book makes, and offers at most three. It reads only
+kept ideas and their passages, never the books. `lib/knowledge/across.ts` has the
+prompts and rules, `supabase/setup/94_knowledge_across.sql` the storage.
+
+- **Kept apart from facts.** They are in `knowledge_across` and not among
+  `knowledge_assertions`, which hold what a text says. So one cannot be a
+  prerequisite, count as reading on a concept, or make an idea "disputed".
+- **Each says where it fails**, and what question would test it. One that cannot is
+  dropped, as is one within a single book. A second call tries to knock them down.
+- **Each rests on one passage from each book.** Whether both are still there is worked
+  out whenever it is looked at. If one is taken back, goes stale or its book is binned,
+  the card asks the reader again and the librarian is no longer told of it. They can
+  keep it as their own view, which is marked so and is still not told.
+- **The suggestion is never edited.** The reader's note is kept beside it.
+- The same two ideas joined in the same way are suggested once, whatever was decided.
+
+Apply 94 before deploying.
+
+Tried on 28 December 2026 with claude-haiku-5.5 on five invented pairs or
+threes of books, four times each, with the prompts as they are now:
+
+- Two pairs sharing only a word ("proof", "field") showed nothing, 8 times of 8.
+- Two books that disagree about memory: the disagreement was shown 4 times of 4.
+- Job scheduling and dog grooming: at least one sound link 4 times of 4. One
+  "wider case" card was a stretch.
+- Three books: at least one sound link 4 times of 4, but not always the same one.
+
+So what is shown is mostly sound, and some good links are missed: the second
+look often gives one 0.4 on one run and 0.7 on the next, and the cut is 0.6.
+A run cost under a cent and took 10 to 20 seconds. It has not been tried on
+ideas kept from real books.
+
 ## Not built
 
 - Whether a local model is good enough at this has not been measured.
@@ -144,5 +179,5 @@ is now published through it.
 - Comparing two readings of one chapter.
 - Merging or splitting ideas already on the map. "Merge" on a card adds a name.
 - Reader settings for what the librarian and the models may be sent.
-- Curriculum, RPG regions, synthesis across subjects, mechanics, and projecting
+- Curriculum, librarian modes (challenge, plan), RPG regions, mechanics, and projecting
   any of this into TempleDB.

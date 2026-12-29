@@ -52,6 +52,8 @@ class Query {
   update(row) { this.verb = 'update'; this.row = row; return this }
   delete() { this.verb = 'delete'; return this }
   eq(c, v) { this.where.push(`t.${c} = ${lit(v)}`); return this }
+  lt(c, v) { this.where.push(`t.${c} < ${lit(v)}`); return this }
+  or(list) { this.where.push(`(${list.split(/,(?=\w+\.in\.)/).map(x => x.replace(/^(\w+)\.in\.\((.*)\)$/, (_, c, ids) => `t.${c} in (${ids.split(',').map(lit)})`)).join(' or ')})`); return this }
   is(c) { this.where.push(`t.${c} is null`); return this }
   in(c, vs) { this.where.push(vs.length ? `t.${c} in (${vs.map(lit)})` : 'false'); return this }
   order(c, o) { this.tail += `${this.tail ? ',' : ' order by'} t.${c} ${o?.ascending === false ? 'desc' : ''}`; return this }
@@ -61,9 +63,11 @@ class Query {
   run() {
     const cond = this.where.length ? ` where ${this.where.join(' and ')}` : ''
     const row = this.cols?.includes('!inner')
-      ? `to_jsonb(t) || jsonb_build_object('batch', (select to_jsonb(b) from bza_public.knowledge_batches b where b.id = t.batch_id))` : 'to_jsonb(t)'
+      ? `to_jsonb(t) || jsonb_build_object('batch', (select to_jsonb(b) from bza_public.knowledge_batches b where b.id = t.batch_id))`
+      : this.cols?.includes('subject:') ? `to_jsonb(t) || jsonb_build_object('subject', (select to_jsonb(e) from bza_public.knowledge_entities e where e.id = t.subject_id),
+          'object', (select to_jsonb(e) from bza_public.knowledge_entities e where e.id = t.object_id), 'evidence', (select jsonb_agg(to_jsonb(v)) from bza_public.knowledge_evidence v where v.assertion_id = t.id))` : 'to_jsonb(t)'
     const cols = this.row && Object.keys(this.row)
-    const put = this.row && `insert into ${this.table} as t (${cols}) values (${cols.map(c => lit(this.row[c]))})`
+    const put = this.row && `insert into ${this.table} as t (${cols}) values (${cols.map(c => (c === 'books' ? `'{${this.row[c]}}'` : lit(this.row[c])))})`
     const rows = this.verb === 'select' ? `select ${row} r from ${this.table} t${cond}${this.tail}${this.max ? ` limit ${this.max}` : ''}`
       : this.verb === 'insert' ? `${put} returning ${row} r`
       : this.verb === 'upsert' ? `${put} on conflict (user_id) do update set ${cols.map(c => `${c} = excluded.${c}`)} returning ${row} r`
@@ -77,8 +81,8 @@ class Query {
 globalThis.__client = {
   from: t => new Query(t),
   rpc: async (fn, args) => {
-    const call = `bza_public.${fn}(${Object.entries(args).map(([k, v]) => `${k} => ${Array.isArray(v) && fn === 'knowledge_candidates' ? `array[${v.map(lit)}]::text[]` : lit(v)}`)})`
-    const set = /claim|candidates|quota/.test(fn)
+    const call = `bza_public.${fn}(${Object.entries(args).map(([k, v]) => `${k} => ${Array.isArray(v) && fn === 'knowledge_candidates' ? `array[${v.map(lit)}]::text[]` : k === 'p_books' ? `array[${v}]::bigint[]` : lit(v)}`)})`
+    const set = /claim|candidates|quota|sources/.test(fn)
     const out = answer(set ? `select coalesce(jsonb_agg(to_jsonb(x)), '[]') from ${call} x` : `select to_jsonb(${call})`)
     return await afterRpc?.(fn, out) ?? out
   },
@@ -113,7 +117,7 @@ globalThis.fetch = async (url, init) => {
 
 Object.assign(process.env, { NEXT_PUBLIC_SUPABASE_URL: 'http://x', SUPABASE_SERVICE_ROLE_KEY: 'x', OPENROUTER_API_KEY: 'x' })
 need('esbuild').buildSync({
-  stdin: { contents: `export * from '@/lib/knowledge/queue'; export { analyzeSection } from '@/lib/knowledge/ingest'`, resolveDir: ROOT, loader: 'ts' },
+  stdin: { contents: `export * from '@/lib/knowledge/queue'; export { analyzeSection } from '@/lib/knowledge/ingest'; export { findConnections } from '@/lib/knowledge/synthesis'; export { readerKnowledge } from '@/lib/knowledge/store'`, resolveDir: ROOT, loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', outfile: join(dir, 'queue.cjs'), logLevel: 'error', tsconfig: join(ROOT, 'tsconfig.json'),
   alias: { '@supabase/supabase-js': join(ROOT, 'tests/_supabaseStub.cjs') },
 })
@@ -149,17 +153,17 @@ try {
     create role anon; create role authenticated; create role service_role bypassrls;
     create schema auth; create schema bza_public;
     create table auth.users (id uuid primary key);
-    create function auth.uid() returns uuid language sql stable as $$ select null::uuid $$;
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth, bza_public to anon, authenticated, service_role;
     create table bza_public.books (id bigint primary key, user_id uuid not null, title text not null, file_path text not null default 'f', char_page_length int, deleted_at timestamptz);
     create table bza_public.api_usage (user_id uuid, api_provider text, model text, endpoint_type text, request_type text, input_tokens int, output_tokens int,
       base_cost numeric, markup_multiplier numeric, request_metadata jsonb);
     create function bza_public.get_user_quota(u uuid) returns table (tier text, spend_this_month numeric, spend_limit numeric)
       language sql as $$ select 'free', 0::numeric, 5::numeric $$;
-    grant all on all tables in schema bza_public to service_role;
+    grant all on all tables in schema bza_public to service_role; grant select on bza_public.books to authenticated;
     insert into auth.users values ('${A}'), ('${B}');
     insert into bza_public.books values (1, '${A}', 'The Keeper');`)
-  for (const f of ['90_knowledge.sql', '91_knowledge_readings.sql', '92_knowledge_map.sql', '93_knowledge_queue.sql']) psql(readFileSync(join(SETUP, f), 'utf8'))
+  for (const f of ['90_knowledge.sql', '91_knowledge_readings.sql', '92_knowledge_map.sql', '93_knowledge_queue.sql', '94_knowledge_across.sql']) psql(readFileSync(join(SETUP, f), 'utf8'))
 
   await test('a whole book, each chapter ready by itself, and nothing the book does not say', async () => {
     const before = await K.bookQueue(A, 1, true)
@@ -328,6 +332,111 @@ try {
     await K.localStop(A, job.item, job.lease, 'offline')
     assert.equal(psql('select state || attempt from bza_public.knowledge_batch_items'), 'queued0')
     assert.equal((await K.localNext(A, 'm')).state, 'waiting')
+  })
+
+  // ── Across books ─────────────────────────────────────────────────────────
+  const uid = n => `20000000-0000-0000-0000-${String(n).padStart(12, '0')}`
+  const asReader = (sql, who = A) => psql(`begin; set local role authenticated; set local request.jwt.claim.sub = '${who}'; ${sql}; commit;`)
+  /** Two books of the reader's and one of someone else's, an idea or two kept from each. Returns evidence ids. */
+  const library = () => {
+    psql(`insert into bza_public.books (id, user_id, title) values (2, '${A}', 'The Groomer'), (9, '${B}', 'Private') on conflict do nothing`)
+    let n = 0
+    const keep = (user, book, title, words) => {
+      const [ing, p] = [uid(++n), uid(++n)]
+      psql(`insert into bza_public.knowledge_ingestions (id, user_id, book_id, section_title, start_page, end_page, start_offset, content_hash, model, prompt_version, status)
+          values ('${ing}', '${user}', ${book}, 'C', 1, 1, ${n}, 'h', 'm', '1', 'ready');
+        insert into bza_public.knowledge_proposals (id, user_id, ingestion_id, position, section, operation, payload, evidence, subject_key)
+          values ('${p}', '${user}', '${ing}', 0, 'new', 'CREATE', ${lit({ kind: 'concept', title, predicate: 'explains', description: words })}, ${lit([{ page: 3, offset: 9, hash: 'h', excerpt: words }])}, 'k')`)
+      asReader(`select bza_public.knowledge_accept(array['${p}']::uuid[])`, user)
+      return p
+    }
+    return { jobs: keep(A, 1, 'Release times', 'A job cannot start before it is released.'), dogs: keep(A, 2, 'Arrival windows', 'A dog cannot be washed before it is dropped off.'), theirs: keep(B, 9, 'Secret', 'Nobody else may see this.') }
+  }
+  const good = (from = 'A1', to = 'B1', more = {}) => ({ from, relation: 'analogous_to', to, statement: 'A1 and B1 both wait on an arrival.', mapping: [{ from: 'jobs', to: 'dogs' }, { from: 'workers', to: 'groomers' }],
+    preserves: 'Nothing starts before it arrives.', limits: 'A second bather changes how long a dog takes.', question: 'Does adding a groomer shorten one dog?', ...more })
+  let sent = []
+  const find = (connections, score = 0.9, books = [1, 2], during) => K.findConnections({ userId: A, books, onStatus() {}, answer: async (step, prompt) => {
+    sent.push(prompt.user); await during?.(step)
+    return { charged: 0, reply: step === 'connect' ? { connections } : { verdicts: connections.map((_, i) => ({ id: `c${i + 1}`, score })) } }
+  } })
+  const view = (cols = 'status, supported', who = A) => asReader(`select ${cols} from bza_public.knowledge_across_view`, who)
+  const cardId = () => view('id')
+  const review = (action, ask = false, who = A) => asReader(`select bza_public.knowledge_across_review('${cardId()}', '${action}', ${ask})`, who)
+  const factual = () => psql('select (select count(*) from bza_public.knowledge_assertions), (select count(*) from bza_public.knowledge_evidence), (select count(*) from bza_public.knowledge_readings)')
+  const across = (name, fn) => test(name, async () => { sent = []; psql('truncate bza_public.knowledge_across_runs, bza_public.knowledge_across cascade'); await fn(library()) })
+
+  await across('a connection cites a passage from each book, and says neither made it', async () => {
+    const before = factual()
+    assert.deepEqual(await find([good()]), { found: 1 })
+    assert.ok(!sent.join().includes('Secret'), 'only this reader, only these books')
+    assert.equal(view(), 'pending|f'.replace('f', 't'))
+    const ps = JSON.parse(view('passages'))
+    assert.deepEqual(ps.map(p => [p.side, p.book, p.source, p.page]), [['from', 1, 'The Keeper', 3], ['to', 2, 'The Groomer', 3]])
+    assert.match(view('statement'), /“Release times” and “Arrival windows”/, 'labels never reach the reader')
+    const told = await K.readerKnowledge(A, 'release', 1)
+    assert.ok(told.includes('Release times') && !told.includes('ACROSS'), 'undecided, so the librarian is not told')
+    review('keep')
+    assert.match(await K.readerKnowledge(A, 'release', 1), /NEITHER BOOK SAYS[^]*Release times[^]*Arrival windows/)
+    assert.equal(factual(), before, 'nothing about what the books say has changed')
+    assert.equal(view('count(*)', B), '0')
+  })
+  await across('taking one passage back flags it at once, and the librarian stops hearing of it', async ({ dogs }) => {
+    await find([good()]); review('keep')
+    asReader(`select bza_public.knowledge_undo(array['${dogs}']::uuid[])`)
+    assert.equal(view(), 'kept|f')
+    assert.equal(view('to_title'), 'Arrival windows')
+    const told = await K.readerKnowledge(A, 'release', 1)
+    assert.ok(told.includes('Release times') && !told.includes('ACROSS'))
+    review('undo')
+    assert.throws(() => review('keep'), e => /no longer on your map/.test(String(e.stderr)))
+    review('own')
+    assert.equal(view('status, origin, supported'), 'kept|reader|f')
+  })
+  await across('a passage gone from its text, or a book in the bin, counts as gone', async () => {
+    await find([good()])
+    psql('update bza_public.knowledge_evidence set stale_at = now() where book_id = 2')
+    assert.equal(view(), 'pending|f')
+    psql('update bza_public.knowledge_evidence set stale_at = null; update bza_public.books set deleted_at = now() where id = 2')
+    assert.equal(view(), 'pending|f')
+    psql('update bza_public.books set deleted_at = null')
+    assert.equal(view(), 'pending|t')
+  })
+  await across('what is not between two books, or not complete, is not offered', async () => {
+    const bad = [good('A1', 'A1'), good('A1', 'B9'), good('A1', 'B1', { limits: ' ' }), good('A1', 'B1', { question: '' }), good('A1', 'B1', { mapping: [] }), good('A1', 'B1', { relation: 'assumes' })]
+    for (const b of bad) assert.deepEqual(await find([b]), { found: 0 }, JSON.stringify(b))
+    assert.deepEqual(await find([good()], 0.5), { found: 0 }, 'the second reader was not persuaded')
+    await assert.rejects(find([good()], 1, [1]), /at least two/)
+    await assert.rejects(find([good()], 1, [1, 9]), /Keep some ideas from at least two/)
+    assert.equal(view('count(*)'), '0')
+  })
+  await across('one turned down is not suggested again, either way round', async () => {
+    await find([good()]); review('reject')
+    assert.deepEqual(await find([good('B1', 'A1')]), { found: 0 })
+    assert.match(sent.at(-1), /ALREADY SUGGESTED/)
+  })
+  await across('a passage taken back while it was being looked for: nothing is saved for it', async ({ jobs }) => {
+    assert.deepEqual(await find([good()], 0.9, [1, 2], step => { if (step === 'doubt') asReader(`select bza_public.knowledge_undo(array['${jobs}']::uuid[])`) }), { found: 0 })
+  })
+  await across('its question joins their open questions, and leaves again with it', async () => {
+    await find([good()]); review('keep', true)
+    const asked = () => asReader(`select title, unanswered from bza_public.knowledge_ideas where kind = 'question'`)
+    assert.equal(asked(), 'Does adding a groomer shorten one dog?|t')
+    review('undo')
+    assert.deepEqual([asked(), view()], ['', 'pending|t'])
+  })
+  await across('one search at a time, and it can be tried again after a failure', async () => {
+    await assert.rejects(find([good()], 0.9, [1, 2], () => assert.rejects(find([good()]), /already being looked/).then(() => { throw new Error('gone') })), /gone/)
+    assert.deepEqual(await find([good()]), { found: 1 })
+  })
+  await across('nobody can decide for someone else, or rewrite what was suggested', async () => {
+    await find([good()])
+    const id = cardId()
+    assert.throws(() => asReader(`select bza_public.knowledge_across_review('${id}', 'keep')`, B), e => /no longer there/.test(String(e.stderr)))
+    assert.throws(() => asReader(`update bza_public.knowledge_across set statement = 'x'`), e => /permission denied/.test(String(e.stderr)))
+    asReader(`update bza_public.knowledge_across set comment = 'mine'`)
+    assert.throws(() => asReader(`select * from bza_public.knowledge_across_sources('${B}', array[9])`), e => /permission denied/.test(String(e.stderr)))
+    psql(readFileSync(join(SETUP, '94_knowledge_across.sql'), 'utf8'))
+    assert.equal(view('comment'), 'mine')
   })
 
   await test('nothing logged has any of the book in it', () => {

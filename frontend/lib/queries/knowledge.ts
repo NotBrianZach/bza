@@ -22,6 +22,27 @@ async function call<T>(url: string, method = 'GET', body?: object): Promise<T> {
   return data
 }
 
+/** Follow an answer that comes a line at a time, to its end. */
+export async function follow(body: ReadableStream<Uint8Array>, onStatus: (text: string) => void): Promise<Record<string, unknown>> {
+  const reader = body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    buffer += decoder.decode(value, { stream: !done })
+    const lines = buffer.split('\n')
+    buffer = lines.pop() ?? ''
+    for (const line of lines) {
+      if (!line.trim()) continue
+      const e = JSON.parse(line) as { type: string; text?: string; error?: string } & Record<string, unknown>
+      if (e.type === 'status' && e.text) onStatus(e.text)
+      if (e.type === 'error') throw new Error(e.error || 'Something went wrong while reading.')
+      if (e.type === 'done') return e
+    }
+    if (done) throw new Error('The connection dropped while reading. Try again: what was done is kept.')
+  }
+}
+
 export interface Namesake { title: string; description: string | null }
 
 export const knowledgeQueries = {
@@ -148,22 +169,6 @@ export const knowledgeQueries = {
       const data = await res.json().catch(() => ({})) as { error?: string }
       throw new Error(data.error || 'Could not start reading. Try again.')
     }
-    const reader = res.body.getReader()
-    const decoder = new TextDecoder()
-    let buffer = ''
-    for (;;) {
-      const { done, value } = await reader.read()
-      buffer += decoder.decode(value, { stream: !done })
-      const lines = buffer.split('\n')
-      buffer = lines.pop() ?? ''
-      for (const line of lines) {
-        if (!line.trim()) continue
-        const e = JSON.parse(line) as { type: string; text?: string; error?: string }
-        if (e.type === 'status' && e.text) onStatus(e.text)
-        if (e.type === 'error') throw new Error(e.error || 'Something went wrong while reading.')
-        if (e.type === 'done') return
-      }
-      if (done) throw new Error('The connection dropped while reading. Try again: what was done is kept.')
-    }
+    await follow(res.body, onStatus)
   },
 }

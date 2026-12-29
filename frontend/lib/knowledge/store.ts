@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { serverData } from '@/lib/supabaseSchema'
+import { describeAcross, type AcrossCard } from './across'
 import { atlasConcepts } from './atlasConcepts'
 import { connectionsForMany, describeConnections, namedConcepts, type ReadingRow } from './connections'
 import { renderKnowledge, type MapRow } from './context'
@@ -42,6 +43,14 @@ export async function readerKnowledge(userId: string, message: string, bookId: n
     const read = () => supabase.from('knowledge_assertions')
       .select(`id, predicate, note, subject:knowledge_entities!knowledge_assertions_subject_id_fkey(${ENTITY}), object:knowledge_entities!knowledge_assertions_object_id_fkey(${ENTITY}), evidence:knowledge_evidence(excerpt, page)`)
       .eq('user_id', userId).order('created_at', { ascending: false })
+    // Connections the reader made between books, nearest ideas first. Without them the map still stands.
+    const across = supabase.from('knowledge_across_view').select('*').eq('user_id', userId).eq('status', 'kept').eq('supported', true)
+      .order('created_at', { ascending: false }).limit(60).then(({ data, error }) => {
+        if (error) { console.error('[knowledge] connections not read:', error.message); return [] }
+        const cards = (data ?? []) as unknown as AcrossCard[]
+        const near = (c: AcrossCard) => ids.includes(c.from_entity ?? '') || ids.includes(c.to_entity ?? '')
+        return [...cards.filter(near), ...cards.filter(c => !near(c))].slice(0, 6)
+      })
     const parts = await Promise.all([
       read().limit(200),
       ...(ids.length ? [read().or(`subject_id.in.(${ids.join(',')}),object_id.in.(${ids.join(',')})`).limit(300)] : []),
@@ -51,7 +60,7 @@ export async function readerKnowledge(userId: string, message: string, bookId: n
       if (error) throw new Error(error.message)
       for (const r of (data ?? []) as unknown as (MapRow & { id: string })[]) rows.set(r.id, r)
     }
-    return renderKnowledge([...rows.values()], message, bookId)
+    return [renderKnowledge([...rows.values()], message, bookId), describeAcross(await across)].filter(Boolean).join('\n\n')
   } catch (e) {
     console.error('[knowledge] map not read:', e)
     return ''
