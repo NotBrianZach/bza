@@ -154,6 +154,7 @@ const GROUPS: {
        * quiet substitution of a smaller claim for the one the label makes.
        */
       { label: 'Concept map', href: '/learn?tab=concepts&scope=atlas' },
+      { label: 'My map', href: '/knowledge' },
     ],
     empty: 'Nothing due right now.',
   },

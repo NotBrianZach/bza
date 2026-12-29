@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Loader2, MessageCircle, Pencil, RotateCcw, Sparkles, X } from 'lucide-react'
-import { knowledgeQueries } from '@/lib/queries/knowledge'
+import { knowledgeQueries, type Namesake } from '@/lib/queries/knowledge'
 import { gameLinks, teaches, type BookChapter } from '@/lib/knowledge/connections'
 import {
   PREDICATE_WORDS, type EndRef, type Ingestion, type Operation, type Proposal, type ReviewSection, type Stance,
@@ -49,6 +49,8 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
   const [stances, setStances] = useState<Record<string, Stance>>({})
   /** Ideas already on the map → the atlas concept each is linked to. */
   const [anchors, setAnchors] = useState<Record<string, string>>({})
+  /** New ideas whose title is taken → the idea that has it. The reader says if they are one. */
+  const [namesakes, setNamesakes] = useState<Record<string, Namesake>>({})
   /** What this book's kept passages lead to. Null if that could not be read. */
   const [chapters, setChapters] = useState<BookChapter[] | null>([])
   const [loading, setLoading] = useState(true)
@@ -67,6 +69,7 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
       setProposals(found?.proposals ?? [])
       setStances(found?.stances ?? {})
       setAnchors(found?.anchors ?? {})
+      setNamesakes(found?.namesakes ?? {})
       const led = await knowledgeQueries.chapters(bookId).catch(() => null)
       if (shown.current === start) setChapters(led)
     } catch {
@@ -137,7 +140,10 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
     </p>
   }
 
+  /** Needs an answer first: whether this, or an idea it joins, is one already kept. */
+  const undecided = (p: Proposal) => [p, ...missing(p)].find(x => namesakes[x.id])
   const pending = proposals.filter(p => p.status === 'pending' && !blocked(p))
+  const easy = pending.filter(p => !undecided(p))
   const kept = proposals.filter(p => p.status === 'accepted')
   const working = status?.start === start ? status.text : elsewhere ? 'Still reading this…' : null
   const name = section.kind === 'chapter' ? 'this chapter' : section.kind === 'whole' ? 'this text' : 'these pages'
@@ -180,8 +186,8 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
           {proposals.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
               <span className="mr-auto">{kept.length} kept, {pending.length} to review</span>
-              {pending.length > 1 && (
-                <button disabled={busy} onClick={() => accept(pending)} className={`${small} bg-blue-600 text-white hover:bg-blue-700`}>Accept all {pending.length}</button>
+              {easy.length > 1 && (
+                <button disabled={busy} onClick={() => accept(easy)} className={`${small} bg-blue-600 text-white hover:bg-blue-700`}>Accept {easy.length === pending.length ? 'all ' : ''}{easy.length}</button>
               )}
               {kept.length > 1 && (
                 <button disabled={busy} onClick={() => act(() => knowledgeQueries.undo(kept.map(p => p.id)))} className={quiet}>
@@ -194,7 +200,7 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
           {proposals.length > 0 && SECTIONS.map(s => {
             const mine = proposals.filter(p => p.section === s.id)
             const links = s.id === 'practice' ? proposals.filter(p => p.payload.href && p.status !== 'rejected') : []
-            const open = mine.filter(p => p.status === 'pending' && !blocked(p))
+            const open = mine.filter(p => p.status === 'pending' && !blocked(p) && !undecided(p))
             return (
               <section key={s.id} aria-label={s.title}>
                 <div className="flex items-baseline gap-2">
@@ -216,7 +222,7 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
                   {mine.map(p => (
                     <Card key={p.id} p={p} busy={busy} from={p.payload.from && end(p.payload.from).title} to={p.payload.to && end(p.payload.to).title}
                       needs={missing(p).map(x => x.payload.title!)} blockedBy={blocked(p)?.payload.title}
-                      concept={conceptOf(p)}
+                      concept={conceptOf(p)} namesake={namesakes[p.id]} waitsFor={undecided(p) && !namesakes[p.id] ? undecided(p)!.payload.title : undefined}
                       stance={p.result_entity ? stances[p.result_entity] : undefined}
                       onAccept={() => accept([p])} onAct={act} onNavigate={onNavigate}
                       onDiscuss={() => onDiscuss(discussion(p, bookTitle, p.payload.from && end(p.payload.from).title, p.payload.to && end(p.payload.to).title))} />
@@ -226,6 +232,7 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
             )
           })}
           <Chapters chapters={chapters} current={section.start} />
+          {kept.length > 0 && <a href="/knowledge" className="block text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">See your whole map</a>}
           <button disabled={busy || !!status} onClick={() => analyze(true)} className={quiet} title="Reads it afresh. What you kept stays.">
             <RotateCcw size={12} /> Analyze again
           </button>
@@ -285,8 +292,8 @@ function consequence(p: Proposal, concept: string): string {
   return `Linked to ${name}. Accepting suggests this passage there${games.length ? ` and beside ${games.join(' and ')}` : ''}.`
 }
 
-function Card({ p, busy, from, to, needs, blockedBy, concept, stance, onAccept, onAct, onNavigate, onDiscuss }: {
-  p: Proposal; busy: boolean; from?: string; to?: string; needs: string[]; blockedBy?: string; concept?: string; stance?: Stance
+function Card({ p, busy, from, to, needs, blockedBy, concept, namesake, waitsFor, stance, onAccept, onAct, onNavigate, onDiscuss }: {
+  p: Proposal; busy: boolean; from?: string; to?: string; needs: string[]; blockedBy?: string; concept?: string; namesake?: Namesake; waitsFor?: string; stance?: Stance
   onAccept: () => void
   onAct: (work: () => Promise<unknown>) => Promise<void>
   onNavigate?: (page: number) => void
@@ -399,8 +406,22 @@ function Card({ p, busy, from, to, needs, blockedBy, concept, stance, onAccept, 
         <>
           {concept && <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{consequence(p, concept)}</p>}
           {needs.length > 0 && <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">Accepting also keeps {needs.map(n => `“${n}”`).join(' and ')}.</p>}
+          {namesake && (
+            <p className="mt-2 text-xs text-gray-600 dark:text-gray-300">
+              Your map already has “{namesake.title}”{namesake.description ? <>: {namesake.description}</> : '.'} Is this the same idea?
+            </p>
+          )}
+          {waitsFor && <p className="mt-2 text-xs text-gray-600 dark:text-gray-300">Decide on “{waitsFor}” first.</p>}
           <div className="mt-2 -ml-1 flex flex-wrap gap-0.5">
-            <button disabled={busy} onClick={onAccept} className={`${small} bg-blue-600 text-white hover:bg-blue-700`}><Check size={12} /> Accept</button>
+            {namesake ? ([['same', 'Keep, same idea'], ['separate', 'Keep, different idea']] as const).map(([sense, name]) => (
+              <button key={sense} disabled={busy} className={`${small} bg-blue-600 text-white hover:bg-blue-700`}
+                onClick={() => onAct(async () => {
+                  await knowledgeQueries.edit(p.id, { ...p.payload, sense }, p.operation)
+                  await knowledgeQueries.accept([p.id])
+                })}>{name}</button>
+            )) : !waitsFor && (
+              <button disabled={busy} onClick={onAccept} className={`${small} bg-blue-600 text-white hover:bg-blue-700`}><Check size={12} /> Accept</button>
+            )}
             <button disabled={busy} onClick={() => setMode('edit')} className={quiet}><Pencil size={12} /> Edit</button>
             {p.operation === 'CREATE' && p.section !== 'practice' && (
               <button disabled={busy} onClick={() => setMode('merge')} className={quiet}>Merge</button>

@@ -7,6 +7,7 @@ import { serverData } from '@/lib/supabaseSchema'
 
 /**
  * GET ?concepts=a,b[&all=1]  games, practice and this reader's passages for each
+ * GET ?served=1              ids of every concept with practice. The same for everyone.
  * GET ?book=12               what one book's kept passages lead to, by chapter
  *
  * Works signed out, with games and practice only. The rows are read as the
@@ -21,6 +22,7 @@ const reply = (body: object, status = 200) =>
 export async function GET(req: NextRequest) {
   const query = req.nextUrl.searchParams
   const atlas = atlasConcepts()
+  if (query.get('served') === '1') return reply({ served: [...atlas.values()].filter(c => c.practiceHref).map(c => c.id) })
   const asked = [...new Set((query.get('concepts') ?? '').split(',').filter(Boolean))]
   const book = query.has('book') ? Number(query.get('book')) : null
   if (book === null ? !asked.length : !Number.isSafeInteger(book) || book < 1) return reply({ error: 'concepts or book is required' }, 400)

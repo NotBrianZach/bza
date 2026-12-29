@@ -108,6 +108,12 @@ export const SURFACES: Surface[] = [
       + 'mapped rather than written, and the page says so.',
   },
   {
+    name: 'My map',
+    path: '/knowledge',
+    is: 'The ideas the reader kept from their own books, the passages they came from, and how they '
+      + 'connect. Ideas get there from "Analyze this chapter" in a book, and only when accepted.',
+  },
+  {
     name: 'RPG mode',
     path: '/games/rpg',
     is: 'One of the math games: mathematics as a place to walk. Twenty-one city states on a world map, each carrying '

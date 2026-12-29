@@ -26,7 +26,8 @@ export interface Item {
 
 export interface Held { id: string; kind: EntityKind; title: string; description?: string | null; aliases?: string[] }
 export interface AtlasEntry { id: string; name: string; summary?: string; href?: string }
-export interface Turned { subject_key: string; reject_reason: string | null }
+/** `fingerprint` is null on rows older than it, which are matched on their subject. */
+export interface Turned { subject_key: string; reject_reason: string | null; fingerprint?: string | null }
 
 export const CAPS: Record<ReviewSection, number> = { known: 10, new: 8, connection: 8, question: 4, practice: 4 }
 /** Below this the critic was not persuaded. */
@@ -161,7 +162,7 @@ export function draft(opts: {
   newId: () => string
 }): { drafts: Draft[]; ids: Map<string, string> } {
   const { items, reply, held, atlas, passages, hash } = opts
-  const refused = new Set(opts.turned.map(t => t.subject_key))
+  const refused = new Set(opts.turned.filter(t => !t.fingerprint).map(t => t.subject_key))
   const byItem = new Map(items.map(i => [i.id, i]))
   /** draft ref → proposal id, given out now so connections can point at them. */
   const ids = new Map<string, string>()
@@ -175,8 +176,15 @@ export function draft(opts: {
     if (byItem.has(a) && byItem.has(b) && a !== b) stand.set(b, a)
   }
 
-  const heldBy = new Map<string, Held>()
-  for (const h of held) for (const t of [h.title, ...(h.aliases ?? [])]) heldBy.set(`${SORT[h.kind] ?? h.kind}:${titleKey(t)}`, h)
+  // A name two kept ideas share says nothing about which is meant, so only the
+  // model's own answer can pick one of them.
+  const heldBy = new Map<string, Held | undefined>()
+  for (const h of held) {
+    for (const t of new Set([h.title, ...(h.aliases ?? [])].map(titleKey))) {
+      const key = `${SORT[h.kind] ?? h.kind}:${t}`
+      heldBy.set(key, heldBy.has(key) ? undefined : h)
+    }
+  }
   const atlasBy = new Map(atlas.map(a => [titleKey(a.name), a]))
 
   // Named by position in the lists the model was shown: K1 is held[0], A1 atlas[0].
@@ -296,6 +304,18 @@ export function draft(opts: {
     })
   }
   return { drafts, ids }
+}
+
+/**
+ * What a suggestion is and which words it came from.
+ *
+ * A rejection is remembered by this, so exactly the same suggestion is never made
+ * twice, and the same idea found in other words may be.
+ */
+export function fingerprint(d: Draft, hash: Hash): string {
+  const p = d.payload
+  const ends = p.from && p.to ? [p.from.title, p.to.title] : [p.target?.canonical ?? p.target?.title ?? p.title ?? '']
+  return hash(JSON.stringify([d.evidence.map(e => e.hash).sort(), d.operation, p.predicate, ...ends.map(titleKey)]))
 }
 
 export type Row = Omit<Proposal, 'status' | 'reject_reason' | 'result_entity'>

@@ -24,6 +24,8 @@ export interface ProposalPayload {
   title?: string
   description?: string
   target?: { entity?: string; canonical?: string; title: string }
+  /** Whether it is the idea already held under this title, once the reader has said. */
+  sense?: 'same' | 'separate'
   /** Where to practise it, when the atlas has problems on it. */
   href?: string
   /** Connections. */

@@ -2,7 +2,7 @@ import { supabase } from '@/lib/supabase'
 import { authedFetch } from '@/lib/authedFetch'
 import type { BookChapter, Connections } from '@/lib/knowledge/connections'
 import type { Kept } from '@/lib/knowledge/locate'
-import type { Ingestion, Operation, Proposal, ProposalPayload, Stance } from '@/lib/knowledge/types'
+import { titleKey, type Ingestion, type Operation, type Proposal, type ProposalPayload, type Stance } from '@/lib/knowledge/types'
 
 /** Reviewing what was found in a chapter. RLS scopes every call to its reader. */
 
@@ -13,9 +13,11 @@ const fail = (what: string, error: { message: string } | null) => {
   if (error) throw new Error(error.message || what)
 }
 
+export interface Namesake { title: string; description: string | null }
+
 export const knowledgeQueries = {
   /** The latest reading of the stretch starting here, if there has been one. */
-  async latest(bookId: number, startOffset: number): Promise<{ ingestion: Ingestion; proposals: Proposal[]; stances: Record<string, Stance>; anchors: Record<string, string> } | null> {
+  async latest(bookId: number, startOffset: number): Promise<{ ingestion: Ingestion; proposals: Proposal[]; stances: Record<string, Stance>; anchors: Record<string, string>; namesakes: Record<string, Namesake> } | null> {
     const { data, error } = await supabase.from('knowledge_ingestions').select(INGESTION)
       .eq('book_id', bookId).eq('start_offset', startOffset)
       .order('created_at', { ascending: false }).limit(1)
@@ -37,7 +39,21 @@ export const knowledgeQueries = {
         if (e.canonical_concept_id) anchors[e.id] = e.canonical_concept_id
       }
     }
-    return { ingestion, proposals, stances, anchors }
+    /** New ideas whose title is already on the map → the one that has it. */
+    const namesakes: Record<string, Namesake> = {}
+    const fresh = proposals.filter(p => p.status === 'pending' && p.section !== 'connection' && p.section !== 'practice' && p.payload.title && !p.payload.target?.entity && !p.payload.sense)
+    if (fresh.length) {
+      const { data: es } = await supabase.from('knowledge_entities').select('kind, title, title_key, description, canonical_concept_id')
+        .in('title_key', [...new Set(fresh.map(p => titleKey(p.payload.title!)))])
+      for (const p of fresh) {
+        const e = ((es ?? []) as (Namesake & { kind: string; title_key: string; canonical_concept_id: string | null })[])
+          .find(x => x.kind === (p.payload.kind ?? 'concept') && x.title_key === titleKey(p.payload.title!))
+        // Linked to the same concept, it is the same idea. To another, it is kept apart anyway.
+        const mine = p.payload.target?.canonical
+        if (e && !(mine && e.canonical_concept_id)) namesakes[p.id] = { title: e.title, description: e.description }
+      }
+    }
+    return { ingestion, proposals, stances, anchors, namesakes }
   },
 
   /** `shown`: atlas concepts the reader was shown on ideas they already hold. */

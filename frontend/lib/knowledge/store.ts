@@ -28,15 +28,30 @@ export async function readerPassages(userId: string, message: string): Promise<s
   }
 }
 
-/** The reader's own map, as the librarian is told it. One request. Never throws. */
+/**
+ * The reader's own map, as the librarian is told it. Never throws.
+ *
+ * What the message is about, however long ago it was kept, and then the latest.
+ */
 export async function readerKnowledge(userId: string, message: string, bookId: number | null): Promise<string> {
   try {
     const supabase = db()
-    const { data, error } = await supabase.from('knowledge_assertions')
-      .select(`predicate, note, subject:knowledge_entities!knowledge_assertions_subject_id_fkey(${ENTITY}), object:knowledge_entities!knowledge_assertions_object_id_fkey(${ENTITY}), evidence:knowledge_evidence(excerpt, page)`)
-      .eq('user_id', userId).order('created_at', { ascending: false }).limit(500)
-    if (error) throw new Error(error.message)
-    return renderKnowledge((data ?? []) as unknown as MapRow[], message, bookId)
+    const { data: near, error: unfound } = await supabase.rpc('knowledge_candidates', { p_user: userId, p_text: message, p_book: bookId, p_max: 40 })
+    if (unfound) console.error('[knowledge] map not searched:', unfound.message)
+    const ids = ((near ?? []) as { id: string; tier: number }[]).filter(n => n.tier <= 2).map(n => n.id)
+    const read = () => supabase.from('knowledge_assertions')
+      .select(`id, predicate, note, subject:knowledge_entities!knowledge_assertions_subject_id_fkey(${ENTITY}), object:knowledge_entities!knowledge_assertions_object_id_fkey(${ENTITY}), evidence:knowledge_evidence(excerpt, page)`)
+      .eq('user_id', userId).order('created_at', { ascending: false })
+    const parts = await Promise.all([
+      read().limit(200),
+      ...(ids.length ? [read().or(`subject_id.in.(${ids.join(',')}),object_id.in.(${ids.join(',')})`).limit(300)] : []),
+    ])
+    const rows = new Map<string, MapRow>()
+    for (const { data, error } of parts) {
+      if (error) throw new Error(error.message)
+      for (const r of (data ?? []) as unknown as (MapRow & { id: string })[]) rows.set(r.id, r)
+    }
+    return renderKnowledge([...rows.values()], message, bookId)
   } catch (e) {
     console.error('[knowledge] map not read:', e)
     return ''

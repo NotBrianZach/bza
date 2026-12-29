@@ -33,7 +33,9 @@ export default function BookPage() {
   const [sidebarMode, setSidebarMode] = useState<'hidden' | 'normal' | 'wide'>('hidden')
 
   useEffect(() => {
-    if (window.innerWidth >= 1024) setSidebarMode('normal')
+    // `ideas` is a link that asked for the panel, so a phone opens it too.
+    if (window.innerWidth >= 1024 || ideasRequest) setSidebarMode('normal')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   /**
@@ -86,7 +88,7 @@ export default function BookPage() {
   /** A kept passage to open at. Read once: turning a page rewrites the address. */
   const [passage, setPassage] = useState(() => searchParams.get('passage'))
   const [loaded, setLoaded] = useState<LoadedText | null>(null)
-  const [ideasRequest, setIdeasRequest] = useState(0)
+  const [ideasRequest, setIdeasRequest] = useState(() => (searchParams.get('ideas') ? 1 : 0))
   const [inlineImages, setInlineImages] = useState<InlineImage[]>([])
   const [bookmarkedPages, setBookmarkedPages] = useState<Set<number>>(new Set())
   const navigateRef = useRef<(page: number) => void>(() => {})

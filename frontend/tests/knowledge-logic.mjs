@@ -78,6 +78,18 @@ test('tiny chapters are joined, and the longer one names the result', () => {
   assert.equal(s[0].title, 'Chapter 1')
 })
 
+// ── Remembering a no ───────────────────────────────────────────────────────
+test('a no is remembered for the same suggestion from the same words only', () => {
+  const h = s => s
+  const d = (over = {}, hash = 'p1') => ({ operation: 'CREATE', evidence: [{ hash }], payload: { predicate: 'explains', title: 'Slack  Time', ...over } })
+  const one = P.fingerprint(d(), h)
+  assert.equal(P.fingerprint(d({ title: 'slack time', description: 'put another way' }), h), one)
+  for (const other of [d({}, 'p2'), d({ predicate: 'introduces' }), d({ title: 'Slack' }), { ...d(), operation: 'LINK' }]) assert.notEqual(P.fingerprint(other, h), one)
+  const link = (a, b) => ({ operation: 'RELATE', evidence: [{ hash: 'p1' }], payload: { predicate: 'assumes', from: { proposal: Math.random(), title: a }, to: { entity: 'e', title: b } } })
+  assert.equal(P.fingerprint(link('A', 'B'), h), P.fingerprint(link('a', 'b'), h))
+  assert.notEqual(P.fingerprint(link('A', 'B'), h), P.fingerprint(link('B', 'A'), h))
+})
+
 // ── Quotations ─────────────────────────────────────────────────────────────
 const TEXT = 'First words of the book that stand alone.\n\n'
   + 'Knowledge is “nothing but” perception, says Theaetetus. Socrates doubts it at once.\n\n'.padEnd(600, 'x ')

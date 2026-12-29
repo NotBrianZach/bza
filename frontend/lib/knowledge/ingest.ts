@@ -8,7 +8,7 @@ import { practisableConcepts } from '@/lib/concepts/tasks'
 import { serverData } from '@/lib/supabaseSchema'
 import { splitPassages, type Passage } from './passages'
 import {
-  draft, parseReply, readItems, settle, shortlist, type AtlasEntry, type Held, type Item, type Turned,
+  draft, fingerprint, parseReply, readItems, settle, shortlist, type AtlasEntry, type Held, type Item, type Turned,
 } from './proposals'
 import { criticPrompt, extractPrompt, PROMPT_VERSION, reconcilePrompt } from './prompts'
 import { readingSections, sectionAt } from './sections'
@@ -170,22 +170,32 @@ export async function analyzeSection(opts: {
 
     // ── 2. How it fits. ───────────────────────────────────────────────────
     onStatus(`Found ${items.length} ideas. Comparing them with what you know…`)
+    const atlas = shortlist(items, atlasEntries(), a => a.name, 25)
+    // Ranked over the whole map before it is cut. A small one is shown whole, so
+    // an idea under a different name is caught.
     const [{ data: entities, error }, { data: rejected }] = await Promise.all([
-      supabase.from('knowledge_entities').select('id, kind, title, description, aliases')
-        .eq('user_id', userId).not('kind', 'in', '(work,activity)')
-        .order('created_at', { ascending: false }).limit(1000),
-      supabase.from('knowledge_proposals').select('subject_key, reject_reason')
+      supabase.rpc('knowledge_candidates', {
+        p_user: userId, p_text: items.map(i => `${i.title}. ${i.description}`).join('\n'),
+        p_concepts: atlas.map(a => a.id), p_book: bookId, p_max: 120,
+      }),
+      supabase.from('knowledge_proposals').select('subject_key, reject_reason, fingerprint')
         .eq('user_id', userId).eq('status', 'rejected').order('reviewed_at', { ascending: false }).limit(500),
     ])
     if (error) throw new Error(`could not read your map: ${error.message}`)
-    const all = (entities ?? []) as Held[]
-    // Small maps are shown whole, so an idea under a different name is caught.
-    const held = all.length <= 120 ? all : shortlist(items, all, h => `${h.title} ${(h.aliases ?? []).join(' ')}`, 120)
-    const atlas = shortlist(items, atlasEntries(), a => a.name, 25)
+    const held = (entities ?? []) as Held[]
     const turned = (rejected ?? []) as Turned[]
     const near = shortlist(items, turned, t => t.subject_key, 20)
     const placed = await ask(userId, 'reconcile', reconcilePrompt(book.title, items, held, atlas, near, passages))
-    const { drafts, ids } = draft({ items, reply: placed, held, atlas, turned, passages, hash: sha, newId: randomUUID })
+    const { drafts: found, ids } = draft({ items, reply: placed, held, atlas, turned, passages, hash: sha, newId: randomUUID })
+    // Asked by fingerprint and not read from the list above, which stops at 500.
+    const marks = new Map(found.map(d => [ids.get(d.ref)!, fingerprint(d, sha)]))
+    const { data: before, error: unread } = found.length
+      ? await supabase.from('knowledge_proposals').select('fingerprint')
+        .eq('user_id', userId).eq('status', 'rejected').in('fingerprint', [...new Set(marks.values())])
+      : { data: [], error: null }
+    if (unread) throw new Error(`could not read what was turned down: ${unread.message}`)
+    const no = new Set((before ?? []).map(b => b.fingerprint as string))
+    const drafts = found.filter(d => !no.has(marks.get(ids.get(d.ref)!)!))
 
     // ── 3. Whether to believe it. ─────────────────────────────────────────
     onStatus('Checking each one against the text…')
@@ -193,7 +203,7 @@ export async function analyzeSection(opts: {
     const rows = settle(drafts, ids, judged)
     if (rows.length) {
       const { error: failed } = await supabase.from('knowledge_proposals')
-        .insert(rows.map(r => ({ ...r, user_id: userId, ingestion_id: id })))
+        .insert(rows.map(r => ({ ...r, fingerprint: marks.get(r.id), user_id: userId, ingestion_id: id })))
       if (failed) throw new Error(`could not save the ideas: ${failed.message}`)
     }
     await save({

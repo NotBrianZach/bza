@@ -69,14 +69,36 @@ offers the games. `lib/knowledge/connections.ts` joins the game registry to the
   longer offered. A changed text is only noticed when someone opens it.
 - Reading, keeping and playing never change strength.
 
-`tests/knowledge-db.mjs` runs 90 and 91 on a throwaway Postgres with two readers.
+`tests/knowledge-db.mjs` runs 90 to 92 on a throwaway Postgres with two readers.
 Apply 91 before deploying code that uses it.
+
+## The map itself
+
+`/knowledge` lists every kept idea, with search and filters, and shows one idea with
+its neighbours and the passages behind each connection. Suggestions still waiting
+are listed apart. `supabase/setup/92_knowledge_map.sql` holds what it needs.
+
+- **One title, two ideas.** When a new idea's title is taken, the card shows both
+  and the reader says whether they are one. Ideas linked to different atlas
+  concepts are always kept apart. The second gets the title key `title #<id>`.
+- **An older passage.** When a link is made after a passage was kept, the idea's
+  page asks whether that passage counts.
+- **Remembering a no.** A rejected suggestion is kept out by its `fingerprint`:
+  the passage, the operation, the relation and the names. The same idea found in
+  other words may be suggested again. Restoring lifts it.
+- **Old ideas.** `knowledge_candidates()` ranks the whole map before cutting it to
+  120, for a reading, and to 40 for the librarian.
+
+Apply 92 before deploying: reading a chapter calls `knowledge_candidates()`. It
+replaces `knowledge_accept` from 90, so run it again after ever re-running 90.
 
 ## Not built
 
 - Embeddings for finding related ideas. Up to 120 are shown to the model whole;
   past that they are chosen by shared words.
 - `SPLIT` and `MERGE` as model proposals. The reader can merge.
-- A page for the whole map, comparing two readings, and reading a whole book.
+- Comparing two readings, and reading a whole book.
+- Merging or splitting ideas already on the map. "Merge" on a card adds a name.
+- Reader settings for what the librarian and the models may be sent.
 - Curriculum, RPG regions, synthesis across subjects, mechanics, and projecting
   any of this into TempleDB.

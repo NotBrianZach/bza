@@ -3,7 +3,7 @@
  * The knowledge SQL against a real Postgres: whose passages a reader is shown.
  *
  * Starts a throwaway server on a socket in a temp directory, stands in for the
- * few parts of Supabase the SQL leans on, and runs setup/90 and 91 as shipped.
+ * few parts of Supabase the SQL leans on, and runs setup/90 to 92 as shipped.
  * Never connects to anything else. Run: node tests/knowledge-db.mjs (from frontend/)
  */
 import assert from 'node:assert/strict'
@@ -55,7 +55,8 @@ try {
     insert into auth.users values ('${A}'), ('${B}');
     insert into bza_public.books values (1, '${A}', 'Same Title'), (2, '${B}', 'Same Title'), (3, '${A}', 'Other');`)
   const setup = f => psql(readFileSync(join(SETUP, f), 'utf8'))
-  setup('90_knowledge.sql'); setup('91_knowledge_readings.sql')
+  const all = () => ['90_knowledge.sql', '91_knowledge_readings.sql', '92_knowledge_map.sql'].forEach(setup)
+  all()
 
   let next = 0
   /** A reading of `book` that proposed one thing. Returns the proposal's id. */
@@ -130,10 +131,50 @@ try {
     undo(A, p); accept(A, p)
     assert.deepEqual(books(A), [1])
   })
-  fresh('two concepts under one title recommend nothing for the second', () => {
+  const readings = () => as(A, `select concept_id || ' ' || book_id from bza_public.knowledge_readings order by 1`).split('\n').filter(Boolean)
+  const ideas = () => psql(`select title_key from bza_public.knowledge_entities where kind = 'concept' order by length(title_key), 1`).split('\n').filter(Boolean)
+  fresh('two concepts under one title stay two ideas, each with its own passages', () => {
+    const other = { target: { canonical: 'other-sequences', title: 'Sequences' } }
+    accept(A, propose(A, 1, atlas)); accept(A, propose(A, 3, other)); accept(A, propose(A, 1, other)); accept(A, propose(A, 3, atlas))
+    assert.equal(ideas().length, 2)
+    assert.deepEqual(readings(), ['other-sequences 1', 'other-sequences 3', 'sequences 1', 'sequences 3'])
+  })
+  fresh('the reader can keep a second meaning apart, and undo only that', () => {
     accept(A, propose(A, 1, atlas))
-    accept(A, propose(A, 3, { target: { canonical: 'other-sequences', title: 'Sequences' } }))
+    const p = propose(A, 3, { sense: 'separate' })
+    accept(A, p)
+    assert.deepEqual(ideas(), ['sequences', `sequences #${p.slice(0, 8)}`])
+    assert.deepEqual(readings(), ['sequences 1'])
+    undo(A, p)
+    assert.deepEqual(ideas(), ['sequences'])
+    accept(A, p); accept(A, propose(A, 3, {}))
+    assert.equal(ideas().length, 2)
+  })
+  fresh('an older passage counts once the reader confirms it, and nobody else can', () => {
+    const own = propose(A, 3, {})
+    accept(A, own); accept(A, propose(A, 1, atlas))
     assert.deepEqual(books(A), [1])
+    const confirm = `select bza_public.knowledge_confirm_anchor('${own}', 'sequences')`
+    refused(B, confirm, /has changed/)
+    as(A, confirm)
+    assert.deepEqual(books(A), [1, 3])
+  })
+  fresh('an idea older than a thousand others is still found, and first', () => {
+    const add = (title, age, more = {}) => psql(`insert into bza_public.knowledge_entities (user_id, kind, title, title_key, aliases, canonical_concept_id, created_at)
+      values ('${more.user ?? A}', 'concept', ${q(title)}, ${q(title.toLowerCase())}, ${q(`{${more.alias ?? ''}}`)}, ${more.concept ? q(more.concept) : 'null'}, now() - interval '${age} days')`)
+    add('Release times', 900); add('Slack', 900, { alias: 'spare capacity' }); add('Orderings', 900, { concept: 'sequences' }); add('Release valves', 899); add('Release times', 1, { user: B })
+    psql(`insert into bza_public.knowledge_entities (user_id, kind, title, title_key, created_at) select '${A}', 'concept', 'Filler ' || g, 'filler ' || g, now() from generate_series(1, 1200) g`)
+    const find = (who, user = A) => as(who, `select title || ' ' || tier || ' ' || total from bza_public.knowledge_candidates('${user}', 'Jobs have release times; spare capacity helps.', array['sequences'], null, 5)`).split('\n').filter(Boolean)
+    assert.deepEqual(find(A).slice(0, 3).sort(), ['Orderings 0 1204', 'Release times 0 1204', 'Slack 0 1204'])
+    assert.equal(find(A)[3], 'Release valves 1 1204')
+    assert.deepEqual(find(B, A), [])
+    assert.equal(as(A, `select count(*) from bza_public.knowledge_candidates('${A}', '& | ! () '' <->')`), '120')
+  })
+  fresh('disputed ideas and open questions can be listed', () => {
+    accept(A, propose(A, 1, { kind: 'question', title: 'Why?', predicate: 'raises' })); accept(A, propose(A, 1, atlas))
+    as(A, `update bza_public.knowledge_entities set stance = 'disagree' where kind = 'concept'`)
+    assert.equal(as(A, 'select title, disputed, unanswered from bza_public.knowledge_ideas order by 1'), 'Sequences|t|f\nWhy?|f|t')
+    assert.equal(as(B, 'select count(*) from bza_public.knowledge_ideas'), '0')
   })
   fresh('a link that changed since it was shown refuses the whole accept', () => {
     accept(A, propose(A, 1, atlas))
@@ -158,9 +199,9 @@ try {
     assert.deepEqual(books(A), [])
     psql('update bza_public.books set deleted_at = null')
   })
-  fresh('running both files again changes nothing', () => {
+  fresh('running the files again changes nothing', () => {
     accept(A, propose(A, 1, atlas, 2))
-    setup('90_knowledge.sql'); setup('91_knowledge_readings.sql')
+    all()
     assert.equal(as(A, 'select count(*) from bza_public.knowledge_readings'), '2')
   })
   fresh('twenty thousand kept passages are read by index', () => {
