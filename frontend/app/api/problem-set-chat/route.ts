@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { logProviderCall } from '@/lib/apiCost'
 import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
+import { learnerContext } from '@/lib/concepts/learnerContext'
 
 const MATH_SYNTAX = `Use GitHub-flavored markdown with LaTeX math. CRITICAL RULES:
 - EVERY math expression, even simple ones like 3^3 or x+y, MUST be wrapped in dollar signs
@@ -13,7 +14,7 @@ const MATH_SYNTAX = `Use GitHub-flavored markdown with LaTeX math. CRITICAL RULE
 - Use ## headings for sections`
 
 export async function POST(req: NextRequest) {
-  const { problem, bookTitle, pageNum, instruction, mode, scratchpad, selectedSpaces, pageSource, personaPrompt, model: requestModel, provider: requestProvider, problems, edges, stepsRevealed } = await req.json() as {
+  const { problem, bookTitle, pageNum, instruction, mode, scratchpad, selectedSpaces, pageSource, personaPrompt, model: requestModel, provider: requestProvider, problems, edges, stepsRevealed, conceptId } = await req.json() as {
     problem: string
     bookTitle?: string
     pageNum?: number
@@ -28,6 +29,8 @@ export async function POST(req: NextRequest) {
     problems?: { title: string; text: string }[]
     edges?: { from: string; to: string; label: string; type: string }[]
     stepsRevealed?: number
+    /** The atlas concept a /learn problem is on. The tutor is told what the learner has shown on it. */
+    conceptId?: string
   }
 
   // Extract mode: AI-powered exercise extraction from page source
@@ -147,13 +150,14 @@ Make it fun and educational. Use $...$ for any inline math. Return ONLY valid JS
     const userId = await getUserFromToken(req.headers.get('authorization'))
     if (userId) { const q = await checkQuota(userId); if (q) return NextResponse.json({ error: q }, { status: 429 }) }
 
+    const learner = await learnerContext(userId, conceptId)
     const checkPrompt = `You are a math tutor checking a student's work. ${bookTitle ? `From "${bookTitle}"${pageNum ? `, page ${pageNum}` : ''}.` : ''}${personaPrompt ? `\nPERSONALITY: ${personaPrompt}` : ''}
 
 Problem:
 ${problem}
 
 Student's working:
-${scratchpad}
+${scratchpad}${learner}
 
 Check if the student's approach and answer are CORRECT. Respond with:
 1. ✅ or ❌ — is the final answer correct?
@@ -191,10 +195,11 @@ Return ONLY the markdown content.`
     const prevContext = scratchpad?.trim() ? `\n\nStudent's working so far:\n${scratchpad}` : ''
     const spacesCtx = selectedSpaces?.length ? `\n\nPrevious steps already revealed:\n${selectedSpaces.map(s => s.content).join('\n\n')}` : ''
 
+    const learner = await learnerContext(userId, conceptId)
     const stepPrompt = `You are a math tutor revealing solutions ONE STEP AT A TIME. ${bookTitle ? `From "${bookTitle}"${pageNum ? `, page ${pageNum}` : ''}.` : ''}${personaPrompt ? `\nPERSONALITY: ${personaPrompt}` : ''}
 
 Problem:
-${problem}${prevContext}${spacesCtx}
+${problem}${prevContext}${spacesCtx}${learner}
 
 Give ONLY step ${stepNum} of the solution. This should be a single logical step (one operation, one transformation, one key insight). Do NOT give subsequent steps.
 
@@ -245,13 +250,15 @@ Return ONLY the markdown content for this one step.`
     ? `\n\nStudent's working so far:\n${scratchpad}`
     : ''
 
+  const learner = mode === 'typeset' ? '' : await learnerContext(userId, conceptId)
+
   let systemPrompt: string
 
   if (mode === 'hint') {
     systemPrompt = `You are a math/science tutor. ${contextLine}${personaLine}
 
 Problem:
-${problem}${scratchpadContext}${spacesContext}
+${problem}${scratchpadContext}${spacesContext}${learner}
 
 Generate a HINT — guide the student toward the right approach WITHOUT revealing the full answer or final result. If the student has written working above, acknowledge what they have right and gently point toward the next step. The hint should:
 - Point out the key insight or first step
@@ -280,7 +287,7 @@ Return ONLY the markdown content. No code fences around the whole response.`
     systemPrompt = `You are a math expert. ${contextLine}${personaLine}
 
 Problem:
-${problem}${scratchpadContext}${spacesContext}
+${problem}${scratchpadContext}${spacesContext}${learner}
 
 Instruction: ${userInstruction}
 

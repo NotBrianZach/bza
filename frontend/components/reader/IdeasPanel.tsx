@@ -9,6 +9,7 @@ import {
 } from '@/lib/knowledge/types'
 import { sectionAt, type Section } from '@/lib/knowledge/sections'
 import BookQueue from './BookQueue'
+import ReadTogether from './ReadTogether'
 
 /**
  * "Analyze this chapter", and what came of it.
@@ -168,6 +169,8 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
       </header>
 
       {error && <p role="alert" className="rounded-lg bg-red-50 dark:bg-red-900/20 px-3 py-2 text-sm text-red-700 dark:text-red-300">{error}</p>}
+
+      <ReadTogether key={`${bookId}:${section.start}`} bookId={bookId} section={section} name={name} onNavigate={onNavigate} onDiscuss={onDiscuss} />
 
       {working ? (
         <p role="status" className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">

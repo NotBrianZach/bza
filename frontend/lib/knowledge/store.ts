@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { serverData } from '@/lib/supabaseSchema'
 import { describeAcross, type AcrossCard } from './across'
+import { describeCompanion, type Note } from './companion'
 import { atlasConcepts } from './atlasConcepts'
 import { connectionsForMany, describeConnections, namedConcepts, type ReadingRow } from './connections'
 import { renderKnowledge, type MapRow } from './context'
@@ -51,6 +52,13 @@ export async function readerKnowledge(userId: string, message: string, bookId: n
         const near = (c: AcrossCard) => ids.includes(c.from_entity ?? '') || ids.includes(c.to_entity ?? '')
         return [...cards.filter(near), ...cards.filter(c => !near(c))].slice(0, 6)
       })
+    // What the reading companion thinks. Its own, and said to be. Without it the map still stands.
+    const companion = supabase.from('companion_beliefs')
+      .select('id, statement, doubt, response, reader_words, moment:companion_moments!inner(book_title, section_title)')
+      .eq('user_id', userId).eq('state', 'held').order('created_at', { ascending: false }).limit(8).then(({ data, error }) => {
+        if (error) { console.error('[knowledge] companion not read:', error.message); return '' }
+        return describeCompanion(((data ?? []) as unknown as (Note & { moment: Pick<Note, 'book_title' | 'section_title'> })[]).map(({ moment, ...n }) => ({ ...n, ...moment })))
+      })
     const parts = await Promise.all([
       read().limit(200),
       ...(ids.length ? [read().or(`subject_id.in.(${ids.join(',')}),object_id.in.(${ids.join(',')})`).limit(300)] : []),
@@ -60,7 +68,7 @@ export async function readerKnowledge(userId: string, message: string, bookId: n
       if (error) throw new Error(error.message)
       for (const r of (data ?? []) as unknown as (MapRow & { id: string })[]) rows.set(r.id, r)
     }
-    return [renderKnowledge([...rows.values()], message, bookId), describeAcross(await across)].filter(Boolean).join('\n\n')
+    return [renderKnowledge([...rows.values()], message, bookId), describeAcross(await across), await companion].filter(Boolean).join('\n\n')
   } catch (e) {
     console.error('[knowledge] map not read:', e)
     return ''

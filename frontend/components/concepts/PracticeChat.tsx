@@ -61,6 +61,7 @@ export default function PracticeChat({
   hasWorking,
   pad,
   subjectName,
+  conceptId,
 }: {
   /** The task's prompt and given, as the tutor should see them. */
   problem: string
@@ -76,6 +77,8 @@ export default function PracticeChat({
   /** Handle onto the scratchpad: reads the working, and inserts a reply. */
   pad: ScratchpadHandle | null
   subjectName?: string
+  /** What the problem is on, so the tutor can be told what the learner has shown. */
+  conceptId?: string | null
 }) {
   const [turns, setTurns] = useState<Turn[]>([])
   const [question, setQuestion] = useState('')
@@ -97,6 +100,7 @@ export default function PracticeChat({
           scratchpad: pad?.read() ?? '',
           instruction: asked ?? undefined,
           bookTitle: subjectName,
+          conceptId: conceptId ?? undefined,
         }),
       })
       const d = await res.json()

@@ -1,0 +1,222 @@
+#!/usr/bin/env node
+/**
+ * The companion: what it may write in its notebook, who can change what, and
+ * what a tutor is told about a learner. No model is asked, and the database is
+ * a throwaway. Run: node tests/companion.mjs   (from frontend/)
+ */
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '..')
+const SETUP = join(ROOT, '../supabase/setup')
+const dir = mkdtempSync(join(tmpdir(), 'companion-'))
+let failed = 0, passed = 0
+const test = (name, fn) => { try { fn(); passed++ } catch (e) { failed++; console.error(`✗ ${name}\n  ${e.stderr || e.message}`) } }
+
+try {
+  const js = join(dir, 'js')
+  mkdirSync(js)
+  writeFileSync(join(js, 'tsconfig.json'), JSON.stringify({
+    compilerOptions: {
+      outDir: js, rootDir: join(ROOT, 'lib'), baseUrl: ROOT, paths: { '@/*': ['./*'] }, module: 'commonjs', target: 'es2020', lib: ['es2022', 'dom'],
+      moduleResolution: 'node', skipLibCheck: true, strict: true, types: ['node'], typeRoots: [join(ROOT, 'node_modules/@types')],
+    },
+    files: ['knowledge/companion.ts', 'knowledge/passages.ts', 'concepts/learnerCard.ts'].map(f => join(ROOT, 'lib', f)),
+  }))
+  execFileSync(process.execPath, [join(ROOT, 'node_modules/typescript/bin/tsc'), '-p', js], { cwd: ROOT, stdio: 'inherit' })
+  const need = createRequire(import.meta.url)
+  const C = need(join(dir, 'js/knowledge/companion.js'))
+  const { splitPassages } = need(join(dir, 'js/knowledge/passages.js'))
+  const { learnerCard, standing } = need(join(dir, 'js/concepts/learnerCard.js'))
+
+  const TEXT = 'Memory is not a store but an act. Each time we recall a thing we make it again from what is at hand.\n\nSo a witness who is certain may still be wrong, and certainty is no guide to truth.'
+  const passages = splitPassages(TEXT, 0, TEXT.length, [0])
+  const hash = s => `h${s.length}`
+  const QUOTE = 'Each time we recall a thing we make it again from what is at hand'
+  const view = { statement: 'Recall is closer to writing than reading.', because: 'It rebuilds.', doubt: 'If recall left memory unchanged.', quote: QUOTE, passage: 1 }
+  const note = { id: 'old', statement: 'Memory is a record.', doubt: 'x', book_title: 'B', section_title: 'One', response: null, reader_words: null }
+  const blind = C.readBlind({ thoughts: [view] }, passages, [], hash)
+  const TAKE = 'I think a diary beats memory, because paper does not rewrite itself.'
+
+  test('a thought must rest on words that are in the text', () => {
+    assert.equal(blind.thoughts.length, 1)
+    assert.ok(TEXT.includes(blind.thoughts[0].evidence.excerpt.slice(0, 30)))
+    assert.equal(C.readBlind({ thoughts: [{ ...view, quote: 'Memory palaces were invented by a Greek poet long ago' }] }, passages, [], hash).thoughts.length, 0)
+    assert.equal(C.readBlind({ thoughts: [{ ...view, doubt: '' }] }, passages, [], hash).thoughts.length, 0)
+  })
+  test('at most three, and nonsense is nothing', () => {
+    assert.equal(C.readBlind({ thoughts: Array(6).fill(view) }, passages, [], hash).thoughts.length, 3)
+    for (const r of [{}, { thoughts: 'no' }, { thoughts: [null, 3] }]) assert.equal(C.readBlind(r, passages, [], hash).thoughts.length, 0)
+  })
+  test('the text can change an old note, once, and only a real one', () => {
+    const r = C.readBlind({ thoughts: [view], revisions: [{ note: 'N1', ...view }, { note: 'N1', ...view }, { note: 'N9', ...view }], recall: 'This bears on N1.' }, passages, [note], hash)
+    assert.deepEqual(r.revisions.map(x => [x.old, x.credit]), [['old', 'text']])
+    assert.equal(r.recall, 'This bears on my note on One.')
+    assert.equal(C.readBlind({ thoughts: [view], recall: 'Like before' }, passages, [], hash).recall, null, 'nothing to recall yet')
+    assert.equal(C.readBlind({ thoughts: [view], revisions: [{ note: 'N1', ...view, statement: 'Memory is a record' }] }, passages, [note], hash).revisions.length, 0, 'the same words')
+  })
+  test('a doubt reads on from “if”', () => {
+    const d = doubt => C.readBlind({ thoughts: [{ ...view, doubt }] }, passages, [], hash).thoughts[0].doubt
+    assert.equal(d('If recall left it alone.'), 'recall left it alone.')
+    assert.equal(d('I would change my mind if it lasted.'), 'it lasted.')
+    assert.equal(d('A single iffy case.'), 'A single iffy case.')
+  })
+  test('it is not told that the reader wrote anything', () => {
+    assert.equal(C.blindPrompt.length, 5)
+    const p = C.blindPrompt('B', 'S', passages, [note], [])
+    assert.ok(!/the reader (wrote|said|took)/i.test(p.system + p.user))
+  })
+  test('credit goes to the reader only for words they wrote', () => {
+    const r = words => C.readCompared({ difference: 'We part on T1.', revisions: [{ thought: 'T1', statement: 'Paper is steadier.', because: 'b', doubt: 'd', words }] }, blind, TAKE)
+    assert.equal(r('paper does not rewrite itself').revisions.length, 1)
+    assert.equal(r('Paper is always reliable').revisions.length, 0)
+    assert.equal(r('').revisions.length, 0)
+    assert.ok(!/T1/.test(r('').difference))
+  })
+  test('disagreeing: it may hold, and cannot give way to nothing', () => {
+    const f = o => C.readReconsidered(o, TAKE)
+    assert.equal(f({ verdict: 'hold', reply: 'Paper is chosen too.' }).verdict, 'hold')
+    assert.equal(f({ verdict: 'revise', reply: 'Yes.', statement: 's', because: 'b', doubt: 'd', words: 'a diary beats memory' }).verdict, 'revise')
+    assert.equal(f({ verdict: 'revise', reply: 'Yes.', statement: 's', because: 'b', doubt: 'd', words: 'you are right' }), null)
+    assert.equal(f({ verdict: 'withdraw', reply: 'Yes.', words: 'made up words' }), null)
+    assert.equal(f({ verdict: 'agree', reply: 'Yes.' }), null)
+  })
+  test('the librarian is told whose views these are', () => {
+    assert.equal(C.describeCompanion([]), '')
+    assert.match(C.describeCompanion([{ ...note, response: 'dispute', reader_words: 'No' }]), /COMPANION'S and not the reader's[\s\S]*disagrees: "No"/)
+  })
+
+  // ── The learner card ──────────────────────────────────────────────────────
+  const point = id => ({ id: `${id}.p` })
+  const o = { concepts: ['a', 'b', 'c'].map(id => ({ id, name: id.toUpperCase(), knowledgePoints: [point(id)] })),
+    edges: [{ from: 'a', to: 'c', kind: 'prerequisite' }, { from: 'c', to: 'b', kind: 'interferes_with', rationale: 'they look alike' }] }
+  const now = Date.now()
+  const s = x => ({ strength: 0, streak: 0, unaidedSuccesses: 0, assistedSuccesses: 0, failures: 0, lastDemonstratedAt: null, lastAttemptAt: null, ...x })
+  test('help is not mistaken for mastery, nor silence for ignorance', () => {
+    const at = x => standing(o, x ? { 'a.p': s(x) } : {}, 'a', now)
+    assert.match(at(null), /unknown/)
+    assert.match(at({ assistedSuccesses: 9 }), /only done with help/)
+    assert.match(at({ failures: 2 }), /not right yet/)
+    assert.match(at({ strength: 1, unaidedSuccesses: 3, streak: 3, lastDemonstratedAt: new Date(now).toISOString() }), /solid/)
+    assert.match(at({ strength: 1, unaidedSuccesses: 1, lastDemonstratedAt: new Date(now - 90 * 864e5).toISOString() }), /a while ago/)
+    assert.equal(learnerCard(o, {}, 'nothing', now), '')
+    const card = learnerCard(o, { 'a.p': s({ assistedSuccesses: 1 }) }, 'c', now)
+    assert.match(card, /rests on A: only done with help/)
+    assert.match(card, /confuse it with B: they look alike/)
+    assert.ok(!/rests on B/.test(card))
+  })
+
+  // ── The database ──────────────────────────────────────────────────────────
+  let postgres = true
+  try { execFileSync('initdb', ['--version'], { stdio: 'ignore' }) } catch { postgres = false }
+  if (!postgres) {
+    console.error('SKIPPED the database half: no Postgres (initdb) on PATH')
+    if (process.env.CI) failed++
+  } else {
+    const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('PG')))
+    const psql = sql => execFileSync('psql', ['-h', dir, '-U', 'postgres', '-d', 'postgres', '-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1'],
+      { input: sql, env, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim()
+    const [A, B] = ['a', 'b'].map(x => `00000000-0000-0000-0000-00000000000${x}`)
+    const id = n => `10000000-0000-0000-0000-${String(n).padStart(12, '0')}`
+    const as = (who, sql) => psql(`begin; set local role authenticated; set local request.jwt.claim.sub = '${who}';\n${sql};\ncommit;`)
+    const server = sql => psql(`begin; set local role service_role;\n${sql};\ncommit;`)
+    const refused = (fn, why) => assert.throws(fn, e => why.test(String(e.stderr)))
+    const j = v => `'${JSON.stringify(v).replace(/'/g, "''")}'::jsonb`
+    execFileSync('initdb', ['-D', join(dir, 'd'), '-U', 'postgres', '-A', 'trust', '--no-sync'], { env, stdio: 'ignore' })
+    execFileSync('pg_ctl', ['-D', join(dir, 'd'), '-w', '-l', join(dir, 'log'), '-o', `-k ${dir} -c listen_addresses='' -F`, 'start'], { env, stdio: 'ignore' })
+    try {
+      psql(`create role anon; create role authenticated; create role service_role bypassrls;
+        create schema auth; create schema bza_public; create table auth.users (id uuid primary key);
+        create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+        grant usage on schema auth, bza_public to anon, authenticated, service_role;
+        create table bza_public.books (id bigint primary key, user_id uuid not null, title text not null, file_path text not null default 'f', deleted_at timestamptz);
+        create function bza_public.get_user_quota(u uuid) returns table (tier text, spend_this_month numeric, spend_limit numeric)
+          language sql as $$ select 'anonymous', 0::numeric, 2.0 $$;
+        alter table bza_public.books enable row level security;
+        create policy own on bza_public.books for select using (auth.uid() = user_id);
+        grant select on bza_public.books to anon, authenticated, service_role;
+        insert into auth.users values ('${A}'), ('${B}'); insert into bza_public.books values (1, '${A}', 'On Memory');`)
+      const run = f => psql(readFileSync(join(SETUP, f), 'utf8'))
+      ;['90_knowledge.sql', '91_knowledge_readings.sql', '92_knowledge_map.sql', '93_knowledge_queue.sql', '94_knowledge_across.sql', '95_knowledge_companion.sql', '95_knowledge_companion.sql'].forEach(run)
+
+      const evidence = { page: 2, offset: 5, hash: 'h', excerpt: 'we make it again' }
+      const v = (statement, more = {}) => ({ statement, because: 'b', doubt: 'd', ...more })
+      const start = (m, offset) => server(`insert into bza_public.companion_moments (id, user_id, book_id, book_title, section_title, start_offset, start_page, content_hash, reader_take, run_token, model, prompt_version)
+        values ('${m}', '${A}', 1, 'On Memory', 'One', ${offset}, 1, 'c', 'a take', '${id(99)}', 'm', 'b1')`)
+      const publish = (m, thoughts, revisions = [], token = id(99)) =>
+        server(`select bza_public.companion_publish('${m}', '${token}', ${j(thoughts)}, ${j(revisions)}, ${j({ question: 'q' })})`)
+      const answer = (b, verdict, next) => server(`select bza_public.companion_answer('${A}', '${b}', 'my words', '${verdict}', 'its reply', ${next ? j(next) : 'null'})`)
+      const states = () => psql('select statement, state from bza_public.companion_beliefs order by statement')
+
+      test('published whole, once, and only by the run that holds it', () => {
+        start(id(1), 0)
+        assert.equal(publish(id(1), [{ id: id(10), ...v('one', { evidence }) }], [], id(98)), 'f')
+        const thoughts = [{ id: id(10), ...v('one', { evidence }) }, { id: id(11), ...v('two', { evidence }) }]
+        const change = [{ old: id(11), ...v('two again', { credit: 'reader', words: 'w' }) }]
+        assert.equal(publish(id(1), thoughts, change), 't')
+        assert.equal(publish(id(1), thoughts, change), 't')
+        assert.equal(states(), 'one|held\ntwo|revised\ntwo again|held')
+      })
+      test('a later chapter can change an earlier view, with its own passage', () => {
+        start(id(2), 100)
+        publish(id(2), [], [{ old: id(10), ...v('one, but later', { credit: 'text', words: 'w', evidence: { ...evidence, page: 40 } }) }])
+        assert.equal(psql(`select page, credit from bza_public.companion_beliefs where replaces = '${id(10)}'`), '40|text')
+      })
+      const held = () => psql(`select id from bza_public.companion_beliefs where statement = 'two again'`)
+      test('it holds, then changes, and a view it gave up cannot be argued with', () => {
+        const b = held()
+        assert.equal(answer(b, 'hold'), 't')
+        assert.equal(psql(`select state, response, reader_words from bza_public.companion_beliefs where id = '${b}'`), 'held|dispute|my words')
+        assert.equal(answer(b, 'revise', v('third', { credit: 'reader', words: 'w' })), 't')
+        assert.equal(answer(b, 'revise', v('fourth', { credit: 'reader', words: 'w' })), 'f')
+        assert.equal(psql(`select count(*) from bza_public.companion_beliefs where statement = 'fourth'`), '0')
+      })
+      const third = () => psql(`select id from bza_public.companion_beliefs where statement = 'third'`)
+      const review = (who, action) => as(who, `select bza_public.companion_review('${third()}', '${action}')`)
+      test('nothing is on the reader’s map until they add it, and it comes off again', () => {
+        const map = () => psql(`select kind, title, stance from bza_public.knowledge_entities`)
+        assert.equal(map(), '')
+        review(A, 'agree')
+        assert.equal(map(), '')
+        review(A, 'keep'); review(A, 'keep')
+        assert.equal(map(), 'claim|third|undecided')
+        review(A, 'undo')
+        assert.equal(map(), '')
+      })
+      test('an idea already on the map is joined and never removed', () => {
+        psql(`insert into bza_public.knowledge_entities (user_id, kind, title, title_key, description) values ('${A}', 'claim', 'Third', 'third', 'mine')`)
+        review(A, 'keep'); review(A, 'undo')
+        assert.equal(psql(`select title, description from bza_public.knowledge_entities`), 'Third|mine')
+      })
+      test('one reader cannot see or touch another’s, nor rewrite what it said', () => {
+        assert.equal(as(B, 'select count(*) from bza_public.companion_beliefs'), '0')
+        assert.notEqual(as(A, 'select count(*) from bza_public.companion_beliefs'), '0')
+        refused(() => review(B, 'keep'), /no longer there/)
+        refused(() => as(A, `update bza_public.companion_beliefs set statement = 'x'`), /permission denied/)
+        refused(() => as(A, `select bza_public.companion_answer('${A}', '${third()}', 'w', 'hold', 'r', null)`), /permission denied/)
+        assert.equal(server(`select bza_public.companion_answer('${B}', '${third()}', 'w', 'hold', 'r', null)`), 'f')
+      })
+      test('given up, with the words that did it', () => {
+        const b = third()
+        assert.equal(answer(b, 'withdraw', { words: 'my words' }), 't')
+        assert.equal(psql(`select state, credit_words from bza_public.companion_beliefs where id = '${b}'`), 'withdrawn|my words')
+      })
+      test('the notebook outlives the book', () => {
+        const n = states()
+        psql('delete from bza_public.books')
+        assert.equal(states(), n)
+      })
+    } finally {
+      execFileSync('pg_ctl', ['-D', join(dir, 'd'), '-m', 'immediate', 'stop'], { env, stdio: 'ignore' })
+    }
+  }
+} finally {
+  rmSync(dir, { recursive: true, force: true })
+}
+console.log(`${passed} passed, ${failed} failed`)
+process.exit(failed ? 1 : 0)

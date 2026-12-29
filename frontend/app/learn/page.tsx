@@ -1293,6 +1293,7 @@ export default function LearnPage() {
                 hasWorking={!padEmpty}
                 pad={pad}
                 subjectName={state.subject?.name}
+                conceptId={currentTask?.conceptId}
               />
             </div>
 

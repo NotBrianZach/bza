@@ -192,6 +192,41 @@ checks them, on every goal in the atlas among others.
 A new reader's plan starts at the very beginning: 23 steps to geometric sequences, from
 place value, and 117 for the longest. Only practice shortens it.
 
+## Reading together
+
+"Read together", in the reader's Ideas panel, is a chapter read by two. The reader
+writes what they took from it. A companion writes its own thoughts, and then each sees
+the other's. `lib/knowledge/companion.ts` has the prompts and rules, `companionRun.ts`
+the steps, `supabase/setup/95_knowledge_companion.sql` the storage.
+
+- **It has its own notebook**, `companion_beliefs`, never mixed with the reader's map.
+  "Add to my map" is the only way across, and marks the idea as the companion's.
+- **It writes blind.** Its side is saved before it is shown the reader's, and its prompt
+  does not say the reader wrote anything. The reader's is saved first and stands.
+- **It does not pretend not to know things.** What it can learn is how this reader sees
+  what they read, and what a new text does to a view it wrote down earlier.
+- **A view is never edited.** A change of mind is a new note that replaces the old one
+  and quotes what did it: the text, or the reader's exact words. No quotation, no change.
+- **It may hold.** Being told it is wrong is not a reason. Being given one is.
+- The librarian is told its latest eight views, as the companion's.
+
+Its memory is these notes, shown to a model that is otherwise the same each time.
+Nothing is trained.
+
+Tried on 29 December 2026 with claude-haiku-5.5 on two invented chapters. Argued with
+twenty times about one note: bare denial, pressure and changing the subject never moved
+it (12 of 12), a real reason always did (8 of 8). A chapter took about 10 seconds. It has
+not been tried on a real book, or for long enough to know if the notebook stays good.
+
+Apply 95 before deploying: the Ideas panel and the librarian both read it.
+
+## What the practice tutor is told
+
+`lib/concepts/learnerCard.ts` tells the tutor on /learn how the learner stands on the
+problem's concept and what it rests on (solid, only with help, not practised here), and
+what it is often confused with. The passages they kept on it go too. It informs a hint
+and decides nothing. Whether it makes the help better has not been measured.
+
 ## Not built
 
 - Whether a local model is good enough at this has not been measured.
@@ -203,5 +238,6 @@ place value, and 117 for the longest. Only practice shortens it.
 - Merging or splitting ideas already on the map. "Merge" on a card adds a name.
 - Reader settings for what the librarian and the models may be sent.
 - A plan that fits a time budget or preferred books, or that is saved.
+- Measuring whether reading together helps with the next book.
 - Librarian modes (challenge, plan), RPG regions, mechanics, and projecting
   any of this into TempleDB.

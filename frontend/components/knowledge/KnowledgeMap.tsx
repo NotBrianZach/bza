@@ -7,6 +7,7 @@ import { ArrowLeft } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { mapQueries, PAGE, type Idea, type MapFilter, type PendingGroup } from '@/lib/queries/knowledgeMap'
 import AcrossBooks from './AcrossBooks'
+import CompanionNotebook from './CompanionNotebook'
 import Curriculum from './Curriculum'
 import IdeaDetail from './IdeaDetail'
 
@@ -30,7 +31,8 @@ export default function KnowledgeMap() {
   const params = useSearchParams()
   const chosen = params.get('idea')
   const across = !chosen && params.has('across')
-  const planning = !chosen && !across && (params.has('plan') || params.has('way'))
+  const companion = !chosen && !across && params.has('companion')
+  const planning = !chosen && !across && !companion && (params.has('plan') || params.has('way'))
   const [signedIn, setSignedIn] = useState<boolean | null>(null)
   const [typed, setTyped] = useState('')
   const [search, setSearch] = useState('')
@@ -79,7 +81,7 @@ export default function KnowledgeMap() {
         )}
         {signedIn && (
           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-            <div className={chosen || across || planning ? 'hidden lg:block' : ''}>
+            <div className={chosen || across || companion || planning ? 'hidden lg:block' : ''}>
               <button type="button" aria-current={across || undefined} onClick={() => router.push('/knowledge?across=1', { scroll: false })}
                 className="mb-4 w-full rounded-xl border border-gray-300 px-3 py-2 text-left text-sm hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800">
                 <span className="font-medium">Across books</span> <span className="text-gray-500 dark:text-gray-400">Find connections neither book makes</span>
@@ -87,6 +89,10 @@ export default function KnowledgeMap() {
               <button type="button" aria-current={planning || undefined} onClick={() => router.push('/knowledge?plan=', { scroll: false })}
                 className="mb-4 w-full rounded-xl border border-gray-300 px-3 py-2 text-left text-sm hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800">
                 <span className="font-medium">Plan a path</span> <span className="text-gray-500 dark:text-gray-400">What to learn first, and from what</span>
+              </button>
+              <button type="button" aria-current={companion || undefined} onClick={() => router.push('/knowledge?companion=1', { scroll: false })}
+                className="mb-4 w-full rounded-xl border border-gray-300 px-3 py-2 text-left text-sm hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800">
+                <span className="font-medium">Your companion’s notebook</span> <span className="text-gray-500 dark:text-gray-400">What it thinks, and what changed its mind</span>
               </button>
               {pending.length > 0 && (
                 <section aria-label="Waiting for you" className="mb-5 rounded-xl border border-dashed border-gray-300 p-3 dark:border-gray-600">
@@ -138,6 +144,7 @@ export default function KnowledgeMap() {
               {chosen ? <IdeaDetail key={chosen} id={chosen} onOpen={open} onChanged={() => void load()} />
                 : planning ? <Curriculum concept={params.get('plan')} idea={params.get('way')} onOpen={open}
                     onGoal={id => router.push(`/knowledge?plan=${encodeURIComponent(id)}`, { scroll: false })} />
+                : companion ? <CompanionNotebook onOpen={id => { open(id); if (!id) void load() }} />
                 : across ? <AcrossBooks onOpen={id => { open(id); if (!id) void load() }} />
                 : !!list?.total && <p className="hidden text-sm text-gray-500 dark:text-gray-400 lg:block">Pick an idea to see what it connects to and the words it came from.</p>}
             </div>
