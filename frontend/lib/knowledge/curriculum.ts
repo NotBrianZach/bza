@@ -44,7 +44,7 @@ export function walkBack(goal: string, needs: (id: string) => string[], isHeld: 
   return { order, held, loops }
 }
 
-/** One "depends on" link the reader kept, with a passage behind it that still stands. */
+/** One "depends on" link the reader kept, with a passage behind it that still stands, or that they drew. */
 export interface Lean {
   from: string
   to: string

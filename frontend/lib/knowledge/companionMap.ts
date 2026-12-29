@@ -15,6 +15,8 @@ const MOST_LINKS = 40
 export interface MapIdea { id: string; kind: string; title: string; description: string | null }
 export interface MapLink { from: string; to: string; predicate: string }
 export interface DrawnLink extends MapLink { why: string }
+/** `alone`: the reader drew it, before the companion had drawn anything they could have seen. */
+export interface YourLink extends MapLink { own: boolean; alone: boolean }
 
 /** Connected ideas first, as those are the ones there is something to compare, then the newest. Sorted by title, so the order gives nothing away. */
 export function chooseIdeas(newestFirst: MapIdea[], links: { from: string; to: string }[]): MapIdea[] {
@@ -90,4 +92,11 @@ export function compareMaps<L extends MapLink>(shown: string[], yours: L[], its:
     differ: all.filter(r => r.its && r.yours.length && !agree(r)), same: all.filter(r => r.its && r.yours.length && agree(r)),
     onlyIts: all.filter(r => !r.yours.length), onlyYours: all.filter(r => !r.its),
   }
+}
+
+/** The connections neither side could have got from the other: how many of the reader's, and how many of those it made too. */
+export function apart(c: SideBySide<YourLink>): { drew: number; joined: number; same: number } {
+  const alone = (rows: Row<YourLink>[]) => rows.flatMap(r => r.yours.filter(y => y.alone).map(y => ({ y, its: r.its })))
+  const all = alone([...c.differ, ...c.same, ...c.onlyYours])
+  return { drew: all.length, joined: all.filter(x => x.its).length, same: all.filter(x => x.its && sameLink(x.y, x.its)).length }
 }

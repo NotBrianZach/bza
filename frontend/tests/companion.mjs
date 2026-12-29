@@ -26,7 +26,7 @@ try {
       outDir: js, rootDir: join(ROOT, 'lib'), baseUrl: ROOT, paths: { '@/*': ['./*'] }, module: 'commonjs', target: 'es2020', lib: ['es2022', 'dom'],
       moduleResolution: 'node', skipLibCheck: true, strict: true, types: ['node'], typeRoots: [join(ROOT, 'node_modules/@types')],
     },
-    files: ['knowledge/companion.ts', 'knowledge/passages.ts', 'concepts/learnerCard.ts', 'concepts/modelCards.ts', 'concepts/atlas.ts', 'concepts/tasks.ts', 'concepts/verify.ts', 'knowledge/companionMap.ts', 'problemMap.ts'].map(f => join(ROOT, 'lib', f)),
+    files: ['knowledge/companion.ts', 'knowledge/passages.ts', 'concepts/learnerCard.ts', 'concepts/modelCards.ts', 'concepts/atlas.ts', 'concepts/tasks.ts', 'concepts/verify.ts', 'knowledge/companionMap.ts', 'problemMap.ts', 'chatBook.ts'].map(f => join(ROOT, 'lib', f)),
   }))
   execFileSync(process.execPath, [join(ROOT, 'node_modules/typescript/bin/tsc'), '-p', js], { cwd: ROOT, stdio: 'inherit' })
   const need = createRequire(import.meta.url)
@@ -163,6 +163,36 @@ try {
     assert.deepEqual([n('differ'), n('same'), n('onlyIts'), n('onlyYours')], [[[1, 'contradicts']], [[1, 'analogous_to']], [[0, 'assumes']], [[1, null]]])
   })
 
+  test('what each drew without the other is counted apart', () => {
+    const y = (from, predicate, to, alone) => l(from, predicate, to, { own: alone, alone })
+    const c = M.compareMaps(['a', 'b', 'c', 'd'], [y('a', 'supports', 'b', true), y('b', 'supports', 'c', true), y('c', 'supports', 'd', true), y('a', 'refines', 'd', false)],
+      [l('a', 'supports', 'b', { why: 'w' }), l('b', 'contradicts', 'c', { why: 'w' }), l('a', 'refines', 'd', { why: 'w' })])
+    assert.deepEqual(M.apart(c), { drew: 3, joined: 2, same: 1 })
+  })
+
+  // ── A conversation kept as a book ─────────────────────────────────────────
+  const K = need(join(dir, 'js/chatBook.js'))
+  test('a chat book is read back as the turns it was written from', () => {
+    const book = '# Title\n\n*Created today*\n\n---\n' + K.asked('Hi') + K.answered('Hello.\n\n---\n\nMore.') + K.asked('Why?\nReally?') + K.answered('Because.')
+    assert.deepEqual(K.turnsOf(book).map(t => [t.role, t.content]), [['user', 'Hi'], ['assistant', 'Hello.\n\n---\n\nMore.'], ['user', 'Why?\nReally?'], ['assistant', 'Because.']])
+    assert.deepEqual(K.turnsOf('# Just a title'), [])
+    const long = K.turnsOf(Array.from({ length: 30 }, (_, i) => K.asked(`q${i}`) + K.answered(`a${i}`)).join(''))
+    assert.ok(long.length <= 20 && long[0].role === 'user' && long.at(-1).content === 'a29')
+    assert.ok(K.turnsOf(K.asked('q') + K.answered('x'.repeat(30_000)) + K.asked('r') + K.answered('s')).length === 2)
+  })
+
+  await (async () => {
+    const reply = (...chunks) => new Response(new ReadableStream({ start(c) { for (const x of chunks) c.enqueue(new TextEncoder().encode(x)); c.close() } })).body
+    const seen = []
+    const all = await K.readReply(reply('data: {"content":"Hel', 'lo"}\n\ndata: {"content":" there"}\n', '\ndata: [DONE]\n\n'), s => seen.push(s))
+    const cut = await K.readReply(reply('data: {"content":"Hel"}\n\n'), () => {}).catch(e => e.message)
+    const broke = await K.readReply(reply('data: {"content":"Hel"}\n\ndata: {"error":"Stream interrupted"}\n\n'), () => {}).catch(e => e.message)
+    test('a reply is read as it comes, and half of one is not a reply', () => {
+      assert.equal(all, 'Hello there'); assert.deepEqual(seen, ['Hello', 'Hello there'])
+      assert.match(cut, /cut off/); assert.match(broke, /interrupted/)
+    })
+  })()
+
   // ── A book's problems ─────────────────────────────────────────────────────
   const P = need(join(dir, 'js/problemMap.js'))
   const probs = ['p', 'q', 'r'].map(id => ({ id, title: 'Problem 1', text: 'x' }))
@@ -229,7 +259,7 @@ try {
         grant select on bza_public.books to anon, authenticated, service_role;
         insert into auth.users values ('${A}'), ('${B}'); insert into bza_public.books values (1, '${A}', 'On Memory');`)
       const run = f => psql(readFileSync(join(SETUP, f), 'utf8'))
-      ;['90_knowledge.sql', '91_knowledge_readings.sql', '92_knowledge_map.sql', '93_knowledge_queue.sql', '94_knowledge_across.sql', '95_knowledge_companion.sql', '95_knowledge_companion.sql', '96_companion_maps.sql', '96_companion_maps.sql'].forEach(run)
+      ;['90_knowledge.sql', '91_knowledge_readings.sql', '92_knowledge_map.sql', '93_knowledge_queue.sql', '94_knowledge_across.sql', '95_knowledge_companion.sql', '95_knowledge_companion.sql', '96_companion_maps.sql', '96_companion_maps.sql', '97_knowledge_own_links.sql', '97_knowledge_own_links.sql'].forEach(run)
 
       const evidence = { page: 2, offset: 5, hash: 'h', excerpt: 'we make it again' }
       const v = (statement, more = {}) => ({ statement, because: 'b', doubt: 'd', ...more })
@@ -300,6 +330,40 @@ try {
         assert.equal(as(A, 'select count(*) from bza_public.companion_maps'), '1')
         assert.equal(as(B, 'select count(*) from bza_public.companion_maps'), '0')
         refused(() => as(A, 'delete from bza_public.companion_maps'), /permission denied/)
+      })
+      test('a connection the reader draws is theirs, and outlives a suggestion taken back', () => {
+        const [x, y, theirs] = [id(501), id(502), id(503)]
+        psql(`insert into bza_public.knowledge_entities (id, user_id, kind, title, title_key) values ('${x}', '${A}', 'claim', 'X', 'x!'), ('${y}', '${A}', 'claim', 'Y', 'y!'), ('${theirs}', '${B}', 'claim', 'Z', 'z!')`)
+        const connect = (who, from, to, how = 'supports') => as(who, `select bza_public.knowledge_connect('${from}', '${to}', '${how}', ' because ')`)
+        const link = connect(A, x, y)
+        const row = () => psql(`select proposed_by, note from bza_public.knowledge_assertions where id = '${link}'`)
+        assert.equal(row(), 'reader|because')
+        refused(() => connect(A, x, y), /already on your map/)
+        refused(() => connect(A, x, x), /different idea/)
+        refused(() => connect(A, x, theirs), /not on your map/)
+        refused(() => connect(B, x, y), /not on your map/)
+        refused(() => connect(A, y, x, 'mentions'), /Unknown connection/)
+        // A reading suggests the same thing, and the reader accepts it.
+        const suggest = () => {
+          psql(`insert into bza_public.knowledge_ingestions (id, user_id, book_id, section_title, start_page, end_page, start_offset, content_hash, model, prompt_version) values ('${id(600)}', '${A}', 1, 's', 1, 1, 0, 'h', 'some-model', 'v') on conflict do nothing;
+            insert into bza_public.knowledge_proposals (id, user_id, ingestion_id, position, section, operation, payload, evidence, subject_key) values ('${id(601)}', '${A}', '${id(600)}', 1, 'connection', 'RELATE',
+              ${j({ predicate: 'supports', from: { entity: x, title: 'X' }, to: { entity: y, title: 'Y' } })}, ${j([{ page: 1, offset: 1, hash: 'h', excerpt: 'e' }])}, 'k') on conflict do nothing`)
+          as(A, `select bza_public.knowledge_accept(array['${id(601)}']::uuid[])`)
+        }
+        suggest()
+        assert.equal(row(), 'reader|because')
+        as(A, `select bza_public.knowledge_undo(array['${id(601)}']::uuid[])`)
+        assert.equal(row(), 'reader|because', 'still theirs')
+        // Removing theirs leaves what a passage also says, and then nothing.
+        suggest()
+        as(B, `select bza_public.knowledge_disconnect('${link}')`)
+        assert.equal(row(), 'reader|because')
+        as(A, `select bza_public.knowledge_disconnect('${link}')`)
+        assert.equal(row(), 'some-model|')
+        as(A, `select bza_public.knowledge_undo(array['${id(601)}']::uuid[])`)
+        assert.equal(row(), '', 'a suggestion taken back goes, as before')
+        const again = psql(`select count(*) from bza_public.knowledge_entities where id in ('${x}', '${y}')`)
+        assert.equal(again, '0', 'and so do ideas nothing rests on, as before')
       })
       test('the notebook outlives the book', () => {
         const n = states()

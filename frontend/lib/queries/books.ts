@@ -385,10 +385,11 @@ export const booksQueries = {
   /**
    * Get book content from storage
    */
-  async getContent(filePath: string): Promise<string> {
-    const { data, error } = await supabase.storage
-      .from('books')
-      .download(filePath)
+  async getContent(filePath: string, fresh = false): Promise<string> {
+    const files = supabase.storage.from('books')
+    const { data, error } = await (fresh
+      ? files.download(filePath, { cacheNonce: String(Date.now()) }, { cache: 'no-store' })
+      : files.download(filePath))
 
     if (error) throw error
 
@@ -544,7 +545,8 @@ export const booksQueries = {
    * Returns the updated content string so the reader can update in-place.
    */
   async appendContent(bookId: number, filePath: string, newMarkdown: string, charPageLength = 2000): Promise<string> {
-    const existing = await this.getContent(filePath)
+    // A stored file may be cached for an hour, and adding to an old copy would drop the turns since.
+    const existing = await this.getContent(filePath, true)
     const updated = existing + newMarkdown
 
     const { error: uploadError } = await supabase.storage

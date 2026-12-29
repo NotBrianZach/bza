@@ -229,12 +229,27 @@ The companion also draws its own map of the reader's ideas (`companionMap.ts`,
 - **Code compares the two maps, not a model**: joined differently, only by it, only by the
   reader, joined the same. Ideas it was not shown are left out.
 - **Each drawing is kept.** The next one is shown its last, to keep or change.
-- **The reader's side is not purely theirs.** Connections start as a model's suggestion that
-  the reader accepted. So this compares two maps, and is not yet evidence of how a person
-  and a model organize ideas on their own. That needs a way to draw a connection yourself.
+- **Most of the reader's side may not be theirs.** Each of their connections is labelled as
+  drawn by them or as a suggestion they kept.
+- **What each drew without the other is counted apart**: connections the reader drew before
+  the companion's first map, how many of those pairs it joined too, and how many the same
+  way. Only those bear on how a person and a model organize ideas on their own. The ideas
+  themselves were still mostly a model's suggestions.
 
 Tried on ten invented ideas: 8 to 10 connections, about 10 seconds and a tenth of a cent.
 Apply 96 before deploying it.
+
+## Connections the reader draws
+
+"Connect to another idea", on any idea on the map (`supabase/setup/97_knowledge_own_links.sql`).
+They pick the idea, how it connects and which way round, and can say why. No passage is needed.
+
+- `proposed_by = 'reader'` marks it, and the librarian is told the reader drew it.
+- Taking back a suggestion never removes a connection they drew. Removing their own keeps it
+  as a suggestion's, if a passage they kept says the same.
+- One they drew as "depends on" counts in a learning path without a passage.
+
+Apply 97 before deploying it.
 
 ## What the practice tutor is told
 
@@ -265,8 +280,6 @@ cut 67 to 18. So the practice tutor on /learn is now claude-haiku-5.5. Other cal
 `/api/problem-set-chat` still default to gpt-4o-mini.
 
 ## Not built
-
-- Drawing a connection between two ideas yourself, without a suggestion.
 
 - Whether a local model is good enough at this has not been measured.
 

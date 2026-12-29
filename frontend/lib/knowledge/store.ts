@@ -42,7 +42,7 @@ export async function readerKnowledge(userId: string, message: string, bookId: n
     if (unfound) console.error('[knowledge] map not searched:', unfound.message)
     const ids = ((near ?? []) as { id: string; tier: number }[]).filter(n => n.tier <= 2).map(n => n.id)
     const read = () => supabase.from('knowledge_assertions')
-      .select(`id, predicate, note, subject:knowledge_entities!knowledge_assertions_subject_id_fkey(${ENTITY}), object:knowledge_entities!knowledge_assertions_object_id_fkey(${ENTITY}), evidence:knowledge_evidence(excerpt, page)`)
+      .select(`id, predicate, note, proposed_by, subject:knowledge_entities!knowledge_assertions_subject_id_fkey(${ENTITY}), object:knowledge_entities!knowledge_assertions_object_id_fkey(${ENTITY}), evidence:knowledge_evidence(excerpt, page)`)
       .eq('user_id', userId).order('created_at', { ascending: false })
     // Connections the reader made between books, nearest ideas first. Without them the map still stands.
     const across = supabase.from('knowledge_across_view').select('*').eq('user_id', userId).eq('status', 'kept').eq('supported', true)

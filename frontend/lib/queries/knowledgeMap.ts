@@ -23,6 +23,8 @@ export interface Link {
   id: string; predicate: string; note: string | null
   /** Whether the idea in the middle is the one the sentence starts with. */
   outward: boolean
+  /** Drawn by the reader, and not accepted from a suggestion. */
+  own: boolean
   other: { id: string; title: string; kind: EntityKind }
   passages: PassageRef[]
 }
@@ -65,21 +67,21 @@ export const mapQueries = {
     const concept = idea.canonical_concept_id
     const [edges, counted, alike] = await Promise.all([
       supabase.from('knowledge_assertions')
-        .select(`id, predicate, note, subject:knowledge_entities!knowledge_assertions_subject_id_fkey(${END}), object:knowledge_entities!knowledge_assertions_object_id_fkey(${END}), evidence:knowledge_evidence(id, proposal_id, book_id, page, excerpt, stale_at, book:books(title, deleted_at))`)
+        .select(`id, predicate, note, proposed_by, subject:knowledge_entities!knowledge_assertions_subject_id_fkey(${END}), object:knowledge_entities!knowledge_assertions_object_id_fkey(${END}), evidence:knowledge_evidence(id, proposal_id, book_id, page, excerpt, stale_at, book:books(title, deleted_at))`)
         .or(`subject_id.eq.${idea.id},object_id.eq.${idea.id}`).order('created_at', { ascending: false }).limit(201),
       concept ? supabase.from('knowledge_readings').select('evidence_id').eq('concept_id', concept).limit(1000) : null,
       concept ? supabase.from('knowledge_ideas').select('id, title').eq('canonical_concept_id', concept).neq('id', idea.id).limit(20) : null,
     ])
     check(edges.error); check(counted?.error ?? null); check(alike?.error ?? null)
     type End = Link['other']
-    type Row = { id: string; predicate: string; note: string | null; subject: End; object: End; evidence: {
+    type Row = { id: string; predicate: string; note: string | null; proposed_by: string; subject: End; object: End; evidence: {
       id: string; proposal_id: string | null; book_id: number | null; page: number | null; excerpt: string; stale_at: string | null
       book: { title: string; deleted_at: string | null } | null }[] }
     const rows = (edges.data ?? []) as unknown as Row[]
     const links = rows.slice(0, 200).map((r): Link => {
       const outward = r.subject.id === idea.id
       return {
-        id: r.id, predicate: r.predicate, note: r.note, outward, other: outward ? r.object : r.subject,
+        id: r.id, predicate: r.predicate, note: r.note, own: r.proposed_by === 'reader', outward, other: outward ? r.object : r.subject,
         passages: r.evidence.map(e => ({
           id: e.id, proposalId: e.proposal_id, page: e.page, excerpt: unmarked(e.excerpt), stale: !!e.stale_at,
           source: e.book?.title ?? null,
@@ -115,6 +117,14 @@ export const mapQueries = {
       const { error } = await supabase.rpc('knowledge_confirm_anchor', { p_proposal: p, p_concept: concept })
       check(error)
     }
+  },
+  async connect(from: string, to: string, predicate: string, note: string) {
+    const { error } = await supabase.rpc('knowledge_connect', { p_from: from, p_to: to, p_predicate: predicate, p_note: note })
+    check(error)
+  },
+  async disconnect(id: string) {
+    const { error } = await supabase.rpc('knowledge_disconnect', { p_id: id })
+    check(error)
   },
   async unlink(ideaId: string) {
     const { error } = await supabase.from('knowledge_entities').update({ canonical_concept_id: null }).eq('id', ideaId)

@@ -53,12 +53,12 @@ export async function GET(req: NextRequest) {
   const evidence = 'evidence:knowledge_evidence(id, book_id, page, char_offset, excerpt, stale_at, book:books(title, deleted_at))'
   try {
     const links = await supabase.from('knowledge_assertions')
-      .select(`id, subject:knowledge_entities!knowledge_assertions_subject_id_fkey(${END}, kind), object:knowledge_entities!knowledge_assertions_object_id_fkey(${END}), ${evidence}`)
+      .select(`id, proposed_by, subject:knowledge_entities!knowledge_assertions_subject_id_fkey(${END}, kind), object:knowledge_entities!knowledge_assertions_object_id_fkey(${END}), ${evidence}`)
       .eq('user_id', userId).eq('predicate', 'assumes').order('created_at').order('id').limit(1000)
     if (links.error) throw new Error(links.error.message)
-    // A book that assumes something is not an idea that depends on it.
-    const leans = ((links.data ?? []) as unknown as { subject: End & { kind: string }; object: End; evidence: Evidence[] }[])
-      .filter(l => l.subject.kind !== 'work' && l.evidence.some(stands))
+    // A book that assumes something is not an idea that depends on it. One the reader drew needs no passage.
+    const leans = ((links.data ?? []) as unknown as { proposed_by: string; subject: End & { kind: string }; object: End; evidence: Evidence[] }[])
+      .filter(l => l.subject.kind !== 'work' && (l.proposed_by === 'reader' || l.evidence.some(stands)))
       .map((l): Lean => ({
         from: l.subject.id, to: l.object.id, toTitle: l.object.title,
         fromConcept: l.subject.canonical_concept_id, toConcept: l.object.canonical_concept_id,

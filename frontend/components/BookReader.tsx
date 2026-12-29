@@ -3,6 +3,9 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { Book, Page } from '@/types'
 import { booksQueries, imageQueries } from '@/lib/queries'
+import { authedFetch } from '@/lib/authedFetch'
+import { answered, asked, readReply, turnsOf } from '@/lib/chatBook'
+import { getModelChoice } from '@/lib/persona'
 import { getBookContent, getLocalProgress, saveLocalProgress } from '@/lib/localStorage'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -95,6 +98,7 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
   const [chatInput, setChatInput] = useState('')
   const [chatSending, setChatSending] = useState(false)
   const [chatBookContent, setChatBookContent] = useState('')
+  const unsavedRef = useRef('') // turns shown but not stored yet
   const [mangaPageUrls, setMangaPageUrls] = useState<Record<number, string>>({})
   const [mangaOcrLoading, setMangaOcrLoading] = useState(false)
 
@@ -383,12 +387,12 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
     setScrollMode(true)
     // Load content independently of the main loadPage flow
     if (isAuthenticated && !chatBookContent) {
-      booksQueries.getContent(book.file_path)
+      booksQueries.getContent(book.file_path, true)
         .then(content => {
           contentCacheRef.current = content
           setChatBookContent(content)
         })
-        .catch(() => {})
+        .catch(() => setLoadError('This conversation could not be loaded. Check your connection and open it again.'))
     }
   }, [isChatBook, isAuthenticated])
 
@@ -399,6 +403,7 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
         if (content) {
           setFullContent(content)
           contentCacheRef.current = content
+          if (isChatBook) setChatBookContent(content)
           ingestContent(content)
         }
       })
@@ -648,43 +653,49 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
   const sendChatBookMessage = async () => {
     if (!chatInput.trim() || chatSending) return
     const msg = chatInput.trim()
+    const before = chatBookContent
     setChatInput('')
     setChatSending(true)
+    setLoadError(null)
     try {
       // Chat books paginate far longer than prose — a turn is not a page.
       const chatCharPageLength = book.char_page_length ?? 2000
       const existing = chatBookContent || contentCacheRef.current || fullContent || ''
 
-      // Use the simple API route — works for all users, no conversation setup needed
-      const res = await fetch('/api/problem-set-chat', {
+      const { model } = getModelChoice('chatBook')
+      const res = await authedFetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          problem: msg,
-          mode: 'solution',
-          instruction: `You are a helpful, conversational AI assistant. The conversation so far:\n\n${existing.slice(-4000)}\n\nRespond naturally and helpfully to the user's latest message. Use markdown for formatting.`,
-          bookTitle: book.title,
-        }),
+        body: JSON.stringify({ messages: [...turnsOf(existing), { role: 'user', content: msg }], model }),
       })
-      const data = await res.json()
-      if (data.error) throw new Error(data.error)
-      const aiReply = data.content || 'Sorry, I could not generate a response.'
+      if (!res.ok || !res.body) {
+        const data = await res.json().catch(() => ({})) as { error?: string }
+        throw new Error(data.error || 'No answer came. Try again.')
+      }
+      const aiReply = await readReply(res.body, sofar => setChatBookContent(existing + asked(msg) + `**Assistant:** ${sofar}`))
+      if (!aiReply.trim()) throw new Error('No answer came. Try again.')
 
-      const userBlock = `\n\n**You:** ${msg}\n\n`
-      const aiBlock = `**Assistant:** ${aiReply}\n\n---\n`
-      const newContent = userBlock + aiBlock
+      const newContent = asked(msg) + answered(aiReply)
       const updated = existing + newContent
 
       // Update display immediately (don't block on persistence)
       contentCacheRef.current = updated
       setChatBookContent(updated)
 
-      // Persist in background (non-blocking)
-      if (isAuthenticated) {
-        booksQueries.appendContent(book.id, book.file_path, newContent, chatCharPageLength).catch(() => {})
-      } else {
-        import('@/lib/localStorage').then(({ saveBookContent: save }) => save(book.id, updated)).catch(() => {})
-        setFullContent(updated)
+      // Saved before the next can be sent: two at once would each add to the same copy.
+      // What could not be saved goes with the next one.
+      unsavedRef.current += newContent
+      try {
+        if (isAuthenticated) {
+          await booksQueries.appendContent(book.id, book.file_path, unsavedRef.current, chatCharPageLength)
+        } else {
+          setFullContent(updated)
+          await (await import('@/lib/localStorage')).saveBookContent(book.id, updated)
+        }
+        unsavedRef.current = ''
+      } catch (e) {
+        console.error('Chat book save failed:', e)
+        setLoadError('That reply is not saved yet. It will be saved with your next message, so keep this page open.')
       }
 
       // Auto-scroll to bottom
@@ -695,6 +706,7 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
     } catch (err: any) {
       console.error('Chat book send failed:', err)
       setChatInput(msg) // restore the input so user can retry
+      setChatBookContent(before) // and take back a reply that stopped half way
       setLoadError(err?.message || 'Failed to send message')
     } finally {
       setChatSending(false)

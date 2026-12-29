@@ -187,10 +187,11 @@ test('the creator writes turns in the shape the reader appends in', () => {
   // continued conversation carries two conventions with the seam exactly
   // where the save happened.
   const READER = readFileSync(join(FRONTEND, 'components', 'BookReader.tsx'), 'utf8')
-  const readerUsesBold = /\*\*You:\*\*/.test(READER) && /\*\*Assistant:\*\*/.test(READER)
-  const creatorUsesBold = /\*\*You:\*\*/.test(CREATOR) && /\*\*Assistant:\*\*/.test(CREATOR)
-  assert(readerUsesBold, 'reader appends **You:** / **Assistant:**')
-  assert(creatorUsesBold, 'creator seeds the same way')
+  // One helper writes both now, so what is left to check is that both call it.
+  const SHARED = readFileSync(join(FRONTEND, 'lib', 'chatBook.ts'), 'utf8')
+  assert(/=> `\\n\\n\*\*You:\*\* /.test(SHARED) && /=> `\*\*Assistant:\*\* /.test(SHARED), 'the helper writes **You:** / **Assistant:**')
+  assert(/asked\(msg\) \+ answered\(aiReply\)/.test(READER), 'the reader appends with it')
+  assert(/markdown \+= asked\(msg\.content\)/.test(CREATOR) && /markdown \+= answered\(msg\.content\)/.test(CREATOR), 'the creator seeds with it')
   assert(!/## You\\n/.test(CREATOR), 'and no longer uses ## headings')
 })
 

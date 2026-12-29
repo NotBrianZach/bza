@@ -9,6 +9,7 @@ export interface MapEntity {
 export interface MapRow {
   predicate: string
   note: string | null
+  proposed_by?: string
   subject: MapEntity
   object: MapEntity
   evidence: { excerpt: string; page: number | null }[]
@@ -32,7 +33,7 @@ export function renderKnowledge(rows: MapRow[], message: string, bookId: number 
     const e = r.evidence[0]
     const where = e ? ` [${e.page ? `p. ${e.page}: ` : ''}"${e.excerpt.slice(0, 160)}"]` : ''
     const about = r.object.description && r.subject.kind === 'work' ? ` — ${r.object.description.slice(0, 160)}` : r.note ? ` — ${r.note.slice(0, 200)}` : ''
-    return `- "${r.subject.title}"${view(r.subject)} ${PREDICATE_WORDS[r.predicate] ?? r.predicate} "${r.object.title}"${view(r.object)}${about}${where}`
+    return `- "${r.subject.title}"${view(r.subject)} ${PREDICATE_WORDS[r.predicate] ?? r.predicate} "${r.object.title}"${view(r.object)}${about}${r.proposed_by === 'reader' ? ' (the reader drew this connection themselves)' : ''}${where}`
   }
   return `THE READER'S OWN MAP: ideas they chose to keep from what they read, with the words they came from${
     rows.length > chosen.length ? ` (${chosen.length} of ${rows.length}, nearest to this message)` : ''}.

@@ -9,6 +9,7 @@ import type { Connections } from '@/lib/knowledge/connections'
 import { acrossQueries } from '@/lib/queries/knowledgeAcross'
 import type { AcrossCard } from '@/lib/knowledge/across'
 import Across from './AcrossCards'
+import Connect from './Connect'
 import Neighbours from './Neighbours'
 
 type Around = Awaited<ReturnType<typeof mapQueries.around>>
@@ -59,7 +60,7 @@ export default function IdeaDetail({ id, onOpen, onChanged }: { id: string; onOp
   const groups = new Map<string, Link[]>()
   for (const l of around?.links ?? []) {
     const names = by === 'relation' ? [l.other.kind === 'work' ? 'Where you read it' : 'Connected ideas']
-      : [...new Set(l.passages.map(p => p.source ?? 'A book you no longer have'))]
+      : l.passages.length ? [...new Set(l.passages.map(p => p.source ?? 'A book you no longer have'))] : ['Drawn by you']
     for (const n of names) groups.set(n, [...(groups.get(n) ?? []), l])
   }
 
@@ -106,6 +107,8 @@ export default function IdeaDetail({ id, onOpen, onChanged }: { id: string; onOp
         </section>
       )}
 
+      <Connect idea={idea} onDone={async () => { await load(); onChanged() }} />
+
       {around && (
         <section aria-label="Connections">
           <Neighbours title={idea.title} links={around.links} picked={picked} onPick={setPicked} />
@@ -125,10 +128,11 @@ export default function IdeaDetail({ id, onOpen, onChanged }: { id: string; onOp
                       const opened = e.currentTarget.open
                       setPicked(p => (opened ? l.id : p === l.id ? null : p))
                     }}>
-                      <summary className="cursor-pointer px-2 py-1.5 text-sm">{say(l)}</summary>
+                      <summary className="cursor-pointer px-2 py-1.5 text-sm">{say(l)}{l.own && <span className="text-xs text-gray-500 dark:text-gray-400"> · yours</span>}</summary>
                       <div className="space-y-2 px-2 pb-3 text-sm">
                         {l.note && <p>{l.note}</p>}
                         <Passages list={l.passages} onTakeBack={busy ? undefined : p => act(() => knowledgeQueries.undo([p.proposalId!]))} />
+                        {l.own && <p className="text-xs text-gray-500 dark:text-gray-400">You drew this. <button type="button" disabled={busy} className="underline disabled:opacity-50" onClick={() => act(() => mapQueries.disconnect(l.id))}>Remove it</button></p>}
                         {l.other.kind !== 'work' && l.other.kind !== 'activity' && (
                           <button type="button" className={link} onClick={() => onOpen(l.other.id)}>Go to {l.other.title}</button>
                         )}

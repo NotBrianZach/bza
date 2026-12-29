@@ -9,6 +9,7 @@ import { booksQueries } from '@/lib/queries'
 import { maybeAutoCover } from '@/lib/queries/images'
 import { MODEL_DEFAULTS, getModelChoice, setModelChoice } from '@/lib/persona'
 import { supabase } from '@/lib/supabase'
+import { answered, asked } from '@/lib/chatBook'
 import { saveLocalBook, saveBookContent } from '@/lib/localStorage'
 
 interface ChatMsg {
@@ -163,9 +164,9 @@ export function ChatBookCreator({ useLocalStorage, onSuccess }: { useLocalStorag
 
       for (const msg of messages) {
         if (msg.role === 'user') {
-          markdown += `\n\n**You:** ${msg.content}\n\n`
+          markdown += asked(msg.content)
         } else {
-          markdown += `**Assistant:** ${msg.content}\n\n---\n`
+          markdown += answered(msg.content)
         }
       }
 
