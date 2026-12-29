@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transfer Lab · BZA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101c22;color:#f5f1df;font:16px/1.5 system-ui}main{max-width:1180px;margin:auto;padding:28px 4vw}
+header,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+header{border-bottom:1px solid #405057;padding-bottom:18px}a,small,label,.tag{color:#83e0c5}a{text-decoration:none}
+h1,h2,p{margin:0 0 14px}h1{font:normal clamp(38px,5vw,62px) Georgia;margin:28px 0 8px}h2{font:normal 26px Georgia}
+small,.tag{font:12px monospace;letter-spacing:1px;text-transform:uppercase}p,summary{color:#bdcbd0}summary{cursor:pointer}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;margin-top:28px;align-items:start}
+section,aside{background:#192a32;border:1px solid #344953;border-radius:16px;padding:23px;margin-bottom:18px;min-width:0;overflow-wrap:anywhere}
+button,.btn,select,input,textarea{border:1px solid #48616a;border-radius:9px;font:inherit;background:#122129;color:inherit;padding:9px 14px;max-width:100%;cursor:pointer}
+button:hover,.btn:hover{border-color:#83e0c5}.primary{background:#9ce5c8;color:#0f3028;font-weight:600}
+textarea,input{cursor:text;width:100%;margin:10px 0}button:disabled{opacity:.5}button:focus-visible{outline:2px solid #ffcf87}
+progress{width:100%;height:9px;accent-color:#83e0c5;margin:9px 0}
+article{padding:16px 0;border-top:1px solid #344953}article:last-child{padding-bottom:0}
+code{color:#f6cc8a;font-size:14px}.gold,#feedback{color:#ffcf87}#error{color:#ffbba6}#feedback{margin-top:12px}
+.tiles{display:flex;gap:7px;margin:8px 0 16px}.tile{flex:1;background:#11222b;text-align:center;border-radius:10px;padding:12px;color:#9ce5c8;font-size:23px}
+.tile:nth-child(2){color:#ffcf87}.tile:nth-child(3){color:#c7b1ef}
+.muted{font-size:14px;color:#b2c1c8}#moves button{margin:3px;font-size:14px}#lesson{white-space:pre-wrap;color:#fbdaab}
+[hidden]{display:none!important}@media(max-width:790px){.grid{grid-template-columns:1fr}section,aside{padding:17px}}
+</style>
+<main>
+<header><a id="back" href="/learn">← BZA / LEARN</a><small id="state">Transfer Lab</small></header>
+<h1>Transfer Lab</h1><p>Discover a rule. Teach it to another learner. See where it breaks.</p>
+<aside id="offline" hidden>
+<h2>Connect your workstation</h2>
+<p>Run <code>nix run .#lab -- serve</code> from your BZA checkout. Open the local dashboard for live experiments and interactive practice, or load a snapshot here. Files stay in this tab.</p>
+<div class="row"><a class="btn primary" href="http://127.0.0.1:8765/">Open local lab ↗</a><label>Load snapshot <input type="file" accept=".json" id="file"></label></div>
+<code>nix run .#lab -- snapshot &gt; progress.json</code>
+</aside>
+<div id="error" role="alert"></div>
+<div class="grid">
+<div>
+<section id="practice">
+<div class="row"><small>01 / Practice</small><span id="position" class="muted"></span></div>
+<h2>Exchange workshop</h2>
+<div id="setup">
+<p>Turn resources into other resources. Find out which inventories you can reach, then write a rule for the next learner.</p>
+<select id="env" aria-label="Dataset"><option value="exchange">Exchange</option><option value="leg_counting">Reasoning Gym · Leg counting (optional)</option></select>
+<p></p><button id="start" class="primary">Start practice</button> <button id="resume" hidden>Resume</button>
+</div>
+<div id="board" hidden>
+<p id="lesson"></p><p id="question"></p>
+<div id="sim"><small>Current inventory</small><div id="stock" class="tiles"></div>
+<small>Target</small><div id="target" class="tiles"></div><div id="moves"></div>
+<p class="muted">Try a trade above. Each question starts from the original inventory.</p></div>
+<div id="choices"><button class="primary" id="yes">Reachable</button> <button id="no">Impossible</button></div>
+<form id="number" hidden><input required aria-label="Numeric answer" placeholder="Your answer"><button>Check answer</button></form>
+<div id="feedback" role="status"></div><button id="next" hidden>Next puzzle →</button> <button id="exit">Leave</button>
+</div>
+</section>
+<section id="write">
+<small>02 / Invent</small><h2>Teach a shortcut</h2>
+<form id="teacher"><textarea rows="4" required maxlength="1400" placeholder="Describe the trick, when it works and a case that breaks it." aria-label="Lesson"></textarea>
+<button>Save to local shelf</button></form>
+</section>
+<section><h2>Lesson shelf</h2><div id="cards">No proposals loaded.</div></section>
+</div>
+<section><div class="row"><h2>Learner activity</h2><small id="count"></small></div>
+<p class="muted">Human and model sessions share the same verifier. Trial scores unlock after every arm finishes.</p>
+<div id="runs">Waiting for a snapshot.</div>
+<details><summary>Reading a trial</summary>
+<p>Ø has no lesson. E uses a worked example, M the candidate, H an authored rule and A the edited candidate. Transfer is M minus E on new rule structures. A negative gate result flags trouble with irreversible trades.</p></details>
+</section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const local=location.pathname==='/' && ['127.0.0.1','localhost'].includes(location.hostname)
+let item, inventory, began, last='', active=false
+const el=(tag,text,cls='')=>{const n=document.createElement(tag); n.textContent=text;n.className=cls;return n}
+const pct=x=>(100*x).toFixed(1)+'%'
+const pp=x=>(x>0?'+':'')+(100*x).toFixed(1)+' pp'
+async function api(name,body){
+ const res=await fetch('/api/'+name,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+ const data=await res.json()
+ if(!res.ok)throw Error(data.error||'Request failed')
+ return data
+}
+function error(e){$('error').textContent=e.message}
+function draw(data){
+ const json=JSON.stringify(data)
+ if(json===last)return
+ $('count').textContent=data.runs.length+' recent'
+ $('runs').replaceChildren();$('cards').replaceChildren()
+ if(!data.runs.length)$('runs').append(el('p','Start a practice session or run a model from the terminal.'))
+ if(!data.cards.length)$('cards').append(el('p','No lessons yet.'))
+ for(const r of data.runs){
+  const a=el('article',''), total=Object.keys(r.counts).length*r.size
+  const done=Object.values(r.counts).reduce((x,y)=>x+y,0)
+  const bar=el('progress','');bar.max=total;bar.value=done
+  a.append(el('small',r.phase+' / '+r.env),el('div',r.learner+' · '+done+' / '+total),bar)
+  if(r.transfer){
+   const t=r.transfer
+   a.append(el('div','Structural transfer  '+pp(t.delta),'gold'),el('p',t.wins+' gains · '+t.losses+' losses · gate '+pp(t.slices.gate),'muted'))
+  }
+  for(const [k,v] of Object.entries(r.counts))a.append(el('div',k+'  ·  '+(k in r.scores?pct(r.scores[k]):v+' / '+r.size),'muted'))
+  if(r.skills){
+   for(const [k,v] of Object.entries(r.skills)) a.append(el('div',k+' · '+pct(v.accuracy)+' over '+v.n,'muted'))
+   if(r.paired)a.append(el('small','Same set as '+r.paired.slice(0,8)))
+   if(local && r.learner!=='Human'){
+    const b=el('button','Play this same set')
+    b.onclick=async()=>{try{show(await api('mirror',{id:r.id}))}catch(e){error(e)}}
+    a.append(el('p',''),b,el('p',''))
+   }
+  }
+  a.append(el('code',r.id));$('runs').append(a)
+ }
+ for(const c of data.cards){
+  const a=el('article','');a.append(el('small',c.author),el('p',c.body),el('code',c.id))
+  if(local){
+   const b=el('button','Try lesson');b.onclick=()=>start(c.id);a.append(el('p',''),b)
+  }
+  $('cards').append(a)
+ }
+ last=json
+}
+function tiles(id,x){$(id).replaceChildren(...x.map((v,i)=>el('div','ABCD'[i]+' '+v,'tile')))}
+function simulate(){
+ tiles('stock',inventory);tiles('target',item.target);$('moves').replaceChildren()
+ const side=(m,sign)=>m.map((v,i)=>v*sign>0?Math.abs(v)+'ABCD'[i]:'').filter(Boolean).join(' + ')
+ for(const m of item.moves){
+  const b=el('button',side(m,-1)+' → '+side(m,1))
+  const next=m.map((v,i)=>v+inventory[i]);b.disabled=next.some(x=>x<0)
+  b.onclick=()=>{inventory=next;simulate()};$('moves').append(b)
+ }
+ const reset=el('button','Reset');reset.onclick=()=>{inventory=item.start;simulate()};$('moves').append(reset)
+}
+function show(x){
+ if(x.done){localStorage.removeItem('practice');location.reload();return}
+ item=x;began=Date.now();localStorage.practice=x.id
+ $('setup').hidden=true;$('board').hidden=false;$('next').hidden=true
+ $('position').textContent=(x.idx+1)+' / '+x.total
+ $('question').textContent=x.binary?'Can you reach the target exactly without going negative?':x.question
+ $('lesson').textContent=x.lesson;$('feedback').textContent=''
+ $('sim').hidden=$('choices').hidden=!x.binary;$('number').hidden=x.binary;$('number').reset()
+ if(x.binary){inventory=x.start;simulate()}
+ $('practice').scrollIntoView({block:'nearest'})
+}
+async function start(card){try{show(await api('start',{env:card?'exchange':$('env').value,card}))}catch(e){error(e)}}
+async function next(){try{show(await api('observe',{id:localStorage.practice}))}catch(e){error(e)}}
+async function answer(answer){
+ if(active)return
+ active=true
+ try{
+  const r=await api('submit',{id:item.id,idx:item.idx,answer,elapsed:(Date.now()-began)/1000})
+  $('feedback').textContent=(r.score===1?'Correct. ':'Answer: '+r.answer+'. ')+(r.steps!=null?'Shortest path: '+r.steps+' trades.':'')
+  $('choices').hidden=$('number').hidden=true;$('next').hidden=false;await poll()
+ }catch(e){error(e)}finally{active=false}
+}
+async function poll(){
+ try{draw(await api('dashboard'));$('state').textContent='● Local · live'}catch(e){$('state').textContent='Disconnected · retrying'}
+}
+if(local){
+ $('back').textContent='BZA / LOCAL';$('back').href='/'
+ $('resume').hidden=!localStorage.practice;$('next').onclick=$('resume').onclick=next
+ $('start').onclick=()=>start();$('exit').onclick=()=>location.reload()
+ $('yes').onclick=()=>answer('yes');$('no').onclick=()=>answer('no')
+ $('number').onsubmit=e=>{e.preventDefault();answer(e.target.elements[0].value)}
+ $('teacher').onsubmit=async e=>{e.preventDefault();try{await api('propose',{body:e.target.elements[0].value});$('teacher').reset();await poll()}catch(err){error(err)}}
+ poll();setInterval(poll,2500)
+}else{
+ $('practice').hidden=$('write').hidden=true;$('offline').hidden=false
+ $('file').onchange=async e=>{try{draw(JSON.parse(await e.target.files[0].text()));$('state').textContent='Offline snapshot'}catch(err){error(err)}}
+}
+</script>
+</html>

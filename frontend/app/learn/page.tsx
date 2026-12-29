@@ -840,6 +840,9 @@ export default function LearnPage() {
             <h1 className='text-base font-semibold'>{TRAVERSAL_GAME.name}</h1>
             <p className='truncate text-xs text-gray-500'>{TRAVERSAL_GAME.tagline}</p>
           </div>
+          <a className='shrink-0 rounded border border-teal-600 px-2 py-1 text-xs text-teal-400' href='/transfer-lab.html'>
+            Transfer Lab
+          </a>
           {/* The subject picker used to sit here, unlabelled, beside the theme
               toggle — a bare dropdown in the corner with an `sr-only` label,
               which gave a sighted learner no way to tell what it changed. It
