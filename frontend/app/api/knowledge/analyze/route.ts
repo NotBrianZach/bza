@@ -5,7 +5,7 @@ import { analyzeSection, IngestError } from '@/lib/knowledge/ingest'
 /**
  * Read the chapter a page is in, and propose what to keep from it.
  *
- * POST { bookId, page, again? } → one JSON object per line:
+ * POST { bookId, page, again?: true | 'links' } → one JSON object per line:
  *   {type:'status',text} … then {type:'done',ingestionId} or {type:'error',error}
  *
  * Nothing here adds to the reader's map. Proposals are written as `pending`, and
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
       const send = (e: object) => { try { controller.enqueue(encoder.encode(JSON.stringify(e) + '\n')) } catch {} }
       try {
         const done = await analyzeSection({
-          userId, bookId, page, again: body?.again === true, onStatus: text => send({ type: 'status', text }),
+          userId, bookId, page, again: body?.again === 'links' ? 'links' : body?.again === true, onStatus: text => send({ type: 'status', text }),
         })
         send({ type: 'done', ...done })
       } catch (e) {

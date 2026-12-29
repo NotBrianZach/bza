@@ -47,6 +47,9 @@ export async function checkQuota(userId: string): Promise<string | null> {
   } catch { return null } // fail open
 }
 
+/** What a reader is charged for each dollar a call cost. */
+export const MARKUP = 2.0
+
 /**
  * Log API cost for quota tracking.
  *
@@ -142,7 +145,7 @@ export async function logUsage(
       input_tokens: tokens?.input ?? 0,
       output_tokens: tokens?.output ?? 0,
       base_cost: baseCost,
-      markup_multiplier: 2.0,
+      markup_multiplier: MARKUP,
       // Into the existing `request_metadata` jsonb rather than new columns: cache
       // and reasoning counts are provider-specific and not every provider reports
       // them, so columns that are null for most rows would be worse than keys

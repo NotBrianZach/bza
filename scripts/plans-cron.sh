@@ -61,6 +61,27 @@ if [ -z "$SECRET" ]; then
   exit 1
 fi
 
+# ── Chapters queued for "Analyze the rest of this book" ───────────────────
+#
+# Here rather than on a timer of its own because the reason is the same and the
+# timer is already installed. Three side by side, one chapter a request, and no
+# new one after 45s so the next tick, and its plans, are not held up for long. A
+# chapter that is cut off is picked up again and pays only for what is missing.
+# Its failures are printed and never stop the plans below.
+read_chapters() {
+  local until=$((SECONDS + 45)) out
+  while [ "$SECONDS" -lt "$until" ]; do
+    out="$(curl -sS -X POST "$URL/api/knowledge/cron" -H "x-plans-cron: $SECRET" --max-time 280 -w ' %{http_code}' 2>&1)" || true
+    case "$out" in
+      *'"ran":0'*' 200') return 0 ;;
+      *' 200') echo "$(date -Is) chapter $out" ;;
+      *) echo "chapter failed: $out" >&2; return 0 ;;
+    esac
+  done
+}
+for _ in 1 2 3; do read_chapters & done
+trap wait EXIT
+
 RESPONSE="$(curl -sS -X POST "$URL/api/plans/cron" \
   -H "x-plans-cron: $SECRET" \
   -H 'Content-Type: application/json' \

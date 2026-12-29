@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Loader2, MessageCircle, Pencil, RotateCcw, Sparkles, X } from 'lucide-react'
 import { knowledgeQueries, type Namesake } from '@/lib/queries/knowledge'
-import { gameLinks, teaches, type BookChapter } from '@/lib/knowledge/connections'
+import { gameLinks, teaches, unmarked, type BookChapter } from '@/lib/knowledge/connections'
 import {
   PREDICATE_WORDS, type EndRef, type Ingestion, type Operation, type Proposal, type ReviewSection, type Stance,
 } from '@/lib/knowledge/types'
 import { sectionAt, type Section } from '@/lib/knowledge/sections'
+import BookQueue from './BookQueue'
 
 /**
  * "Analyze this chapter", and what came of it.
@@ -42,7 +43,13 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
   onNavigate?: (page: number) => void
   onDiscuss: (prompt: string) => void
 }) {
-  const section = sectionAt(sections, currentPage)
+  // A jump lands near a page and not always on it, which at the start of a chapter
+  // can be the end of the one before. One picked from the list stays until they leave it.
+  const [picked, setPicked] = useState<number | null>(null)
+  const chosen = picked === null ? null : sectionAt(sections, picked)
+  const near = !!chosen && currentPage >= chosen.startPage - 3 && currentPage <= chosen.endPage + 1
+  useEffect(() => { if (picked !== null && !near) setPicked(null) }, [picked, near])
+  const section = near ? chosen : sectionAt(sections, currentPage)
   const start = section?.start ?? null
   const [ingestion, setIngestion] = useState<Ingestion | null>(null)
   const [proposals, setProposals] = useState<Proposal[]>([])
@@ -92,7 +99,7 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
     return () => clearInterval(t)
   }, [elsewhere, load])
 
-  const analyze = async (again = false) => {
+  const analyze = async (again: boolean | 'links' = false) => {
     if (!section) return
     const mine = section.start
     setError(null)
@@ -233,11 +240,18 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
           })}
           <Chapters chapters={chapters} current={section.start} />
           {kept.length > 0 && <a href="/knowledge" className="block text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">See your whole map</a>}
-          <button disabled={busy || !!status} onClick={() => analyze(true)} className={quiet} title="Reads it afresh. What you kept stays.">
-            <RotateCcw size={12} /> Analyze again
-          </button>
+          <div className="-ml-1 flex flex-wrap">
+            <button disabled={busy || !!status} onClick={() => analyze('links')} className={quiet} title="Keeps the ideas found here and compares them with your map as it is now.">
+              <RotateCcw size={12} /> Compare with my map again
+            </button>
+            <button disabled={busy || !!status} onClick={() => analyze(true)} className={quiet} title="Reads it afresh. What you kept stays.">
+              <RotateCcw size={12} /> Analyze again
+            </button>
+          </div>
         </>
       )}
+
+      {sections.length > 1 && <BookQueue key={bookId} bookId={bookId} onOpen={page => { setPicked(page); onNavigate?.(page) }} onRead={load} />}
     </div>
   )
 }
@@ -380,7 +394,7 @@ function Card({ p, busy, from, to, needs, blockedBy, concept, namesake, waitsFor
           {p.rationale && <p className="mt-1 text-sm leading-relaxed text-gray-700 dark:text-gray-300">{p.rationale}</p>}
           {p.evidence.map((e, i) => (
             <blockquote key={i} className="mt-2 border-l-2 border-gray-300 dark:border-gray-600 pl-2.5 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-              {e.excerpt}{' '}
+              {unmarked(e.excerpt)}{' '}
               <button onClick={() => onNavigate?.(e.page)} className="font-medium text-blue-600 dark:text-blue-400 hover:underline">p. {e.page}</button>
             </blockquote>
           ))}

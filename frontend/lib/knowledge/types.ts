@@ -70,3 +70,31 @@ export const PREDICATE_WORDS: Record<string, string> = {
 }
 
 export const titleKey = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase()
+
+/** A book being read chapter by chapter. Money is what the reader is charged, in dollars. */
+export interface Batch {
+  id: string
+  provider: 'cloud' | 'local'
+  budget: number | null
+  state: 'active' | 'paused' | 'cancelled' | 'done'
+  note: string | null
+  updated_at: string
+}
+export interface BatchItem {
+  id: string
+  section_title: string
+  start_page: number
+  state: 'queued' | 'running' | 'ready' | 'failed' | 'cancelled'
+  attempt: number
+  next_try_at: string
+  spent: number
+  error: string | null
+}
+export interface BookQueueState {
+  batch: Batch | null
+  items: BatchItem[]
+  /** The reader's own computer, if it has been set up. */
+  worker: { model: string | null; last_seen_at: string | null } | null
+  /** What has not been read. Only when asked for, as the whole text has to be opened. */
+  left?: { chapters: number; characters: number }
+}

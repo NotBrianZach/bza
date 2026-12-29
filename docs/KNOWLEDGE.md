@@ -32,9 +32,13 @@ Every idea must quote the text. The quotation is looked up in the book, and what
 is stored is the book's own words there. No match, no idea.
 
 One reading is keyed on the text, the model and `PROMPT_VERSION`. Asking twice
-costs nothing; "Analyze again" is a deliberate new run. Pass 1 is saved, so a
-reading that is cut off resumes. A chapter took 24 outside requests when measured;
-a Worker is stopped at 50.
+costs nothing; "Analyze again" is a deliberate new run. "Compare with my map again"
+is one that keeps pass 1. By count a chapter makes about 25 outside requests, and 40
+if every call is retried; a Worker is stopped at 50.
+
+Every reply is saved under a digest of its prompt until the reading is published. A
+reading that was cut off runs again from the top and pays only for what is missing.
+If the map changed meanwhile, the comparing prompt is a different one and is asked again.
 
 ## Measured, 2026-12-27
 
@@ -69,7 +73,7 @@ offers the games. `lib/knowledge/connections.ts` joins the game registry to the
   longer offered. A changed text is only noticed when someone opens it.
 - Reading, keeping and playing never change strength.
 
-`tests/knowledge-db.mjs` runs 90 to 92 on a throwaway Postgres with two readers.
+`tests/knowledge-db.mjs` runs 90 to 93 on a throwaway Postgres with two readers.
 Apply 91 before deploying code that uses it.
 
 ## The map itself
@@ -92,12 +96,52 @@ are listed apart. `supabase/setup/92_knowledge_map.sql` holds what it needs.
 Apply 92 before deploying: reading a chapter calls `knowledge_candidates()`. It
 replaces `knowledge_accept` from 90, so run it again after ever re-running 90.
 
+## The rest of a book
+
+"Analyze the rest of it" says how many chapters are left and about what they cost,
+and where the text will go. Nothing is sent until the reader starts it.
+`lib/knowledge/queue.ts` calls the rules in `supabase/setup/93_knowledge_queue.sql`.
+
+- **One chapter at a time**, taken on a five-minute lease that each saved reply
+  extends. Whoever took it last holds the only token that works, so a run thought to
+  be dead can finish and change nothing. `knowledge_publish()` writes the suggestions
+  and "ready" together, and asked twice says ready twice.
+- **Chapters are kept by offset and digest**, not by page. If the text changed since,
+  the chapter fails and says so, before anything is paid for.
+- **Money.** A chapter does not start unless twice its usual cost still fits the
+  reader's limit, counting those being read. So a costly one can still go a little
+  over. The estimate is only ever an estimate; what is charged is what the provider
+  reported. The monthly limit is checked before each chapter, on every tier.
+- **Pause** lets chapters being read finish. **Stop** ends them at the next question;
+  one already asked is still charged. Three failures, spaced out, and it is said to
+  have failed.
+- **What drives it** is `scripts/plans-cron.sh`, every minute, three side by side.
+  A book of 40 chapters takes about a quarter of an hour. Without the timer it waits forever.
+
+### On the reader's own computer
+
+`public/knowledge-worker.mjs` asks the site for questions, puts them to any
+OpenAI-compatible model server, and sends back the answers. Its key can do only that,
+for one reader; the site keeps a digest of it. The passages for one question are all
+it is sent. Quotations are looked up and ideas saved on the server, and an answer to a
+question that was not asked is ignored.
+
+A chapter queued this way never goes to an online model, in any of the three passes.
+**What the reader then keeps does**: it is on their map, which the librarian and later
+online readings are shown. The button says so.
+
+`tests/knowledge-queue.mjs` stops a reading at every stage and checks nothing is
+published twice or paid for twice. Apply 93 before deploying: even a single chapter
+is now published through it.
+
 ## Not built
+
+- Whether a local model is good enough at this has not been measured.
 
 - Embeddings for finding related ideas. Up to 120 are shown to the model whole;
   past that they are chosen by shared words.
 - `SPLIT` and `MERGE` as model proposals. The reader can merge.
-- Comparing two readings, and reading a whole book.
+- Comparing two readings of one chapter.
 - Merging or splitting ideas already on the map. "Merge" on a card adds a name.
 - Reader settings for what the librarian and the models may be sent.
 - Curriculum, RPG regions, synthesis across subjects, mechanics, and projecting

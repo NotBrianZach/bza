@@ -2,7 +2,7 @@ import { supabase } from '@/lib/supabase'
 import { authedFetch } from '@/lib/authedFetch'
 import type { BookChapter, Connections } from '@/lib/knowledge/connections'
 import type { Kept } from '@/lib/knowledge/locate'
-import { titleKey, type Ingestion, type Operation, type Proposal, type ProposalPayload, type Stance } from '@/lib/knowledge/types'
+import { titleKey, type Batch, type BookQueueState, type Ingestion, type Operation, type Proposal, type ProposalPayload, type Stance } from '@/lib/knowledge/types'
 
 /** Reviewing what was found in a chapter. RLS scopes every call to its reader. */
 
@@ -11,6 +11,15 @@ const PROPOSAL = 'id, position, section, operation, payload, evidence, rationale
 
 const fail = (what: string, error: { message: string } | null) => {
   if (error) throw new Error(error.message || what)
+}
+
+async function call<T>(url: string, method = 'GET', body?: object): Promise<T> {
+  const res = await authedFetch(url, {
+    method, ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
+  })
+  const data = await res.json().catch(() => ({})) as T & { error?: string }
+  if (!res.ok) throw new Error(data.error || 'Something went wrong. Try again.')
+  return data
 }
 
 export interface Namesake { title: string; description: string | null }
@@ -121,8 +130,17 @@ export const knowledgeQueries = {
     return (data ?? []) as { id: string; title: string; kind: string }[]
   },
 
+  // ── The rest of a book ────────────────────────────────────────────────────
+  queue: (bookId: number, plan = false) => call<BookQueueState>(`/api/knowledge/batches?book=${bookId}${plan ? '&plan=1' : ''}`),
+  startQueue: (body: { bookId: number; provider: Batch['provider']; budget?: number }) => call('/api/knowledge/batches', 'POST', body),
+  changeQueue: (batch: string, action: 'pause' | 'resume' | 'retry' | 'cancel', budget?: number) =>
+    call('/api/knowledge/batches', 'PATCH', { batch, action, budget }),
+  /** A key for the reader's own computer. Shown once. */
+  workerKey: async () => (await call<{ token: string }>('/api/knowledge/worker', 'PUT')).token,
+  forgetWorker: () => call('/api/knowledge/worker', 'DELETE'),
+
   /** Read a chapter. Resolves when it is ready to review. */
-  async analyze(body: { bookId: number; page: number; again?: boolean }, onStatus: (text: string) => void): Promise<void> {
+  async analyze(body: { bookId: number; page: number; again?: boolean | 'links' }, onStatus: (text: string) => void): Promise<void> {
     const res = await authedFetch('/api/knowledge/analyze', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     })
