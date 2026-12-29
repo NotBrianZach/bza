@@ -1,5 +1,6 @@
 'use client'
 
+import HomeGraphs from '@/components/knowledge/HomeGraphs'
 import { useEffect, useRef, useState } from 'react'
 import { timeAgo } from '@/lib/timeAgo'
 import { useRouter } from 'next/navigation'
@@ -1662,6 +1663,8 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
             </div>
           </div>
         )}
+
+        <HomeGraphs key={userEmail ?? "public"} signedIn={isAuthenticated === true} />
 
         {/* Read / Play / Learn, as an accordion.
 
