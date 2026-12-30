@@ -317,7 +317,9 @@ export async function logProviderCall(
   // id and the request may have used an alias. See costFor.
   const { usd, basis } = await costFor(usage, data?.model ?? meta.model)
   if (userId) {
-    await logUsage(userId, usd, meta, {
+    // A "latest" name says nothing later about which model answered, so the row gets the real one.
+    const model = meta.model.startsWith('~') && typeof data?.model === 'string' ? data.model : meta.model
+    await logUsage(userId, usd, { ...meta, model }, {
       input: usage.input,
       output: usage.output,
       cacheRead: usage.cacheRead,
