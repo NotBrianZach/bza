@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { getUserFromToken, checkQuota, logUsage } from '@/lib/apiQuota'
+import { logUnitCall } from '@/lib/apiCost'
 import { serverData } from '@/lib/supabaseSchema'
 
 function db() {
@@ -70,7 +71,6 @@ export async function POST(req: NextRequest) {
         if (text) {
           extracted = { problems: [{ title: 'Captured', text }] }
           modelUsed = 'mathpix'
-          costUsd = 0.004
         }
       }
     } catch {}
@@ -112,11 +112,11 @@ export async function POST(req: NextRequest) {
     costUsd = 0.005
   }
 
-  await logUsage(userId, costUsd, {
-    model: modelUsed,
-    endpoint: 'site-extract',
-    provider: modelUsed === 'mathpix' ? 'mathpix' : undefined,
-  })
+  if (modelUsed === 'mathpix') {
+    costUsd = (await logUnitCall(userId, 'mathpixImage', 1, { model: 'mathpix', endpoint: 'site-extract', provider: 'mathpix' })).usd
+  } else {
+    await logUsage(userId, costUsd, { model: modelUsed, endpoint: 'site-extract' })
+  }
 
   if (sessionId) {
     try {

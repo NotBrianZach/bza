@@ -1,4 +1,4 @@
-import { logUnitCall } from '@/lib/apiCost'
+import { jinaTokens, logUnitCall } from '@/lib/apiCost'
 
 /**
  * The only web search this app has, and what it is not safe to conclude from it.
@@ -30,7 +30,7 @@ import { logUnitCall } from '@/lib/apiCost'
  * Every query is recorded against the caller's billing through `logUnitCall`,
  * which is not optional: a plan makes several searches and they are real spend.
  * Jina bills tokens rather than per call, so there is no cost in the response
- * to read and no vendor price endpoint — `JINA_SEARCH_USD` is the operator-set
+ * to read and no vendor price endpoint — `JINA_TOKEN_USD` is the operator-set
  * price, and until it is set the call books `unmetered` with the query COUNT
  * intact so a real figure can be applied later. See lib/apiCost.ts.
  */
@@ -87,7 +87,8 @@ export async function search(userId: string, query: string): Promise<SearchResul
    * the expensive failure mode is invisible to. The one exception is above — a
    * request that never arrived is not billed, because nothing happened.
    */
-  await logUnitCall(userId, 'jinaSearch', 1, {
+  // A search costs 10,000 tokens at least; a refusal says what it cost, if anything.
+  await logUnitCall(userId, 'jinaToken', jinaTokens(res) ?? (res.ok ? 10_000 : 0), {
     model: 's.jina.ai',
     endpoint: 'plan-search',
     provider: 'jina',

@@ -50,9 +50,8 @@ export async function checkQuota(userId: string): Promise<string | null> {
 }
 
 /**
- * PDFs a month, by tier. Counted, not priced: Jina states no cost for a read and
- * JINA_READ_USD may be unset, so these calls can be recorded at nothing and the
- * spending limit above never sees them.
+ * PDFs a month, by tier. Counted as well as priced: one costs so little at Jina
+ * that the spending limit above would let through thousands.
  */
 export const PDFS_A_MONTH: Record<string, number> = { anonymous: 5, free: 30 }
 

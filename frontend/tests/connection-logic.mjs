@@ -7880,6 +7880,10 @@ const MAY_NAME_THE_KEY_TABLE = [
   // has to name the table it is declining to read. Asserted below as well as
   // allowed here, because this is the file most likely to grow a read.
   'app/api/connection/appeal/route.ts',
+  // Changes who a guest's games belong to when they make an account, and reads
+  // back nothing but the owner. Asserted below.
+  'app/api/guest/route.ts',
+  'tests/handover.mjs',                          // checks that, on made-up rows
   'tests/connection-logic.mjs',                  // this file
 ]
 function sourceFiles(dir, acc = []) {
@@ -7897,6 +7901,11 @@ const strayKeyReaders = sourceFiles(FRONTEND)
   .filter(rel => !MAY_NAME_THE_KEY_TABLE.includes(rel))
 t('nothing outside the two puzzle routes names the key table',
   strayKeyReaders.length === 0, strayKeyReaders.join(', '))
+{
+  const guest = readFileSync(join(FRONTEND, 'app/api/guest/route.ts'), 'utf8')
+  t('moving a guest\u2019s games never reads a committed thread',
+    !/commonality|select\('\*'\)|\.select\(\)/.test(guest) && guest.includes("'deleted_at' : 'user_id')"))
+}
 /*
  * The appeal route is allowed to NAME it and must not READ it. It needs the
  * committed thread — the whole prompt is a comparison against it — and takes it

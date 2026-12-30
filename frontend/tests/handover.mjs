@@ -96,7 +96,7 @@ const db = {
 }
 const shared = {
   '@supabase/supabase-js': { createClient: () => db }, './supabaseSchema': { serverData: {} }, '@/lib/supabaseSchema': { serverData: {} },
-  'next/server': { NextResponse: { json: (body, init) => ({ body, status: init?.status ?? 200 }) } }, '@/lib/apiCost': { logUnitCall: async () => {} },
+  'next/server': { NextResponse: { json: (body, init) => ({ body, status: init?.status ?? 200 }) } }, '@/lib/apiCost': { logUnitCall: async () => {}, jinaTokens: () => 1 },
 }
 const quota = load('lib/apiQuota.ts', shared)
 const routes = { ...shared, '@/lib/apiQuota': quota, '@/lib/ownUpload': load('lib/ownUpload.ts', {}) }
@@ -139,6 +139,72 @@ await test('the document server has the same limit, asked before a job is made',
   assert.deepEqual(saw, [false, true, false, true, false])
   const src = readFileSync(new URL('../../supabase/functions/create-document-job/index.ts', import.meta.url), 'utf8')
   const at = src.indexOf('await overJobs('); assert.ok(at > 0 && src.indexOf('await overLimit(') < at && at < src.indexOf('.insert('))
+})
+
+/* ── What a guest did, joining the account ──────────────────────────────── */
+let store, down
+const world = () => {
+  const client = {
+    auth: {
+      getUser: async t => ({ data: { user: t === 'guest' ? { id: 'g', is_anonymous: true } : t === 'me' ? { id: 'me' } : null } }),
+      admin: { getUserById: async id => ({ data: { user: { is_anonymous: id === 'g' } } }) },
+    },
+    from: t => {
+      const q = { op: 'select', where: [] }
+      const run = () => {
+        if (down === t) return { data: null, count: null, error: { message: 'down' } }
+        const hit = (store[t] ??= []).filter(r => q.where.every(([c, v]) => r[c] === v))
+        if (q.op === 'update') for (const r of hit) {
+          if (t === 'connection_presets' && store[t].some(x => x !== r && x.user_id === q.values.user_id && x.name === r.name)) return { data: null, error: { code: '23505', message: 'duplicate' } }
+          Object.assign(r, q.values)
+        }
+        return { data: hit, count: hit.length, error: null }
+      }
+      const c = { select: () => c, update: v => { q.op = 'update'; q.values = v; return c }, eq: (k, v) => { q.where.push([k, v]); return c }, then: (a, b) => Promise.resolve(run()).then(a, b) }
+      return c
+    },
+  }
+  return load('app/api/guest/route.ts', { ...shared, '@supabase/supabase-js': { createClient: () => client }, '@/lib/guestTicket': load('lib/guestTicket.ts', {}) })
+}
+process.env.SUPABASE_SERVICE_ROLE_KEY = 'secret'
+const ask = (as, body) => world().POST({ headers: new Headers({ authorization: `Bearer ${as}` }), json: async () => body })
+const owner = t => store[t].map(r => r.user_id)
+const full = () => ({
+  listen_sessions: [{ user_id: 'g', deleted_at: null }, { user_id: 'g', deleted_at: '2026' }, { user_id: 'me', deleted_at: null }, { user_id: 'them', deleted_at: null }],
+  listen_turns: [{ user_id: 'g' }, { user_id: 'them' }], listen_claims: [{ user_id: 'g' }], listen_puzzle_keys: [{ user_id: 'g' }],
+  connection_presets: [{ id: 1, user_id: 'g', name: 'Jazz' }, { id: 2, user_id: 'g', name: 'New' }, { id: 3, user_id: 'me', name: 'Jazz' }],
+})
+
+await test('a guest’s connection games join the account, beside any it has', async () => {
+  down = null; store = { ...full(), concept_observations: [{ user_id: 'me' }, { user_id: 'g' }] }
+  const { ticket } = (await ask('guest', {})).body
+  assert.deepEqual((await ask('me', { ticket })).body, { moved: 0, games: 1 })
+  assert.deepEqual([owner('listen_sessions'), owner('listen_turns'), owner('listen_claims'), owner('listen_puzzle_keys')], [['me', 'me', 'me', 'them'], ['me', 'them'], ['me'], ['me']])
+  assert.deepEqual([owner('connection_presets'), owner('concept_observations')], [['g', 'me', 'me'], ['me', 'g']])
+  assert.deepEqual((await ask('me', { ticket })).body, { moved: 0, games: 0 })
+})
+await test('games cut off half way are finished next time, and only with the guest’s own ticket', async () => {
+  store = { ...full(), concept_observations: [{ user_id: 'g' }] }
+  const { ticket } = (await ask('guest', {})).body
+  assert.equal((await ask('me', { ticket: ticket.replace(/^g/, 'them') })).status, 400)
+  assert.ok(!owner('listen_turns').includes('me'))
+  down = 'listen_sessions'; assert.equal((await ask('me', { ticket })).status, 500)
+  down = null; assert.deepEqual((await ask('me', { ticket })).body, { moved: 1, games: 1 })
+})
+
+/* ── Prices ─────────────────────────────────────────────────────────────── */
+await test('Jina is billed by the tokens it reports and Mathpix by the page', async () => {
+  const booked = []
+  const C = load('lib/apiCost.ts', { './apiQuota': { logUsage: async (_u, usd, meta, t) => { booked.push([meta.model, t.units, +usd.toFixed(6), t.costBasis]) } } })
+  const said = v => ({ headers: new Headers(v === null ? {} : { 'x-usage-tokens': v }) })
+  assert.deepEqual(['10000', '0', null, 'lots'].map(v => C.jinaTokens(said(v))), [10000, 0, null, null])
+  Object.assign(process.env, { JINA_TOKEN_USD: '0.00000005', MATHPIX_PAGE_USD: '0.005', MATHPIX_IMAGE_USD: '0.002' })
+  await C.logUnitCall('me', 'jinaToken', 10000, { model: 'search', endpoint: 'x' })
+  await C.logUnitCall('me', 'mathpixPage', 12, { model: 'pdf', endpoint: 'x' })
+  await C.logUnitCall('me', 'mathpixImage', 1, { model: 'image', endpoint: 'x' })
+  assert.deepEqual(booked, [['search', 10000, 0.0005, 'operator'], ['pdf', 12, 0.06, 'operator'], ['image', 1, 0.002, 'operator']])
+  const shown = readFileSync(new URL('../components/upload/PdfMethodSelector.tsx', import.meta.url), 'utf8').match(/const MATHPIX_PAGE = ([\d.]+)/)
+  assert.equal(shown[1], process.env.MATHPIX_PAGE_USD)
 })
 
 console.log(`${passed} passed, ${failed} failed`)

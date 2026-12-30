@@ -195,10 +195,10 @@ export type CostBasis = 'provider' | 'operator' | 'unmetered'
 export const UNIT_PRICE_VARS = {
   /** Mathpix PDF OCR, per page. */
   mathpixPage: 'MATHPIX_PAGE_USD',
-  /** One s.jina.ai search. */
-  jinaSearch: 'JINA_SEARCH_USD',
-  /** One r.jina.ai read. */
-  jinaRead: 'JINA_READ_USD',
+  /** One picture read by Mathpix. */
+  mathpixImage: 'MATHPIX_IMAGE_USD',
+  /** One Jina token. Jina sells tokens, and says how many each answer used: see `jinaTokens`. */
+  jinaToken: 'JINA_TOKEN_USD',
   /**
    * One Supadata request — a YouTube transcript or a social scrape.
    *
@@ -225,6 +225,12 @@ export const UNIT_PRICE_VARS = {
    */
   ttsCharacter: 'TTS_CHARACTER_USD',
 } as const
+
+/** What Jina says an answer used. Null when it did not say. */
+export function jinaTokens(res: { headers?: { get(name: string): string | null } }): number | null {
+  const n = Number(res.headers?.get('x-usage-tokens') ?? NaN)
+  return Number.isFinite(n) && n >= 0 ? n : null
+}
 
 export type UnitPriceKey = keyof typeof UNIT_PRICE_VARS
 

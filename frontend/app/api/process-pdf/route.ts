@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { logUnitCall } from '@/lib/apiCost'
+import { jinaTokens, logUnitCall } from '@/lib/apiCost'
 import { checkPdfQuota, checkQuota } from '@/lib/apiQuota'
 import { ownUpload } from '@/lib/ownUpload'
 import { serverData } from '@/lib/supabaseSchema'
@@ -67,26 +67,8 @@ export async function POST(req: NextRequest) {
     // Delete the uploaded PDF now that we have the markdown (fire and forget)
     adminClient.storage.from('documents').remove([storagePath]).catch(() => {})
 
-    /*
-     * ONE r.jina.ai read, recorded as one unit.
-     *
-     * This read `(Math.ceil(markdown.length / 4) / 1_000_000) * 0.02` — an
-     * estimate OF an estimate. The token count was guessed from the character
-     * count at four chars a token, and the rate was a number typed into this
-     * file. `api_usage.charged_cost` is generated over `base_cost`, so both
-     * guesses landed on real invoices, and the hand-rolled insert they sat in
-     * went around lib/apiCost.ts entirely — which is why
-     * tests/billing-no-estimates.mjs stayed green over them for three months
-     * while printing "every other call site bills from a measured source".
-     *
-     * Jina bills per read, not per token, so there is no token figure to want:
-     * the honest quantity is 1 and the price is the operator's to state in
-     * JINA_READ_USD. Until it is set this books `unmetered` at zero with the
-     * unit count kept, so an invoice figure can be applied to these rows
-     * retroactively. That is the trade lib/apiCost.ts was written to make — a
-     * visible gap one query finds, rather than an invisible wrong bill.
-     */
-    await logUnitCall(user.id, 'jinaRead', 1, {
+    // The tokens Jina says it used, at the price set in JINA_TOKEN_USD.
+    await logUnitCall(user.id, 'jinaToken', jinaTokens(jinaRes) ?? 0, {
       model: 'jina-reader', endpoint: 'document', provider: 'jina',
     })
 

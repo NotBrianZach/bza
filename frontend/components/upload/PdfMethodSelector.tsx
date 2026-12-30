@@ -4,6 +4,9 @@ import { useEffect, useState } from 'react'
 import { countPdfPages } from '@/lib/pdfPageCount'
 import type { ProcessingMethod } from './types'
 
+/** What Mathpix charges for a page. The bill uses MATHPIX_PAGE_USD; change both. */
+const MATHPIX_PAGE = 0.005
+
 export function PdfMethodSelector({ method, onChange, isPro, file }: {
   method: ProcessingMethod
   onChange: (m: ProcessingMethod) => void
@@ -23,11 +26,11 @@ export function PdfMethodSelector({ method, onChange, isPro, file }: {
   // Until the real count arrives, a rough one: ~85 KB per page average
   const estPages = realPages ?? Math.max(1, Math.round(file.size / 85_000))
 
-  const mathpixCost = (estPages * 0.004 * 2).toFixed(2) // $0.004/page × 2× markup
+  const mathpixCost = (estPages * MATHPIX_PAGE * 2).toFixed(2) // twice what it costs us
 
   const methods: { id: ProcessingMethod; label: string; quality: string; speed: string; cost: string; proOnly?: boolean }[] = [
     { id: 'jina',    label: 'Jina',    quality: 'Good',        speed: '~30s',       cost: 'Free' },
-    { id: 'mathpix', label: 'Mathpix', quality: 'Best (math)', speed: '~1–3 min',   cost: `~$${mathpixCost}` },
+    { id: 'mathpix', label: 'Mathpix', quality: 'Best (math)', speed: '~1–3 min',   cost: `~$${mathpixCost}`, proOnly: true },
   ]
 
   return (

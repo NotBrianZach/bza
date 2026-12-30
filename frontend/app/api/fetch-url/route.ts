@@ -2,7 +2,7 @@ import { IMPORTER_UA, mayFetch } from '@/lib/robots'
 import { hostHasRefused, isBanNotice, SiteRefused } from '@/lib/siteRefusal'
 import { createServerClient } from '@supabase/ssr'
 import { NextRequest, NextResponse } from 'next/server'
-import { logUnitCall } from '@/lib/apiCost'
+import { jinaTokens, logUnitCall } from '@/lib/apiCost'
 import { decodeEntities, htmlToMarkdown, stripChrome } from '@/lib/htmlToMarkdown'
 import { checkQuota } from '@/lib/apiQuota'
 import { isSupadataUrl } from '@/lib/supadata'
@@ -444,7 +444,7 @@ async function fetchViaJina(
   if (process.env.JINA_API_KEY) headers['Authorization'] = `Bearer ${process.env.JINA_API_KEY}`
   const res = await fetch(`https://r.jina.ai/${url}`, { headers })
   if (!res.ok) throw new Error(res.status === 429 || res.status === 503 ? `jina:${res.status}` : `Jina Reader failed (${res.status}) — site may be inaccessible`)
-  await logUnitCall(userId, 'jinaRead', 1, {
+  await logUnitCall(userId, 'jinaToken', jinaTokens(res) ?? 0, {
     model: 'jina-reader', endpoint: 'webpage', provider: 'jina',
   })
   /**

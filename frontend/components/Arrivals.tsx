@@ -56,7 +56,7 @@ export default function Arrivals() {
         if (Date.now() - Date.parse(user.created_at) < WEEK && once(`bza-counted-ready-${user.id}`)) {
           track('account_ready', { via: user.app_metadata?.provider ?? 'email' })
         }
-        const moved = await claimGuest()
+        const { moved, games } = await claimGuest()
         let said = '', link: { href?: string; open?: string } = {}
         const demo = readDemo()
         if (demo.keep) {
@@ -75,6 +75,10 @@ export default function Arrivals() {
         } else if (moved) {
           said = `Your practice came with you: ${moved} answer${moved === 1 ? '' : 's'}.`
           link = { href: '/learn', open: 'Carry on' }
+        }
+        if (games) {
+          said = `${said} ${games} connection game${games === 1 ? '' : 's'} came with you.`.trim()
+          if (!link.href) link = { href: '/play', open: 'Carry on' }
         }
         if (said) setNote({ text: said, ...link })
         // A new account brings its books along. Somebody signing in to an older one
