@@ -44,7 +44,7 @@ export function costOf(price: Price, usage: Usage | null | undefined): number {
  * reply cut off before the count arrives is estimated from its length.
  */
 export async function streamedUsage(stream: ReadableStream<Uint8Array>, promptChars: number): Promise<Usage> {
-  let input = 0, output = 0, said = 0, rest = ''
+  let input = 0, output = 0, said = 0, counted = false, rest = ''
   const read = (line: string) => {
     if (!line.startsWith('data:')) return
     let d: any
@@ -52,6 +52,7 @@ export async function streamedUsage(stream: ReadableStream<Uint8Array>, promptCh
     said += (d.choices?.[0]?.delta?.content ?? d.delta?.text ?? '').length
     const u = d.usage ?? d.message?.usage
     if (!u) return
+    if (d.usage) counted = true // the closing count; Anthropic opens with a partial one
     input = Math.max(input, u.prompt_tokens ?? u.input_tokens ?? 0)
     output = Math.max(output, u.completion_tokens ?? u.output_tokens ?? 0)
   }
@@ -69,6 +70,6 @@ export async function streamedUsage(stream: ReadableStream<Uint8Array>, promptCh
   } catch (e) { console.error('Reply stream broke off:', e) }
   return {
     prompt_tokens: input || Math.ceil(promptChars / 4),
-    completion_tokens: Math.max(output, Math.ceil(said / 4)),
+    completion_tokens: counted ? output : Math.max(output, Math.ceil(said / 4)),
   }
 }

@@ -243,7 +243,7 @@ await T('a streamed reply is counted, whoever sent it and however it is cut up',
     const b = new TextEncoder().encode(text); for (let i = 0; i < b.length; i += size) c.enqueue(b.slice(i, i + size)); if (breaks) c.error(new Error('gone')); else c.close()
   } })
   const lines = xs => xs.map(x => 'data: ' + (typeof x === 'string' ? x : JSON.stringify(x))).join('\n\n') + '\n\n'
-  const openai = lines([{ choices: [{ delta: { content: 'héllo' } }], usage: null }, { choices: [], usage: { prompt_tokens: 40, completion_tokens: 7 } }, '[DONE]'])
+  const openai = lines([{ choices: [{ delta: { content: 'héllo'.repeat(20) } }], usage: null }, { choices: [], usage: { prompt_tokens: 40, completion_tokens: 7 } }, '[DONE]'])
   const claude = lines([{ type: 'message_start', message: { usage: { input_tokens: 30, output_tokens: 1 } } }, { type: 'content_block_delta', delta: { text: 'hi' } }, { type: 'message_delta', usage: { output_tokens: 9 } }])
   const cut = lines([{ choices: [{ delta: { content: 'x'.repeat(400) } }] }])
   const saw = [await streamedUsage(stream(openai, 3), 8), await streamedUsage(stream(claude, 5), 8), await streamedUsage(stream(cut, 1e4), 800)]
