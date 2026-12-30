@@ -5,9 +5,12 @@
  * for the page's scripts, may not have them yet. Everything else that could
  * notice is itself in one of those scripts, so this is written into the page.
  *
- * It waits for the file to be there and loads the page again. Only before the
- * page has started (`__bzaUp`, set by UpdatePrompt): after that a reload could
- * lose something, and PageError and UpdatePrompt deal with it. At most three
+ * It waits for the file to be there and loads the page again. There means so
+ * many answers in a row, and more after each try: the next request may go to a
+ * server that is still behind.
+ *
+ * Only before the page has started (`__bzaUp`, set by UpdatePrompt): after that
+ * a reload could lose something, and PageError and UpdatePrompt deal with it. At most four
  * times in five minutes, so that a file that never comes does not mean a loop.
  */
 export const missingFilesScript = `(function(){
@@ -25,15 +28,16 @@ w.addEventListener('error',function(e){
   if(t.tagName!=='SCRIPT'&&!(t.tagName==='LINK'&&t.rel==='stylesheet'))return;
   try{
     var now=Date.now(),was=JSON.parse(sessionStorage.getItem(K)||'[]').filter(function(x){return now-x<300000});
-    if(was.length>=3){busy=true;say('Part of this page could not be downloaded. Check your connection, then reload it.');return}
+    if(was.length>=4){busy=true;say('Part of this page could not be downloaded. Check your connection, then reload it.');return}
     sessionStorage.setItem(K,JSON.stringify(was.concat(now)));
   }catch(_){return}
   busy=true;
-  var n=0;
+  var n=0,seen=0,need=3*(was.length+1);
   say('Loading the new version\\u2026');
   (function ask(){
     fetch(u,{cache:'no-store'}).then(function(r){return r.ok},function(){return false}).then(function(ok){
-      if(ok||++n>=12)w.location.reload();else setTimeout(ask,1500);
+      seen=ok?seen+1:0;
+      if(seen>=need||++n>=30)w.location.reload();else setTimeout(ask,1000);
     });
   })();
 },true);

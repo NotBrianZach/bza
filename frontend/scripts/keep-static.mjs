@@ -8,6 +8,9 @@
  * and the last few builds' go up with every new one. The names hold a hash of
  * what is inside, so nothing here can replace a file of the new build.
  *
+ * It also tells browsers to keep these files, for the same reason. That is
+ * written here because TempleDB does not track a file called _headers.
+ *
  * Run by build:cf, after the build. It never fails one: without the earlier
  * files a release is what it always was.
  */
@@ -20,11 +23,13 @@ const DAYS = 30
 const STATIC = '.open-next/assets/_next/static'
 const KEPT = process.env.BZA_STATIC_ARCHIVE || join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'bza-static')
 const DONE = '.whole'
+const RULES = '.open-next/assets/_headers'
 
 const files = (dir, under = '') => readdirSync(join(dir, under), { withFileTypes: true })
   .flatMap(e => (e.isDirectory() ? files(dir, join(under, e.name)) : e.name === DONE ? [] : [join(under, e.name)]))
 
 try {
+  if (!existsSync(RULES)) writeFileSync(RULES, '/_next/static/*\n  Cache-Control: public, max-age=31536000, immutable\n')
   const id = readFileSync('.next/BUILD_ID', 'utf8').trim()
   if (!/^[\w-]+$/.test(id)) throw new Error(`odd build id: ${id}`)
   mkdirSync(KEPT, { recursive: true })

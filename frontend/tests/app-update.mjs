@@ -81,6 +81,7 @@ try {
     writeFileSync(join(kept, 'one/.whole'), '2020-01-01T00:00:00Z')
     assert.deepEqual(build('three', { 'a-3.js': 'a' }), ['a-2.js', 'a-3.js', 'same.js'])
     assert.ok(!existsSync(join(kept, 'one')))
+    assert.match(readFileSync(join(work, '.open-next/assets/_headers'), 'utf8'), /^\/_next\/static\/\*\n {2}Cache-Control: .*immutable\n$/)
   })
   test('a build is not stopped when the earlier files cannot be had', () => {
     const r = spawnSync(process.execPath, [join(ROOT, 'scripts/keep-static.mjs')], { cwd: dir, encoding: 'utf8', env: { ...process.env, BZA_STATIC_ARCHIVE: join(dir, 'none') } })
