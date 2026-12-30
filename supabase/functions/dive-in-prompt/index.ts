@@ -26,6 +26,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
 import { dbSchema } from '../_shared/db.ts'
 import { overLimit } from '../_shared/quota.ts'
+import { priceOf, costOf } from '../_shared/spend.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -133,17 +134,8 @@ Reader is on page ${session.end_page} of ${book.total_pages} (${Math.round((sess
        * was swallowed and the row was never written: every OpenAI call this
        * function has ever made is missing from `api_usage`, and therefore from
        * the spend this user's quota is checked against twenty lines above.
-       *
-       * Only the multiplier comes from the row. `base_cost` keeps the literal
-       * gpt-4o-mini rates already written below, because that is what this
-       * function hard-codes as its model.
        */
-      const { data: pricing } = await db
-        .from('pricing_config')
-        .select('markup_multiplier')
-        .eq('model', 'gpt-4o-mini')
-        .eq('active', true)
-        .maybeSingle()
+      const pricing = await priceOf(db, 'gpt-4o-mini')
       try {
         await db.from('api_usage').insert({
           user_id: user.id,
@@ -153,7 +145,7 @@ Reader is on page ${session.end_page} of ${book.total_pages} (${Math.round((sess
           request_type: 'dive_in_prompt',
           input_tokens: usage.prompt_tokens,
           output_tokens: usage.completion_tokens,
-          base_cost: ((usage.prompt_tokens / 1_000_000) * 0.15) + ((usage.completion_tokens / 1_000_000) * 0.60),
+          base_cost: costOf(pricing, usage),
           markup_multiplier: (pricing?.markup_multiplier ?? 2.0),
           book_id: book.id,
         })

@@ -224,6 +224,40 @@ await T('every function that calls a model asks about the allowance first', asyn
   return [paid.length >= 17 && !bad.length, { count: paid.length, bad }]
 })
 
+await T('a call is priced even when its model is not on offer to readers, and never at nothing', async () => {
+  const { priceOf, costOf } = load('_shared/spend.ts')
+  const rows = [
+    { model: 'gpt-4o-mini', active: false, input_cost_per_1m: '0.15', output_cost_per_1m: '0.60', markup_multiplier: '2.00' },
+    { model: 'gpt-4o', active: false, input_cost_per_1m: '2.5', output_cost_per_1m: '10', markup_multiplier: '2.00' },
+    { model: 'openai/only-there', active: true, input_cost_per_1m: '1', output_cost_per_1m: '1', markup_multiplier: '3.00' },
+  ]
+  const prices = data => ({ from: () => ({ select: () => ({ in: async (_c, names) => ({ data: data && data.filter(r => names.includes(r.model)) }) }) }) })
+  const used = { prompt_tokens: 1e6, completion_tokens: 1e6 }
+  const cost = async (m, u = used, d = rows) => +costOf(await priceOf(prices(d), m), u).toFixed(6)
+  const saw = [await cost('gpt-4o-mini'), await cost('gpt-4o'), await cost('openai/gpt-4o-mini'), await cost('only-there'), await cost('new-model'), await cost('gpt-4o', used, null), await cost('x/y', { ...used, cost: 0.5 })]
+  return [JSON.stringify(saw) === '[0.75,12.5,0.75,2,90,90,0.5]', saw]
+})
+await T('a streamed reply is counted, whoever sent it and however it is cut up', async () => {
+  const { streamedUsage } = load('_shared/spend.ts')
+  const stream = (text, size, breaks) => new ReadableStream({ start(c) {
+    const b = new TextEncoder().encode(text); for (let i = 0; i < b.length; i += size) c.enqueue(b.slice(i, i + size)); if (breaks) c.error(new Error('gone')); else c.close()
+  } })
+  const lines = xs => xs.map(x => 'data: ' + (typeof x === 'string' ? x : JSON.stringify(x))).join('\n\n') + '\n\n'
+  const openai = lines([{ choices: [{ delta: { content: 'héllo' } }], usage: null }, { choices: [], usage: { prompt_tokens: 40, completion_tokens: 7 } }, '[DONE]'])
+  const claude = lines([{ type: 'message_start', message: { usage: { input_tokens: 30, output_tokens: 1 } } }, { type: 'content_block_delta', delta: { text: 'hi' } }, { type: 'message_delta', usage: { output_tokens: 9 } }])
+  const cut = lines([{ choices: [{ delta: { content: 'x'.repeat(400) } }] }])
+  const saw = [await streamedUsage(stream(openai, 3), 8), await streamedUsage(stream(claude, 5), 8), await streamedUsage(stream(cut, 1e4), 800)]
+  return [JSON.stringify(saw.map(u => [u.prompt_tokens, u.completion_tokens])) === '[[40,7],[30,9],[200,100]]', saw]
+})
+await T('every function that calls a model records what it spent, at a real price', async () => {
+  const dir = new URL('../../supabase/functions/', import.meta.url)
+  const paid = readdirSync(dir).filter(f => f !== '_shared').map(f => [f, readFileSync(new URL(`${f}/index.ts`, dir), 'utf8')])
+    .filter(([, s]) => /api\.openai\.com\/v1\/chat|openrouter\.ai|api\.anthropic\.com/.test(s))
+  // The database client returns errors rather than throwing them: it has no .catch, and calling it fails the request.
+  const bad = paid.filter(([, s]) => !/from\('api_usage'\)\s*\.insert\(/.test(s) || !/costOf\(/.test(s) || /\}\)\.catch\(\(\) => \{\}\)/.test(s)).map(([f]) => f)
+  return [paid.length >= 15 && !bad.length, { count: paid.length, bad }]
+})
+
 console.error = quiet
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed')
 process.exit(failures ? 1 : 0)

@@ -7,6 +7,7 @@ import { reportOverageIfNeeded } from '../_shared/stripe-overage.ts'
 import { getDefaults } from '../_shared/defaults.ts'
 import { dbSchema } from '../_shared/db.ts'
 import { overLimit } from '../_shared/quota.ts'
+import { priceOf, costOf } from '../_shared/spend.ts'
 
 /**
  * The image model, and why this is read rather than written here.
@@ -171,16 +172,10 @@ serve(async (req) => {
           finalPrompt = promptData.choices[0].message.content
 
           const usage = promptData.usage
-          const { data: pricing } = await db
-            .from('pricing_config')
-            .select('*')
-            .eq('model', model)
-            .eq('active', true)
-            .single()
+          const pricing = await priceOf(db, model)
 
-          if (pricing && usage) {
-            const baseCost = (usage.prompt_tokens / 1000000) * pricing.input_cost_per_1m +
-                           (usage.completion_tokens / 1000000) * pricing.output_cost_per_1m
+          if (usage) {
+            const baseCost = costOf(pricing, usage)
 
             await db
               .from('api_usage')

@@ -13,6 +13,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
 import { dbSchema } from '../_shared/db.ts'
 import { overLimit } from '../_shared/quota.ts'
+import { priceOf, costOf } from '../_shared/spend.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -161,8 +162,7 @@ serve(async (req) => {
     }
 
     const model = 'gpt-4o-mini'
-    const { data: pricing } = await db
-      .from('pricing_config').select('*').eq('model', model).eq('active', true).single()
+    const pricing = await priceOf(db, model)
 
     const { data: storageData } = await db.storage.from('books').download(book.file_path)
     if (!storageData) throw new Error('Failed to load book content')
@@ -230,10 +230,18 @@ serve(async (req) => {
       const usage = openAIData.usage
 
       totalTokens += usage.total_tokens
-      const chunkCost =
-        (usage.prompt_tokens / 1_000_000) * (pricing?.input_cost_per_1m || 0) +
-        (usage.completion_tokens / 1_000_000) * (pricing?.output_cost_per_1m || 0)
+      const chunkCost = costOf(pricing, usage)
       totalBaseCost += chunkCost
+
+      // Before reading the reply: one we cannot parse was still paid for.
+      usageLogs.push({
+        user_id: user.id, api_provider: 'openai', model,
+        endpoint_type: 'chat', request_type: 'structure_analysis',
+        input_tokens: usage.prompt_tokens, output_tokens: usage.completion_tokens,
+        base_cost: chunkCost, markup_multiplier: (pricing?.markup_multiplier ?? 2.0),
+        book_id: bookId, page_num: pageNum,
+        request_metadata: { page_range: `${pageNum}-${chunkEnd}` },
+      })
 
       let extraction: StructureExtraction = { sections: [], concepts: [], page_context: '' }
       try {
@@ -267,19 +275,6 @@ serve(async (req) => {
       }
 
       if (extraction.page_context) lastPageContext = extraction.page_context
-
-      usageLogs.push({
-        user_id: user.id, api_provider: 'openai', model,
-        endpoint_type: 'chat', request_type: 'structure_analysis',
-        input_tokens: usage.prompt_tokens, output_tokens: usage.completion_tokens,
-        base_cost: chunkCost, markup_multiplier: (pricing?.markup_multiplier ?? 2.0),
-        book_id: bookId, page_num: pageNum,
-        request_metadata: {
-          page_range: `${pageNum}-${chunkEnd}`,
-          sections_found: (extraction.sections || []).length,
-          concepts_found: (extraction.concepts || []).length,
-        },
-      })
     }
 
     // Batch insert usage logs

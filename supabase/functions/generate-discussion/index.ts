@@ -5,6 +5,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
 import { dbSchema } from '../_shared/db.ts'
 import { overLimit } from '../_shared/quota.ts'
+import { priceOf, costOf } from '../_shared/spend.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -129,19 +130,8 @@ serve(async (req) => {
     }
 
     // Get pricing for cost calculation
-    const { data: pricing } = await db
-      .from('pricing_config')
-      .select('*')
-      .eq('model', model)
-      .eq('active', true)
-      .single()
-
-    let baseCost = 0
-    if (pricing) {
-      const inputCost = (usage.prompt_tokens / 1000000) * pricing.input_cost_per_1m
-      const outputCost = (usage.completion_tokens / 1000000) * pricing.output_cost_per_1m
-      baseCost = inputCost + outputCost
-    }
+    const pricing = await priceOf(db, model)
+    const baseCost = costOf(pricing, usage)
 
     // Log API usage
     await db

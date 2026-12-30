@@ -7,6 +7,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
 import { dbSchema } from '../_shared/db.ts'
 import { overLimit } from '../_shared/quota.ts'
+import { priceOf, costOf } from '../_shared/spend.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -119,6 +120,7 @@ serve(async (req) => {
     // Log usage
     const usage = openAIData.usage
     if (usage) {
+      const pricing = await priceOf(db, 'gpt-4o-mini')
       await db.from('api_usage').insert({
         user_id: user.id,
         api_provider: 'openai',
@@ -127,9 +129,9 @@ serve(async (req) => {
         request_type: 'daily_riff',
         input_tokens: usage.prompt_tokens,
         output_tokens: usage.completion_tokens,
-        base_cost: ((usage.prompt_tokens / 1_000_000) * 0.15) + ((usage.completion_tokens / 1_000_000) * 0.60),
-        markup_multiplier: (pricing?.markup_multiplier ?? 2.0),
-      }).catch(() => {})
+        base_cost: costOf(pricing, usage),
+        markup_multiplier: (pricing.markup_multiplier),
+      })
     }
 
     return new Response(JSON.stringify({

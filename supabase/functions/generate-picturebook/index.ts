@@ -7,6 +7,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
 import { requireAuth, corsResponse, corsError, CORS_HEADERS } from '../_shared/auth.ts'
 import { reportOverageIfNeeded } from '../_shared/stripe-overage.ts'
 import { overLimit } from '../_shared/quota.ts'
+import { priceOf, costOf } from '../_shared/spend.ts'
 
 const PRESETS: Record<string, PresetConfig> = {
   childrens: {
@@ -253,7 +254,7 @@ serve(async (req) => {
       const moments = parseMoments(analysisResult.content)
 
       if (analysisResult.usage) {
-        const cost = estimateLLMCost(analysisResult.usage)
+        const cost = costOf(await priceOf(db, analysisModel), analysisResult.usage)
         totalAnalysisCost += cost
         await db.from('api_usage').insert({
           user_id: userId, api_provider: analysisModel.includes('/') ? 'openrouter' : 'openai', model: analysisModel,
@@ -370,10 +371,6 @@ function parseMoments(raw: string): any[] {
     }
     return [parsed]
   } catch { return [] }
-}
-
-function estimateLLMCost(usage: { prompt_tokens: number; completion_tokens: number }): number {
-  return (usage.prompt_tokens / 1e6) * 0.15 + (usage.completion_tokens / 1e6) * 0.60
 }
 
 // ── Image generation via OpenRouter ─────────────────────────────

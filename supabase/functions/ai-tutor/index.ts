@@ -8,6 +8,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
 import { dbSchema } from '../_shared/db.ts'
 import { overLimit } from '../_shared/quota.ts'
+import { priceOf, costOf, streamedUsage } from '../_shared/spend.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -145,25 +146,50 @@ ${modeInstruction}
 Format your responses clearly. Use markdown. Use LaTeX math ($...$ inline, $$...$$ display) when appropriate.
 Be encouraging but honest. If they're struggling with a concept, break it down step by step.${customSystemPrompt ? `\n\nPersonality/style override from user: ${customSystemPrompt}` : ''}`
 
+    const question = message || 'Analyze my weak areas and tell me what to focus on.'
+
+    // Send the reply on as it arrives, and count a copy of it, so the spending is
+    // recorded even when the reader leaves before the end.
+    const streamed = (reply: Response, provider: string, model: string) => {
+      const [toReader, toCount] = reply.body!.tee()
+      EdgeRuntime.waitUntil((async () => {
+        const usage = await streamedUsage(toCount, systemPrompt.length + question.length)
+        const pricing = await priceOf(db, model)
+        const { error } = await db.from('api_usage').insert({
+          user_id: user.id, api_provider: provider, model,
+          endpoint_type: 'chat', request_type: 'ai_tutor',
+          input_tokens: usage.prompt_tokens, output_tokens: usage.completion_tokens,
+          base_cost: costOf(pricing, usage), markup_multiplier: pricing.markup_multiplier,
+          book_id: bookId, page_num: pageNum ?? null,
+        })
+        if (error) console.error('ai-tutor spending not recorded:', error.message)
+      })())
+      return new Response(toReader, {
+        headers: { ...corsHeaders, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' },
+      })
+    }
+
     // --- Stream response from Claude ---
-    const aiRes = await fetch('https://api.anthropic.com/v1/messages', {
+    const claudeKey = Deno.env.get('ANTHROPIC_API_KEY')
+    const claude = 'claude-haiku-4-5-20251001'
+    const aiRes = claudeKey ? await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
-        'x-api-key': Deno.env.get('ANTHROPIC_API_KEY') ?? Deno.env.get('OPENAI_API_KEY') ?? '',
+        'x-api-key': claudeKey,
         'anthropic-version': '2023-06-01',
         'content-type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
+        model: claude,
         max_tokens: 1024,
         stream: true,
         system: systemPrompt,
-        messages: [{ role: 'user', content: message || 'Analyze my weak areas and tell me what to focus on.' }],
+        messages: [{ role: 'user', content: question }],
       }),
-    })
+    }) : null
 
-    if (!aiRes.ok) {
-      // Fallback to OpenAI if Anthropic key not set
+    if (!aiRes?.ok) {
+      // Fallback to OpenAI if there is no Anthropic key, or it is refused
       const openaiRes = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
         headers: {
@@ -173,9 +199,10 @@ Be encouraging but honest. If they're struggling with a concept, break it down s
         body: JSON.stringify({
           model: 'gpt-4o-mini',
           stream: true,
+          stream_options: { include_usage: true },
           messages: [
             { role: 'system', content: systemPrompt },
-            { role: 'user', content: message || 'Analyze my weak areas and tell me what to focus on.' },
+            { role: 'user', content: question },
           ],
           max_tokens: 1024,
         }),
@@ -187,23 +214,11 @@ Be encouraging but honest. If they're struggling with a concept, break it down s
       }
 
       // Stream OpenAI SSE response through
-      return new Response(openaiRes.body, {
-        headers: {
-          ...corsHeaders,
-          'Content-Type': 'text/event-stream',
-          'Cache-Control': 'no-cache',
-        },
-      })
+      return streamed(openaiRes, 'openai', 'gpt-4o-mini')
     }
 
     // Stream Anthropic SSE response through
-    return new Response(aiRes.body, {
-      headers: {
-        ...corsHeaders,
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
-      },
-    })
+    return streamed(aiRes, 'anthropic', claude)
   } catch (err) {
     console.error('ai-tutor error:', err)
     return new Response(JSON.stringify({ error: err.message }), {

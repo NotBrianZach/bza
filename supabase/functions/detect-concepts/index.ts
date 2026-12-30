@@ -13,6 +13,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { requireAuth, corsResponse, corsError, CORS_HEADERS } from '../_shared/auth.ts'
 import { getDefault } from '../_shared/defaults.ts'
 import { overLimit } from '../_shared/quota.ts'
+import { priceOf, costOf } from '../_shared/spend.ts'
 
 const DETECT_PROMPT = `Analyze the following text and identify knowledge artifacts worth studying/memorizing. For each, provide structured data.
 
@@ -114,13 +115,14 @@ serve(async (req) => {
 
       // Log usage
       if (data.usage) {
-        const cost = (data.usage.prompt_tokens / 1e6) * 0.15 + (data.usage.completion_tokens / 1e6) * 0.60
+        const pricing = await priceOf(db, model)
+        const cost = costOf(pricing, data.usage)
         await db.from('api_usage').insert({
           user_id: userId, api_provider: useOpenRouter ? 'openrouter' : 'openai', model,
           endpoint_type: 'chat', request_type: 'concept_detection',
           input_tokens: data.usage.prompt_tokens, output_tokens: data.usage.completion_tokens,
-          base_cost: cost, markup_multiplier: 2.0, book_id: bookId, page_num: pageNum,
-        }).catch(() => {})
+          base_cost: cost, markup_multiplier: pricing.markup_multiplier, book_id: bookId, page_num: pageNum,
+        })
       }
 
       // Check which concepts are already pinned

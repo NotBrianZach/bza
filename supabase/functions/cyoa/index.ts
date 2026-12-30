@@ -11,6 +11,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { requireAuth, corsResponse, corsError, CORS_HEADERS } from '../_shared/auth.ts'
 import { getDefault } from '../_shared/defaults.ts'
 import { overLimit } from '../_shared/quota.ts'
+import { priceOf, costOf } from '../_shared/spend.ts'
 
 const CYOA_SYSTEM_PROMPT = `You are a masterful creator of interactive branching experiences. You adapt your style to the source material:
 
@@ -110,12 +111,13 @@ Create an interactive branching story that starts from this point in the book. T
 
       // Log usage
       if (aiResult.usage) {
-        const cost = (aiResult.usage.prompt_tokens / 1e6) * 0.15 + (aiResult.usage.completion_tokens / 1e6) * 0.60
+        const pricing = await priceOf(db, model)
+        const cost = costOf(pricing, aiResult.usage)
         await db.from('api_usage').insert({
           user_id: userId, api_provider: model.includes('/') ? 'openrouter' : 'openai', model,
           endpoint_type: 'chat', request_type: 'cyoa_generation',
           input_tokens: aiResult.usage.prompt_tokens, output_tokens: aiResult.usage.completion_tokens,
-          base_cost: cost, markup_multiplier: 2.0, book_id: bookId,
+          base_cost: cost, markup_multiplier: pricing.markup_multiplier, book_id: bookId,
         })
       }
 
@@ -210,12 +212,13 @@ Continue the story based on the reader's choice. Maintain consistency with every
 
       // Log usage
       if (aiResult.usage) {
-        const cost = (aiResult.usage.prompt_tokens / 1e6) * 0.15 + (aiResult.usage.completion_tokens / 1e6) * 0.60
+        const pricing = await priceOf(db, model)
+        const cost = costOf(pricing, aiResult.usage)
         await db.from('api_usage').insert({
           user_id: userId, api_provider: model.includes('/') ? 'openrouter' : 'openai', model,
           endpoint_type: 'chat', request_type: 'cyoa_generation',
           input_tokens: aiResult.usage.prompt_tokens, output_tokens: aiResult.usage.completion_tokens,
-          base_cost: cost, markup_multiplier: 2.0, book_id: story?.book_id,
+          base_cost: cost, markup_multiplier: pricing.markup_multiplier, book_id: story?.book_id,
         })
       }
 
