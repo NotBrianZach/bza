@@ -13,7 +13,8 @@ export default function Neighbours({ title, links, picked, onPick }: {
   title: string; links: Link[]; picked: string | null; onPick: (id: string) => void
 }) {
   if (!links.length) return null
-  const shown = links.slice(0, MOST)
+  // The reader's own are always among them.
+  const shown = [...links].sort((a, b) => Number(b.own) - Number(a.own)).slice(0, MOST)
   const at = (i: number) => {
     const a = (i / shown.length) * 2 * Math.PI - Math.PI / 2 + (shown.length === 2 ? Math.PI / 2 : 0)
     return { x: W / 2 + Math.cos(a) * 200, y: H / 2 + Math.sin(a) * 115 }
@@ -29,7 +30,8 @@ export default function Neighbours({ title, links, picked, onPick }: {
       <svg viewBox={`0 0 ${W} ${H}`} className="hidden w-full sm:block">
         {shown.map((l, i) => {
           const p = at(i)
-          return <line key={l.id} x1={W / 2} y1={H / 2} x2={p.x} y2={p.y} strokeWidth={picked === l.id ? 3 : 1.5} className={picked === l.id ? 'stroke-blue-600' : 'stroke-gray-400 dark:stroke-gray-500'} />
+          return <line key={l.id} x1={W / 2} y1={H / 2} x2={p.x} y2={p.y} strokeWidth={l.own || picked === l.id ? 3 : 1.5} strokeDasharray={l.own ? undefined : '6 4'}
+            className={picked === l.id ? 'stroke-blue-600' : l.own ? 'stroke-emerald-600 dark:stroke-emerald-400' : 'stroke-gray-400 dark:stroke-gray-500'} />
         })}
         {shown.map((l, i) => {
           const p = at(i)
@@ -42,7 +44,8 @@ export default function Neighbours({ title, links, picked, onPick }: {
         })}
         {box(W / 2, H / 2, title, true)}
       </svg>
-      {links.length > MOST && <p className="hidden text-xs text-gray-500 sm:block">The latest {MOST} of {links.length}. The rest are listed below.</p>}
+      {shown.some(l => l.own) && <p className="hidden text-xs text-gray-500 sm:block">Solid lines are connections you drew.</p>}
+      {links.length > MOST && <p className="hidden text-xs text-gray-500 sm:block">{MOST} of {links.length}. The rest are listed below.</p>}
     </div>
   )
 }

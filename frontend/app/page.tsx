@@ -1,6 +1,6 @@
 'use client'
 
-import HomeGraphs from '@/components/knowledge/HomeGraphs'
+import Opener from '@/components/knowledge/Opener'
 import { useEffect, useRef, useState } from 'react'
 import { timeAgo } from '@/lib/timeAgo'
 import { useRouter } from 'next/navigation'
@@ -156,6 +156,7 @@ const GROUPS: {
        */
       { label: 'Concept map', href: '/learn?tab=concepts&scope=atlas' },
       { label: 'My map', href: '/knowledge' },
+      { label: 'Build a map from your library', href: '/knowledge?build=1' },
     ],
     empty: 'Nothing due right now.',
   },
@@ -1406,6 +1407,8 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
           </div>
         )}
 
+        {isAuthenticated && books.length > 0 && <Opener key={userEmail} />}
+
         {/* Study / SRS badge */}
         {isAuthenticated && dueCardCount > 0 && (
           <Link
@@ -1663,8 +1666,6 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
             </div>
           </div>
         )}
-
-        <HomeGraphs key={userEmail ?? "public"} signedIn={isAuthenticated === true} />
 
         {/* Read / Play / Learn, as an accordion.
 

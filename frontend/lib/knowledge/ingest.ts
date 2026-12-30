@@ -50,9 +50,9 @@ export class IngestError extends Error {
 /** Someone else has this reading now, or it was called off. Nothing to tell anyone. */
 export class Lapsed extends Error {}
 
-export type Step = 'extract' | 'reconcile' | 'check' | 'connect' | 'doubt' | 'companion' | 'compare' | 'reconsider' | 'map'
+export type Step = 'extract' | 'reconcile' | 'check' | 'connect' | 'doubt' | 'companion' | 'compare' | 'reconsider' | 'map' | 'opener' | 'answer'
 const DOING: Record<Step, string> = { extract: 'reading', reconcile: 'comparing', check: 'checking', connect: 'looking for connections', doubt: 'checking them',
-  companion: 'your companion was reading', compare: 'comparing what you wrote', reconsider: 'your companion was thinking', map: 'your companion was drawing its map' }
+  companion: 'your companion was reading', compare: 'comparing what you wrote', reconsider: 'your companion was thinking', map: 'your companion was drawing its map', opener: 'thinking of a question', answer: 'answering you' }
 export interface Prompt { system: string; user: string }
 type Reply = Record<string, unknown>
 /** Whoever answers: the online model, or the reader's own computer. `charged` is in dollars, to them. */
@@ -118,14 +118,14 @@ function atlasEntries(): AtlasEntry[] {
 export async function openBook(userId: string, bookId: number) {
   const supabase = db()
   const { data: book } = await supabase.from('books')
-    .select('id, title, file_path, char_page_length')
+    .select('id, title, file_path, char_page_length, content_type')
     .eq('id', bookId).eq('user_id', userId).is('deleted_at', null).maybeSingle()
   if (!book?.file_path) throw new IngestError('That book is not in your library.', 404)
   const { data: blob } = await supabase.storage.from('books').download(book.file_path)
   if (!blob) throw new IngestError('The text of this book could not be opened.', 502)
   const text = await blob.text()
   return {
-    title: book.title as string, filePath: book.file_path as string, text,
+    title: book.title as string, chat: book.content_type === 'chat_book', filePath: book.file_path as string, text,
     breaks: computePageBreaks(text, book.char_page_length ?? DEFAULT_CHAR_PAGE_LENGTH),
   }
 }
@@ -266,7 +266,7 @@ export async function readStretch(opts: {
     if (!items) {
       const parts = chunks(passages)
       onStatus(startPage === endPage ? `Reading page ${startPage}…` : `Reading pages ${startPage}–${endPage}…`)
-      const replies = await askAll('extract', parts.map(p => extractPrompt(book.title, section.title, p, parts.length > 1 ? 9 : 14)))
+      const replies = await askAll('extract', parts.map(p => extractPrompt(book.title, section.title, p, parts.length > 1 ? 9 : 14, book.chat)))
       items = readItems(replies, passages, sha)
       const { error } = await supabase.from('knowledge_ingestions')
         .update({ extraction: items, updated_at: new Date().toISOString() }).eq('id', id).eq('run_token', token)

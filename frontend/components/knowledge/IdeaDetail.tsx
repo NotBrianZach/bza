@@ -10,6 +10,7 @@ import { acrossQueries } from '@/lib/queries/knowledgeAcross'
 import type { AcrossCard } from '@/lib/knowledge/across'
 import Across from './AcrossCards'
 import Connect from './Connect'
+import Opener from './Opener'
 import Neighbours from './Neighbours'
 
 type Around = Awaited<ReturnType<typeof mapQueries.around>>
@@ -25,6 +26,7 @@ export default function IdeaDetail({ id, onOpen, onChanged }: { id: string; onOp
   const [across, setAcross] = useState<AcrossCard[]>([])
   const [by, setBy] = useState<'relation' | 'source'>('relation')
   const [picked, setPicked] = useState<string | null>(null)
+  const [asking, setAsking] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -132,7 +134,8 @@ export default function IdeaDetail({ id, onOpen, onChanged }: { id: string; onOp
                       <div className="space-y-2 px-2 pb-3 text-sm">
                         {l.note && <p>{l.note}</p>}
                         <Passages list={l.passages} onTakeBack={busy ? undefined : p => act(() => knowledgeQueries.undo([p.proposalId!]))} />
-                        {l.own && <p className="text-xs text-gray-500 dark:text-gray-400">You drew this. <button type="button" disabled={busy} className="underline disabled:opacity-50" onClick={() => act(() => mapQueries.disconnect(l.id))}>Remove it</button></p>}
+                        {l.own && <p className="text-xs text-gray-500 dark:text-gray-400">You drew this. <button type="button" disabled={busy} className="underline disabled:opacity-50" onClick={() => act(() => mapQueries.disconnect(l.id))}>Remove it</button>{asking !== l.id && <> · <button type="button" className="underline" onClick={() => setAsking(l.id)}>Let your companion ask about it</button></>}</p>}
+                        {asking === l.id && <Opener link={l.id} onChanged={() => void load()} />}
                         {l.other.kind !== 'work' && l.other.kind !== 'activity' && (
                           <button type="button" className={link} onClick={() => onOpen(l.other.id)}>Go to {l.other.title}</button>
                         )}

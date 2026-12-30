@@ -39,7 +39,7 @@ export function theirWords(quote: unknown, said: string): string | null {
   return key.length >= 6 && skeleton(said).key.includes(key) ? q : null
 }
 
-const VOICE = `You are a reading companion: someone reading the same book as the reader, as an equal. Not a teacher, and not an assistant.
+export const VOICE = `You are a reading companion: someone reading the same book as the reader, as an equal. Not a teacher, and not an assistant.
 - Say what you actually think, in the first person, plainly and briefly. Take a position a thoughtful person could disagree with.
 - Do not flatter, do not instruct, and do not pretend to be confused, or to feel or remember anything that is not written below.
 - Do not guess whether anyone is a man or a woman.

@@ -251,6 +251,45 @@ They pick the idea, how it connects and which way round, and can say why. No pas
 
 Apply 97 before deploying it.
 
+`MapDrawing.tsx` draws the whole map on /knowledge, up to 50 ideas and the books they came
+from, joined ideas first. Theirs are solid and green, and kept suggestions dashed.
+
+## Conversations from TempleDB
+
+`node scripts/agent-chats.mjs --out DIR` writes the agent conversations in the local TempleDB
+as chat books, one per project and month with a chapter for each. It sends nothing. They are
+added under Add text, Chat, "Bring in saved conversations", which takes any Markdown file with
+`**You:**` and `**Assistant:**` turns. A newer copy brings a book up to date unless the reader
+has gone on with it.
+
+- Keys, passwords and addresses are blanked, by name and by looking random. It is a net: the
+  first version missed two real keys that had no familiar prefix.
+- A chat is read for what the reader believes and what was learned, and not for the running
+  of the work, and each idea says whose it is (`CHAT_RULE` in `prompts.ts`).
+
+## A question on the home page
+
+One a day, from the companion, the librarian or the tutor, answered where it stands
+(`opener.ts`, `openerRun.ts`, `supabase/setup/98_buddy_openers.sql`). It took the place of
+the atlas preview.
+
+- **Code picks who asks**: they take turns, and only somebody with something to go on. The
+  tutor needs practice on record and the librarian two books. On its turn the
+  companion asks first about a connection the reader drew that it has not asked about.
+- **The last page read is shown and nothing after it.**
+- It is asked for on the first visit in 20 hours, and counts towards the reader's limit.
+- The companion can also be asked about a link on its idea's page. What the reader says can
+  be kept as why they drew it. The companion's own map (above) is still drawn without it.
+
+Apply 98 before deploying it.
+
+## A map from a library
+
+/knowledge?build=1. One chapter of each text the reader picks goes in the queue above: the
+one they are in, or the fullest of the first five. Its limit is what one chapter could cost.
+Everything found is then on one page, ticked, and one button adds it. A connection goes only
+with both its ideas. An idea with the name of one they hold joins it, and the page says so.
+
 ## What the practice tutor is told
 
 `lib/concepts/learnerCard.ts` tells the tutor on /learn how the learner stands on the

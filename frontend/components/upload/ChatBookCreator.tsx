@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { AlertCircle, MessageSquare, Loader2, Save } from 'lucide-react'
 import { PromptInput } from '../PromptInput'
 import ModelPicker from '../ModelPicker'
+import ImportChats from './ImportChats'
 import { booksQueries } from '@/lib/queries'
 import { maybeAutoCover } from '@/lib/queries/images'
 import { MODEL_DEFAULTS, getModelChoice, setModelChoice } from '@/lib/persona'
@@ -202,6 +203,8 @@ export function ChatBookCreator({ useLocalStorage, onSuccess }: { useLocalStorag
       <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
         Have a conversation with AI, then save it as a readable book in your library.
       </p>
+
+      {!useLocalStorage && <ImportChats />}
 
       {/* Title */}
       <input

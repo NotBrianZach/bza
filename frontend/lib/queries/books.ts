@@ -1,3 +1,4 @@
+import { untouched } from '@/lib/chatBook'
 import { supabase } from '../supabase'
 import { fileToTextWithPageMap, processDocumentViaJina, processDocumentViaMathpix } from '../pdfToMarkdown'
 import { dispatchWebhook } from '../webhookDispatch'
@@ -450,6 +451,27 @@ export const booksQueries = {
       .single()
     if (error) throw error
     return data as Book
+  },
+
+  /**
+   * A conversation saved elsewhere. One already here by this title is brought up
+   * to date, unless the reader has gone on with it since.
+   */
+  async importChat(title: string, markdown: string): Promise<{ id: number; how: 'added' | 'updated' | 'same' | 'continued' }> {
+    const { data, error } = await supabase.from('books').select('id, file_path, char_page_length')
+      .eq('title', title).eq('content_type', 'chat_book').is('deleted_at', null).order('created_at').limit(1)
+    if (error) throw error
+    const held = data?.[0] as { id: number; file_path: string; char_page_length: number } | undefined
+    if (!held) { const { id } = await this.createChatBook(title, markdown); this.invalidateCache(); return { id, how: 'added' } }
+    const now = await this.getContent(held.file_path, true)
+    if (now === markdown) return { id: held.id, how: 'same' }
+    if (!untouched(now)) return { id: held.id, how: 'continued' }
+    const { error: failed } = await supabase.storage.from('books').upload(held.file_path, new Blob([markdown], { type: 'text/markdown' }), { upsert: true })
+    if (failed) throw failed
+    const { error: uncounted } = await supabase.from('books').update({ total_pages: Math.ceil(markdown.length / held.char_page_length) }).eq('id', held.id)
+    if (uncounted) throw uncounted
+    this.invalidateCache()
+    return { id: held.id, how: 'updated' }
   },
 
   /**

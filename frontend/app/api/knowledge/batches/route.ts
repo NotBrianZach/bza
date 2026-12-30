@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getUserFromToken } from '@/lib/apiQuota'
 import { IngestError } from '@/lib/knowledge/ingest'
-import { bookQueue, changeQueue, queueBook } from '@/lib/knowledge/queue'
+import { bookQueue, changeQueue, queueBook, queueOne } from '@/lib/knowledge/queue'
 
 /**
  * A reader's queue for one book. Nothing is read until they POST.
  *
  *   GET   ?book=ID[&plan=1]   where it has got to, and with `plan` what is left
  *   POST  { bookId, provider: 'cloud'|'local', budget?, fromPage?, toPage? } → { batch }
+ *   POST  { bookId, sample: true } → { batch }   one chapter of it, online
  *   PATCH { batch, action: 'pause'|'resume'|'retry'|'cancel', budget? } → { state }
  */
 export const dynamic = 'force-dynamic'
@@ -37,6 +38,7 @@ export async function POST(req: NextRequest) {
   const b = await req.json().catch(() => null) as Record<string, unknown> | null
   const bookId = Number(b?.bookId)
   const provider = b?.provider
+  if (Number.isInteger(bookId) && b?.sample === true) return run(req, async userId => ({ batch: await queueOne(userId, bookId) }))
   if (!Number.isInteger(bookId) || (provider !== 'cloud' && provider !== 'local')) {
     return NextResponse.json({ error: 'bookId and provider are required' }, { status: 400 })
   }

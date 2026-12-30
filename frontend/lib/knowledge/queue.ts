@@ -1,9 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto'
-import { RESERVE_RATE, MAX_BUDGET } from './estimate'
+import { RESERVE_RATE, MAX_BUDGET, suggestedBudget } from './estimate'
 import {
   db, IngestError, KNOWLEDGE_MODEL, Lapsed, LEASE_SECONDS, online, openBook, readStretch, sectionsOf, sha, Waiting,
   type Answer,
 } from './ingest'
+import { pickChapter } from './library'
 import { parseReply } from './proposals'
 import { PROMPT_VERSION } from './prompts'
 import type { Batch, BatchItem, BookQueueState } from './types'
@@ -29,7 +30,7 @@ async function remaining(userId: string, bookId: number, from = 1, to = Infinity
   const read = new Set((data ?? []).map(r => `${r.start_offset} ${r.content_hash}`))
   const left = sectionsOf(book)
     .filter(s => s.endPage >= from && s.startPage <= to && book.text.slice(s.start, s.end).replace(/[^\p{L}]/gu, '').length >= 200)
-    .map(s => ({ title: s.title.slice(0, 300), page: s.startPage, start: s.start, end: s.end, hash: sha(book.text.slice(s.start, s.end)) }))
+    .map(s => ({ title: s.title.slice(0, 300), page: s.startPage, endPage: s.endPage, start: s.start, end: s.end, hash: sha(book.text.slice(s.start, s.end)) }))
     .filter(s => !read.has(`${s.start} ${s.hash}`))
   return { left, sourceHash: sha(book.text) }
 }
@@ -57,19 +58,31 @@ export async function bookQueue(userId: string, bookId: number, withPlan: boolea
   }
 }
 
-export async function queueBook(userId: string, ask: { bookId: number; provider: 'cloud' | 'local'; budget: number; fromPage?: number; toPage?: number }) {
+export async function queueBook(userId: string, ask: { bookId: number; provider: 'cloud' | 'local'; budget: number; fromPage?: number; toPage?: number; only?: number }) {
   if (ask.provider === 'cloud' && !(ask.budget > 0 && ask.budget <= MAX_BUDGET)) {
     throw new IngestError(`Set a limit between $0.01 and $${MAX_BUDGET}.`)
   }
-  const { left, sourceHash } = await remaining(userId, ask.bookId, ask.fromPage, ask.toPage)
+  const { left: all, sourceHash } = await remaining(userId, ask.bookId, ask.fromPage, ask.toPage)
+  const left = ask.only === undefined ? all : all.filter(s => s.start === ask.only)
   if (!left.length) throw new IngestError('There is nothing left to read here.')
   const { data, error } = await db().rpc('knowledge_batch_create', {
     p_user: userId, p_book: ask.bookId, p_source_hash: sourceHash, p_provider: ask.provider, p_prompt_version: PROMPT_VERSION,
-    p_budget: ask.provider === 'cloud' ? ask.budget : null, p_items: left.map((s, position) => ({ position, ...s })),
+    p_budget: ask.provider === 'cloud' ? ask.budget : null, p_items: left.map(({ endPage: _, ...s }, position) => ({ position, ...s })),
   })
   if (error?.code === '23505') throw new IngestError('This book is already being read.', 409)
   fail('could not queue the book', error)
   return data as string
+}
+
+/** One chapter, for a first map from a whole library. Its limit is only what one chapter could cost. */
+export async function queueOne(userId: string, bookId: number) {
+  const [{ left }, { data: at, error }] = await Promise.all([
+    remaining(userId, bookId), db().from('reading_progress').select('current_page').eq('user_id', userId).eq('book_id', bookId).maybeSingle(),
+  ])
+  fail('could not look for your place', error)
+  const c = pickChapter(left, (at?.current_page as number | undefined) ?? null)
+  if (!c) throw new IngestError('There is nothing left to read here.')
+  return queueBook(userId, { bookId, provider: 'cloud', budget: suggestedBudget(c.end - c.start), only: c.start })
 }
 
 export async function changeQueue(userId: string, batch: string, action: 'pause' | 'resume' | 'retry' | 'cancel', budget?: number) {

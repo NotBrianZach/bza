@@ -26,7 +26,7 @@ try {
       outDir: js, rootDir: join(ROOT, 'lib'), baseUrl: ROOT, paths: { '@/*': ['./*'] }, module: 'commonjs', target: 'es2020', lib: ['es2022', 'dom'],
       moduleResolution: 'node', skipLibCheck: true, strict: true, types: ['node'], typeRoots: [join(ROOT, 'node_modules/@types')],
     },
-    files: ['knowledge/companion.ts', 'knowledge/passages.ts', 'concepts/learnerCard.ts', 'concepts/modelCards.ts', 'concepts/atlas.ts', 'concepts/tasks.ts', 'concepts/verify.ts', 'knowledge/companionMap.ts', 'problemMap.ts', 'chatBook.ts'].map(f => join(ROOT, 'lib', f)),
+    files: ['knowledge/companion.ts', 'knowledge/passages.ts', 'concepts/learnerCard.ts', 'concepts/modelCards.ts', 'concepts/atlas.ts', 'concepts/tasks.ts', 'concepts/verify.ts', 'knowledge/companionMap.ts', 'problemMap.ts', 'chatBook.ts', 'knowledge/opener.ts', 'knowledge/library.ts'].map(f => join(ROOT, 'lib', f)),
   }))
   execFileSync(process.execPath, [join(ROOT, 'node_modules/typescript/bin/tsc'), '-p', js], { cwd: ROOT, stdio: 'inherit' })
   const need = createRequire(import.meta.url)
@@ -170,8 +170,104 @@ try {
     assert.deepEqual(M.apart(c), { drew: 3, joined: 2, same: 1 })
   })
 
-  // ── A conversation kept as a book ─────────────────────────────────────────
   const K = need(join(dir, 'js/chatBook.js'))
+  // ── A question to start from ──────────────────────────────────────────────
+  const O = need(join(dir, 'js/knowledge/opener.js'))
+  const nothing = { books: [], ideas: [], notes: [], links: [], practised: [], reading: null, before: [] }
+  const shelf = { ...nothing, books: [{ id: 7, title: 'Moss', type: 'essay', page: 3, pages: 9 }, { id: 8, title: 'Tides', type: 'essay', page: null, pages: 4 }] }
+  const drew = { id: 'k', from: 'A', predicate: 'supports', to: 'B', note: null }
+  test('whoever asks has something to ask about, and they take turns', () => {
+    assert.equal(O.whoAsks(nothing, null), null)
+    assert.equal(O.whoAsks(shelf, null), 'librarian')
+    assert.equal(O.whoAsks(shelf, 'librarian'), 'librarian', 'the only one who can')
+    const all = { ...shelf, ideas: [{ title: 'A', description: null }], practised: [{ id: 'c', name: 'Limits' }] }
+    assert.deepEqual([null, 'companion', 'librarian', 'tutor'].map(v => O.whoAsks(all, v)), ['companion', 'librarian', 'tutor', 'companion'])
+    assert.equal(O.whoAsks({ ...all, links: [drew] }, 'librarian'), 'tutor', 'a connection to ask about does not take the tutor\'s turn')
+  })
+  test('a question points at something real and shows no labels', () => {
+    assert.deepEqual(O.readOpener({ question: 'What would B1 say to Tides (B2)?', about: 'B2' }, shelf), { question: 'What would Moss say to Tides?', book: 8, concept: null })
+    assert.equal(O.readOpener({ question: 'What of it?', about: 'B9' }, shelf).book, null)
+    assert.equal(O.readOpener({ question: 'Think about moss.' }, shelf), null)
+    assert.match(O.openerPrompt('companion', shelf, drew).user, /THE CONNECTION THEY DREW: "A" supports "B"/)
+    assert.doesNotMatch(O.openerPrompt('tutor', shelf, null).user, /Moss/)
+  })
+
+  // ── Conversations from elsewhere ──────────────────────────────────────────
+  const E = await import(new URL('../../scripts/agent-chats.mjs', import.meta.url).href)
+  test('keys, passwords and addresses do not leave, and ordinary words do', () => {
+    // Put together here, so that nothing in this file looks like a key itself.
+    const [k, long] = [(...p) => p.join(''), 'a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6']
+    for (const s of [k('sk-or-', 'v1-', long), k('gh', 'p_', long), k('eyJ', long, '.', long, '.', long), k('AGE-SECRET', '-KEY-1', long), k('AK', 'IA', 'ABCDEFGHIJKLMNOP'), k('whsec', '_', long)]) {
+      const r = E.redact(`before ${s} after`)
+      assert.equal(r.text, 'before [hidden] after'); assert.equal(r.hidden, 1)
+    }
+    assert.equal(E.redact(k('postgres://me:', 'hunter22', '@db.example/x')).text, 'postgres://me:[hidden]@db.example/x')
+    assert.ok(!E.redact(k('SUPABASE_DB_PASSWORD="', 'tr0ub4dor-and-3', '"')).text.includes('tr0ub4dor'))
+    assert.equal(E.redact(`here is the api token for mail one ${k('cf', 'at_', long)}`).text, 'here is the api token for mail one [hidden]')
+    assert.equal(E.redact(`use Z2+${long}= there`).text, 'use [hidden] there', 'by its looks, with nothing to name it')
+    assert.equal(E.redact('the password is hunter-22 ok').text, 'the password is [hidden] ok')
+    assert.equal(E.redact('write to jo.b@mail.example.org now').text, 'write to [email] now')
+    for (const s of ['the token: whatever comes next', 'a secret garden', 'commit 4677421641D7CF66', 'max_tokens: 4000', 'password: $(templedb get)', 'the password is required', 'a key in frontend/lib/knowledge/companionRun2.ts', 'getServerSideProps2ForKnowledgeMap']) assert.equal(E.redact(s).text, s)
+  })
+  test('chats become a book a month, a chapter each, and read back as they were said', () => {
+    const say = (role, text) => ({ role, text })
+    const made = E.books([
+      { id: 2, title: 'Second\n# one', project: 'bza', started: '2026-12-03 10:00:00', messages: [say('user', 'Q2'), say('assistant', '## Done\n**You:** no\n```\n# not a chapter\n```')] },
+      { id: 1, title: 'First', project: 'bza', started: '2026-12-01 10:00:00', messages: [say('user', 'Q1'), say('assistant', 'A1\n\n---\n\nmore')] },
+      { id: 3, title: null, project: null, started: '2026-11-01 10:00:00', messages: [say('user', 'Q3'), say('assistant', 'A3')] },
+    ])
+    assert.deepEqual(made.map(b => [b.title, b.chats]), [['Agent chats: no project, November 2026', 1], ['Agent chats: bza, December 2026', 2]])
+    const md = made[1].markdown
+    assert.deepEqual([...md.matchAll(/^#+ .+$/gm)].map(m => m[0]), ['# Agent chats: bza, December 2026', '## First (2026-12-01)', '## Second one (2026-12-03)'])
+    assert.deepEqual(K.turnsOf(md).map(t => t.content), ['Q1', 'A1\n\n---\n\nmore', 'Q2', '**Done**\n**You**: no\n```\n # not a chapter\n```'])
+    assert.equal(K.readChatFile('x.md', md).title, made[1].title)
+    assert.equal(K.readChatFile('x.md', '# Notes\n\nNothing said'), null)
+    assert.ok(K.untouched(md) && E.END === K.END_OF_IMPORT)
+    assert.ok(!K.untouched(md + K.asked('more') + K.answered('yes')))
+  })
+
+  // ── A map from a library ──────────────────────────────────────────────────
+  const L = need(join(dir, 'js/knowledge/library.js'))
+  test('one chapter of a book: where the reader is, or the fullest near the front', () => {
+    const ch = (page, endPage, size) => ({ page, endPage, start: page * 1000, end: page * 1000 + size })
+    const left = [ch(1, 1, 10), ch(2, 9, 500), ch(10, 20, 300)]
+    assert.equal(L.pickChapter(left, 12), left[2])
+    assert.equal(L.pickChapter(left, null), left[1])
+    assert.equal(L.pickChapter(left, 1), left[1])
+    assert.equal(L.pickChapter(left, 99), left[1], 'past the last one left')
+    assert.equal(L.pickChapter([], 3), null)
+  })
+  test('a connection is kept only with both its ideas', () => {
+    const f = (i, section, payload = {}) => ({ id: i, ingestion: 'g', section, payload: { predicate: 'supports', ...payload } })
+    const found = [f('c1', 'connection', { from: { proposal: 'a' }, to: { proposal: 'b' } }), f('c2', 'connection', { from: { proposal: 'a' }, to: { entity: 'e' } }),
+      f('c3', 'connection', { from: { proposal: 'a' }, to: { proposal: 'old' } }), f('a', 'new'), f('b', 'question'), f('p', 'practice')]
+    const ids = (off, held = []) => L.toKeep(found, new Set(off), new Set(held)).map(x => x.id)
+    assert.deepEqual(ids([]), ['a', 'b', 'c1', 'c2'])
+    assert.deepEqual(ids(['b']), ['a', 'c2'])
+    assert.deepEqual(ids(['c1'], ['old']), ['a', 'b', 'c2', 'c3'])
+  })
+  test('the drawing keeps what the reader drew, fits, and does not move', () => {
+    const nodes = new Map([...Array(200)].map((_, i) => [`n${i}`, { id: `n${i}`, title: `T${i}`, book: i === 0 }]))
+    const edges = [...Array(198)].map((_, i) => ({ id: `s${i}`, from: 'n0', to: `n${i + 1}`, predicate: 'mentions', own: false }))
+    const mine = { id: 'mine', from: 'n198', to: 'n199', predicate: 'supports', own: true }
+    const d = L.chooseDrawn([...edges, mine], nodes)
+    assert.ok(d.nodes.length === L.MOST_DRAWN && d.edges.some(e => e.own) && d.left === 200 - L.MOST_DRAWN)
+    const h = L.heightFor(d.nodes.length)
+    const at = () => L.layout(d.nodes.map(n => n.id), d.edges, 760, h)
+    const p = [...at().values()]
+    assert.deepEqual(p, [...at().values()])
+    assert.ok(p.every(q => q.x >= 75 && q.x <= 685 && q.y >= 16 && q.y <= h - 26))
+    // Ideas, and groups of them that nothing joins, as a real map has.
+    for (const n of [1, 2, 9, 24, 50]) {
+      const ids = [...Array(n)].map((_, i) => `i${i}`), high = L.heightFor(n)
+      const joins = ids.slice(1).filter((_, i) => i % 7).map((id, i) => ({ from: `i${Math.floor(i / 7) * 7}`, to: id }))
+      const q = [...L.layout(ids, joins, 760, high).values()]
+      const over = q.flatMap((a, i) => q.slice(i + 1).filter(b => Math.abs(a.x - b.x) < L.ROOM.w - 12 && Math.abs(a.y - b.y) < L.ROOM.h - 8)).length
+      assert.ok(over <= n / 25, `${over} names covered of ${n}`)
+    }
+  })
+
+  // ── A conversation kept as a book ─────────────────────────────────────────
   test('a chat book is read back as the turns it was written from', () => {
     const book = '# Title\n\n*Created today*\n\n---\n' + K.asked('Hi') + K.answered('Hello.\n\n---\n\nMore.') + K.asked('Why?\nReally?') + K.answered('Because.')
     assert.deepEqual(K.turnsOf(book).map(t => [t.role, t.content]), [['user', 'Hi'], ['assistant', 'Hello.\n\n---\n\nMore.'], ['user', 'Why?\nReally?'], ['assistant', 'Because.']])
@@ -259,7 +355,7 @@ try {
         grant select on bza_public.books to anon, authenticated, service_role;
         insert into auth.users values ('${A}'), ('${B}'); insert into bza_public.books values (1, '${A}', 'On Memory');`)
       const run = f => psql(readFileSync(join(SETUP, f), 'utf8'))
-      ;['90_knowledge.sql', '91_knowledge_readings.sql', '92_knowledge_map.sql', '93_knowledge_queue.sql', '94_knowledge_across.sql', '95_knowledge_companion.sql', '95_knowledge_companion.sql', '96_companion_maps.sql', '96_companion_maps.sql', '97_knowledge_own_links.sql', '97_knowledge_own_links.sql'].forEach(run)
+      ;['90_knowledge.sql', '91_knowledge_readings.sql', '92_knowledge_map.sql', '93_knowledge_queue.sql', '94_knowledge_across.sql', '95_knowledge_companion.sql', '95_knowledge_companion.sql', '96_companion_maps.sql', '96_companion_maps.sql', '97_knowledge_own_links.sql', '97_knowledge_own_links.sql', '98_buddy_openers.sql', '98_buddy_openers.sql'].forEach(run)
 
       const evidence = { page: 2, offset: 5, hash: 'h', excerpt: 'we make it again' }
       const v = (statement, more = {}) => ({ statement, because: 'b', doubt: 'd', ...more })
@@ -364,6 +460,17 @@ try {
         assert.equal(row(), '', 'a suggestion taken back goes, as before')
         const again = psql(`select count(*) from bza_public.knowledge_entities where id in ('${x}', '${y}')`)
         assert.equal(again, '0', 'and so do ideas nothing rests on, as before')
+      })
+      test('a question is the reader\'s to read, the server\'s to write, and outlives what it was about', () => {
+        const [x, y] = [id(701), id(702)]
+        psql(`insert into bza_public.knowledge_entities (id, user_id, kind, title, title_key) values ('${x}', '${A}', 'claim', 'X7', 'x7'), ('${y}', '${A}', 'claim', 'Y7', 'y7')`)
+        const link = as(A, `select bza_public.knowledge_connect('${x}', '${y}', 'supports')`)
+        psql(`insert into bza_public.buddy_openers (id, user_id, voice, question, assertion_id, model) values ('${id(703)}', '${A}', 'companion', 'Why?', '${link}', 'm')`)
+        assert.equal(as(A, `select count(*) from bza_public.buddy_openers`), '1')
+        assert.equal(as(B, `select count(*) from bza_public.buddy_openers`), '0')
+        refused(() => as(A, `update bza_public.buddy_openers set question = 'x'`), /permission denied/)
+        as(A, `select bza_public.knowledge_disconnect('${link}')`)
+        assert.equal(psql(`select question, assertion_id is null from bza_public.buddy_openers where id = '${id(703)}'`), 'Why?|t')
       })
       test('the notebook outlives the book', () => {
         const n = states()
