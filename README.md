@@ -88,6 +88,25 @@ production deploy with every suite passing.
 ## Deploying
 
 ```bash
+templedb publish run bza               # staging builds what is published
+bash scripts/deploy.sh staging         # https://staging-aireadalong.poinkcompany.workers.dev
+bash scripts/deploy.sh promote         # production gets exactly what staging runs, in seconds
+bash scripts/deploy.sh rollback        # undo the last promote
+bash scripts/deploy.sh status          # what each address is running
+bash scripts/deploy.sh production      # build and release in one go, without staging
+```
+
+**Staging uses the real database, accounts and payments.** It is an unreleased
+version of the production Worker at another address, not a separate system. So a
+migration has to leave the released code working, and what you delete there is gone.
+The scheduled jobs and incoming mail and payment hooks only ever call production.
+
+Tabs that are open during a release find out within about ten minutes and offer the
+reader an update. They never reload by themselves over a page that works.
+
+The older script, which also deploys edge functions, migrations and secrets:
+
+```bash
 ./deploy_bza_web.sh --target production            # frontend, functions, migrations, secrets
 ./deploy_bza_web.sh --target production --only-frontend
 ./deploy_bza_web.sh --dry-run

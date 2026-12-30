@@ -58,7 +58,7 @@ function duplicatedAuthCookies(request: NextRequest): string[] {
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
-  const isProd = isProdEnv()
+  const isProd = isProdEnv(request.headers.get('host'))
 
   // Drop leftover host-only duplicates from before the browser and server agreed
   // on a cookie domain. Omitting `domain` scopes the deletion to the host-only

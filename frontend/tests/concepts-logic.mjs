@@ -10274,21 +10274,22 @@ t('and no point claims a speed target, since speed would reward the division',
  * reason it is asserted here rather than repaired is the verbatim rule: the
  * pattern moves in its own commit, not in the one that adds material. This
  * assertion is what tells that commit it has landed.
+ *
+ * IT LANDED ON 2026-12-29. Every pattern of this shape now ends in `(?!\w)`, which
+ * asks only that no word character follows, so a title may end in a bracket.
  */
 t('its pattern is the map node\'s unchanged, so recognition did not move with the material',
   String(CE.concepts[0].scope.match)
-    === String(/\b(sample space|probability axioms|event \(probability theory\))\b/i)
+    === String(/\b(sample space|probability axioms|event \(probability theory\))(?!\w)/i)
   && CE.concepts[0].fidelity === 'checked',
   String(CE.concepts[0].scope.match))
-t('it reaches two of the three titles it spells, and both really are this concept',
+t('it reaches the first two titles it spells, and both really are this concept',
   CE.concepts[0].scope.match.test('Sample space')
   && CE.concepts[0].scope.match.test('Probability axioms'),
   `sample space: ${CE.concepts[0].scope.match.test('Sample space')}, `
   + `axioms: ${CE.concepts[0].scope.match.test('Probability axioms')}`)
-t('and the third is DEAD, the trailing \\b after a close bracket never matching',
-  !CE.concepts[0].scope.match.test('Event (probability theory)')
-  && /\\b\(/.test(CE.concepts[0].scope.match.source)
-  && /\\\)\)\\b/.test(CE.concepts[0].scope.match.source)
+t('and the third is reached too, now that nothing asks for a letter after the bracket',
+  CE.concepts[0].scope.match.test('Event (probability theory)')
   && CE.concepts[0].scope.match.source.includes('event \\(probability theory\\)'),
   `matches: ${CE.concepts[0].scope.match.test('Event (probability theory)')}, `
   + `source tail: ${CE.concepts[0].scope.match.source.slice(-28)}`)
@@ -11165,7 +11166,7 @@ t('and the credit edge it COULD have declared is absent by decision, not by cont
  */
 t('its pattern is the map node\'s unchanged, so recognition did not move with the material',
   String(CO.scope.match)
-    === String(/\b(conditional probability|independence \(probability\))\b/i)
+    === String(/\b(conditional probability|independence \(probability theory\))(?!\w)/i)
   && CO.fidelity === 'checked'
   && CO.caveat === undefined
   && CO.scope.id === CO.id
@@ -11193,20 +11194,13 @@ t('its pattern is the map node\'s unchanged, so recognition did not move with th
  *
  * NOT FIXED HERE, and for the reason the concept below gives rather than
  * timidity: the pattern moves in its own commit, so that its effect on the
- * recognition figure can be read on its own.
+ * recognition figure can be read on its own. THAT COMMIT CAME ON 2026-12-29 and
+ * repaired both halves: the boundary, and the title the alternative spells.
  */
-t('the second alternative is DEAD, the trailing \\b after a close bracket never matching',
-  !CO.scope.match.test('Independence (probability)')
-  && /\\b\(/.test(CO.scope.match.source)
-  && /\\\)\)\\b/.test(CO.scope.match.source)
-  && CO.scope.match.source.includes('independence \\(probability\\)'),
-  `matches: ${CO.scope.match.test('Independence (probability)')}, `
-  + `source tail: ${CO.scope.match.source.slice(-30)}`)
-t('and it is dead twice over, since the real article is titled differently again',
-  !CO.scope.match.test('Independence (probability theory)')
-  && !/probability theory/.test(CO.scope.match.source)
-  && /\bindependence \(probability\)\b/i.test('Independence (probability)') === false,
-  `theory title: ${CO.scope.match.test('Independence (probability theory)')}`)
+t('the second alternative reaches the article under the title it really has',
+  CO.scope.match.test('Independence (probability theory)')
+  && !CO.scope.match.test('Independence (probability)'),
+  `source tail: ${CO.scope.match.source.slice(-30)}`)
 /*
  * AND THE SHORTFALL IS IN BOTH DIRECTIONS, WHICH IS A FIRST FOR THIS FILE.
  *
@@ -11256,13 +11250,12 @@ t('it reaches the title it is for, and overclaims one this concept does not teac
     .test('Conditional probability distribution'),
   ['Conditional probability', 'Conditional probability distribution']
     .map(s => `${s}:${CO.scope.match.test(s)}`).join(' '))
-t('and it misses three titles that are partly this material, which is the invisible half',
-  !CO.scope.match.test('Independence (probability theory)')
-  && !CO.scope.match.test('Conditional independence')
+t('and it misses two titles that are partly this material, which is the invisible half',
+  !CO.scope.match.test('Conditional independence')
   && !CO.scope.match.test('Law of total probability')
   && !CO.scope.match.test('Conditional expectation')
   && !CO.scope.match.test('Bayes\' theorem'),
-  ['Independence (probability theory)', 'Conditional independence',
+  ['Conditional independence',
     'Law of total probability', 'Conditional expectation', 'Bayes\' theorem']
     .filter(s => CO.scope.match.test(s)).join(', ') || 'none claimed')
 /*
@@ -12567,22 +12560,19 @@ t('it reaches the singular title and no plural one, which is the `\\b` alive rat
   && !/\\\)\\b$/.test(RV.scope.match.source),
   ['Random variable', 'Random variables', 'Algebra of random variables']
     .map(s => `${s}:${RV.scope.match.test(s)}`).join(' '))
-t('and the two patterns below really are dead in the other way, which is swept not assumed',
+t('and the two patterns below reach the bracketed titles they spell, since 2026-12-29',
   (() => {
     const ss = conceptById(CE, 'sample-spaces').scope.match
     const cp = conceptById(CE, 'conditional-probability').scope.match
     return ss.source.includes('event \\(probability theory\\)')
-      && cp.source.includes('independence \\(probability\\)')
-      && !ss.test('Event (probability theory)')
-      && !cp.test('Independence (probability)')
-      // The difference from this concept's shape: there the `\b` follows a
-      // literal `)`, which no word character can follow, so nothing can match.
-      // Here it follows a letter, so the singular matches and only the plural is
-      // lost. Two failure modes of one habit, and the repairs are not the same.
-      && /\\\)\)?\\b/.test(ss.source) && /\\\)\)?\\b/.test(cp.source)
-  })(),
-  'dead-by-bracket: sample-spaces, conditional-probability; '
-  + 'alive-but-singular: random-variables')
+      && cp.source.includes('independence \\(probability theory\\)')
+      && ss.test('Event (probability theory)')
+      && cp.test('Independence (probability theory)')
+      // Their fault was a `\b` after a literal `)`, which the end of a title can
+      // never satisfy. This concept's `\b` follows a letter, so it costs only the
+      // plural, and that one is still there.
+      && !/\\\)\)?\\b/.test(ss.source) && !/\\\)\)?\\b/.test(cp.source)
+  })())
 /*
  * AND THE OVERCLAIM IS ONE TITLE, SAID OUT LOUD. "Continuous random variable"
  * matches and this concept is discrete throughout — eight outcomes, a table of
@@ -24700,7 +24690,7 @@ t('the two rearranging laws are still taught below, which is what makes citing t
   && boPairs([1, 2]).some(([a, b]) => boLeft(a) !== boLeft(b)),
   'both cited concepts present; this one exhibits each law without the other')
 t('its pattern is the map node\'s unchanged, so recognition did not move with the material',
-  String(BO.scope.match) === String(/\b(binary operation|magma \(algebra\)|monoid|semigroup)\b/i)
+  String(BO.scope.match) === String(/\b(binary operation|magma \(algebra\)|monoid|semigroup)(?!\w)/i)
   && BO.fidelity === 'checked'
   && BO.caveat === undefined
   && BO.scope.hint === 'binary operation closure associative identity inverse cayley table',
@@ -24752,19 +24742,17 @@ t('and the recall shortfall is named rather than quietly widened, two of it alre
  * inside — `(binary operation\b|magma \(algebra\)|monoid\b|semigroup\b)` — would
  * revive this branch and change nothing else. That is a change of its own and it
  * belongs with a measurement of what else it reorders.
+ *
+ * REPAIRED ON 2026-12-29 with `(?!\w)` in place of the `\b`, across every pattern of
+ * this shape at once. The measurement: over 694 titles, no two concepts that both
+ * matched a title before the change swapped places after it.
  */
-t('its fourth branch is dead on the title it was written for, which is asserted not fixed',
-  !BO.scope.match.test('Magma (algebra)')
-  && !BO.scope.match.test('Magma (algebra) and rings')
-  // The cause, isolated: without the trailing boundary the same branch matches.
-  && /\b(binary operation|magma \(algebra\)|monoid|semigroup)/i.test('Magma (algebra)')
-  // And it is the boundary and not the escaping, since the parenthesised form
-  // matches fine when a word character follows.
-  && BO.scope.match.test('Magma (algebra)x')
-  // The three live branches, so the pattern is not dead — only this branch is.
+t('its fourth branch reaches the title it was written for',
+  BO.scope.match.test('Magma (algebra)')
+  && !BO.scope.match.test('Magma (algebra)x')
+  // And the other three still do.
   && ['Binary operation', 'Monoid', 'Semigroup'].every(s => BO.scope.match.test(s)),
-  `magma: ${BO.scope.match.test('Magma (algebra)')}, without \\b: `
-  + `${/\b(binary operation|magma \(algebra\)|monoid|semigroup)/i.test('Magma (algebra)')}`)
+  `magma: ${BO.scope.match.test('Magma (algebra)')}`)
 
 group('the seventy-fifth promotion: what the four demands add up to, and what it is not')
 
@@ -25126,15 +25114,15 @@ t('its pattern is the map node\'s unchanged, and its parenthesised branch is NOT
   && GRP.fidelity === 'checked'
   && GRP.caveat === undefined
   && GRP.scope.hint === 'group abelian order of element symmetric group dihedral'
-  // THE DIFFERENCE FROM THE CONCEPT ABOVE, which carries a branch that can never
-  // match the title it was written for. That one's `magma \(algebra\)` sits
+  // THE DIFFERENCE FROM THE CONCEPT ABOVE, which until 2026-12-29 carried a branch
+  // that could never match the title it was written for. That one's `magma \(algebra\)` sits
   // INSIDE an alternation closed by a trailing `\b`, and a word boundary after a
   // `)` needs a word character on the other side. This pattern's parenthesised
   // branch is the FIRST alternative, anchored at `^` and outside the group the
   // `\b` closes — so it matches, and the two sit side by side here so the cause
   // is visible rather than mysterious.
   && GRP.scope.match.test('Group (mathematics)')
-  && !BO.scope.match.test('Magma (algebra)')
+  && BO.scope.match.test('Magma (algebra)')
   && ['Abelian group', 'Cyclic group', 'Symmetric group', 'Dihedral group']
     .every(s => GRP.scope.match.test(s)),
   `Group (mathematics): ${GRP.scope.match.test('Group (mathematics)')}, `
@@ -25723,7 +25711,7 @@ t('every objective names a kind this concept really serves, and it is only evalu
 // subject's title collisions now have a CONCEPT at the far end rather than a
 // map node — which is what makes their ordering measurable at all.
 const QG = OA.concepts.find(c => c.id === 'quotient-groups')
-t('its pattern is the map node\'s unchanged, and its THIRD branch is DEAD',
+t('its pattern is the map node\'s unchanged, and its third branch is live again',
   SGC.fidelity === 'checked'
   && SGC.caveat === undefined
   && SGC.scope.hint === 'subgroup coset lagrange theorem index cyclic subgroup'
@@ -25741,12 +25729,12 @@ t('its pattern is the map node\'s unchanged, and its THIRD branch is DEAD',
    * the group the `\b` closes. Asserted as DEAD rather than repaired, because
    * `conceptsInOffering` sorts matched concepts by pattern SOURCE LENGTH and
    * re-bracketing silently reorders every collision the pattern takes part in.
+   * Repaired on 2026-12-29 with the reordering measured, so all three are live.
    */
-  && !SGC.scope.match.test('Lagrange\'s theorem (group theory)')
-  && !BO.scope.match.test('Magma (algebra)')
+  && SGC.scope.match.test('Lagrange\'s theorem (group theory)')
+  && BO.scope.match.test('Magma (algebra)')
   && GRP.scope.match.test('Group (mathematics)')
-  // The recall shortfall, named rather than quietly widened: the dead branch's
-  // own title, and "Cyclic group", which `groups` holds and which this concept's
+  // The recall shortfall, named rather than quietly widened: "Cyclic group", which `groups` holds and which this concept's
   // first point builds. The two concepts genuinely disagree about that title.
   && !SGC.scope.match.test('Cyclic group')
   && GRP.scope.match.test('Cyclic group')
@@ -25762,7 +25750,7 @@ t('its pattern is the map node\'s unchanged, and its THIRD branch is DEAD',
    * `quotient-groups` into this subject, so both ends are concepts with material
    * and the ordering is measurable for the first time. It resolves AGAINST the
    * concept whose content it is: `conceptsInOffering` sorts by pattern source
-   * length descending, this pattern's source is 61 characters and that one's is
+   * length descending, this pattern's source is 65 characters and that one's is
    * 36, so a search for "Normal subgroup" returns THIS concept first.
    *
    * Still recorded rather than repaired, and the reason is unchanged by having
@@ -25774,7 +25762,7 @@ t('its pattern is the map node\'s unchanged, and its THIRD branch is DEAD',
   && SGC.scope.match.test('Normal subgroup')
   && OA.concepts.some(c => c.id === 'quotient-groups')
   && QG.scope.match.test('Normal subgroup')
-  && SGC.scope.match.source.length === 61
+  && SGC.scope.match.source.length === 65
   && QG.scope.match.source.length === 36
   && SGC.scope.match.source.length > QG.scope.match.source.length,
   `Lagrange's theorem (group theory): ${SGC.scope.match.test('Lagrange\'s theorem (group theory)')}, `
@@ -26221,10 +26209,9 @@ t('its pattern is the map node\'s unchanged, and NONE of its branches is dead',
   GH.scope.match.test('Group homomorphism')
   && GH.scope.match.test('Group isomorphism')
   && GH.scope.match.test('Isomorphism theorem')
-  // Set beside the two that ARE dead in this neighbourhood, so the difference is
-  // visible rather than asserted.
-  && !SGC.scope.match.test('Lagrange\'s theorem (group theory)')
-  && !conceptById(OA, 'binary-operations').scope.match.test('Magma (algebra)')
+  // Beside the two in this neighbourhood that were dead until 2026-12-29.
+  && SGC.scope.match.test('Lagrange\'s theorem (group theory)')
+  && conceptById(OA, 'binary-operations').scope.match.test('Magma (algebra)')
   // THE RECALL SHORTFALL, named rather than quietly widened.
   && !GH.scope.match.test('Kernel (algebra)')
   && !GH.scope.match.test('Image (mathematics)')
@@ -27134,9 +27121,8 @@ t('every objective names a kind this concept ships, and the pattern claims its t
   && GAC.scope.match.test('Orbit–stabilizer theorem')
   && GAC.scope.match.test('Orbit-stabiliser theorem')
   && GAC.scope.match.test('Burnside\'s lemma')
-  // AND THE DEAD BRANCH IT DID NOT INHERIT, asserted against the live pattern
-  // of the concept that has one, so this stays true only while that fault does.
-  && !OA.concepts.find(c => c.id === 'binary-operations').scope.match
+  // The concept that had a dead branch when this one was written has none now.
+  && OA.concepts.find(c => c.id === 'binary-operations').scope.match
     .test('Magma (algebra)')
   // None of the three titles is claimed by another concept of this subject,
   // which is what makes `conceptsInOffering`'s length sort irrelevant here —

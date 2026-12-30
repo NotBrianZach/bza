@@ -63,33 +63,38 @@ export const characterQueries = {
    * The primary character keeps its name/summary. Optionally update summary to combine info.
    */
   async merge(primaryId: number, secondaryId: number): Promise<void> {
-    // Move mentions from secondary to primary
-    await supabase
+    // Every step is checked: the last one deletes the secondary, and anything
+    // that failed to move would be lost with it.
+    const { error: mentionsError } = await supabase
       .from('character_mentions')
       .update({ character_id: primaryId })
       .eq('character_id', secondaryId)
+    if (mentionsError) throw mentionsError
 
-    // Move summary history
-    await supabase
+    const { error: historyError } = await supabase
       .from('character_summary_history')
       .update({ character_id: primaryId })
       .eq('character_id', secondaryId)
+    // The live database has no such table, so "not found" loses nothing.
+    if (historyError && !['PGRST205', '42P01'].includes(historyError.code)) throw historyError
 
     // Update primary's page range
-    const { data: mentions } = await supabase
+    const { data: mentions, error: pagesError } = await supabase
       .from('character_mentions')
       .select('page_num')
       .eq('character_id', primaryId)
+    if (pagesError) throw pagesError
     if (mentions?.length) {
       const pages = mentions.map(m => m.page_num)
-      await supabase
+      const { error: rangeError } = await supabase
         .from('characters')
         .update({ first_page: Math.min(...pages), last_page: Math.max(...pages) })
         .eq('id', primaryId)
+      if (rangeError) throw rangeError
     }
 
-    // Delete secondary
-    await supabase.from('characters').delete().eq('id', secondaryId)
+    const { error: deleteError } = await supabase.from('characters').delete().eq('id', secondaryId)
+    if (deleteError) throw deleteError
   },
 
   /** Update character summary/name/type */

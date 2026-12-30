@@ -13414,8 +13414,9 @@ t('the anchor slot emptied a fifth time, and the reading it widened still holds'
   && armatureRegions().filter(r =>
     (r.authored ?? []).includes('chance-and-events')).length === 1,
   (regionBy('rubneb').anchors ?? []).join(' '))
-t('and every region still carries exactly three, which is what the other exit would have cost',
-  armatureRegions().filter(r => r.area).every(r => (r.anchors ?? []).length === 3)
+// Three, or all it has left: the rule of 2026-12-29, which `armatureProblems` counts.
+t('and every region still names one to three',
+  armatureRegions().filter(r => r.area).every(r => r.anchors?.length >= 1 && r.anchors.length <= 3)
   && armatureRegions().filter(r => r.area).length === 19
   && (regionBy('rubneb').anchors ?? []).length === 3,
   armatureRegions().filter(r => r.area)
@@ -14060,9 +14061,8 @@ t('no anchor slot emptied, which is the refill decision of the run before coming
   && (regionBy('rubneb').authored ?? []).join(',') === 'chance-and-events'
   && armatureRegions().filter(r =>
     (r.authored ?? []).includes('chance-and-events')).length === 1
-  // Every region still carries exactly three, which the fifty-first measured as
-  // the cost of the other exit it was offered.
-  && armatureRegions().filter(r => r.area).every(r => (r.anchors ?? []).length === 3)
+  // `armatureProblems` counts each region against what it holds, since 2026-12-29.
+  && armatureRegions().filter(r => r.area).every(r => r.anchors?.length >= 1 && r.anchors.length <= 3)
   && armatureRegions().filter(r => r.area).length === 19,
   (regionBy('rubneb').anchors ?? []).join(' '))
 /*
@@ -27249,7 +27249,7 @@ t('and the pattern collision it inherits is on a NODE, which is why no test caug
   && conceptById(MATHEMATICS, 'quotient-groups').scope.match.test('Normal subgroup')
   && AUTHORED_IDS.has('quotient-groups')
   && !AREAS.flatMap(a => a.nodes).some(n => n.id === 'quotient-groups')
-  && P76.scope.match.source.length === 61
+  && P76.scope.match.source.length === 65
   && conceptById(MATHEMATICS, 'quotient-groups').scope.match.source.length === 36
   && P76.scope.match.source.length
     > conceptById(MATHEMATICS, 'quotient-groups').scope.match.source.length
@@ -27257,10 +27257,9 @@ t('and the pattern collision it inherits is on a NODE, which is why no test caug
   // discipline every promotion since the fourth has kept: widening while writing
   // material moves the recognition figure and the written-concept count at once.
   && P76.scope.match.source
-    === /\b(subgroup|coset|lagrange('|’)?s theorem \(group theory\))\b/i.source
-  // And the dead third branch is dead at the atlas level too, so the recognition
-  // figure holds the same shortfall the concept's comment names.
-  && !P76.scope.match.test('Lagrange\'s theorem (group theory)'),
+    === /\b(subgroup|coset|lagrange('|’)?s theorem \(group theory\))(?!\w)/i.source
+  // The third branch was dead until the pattern repair of 2026-12-29.
+  && P76.scope.match.test('Lagrange\'s theorem (group theory)'),
   `Normal subgroup claimed twice: ${P76.scope.match.test('Normal subgroup')}`)
 t('and the composed graph has no structural problems after this one either',
   shippedAtlasProblems().length === 0
@@ -30779,16 +30778,63 @@ t('the area names where it went, and the subject holds what it had deferred',
   /which is `cryptographic-number-theory`, there as well/.test(CNT_AREA.covers)
   && /THE ARITHMETIC DOES NOT SAY WHO IS SPEAKING/
     .test(CONGRUENCES_AND_RESIDUES.subject.covers))
-// The pattern's first branch ends in a bracket and then wants a word boundary.
-t('two titles are recognised, and the RSA article is recorded as a miss',
-  ['Public-key cryptography', 'Diffie–Hellman key exchange'].every(title =>
-    conceptsInOffering(MATHEMATICS, thm(title)).some(c => c.id === 'cryptographic-number-theory'))
-  && !conceptsInOffering(MATHEMATICS, thm('RSA (cryptosystem)'))
-    .some(c => c.id === 'cryptographic-number-theory'))
+t('all three titles are recognised, the RSA article since the pattern repair',
+  ['Public-key cryptography', 'Diffie–Hellman key exchange', 'RSA (cryptosystem)'].every(title =>
+    conceptsInOffering(MATHEMATICS, thm(title))[0]?.id === 'cryptographic-number-theory'))
 t('the composed graph has no structural problems after the promotion of cryptographic-number-theory',
   shippedAtlasProblems().length === 0
   && ontologyProblems(MATHEMATICS).length === 0
   && cycles(MATHEMATICS).length === 0, shippedAtlasProblems().join('; '))
+
+group('a title that ends in a bracket can be recognised')
+/*
+ * Fourteen patterns named an article such as "RSA (cryptosystem)" and could never
+ * match it: a `\b` after `)` needs a letter next, and the title is over. Fixed
+ * together on 2026-12-29. The first test stops the shape from coming back.
+ */
+t('no pattern asks for a word boundary straight after a bracketed title', (() => {
+  // Every alternative of the group a trailing \b closes must end in a letter.
+  const bad = MATHEMATICS.concepts.filter(c => {
+    const src = c.scope.match?.source ?? ''
+    if (!/\)\\b$/.test(src)) return false
+    let depth = 0, i = src.length - 3
+    for (; i >= 0; i--) {
+      if (src[i - 1] === '\\') { i--; continue }
+      if (src[i] === ')') depth++
+      if (src[i] === '(' && --depth === 0) break
+    }
+    return /\\\)(\||$)/.test(src.slice(i + 1, -3))
+  })
+  if (bad.length) console.log(`    ${bad.map(c => c.id).join(' ')}`)
+  return bad.length === 0
+})())
+for (const [title, id] of [
+  ['RSA (cryptosystem)', 'cryptographic-number-theory'],
+  ['Magma (algebra)', 'binary-operations'],
+  ['Lagrange\'s theorem (group theory)', 'subgroups-and-cosets'],
+  ['Event (probability theory)', 'sample-spaces'],
+  ['Independence (probability theory)', 'conditional-probability'],
+  ['Ideal (ring theory)', 'ideals-and-quotient-rings'],
+  ['Sampling (statistics)', 'sampling-and-bias'],
+  ['Bootstrapping (statistics)', 'nonparametric-methods'],
+  ['Differential (infinitesimal)', 'linear-approximation'],
+  ['(ε, δ)-definition of limit', 'epsilon-delta'],
+  ['Measure (mathematics)', 'measure-zero-and-lebesgue'],
+  ['Singularity (mathematics)', 'singularities'],
+  ['Closure (topology)', 'closure-and-interior'],
+]) {
+  t(`"${title}" leads to ${id}`,
+    conceptsInOffering(MATHEMATICS, thm(title))[0]?.id === id,
+    conceptsInOffering(MATHEMATICS, thm(title)).map(c => c.id).join(' '))
+}
+// These two were already claimed by a neighbour with a longer pattern.
+for (const [title, id] of [
+  ['Line (geometry)', 'lines-in-the-plane'],
+  ['Quotient space (topology)', 'quotient-and-product-spaces'],
+]) {
+  t(`"${title}" reaches ${id} as well as the concept that already had it`,
+    conceptsInOffering(MATHEMATICS, thm(title)).some(c => c.id === id))
+}
 
 console.log('\nrecognition coverage')
 console.log(`  ${checkedNodes.length} of ${MATHEMATICS.concepts.length} concepts can be recognised from a title`)

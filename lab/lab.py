@@ -2,7 +2,9 @@
 import argparse
 import concurrent.futures
 import json
+import os
 import random
+import signal
 import sys
 import time
 import urllib.request
@@ -10,6 +12,7 @@ from pathlib import Path
 
 import core
 import jobs
+import models
 from gym import Exchange
 
 
@@ -151,7 +154,7 @@ def project(db, key):
 def main():
     p = argparse.ArgumentParser()
     commands = p.add_subparsers(dest='command',required=True)
-    commands.add_parser('serve').add_argument('--port',type=int,default=8765)
+    commands.add_parser('serve').add_argument('--port',type=int,default=8775)
     for name in ['report','project','resume']:
         cmd = commands.add_parser(name)
         cmd.add_argument('id')
@@ -161,7 +164,12 @@ def main():
     cmd = commands.add_parser('train')
     cmd.add_argument('source')
     cmd.add_argument('--profile',choices=jobs.PROFILES,default='cpu-check')
+    cmd.add_argument('--seeds',type=int,nargs='+',help='default: 41 to 45')
     commands.add_parser('jobs')
+    commands.add_parser('model',help='fetch a pinned model and print its folder').add_argument(
+        'name',choices=list(models.PINNED))
+    commands.add_parser('resume-job',help='go on with a stopped training job').add_argument('id')
+    commands.add_parser('stop-job',help='stop a training job. Finished arms are kept').add_argument('id')
     commands.add_parser('teach').add_argument('text')
     for name in ['invent','rank','trial','practice']:
         cmd = commands.add_parser(name)
@@ -189,7 +197,16 @@ def main():
         case 'teach':
             print(core.propose(db,'Human',args.text,{}))
         case 'train':
-            print(json.dumps(jobs.launch(db,args.source,args.profile)))
+            print(json.dumps(jobs.launch(db,args.source,args.profile,args.seeds)))
+        case 'model':
+            print(models.provide(args.name,lambda s: print(s,file=sys.stderr,flush=True)))
+        case 'resume-job':
+            print(json.dumps(jobs.resume(args.id)))
+        case 'stop-job':
+            state = jobs.read(jobs.home()/'jobs'/Path(args.id).name/'state.json')
+            if not jobs.alive(state):
+                raise ValueError('That job is not running')
+            os.kill(state['pid'],signal.SIGTERM)
         case 'jobs':
             print(json.dumps(jobs.snapshot(),indent=2))
         case 'snapshot':

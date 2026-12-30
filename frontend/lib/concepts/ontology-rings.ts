@@ -348,6 +348,8 @@ const CONCEPTS: Concept[] = [
        * there. Measured, not reasoned about: "Ideal (ring theory)" is matched by
        * THIS concept and not by that node.
        *
+       * REPAIRED 2026-12-29, with every other pattern of this shape: `(?!\w)` for the `\b`.
+       *
        * So this pattern claims "Ideal (ring theory)" and "Unit (ring theory)" as
        * well as "Ring (mathematics)" and "Ring theory", because `\bring theory\b`
        * fires wherever that phrase appears parenthesised. The second of those is
@@ -909,7 +911,7 @@ const CONCEPTS: Concept[] = [
        * pattern-only commit lands, the assertion is what reports it.
        */
       hint: 'ideal principal ideal quotient ring maximal prime ideal',
-      match: /\b(ideal \(ring theory\)|quotient ring)\b/i,
+      match: /\b(ideal \(ring theory\)|quotient ring)(?!\w)/i,
     },
     fidelity: 'checked',
     objectives: [

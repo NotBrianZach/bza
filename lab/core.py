@@ -13,7 +13,7 @@ from statistics import mean
 
 from gym import dataset
 
-VERSION = 'exchange-1'
+VERSION = 'exchange-2'
 STRUCTURAL = ('fork','long','branch','ratio')
 EXAMPLE = 'Example: with 2 A ↔ B and 3 B ↔ C, eight A can make one B and one C. '
 CONTROL = EXAMPLE + ('Make four B, then spend three of them for C. Check the remaining B. '

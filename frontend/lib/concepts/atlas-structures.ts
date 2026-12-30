@@ -5311,7 +5311,7 @@ const TOPOLOGY: MapArea = {
     },
     {
       id: 'closure-and-interior',
-      match: /\b(closure \(topology\)|interior \(topology\)|boundary \(topology\))\b/i,
+      match: /\b(closure \(topology\)|interior \(topology\)|boundary \(topology\))(?!\w)/i,
       name: 'Closure, interior and boundary',
       is: 'The largest open set inside, the smallest closed set outside, and what is left over — with density as a consequence.',
       needs: ['topological-spaces'],
@@ -5351,7 +5351,7 @@ const TOPOLOGY: MapArea = {
     },
     {
       id: 'quotient-and-product-spaces',
-      match: /\b(quotient space \(topology\)|product topology)\b/i,
+      match: /\b(quotient space \(topology\)|product topology)(?!\w)/i,
       name: 'Products and quotients',
       is: 'Building new spaces by gluing or multiplying, which is how the torus and the Möbius band get defined precisely.',
       needs: ['separation-and-metrisability', 'relations'],

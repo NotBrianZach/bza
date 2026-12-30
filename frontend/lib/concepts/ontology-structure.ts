@@ -201,6 +201,8 @@
  * case, because that branch WAS the pattern and dropping it moved the
  * recognition figure by a visible one.
  *
+ * REPAIRED 2026-12-29, with every other pattern of this shape: `(?!\w)` for the `\b`.
+ *
  * AND TWO OF THE FIVE ARE ALREADY CLAIMED, WHICH IS WHY WIDENING IS NOT A
  * ONE-LINE FIX. `integer-arithmetic`'s pattern in ontology-arithmetic.ts is
  * `/\b(long multiplication|long division|distributive law|associativ\w+|
@@ -1490,7 +1492,7 @@ const CONCEPTS: Concept[] = [
        * change of its own rather than a line in this one.
        */
       hint: 'binary operation closure associative identity inverse cayley table',
-      match: /\b(binary operation|magma \(algebra\)|monoid|semigroup)\b/i,
+      match: /\b(binary operation|magma \(algebra\)|monoid|semigroup)(?!\w)/i,
     },
     fidelity: 'checked',
     objectives: [
@@ -2202,6 +2204,8 @@ const CONCEPTS: Concept[] = [
        * "Subgroup", "Coset" and "Index of a subgroup" all match, which is the
        * content of the first two points and of the third's arithmetic.
        *
+       * REPAIRED 2026-12-29, with every other pattern of this shape: `(?!\w)` for the `\b`.
+       *
        * THE RECALL SHORTFALL IS "Lagrange's theorem (group theory)" AND "Cyclic
        * group". The first is the dead branch above, so the miss is the fault and
        * not a second thing. The second is deliberate: `groups` takes "Cyclic
@@ -2220,7 +2224,7 @@ const CONCEPTS: Concept[] = [
        * and should settle it then, when both ends are material.
        */
       hint: 'subgroup coset lagrange theorem index cyclic subgroup',
-      match: /\b(subgroup|coset|lagrange('|’)?s theorem \(group theory\))\b/i,
+      match: /\b(subgroup|coset|lagrange('|’)?s theorem \(group theory\))(?!\w)/i,
     },
     fidelity: 'checked',
     objectives: [

@@ -127,7 +127,16 @@ export interface Region {
    * cannot quietly fail to appear anywhere on the map.
    */
   authored?: string[]
-  /** Concepts this place is most characteristically about. Must be in `area`. */
+  /**
+   * Concepts this place is most characteristically about. Must be in `area`.
+   *
+   * THREE, OR EVERY UNWRITTEN NODE THE REGION HAS LEFT IF THAT IS FEWER. Decided
+   * 2026-12-29, when Hasspab and Tellgrad had no spare node between them. An
+   * emptied slot is refilled while the region has a node to spend. When it has
+   * none, the list gets shorter: the concept that left was written, and the region
+   * still shows it through `authored`. Do not take a node from another region to
+   * keep the number up. `armatureProblems` checks the count.
+   */
   anchors?: string[]
   role?: RegionRole
   /**
@@ -411,6 +420,14 @@ export const REGIONS: Region[] = [
     //
     // `cryptographic-number-theory` went the same way on 2026-12-29 and was no anchor. The
     // three anchors are now the whole share, so the next one authored has no refill here.
+    //
+    // DECIDED THE SAME DAY: `quadratic-reciprocity` IS THE LAST TO LEAVE THIS AREA, and
+    // this region then has two anchors, under the rule on `anchors` above. It is chosen
+    // over `unique-factorisation-domains` and `galois-theory` because its one
+    // prerequisite is in `congruences-and-residues` already and whether a is a square
+    // mod p is a question the engine can mark. That puts the area at five live nodes,
+    // where the floor keeps the other two on the map. They stay unwritten there until a
+    // person merges the area with another.
     authored: ['congruences-and-residues'],
     anchors: ['quadratic-reciprocity', 'analytic-number-theory', 'prime-distribution'],
     because: 'Mage-priests read divine law off a sepulcher of basalt and desert glass cut down into bedrock. Number theory is the mathematics that feels found rather than built, inscribed rather than invented — which is how Hasspab treats its law.',
@@ -2122,6 +2139,15 @@ export function armatureProblems(
       const already = seenArea.get(r.area)
       if (already) problems.push(`area "${r.area}" is claimed by both ${already} and ${r.name}`)
       seenArea.set(r.area, r.name)
+    }
+
+    // Three anchors, or every live node the region holds when it holds fewer.
+    const elsewhere = new Set(REGIONS.filter(o => o !== r && o.area === r.area).flatMap(o => o.areaShare ?? []))
+    const holds = (AREAS.find(a => a.id === r.area)?.nodes ?? [])
+      .filter(n => (r.areaShare ? r.areaShare.includes(n.id) : !elsewhere.has(n.id))).length
+    const owed = Math.min(3, holds)
+    if ((r.anchors ?? []).length !== owed) {
+      problems.push(`${r.name} names ${(r.anchors ?? []).length} anchors and should name ${owed}: it holds ${holds} unwritten concepts`)
     }
 
     const inArea = conceptIdsByArea.get(r.area) ?? new Set<string>()

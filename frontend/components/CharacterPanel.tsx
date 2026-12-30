@@ -6,6 +6,7 @@ import { characterQueries } from '@/lib/queries'
 import { Users, Play, Loader2, AlertCircle, ChevronDown, ChevronUp, RefreshCw, Clock, Image as ImageIcon, Merge, Pencil, Trash2, Plus, Check, X, Sparkles, Filter } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import type { MergeSuggestion } from '@/lib/queries/characters'
+import { acceptSuggestions, currentSuggestions } from '@/lib/characterMerges'
 
 interface CharacterPanelProps {
   book: Book
@@ -42,6 +43,7 @@ export default function CharacterPanel({ book, currentPage, onCorrect, onGenerat
   const [timelineId, setTimelineId] = useState<number | null>(null)
   const [timelines, setTimelines] = useState<Record<number, any[]>>({})
   const [merging, setMerging] = useState(false)
+  const [mergeProgress, setMergeProgress] = useState<string | null>(null)
   const [mergeMode, setMergeMode] = useState(false)
   const [mergeSelected, setMergeSelected] = useState<Set<number>>(new Set())
   const [mergePrimaryId, setMergePrimaryId] = useState<number | null>(null)
@@ -141,7 +143,7 @@ export default function CharacterPanel({ book, currentPage, onCorrect, onGenerat
     setLoadingSuggestions(true)
     try {
       const result = await characterQueries.suggestMerges(book.id)
-      setMergeSuggestions(result.suggestions || [])
+      setMergeSuggestions(currentSuggestions(result.suggestions || [], characters))
       setShowMergeSuggestions(true)
     } catch (err: any) {
       setError(err.message || 'Failed to get merge suggestions')
@@ -150,20 +152,25 @@ export default function CharacterPanel({ book, currentPage, onCorrect, onGenerat
     }
   }
 
-  const applyMergeSuggestion = async (suggestion: MergeSuggestion) => {
-    if (!confirm(`Merge ${suggestion.merge_names.join(', ')} into "${suggestion.primary_name}"?`)) return
+  // Accept one suggestion, or all of them. The row already says what will be
+  // merged into what, so neither asks again.
+  const acceptMerges = async (chosen: MergeSuggestion[]) => {
+    const rest = mergeSuggestions.filter(s => !chosen.includes(s))
     setMerging(true)
-    try {
-      for (const secId of suggestion.merge_ids) {
-        await characterQueries.merge(suggestion.primary_id, secId)
-      }
-      await loadCharacters()
-      setMergeSuggestions(prev => prev.filter(s => s.primary_id !== suggestion.primary_id))
-    } catch (err: any) {
-      setError(err.message || 'Failed to merge characters')
-    } finally {
-      setMerging(false)
-    }
+    const { left, mergedInto, error: failed } = await acceptSuggestions(
+      [...chosen, ...rest], characters, chosen.length, characterQueries.merge,
+      done => setMergeProgress(chosen.length > 1 ? `${done + 1} of ${chosen.length}` : null),
+    )
+    setMergeSuggestions(left)
+    if (left.length === 0) setShowMergeSuggestions(false)
+    // A character that is gone cannot stay ticked in the manual merge.
+    setMergeSelected(prev => new Set([...prev].filter(id => !mergedInto.has(id))))
+    setMergePrimaryId(prev => (prev !== null && mergedInto.has(prev) ? null : prev))
+    await loadCharacters()
+    // After the reload, which clears the error line.
+    if (failed) setError((failed as any)?.message || 'Failed to merge characters')
+    setMergeProgress(null)
+    setMerging(false)
   }
 
   // Parse page filter: supports single page "5" or range "10-25"
@@ -282,7 +289,7 @@ export default function CharacterPanel({ book, currentPage, onCorrect, onGenerat
           <div className="p-3 space-y-2">
             {merging && (
               <div className="flex items-center gap-2 p-2 bg-purple-50 dark:bg-purple-900/20 rounded-lg text-xs text-purple-700 dark:text-purple-300">
-                <Loader2 size={12} className="animate-spin" /> Merging characters…
+                <Loader2 size={12} className="animate-spin" /> Merging characters{mergeProgress ? ` (${mergeProgress})` : ''}…
               </div>
             )}
 
@@ -333,12 +340,24 @@ export default function CharacterPanel({ book, currentPage, onCorrect, onGenerat
                   <p className="text-xs font-medium text-amber-800 dark:text-amber-200 flex items-center gap-1">
                     <Sparkles size={12} /> AI Merge Suggestions
                   </p>
-                  <button
-                    onClick={() => setShowMergeSuggestions(false)}
-                    className="text-amber-600 hover:text-amber-800 dark:text-amber-400"
-                  >
-                    <X size={14} />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {mergeSuggestions.length > 1 && (
+                      <button
+                        onClick={() => acceptMerges(mergeSuggestions)}
+                        disabled={merging}
+                        className="text-xs px-2 py-1 bg-purple-600 text-white rounded hover:bg-purple-700 disabled:opacity-40"
+                      >
+                        Accept all ({mergeSuggestions.length})
+                      </button>
+                    )}
+                    <button
+                      onClick={() => setShowMergeSuggestions(false)}
+                      aria-label="Close merge suggestions"
+                      className="text-amber-600 hover:text-amber-800 dark:text-amber-400"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
                 </div>
                 {mergeSuggestions.map((suggestion, i) => (
                   <div key={i} className="flex items-start gap-2 p-2 bg-white dark:bg-gray-800 rounded border border-amber-100 dark:border-gray-700">
@@ -361,7 +380,7 @@ export default function CharacterPanel({ book, currentPage, onCorrect, onGenerat
                       </span>
                     </div>
                     <button
-                      onClick={() => applyMergeSuggestion(suggestion)}
+                      onClick={() => acceptMerges([suggestion])}
                       disabled={merging}
                       className="text-xs px-2 py-1 bg-purple-600 text-white rounded hover:bg-purple-700 disabled:opacity-40 flex-shrink-0"
                     >

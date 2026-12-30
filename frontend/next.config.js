@@ -63,6 +63,14 @@ const nextConfig = {
   async redirects() {
     return [{ source: '/dashboard', destination: '/', permanent: true }]
   },
+  // Staging and every other preview address: keep them out of search results.
+  async headers() {
+    return [{
+      source: '/:path*',
+      has: [{ type: 'host', value: '.*\\.workers\\.dev' }],
+      headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+    }]
+  },
   images: {
     remotePatterns: [
       {

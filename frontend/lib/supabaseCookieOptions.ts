@@ -19,6 +19,8 @@
  * pulled into the browser bundle via lib/supabase.ts.
  */
 
+import { siteFor } from './appHost'
+
 export const YEAR_IN_SECONDS = 60 * 60 * 24 * 365
 
 /** The Supabase project ref, and the auth cookie name derived from it. */
@@ -32,19 +34,23 @@ export const AUTH_COOKIE = `sb-${SUPABASE_PROJECT_REF}-auth-token`
  */
 export const COOKIE_DOMAIN = '.aireadalong.com'
 
-export function isProdEnv(): boolean {
-  return process.env.NEXT_PUBLIC_APP_ENV === 'production'
+/** The address in the browser. On the server a caller has to pass the request's. */
+const here = () => (typeof window === 'undefined' ? null : window.location.hostname)
+
+/** Is this the live site? Staging is the same build at another address, so it is not. */
+export function isProdEnv(host: string | null = here()): boolean {
+  return siteFor(host) === 'production'
 }
 
 /**
- * Cookie attributes for the Supabase session. `domain` is only set in
- * production — on localhost a dotted domain would be rejected outright.
+ * Cookie attributes for the Supabase session. `domain` is only set on the live
+ * site: a browser rejects it from any other address, and then nobody can sign in.
  */
-export function supabaseCookieOptions() {
+export function supabaseCookieOptions(host: string | null = here()) {
   return {
     maxAge: YEAR_IN_SECONDS,
     sameSite: 'lax' as const,
     path: '/',
-    ...(isProdEnv() ? { domain: COOKIE_DOMAIN } : {}),
+    ...(isProdEnv(host) ? { domain: COOKIE_DOMAIN } : {}),
   }
 }

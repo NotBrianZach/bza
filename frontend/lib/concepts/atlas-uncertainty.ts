@@ -1132,7 +1132,7 @@ const STATISTICS: MapArea = {
   nodes: [
     {
       id: 'sampling-and-bias',
-      match: /\b(sampling \(statistics\)|selection bias|survey methodology)\b/i,
+      match: /\b(sampling \(statistics\)|selection bias|survey methodology)(?!\w)/i,
       name: 'Sampling and bias',
       is: 'Where the data came from, which decides what any later calculation can possibly be about — and no computation repairs a bad sample.',
       needs: ['descriptive-statistics', 'sample-spaces'],
@@ -1240,7 +1240,7 @@ const STATISTICS: MapArea = {
     },
     {
       id: 'nonparametric-methods',
-      match: /\b(nonparametric statistics|bootstrapping \(statistics\)|rank correlation)\b/i,
+      match: /\b(nonparametric statistics|bootstrapping \(statistics\)|rank correlation)(?!\w)/i,
       name: 'Nonparametric and resampling methods',
       is: 'Rank tests and the bootstrap, for when the distributional assumption is the weakest part of the argument.',
       needs: ['hypothesis-testing', 'sampling-distributions'],

@@ -5,6 +5,8 @@ import 'katex/dist/katex.min.css'
 import AuthProvider from '@/components/AuthProvider'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import LibrarianDock from '@/components/LibrarianDock'
+import PreviewBanner from '@/components/PreviewBanner'
+import UpdatePrompt from '@/components/UpdatePrompt'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -86,9 +88,11 @@ export default function RootLayout({
             Development environment — data and payments are not real
           </div>
         )}
+        <PreviewBanner />
         <ThemeProvider>
           <AuthProvider>
             {children}
+            <UpdatePrompt />
             {/* The librarian, on every page. Inside AuthProvider because it
                 renders nothing signed out, and last in the tree so its fixed
                 position sits above the page rather than inside whatever

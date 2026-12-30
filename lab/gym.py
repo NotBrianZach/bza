@@ -91,22 +91,27 @@ class Exchange:
         rng.shuffle(pool)
         for s in pool:
             total = value(s, weights)
-            if total > 60:
+            # Trades both ways reach far more, so their search is kept smaller.
+            if total > (150 if kind == 'gate' else 60):
                 continue
             dist = reachable(s, moves)
             yes = [t for t, steps in dist.items() if steps >= 2 and max(t) <= 26]
             if not yes:
                 continue
-            # Generate a nearby but impossible target. Gate negatives preserve price.
+            # Generate a nearby but impossible target.
             possible = set()
             for t in yes:
-                if kind == 'gate':
-                    possible.add((t[0]+a, t[1]-1, t[2]))
-                    possible.add((t[0], t[1]+b, t[2]-1))
-                    possible.add((s[0]+a, s[1]-1, s[2]))
-                    possible.add((s[0], s[1]+b, s[2]-1))
-                else:
-                    possible.update([(t[0]+1, *t[1:]), (t[0]-1, *t[1:])])
+                possible.update([(t[0]+1, *t[1:]), (t[0]-1, *t[1:])])
+            if kind == 'gate':
+                # A one-way trade always leaves fewer goods. Negatives that only ran
+                # trades backwards had more, so counting goods scored 87% (exchange-1).
+                # Every negative now has fewer too. Every other one keeps the price, and
+                # is impossible only because of the direction. The rest break the price.
+                fewer = {t for t in possible if sum(t) < sum(s)}
+                kept = {(total-a*y-a*b*z, y, z) for z in range(total//(a*b)+1)
+                        for y in range((total-a*b*z)//a+1)}
+                kept = {t for t in kept if sum(t) < sum(s) and t != s}
+                possible = kept if pairs % 2 else fewer
             no = sorted(t for t in possible if min(t) >= 0 and max(t) <= 26 and t not in dist)
             if not no:
                 continue

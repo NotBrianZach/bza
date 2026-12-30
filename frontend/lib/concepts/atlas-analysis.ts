@@ -713,7 +713,7 @@ const DIFFERENTIAL_CALCULUS: MapArea = {
     },
     {
       id: 'linear-approximation',
-      match: /\b(linear approximation|differential \(infinitesimal\))\b/i,
+      match: /\b(linear approximation|differential \(infinitesimal\))(?!\w)/i,
       name: 'Linear approximation and differentials',
       is: 'Replacing a function by its tangent line nearby, which is the first term of Taylor and the basis of Newton\'s method.',
       needs: ['derivative-definition', 'curve-sketching'],
@@ -1166,7 +1166,7 @@ const REAL_ANALYSIS: MapArea = {
     },
     {
       id: 'epsilon-delta',
-      match: /\b(epsilon|\(ε, ?δ\))[- ]?delta\b/i,
+      match: /\bepsilon[- –]?delta\b|\(ε, ?δ\)/i,
       name: 'ε-δ and ε-N',
       is: 'Making "approaches" into a quantified statement, which is what turns limit arguments into proofs.',
       needs: ['supremum-and-completeness', 'limit-of-a-function'],
@@ -1243,7 +1243,7 @@ const REAL_ANALYSIS: MapArea = {
     },
     {
       id: 'measure-zero-and-lebesgue',
-      match: /\b(lebesgue (integral|measure)|measure theory|measure \(mathematics\))\b/i,
+      match: /\b(lebesgue (integral|measure)|measure theory|measure \(mathematics\))(?!\w)/i,
       name: 'Measure and the Lebesgue integral',
       is: 'Replacing the partition of the domain with a measure on it, which integrates the functions Riemann cannot and makes the limit theorems clean.',
       needs: ['riemann-integral', 'metric-spaces'],
@@ -1316,7 +1316,7 @@ const COMPLEX_ANALYSIS: MapArea = {
     },
     {
       id: 'singularities',
-      match: /\b(singularity \(mathematics\)|essential singularity|pole \(complex analysis\)|residue \(complex analysis\))\b/i,
+      match: /\b(singularity \(mathematics\)|essential singularity|pole \(complex analysis\)|residue \(complex analysis\))(?!\w)/i,
       name: 'Singularities and residues',
       is: 'Classifying the ways a function fails to be holomorphic at a point, and the one coefficient that an integral around it depends on.',
       needs: ['complex-power-series'],

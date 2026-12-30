@@ -97,6 +97,9 @@ class Handler(BaseHTTPRequestHandler):
 def serve(port):
     if os.getenv('BZA_CHANNEL') in release.CHANNELS:
         release.watch(os.environ['BZA_CHANNEL'])
-    server = ThreadingHTTPServer(('127.0.0.1',port),Handler)
+    try:
+        server = ThreadingHTTPServer(('127.0.0.1',port),Handler)
+    except OSError as e:
+        raise SystemExit(f'Port {port} is taken by another program. Choose one with serve --port.') from e
     print(f'http://127.0.0.1:{server.server_port}',flush=True)
     server.serve_forever()

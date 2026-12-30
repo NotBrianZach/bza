@@ -3799,14 +3799,12 @@ const CONCEPTS: Concept[] = [
       label: 'Number theory in cryptography',
       hint: 'rsa diffie hellman public key factoring hardness',
       /*
-       * Carried verbatim from the map node, as every promotion here has done.
+       * Carried from the map node, as every promotion here has done.
        *
-       * THE FIRST BRANCH IS DEAD: it ends in a bracket and the pattern then asks for
-       * a word boundary, which the end of "RSA (cryptosystem)" is not. So the RSA
-       * article is a miss, recorded in tests/atlas.mjs. Repairing it moves the
-       * recognition of titles and belongs in a change of its own.
+       * It ends in `(?!\w)` and not `\b` since 2026-12-29: a `\b` after a bracket needs
+       * a letter next, so "RSA (cryptosystem)" could never match.
        */
-      match: /\b(rsa \(cryptosystem\)|public-key|diffie(–|-)hellman)\b/i,
+      match: /\b(rsa \(cryptosystem\)|public-key|diffie(–|-)hellman)(?!\w)/i,
     },
     fidelity: 'checked',
     objectives: [

@@ -15,8 +15,8 @@ import { serverData } from './supabaseSchema'
 
 export { YEAR_IN_SECONDS }
 
-export function supabaseCookieOptions(): CookieOptions {
-  return sharedCookieOptions()
+export function supabaseCookieOptions(host: string | null): CookieOptions {
+  return sharedCookieOptions(host)
 }
 
 /**
@@ -31,7 +31,7 @@ export function createSupabaseServerClient(
   getResponse: () => NextResponse,
   setResponse: (r: NextResponse) => void,
 ) {
-  const cookieOptions = supabaseCookieOptions()
+  const cookieOptions = supabaseCookieOptions(request.headers.get('host'))
 
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

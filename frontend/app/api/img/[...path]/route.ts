@@ -45,7 +45,9 @@ export async function GET(
   // but we require the referer to be our domain
   const referer = req.headers.get('referer') || ''
   const origin = req.headers.get('origin') || ''
-  const isOurSite = referer.includes('aireadalong.com') || referer.includes('localhost') || origin.includes('aireadalong.com') || origin.includes('localhost')
+  // Staging and previews are at their own address, so a page there asks from its own host.
+  const host = req.headers.get('host')
+  const isOurSite = (!!host && referer.startsWith(`https://${host}/`)) || referer.includes('aireadalong.com') || referer.includes('localhost') || origin.includes('aireadalong.com') || origin.includes('localhost')
 
   // Allow direct browser navigation (no referer) for downloaded images
   // but block hotlinking from other sites

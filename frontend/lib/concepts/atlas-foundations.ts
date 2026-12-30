@@ -3601,7 +3601,7 @@ const EUCLIDEAN_GEOMETRY: MapArea = {
      */
     {
       id: 'lines-in-the-plane',
-      match: /\b(linear equation|slope|line \(geometry\))\b/i,
+      match: /\b(linear equation|slope|line \(geometry\))(?!\w)/i,
       name: 'Lines',
       is: 'Slope as a rate, the three standard forms, and the perpendicularity condition that is not obvious until it is proved.',
       needs: ['distance-and-midpoint', 'linear-functions'],

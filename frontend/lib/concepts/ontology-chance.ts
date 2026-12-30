@@ -589,6 +589,8 @@
  * asserts two titles reachable and this one not, so the day somebody repairs it the
  * assertion goes red and names what changed.
  *
+ * REPAIRED 2026-12-29, with every other pattern of this shape: `(?!\w)` for the `\b`.
+ *
  * ── WHAT IS NOT HERE, WHICH IS A BOUNDARY RATHER THAN A BACKLOG ───────────
  *
  * CONDITIONING AND INDEPENDENCE. `conditional-probability` is two nodes above and
@@ -1163,6 +1165,9 @@
  * TITLE as well as unreachable and repairing the bracket would leave it dead.
  * tests/concepts-logic.mjs asserts both facts, so the commit that fixes patterns
  * is told which of the two cases each one is.
+ *
+ * REPAIRED 2026-12-29, with every other pattern of this shape: `(?!\w)` for the `\b`.
+ * The title is right now too.
  *
  * ── WHAT IS NOT HERE, WHICH IS A BOUNDARY RATHER THAN A BACKLOG ───────────
  *
@@ -2214,7 +2219,7 @@ const CONCEPTS: Concept[] = [
        * is recall and is listed in this file's header, along with why the
        * obvious widening would be worse than the gap.
        */
-      match: /\b(sample space|probability axioms|event \(probability theory\))\b/i,
+      match: /\b(sample space|probability axioms|event \(probability theory\))(?!\w)/i,
     },
     fidelity: 'checked',
     objectives: [
@@ -3034,7 +3039,7 @@ const CONCEPTS: Concept[] = [
        * set out in the header, along with the second dead alternative this
        * file's three patterns have now produced.
        */
-      match: /\b(conditional probability|independence \(probability\))\b/i,
+      match: /\b(conditional probability|independence \(probability theory\))(?!\w)/i,
     },
     fidelity: 'checked',
     objectives: [

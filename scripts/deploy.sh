@@ -15,8 +15,11 @@
 # BUILD_SHA itself, but only this one verifies the result afterwards.
 #
 # Usage:
-#   bash scripts/deploy.sh                 # deploys to production
-#   bash scripts/deploy.sh dev             # deploys to dev target
+#   bash scripts/deploy.sh staging         # the published commit, on the staging address
+#   bash scripts/deploy.sh promote         # production gets exactly what staging runs
+#   bash scripts/deploy.sh rollback        # undo the last promote
+#   bash scripts/deploy.sh status          # what each address is running
+#   bash scripts/deploy.sh [production]    # build and release in one go, no staging
 #   bash scripts/deploy.sh production --skip-verify  # skip post-deploy check
 
 set -euo pipefail
@@ -26,6 +29,16 @@ SKIP_VERIFY=false
 [ "${2:-}" = "--skip-verify" ] && SKIP_VERIFY=true
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+case "$TARGET" in
+  status) exec node "$SCRIPT_DIR/staging.mjs" status ;;
+  production|staging|promote|rollback) ;;
+  *)
+    # templedb ignores the target when it picks the command, so any other word here,
+    # "dev" included, used to release to production.
+    echo "ERROR: unknown target '$TARGET'. Use staging, promote, rollback, status or production." >&2
+    exit 1 ;;
+esac
 
 # ── One deploy of this project at a time ────────────────────────────────────
 #
@@ -68,6 +81,11 @@ if ! flock -n 9; then
 fi
 printf 'holder: pid %s, target %s, started %s\n' \
   "$$" "$TARGET" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$LOCK_FILE"
+
+# Staging and promoting share the lock and nothing else below. See staging.mjs.
+if [ "$TARGET" != "production" ]; then
+  exec node "$SCRIPT_DIR/staging.mjs" "$@"
+fi
 
 # Two separate protections, and the second one is the one that was missing.
 #
@@ -149,9 +167,10 @@ templedb var set bza BUILD_SHA "$SHA" >/dev/null
 # script served the previous deploy's builtAt.
 
 echo "→ Deploying bza to $TARGET"
+echo "Going straight to production. Staging was skipped; to try a build first: bash scripts/deploy.sh staging"
 templedb deploy project bza --target "$TARGET"
 
-if [ "$SKIP_VERIFY" = true ] || [ "$TARGET" != "production" ]; then
+if [ "$SKIP_VERIFY" = true ]; then
   echo "→ Skipping post-deploy verify (target=$TARGET, skip=$SKIP_VERIFY)"
   exit 0
 fi
