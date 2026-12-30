@@ -24067,7 +24067,10 @@ t('the area stopped claiming the departed layer, and the host describes what it 
     .test(CONGRUENCES_AND_RESIDUES.subject.covers)
   && /no group theory is needed for it/
     .test(CONGRUENCES_AND_RESIDUES.subject.covers)
-  && /`cryptographic-number-theory` rather than here/
+  // What the hard direction is good for was deferred to a node, and is now the sixteenth part.
+  && !/`cryptographic-number-theory` rather than here/
+    .test(CONGRUENCES_AND_RESIDUES.subject.covers)
+  && /AGREE A SECRET IN PUBLIC|PEOPLE AGREE A SECRET/
     .test(CONGRUENCES_AND_RESIDUES.subject.covers),
   `area still claims it: ${/which exponent sends a power to 1,/.test(P71_AREA.covers)}`)
 t('and the composed graph has no structural problems after this one either',
@@ -24451,7 +24454,7 @@ t('the field it left was these sixteen, by name, each still ready or since autho
   && P72_ARRIVED_SINCE.filter(id => isTeachable(MATHEMATICS, id)).join(',')
     === 'groups,subgroups-and-cosets,rings,group-homomorphisms,quotient-groups,'
       + 'group-actions,finite-group-classification,ideals-and-quotient-rings,fields,polynomial-rings,'
-      + 'field-extensions',
+      + 'cryptographic-number-theory,field-extensions',
   `${P72_READY.length} ready: ${P72_READY.map(n => n.id).slice().sort().join(' ')}`)
 /*
  * Nodes that have become FLOOR-BLOCKED since this promotion measured the seven
@@ -24966,7 +24969,7 @@ t('the field it left was these fifteen, by name, each still ready or since autho
   && P73_ARRIVED_SINCE.filter(id => isTeachable(MATHEMATICS, id)).join(',')
     === 'groups,subgroups-and-cosets,rings,group-homomorphisms,quotient-groups,'
       + 'group-actions,finite-group-classification,ideals-and-quotient-rings,fields,polynomial-rings,'
-      + 'field-extensions',
+      + 'cryptographic-number-theory,field-extensions',
   `${P73_READY.length} ready: ${P73_READY.map(n => n.id).slice().sort().join(' ')}`)
 /*
  * THE FIELD FELL TO FIFTEEN AND THE GUARDS ARE WHY THAT NUMBER IS NOT THE
@@ -28125,10 +28128,9 @@ t('each of the nine is still refused, and every arrival since has left by a name
   // six have been authored; two are ready, unwritten and behind the floor.
   && P78_READY_SINCE.filter(id => isTeachable(MATHEMATICS, id)).join(',')
     === 'group-actions,finite-group-classification,ideals-and-quotient-rings,fields,'
-      + 'primitive-roots,polynomial-rings,field-extensions'
+      + 'primitive-roots,polynomial-rings,cryptographic-number-theory,field-extensions'
   && P78_READY_SINCE.filter(id => !isTeachable(MATHEMATICS, id)).join(',')
-    === 'unique-factorisation-domains,quadratic-reciprocity,'
-      + 'cryptographic-number-theory,galois-theory'
+    === 'unique-factorisation-domains,quadratic-reciprocity,galois-theory'
   && P78_READY_SINCE.filter(id => !isTeachable(MATHEMATICS, id)).every(id =>
     P78_READY.some(n => n.id === id)
     && P78_AREA_SIZE(id) > 5),
@@ -30537,7 +30539,7 @@ t('it is a concept of the congruences subject and a node nowhere',
   && areaOf(MATHEMATICS, 'primitive-roots') === 'congruences-and-residues'
   && !AREAS.some(a => a.nodes.some(n => n.id === 'primitive-roots'))
   && MATHEMATICS.concepts.filter(c => c.id === 'primitive-roots').length === 1
-  && CONGRUENCES_AND_RESIDUES.concepts.map(c => c.id).join(',')
+  && CONGRUENCES_AND_RESIDUES.concepts.slice(0, 6).map(c => c.id).join(',')
     === 'modular-arithmetic,linear-congruences,chinese-remainder,fermat-euler,'
       + 'diophantine-equations,primitive-roots')
 t('the merged area recorded the departure, and its territory is still twenty-seven',
@@ -30548,8 +30550,8 @@ t('the merged area recorded the departure, and its territory is still twenty-sev
   && new Set(PR_AREA.departed).size === PR_AREA.departed.length,
   `${PR_AREA.nodes.length} nodes + ${PR_AREA.departed.length} departed`)
 t('its two needs split: one edge in the ontology, one in the area links, neither twice',
-  CONGRUENCES_AND_RESIDUES.edges.length === 6
-  && CONGRUENCES_AND_RESIDUES.edges.some(e => e.from === 'fermat-euler'
+  // The live edge count is in the `cryptographic-number-theory` group.
+  CONGRUENCES_AND_RESIDUES.edges.some(e => e.from === 'fermat-euler'
     && e.to === 'primitive-roots' && e.kind === 'prerequisite' && !!e.rationale)
   && !CONGRUENCES_AND_RESIDUES.edges.some(e => e.from === 'logarithm-definition')
   && PR_AREA.links.some(l => l.from === 'logarithm-definition'
@@ -30677,11 +30679,10 @@ t('it is a concept of the rings subject and a node nowhere',
   && MATHEMATICS.concepts.filter(c => c.id === 'field-extensions').length === 1
   && FEX_RF.concepts.map(c => c.id).join(',')
     === 'rings,ideals-and-quotient-rings,fields,polynomial-rings,field-extensions')
-t('the merged area is at seven live nodes, clear of the floor by two',
-  FEX_AREA.nodes.length === 7
-  && FEX_AREA.departed.includes('field-extensions')
-  && FEX_AREA.departed.length === 20
-  && new Set(FEX_AREA.departed).size === 20,
+t('the merged area recorded this departure, and its territory is still twenty-seven',
+  // Seven nodes as this left it. The live split is in the `cryptographic-number-theory` group.
+  FEX_AREA.nodes.length + FEX_AREA.departed.length === 27
+  && FEX_AREA.departed.includes('field-extensions'),
   `${FEX_AREA.nodes.length} nodes + ${FEX_AREA.departed.length} departed`)
 t('its two needs split: one edge in the ontology, one in the area links, neither twice',
   FEX_RF.edges.length === 4
@@ -30727,6 +30728,64 @@ t('its titles are recognised, and the two titles it misses are recorded as misse
   && ['Splitting field', 'Minimal polynomial (field theory)'].every(title =>
     !conceptsInOffering(MATHEMATICS, thm(title)).some(c => c.id === 'field-extensions')))
 t('the composed graph has no structural problems after the promotion of field-extensions',
+  shippedAtlasProblems().length === 0
+  && ontologyProblems(MATHEMATICS).length === 0
+  && cycles(MATHEMATICS).length === 0, shippedAtlasProblems().join('; '))
+
+/*
+ * `cryptographic-number-theory`, 2026-12-29: the fourth promotion out of the merged
+ * area, and the seventh concept of `congruences-and-residues`. This group holds the
+ * live figures it moved; the next promotion to move one should take it.
+ */
+group('the promotion of cryptographic-number-theory: what the hard direction is good for')
+const CNT_AREA = AREAS.find(a => a.id === 'abstract-algebra')
+
+t('it is the seventh concept of the congruences subject and a node nowhere',
+  isPractisable(MATHEMATICS, 'cryptographic-number-theory')
+  && areaOf(MATHEMATICS, 'cryptographic-number-theory') === 'congruences-and-residues'
+  && !AREAS.some(a => a.nodes.some(n => n.id === 'cryptographic-number-theory'))
+  && MATHEMATICS.concepts.filter(c => c.id === 'cryptographic-number-theory').length === 1
+  && CONGRUENCES_AND_RESIDUES.concepts.length === 7
+  && CONGRUENCES_AND_RESIDUES.concepts[6].id === 'cryptographic-number-theory')
+t('the merged area is at six live nodes, clear of the floor by one',
+  CNT_AREA.nodes.length === 6
+  && CNT_AREA.departed.includes('cryptographic-number-theory')
+  && CNT_AREA.departed.length === 21
+  && new Set(CNT_AREA.departed).size === 21,
+  `${CNT_AREA.nodes.length} nodes + ${CNT_AREA.departed.length} departed`)
+t('both its needs are ontology edges, and neither is an area link',
+  CONGRUENCES_AND_RESIDUES.edges.length === 8
+  && ['fermat-euler', 'primitive-roots'].every(from =>
+    CONGRUENCES_AND_RESIDUES.edges.some(e => e.from === from
+      && e.to === 'cryptographic-number-theory' && e.kind === 'prerequisite' && !!e.rationale))
+  && !AREAS.some(a => (a.links ?? []).some(l =>
+    [l.from, l.to].includes('cryptographic-number-theory')))
+  && MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
+    && e.to === 'cryptographic-number-theory').length === 2)
+t('nothing depends on it, so it made nothing ready and stranded nothing',
+  dependentsOf(MATHEMATICS, 'cryptographic-number-theory').length === 0
+  && !MATHEMATICS.edges.some(e => ['interferes_with', 'encompasses'].includes(e.kind)
+    && [e.from, e.to].includes('cryptographic-number-theory')))
+/*
+ * NEITHER REGION OF THE AREA HAS A SPARE NODE. Hasspab's share and its anchors are the
+ * same three, as Tellgrad's already were.
+ */
+t('no anchor slot emptied, and Hasspab has no node in reserve either',
+  regionBy('hasspab').areaShare.slice().sort().join(',')
+    === regionBy('hasspab').anchors.slice().sort().join(',')
+  && armatureProblems(conceptIdsByArea, authoredSubjectIds).length === 0,
+  regionBy('hasspab').areaShare.join(' '))
+t('the area names where it went, and the subject holds what it had deferred',
+  /which is `cryptographic-number-theory`, there as well/.test(CNT_AREA.covers)
+  && /THE ARITHMETIC DOES NOT SAY WHO IS SPEAKING/
+    .test(CONGRUENCES_AND_RESIDUES.subject.covers))
+// The pattern's first branch ends in a bracket and then wants a word boundary.
+t('two titles are recognised, and the RSA article is recorded as a miss',
+  ['Public-key cryptography', 'Diffie–Hellman key exchange'].every(title =>
+    conceptsInOffering(MATHEMATICS, thm(title)).some(c => c.id === 'cryptographic-number-theory'))
+  && !conceptsInOffering(MATHEMATICS, thm('RSA (cryptosystem)'))
+    .some(c => c.id === 'cryptographic-number-theory'))
+t('the composed graph has no structural problems after the promotion of cryptographic-number-theory',
   shippedAtlasProblems().length === 0
   && ontologyProblems(MATHEMATICS).length === 0
   && cycles(MATHEMATICS).length === 0, shippedAtlasProblems().join('; '))

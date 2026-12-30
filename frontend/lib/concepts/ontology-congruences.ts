@@ -673,16 +673,25 @@ const subject: Subject = {
     + 'DISCRETE LOGARITHM of h, a class modulo φ(n); logarithms of a product add, reduced modulo '
     + 'φ(n) and not modulo n. Going forwards costs about two multiplications per binary digit of '
     + 'x. Going back has no such shortcut known, because the powers of 2 modulo 13 run 2, 4, 8, 3, '
-    + '6, 12, 11 and a near miss says nothing about the exponent. What is NOT here is a boundary '
+    + '6, 12, 11 and a near miss says nothing about the exponent. Sixteenth, THAT GAP LETS TWO '
+    + 'PEOPLE AGREE A SECRET IN PUBLIC. One announces g^a and the other g^b, and each raises what '
+    + 'it heard to its own exponent: both reach g^(ab), while a listener is left with a discrete '
+    + 'logarithm. Modulo 23 with g = 5 and exponents 6 and 15 the announcements are 8 and 19 and '
+    + 'the secret is 2. Seventeenth, A POWER CAN BE UNDONE BY WHOEVER KNOWS φ(n). With n = pq and '
+    + 'ed ≡ 1 (mod φ(n)), m^(ed) ≡ m for every m, the ones sharing a factor with n included, by '
+    + 'looking at each prime and recombining; with n = p² that fails and messages are lost. '
+    + 'Knowing φ(n) is as good as knowing the primes, since p + q = n + 1 − φ(n). Whether reading '
+    + 'a message needs either is not known, and nothing here proves that any of it is hard. '
+    + 'Eighteenth, THE ARITHMETIC DOES NOT SAY WHO IS SPEAKING. Somebody between the two sides can '
+    + 'share a secret with each while every calculation is correct, and signing, which is the '
+    + 'private exponent used first, is what stops it. What is NOT here is a boundary '
     + 'rather than a backlog. Which classes are SQUARES is `quadratic-reciprocity`; the ninth '
     + 'part asks only which classes square to 1, settled by enumerating three or four of them, '
     + 'and the tenth asks which powers are 1 without ever asking which classes are reached. '
     + 'That every PRIME has a primitive root is used in the fourteenth part and not proved, and '
     + 'neither is the full list of moduli that have one: 2, 4, the powers of an odd prime, and '
     + 'twice those. The fifteenth part says that no fast way back is known and does not say that '
-    + 'none exists, which is an open question. What the gap is good for belongs with '
-    + '`cryptographic-number-theory` rather than here, RSA included, although the tenth part is '
-    + 'what makes the arithmetic cheap enough for it. Equations required to have '
+    + 'none exists, which is an open question. Equations required to have '
     + 'whole-number solutions were deferred from here to `diophantine-equations`, and that '
     + 'deferral is DISCHARGED: the twelfth and thirteenth parts are it. The boundary the deferral '
     + 'drew — "the question asked is always which CLASS, never which integers satisfy a shape" — '
@@ -3781,9 +3790,433 @@ const CONCEPTS: Concept[] = [
       },
     ],
   },
+  {
+    id: 'cryptographic-number-theory',
+    name: 'Number theory in cryptography',
+    subjectId: subject.id,
+    scope: {
+      id: 'cryptographic-number-theory',
+      label: 'Number theory in cryptography',
+      hint: 'rsa diffie hellman public key factoring hardness',
+      /*
+       * Carried verbatim from the map node, as every promotion here has done.
+       *
+       * THE FIRST BRANCH IS DEAD: it ends in a bracket and the pattern then asks for
+       * a word boundary, which the end of "RSA (cryptosystem)" is not. So the RSA
+       * article is a miss, recorded in tests/atlas.mjs. Repairing it moves the
+       * recognition of titles and belongs in a change of its own.
+       */
+      match: /\b(rsa \(cryptosystem\)|public-key|diffie(–|-)hellman)\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'produce-a-public-value-and-the-secret-two-sides-share',
+        statement:
+          'Produce the public value a private exponent gives, and the shared secret from the other '
+          + 'side\'s public value and your own exponent.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-the-undoing-exponent-and-encrypt-with-the-public-one',
+        statement:
+          'Produce the private exponent as the reverse of the public one modulo φ(n), and encrypt a '
+          + 'message with the public one.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'recover-a-message-that-shares-a-factor-with-the-modulus',
+        statement:
+          'Recover, one prime at a time, a message that shares a factor with the modulus, and count '
+          + 'the messages a repeated prime would destroy.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-the-two-primes-from-the-modulus-and-its-totient',
+        statement:
+          'Produce the sum of the two primes, and the square of their difference, from n and φ(n).',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-what-a-signature-check-and-an-interceptor-each-compute',
+        statement:
+          'Produce the value that checking a signature gives, and the secret that somebody sitting '
+          + 'between the two sides ends up sharing with one of them.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'two-people-reach-one-secret-because-exponents-multiply-in-either-order',
+        conceptId: 'cryptographic-number-theory',
+        statement:
+          'Two people who have only ever spoken in public can end up holding a number that nobody '
+          + 'listening was told. Agree openly on a prime p and a primitive root g. One picks a '
+          + 'private exponent a and announces A ≡ g^a; the other picks b and announces B ≡ g^b. The '
+          + 'first then computes B^a and the second computes A^b, and THESE ARE THE SAME CLASS, '
+          + 'because (g^b)^a = g^(ab) = (g^a)^b. This is DIFFIE–HELLMAN KEY EXCHANGE. A listener '
+          + 'has p, g, A and B. Multiplying A by B does not help: it gives g^(a+b), and the exponent '
+          + 'wanted is ab. The obvious way in is to find a from A, which is the discrete logarithm '
+          + '`primitive-roots` ended on. So each side does a few squarings and the listener faces a '
+          + 'search. That no quicker way in exists is believed and not proved.',
+        position: 1,
+        workedExample: {
+          problem:
+            'Two people agree in public on p = 23 and g = 5, a primitive root modulo 23. One picks '
+            + '6 in private and the other picks 15. Find what each announces, the secret they share, '
+            + 'and what a listener could make of the announcements.',
+          subgoals: [
+            {
+              label: 'Compute the two announcements',
+              detail:
+                '5² = 25 ≡ 2, so 5⁴ ≡ 4 and 5⁸ ≡ 16. Then 5⁶ = 5⁴·5² ≡ 4·2 = 8. And 15 = 8 + 4 + 2 '
+                + '+ 1, so 5¹⁵ ≡ 16·4·2·5 = 640 = 23·27 + 19, which is 19. The first announces 8 and '
+                + 'the second announces 19.',
+              socratic:
+                'Square and reduce from 5 to get 5², 5⁴ and 5⁸ modulo 23. Which of them multiply '
+                + 'together to make 5⁶, and which make 5¹⁵?',
+            },
+            {
+              label: 'Let each side finish with its own exponent',
+              detail:
+                'The first raises the 19 it heard to its own 6. 19 ≡ −4, and (−4)⁶ = 4096 = 23·178 + '
+                + '2, so it holds 2. The second raises the 8 it heard to its own 15. 8² ≡ 18, 8⁴ ≡ 2 '
+                + 'and 8⁸ ≡ 4, so 8¹⁵ ≡ 4·2·18·8 = 1152 = 23·50 + 2, and it holds 2 as well.',
+              socratic:
+                'Each person knows one private exponent and has heard one number. What single '
+                + 'calculation can each of them do with those, and do the results agree?',
+            },
+            {
+              label: 'Say why they had to agree',
+              detail:
+                'The first computed (5¹⁵)⁶ and the second (5⁶)¹⁵. Both are 5⁹⁰. Multiplying exponents '
+                + 'does not care about the order, so this was never a coincidence of 23. As a check, '
+                + 'exponents reduce modulo 22 here, 90 = 22·4 + 2, and 5² ≡ 2.',
+              socratic:
+                'Write both results as a power of 5 without reducing anything. What exponent does '
+                + 'each one have, and what rule about powers makes them match?',
+            },
+            {
+              label: 'Try the listener\'s shortest idea',
+              detail:
+                'The listener has 8 and 19. Their product is 152 = 23·6 + 14, the class 14, and that '
+                + 'is 5⁶⁺¹⁵ = 5²¹, not 5⁹⁰. To get 2 the listener needs 6 or 15, and the plain way '
+                + 'to those is to run through the powers of 5 until 8 appears. At 23 that takes '
+                + 'seconds. At a prime 600 digits long it is hopeless by any method known for an '
+                + 'ordinary computer.',
+              socratic:
+                'You heard 8 and 19 but neither private exponent. If you multiply what you heard, '
+                + 'which power of 5 do you get, and is it the one they share?',
+            },
+          ],
+          answer:
+            'They announce 5⁶ ≡ 8 and 5¹⁵ ≡ 19, and both reach 5⁹⁰ ≡ 2 modulo 23. The product of the '
+            + 'announcements is 5²¹ ≡ 14, which is not the secret.',
+        },
+      },
+      {
+        id: 'rsa-undoes-a-public-power-with-the-reverse-exponent-modulo-phi',
+        conceptId: 'cryptographic-number-theory',
+        statement:
+          'Take two different primes p and q and publish n = pq together with an exponent e coprime '
+          + 'to φ(n) = (p − 1)(q − 1). Anybody can turn a message m, a number below n, into '
+          + 'c ≡ m^e (mod n). To turn it back, keep a private d with ed ≡ 1 (mod φ(n)), which exists '
+          + 'because e is coprime to φ(n) and is found by Bézout as in `linear-congruences`. Write '
+          + 'ed = 1 + kφ(n). Then for m coprime to n, c^d ≡ m^(ed) = m · (m^φ(n))^k ≡ m · 1^k = m, by '
+          + 'Euler\'s theorem and nothing else. This is RSA. TWO MODULI ARE IN USE AND THEY ARE NOT '
+          + 'INTERCHANGEABLE: messages live modulo n, and e and d are reverses modulo φ(n). What is '
+          + 'published is n and e. What is kept is d, along with p, q and φ(n), any of which would '
+          + 'give d away.',
+        position: 2,
+        workedExample: {
+          problem:
+            'Build an RSA pair from the primes 5 and 11 with public exponent 3, encrypt the message '
+            + '8, and decrypt the result.',
+          subgoals: [
+            {
+              label: 'Count the reversible classes and check the exponent is allowed',
+              detail:
+                'n = 5 × 11 = 55 and φ(55) = 4 × 10 = 40. gcd(3, 40) = 1, so 3 has a reverse modulo '
+                + '40. The exponent 5 would not do: 5 divides 40, so no d makes 5d one more than a '
+                + 'multiple of 40.',
+              socratic:
+                'What is φ(55), and what has to be true of the public exponent for some other '
+                + 'exponent to undo it?',
+            },
+            {
+              label: 'Find the private exponent',
+              detail:
+                'We need 3d = 1 + 40k for a whole k. k = 1 gives 41, which 3 does not divide; k = 2 '
+                + 'gives 81 = 3·27. So d = 27. Reversing 3 modulo 55 instead gives 37, since 3·37 = '
+                + '111 = 2·55 + 1, and 37 is the wrong exponent.',
+              socratic:
+                'You want 3d to be one more than a multiple of something. Is that something 55 or '
+                + '40, and which part of Euler\'s theorem tells you?',
+            },
+            {
+              label: 'Encrypt with the public exponent',
+              detail:
+                '8³ = 512 = 55·9 + 17, so the ciphertext is 17. This used 55 and 3 only, which is '
+                + 'why anybody can do it.',
+              socratic:
+                'Raise 8 to the public exponent and reduce. Which numbers did you need, and are any '
+                + 'of them private?',
+            },
+            {
+              label: 'Decrypt by repeated squaring',
+              detail:
+                '17² = 289 ≡ 14, 17⁴ ≡ 14² = 196 ≡ 31, 17⁸ ≡ 31² = 961 ≡ 26 and 17¹⁶ ≡ 26² = 676 ≡ '
+                + '16. Since 27 = 16 + 8 + 2 + 1, multiply 16·26 = 416 ≡ 31, then 31·14 = 434 ≡ 49, '
+                + 'then 49·17 = 833 = 55·15 + 8. The message 8 is back.',
+              socratic:
+                'Split 27 into powers of two. Which squarings of 17 do you need, and what do they '
+                + 'multiply to modulo 55?',
+            },
+            {
+              label: 'See the same thing without the arithmetic',
+              detail:
+                'Encrypting and decrypting raised 8 to the power 3·27 = 81 = 2·40 + 1 altogether. 8 '
+                + 'is coprime to 55, so 8⁴⁰ ≡ 1 and 8⁸¹ = (8⁴⁰)²·8 ≡ 8. The two exponents were chosen '
+                + 'so that all but one of the 81 factors would vanish.',
+              socratic:
+                'Altogether 8 has been raised to the power 81. How many full rounds of 40 are in '
+                + 'that, and what is left over?',
+            },
+          ],
+          answer:
+            'φ(55) = 40 and 3·27 = 81 ≡ 1 (mod 40), so d = 27. The message 8 encrypts to 8³ ≡ 17, and '
+            + '17²⁷ ≡ 8⁸¹ ≡ 8 (mod 55).',
+        },
+      },
+      {
+        id: 'two-different-primes-make-it-work-for-every-message-and-a-square-does-not',
+        conceptId: 'cryptographic-number-theory',
+        statement:
+          'Euler\'s theorem asked for m coprime to n, and a sender does not check that. IT WORKS '
+          + 'ANYWAY, for a reason that is about n and not about m. Look at one prime at a time. If p '
+          + 'does not divide m, then m^(p−1) ≡ 1 (mod p); φ(n) is a multiple of p − 1, so m^(ed) = '
+          + 'm · m^(kφ(n)) ≡ m (mod p). If p does divide m, both sides are 0 modulo p. So m^(ed) ≡ m '
+          + 'modulo p in every case, and in the same way modulo q, and by `chinese-remainder` the '
+          + 'two together give m^(ed) ≡ m (mod n) for EVERY m. The step that needs p and q to be '
+          + 'different is the last one. With n = p² there is only one prime to look at, being right '
+          + 'modulo p does not make you right modulo p², and messages are lost: every multiple of p '
+          + 'becomes 0 as soon as it is squared.',
+        position: 3,
+        workedExample: {
+          problem:
+            'With n = 55, e = 3 and d = 27, send the message 15, which shares the factor 5 with 55, '
+            + 'and check that it comes back. Then see what goes wrong with n = 9.',
+          subgoals: [
+            {
+              label: 'Notice which theorem no longer applies',
+              detail:
+                'gcd(15, 55) = 5, so 15 is not a reversible class modulo 55 and no power of it is '
+                + 'ever 1. The argument with 8⁴⁰ ≡ 1 has nothing to stand on here. The conclusion '
+                + 'might still hold, but it needs another reason.',
+              socratic:
+                'Why can no power of 15 be 1 modulo 55, and which step of the last point does that '
+                + 'take away?',
+            },
+            {
+              label: 'Encrypt as usual',
+              detail:
+                '15³ = 3375 = 55·61 + 20, so the ciphertext is 20. Nothing about the sending has '
+                + 'changed, and the sender need not know that anything is unusual.',
+              socratic: 'What does 15³ leave on division by 55?',
+            },
+            {
+              label: 'Decrypt at each prime separately',
+              detail:
+                'Modulo 5, 20 ≡ 0, so 20²⁷ ≡ 0. Modulo 11, 20 ≡ 9, and exponents reduce modulo 10, '
+                + 'so 9²⁷ ≡ 9⁷. 9² = 81 ≡ 4, 9⁴ ≡ 16 ≡ 5, and 9⁷ ≡ 5·4·9 = 180 = 11·16 + 4. So the '
+                + 'result is 0 modulo 5 and 4 modulo 11.',
+              socratic:
+                'What is 20 modulo 5 and what is it modulo 11? And what does each become when '
+                + 'raised to the power 27, if you reduce the exponent where you are allowed to?',
+            },
+            {
+              label: 'Put the two parts back together',
+              detail:
+                'The multiples of 5 below 55 leave 0, 5, 10, 4, 9, 3, 8, 2, 7, 1, 6 on division by '
+                + '11, in order. Only one of them leaves 4, and it is 15. So the message is back, '
+                + 'without its ever having been coprime to 55.',
+              socratic:
+                'Which classes modulo 55 are 0 modulo 5 and 4 modulo 11, and how do you know there '
+                + 'is only one?',
+            },
+            {
+              label: 'Try a modulus that is the square of a prime',
+              detail:
+                'Take n = 9, with φ(9) = 6, e = 5 and d = 5, since 25 = 4·6 + 1. The message 3 becomes '
+                + '3⁵ = 243 = 9·27, which is 0, and so do 6 and 0 itself. Three messages share one '
+                + 'ciphertext, so no exponent could tell them apart. The reverse exponent was right '
+                + 'and the modulus was wrong.',
+              socratic:
+                'Encrypt 0, 3 and 6 modulo 9 with the exponent 5. If you received the result, could '
+                + 'any calculation tell you which was sent?',
+            },
+          ],
+          answer:
+            '15 encrypts to 20, and 20²⁷ is 0 modulo 5 and 4 modulo 11, which only 15 is. Modulo 9, '
+            + 'the messages 0, 3 and 6 all encrypt to 0, so they cannot be recovered.',
+        },
+      },
+      {
+        id: 'knowing-phi-is-knowing-the-primes-and-the-rest-is-belief',
+        conceptId: 'cryptographic-number-theory',
+        statement:
+          'The secret d comes at once from φ(n), and φ(n) comes at once from p and q. So whoever can '
+          + 'factor n can read everything. The reverse holds for φ(n): since φ(n) = (p − 1)(q − 1) = '
+          + 'n − (p + q) + 1, KNOWING φ(n) GIVES THE SUM p + q = n + 1 − φ(n), and the product is n. '
+          + 'Two numbers with a known sum s and product n satisfy (p − q)² = s² − 4n, so one square '
+          + 'root finishes it. Finding φ(n) is therefore exactly as hard as factoring n, and no '
+          + 'back way to φ(n) can be easier. What is NOT known is whether reading a message requires '
+          + 'either: somebody might take e-th roots modulo n without learning the factors, and nobody '
+          + 'has shown how or shown that it cannot be done. Nor is it proved that factoring is hard. '
+          + 'It is hard as far as anybody knows, on an ordinary computer; a large enough quantum '
+          + 'computer would factor quickly, and find discrete logarithms quickly too.',
+        position: 4,
+        workedExample: {
+          problem:
+            'Somebody publishes n = 187 and lets slip that φ(n) = 160. Recover the two primes, and say '
+            + 'what the calculation does and does not show about breaking RSA.',
+          subgoals: [
+            {
+              label: 'Get the sum of the primes',
+              detail:
+                '(p − 1)(q − 1) = pq − p − q + 1, so 160 = 187 − (p + q) + 1 and p + q = 28. No '
+                + 'factoring has been done; this is one subtraction.',
+              socratic:
+                'Multiply out (p − 1)(q − 1). You know two of the pieces, so what does that tell you '
+                + 'about p + q?',
+            },
+            {
+              label: 'Get the difference from the sum and the product',
+              detail:
+                '(p + q)² − (p − q)² = 4pq, so (p − q)² = 28² − 4·187 = 784 − 748 = 36, and the primes '
+                + 'differ by 6.',
+              socratic:
+                'You have p + q = 28 and pq = 187. How does (p + q)² differ from (p − q)², and what '
+                + 'does that give you here?',
+            },
+            {
+              label: 'Finish and check',
+              detail:
+                'Sum 28 and difference 6 give (28 + 6) ÷ 2 = 17 and (28 − 6) ÷ 2 = 11. And 17 × 11 = '
+                + '187, with 16 × 10 = 160.',
+              socratic:
+                'Which two numbers have sum 28 and difference 6, and what two checks can you make on '
+                + 'them?',
+            },
+            {
+              label: 'State what has been shown and what has not',
+              detail:
+                'Anybody with φ(n) has the factors, and anybody with the factors has φ(n). So those two '
+                + 'problems are equally hard. It does not follow that decrypting is as hard as either, '
+                + 'because an attacker might recover messages by some route that never produces φ(n). '
+                + 'Nobody has found one, and nobody has ruled one out.',
+              socratic:
+                'You turned φ(n) into the primes. Does that prove that anybody who can read messages '
+                + 'can find the primes? What would be missing?',
+            },
+          ],
+          answer:
+            'p + q = 187 + 1 − 160 = 28 and (p − q)² = 784 − 748 = 36, so the primes are 17 and 11. '
+            + 'Finding φ(n) and factoring n are equally hard; whether decrypting is as hard as either '
+            + 'is an open question.',
+        },
+      },
+      {
+        id: 'the-same-powers-can-sign-and-nothing-in-them-says-who-is-speaking',
+        conceptId: 'cryptographic-number-theory',
+        statement:
+          'The exponents in RSA undo one another in either order, since m^(ed) = m^(de). Use the '
+          + 'private one FIRST and you get a SIGNATURE: the owner publishes s ≡ m^d, and anybody can '
+          + 'compute s^e and see m come back. Only the holder of d has a known way to make an s that '
+          + 'fits a chosen m. That matters because KEY EXCHANGE DOES NOT SAY WHO IS AT THE OTHER END. '
+          + 'Somebody who can replace messages, and not only read them, can announce a power of their '
+          + 'own to each side. Each side then shares a secret with the interceptor and believes it is '
+          + 'shared with the other, and every calculation either of them does is correct. Signing the '
+          + 'announcements is what stops this, provided each side already knows whose public key is '
+          + 'whose. The bare powers here have another gap: the same message always encrypts to the '
+          + 'same number, so a guess can be checked by encrypting it. Real systems mix in random '
+          + 'padding, and nobody should protect anything with the bare version.',
+        position: 5,
+        workedExample: {
+          problem:
+            'Sign the message 2 with the pair n = 55, e = 3, d = 27 and check the signature. Then take '
+            + 'the exchange modulo 23 with g = 5 and private exponents 6 and 15, and put an interceptor '
+            + 'with private exponent 3 in the middle.',
+          subgoals: [
+            {
+              label: 'Sign by using the private exponent first',
+              detail:
+                '2¹⁰ = 1024 ≡ 34 and 2²⁰ ≡ 34² = 1156 = 55·21 + 1 ≡ 1, so 2²⁷ ≡ 2⁷ = 128 ≡ 18. The '
+                + 'signature is 18. Producing it took 27, which only the owner has.',
+              socratic:
+                'To sign, which of the two exponents is applied to the message? And which power of 2 '
+                + 'is 1 modulo 55, so that you can shorten the work?',
+            },
+            {
+              label: 'Check it with public numbers only',
+              detail:
+                '18³ = 5832 = 55·106 + 2, which is the message. Had somebody changed the message to 3, '
+                + 'the check would still give 2 and the mismatch would show.',
+              socratic:
+                'You are given the message 2, the signature 18, and the public pair. What do you '
+                + 'compute, and what would a forged message look like?',
+            },
+            {
+              label: 'Put somebody in the middle of the exchange',
+              detail:
+                'The two sides announce 8 and 19. The interceptor stops both and sends each of them '
+                + '5³ = 125 ≡ 10 instead. The first side computes 10⁶ ≡ 6, and the interceptor computes '
+                + '8³ = 512 ≡ 6. The second side computes 10¹⁵ ≡ 5, and the interceptor computes '
+                + '19³ ≡ (−4)³ = −64 ≡ 5.',
+              socratic:
+                'Each side receives 10 and raises it to its own exponent. What does each get, and '
+                + 'which of those can the interceptor also compute?',
+            },
+            {
+              label: 'Say what each person believes',
+              detail:
+                'The first side holds 6 and the second holds 5, where without interference both would '
+                + 'hold 2. Neither can tell, because neither ever sees the other\'s number. The '
+                + 'interceptor reads whatever arrives under one secret and passes it on under the '
+                + 'other. No discrete logarithm was found: the hard problem was walked round.',
+              socratic:
+                'The two sides now hold different numbers. What would they have to compare to find '
+                + 'out, and did the interceptor ever need to solve the hard problem?',
+            },
+            {
+              label: 'Close the gap with a signature',
+              detail:
+                'If each announcement comes signed, the 10 fails the check, because the interceptor '
+                + 'cannot sign it as somebody else. This moves the question and does not remove it: '
+                + 'each side must already have the other\'s genuine public key, and no arithmetic '
+                + 'supplies that.',
+              socratic:
+                'If announcements had to be signed, at which step would the interceptor be stuck, and '
+                + 'what must each side have known beforehand for that to work?',
+            },
+          ],
+          answer:
+            'The signature is 2²⁷ ≡ 18, and 18³ ≡ 2 confirms it. The interceptor shares 6 with one side '
+            + 'and 5 with the other, neither of them the 2 the two sides would have shared, and '
+            + 'neither side can tell without signed announcements.',
+        },
+      },
+    ],
+  },
 ]
 
 /*
+ * TWO MORE, FROM `cryptographic-number-theory` (2026-12-29). Both of that node's `needs`
+ * are concepts here, so both edges are ordinary entries below and the area gained no
+ * `links` entry. It declared no `confusedWith` and nothing depends on it.
+ *
+ * ── THE NOTE FROM `primitive-roots` ───────────────────────────────────────
+ *
  * A SIXTH ENTRY, FROM `primitive-roots` (2026-12-25), and an ordinary one. That
  * node declared `needs: ['fermat-euler', 'logarithm-definition']`. The first is a
  * concept here, so its edge is the last entry below; the second belongs to
@@ -4073,6 +4506,31 @@ const EDGES: ConceptEdge[] = [
       + 'is what computes both φ(φ(n)) and the smaller exponent that rules out a split modulus. '
       + 'The concept below also leaves the question open in so many words, showing 7² ≡ 1 modulo '
       + '12 while φ(12) = 4 and declining to say why 2 divides 4.',
+  },
+  {
+    id: 'fermat-euler->cryptographic-number-theory',
+    from: 'fermat-euler',
+    to: 'cryptographic-number-theory',
+    kind: 'prerequisite',
+    promotedBy: 'author:congruences-and-residues',
+    rationale:
+      'RSA is Euler\'s theorem read as a way back. The private exponent is a reverse modulo φ(n) '
+      + 'and not modulo n, and a learner who has not already kept those two moduli apart has no '
+      + 'reason to prefer one. The formula for φ of a product of two primes is what makes the '
+      + 'private exponent easy for whoever chose the primes and is what gives the primes away when '
+      + 'φ(n) leaks.',
+  },
+  {
+    id: 'primitive-roots->cryptographic-number-theory',
+    from: 'primitive-roots',
+    to: 'cryptographic-number-theory',
+    kind: 'prerequisite',
+    promotedBy: 'author:congruences-and-residues',
+    rationale:
+      'The key exchange is powers of a primitive root, and what protects it is that the discrete '
+      + 'logarithm has no known quick route. The concept below ends on exactly that gap, with the '
+      + 'cost of each direction counted. Without it the first point above is a trick with exponents '
+      + 'and there is no saying what a listener would have to do.',
   },
 ]
 

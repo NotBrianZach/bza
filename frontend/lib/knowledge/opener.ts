@@ -113,8 +113,7 @@ You asked the reader a question, and they have answered. Reply to what they actu
 - End with a question only if there is a real one.
 - Never make up what a text says.
 
-Reply with JSON only:
-{"reply":""}`,
+Write only what you say to them: no label, no heading, no quotation marks around it.`,
     user: [about, `YOU ASKED: ${question}`, ...turns.map(t => `${t.who === 'reader' ? 'THEY SAID' : 'YOU SAID'}: ${t.text}`), `THEY SAY NOW: ${words}`].filter(Boolean).join('\n\n'),
   }
 }

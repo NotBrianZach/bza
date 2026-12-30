@@ -9,7 +9,7 @@ import { practisableConcepts } from '@/lib/concepts/tasks'
 import { serverData } from '@/lib/supabaseSchema'
 import { splitPassages, type Passage } from './passages'
 import {
-  draft, fingerprint, parseReply, readItems, settle, shortlist, type AtlasEntry, type Held, type Item, type Turned,
+  draft, fingerprint, parseReply, parseWords, readItems, settle, shortlist, type AtlasEntry, type Held, type Item, type Turned,
 } from './proposals'
 import { criticPrompt, extractPrompt, PROMPT_VERSION, reconcilePrompt } from './prompts'
 import { readingSections, sectionAt } from './sections'
@@ -83,7 +83,10 @@ export const online = (userId: string): Answer => async (step, prompt) => {
       const data = await res.json()
       const { usd } = await logProviderCall(userId, data, { model: KNOWLEDGE_MODEL, endpoint: `knowledge-${step}` })
       charged += usd * MARKUP
-      const reply = parseReply(data?.choices?.[0]?.message?.content ?? '')
+      const said = data?.choices?.[0]
+      // Words that stop half way read as an answer. JSON that does is caught by the parser.
+      if (step === 'answer' && said?.finish_reason === 'length') { last = 'the answer was cut off'; continue }
+      const reply = (step === 'answer' ? parseWords : parseReply)(said?.message?.content ?? '')
       if (reply) return { reply, charged }
       last = 'the answer could not be read'
     } catch (e) {

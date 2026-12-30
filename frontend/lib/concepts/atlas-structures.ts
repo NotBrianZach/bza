@@ -3372,10 +3372,11 @@ const ABSTRACT_ALGEBRA: MapArea = {
     'go SIDEWAYS instead of one step further up, so the subject below now forks rather than ' +
     'running in a line. An eighth has since gone up the other branch: when the classes with a ' +
     'reverse are all powers of a single one, and how much harder it is to recover the exponent ' +
-    'than to apply it, which is `primitive-roots`, in the same subject. What remains mapped is ' +
-    'everything resting on a SOLVED congruence, a SPLIT modulus and a REDUCED exponent: which ' +
-    'classes are squares; what the hard direction of a power is good for in cryptography; and ' +
-    'how the primes are spread. ' +
+    'than to apply it, which is `primitive-roots`, in the same subject. And a ninth on top of it: ' +
+    'what the hard direction of a power is good for in cryptography, key exchange and RSA and ' +
+    'signatures, which is `cryptographic-number-theory`, there as well. What remains mapped is ' +
+    'what rests on a SOLVED congruence, a SPLIT modulus and a REDUCED exponent: which classes ' +
+    'are squares; and, resting on less, how the primes are spread. ' +
     'THEN THE STRUCTURES. ' +
     'What is built ON a field, and what a group does once its subgroups are allowed to ' +
     'be special: what ' +
@@ -4818,6 +4819,7 @@ const ABSTRACT_ALGEBRA: MapArea = {
     // from number theory
     'division-algorithm', 'euclidean-algorithm', 'modular-arithmetic', 'linear-congruences',
     'chinese-remainder', 'fermat-euler', 'diophantine-equations', 'primitive-roots',
+    'cryptographic-number-theory',
     // from abstract algebra, the first two after the merge
     'polynomial-rings', 'field-extensions',
     'binary-operations',
@@ -5209,14 +5211,12 @@ const ABSTRACT_ALGEBRA: MapArea = {
       needs: ['prime-distribution', 'analytic-continuation'],
       terms: 'riemann zeta function dirichlet series euler product riemann hypothesis',
     },
-    {
-      id: 'cryptographic-number-theory',
-      match: /\b(rsa \(cryptosystem\)|public-key|diffie(–|-)hellman)\b/i,
-      name: 'Number theory in cryptography',
-      is: 'RSA and Diffie–Hellman as direct consequences of Euler and of the hardness of the discrete logarithm.',
-      needs: ['primitive-roots', 'fermat-euler'],
-      terms: 'rsa diffie hellman public key factoring hardness',
-    },
+    /*
+     * `cryptographic-number-theory` WAS HERE (2026-12-29) and is the seventh concept of
+     * `congruences-and-residues`. Both its `needs` are there too, so it left no `links`
+     * entry. Nothing depended on it, so it made nothing ready, and it was an anchor of
+     * no region, so no slot emptied.
+     */
     {
       id: 'unique-factorisation-domains',
       match: /\b(unique factori[sz]ation|principal ideal domain|euclidean domain)\b/i,

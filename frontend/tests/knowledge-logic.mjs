@@ -124,6 +124,14 @@ test('a reply is read through fences and raw TeX', () => {
   assert.equal(P.parseReply('{"cut":['), null)
 })
 
+// Live, 9 replies in 16 came back as bare words, and every one was refused.
+test('a spoken reply is read with or without its wrapping, and a broken wrapping is not shown', () => {
+  assert.deepEqual(P.parseWords('That is fair. Is a globe a map?'), { reply: 'That is fair. Is a globe a map?' })
+  assert.deepEqual(P.parseWords('"Not sure" is fair, and {a, b} is a set.'), { reply: '"Not sure" is fair, and {a, b} is a set.' })
+  assert.deepEqual(P.parseWords('```json\n{"reply":"Yes."}\n```'), { reply: 'Yes.' })
+  for (const bad of ['', '  ', '{"reply":"cut', '```json\n{"reply":', '{"reply":""}']) assert.equal(P.parseWords(bad), null)
+})
+
 const Q1 = 'Knowledge is nothing but perception, says Theaetetus'
 const Q2 = 'It is more than a true belief with an account of it'
 const items = P.readItems([{ items: [

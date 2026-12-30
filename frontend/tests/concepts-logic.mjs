@@ -23952,7 +23952,7 @@ t('the subject is a FORK and that is what makes the interference expressible',
   // the figure the seventy-first's group had as `every(kind === 'prerequisite')`.
   // It was one of five then; the other four are the prerequisites to this point.
   && MA.edges.filter(e => e.kind === 'prerequisite'
-    && e.to !== 'primitive-roots').length === 4
+    && !['primitive-roots', 'cryptographic-number-theory'].includes(e.to)).length === 4
   && teachingOrder(MA).slice(0, 4).join(',')
     === 'modular-arithmetic,linear-congruences,chinese-remainder,fermat-euler'
   && roots(MA).join(',') === 'modular-arithmetic'
@@ -27941,12 +27941,11 @@ const prOrder = (a, n) => { let r = a % n, d = 1; while (r !== 1 % n) { r = (r *
 const prGenerators = n => prUnits(n).filter(a => prOrder(a, n) === prUnits(n).length)
 const PR_MODULI = [...Array(118).keys()].map(i => i + 3)
 
-t('the sixth concept: five points in order, no structural faults, and the live totals',
+t('the sixth concept: five points in order and no structural faults',
   PRT_POINTS.map(p => p.position).join(',') === '1,2,3,4,5'
   && PRT_POINTS.every(p => p.conceptId === 'primitive-roots')
-  && MA.concepts.length === 6
-  && MA.concepts.map(c => c.knowledgePoints.length).join(',') === '4,4,4,4,4,5'
-  && MA.edges.length === 6
+  // The live totals are in the `cryptographic-number-theory` group.
+  && MA.concepts[5].id === 'primitive-roots'
   && ontologyProblems(MA).length === 0
   && fidelityMismatches(MA).length === 0
   && cycles(MA).length === 0
@@ -28282,6 +28281,98 @@ t('the sizes the third concept took as given are proved in the last point',
     .test(FLD_POINTS[2].statement.replace(/\s+/g, ' '))
   && /No other sizes are possible/.test(FEX_POINTS[4].statement.replace(/\s+/g, ' '))
   && /Every prime power does occur/.test(FEX_POINTS[4].statement.replace(/\s+/g, ' ')))
+
+/*
+ * `cryptographic-number-theory`, into `congruences-and-residues`.
+ *
+ * Every figure is recomputed. "Every message comes back" is checked by sending every
+ * message, for every product of two primes in range, and not by the theorem.
+ */
+group('number theory in cryptography: every key, message, signature and secret recomputed')
+const CNT = MA.concepts.find(c => c.id === 'cryptographic-number-theory')
+const CNT_POINTS = CNT.knowledgePoints
+const CNT_SUBGOALS = CNT_POINTS.flatMap(p => p.workedExample.subgoals)
+const CNT_TASKS = CNT_POINTS.flatMap(p => tasksForPoint(p.id))
+const CNT_PRIMES = [2, 3, 5, 7, 11, 13]
+const cnReverse = (e, f) => [...Array(f + 1).keys()].find(d => d > 0 && (e * d) % f === 1 % f)
+/** How many messages below n survive encrypting with e and decrypting with d. */
+const cnBack = (n, e, d) => [...Array(n).keys()].filter(m => prPow(prPow(m, e, n), d, n) === m).length
+
+t('the seventh concept: five points in order, two tasks to each, and the live totals',
+  CNT_POINTS.map(p => p.position).join(',') === '1,2,3,4,5'
+  && CNT_POINTS.every(p => p.conceptId === 'cryptographic-number-theory')
+  && MA.concepts.length === 7
+  && MA.concepts.map(c => c.knowledgePoints.length).join(',') === '4,4,4,4,4,5,5'
+  && MA.edges.length === 8
+  && ontologyProblems(MA).length === 0
+  && fidelityMismatches(MA).length === 0
+  && cycles(MA).length === 0
+  && CNT_POINTS.every(p => tasksForPoint(p.id).length === 2)
+  && isPractisable(MA, 'cryptographic-number-theory'))
+t('point 1: both sides reach 2, the product of the announcements does not, and 5 generates',
+  prOrder(5, 23) === 22
+  && prPow(5, 6, 23) === 8 && prPow(5, 15, 23) === 19
+  && prPow(19, 6, 23) === 2 && prPow(8, 15, 23) === 2 && prPow(5, 90, 23) === 2
+  && (8 * 19) % 23 === 14 && prPow(5, 21, 23) === 14 && 6 * 15 === 90 && 90 % 22 === 2
+  && [2, 4, 8].map(e => prPow(5, e, 23)).join(',') === '2,4,16'
+  && [2, 4, 8].map(e => prPow(8, e, 23)).join(',') === '18,2,4')
+t('point 2: 27 undoes 3 modulo 55, 37 does not, and each stated squaring is right',
+  prUnits(55).length === 40 && cnReverse(3, 40) === 27 && maGcd(5, 40) !== 1
+  && prPow(8, 3, 55) === 17 && prPow(17, 27, 55) === 8
+  && [2, 4, 8, 16].map(e => prPow(17, e, 55)).join(',') === '14,31,26,16'
+  && (16 * 26) % 55 === 31 && (31 * 14) % 55 === 49 && (49 * 17) % 55 === 8
+  && cnReverse(3, 55) === 37 && prPow(17, 37, 55) !== 8)
+t('point 3: every message returns for two different primes, and never all of them for a square',
+  CNT_PRIMES.every(p => CNT_PRIMES.every(q => {
+    const f = p === q ? p * (p - 1) : (p - 1) * (q - 1)
+    return [...Array(f + 2).keys()].filter(e => e > 1 && maGcd(e, f) === 1).slice(0, 4).every(e =>
+      (cnBack(p * q, e, cnReverse(e, f)) === p * q) === (p !== q))
+  }))
+  && prPow(15, 3, 55) === 20 && prPow(20, 27, 55) === 15
+  && prPow(9, 7, 11) === 4 && 27 % 10 === 7
+  && [...Array(11).keys()].map(i => (5 * i) % 11).join(',') === '0,5,10,4,9,3,8,2,7,1,6'
+  && (5 * 5) % 6 === 1 && [0, 3, 6].every(m => prPow(m, 5, 9) === 0)
+  && [...Array(25).keys()].filter(m => prPow(m, 3, 25) === 0).join(',') === '0,5,10,15,20'
+  && maGcd(3, 20) === 1)
+t('point 4: n and phi give back both primes, at every pair in range',
+  CNT_PRIMES.every(p => CNT_PRIMES.filter(q => q > p).every(q => {
+    const s = p * q + 1 - prUnits(p * q).length
+    const gap = Math.sqrt(s * s - 4 * p * q)
+    return (s + gap) / 2 === q && (s - gap) / 2 === p
+  }))
+  && prUnits(187).length === 160 && 187 + 1 - 160 === 28 && 28 * 28 - 4 * 187 === 36
+  && 17 * 11 === 187 && prUnits(91).length === 72)
+t('point 5: the signature checks, and the interceptor shares a different secret with each side',
+  prPow(2, 10, 55) === 34 && prPow(2, 20, 55) === 1 && prPow(2, 27, 55) === 18
+  && prPow(18, 3, 55) === 2
+  && prPow(5, 3, 23) === 10
+  && prPow(10, 6, 23) === 6 && prPow(8, 3, 23) === 6
+  && prPow(10, 15, 23) === 5 && prPow(19, 3, 23) === 5)
+t('the debriefs\' own figures are right as well',
+  prOrder(2, 11) === 10 && prPow(2, 7, 11) === 7 && prPow(5, 7, 11) === 3 && prPow(2, 28, 11) === 3
+  && prUnits(33).length === 20 && (3 * 7) % 20 === 1 && prPow(31, 7, 33) === 4
+  && prPow(6, 3, 33) === 18 && prPow(18, 7, 33) === 6 && 18 % 11 === 7
+  && prPow(5, 7, 33) === 14 && prPow(2, 3, 11) === 8 && prPow(8, 4, 11) === 4)
+t('ten tasks, each reference agreeing with its own given and lying in its window',
+  CNT_TASKS.length === 10
+  && CNT_TASKS.every(x => x.kind === 'evaluate' && fldAt(x.given, x.at) === x.reference)
+  // Where a residue is asked for, k is the quotient and no other one will do.
+  && CNT_TASKS.filter(x => x.at.k && (x.at.m ?? x.at.n))
+    .every(x => Number(x.reference) >= 0 && Number(x.reference) < Number(x.at.m ?? x.at.n))
+  && CNT_TASKS.every(x => !!x.debrief && x.confirmsAStatedValue === undefined)
+  && CNT_TASKS.every(x => !/\byour answer\b|\byou get\b|the answer is/i.test(x.prompt))
+  && CNT_TASKS.filter(x => /\/[a-z]/.test(x.given)).every(x => x.domainConditions?.length > 0),
+  CNT_TASKS.map(x => `${x.given}=${fldAt(x.given, x.at)}/${x.reference}`).join(' '))
+t('every subgoal asks a real question, and every objective names a kind its points ship',
+  CNT_SUBGOALS.length === 23
+  && CNT_SUBGOALS.every(g => g.label && g.detail && g.socratic?.trim().endsWith('?'))
+  && CNT.objectives.length === 5
+  && CNT.objectives.every((o, i) => o.taskKinds.length > 0 && o.taskKinds.every(kind =>
+    tasksForPoint(CNT_POINTS[i].id).some(x => x.kind === kind))))
+t('what is believed is said to be believed, and the bare version is not recommended',
+  /believed and not proved/.test(CNT_POINTS[0].statement)
+  && /Nor is it proved that factoring is hard/.test(CNT_POINTS[3].statement)
+  && /nobody should protect anything with the bare version/.test(CNT_POINTS[4].statement))
 
 console.log(
   `\npractisable: ${PRACTISABLE_IDS.length} of ${TEACHABLE_IDS.length} teachable `

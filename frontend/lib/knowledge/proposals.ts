@@ -74,6 +74,16 @@ export function parseReply(reply: string): Record<string, unknown> | null {
   return null
 }
 
+/**
+ * A reply that is only words. Asked to talk, a model often leaves off any wrapping it
+ * was told to use, so both are taken. Null if it is empty, or wrapped and broken.
+ */
+export function parseWords(reply: string): { reply: string } | null {
+  const wrapped = parseReply(reply)?.reply
+  const words = (typeof wrapped === 'string' ? wrapped : reply).trim()
+  return words && !/^(?:```|\{)/.test(words) ? { reply: words } : null
+}
+
 export type Hash = (raw: string) => string
 
 export function toEvidence(quote: unknown, hint: unknown, passages: Passage[], hash: Hash) {

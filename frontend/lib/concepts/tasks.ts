@@ -4183,6 +4183,20 @@ const A_CANDIDATE_GENERATOR_AND_ONE_PRIME_OF_PHI: VariableDeclaration[] = [
 ]
 
 /** A generator, the exponent it is raised to, and the reduction of the result. */
+/** The private exponent, as one more than k rounds of a totient, over the public one. */
+const A_TOTIENT_A_MULTIPLE_AND_A_PUBLIC_EXPONENT: VariableDeclaration[] = [
+  { name: 'f', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+  { name: 'e', assumptions: { integer: true } },
+]
+const A_MODULUS_AND_ITS_PRIME: VariableDeclaration[] = [
+  { name: 'n', assumptions: { integer: true } },
+  { name: 'p', assumptions: { integer: true } },
+]
+const A_SUM_AND_A_PRODUCT_OF_PRIMES: VariableDeclaration[] = [
+  { name: 's', assumptions: { integer: true } },
+  { name: 'n', assumptions: { integer: true } },
+]
 const A_GENERATOR_AN_EXPONENT_AND_A_MODULUS: VariableDeclaration[] = [
   { name: 'g', assumptions: { integer: true } },
   { name: 'x', assumptions: { integer: true } },
@@ -22268,6 +22282,178 @@ export const TASKS: PracticeTask[] = [
     // 6 + 2 = 8. Joining three numbers takes two multiplications, not three.
     reference: '8',
     at: { s: '6', t: '3' },
+  },
+  // ── congruences-and-residues: cryptographic-number-theory
+  //
+  // Ten tasks, two on each of five points, all `evaluate`. "Is it secure?" is a
+  // verdict and mostly an open question, so what is asked for is what somebody
+  // computes: a public value, a private exponent, a recovered part, a sum of
+  // primes, an interceptor's secret. The moduli are 11 and 33 where the worked
+  // examples use 23 and 55, so no answer can be copied from one.
+  {
+    id: 'the-value-a-private-exponent-announces-1',
+    knowledgePointId: 'two-people-reach-one-secret-because-exponents-multiply-in-either-order',
+    kind: 'evaluate',
+    prompt:
+      'Two people agree in public on the prime 11 and its primitive root 2. Your private exponent is '
+      + '4. What do you announce? Evaluate g^x - m*k at g = 2, x = 4, m = 11, k = 1.',
+    debrief:
+      'You announce 5 and keep 4 to yourself. A listener who wants the 4 has to find which power of 2 '
+      + 'is 5 modulo 11, which is a discrete logarithm.',
+    given: 'g^x - m*k',
+    variables: A_GENERATOR_AN_EXPONENT_AND_A_MODULUS,
+    // 16 − 11 = 5.
+    reference: '5',
+    at: { g: '2', x: '4', m: '11', k: '1' },
+  },
+  {
+    id: 'the-secret-from-the-other-announcement-1',
+    knowledgePointId: 'two-people-reach-one-secret-because-exponents-multiply-in-either-order',
+    kind: 'evaluate',
+    prompt:
+      'Working modulo 11 with g = 2, your private exponent is 4 and the other side announces 7. Find '
+      + 'the secret you now share: evaluate g^x - m*k at g = 7, x = 4, m = 11, k = 218.',
+    debrief:
+      'The other side chose 7 as its exponent too, since 2⁷ = 128 ≡ 7, and from your 5 it computes '
+      + '5⁷ = 78125 = 11·7102 + 3. Both of you hold 2²⁸ ≡ 3, and the 3 was never sent.',
+    given: 'g^x - m*k',
+    variables: A_GENERATOR_AN_EXPONENT_AND_A_MODULUS,
+    // 2401 − 2398 = 3.
+    reference: '3',
+    at: { g: '7', x: '4', m: '11', k: '218' },
+  },
+  {
+    id: 'the-private-exponent-that-undoes-3-1',
+    knowledgePointId: 'rsa-undoes-a-public-power-with-the-reverse-exponent-modulo-phi',
+    kind: 'evaluate',
+    prompt:
+      'An RSA pair is built on 33 = 3 × 11, so φ(33) = 2 × 10 = 20, with public exponent 3. Find the '
+      + 'private exponent: evaluate (1 + f*k)/e at f = 20, k = 1, e = 3.',
+    debrief:
+      '3 · 7 = 21 is one more than 20, so raising to the 3rd and then the 7th power leaves a single '
+      + 'factor of the message. The 20 came from the primes 3 and 11, which is why they are kept '
+      + 'secret.',
+    given: '(1 + f*k)/e',
+    variables: A_TOTIENT_A_MULTIPLE_AND_A_PUBLIC_EXPONENT,
+    domainConditions: ['e != 0'],
+    // 21 ÷ 3 = 7.
+    reference: '7',
+    at: { f: '20', k: '1', e: '3' },
+  },
+  {
+    id: 'encrypting-with-the-public-pair-1',
+    knowledgePointId: 'rsa-undoes-a-public-power-with-the-reverse-exponent-modulo-phi',
+    kind: 'evaluate',
+    prompt:
+      'Encrypt the message 4 with the public pair n = 33, e = 3: evaluate a^f - n*k at a = 4, f = 3, '
+      + 'n = 33, k = 1.',
+    debrief:
+      'The private exponent 7 brings it back: 31 ≡ −2, and (−2)⁷ = −128 = 33·(−4) + 4, the message 4.',
+    given: 'a^f - n*k',
+    variables: A_BASE_A_TOTIENT_AND_A_MODULUS,
+    // 64 − 33 = 31. `f` is a public exponent here and a totient where declared.
+    reference: '31',
+    at: { a: '4', f: '3', n: '33', k: '1' },
+  },
+  {
+    id: 'recovering-a-message-at-one-prime-1',
+    knowledgePointId: 'two-different-primes-make-it-work-for-every-message-and-a-square-does-not',
+    kind: 'evaluate',
+    prompt:
+      'With n = 33, e = 3 and d = 7, a message divisible by 3 was encrypted to 18. Modulo 11, 18 is 7. '
+      + 'Find the message modulo 11: evaluate a^f - n*k at a = 7, f = 7, n = 11, k = 74867.',
+    debrief:
+      'The message is 6 modulo 11 and 0 modulo 3, and 6 is the only number below 33 that is both. '
+      + 'Encrypting 6 confirms it: 216 = 33·6 + 18. It shares a factor with 33 and still came back.',
+    given: 'a^f - n*k',
+    variables: A_BASE_A_TOTIENT_AND_A_MODULUS,
+    // 7⁷ = 823543 = 11·74867 + 6.
+    reference: '6',
+    at: { a: '7', f: '7', n: '11', k: '74867' },
+  },
+  {
+    id: 'the-messages-a-squared-prime-destroys-1',
+    knowledgePointId: 'two-different-primes-make-it-work-for-every-message-and-a-square-does-not',
+    kind: 'evaluate',
+    prompt:
+      'Somebody uses n = 25 = 5² with public exponent 3. Every multiple of 5 becomes 0, because its '
+      + 'cube has 5³ in it. How many of the messages 0 to 24 become 0? Evaluate n/p at n = 25, p = 5.',
+    debrief:
+      'The messages 0, 5, 10, 15 and 20 all encrypt to 0, so no private exponent can separate them, '
+      + 'although 3 does have a reverse modulo φ(25) = 20. With two different primes only 0 encrypts '
+      + 'to 0.',
+    given: 'n/p',
+    variables: A_MODULUS_AND_ITS_PRIME,
+    domainConditions: ['p != 0'],
+    // 25 ÷ 5 = 5.
+    reference: '5',
+    at: { n: '25', p: '5' },
+  },
+  {
+    id: 'the-sum-of-the-primes-from-phi-1',
+    knowledgePointId: 'knowing-phi-is-knowing-the-primes-and-the-rest-is-belief',
+    kind: 'evaluate',
+    prompt:
+      'n = 91 is a product of two primes and you learn that φ(n) = 72. Find the sum of the primes: '
+      + 'evaluate n + 1 - f at n = 91, f = 72.',
+    debrief:
+      'This is (p − 1)(q − 1) = n − (p + q) + 1 rearranged. The product 91 was public already, and two '
+      + 'numbers are fixed by their sum and product.',
+    given: 'n + 1 - f',
+    variables: A_MODULUS_AND_ITS_TOTIENT,
+    // 92 − 72 = 20.
+    reference: '20',
+    at: { n: '91', f: '72' },
+  },
+  {
+    id: 'the-squared-gap-between-the-primes-1',
+    knowledgePointId: 'knowing-phi-is-knowing-the-primes-and-the-rest-is-belief',
+    kind: 'evaluate',
+    prompt:
+      'Two primes have sum 20 and product 91. Find the square of their difference: evaluate '
+      + 's^2 - 4*n at s = 20, n = 91.',
+    debrief:
+      'So they differ by 6, and sum 20 with difference 6 gives 13 and 7. Knowing φ(91) was as good as '
+      + 'knowing the factors.',
+    given: 's^2 - 4*n',
+    variables: A_SUM_AND_A_PRODUCT_OF_PRIMES,
+    // 400 − 364 = 36.
+    reference: '36',
+    at: { s: '20', n: '91' },
+  },
+  {
+    id: 'checking-a-signature-1',
+    knowledgePointId: 'the-same-powers-can-sign-and-nothing-in-them-says-who-is-speaking',
+    kind: 'evaluate',
+    prompt:
+      'A message arrives with the signature 14, from somebody whose public pair is n = 33, e = 3. Find '
+      + 'the message the signature fits: evaluate a^f - n*k at a = 14, f = 3, n = 33, k = 83.',
+    debrief:
+      'If the message that came with it is 5, the signature holds. It was made as 5⁷ = 78125 = '
+      + '33·2367 + 14, with the private exponent 7. Checking needed only the public pair.',
+    given: 'a^f - n*k',
+    variables: A_BASE_A_TOTIENT_AND_A_MODULUS,
+    // 2744 − 2739 = 5.
+    reference: '5',
+    at: { a: '14', f: '3', n: '33', k: '83' },
+  },
+  {
+    id: 'the-secret-an-interceptor-shares-1',
+    knowledgePointId: 'the-same-powers-can-sign-and-nothing-in-them-says-who-is-speaking',
+    kind: 'evaluate',
+    prompt:
+      'Modulo 11 with g = 2, you announce 5. An interceptor with private exponent 3 stops it and sends '
+      + 'you 2³ = 8 as if from the other side. Find the secret the interceptor computes from your 5: '
+      + 'evaluate g^x - m*k at g = 5, x = 3, m = 11, k = 11.',
+    debrief:
+      'Your exponent is 4, and from the 8 you compute 8⁴ = 4096 = 11·372 + 4, the same number. Your '
+      + 'arithmetic was right and you share a secret with the wrong person. Nobody had to find a '
+      + 'discrete logarithm.',
+    given: 'g^x - m*k',
+    variables: A_GENERATOR_AN_EXPONENT_AND_A_MODULUS,
+    // 125 − 121 = 4.
+    reference: '4',
+    at: { g: '5', x: '3', m: '11', k: '11' },
   },
   /*
    * ── `binary-operations`, THE SEVENTY-FOURTH PROMOTION ─────────────────────
