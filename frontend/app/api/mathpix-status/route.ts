@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { logUnitCall } from '@/lib/apiCost'
 import { getUserFromToken } from '@/lib/apiQuota'
+import { ownUpload } from '@/lib/ownUpload'
 import { serverData } from '@/lib/supabaseSchema'
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!
@@ -81,7 +82,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Clean up the uploaded PDF now that we have the markdown (fire and forget)
-    if (storagePath) {
+    if (ownUpload(storagePath, userId)) {
       const adminClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { ...serverData })
       adminClient.storage.from('documents').remove([storagePath]).catch(() => {})
     }

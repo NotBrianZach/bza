@@ -7,6 +7,7 @@ import { hasVisitedBefore, track } from '@/lib/analytics'
 import { clearDemo, readDemo } from '@/lib/demo/progress'
 import { claimGuest } from '@/lib/guest'
 import { emitBookAdded, onBookAdded } from '@/lib/libraryEvents'
+import { getLocalBooks } from '@/lib/localStorage'
 import { supabase } from '@/lib/supabase'
 
 const WEEK = 7 * 86_400_000
@@ -17,7 +18,25 @@ const once = (key: string) => { try { if (localStorage.getItem(key)) return fals
  * guest becomes an account, what they did as a guest is brought in after them.
  */
 export default function Arrivals() {
-  const [note, setNote] = useState<{ text: string; href?: string; open?: string } | null>(null)
+  const [note, setNote] = useState<{ text: string; href?: string; open?: string; books?: number } | null>(null)
+
+  const bring = async (said = '', link: { href?: string; open?: string } = {}) => {
+    setNote({ text: `${said} Moving your books into your account…`.trim() })
+    try {
+      const { moveLocalBooks } = await import('@/lib/moveBooks')
+      const done = await moveLocalBooks()
+      if (!done) { setNote(said ? { text: said, ...link } : null); return }
+      const { moved, left } = done
+      if (moved.length) emitBookAdded(moved[moved.length - 1])
+      const came = moved.length ? `${moved.length} book${moved.length === 1 ? '' : 's'} from this browser ${moved.length === 1 ? 'is' : 'are'} now in your account.` : ''
+      const stayed = left.length ? `${left.slice(0, 3).join(', ')}${left.length > 3 ? ` and ${left.length - 3} more` : ''} could not be moved and ${left.length === 1 ? 'is' : 'are'} still in this browser.` : ''
+      const to = link.href ? link : moved.length === 1 ? { href: `/books/${moved[0]}`, open: 'Open it' } : moved.length ? { href: '/', open: 'See them' } : {}
+      setNote({ text: [said, came, stayed].filter(Boolean).join(' '), ...to })
+    } catch (e) {
+      console.error('Moving books:', e)
+      setNote({ text: `${said} Your books could not be moved just now. They are still in this browser.`.trim(), ...link })
+    }
+  }
 
   useEffect(() => {
     let busy = false
@@ -38,6 +57,7 @@ export default function Arrivals() {
           track('account_ready', { via: user.app_metadata?.provider ?? 'email' })
         }
         const moved = await claimGuest()
+        let said = '', link: { href?: string; open?: string } = {}
         const demo = readDemo()
         if (demo.keep) {
           setNote({ text: 'Adding the essay to your library…' })
@@ -46,16 +66,25 @@ export default function Arrivals() {
             const { id, missed } = await keepDemo(demo.said)
             clearDemo()
             emitBookAdded(id)
-            setNote({
-              text: missed.length ? `The essay is in your library, but ${missed.join(' and ')} could not be added.` : 'The essay, its ideas and your answer are in your library.',
-              href: `/books/${id}`, open: 'Open it',
-            })
+            said = missed.length ? `The essay is in your library, but ${missed.join(' and ')} could not be added.` : 'The essay, its ideas and your answer are in your library.'
+            link = { href: `/books/${id}`, open: 'Open it' }
           } catch (e) {
             console.error('Keeping the demo:', e)
-            setNote({ text: 'The essay could not be added just now. It will be tried again next time you open the site.' })
+            said = 'The essay could not be added just now. It will be tried again next time you open the site.'
           }
         } else if (moved) {
-          setNote({ text: `Your practice came with you: ${moved} answer${moved === 1 ? '' : 's'}.`, href: '/learn', open: 'Carry on' })
+          said = `Your practice came with you: ${moved} answer${moved === 1 ? '' : 's'}.`
+          link = { href: '/learn', open: 'Carry on' }
+        }
+        if (said) setNote({ text: said, ...link })
+        // A new account brings its books along. Somebody signing in to an older one
+        // may be on a borrowed browser, so they are asked.
+        if (getLocalBooks().length) {
+          if (Date.now() - Date.parse(user.created_at) < WEEK) await bring(said, link)
+          else {
+            const n = (await import('@/lib/moveBooks')).booksToOffer().length
+            if (n && !said) setNote({ text: `${n} book${n === 1 ? ' is' : 's are'} saved in this browser but not in your account.`, books: n })
+          }
         }
         await countBook()
       } catch (e) { console.error('Arriving:', e) } finally { busy = false }
@@ -90,7 +119,11 @@ export default function Arrivals() {
       style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
       <p className="min-w-0 flex-1 text-gray-900 dark:text-gray-100">{note.text}</p>
       {note.href && <Link href={note.href} onClick={() => setNote(null)} className="tap">{note.open}</Link>}
-      <button type="button" onClick={() => setNote(null)} className="min-h-[40px] px-2 text-gray-600 hover:underline dark:text-gray-300">Close</button>
+      {!!note.books && <button type="button" onClick={() => { bring() }} className="tap">Move {note.books === 1 ? 'it' : 'them'} in</button>}
+      <button type="button" onClick={() => {
+        if (note.books) import('@/lib/moveBooks').then(m => m.declineBooks()).catch(() => {})
+        setNote(null)
+      }} className="min-h-[40px] px-2 text-gray-600 hover:underline dark:text-gray-300">{note.books ? 'Leave them' : 'Close'}</button>
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { ownUpload } from '@/lib/ownUpload'
 import { serverData } from '@/lib/supabaseSchema'
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!
@@ -27,12 +28,14 @@ export async function POST(req: NextRequest) {
     if (authError || !user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+    if (!ownUpload(storagePath, user.id)) return NextResponse.json({ error: 'That file is not yours' }, { status: 403 })
 
     // Check Pro tier
     const adminClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { ...serverData })
     const { data: quotaRows } = await adminClient.rpc('get_user_quota', { user_uuid: user.id })
     const tier = quotaRows?.[0]?.tier ?? 'free'
-    if (tier === 'free') {
+    // A guest is 'anonymous', not 'free', and is not Pro either.
+    if (tier === 'free' || tier === 'anonymous') {
       return NextResponse.json({ error: 'Mathpix OCR requires a Pro account' }, { status: 403 })
     }
 

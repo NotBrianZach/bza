@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { logUnitCall } from '@/lib/apiCost'
-import { checkQuota } from '@/lib/apiQuota'
+import { checkPdfQuota, checkQuota } from '@/lib/apiQuota'
+import { ownUpload } from '@/lib/ownUpload'
 import { serverData } from '@/lib/supabaseSchema'
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!
@@ -23,6 +24,7 @@ export async function POST(req: NextRequest) {
     if (authError || !user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+    if (!ownUpload(storagePath, user.id)) return NextResponse.json({ error: 'That file is not yours' }, { status: 403 })
 
     /*
      * Gated. A Jina read of a whole PDF is a paid call, and this route had no
@@ -30,7 +32,7 @@ export async function POST(req: NextRequest) {
      * limit could keep converting documents indefinitely, which is the one
      * thing the limit exists to stop.
      */
-    const blocked = await checkQuota(user.id)
+    const blocked = await checkQuota(user.id) ?? await checkPdfQuota(user.id)
     if (blocked) return NextResponse.json({ error: blocked }, { status: 429 })
 
     // Service-role client for storage ops and billing

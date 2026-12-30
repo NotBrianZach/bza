@@ -46,6 +46,7 @@
     "test:characters": "node tests/character-merges.mjs",
     "test:views": "node tests/views-logic.mjs",
     "test:exercise-db": "node tests/exercise-db.mjs",
+    "test:handover": "node tests/handover.mjs",
     "test:visitors": "node tests/visitors.mjs"
   },
   "dependencies": {

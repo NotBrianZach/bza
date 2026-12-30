@@ -3,6 +3,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { dbSchema } from '../_shared/db.ts';
 import { corsHeaders, errorResponse, jsonResponse } from "../_shared/cors.ts";
+import { overJobs, overLimit } from "../_shared/quota.ts";
 
 type CreateJobBody = {
   bucket?: string;
@@ -109,6 +110,9 @@ Deno.serve(async (req) => {
     const serviceClient = createClient(supabaseUrl, serviceRoleKey, { ...dbSchema,
       auth: { persistSession: false },
     });
+
+    const limit = await overLimit(serviceClient, userData.user.id) ?? await overJobs(serviceClient, userData.user.id);
+    if (limit) return errorResponse(limit, 429);
 
     // ── Storage quota check ────────────────────────────────────────────────────
     const { data: quotaRows } = await serviceClient.rpc("get_user_quota", {

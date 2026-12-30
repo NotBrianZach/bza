@@ -6,6 +6,7 @@ import { Book } from '@/types'
 import { booksQueries } from '@/lib/queries/books'
 import { settingsQueries, UserPrefs } from '@/lib/queries'
 import { getLocalBook } from '@/lib/localStorage'
+import { movedTo } from '@/lib/moveBooks'
 import { supabase } from '@/lib/supabase'
 import { ensureSession } from '@/lib/anonAuth'
 import BookReader, { TocEntry, InlineImage } from '@/components/BookReader'
@@ -202,6 +203,9 @@ export default function BookPage() {
       if (localBook) {
         setBook(localBook)
         setIsAuthenticated(false)
+      } else if (movedTo(bookId)) {
+        router.replace(`/books/${movedTo(bookId)}`)
+        return
       } else {
         // Ensure session is ready (create anon session if needed)
         await ensureSession()

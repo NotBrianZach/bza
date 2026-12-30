@@ -32,7 +32,8 @@ export async function POST(req: NextRequest) {
     const adminClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { ...serverData })
     const { data: quotaRows } = await adminClient.rpc('get_user_quota', { user_uuid: user.id })
     const tier = quotaRows?.[0]?.tier ?? 'free'
-    if (tier === 'free') {
+    // A guest is 'anonymous', not 'free', and is not Pro either.
+    if (tier === 'free' || tier === 'anonymous') {
       return NextResponse.json({ error: 'Mathpix URL processing requires a Pro account' }, { status: 403 })
     }
 

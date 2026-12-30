@@ -49,6 +49,33 @@ export async function checkQuota(userId: string): Promise<string | null> {
   } catch { return null } // fail open
 }
 
+/**
+ * PDFs a month, by tier. Counted, not priced: Jina states no cost for a read and
+ * JINA_READ_USD may be unset, so these calls can be recorded at nothing and the
+ * spending limit above never sees them.
+ */
+export const PDFS_A_MONTH: Record<string, number> = { anonymous: 5, free: 30 }
+
+/** Null if this account may convert another PDF, or what to tell them. */
+export async function checkPdfQuota(userId: string): Promise<string | null> {
+  try {
+    const db = getServiceClient()
+    const { data } = await (db.rpc as any)('get_user_quota', { user_uuid: userId })
+    const tier = (data?.[0]?.tier ?? '') as string
+    const most = PDFS_A_MONTH[tier]
+    if (!most) return null
+    const now = new Date()
+    const { count } = await (db.from('api_usage') as any)
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId).eq('api_provider', 'jina').eq('endpoint_type', 'document')
+      .gte('timestamp', new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString())
+    if ((count ?? 0) < most) return null
+    return tier === 'anonymous'
+      ? `Guests can convert ${most} PDFs a month. A free account can convert ${PDFS_A_MONTH.free}.`
+      : `A free account can convert ${most} PDFs a month, and you have used them all. Pro has no monthly number.`
+  } catch { return null } // fail open, like checkQuota
+}
+
 /** What a reader is charged for each dollar a call cost. */
 export const MARKUP = 2.0
 
