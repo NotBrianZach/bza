@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { HOSTED_GAMES, RPG_MODE, gameHref, playHref } from '@/lib/games/registry'
+import { HOSTED_GAMES, RPG_MODE, gameHref, openHref } from '@/lib/games/registry'
 
 /**
  * The maths games, as a row that can sit on somebody else's page.
@@ -69,11 +69,10 @@ export default function HostedGamesRow({
             <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{g.name}</h3>
             <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">{g.tagline}</p>
             <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
-              {/* A plain <a>, not <Link>: the target is a static asset outside
-                  the router, and next/link would try a client-side navigation
-                  to a route that does not exist. */}
+              {/* A plain <a>, not <Link>: the game takes over the page, and
+                  leaving this one stops whatever it was doing. */}
               <a
-                href={playHref(g.slug)}
+                href={openHref(g.slug)}
                 className="inline-flex min-h-[44px] items-center rounded-lg bg-teal-700 px-5 text-base font-semibold text-teal-50 shadow-sm hover:bg-teal-600"
               >
                 Play

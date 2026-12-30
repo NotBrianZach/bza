@@ -1,22 +1,20 @@
 import Link from 'next/link'
+import ArcadeSaves from '@/components/games/ArcadeSaves'
 import GameConcepts from '@/components/games/GameConcepts'
-import { gameBySlug, playHref } from '@/lib/games/registry'
+import { gameBySlug, openHref } from '@/lib/games/registry'
 
 /**
  * Landing page for The Manifold — a turn-based tactical RPG about geometry.
  *
  * The game itself is NOT this route. It is a self-contained static bundle under
- * `public/games/the-manifold/play/`, reached by the plain `<a>` below. This page
+ * `public/games/the-manifold/play/`, opened in a frame by /games/the-manifold/open. This page
  * is the thing that gets indexed, linked and read; the bundle is the thing that
  * gets played. Keeping them separate is what lets the game ship as the same
  * untouched files that run from a local checkout.
  *
- * WHY `<a>` AND NOT `<Link>`: the target is a static asset, not a Next route.
- * `next/link` would attempt a client-side navigation into the router, find no
- * matching route and 404. /qa links `/overtones.html` the same way and for the
- * same reason. Do not "fix" this to a Link.
+ * The Play link goes to that page, which brings the player's saves in first.
  *
- * WHY THE HREF ENDS IN `/index.html` AND MUST KEEP DOING SO: Workers Assets
+ * WHY THE FRAME'S ADDRESS ENDS IN `/index.html` AND MUST KEEP DOING SO: Workers Assets
  * would resolve the bare `/games/the-manifold/play` to `.../play/index.html`
  * under its default `auto-trailing-slash` html_handling — but `next dev` does
  * not. Next serves `public/` without directory-index resolution, so the bare
@@ -64,7 +62,7 @@ export const metadata = {
 }
 
 const SLUG = 'the-manifold'
-const PLAY_HREF = playHref(SLUG)
+const PLAY_HREF = openHref(SLUG)
 
 /** See the sibling page: nullable at the source so a removed entry degrades. */
 const GAME = gameBySlug(SLUG)
@@ -95,8 +93,9 @@ export default function TheManifoldPage() {
           </a>
         </p>
         <p>
-          Runs in the browser, no account needed. There are three saves, kept in this browser for this site.
+          Runs in the browser, no account needed.
         </p>
+        <ArcadeSaves game={SLUG} />
 
         <h2>How a round works</h2>
         <p>

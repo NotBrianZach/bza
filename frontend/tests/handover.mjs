@@ -99,9 +99,10 @@ const shared = {
   'next/server': { NextResponse: { json: (body, init) => ({ body, status: init?.status ?? 200 }) } }, '@/lib/apiCost': { logUnitCall: async () => {}, jinaTokens: () => 1 },
 }
 const quota = load('lib/apiQuota.ts', shared)
-const routes = { ...shared, '@/lib/apiQuota': quota, '@/lib/ownUpload': load('lib/ownUpload.ts', {}) }
+const routes = { ...shared, '@/lib/apiQuota': quota, '@/lib/ownUpload': load('lib/ownUpload.ts', {}), '@/lib/jinaReader': load('lib/jinaReader.ts', {}) }
 process.env.MATHPIX_APP_ID = process.env.MATHPIX_APP_KEY = 'x'
-globalThis.fetch = async url => { fetched.push(String(url)); return { ok: true, text: async () => 'word '.repeat(50), json: async () => ({ pdf_id: 'p', status: 'completed', num_pages: 2 }) } }
+let read = 'word '.repeat(50)
+globalThis.fetch = async url => { fetched.push(String(url)); return { ok: true, text: async () => read, json: async () => ({ pdf_id: 'p', status: 'completed', num_pages: 2 }) } }
 const post = async (route, body) => { fetched = []; removed = []; return load(`app/api/${route}/route.ts`, routes).POST({ json: async () => ({ authToken: 't', ...body }) }) }
 const mine = { storagePath: 'users/me/uploads/a.pdf' }
 const as = (t, n = 0, s = 0) => { tier = t; used = n; spent = s }
@@ -113,6 +114,18 @@ await test('guests and free accounts can convert so many PDFs a month, and Pro a
   }
   as('free', 0, 5); assert.equal((await post('process-pdf', mine)).status, 429)
   assert.match(asked, /^\d{4}-\d\d-01T00:00:00/)
+})
+await test('a converted PDF starts with its own words, not the lines the converter adds', async () => {
+  const was = read, head = 'Title: a.pdf\n\nURL Source: https://s.test/a.pdf?token=secret\n\nPublished Time: x\n\nWarning: one\n\nWarning: two\n\nNumber of Pages: 1\n\nMarkdown Content:\n'
+  as('free')
+  read = head + '## Note: keep this\n\nThe text of it.'
+  assert.equal((await post('process-pdf', mine)).body.markdown, '## Note: keep this\n\nThe text of it.')
+  read = 'Title: Of Mice and Men\n\nA few miles south of Soledad.'
+  assert.equal((await post('process-pdf', mine)).body.markdown, read)
+  read = head
+  const none = await post('process-pdf', mine)
+  assert.equal(none.status, 422); assert.match(none.body.error, /No text was found/); assert.equal(removed.length, 1)
+  read = was
 })
 await test('Mathpix is for Pro: neither a free account nor a guest reaches it', async () => {
   for (const [route, body] of [['mathpix-submit', mine], ['mathpix-url', { url: 'https://x.test/a.pdf' }]]) for (const t of ['free', 'anonymous', 'pro']) {

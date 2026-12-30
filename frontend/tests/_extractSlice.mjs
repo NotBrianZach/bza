@@ -57,9 +57,10 @@ export function buildExtractors() {
 
   const outDir = mkdtempSync(join(tmpdir(), 'extract-slice-'))
   const file = join(outDir, 'extract.ts')
-  // The converter is a module of its own; put back in front of the slice, whose
-  // import of it falls outside the markers.
-  const converter = readFileSync(join(FRONTEND, 'lib', 'htmlToMarkdown.ts'), 'utf8').replace(/^export (?=function|interface)/gm, '')
+  // The converter and Jina's header are modules of their own; put back in front of
+  // the slice, whose imports of them fall outside the markers.
+  const converter = ['htmlToMarkdown.ts', 'jinaReader.ts']
+    .map(f => readFileSync(join(FRONTEND, 'lib', f), 'utf8').replace(/^export (?=function|interface)/gm, '')).join('\n')
   writeFileSync(file, converter + src.slice(start, end) + `\nexport { ${EXPORTS.join(', ')} }\n`)
 
   const tsc = join(FRONTEND, 'node_modules', 'typescript', 'bin', 'tsc')

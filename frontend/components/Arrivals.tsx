@@ -80,6 +80,21 @@ export default function Arrivals() {
           said = `${said} ${games} connection game${games === 1 ? '' : 's'} came with you.`.trim()
           if (!link.href) link = { href: '/play', open: 'Carry on' }
         }
+        // The arcade's saves. For an older account the games ask first.
+        if (Date.now() - Date.parse(user.created_at) < WEEK) {
+          try {
+            const { SLOTS, sync, unsent } = await import('@/lib/games/arcade')
+            if (unsent(user.id)) {
+              const { gameSaves } = await import('@/lib/queries/gameSaves')
+              let added = 0
+              for (const game of new Set(SLOTS.map(s => s.game))) added += (await sync({ user: user.id, fresh: true, game, cloud: gameSaves })).added
+              if (added) {
+                said = `${said} Your arcade saves are now in your account.`.trim()
+                if (!link.href) link = { href: '/games', open: 'Carry on' }
+              }
+            }
+          } catch (e) { console.error('Sending arcade saves:', e) } // sent when a game is opened
+        }
         if (said) setNote({ text: said, ...link })
         // A new account brings its books along. Somebody signing in to an older one
         // may be on a borrowed browser, so they are asked.

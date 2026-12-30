@@ -9,7 +9,7 @@ import {
 import { MATHEMATICS } from '@/lib/concepts/atlas'
 import { openingsForConcept } from '@/lib/concepts/socratic'
 import { isPractisable } from '@/lib/concepts/tasks'
-import { gameHref, gamesForConcept, playHref } from '@/lib/games/registry'
+import { gameHref, gamesForConcept, openHref } from '@/lib/games/registry'
 import { outline } from '@/lib/outline'
 import OutlineTree from '@/components/views/OutlineTree'
 import ViewSwitch, { useView } from '@/components/views/ViewSwitch'
@@ -1008,10 +1008,9 @@ export default function ConceptGraph({
                       </a>
                       <span className='text-gray-600'> · {g.tagline}</span>
                     </span>
-                    {/* A plain <a> to a static asset outside the router, and
-                        the href must keep its index.html — see playHref. */}
+                    {/* A plain <a>: the game takes over the page. See openHref. */}
                     <a
-                      href={playHref(g.slug)}
+                      href={openHref(g.slug)}
                       className='flex-shrink-0 rounded-full border border-teal-700/60 px-2 py-0.5 text-[10px] text-teal-200 hover:bg-teal-900/40'
                     >
                       play

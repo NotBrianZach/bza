@@ -1,17 +1,17 @@
 import Link from 'next/link'
+import ArcadeSaves from '@/components/games/ArcadeSaves'
 import GameConcepts from '@/components/games/GameConcepts'
 import PracticeRecord from '@/components/games/PracticeRecord'
 import DiscoveredConnections from '@/components/games/DiscoveredConnections'
-import { gameBySlug, playHref } from '@/lib/games/registry'
+import { gameBySlug, openHref } from '@/lib/games/registry'
 
 /**
  * Landing page for Sequencebreaker — a browser roguelite about integer sequences.
  *
  * The game itself is NOT this route. It is a self-contained static bundle under
- * `public/games/sequencebreaker/play/`, reached by the plain `<a>` below. See
- * app/games/the-manifold/page.tsx for the full reasoning on the `<a>`-not-`<Link>`
- * choice and on how Workers Assets resolves the `/play` URL; both pages are built
- * the same way and the notes are not repeated here.
+ * `public/games/sequencebreaker/play/`, opened in a frame by
+ * /games/sequencebreaker/open. See app/games/the-manifold/page.tsx for how
+ * Workers Assets resolves the `/play` URL; both pages are built the same way.
  *
  * NAMES NO SEQUENCE COUNTS IN PROSE — only in the complexity table, where they
  * are the point. The catalogue grows; a sentence claiming "forty sequences" goes
@@ -72,7 +72,7 @@ export const metadata = {
 }
 
 const SLUG = 'sequencebreaker'
-const PLAY_HREF = playHref(SLUG)
+const PLAY_HREF = openHref(SLUG)
 
 /**
  * The registry entry, for the concept section. Non-null in practice — the slug
@@ -106,8 +106,9 @@ export default function SequencebreakerPage() {
           </a>
         </p>
         <p>
-          Runs in the browser, no account needed. There are three saves, kept in this browser for this site.
+          Runs in the browser, no account needed.
         </p>
+        <ArcadeSaves game={SLUG} />
 
         <h2>Complexity is not difficulty</h2>
         <p>

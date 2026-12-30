@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { jinaTokens, logUnitCall } from '@/lib/apiCost'
 import { decodeEntities, htmlToMarkdown, stripChrome } from '@/lib/htmlToMarkdown'
 import { checkQuota } from '@/lib/apiQuota'
+import { splitJinaHeader } from '@/lib/jinaReader'
 import { isSupadataUrl } from '@/lib/supadata'
 // `schemaHeaders` went with the raw `get_user_quota` RPC that billableUser used
 // to make — this file no longer talks to PostgREST by hand at all.
@@ -383,24 +384,7 @@ function normaliseListIndent(markdown: string): string {
 }
 
 function parseJinaReader(raw: string): { title: string; markdown: string } {
-  const lines = raw.split('\n')
-  const header: Record<string, string> = {}
-  let i = 0
-  let framed = false
-
-  // Capped rather than open-ended: a document made entirely of `Key: value`
-  // lines is a document, not a header, and walking all of it to decide that
-  // would be the slowest possible way to learn nothing.
-  for (; i < lines.length && i < 12; i++) {
-    if (!lines[i].trim()) continue
-    const m = lines[i].match(/^([A-Z][A-Za-z ]{1,24}):\s*(.*)$/)
-    if (!m) break
-    const key = m[1].toLowerCase()
-    header[key] = m[2].trim()
-    if (key === 'markdown content') { i++; framed = true; break }
-  }
-
-  const body = (framed ? lines.slice(i).join('\n') : raw).trim()
+  const { header, body, framed } = splitJinaHeader(raw)
   const title = (framed && header['title']) || headingTitle(body) || 'Article'
   /*
    * Only trimmed when Jina framed the response. An unframed body is not

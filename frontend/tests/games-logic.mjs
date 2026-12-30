@@ -20,7 +20,7 @@
  */
 
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -189,6 +189,15 @@ test('playHref ends in index.html for every game', () => {
       `${g.slug}: playHref is ${h} — a bare /play 404s under next dev even though Workers Assets resolves it`
     )
     assert(h.startsWith(`/games/${g.slug}/`), `${g.slug}: playHref outside its own directory: ${h}`)
+  }
+})
+
+test('every Play link opens the page that brings the saves in first', () => {
+  for (const g of HOSTED_GAMES) assert(M.games.openHref(g.slug) === `/games/${g.slug}/open`, `${g.slug}: ${M.games.openHref(g.slug)}`)
+  assert(existsSync(join(FRONTEND, 'app/games/[slug]/open/page.tsx')), 'openHref has no page')
+  for (const f of ['app/games/page.tsx', 'app/games/sequencebreaker/page.tsx', 'app/games/the-manifold/page.tsx', 'components/games/HostedGamesRow.tsx', 'components/concepts/ConceptGraph.tsx']) {
+    const s = readFileSync(join(FRONTEND, f), 'utf8')
+    assert(/openHref\(/.test(s) && !/playHref/.test(s), `${f} links past the saves`)
   }
 })
 

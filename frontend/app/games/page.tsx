@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { HOSTED_GAMES, RPG_MODE, gameHref, playHref } from '@/lib/games/registry'
+import { HOSTED_GAMES, RPG_MODE, gameHref, openHref } from '@/lib/games/registry'
 
 /**
  * The games index — standalone games hosted here, each with its own landing page.
@@ -72,8 +72,8 @@ export default function GamesPage() {
         <h1 className="mt-6">Math games</h1>
         <p>
           Games about mathematics rather than decorated with it. RPG mode keeps your journey in your
-          account, so it needs you signed in. The others need no account or install: they run entirely
-          in the browser and save progress in it. Separate from <Link href="/play">/play</Link>, which is the connection-games
+          account, so it needs you signed in. The others need no account or install. They save in this
+          browser, and in your account too when you are signed in. Separate from <Link href="/play">/play</Link>, which is the connection-games
           engine and part of the product proper.
         </p>
 
@@ -102,7 +102,7 @@ export default function GamesPage() {
             <p>
               <Link href={gameHref(g.slug)}>About {g.name}</Link>
               {' · '}
-              <a href={playHref(g.slug)}>Play now →</a>
+              <a href={openHref(g.slug)}>Play now →</a>
             </p>
           </section>
         ))}

@@ -90,6 +90,13 @@ export const gameHref = (slug: string) => `/games/${slug}`
  */
 export const playHref = (slug: string) => `/games/${slug}/play/index.html`
 
+/**
+ * Where a Play link goes: the page that brings the player's saves in from their
+ * account and then opens the bundle in a frame. A link straight to `playHref`
+ * still plays, but only with the saves this browser has.
+ */
+export const openHref = (slug: string) => `/games/${slug}/open`
+
 export const HOSTED_GAMES: HostedGame[] = [
   {
     slug: 'sequencebreaker',

@@ -38,6 +38,7 @@
     "test:games": "node tests/games-logic.mjs",
     "test:saves": "node tests/rpg-saves.mjs",
     "test:bundle": "node tests/game-bundle.mjs",
+    "test:arcade": "node tests/arcade.mjs",
     "test:webhooks": "node tests/webhook-dispatch.mjs",
     "test:convert": "node tests/convert-route.mjs",
     "test:cover": "node tests/cover-prompt.mjs",

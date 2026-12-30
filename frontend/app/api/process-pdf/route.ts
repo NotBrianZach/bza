@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { jinaTokens, logUnitCall } from '@/lib/apiCost'
 import { checkPdfQuota, checkQuota } from '@/lib/apiQuota'
+import { splitJinaHeader } from '@/lib/jinaReader'
 import { ownUpload } from '@/lib/ownUpload'
 import { serverData } from '@/lib/supabaseSchema'
 
@@ -59,18 +60,20 @@ export async function POST(req: NextRequest) {
     if (!jinaRes.ok) {
       throw new Error(`Jina failed (${jinaRes.status}) — PDF may be too large or inaccessible`)
     }
-    const markdown = (await jinaRes.text()).trim()
-    if (markdown.length < 100) {
-      throw new Error('Jina returned no content for this PDF — it may be scanned/image-only')
-    }
+    const { body: markdown } = splitJinaHeader(await jinaRes.text())
 
-    // Delete the uploaded PDF now that we have the markdown (fire and forget)
+    // Read, so the upload is no longer needed (fire and forget)
     adminClient.storage.from('documents').remove([storagePath]).catch(() => {})
 
-    // The tokens Jina says it used, at the price set in JINA_TOKEN_USD.
+    // The tokens Jina says it used, at the price set in JINA_TOKEN_USD. Paid for
+    // whether or not it found any words.
     await logUnitCall(user.id, 'jinaToken', jinaTokens(jinaRes) ?? 0, {
       model: 'jina-reader', endpoint: 'document', provider: 'jina',
     })
+
+    if (markdown.length < 20) {
+      return NextResponse.json({ error: 'No text was found in this PDF. It may be a scan or only images.' }, { status: 422 })
+    }
 
     return NextResponse.json({ markdown })
   } catch (err: any) {
