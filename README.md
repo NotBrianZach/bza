@@ -91,10 +91,13 @@ production deploy with every suite passing.
 templedb publish run bza               # staging builds what is published
 bash scripts/deploy.sh staging         # https://staging-aireadalong.poinkcompany.workers.dev
 bash scripts/deploy.sh promote         # production gets exactly what staging runs, in seconds
-bash scripts/deploy.sh rollback        # undo the last promote
+bash scripts/deploy.sh rollback        # production gets what it had before
 bash scripts/deploy.sh status          # what each address is running
 bash scripts/deploy.sh production      # build and release in one go, without staging
 ```
+
+These are `templedb deploy project`, `promote`, `rollback` and `releases`; TempleDB's
+`docs/RELEASE_SPEC.md` explains them.
 
 **Staging uses the real database, accounts and payments.** It is an unreleased
 version of the production Worker at another address, not a separate system. So a
