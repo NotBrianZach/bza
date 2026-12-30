@@ -5,6 +5,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
 import { dbSchema } from '../_shared/db.ts'
+import { overLimit } from '../_shared/quota.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -28,6 +29,17 @@ serve(async (req) => {
     if (authError || !user) throw new Error('Unauthorized')
 
     const { bookId, pageNum }: { bookId: number; pageNum: number } = await req.json()
+
+    // The page's text is added to the book's own file, so it has to be their book.
+    const { data: mine } = await db.from('books').select('id').eq('id', bookId).eq('user_id', user.id).maybeSingle()
+    if (!mine) throw new Error('Book not found')
+
+    const limit = await overLimit(db, user.id)
+    if (limit) {
+      return new Response(JSON.stringify({ error: limit }), {
+        status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
 
     // Get the page image
     const { data: pageImage } = await db

@@ -8,7 +8,7 @@
  *
  * Run: node tests/billing-functions.mjs      (from frontend/)
  */
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
 const ts = createRequire(import.meta.url)('typescript')
@@ -84,6 +84,7 @@ function load(rel) {
   const m = { exports: {} }
   new Function('module', 'exports', 'require', js)(m, m.exports, id => {
     if (id.includes('_shared/')) return load('_shared/' + id.split('_shared/')[1])
+    if (id.startsWith('./')) return load('_shared/' + id.slice(2))
     if (id.includes('http/server')) return { serve: h => { handler = h } }
     if (id.includes('supabase-js')) return { createClient: (_u, _k, o) => { if (o?.db?.schema !== 'bza_public') throw new Error('wrong schema'); return db } }
     if (id.includes('stripe@')) return { __esModule: true, default: Stripe }
@@ -203,6 +204,24 @@ await T('storage can be bought by a Pro reader', async () => {
   tables.profiles[0].tier = 'pro'; stripeState.customers.push({ id: 'c1', created: 1, metadata: { supabase_user_id: 'me' } })
   const r = await call('buy-storage', { quantity: 2 })
   return [r.json.url === 'https://checkout.test/c1' && made[0].line_items[0].quantity === 2, r]
+})
+
+await T('guests and free accounts stop at their allowance, and Pro does not', async () => {
+  const { overLimit } = load('_shared/quota.ts')
+  const at = (tier, spent, most) => overLimit({ rpc: async () => ({ data: tier ? [{ tier, spend_this_month: spent, spend_limit: most }] : null }) }, 'me')
+  const saw = [await at('anonymous', '2.0000', '2.0000'), await at('anonymous', 1.99, 2), await at('free', 5, 5), await at('free', 4, 5), await at('pro', 1e5, 9999), await at(null)]
+  return [/for guests/.test(saw[0]) && saw[1] === null && /quota/.test(saw[2]) && saw.slice(3).every(x => x === null), saw]
+})
+await T('every function that calls a model asks about the allowance first', async () => {
+  const dir = new URL('../../supabase/functions/', import.meta.url)
+  const paid = readdirSync(dir).filter(f => f !== '_shared').map(f => [f, readFileSync(new URL(`${f}/index.ts`, dir), 'utf8')])
+    .filter(([, s]) => /api\.openai\.com|openrouter\.ai|api\.anthropic\.com|fal\.run/.test(s))
+  const bad = paid.filter(([, s]) => {
+    const body = s.slice(s.indexOf('serve(async')), asked = body.indexOf('await overLimit(')
+    const first = body.search(/api\.openai\.com|openrouter\.ai|api\.anthropic\.com|fal\.run/)
+    return asked < 0 || (first >= 0 && first < asked)
+  }).map(([f]) => f)
+  return [paid.length >= 17 && !bad.length, { count: paid.length, bad }]
 })
 
 console.error = quiet

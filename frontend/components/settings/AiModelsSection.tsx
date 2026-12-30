@@ -83,7 +83,7 @@ export default function AiModelsSection() {
     libraryChat: MODEL_DEFAULTS.libraryChat.model,
     chatBook: MODEL_DEFAULTS.chatBook.model,
   })
-  const now = useModelNow(FOLLOW_LATEST)
+  const { now } = useModelNow(FOLLOW_LATEST)
 
   useEffect(() => {
     setChoices({

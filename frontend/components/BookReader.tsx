@@ -5,6 +5,7 @@ import { Book, Page } from '@/types'
 import { booksQueries, imageQueries } from '@/lib/queries'
 import { authedFetch } from '@/lib/authedFetch'
 import { answered, asked, readReply, turnsOf } from '@/lib/chatBook'
+import { drawnBreaks, markPlaces, pageAtTop, readPlace, topOfPage } from './reader/scrollPages'
 import { getModelChoice } from '@/lib/persona'
 import { getBookContent, getLocalProgress, saveLocalProgress } from '@/lib/localStorage'
 import ReactMarkdown from 'react-markdown'
@@ -139,6 +140,7 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
     const next = !showTranslatePanel
     setShowTranslatePanel(next)
     if (next) {
+      if (scrollMode) leaveScroll()
       setScrollMode(false)
       setPagesPerView(1)
       try {
@@ -148,35 +150,38 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
     }
   }
 
+  /** The page being read, kept when scroll view closes. The state can be two seconds behind. */
+  const leaveScroll = () => {
+    if (scrollPageSyncTimer.current) clearTimeout(scrollPageSyncTimer.current)
+    // A place still waiting to be restored is the state's; nothing has been read since.
+    if (scrollRestoredRef.current) setCurrentPage(lastScrollPageRef.current)
+  }
+
   const toggleScrollMode = () => {
     const next = !scrollMode
-    const prevPage = currentPage
     setScrollMode(next)
     try { localStorage.setItem('bza-scroll-mode', String(next)) } catch {}
     // Ensure content is loaded when entering scroll mode
     if (next && isAuthenticated && !contentCacheRef.current) loadPage(1)
-    // Restore position after mode switch
-    if (next) {
-      // Entering scroll mode — scroll to current page position
-      scrollRestoredRef.current = false
-      const tp = totalPages
-      if (tp > 1 && prevPage > 1) {
-        scrollRestoreFractionRef.current = (prevPage - 1) / (tp - 1)
-      } else {
-        // At page 1 — nothing to restore
-        scrollRestoredRef.current = true
-      }
-      setScrollRestoreTrigger(t => t + 1)
-    } else {
-      // Entering paginated mode — ensure correct page is shown
-      setCurrentPage(prevPage)
-    }
+    if (next) restoreTo({ page: currentPage })
+    else leaveScroll()
+  }
+
+  /** Put scroll view at a page, or at a saved place, once the text is drawn. */
+  const restoreTo = (place: { page: number } | { frac: number }) => {
+    if ('page' in place) lastScrollPageRef.current = place.page
+    scrollRestoredRef.current = false
+    scrollTargetRef.current = place
+    setScrollRestoreTrigger(t => t + 1)
   }
 
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
-  // Store scroll fraction (0-1) for precise restore — avoids lossy page↔scroll conversion
-  const scrollRestoreFractionRef = useRef<number | null>(null)
+  const scrollTargetRef = useRef<{ page: number } | { frac: number } | null>(null) // where scroll view still has to go
+  // Where the reader was put, and the page that is. The last pages cannot reach the
+  // top of the screen, so until they scroll it is the page they asked for.
+  const placedRef = useRef<{ top: number; page: number } | null>(null)
+  const drawnRef = useRef<{ of: string; starts: number[]; end: number } | null>(null)
   const scrollRestoredRef = useRef(false) // true once initial restore is done (or skipped)
   const [scrollRestoreTrigger, setScrollRestoreTrigger] = useState(0) // bump to re-run restore useEffect
 
@@ -187,10 +192,43 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
   const pageDisplayRef = useRef<HTMLSpanElement>(null) // direct DOM update to avoid re-renders
   const scrollPageSyncTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // Scroll handler: updates page display via DOM ref — NO React state updates in the hot path.
-  // In scroll mode, one "page" = one viewport height of content (screen-relative).
-  // We still save completion fraction for position restore, and map to the DB page count
-  // for progress tracking, but the displayed page number is screen-relative.
+  /** Page starts in the drawn text. Worked out once for each text. */
+  const drawnPages = () => {
+    const text = contentCacheRef.current ?? ''
+    if (drawnRef.current?.of !== text) {
+      drawnRef.current = { of: text, starts: drawnBreaks(text, pageBreaksRef.current, preprocessContent), end: preprocessContent(text).length }
+    }
+    return drawnRef.current!
+  }
+
+  /** Written straight to the page, so that scrolling never redraws the book. */
+  const showPlace = (page: number, frac: number) => {
+    if (pageDisplayRef.current) {
+      pageDisplayRef.current.textContent = `p.${page}/${totalPages}${frac > 0 ? ` · ${(frac * 100).toFixed(0)}%` : ''}`
+    }
+  }
+
+  const fracOf = (el: HTMLElement) => Math.min(1, Math.max(0, el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight)))
+
+  /** Scroll so that a page starts at the top, and stay on it until the reader moves. */
+  const scrollToPage = (el: HTMLElement, page: number) => {
+    const { starts, end } = drawnPages()
+    el.scrollTop = topOfPage(el, page, starts, end)
+    placedRef.current = { top: el.scrollTop, page }
+    lastScrollPageRef.current = page
+    showPlace(page, fracOf(el))
+  }
+
+  const pageInView = (el: HTMLElement) => {
+    const placed = placedRef.current
+    if (placed && Math.abs(el.scrollTop - placed.top) < 3) return placed.page
+    placedRef.current = null
+    const { starts, end } = drawnPages()
+    return pageAtTop(el, starts, end)
+  }
+
+  // NO React state updates in the hot path: the page is shown through a ref, and
+  // the state follows two seconds later for the features that need it.
   const handleScrollProgress = () => {
     if (scrollRafRef.current) return
     if (!scrollRestoredRef.current) return
@@ -198,29 +236,19 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
       scrollRafRef.current = null
       if (!scrollRestoredRef.current) return
       const el = scrollContainerRef.current
-      if (!el) return
-      const maxScroll = el.scrollHeight - el.clientHeight
-      if (maxScroll <= 10) return
-      const completionPct = Math.min(1, Math.max(0, el.scrollTop / maxScroll))
-      // Screen-relative page: how many viewports worth of content have been scrolled
-      const screenPages = Math.max(1, Math.round(el.scrollHeight / el.clientHeight))
-      const screenPage = Math.max(1, Math.min(screenPages, Math.round(completionPct * (screenPages - 1)) + 1))
-
-      if (screenPage !== lastScrollPageRef.current) {
-        lastScrollPageRef.current = screenPage
-        // Update DOM directly — no re-render
-        if (pageDisplayRef.current) {
-          pageDisplayRef.current.textContent = `p.${screenPage}/${screenPages} · ${(completionPct * 100).toFixed(0)}%`
-        }
-        onPageChange?.(screenPage)
-        saveProgressDebounced(screenPage, completionPct)
-        // Lazily sync React state so features like translate/narrate work
-        if (scrollPageSyncTimer.current) clearTimeout(scrollPageSyncTimer.current)
-        scrollPageSyncTimer.current = setTimeout(() => {
-          setCurrentPage(screenPage)
-          setProgressPercent(completionPct * 100)
-        }, 2000)
-      }
+      if (!el || el.scrollHeight - el.clientHeight <= 10) return
+      const page = pageInView(el)
+      if (page === lastScrollPageRef.current) return
+      const frac = fracOf(el)
+      lastScrollPageRef.current = page
+      showPlace(page, frac)
+      onPageChange?.(page)
+      saveProgressDebounced(page, frac)
+      if (scrollPageSyncTimer.current) clearTimeout(scrollPageSyncTimer.current)
+      scrollPageSyncTimer.current = setTimeout(() => {
+        setCurrentPage(page)
+        setProgressPercent(frac * 100)
+      }, 2000)
     })
   }
 
@@ -275,7 +303,7 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
       }
       // Always persist scroll fraction for precise scroll-mode restore
       if (scrollFraction !== undefined) {
-        try { localStorage.setItem(`bza-scroll-frac-${book.id}`, String(scrollFraction)) } catch {}
+        try { localStorage.setItem(`bza-scroll-frac-${book.id}`, `${scrollFraction}:${pageNum}`) } catch {}
       }
     }, 1500)
   }
@@ -453,16 +481,15 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
 
   // Local path: record progress on page change
   useEffect(() => {
-    if (isAuthenticated || totalLocalPages <= 1) return
+    if (isAuthenticated || totalPages <= 1 || scrollMode) return
     saveProgressDebounced(currentPage)
-    if (!scrollMode) setProgressPercent((currentPage / totalLocalPages) * 100)
-  }, [currentPage, totalLocalPages, isAuthenticated])
+    setProgressPercent((currentPage / totalPages) * 100)
+  }, [currentPage, totalPages, isAuthenticated, scrollMode])
 
 
   // Restore scroll position after content loads (scroll mode only)
   useEffect(() => {
-    const frac = scrollRestoreFractionRef.current
-    if (frac === null || !scrollMode) return // wait for restoreProgress to set fraction
+    if (!scrollTargetRef.current || !scrollMode) return // wait for restoreProgress to say where
     const el = scrollContainerRef.current
     if (!el) return
     if (isAuthenticated && isLoading) return
@@ -477,18 +504,21 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
         scrollRestoredRef.current = true
         return
       }
-      const maxScroll = el.scrollHeight - el.clientHeight
-      el.scrollTop = frac * maxScroll
-      scrollRestoreFractionRef.current = null
-      // Derive screen-relative page from scroll position for display
-      const screenPages = Math.max(1, Math.round(el.scrollHeight / el.clientHeight))
-      const page = Math.max(1, Math.min(screenPages, Math.round(frac * (screenPages - 1)) + 1))
-      lastScrollPageRef.current = page
+      const target = scrollTargetRef.current
+      if (!target) return
+      scrollTargetRef.current = null
+      if ('page' in target) scrollToPage(el, Math.min(target.page, Math.max(1, pageBreaksRef.current.length)))
+      else {
+        placedRef.current = null
+        el.scrollTop = target.frac * (el.scrollHeight - el.clientHeight)
+        lastScrollPageRef.current = pageInView(el)
+      }
+      const page = lastScrollPageRef.current
+      const frac = fracOf(el)
       setCurrentPage(page)
       setProgressPercent(frac * 100)
-      if (pageDisplayRef.current) {
-        pageDisplayRef.current.textContent = `p.${page}/${screenPages} · ${(frac * 100).toFixed(0)}%`
-      }
+      showPlace(page, frac)
+      saveProgressDebounced(page, frac)
       // Enable scroll tracking after the browser settles from programmatic scroll
       requestAnimationFrame(() => {
         requestAnimationFrame(() => { scrollRestoredRef.current = true })
@@ -565,46 +595,17 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
           setCurrentPage(page)
           onPageChange?.(page)
         }
-        if (scrollMode) {
-          scrollRestoredRef.current = false
-          // URL initialPage wins over the saved scroll fraction — the saved
-          // fraction corresponds to `page` (last read), not initialPage, so
-          // applying it here would silently jump away from the URL target.
-          if (initialPage && initialPage > 1) {
-            const tp = totalPages
-            if (tp > 1) {
-              scrollRestoreFractionRef.current = (initialPage - 1) / (tp - 1)
-            }
-            setScrollRestoreTrigger(t => t + 1)
-            return
-          }
-          // Try to load saved scroll fraction for precise restore
-          try {
-            const saved = localStorage.getItem(`bza-scroll-frac-${book.id}`)
-            if (saved) {
-              const frac = parseFloat(saved)
-              if (frac > 0 && frac <= 1) {
-                scrollRestoreFractionRef.current = frac
-                setScrollRestoreTrigger(t => t + 1)
-                return
-              }
-            }
-          } catch {}
-          // Fallback: derive fraction from page number (lossy but better than nothing)
-          const tp = totalPages
-          if (tp > 1) {
-            scrollRestoreFractionRef.current = (page - 1) / (tp - 1)
-          }
-          setScrollRestoreTrigger(t => t + 1)
-        }
-      } else if (scrollMode) {
-        // No saved progress — use initialPage from URL if present
-        if (initialPage && initialPage > 1 && totalPages > 1) {
-          scrollRestoreFractionRef.current = (initialPage - 1) / (totalPages - 1)
-          setScrollRestoreTrigger(t => t + 1)
-        } else {
-          scrollRestoredRef.current = true
-        }
+      }
+      if (scrollMode) {
+        // The page in the address wins over the saved one.
+        const want = initialPage && initialPage > 1 ? initialPage : page
+        if (want <= 1) { scrollRestoredRef.current = true; return }
+        // The saved place is exact, but only for the page it was saved on: the
+        // reader may have gone on in page view, or on another device.
+        let saved = null
+        try { saved = readPlace(localStorage.getItem(`bza-scroll-frac-${book.id}`)) } catch {}
+        const same = saved && (saved.page === null ? want === page : saved.page === want)
+        restoreTo(same ? { frac: saved!.frac } : { page: want })
       }
     } catch (err) {
       console.error('Error loading progress:', err)
@@ -719,14 +720,9 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
       lastScrollPageRef.current = pageNum
       onPageChange?.(pageNum)
 
-      // In scroll mode, physically scroll to the corresponding position
       if (scrollMode && scrollContainerRef.current) {
         const el = scrollContainerRef.current
-        const tp = totalPages
-        const pct = tp <= 1 ? 0 : (pageNum - 1) / (tp - 1)
-        requestAnimationFrame(() => {
-          el.scrollTop = pct * (el.scrollHeight - el.clientHeight)
-        })
+        requestAnimationFrame(() => scrollToPage(el, pageNum))
       }
 
       maybeShowOnPageFlip(scrollMode)
@@ -751,7 +747,7 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
     return (
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeRaw, [rehypeKatex, { throwOnError: false, output: 'htmlAndMathml' }]]}
+        rehypePlugins={[markPlaces, rehypeRaw, [rehypeKatex, { throwOnError: false, output: 'htmlAndMathml' }]]}
         components={{
           img: ({ src, alt }) => !showInlineImages ? null : <StorageImage src={src} alt={alt ?? ''} />,
           a: ({ href, children }) => {
@@ -765,7 +761,7 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
         }}
       >{preprocessContent(fullContent)}</ReactMarkdown>
     )
-  }, [fullContent, showInlineImages])
+  }, [fullContent, scrollMode, isAuthenticated, showInlineImages])
 
   const authScrollContent = useMemo(() => {
     const cached = contentCacheRef.current
@@ -773,7 +769,7 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
     return (
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeRaw, [rehypeKatex, { throwOnError: false, output: 'htmlAndMathml' }]]}
+        rehypePlugins={[markPlaces, rehypeRaw, [rehypeKatex, { throwOnError: false, output: 'htmlAndMathml' }]]}
         components={{
           img: ({ src, alt }: any) => !showInlineImages ? null : <StorageImage src={src} alt={alt ?? ''} />,
           a: ({ href, children }: any) => {

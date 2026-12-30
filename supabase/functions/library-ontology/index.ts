@@ -8,6 +8,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { requireAuth, corsResponse, corsError, CORS_HEADERS } from '../_shared/auth.ts'
 import { getDefault } from '../_shared/defaults.ts'
+import { overLimit } from '../_shared/quota.ts'
 
 const ONTOLOGY_PROMPT = `You are a knowledge organization expert. Analyze this library of books/texts and produce:
 
@@ -65,9 +66,9 @@ serve(async (req) => {
     // ── GENERATE: Build ontology from library ──
     if (action === 'generate') {
       // Quota check
-      const { data: quota } = await db.rpc('get_user_quota', { user_uuid: userId })
-      if (quota?.[0]?.tier !== 'pro' && quota[0]?.spend_this_month >= quota[0]?.spend_limit) {
-        return corsError('AI quota reached', 429)
+      const limit = await overLimit(db, userId)
+      if (limit) {
+        return corsError(limit, 429)
       }
 
       // Get all user's books

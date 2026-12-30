@@ -205,6 +205,7 @@ const outDir = mkdtempSync(join(tmpdir(), 'reader-render-'))
 execFileSync(process.execPath, [
   join(FRONTEND, 'node_modules', 'typescript', 'bin', 'tsc'),
   join('components', 'reader', 'textPipeline.ts'),
+  join('components', 'reader', 'scrollPages.ts'),
   '--outDir', outDir, '--module', 'commonjs', '--target', 'es2020', '--moduleResolution', 'node', '--skipLibCheck',
 ], { cwd: FRONTEND, stdio: 'pipe' })
 writeFileSync(join(outDir, 'package.json'), '{"type":"commonjs"}')
@@ -270,6 +271,23 @@ for (const [name, md, want] of [
   const bodies = [...views.matchAll(/>\s*\{([^{}]*(?:cached|[cC]ontent|getSliceForPage)[^{}]*)\}\s*<\/ReactMarkdown>/g)].map(m => m[1].trim())
   check('every reader view prepares its text before markdown sees it',
     bodies.length === 5 && bodies.every(b => b === 'content' || b.startsWith('preprocessContent(')), JSON.stringify(bodies))
+}
+{
+  const { drawnBreaks, markPlaces, pageOf, readPlace } = createRequire(import.meta.url)(join(outDir, 'scrollPages.js'))
+  check('a page starts on that page, and ends before the next',
+    [0, 9, 10, 24, 25, 999].map(o => pageOf(o, [0, 10, 25])).join() === '1,1,2,2,3,3' && pageOf(5, []) === 1)
+  // Each paragraph names its page, so a break in the drawn text can be read off.
+  const book = Array.from({ length: 40 }, (_, i) => `## Part ${i}\n\n${'Some words here. '.repeat(30)}$$a_{${i}} = b$$ and [[${i}]].`).join('\n\n')
+  const breaks = computePageBreaks(book, 500)
+  const prepare = s => preprocessContent(s)
+  const starts = drawnBreaks(book, breaks, prepare), text = prepare(book)
+  check('page starts are found in the drawn text', breaks.length > 30 && breaks.every((b, i) =>
+    Math.abs(text.indexOf(book.slice(b, b + 12).trim(), Math.max(0, starts[i] - 40)) - starts[i]) < 40))
+  const tree = unified().use(remarkParse).use(remarkMath).use(remarkRehype, { allowDangerousHtml: true }).use(markPlaces).use(rehypeRaw)
+  const placed = tree.runSync(tree.parse(text)).children.filter(n => n.type === 'element').map(n => Number(n.properties.dataAt))
+  check('every block says where it starts, in order', placed.length > 80 && placed.every((p, i) => Number.isFinite(p) && (!i || p > placed[i - 1])), placed.slice(0, 5).join())
+  check('a saved place says which page it was, and old ones do not',
+    JSON.stringify([readPlace('0.42:17'), readPlace('0.42'), readPlace('x'), readPlace(null)]) === JSON.stringify([{ frac: 0.42, page: 17 }, { frac: 0.42, page: null }, null, null]))
 }
 check('prices are not formulas', drawn('It costs $5 on Monday').inline === 0)
 

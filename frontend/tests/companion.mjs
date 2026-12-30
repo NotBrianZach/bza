@@ -121,10 +121,10 @@ try {
     assert.equal(ownRecord('t', 'fine'), '')
   })
   test('the cards name concepts that exist, and count no more right than marked', () => {
-    const { MODEL_CARDS, PRACTICE_TUTOR } = need(join(dir, 'js/concepts/modelCards.js'))
+    const { MODEL_CARDS } = need(join(dir, 'js/concepts/modelCards.js'))
     const { MATHEMATICS } = need(join(dir, 'js/concepts/atlas.js'))
     const known = new Set(MATHEMATICS.concepts.map(c => c.id))
-    assert.ok(Object.keys(MODEL_CARDS[PRACTICE_TUTOR].concepts).length > 100)
+    assert.ok(Object.keys(MODEL_CARDS['anthropic/claude-haiku-5.5'].concepts).length > 100)
     for (const [m, c] of Object.entries(MODEL_CARDS)) for (const [id, [right, marked]] of Object.entries(m === 'openai/t' ? {} : c.concepts)) {
       assert.ok(known.has(id), id)
       assert.ok(right <= marked && marked > 0, id)

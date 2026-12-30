@@ -6,7 +6,9 @@ import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import { ArrowDownToLine, Loader2, Send, Sigma } from 'lucide-react'
 import { authedFetch } from '@/lib/authedFetch'
-import { PRACTICE_TUTOR, slips } from '@/lib/concepts/modelCards'
+import { slips } from '@/lib/concepts/modelCards'
+import { FOLLOW_LATEST } from '@/lib/latestModel'
+import { useModelNow } from '../ModelPicker'
 import type { ScratchpadHandle } from './Scratchpad'
 
 /**
@@ -86,7 +88,9 @@ export default function PracticeChat({
   const [busy, setBusy] = useState<Mode | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const record = slips(PRACTICE_TUTOR, conceptId)
+  // The latest model, by its own name when that is known: what it got wrong was measured under that name.
+  const tutor = useModelNow(FOLLOW_LATEST).nowId ?? FOLLOW_LATEST
+  const record = slips(tutor, conceptId)
 
   async function ask(mode: Mode) {
     if (busy) return
@@ -105,7 +109,7 @@ export default function PracticeChat({
           bookTitle: subjectName,
           conceptId: conceptId ?? undefined,
           provider: 'openrouter',
-          model: PRACTICE_TUTOR,
+          model: tutor,
         }),
       })
       const d = await res.json()

@@ -6,6 +6,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
 import { requireAuth, corsResponse, corsError, CORS_HEADERS } from '../_shared/auth.ts'
 import { reportOverageIfNeeded } from '../_shared/stripe-overage.ts'
+import { overLimit } from '../_shared/quota.ts'
 
 const PRESETS: Record<string, PresetConfig> = {
   childrens: {
@@ -125,9 +126,9 @@ serve(async (req) => {
   try {
     const { db, userId } = await requireAuth(req)
 
-    const { data: quota } = await db.rpc('get_user_quota', { user_uuid: userId })
-    if (quota?.[0]?.tier === 'free' && quota[0].spend_this_month >= quota[0].spend_limit) {
-      return corsError('Monthly AI quota reached. Upgrade to Pro for picturebook generation.', 429)
+    const limit = await overLimit(db, userId)
+    if (limit) {
+      return corsError(limit, 429)
     }
 
     const body: PicturebookRequest = await req.json()

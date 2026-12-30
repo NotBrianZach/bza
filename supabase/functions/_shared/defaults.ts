@@ -76,7 +76,7 @@ export async function getDefault(db: any, key: string): Promise<string> {
  */
 export function quotaExceededMessage(tier: string): string {
   if (tier === 'anonymous') {
-    return 'AI budget used up. Create a free account to get more — your books and chat history will transfer.'
+    return 'You have used the free AI allowance for guests this month. A free account has a larger one.'
   }
   return 'Monthly AI quota reached. Upgrade to Pro for $5/mo included plus pay-as-you-go.'
 }

@@ -101,6 +101,7 @@ export default function ChatPanel({ book, isOpen, onClose }: ChatPanelProps) {
       console.error('Error sending message:', err)
 
       const msg = String(err?.message ?? '')
+      const guestLimit = msg.includes('allowance for guests')
       const isQuotaHit = msg.toLowerCase().includes('quota') ||
                          msg.toLowerCase().includes('limit') ||
                          msg.toLowerCase().includes('upgrade')
@@ -113,7 +114,7 @@ export default function ChatPanel({ book, isOpen, onClose }: ChatPanelProps) {
         id: (Date.now() + 1).toString(),
         book_id: book.id,
         role: 'assistant',
-        content: isQuotaHit
+        content: guestLimit ? msg : isQuotaHit
           ? 'You\'ve hit your AI budget for this month. Upgrade to Pro to keep chatting.'
           : 'Sorry, I encountered an error. Please try again.',
         created_at: new Date().toISOString()

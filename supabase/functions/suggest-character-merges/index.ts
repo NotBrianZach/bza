@@ -5,6 +5,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
 import { dbSchema } from '../_shared/db.ts'
 import { getDefault } from '../_shared/defaults.ts'
+import { overLimit } from '../_shared/quota.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -43,6 +44,13 @@ serve(async (req) => {
         JSON.stringify({ suggestions: [], message: 'Need at least 2 characters to suggest merges.' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
+    }
+
+    const limit = await overLimit(db, user.id)
+    if (limit) {
+      return new Response(JSON.stringify({ error: limit }), {
+        status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
     }
 
     const model = await getDefault(db, 'knowledge_graph_model')

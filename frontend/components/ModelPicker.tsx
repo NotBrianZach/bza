@@ -42,6 +42,7 @@ export interface ChatModelOption {
   free: boolean
   alias: boolean
   now?: string
+  nowId?: string
 }
 
 /**
@@ -69,15 +70,15 @@ function loadCatalogue(): Promise<ChatModelOption[]> {
   return cataloguePromise
 }
 
-/** What a "latest" name means today, or '' until the list has loaded. */
-export function useModelNow(id: string): string {
-  const [now, setNow] = useState('')
+/** What a "latest" name means today: its name and its own id, once the list has loaded. */
+export function useModelNow(id: string): { now?: string; nowId?: string } {
+  const [found, setFound] = useState<{ now?: string; nowId?: string }>({})
   useEffect(() => {
     let live = true
-    loadCatalogue().then(ms => { if (live) setNow(ms.find(m => m.id === id)?.now ?? '') }, () => {})
+    loadCatalogue().then(ms => { if (live) setFound(ms.find(m => m.id === id) ?? {}) }, () => {})
     return () => { live = false }
   }, [id])
-  return now
+  return found
 }
 
 /** "Anthropic: Claude Haiku 4.5" from an id, for a model the catalogue omits. */

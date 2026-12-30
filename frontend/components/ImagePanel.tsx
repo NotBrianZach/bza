@@ -173,11 +173,7 @@ export default function ImagePanel({ book, currentPage, prefill, onPrefillConsum
       setSuggestedPrompts([])
     } catch (err: any) {
       console.error('Error generating image:', err)
-      if (err.message?.includes('quota')) {
-        setError('Image quota exceeded. Free tier: 10/month, Pro: 100/month')
-      } else {
-        setError(err.message || 'Failed to generate image')
-      }
+      setError(err.message || 'Failed to generate image')
     } finally {
       setIsGenerating(false)
     }

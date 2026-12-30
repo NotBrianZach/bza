@@ -12,6 +12,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { requireAuth, corsResponse, corsError, CORS_HEADERS } from '../_shared/auth.ts'
 import { getDefault } from '../_shared/defaults.ts'
+import { overLimit } from '../_shared/quota.ts'
 
 const DETECT_PROMPT = `Analyze the following text and identify knowledge artifacts worth studying/memorizing. For each, provide structured data.
 
@@ -53,6 +54,8 @@ serve(async (req) => {
     // ── SCAN: Detect concepts on a page ──
     if (action === 'scan') {
       if (!pageText?.trim()) return corsResponse({ concepts: [] })
+      const limit = await overLimit(db, userId)
+      if (limit) return corsError(limit, 429)
 
       const model = await getDefault(db, 'analysis_model')
       const useOpenRouter = model.includes('/')

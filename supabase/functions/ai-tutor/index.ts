@@ -7,6 +7,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
 import { dbSchema } from '../_shared/db.ts'
+import { overLimit } from '../_shared/quota.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -32,9 +33,9 @@ serve(async (req) => {
     }
 
     // Quota check (tutoring uses AI — enforce limits for free users)
-    const { data: quota } = await db.rpc('get_user_quota', { user_uuid: user.id })
-    if (quota?.[0] && quota[0].tier === 'free' && quota[0].spend_this_month >= quota[0].spend_limit) {
-      return new Response(JSON.stringify({ error: 'Monthly AI quota reached. Upgrade to Pro to continue using the tutor.' }), {
+    const limit = await overLimit(db, user.id)
+    if (limit) {
+      return new Response(JSON.stringify({ error: limit }), {
         status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }

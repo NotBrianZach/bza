@@ -10,6 +10,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { requireAuth, corsResponse, corsError, CORS_HEADERS } from '../_shared/auth.ts'
 import { getDefault } from '../_shared/defaults.ts'
+import { overLimit } from '../_shared/quota.ts'
 
 const CYOA_SYSTEM_PROMPT = `You are a masterful creator of interactive branching experiences. You adapt your style to the source material:
 
@@ -47,9 +48,9 @@ serve(async (req) => {
     const { db, userId } = await requireAuth(req)
 
     // Quota check
-    const { data: quota } = await db.rpc('get_user_quota', { user_uuid: userId })
-    if (quota?.[0]?.tier !== 'pro' && quota[0]?.spend_this_month >= quota[0]?.spend_limit) {
-      return corsError('AI quota reached. Create an account or upgrade to continue.', 429)
+    const limit = await overLimit(db, userId)
+    if (limit) {
+      return corsError(limit, 429)
     }
 
     const { action, bookId, pageNum, storyId, choiceIndex, nodeId, model: reqModel } = await req.json()

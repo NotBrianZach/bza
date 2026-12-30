@@ -8,9 +8,6 @@
  */
 export interface ModelCard { measured: string; concepts: Record<string, [number, number]> }
 
-/** Who answers in the practice tutor on /learn, through OpenRouter. */
-export const PRACTICE_TUTOR = 'anthropic/claude-haiku-5.5'
-
 /** Null unless it got more than one in ten wrong here: a single slip is not a weakness. */
 export function slips(model: string, conceptId: string | null | undefined): { right: number; marked: number } | null {
   const found = conceptId ? MODEL_CARDS[model]?.concepts[conceptId] : undefined

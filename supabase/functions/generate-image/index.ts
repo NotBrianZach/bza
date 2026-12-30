@@ -6,6 +6,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
 import { reportOverageIfNeeded } from '../_shared/stripe-overage.ts'
 import { getDefaults } from '../_shared/defaults.ts'
 import { dbSchema } from '../_shared/db.ts'
+import { overLimit } from '../_shared/quota.ts'
 
 /**
  * The image model, and why this is read rather than written here.
@@ -102,10 +103,10 @@ serve(async (req) => {
       throw new Error('Unauthorized')
     }
 
-    // Hard-block free users at their $2 monthly quota; pro users get overage billing instead
-    const { data: quota } = await db.rpc('get_user_quota', { user_uuid: user.id })
-    if (quota?.[0] && quota[0].tier === 'free' && quota[0].spend_this_month >= quota[0].spend_limit) {
-      return new Response(JSON.stringify({ error: 'Monthly AI quota reached. Upgrade to Pro for $5 included per month plus pay-as-you-go beyond that.' }), {
+    // Guests and free accounts stop at their allowance; Pro is billed past it instead
+    const limit = await overLimit(db, user.id)
+    if (limit) {
+      return new Response(JSON.stringify({ error: limit }), {
         status: 429,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
