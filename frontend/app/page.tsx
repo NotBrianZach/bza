@@ -27,12 +27,14 @@ import HomeFeedSection from '@/components/HomeFeedSection'
 import ConnectionGamesSection from '@/components/connection/ConnectionGamesSection'
 import HostedGamesRow from '@/components/games/HostedGamesRow'
 import ConnectSection from '@/components/connect/ConnectSection'
+import ExerciseSection from '@/components/exercise/ExerciseSection'
+import PagedGrid from '@/components/views/PagedGrid'
 import MathPracticeSection from '@/components/concepts/MathPracticeSection'
 import SuggestedFeedSection from '@/components/suggest/SuggestedFeedSection'
 import { getPinnedFeeds, savePinnedFeeds, PinnedFeed } from '@/lib/pinnedFeeds'
 import { AUTO_COVER_KEY, autoCoverEnabled } from '@/lib/queries/images'
 
-type SectionId = 'streaks' | 'revisit' | 'diveback' | 'games' | 'hostedgames' | 'practice' | 'books' | 'feeds' | 'suggested' | 'classics' | 'meet'
+type SectionId = 'streaks' | 'revisit' | 'diveback' | 'games' | 'hostedgames' | 'practice' | 'books' | 'feeds' | 'suggested' | 'classics' | 'meet' | 'exercise'
 
 /**
  * Read, Play, Learn — the three things this app does.
@@ -162,7 +164,7 @@ const GROUPS: {
   },
   {
     id: 'connect', label: 'Socialize',
-    blurb: 'work out where a group should meet, and what to do when you get there',
+    blurb: 'find a fair place to meet, and keep track of your exercise',
     /*
      * The first band that is about more than one person.
      *
@@ -179,7 +181,7 @@ const GROUPS: {
      * answers depending on what the group means by fair, and somebody has to
      * choose between them.
      */
-    links: [{ label: 'Meeting planner', href: '/connect' }],
+    links: [{ label: 'Meeting planner', href: '/connect' }, { label: 'Exercise', href: '/connect/exercise' }],
     empty: 'Nothing planned.',
   },
 ]
@@ -216,6 +218,7 @@ const SECTION_GROUP: Record<SectionId, GroupId> = {
   hostedgames: 'play',
   practice: 'learn',
   meet: 'connect',
+  exercise: 'connect',
 }
 interface SectionConfig { id: SectionId; label: string; visible: boolean }
 const DEFAULT_SECTIONS: SectionConfig[] = [
@@ -249,10 +252,11 @@ const DEFAULT_SECTIONS: SectionConfig[] = [
   // the end, so anyone with a stored layout gets this appended rather than
   // losing their order — no migration, and nobody has to clear localStorage.
   { id: 'practice', label: 'Maths Practice', visible: true },
-  // Socialize's only section so far. getHomeLayout() sorts ids it has never
+  // Socialize's two. getHomeLayout() sorts ids it has never
   // seen to the END, so everybody with a stored layout gets this appended
   // rather than losing their order — no migration, nobody clears anything.
   { id: 'meet', label: 'Meet Halfway', visible: true },
+  { id: 'exercise', label: 'Exercise', visible: true },
   // Above "My Feeds": the digest is the answer to "what should I read", and the
   // pinned feeds are what you turn to after. getHomeLayout() sorts ids it has
   // never seen to the end, so anyone with a stored layout gets this appended
@@ -776,6 +780,10 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
             <ConnectSection key="meet" />
           )
 
+          if (section.id === 'exercise') return (
+            <ExerciseSection key="exercise" />
+          )
+
           if (section.id === 'games') return (
             <ConnectionGamesSection key="games" isAuthenticated={isAuthenticated} />
           )
@@ -918,8 +926,9 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                     )}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3">
-                    {filtered.map(book => (
+                  <PagedGrid items={filtered} filter={`${q}|${typeFilter ?? ''}`} keep="bza-library-page"
+                    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3">
+                    {book => (
                       <BookCard
                         key={book.id}
                         book={book}
@@ -928,8 +937,8 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                         onRenamed={(id, t) => setBooks(bs => bs.map(b => b.id === id ? { ...b, title: t } : b))}
                         onReclassified={isAuthenticated ? (id, type) => setBooks(bs => bs.map(b => b.id === id ? { ...b, content_type: type } : b)) : undefined}
                       />
-                    ))}
-                  </div>
+                    )}
+                  </PagedGrid>
                 )
               })()}
               {/* Math Notes — bookmarks with attached Typst problem sets */}
@@ -1534,8 +1543,8 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                   {filtered.length === 0 ? (
                     <p className="text-sm text-gray-400 dark:text-gray-500 py-4">No results for &quot;{search}&quot;</p>
                   ) : (
-                    <div className={`grid ${BOOK_GRID[cardSizes.books]} `}>
-                      {filtered.map(book => (
+                    <PagedGrid items={filtered} filter={`${q}|${typeFilter ?? ''}`} className={`grid ${BOOK_GRID[cardSizes.books]} `}>
+                      {book => (
                         <BookCard
                           key={book.id}
                           book={book}
@@ -1545,8 +1554,8 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                           onRenamed={(id, t) => setBooks(bs => bs.map(b => b.id === id ? { ...b, title: t } : b))}
                           onReclassified={isAuthenticated ? (id, type) => setBooks(bs => bs.map(b => b.id === id ? { ...b, content_type: type } : b)) : undefined}
                         />
-                      ))}
-                    </div>
+                      )}
+                    </PagedGrid>
                   )}
                 </div>
               )
@@ -1722,10 +1731,10 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
               .filter(r => !!r.node)
             /* The bar is the section's ONLY heading: the sections inside Read
                and Play carry no title of their own, so those two bands always
-               draw it, even when hiding sections leaves just one. Learn and
-               Socialize hold one section each, which names itself; a bar there
-               would say the same thing twice. */
-            const perSection = group.id === 'read' || group.id === 'play' || rendered.length > 1
+               draw it, even when hiding sections leaves just one. Learn's one
+               section and Socialize's two name themselves; a bar there would
+               say the same thing twice. */
+            const perSection = group.id === 'read' || group.id === 'play' || (rendered.length > 1 && group.id !== 'connect')
             return (
               <div key={group.id}>
                 <button

@@ -101,6 +101,6 @@ export const libraryQueries = {
       for (const e of [r.subject, r.object]) nodes.set(e.id, { id: e.id, title: e.title, book: e.kind === 'work' })
       edges.push({ id: r.id, from: r.subject.id, to: r.object.id, predicate: r.predicate, own: r.proposed_by === 'reader' })
     }
-    return chooseDrawn(edges, nodes)
+    return { ...chooseDrawn(edges, nodes), all: { nodes: [...nodes.values()], edges } }
   },
 }

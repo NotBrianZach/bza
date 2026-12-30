@@ -12,6 +12,8 @@ import { PLACE_KINDS, type Place } from '@/lib/connect/places'
 import { searchPlaces } from '@/lib/connect/overpass'
 import type { Meeting } from './MeetingMap'
 
+const hasMap = !!process.env.NEXT_PUBLIC_MAPBOX_TOKEN
+
 /* Browser only: Leaflet reads `window` when it is imported. */
 const MeetingMap = dynamic(() => import('./MeetingMap'), {
   ssr: false,
@@ -51,6 +53,8 @@ interface Row {
   address: string
   /** Set once geocoded. Absent means this row has not been placed yet. */
   at?: LatLon & { displayName: string }
+  /** Put there by dragging, so an address does not move them back. */
+  byHand?: boolean
   error?: string
   /**
    * Whose journey counts for more. See the weights note in geometry.ts —
@@ -65,6 +69,10 @@ const newRow = (): Row => ({
   address: '',
   weight: 1,
 })
+
+/** What to call them, on the map and in the lists. */
+const labelOf = (r: Row, i: number) =>
+  r.name.trim() || (r.at && !r.byHand ? r.at.displayName.split(',')[0] : `Person ${i + 1}`)
 
 const km = (n: number) => (n < 10 ? `${n.toFixed(1)} km` : `${Math.round(n)} km`)
 const osmLink = (p: LatLon) => `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=15/${p.lat}/${p.lon}`
@@ -91,14 +99,7 @@ export default function MeetingPlanner() {
   /** Only rows that have actually been put on the map can be solved over. */
   const people: Person[] = useMemo(
     () => rows
-      .filter(r => r.at)
-      .map(r => ({
-        id: r.id,
-        label: r.name.trim() || r.at!.displayName.split(',')[0],
-        lat: r.at!.lat,
-        lon: r.at!.lon,
-        weight: r.weight,
-      })),
+      .flatMap((r, i) => (r.at ? [{ id: r.id, label: labelOf(r, i), lat: r.at.lat, lon: r.at.lon, weight: r.weight }] : [])),
     [rows],
   )
 
@@ -140,13 +141,24 @@ export default function MeetingPlanner() {
   const shownPlaces = useMemo(() => places ?? [], [places])
   const picks = useMemo(() => shortlist?.suggestions.map(s => s.id) ?? [], [shortlist])
 
+  const waiting = useMemo(() => rows.flatMap((r, i) => (r.at ? [] : [{ id: r.id, label: labelOf(r, i) }])), [rows])
+
   const setRow = (id: string, patch: Partial<Row>) =>
     setRows(rs => rs.map(r => (r.id === id ? { ...r, ...patch } : r)))
 
+  /** Somebody was dropped on the map, or moved. What was found was around a point that has now moved too. */
+  const place = (id: string, p: LatLon) => {
+    setPlaces(null); setShortlist(null); setError('')
+    setRow(id, { at: { ...p, displayName: `${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}` }, byHand: true, error: undefined })
+  }
+
   /** Put every address on the map. Serial server-side — see the geocode route. */
   const locate = async () => {
-    const pending = rows.filter(r => r.address.trim())
-    if (!pending.length) { setError('Add at least two addresses first.'); return }
+    const pending = rows.filter(r => r.address.trim() && !r.at)
+    if (!pending.length) {
+      setError(rows.some(r => r.at) ? '' : hasMap ? 'Type an address first, or drag somebody onto the map.' : 'Add at least two addresses first.')
+      return
+    }
     setError('')
     setLocating(true)
     // The downstream results all describe a group that no longer exists.
@@ -164,7 +176,8 @@ export default function MeetingPlanner() {
         for (const r of data.results ?? []) byQuery.set(String(r.query).toLowerCase(), r)
         return rs.map(r => {
           const hit = byQuery.get(r.address.trim().toLowerCase())
-          if (!hit) return r
+          // Dragged into place while this was being looked up: that wins.
+          if (!hit || r.at) return r
           if ('error' in hit) return { ...r, at: undefined, error: hit.error }
           return { ...r, at: { lat: hit.lat, lon: hit.lon, displayName: hit.displayName }, error: undefined }
         })
@@ -220,7 +233,7 @@ export default function MeetingPlanner() {
           <Users size={15} /> Who is coming
         </h2>
         <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-          A town, a postcode or a full address for each person — whatever they are happy to share.
+          {hasMap ? 'Drag each person onto the map, or type a town, a postcode or an address.' : 'A town, a postcode or a full address for each person — whatever they are happy to share.'}{' '}
           Nothing is stored; this all lives in the page until you close it.
         </p>
 
@@ -236,14 +249,14 @@ export default function MeetingPlanner() {
               <div className="flex-1 min-w-[12rem]">
                 <input
                   value={r.address}
-                  onChange={e => setRow(r.id, { address: e.target.value, at: undefined, error: undefined })}
+                  onChange={e => setRow(r.id, { address: e.target.value, at: undefined, byHand: undefined, error: undefined })}
                   onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void locate() } }}
-                  placeholder="Where they are starting from"
+                  placeholder={hasMap ? 'Address, or drag them onto the map' : 'Where they are starting from'}
                   className="input text-sm w-full"
                 />
                 {r.at && (
                   <p className="text-[11px] text-green-700 dark:text-green-400 mt-0.5 truncate">
-                    {r.at.displayName}
+                    {r.byHand ? `Placed on the map at ${r.at.displayName}` : r.at.displayName}
                   </p>
                 )}
                 {r.error && <p className="text-[11px] text-amber-600 dark:text-amber-400 mt-0.5">{r.error}</p>}
@@ -277,7 +290,7 @@ export default function MeetingPlanner() {
             <Plus size={13} className="mr-1" /> Add someone
           </button>
           <button onClick={() => void locate()} disabled={locating} className="btn btn-primary text-xs px-3 py-1.5">
-            {locating ? <><Loader2 size={13} className="animate-spin mr-1.5" />Placing everyone…</> : 'Put them on the map'}
+            {locating ? <><Loader2 size={13} className="animate-spin mr-1.5" />Placing everyone…</> : 'Find these addresses'}
           </button>
           {locating && (
             <span className="text-[11px] text-gray-500 dark:text-gray-400">
@@ -293,9 +306,11 @@ export default function MeetingPlanner() {
         </p>
       )}
 
-      {!!process.env.NEXT_PUBLIC_MAPBOX_TOKEN && (
+      {hasMap && (
         <MeetingMap
           people={people}
+          waiting={waiting}
+          onPlace={place}
           meetings={meetings}
           places={shownPlaces}
           picks={picks}
@@ -565,8 +580,8 @@ export default function MeetingPlanner() {
 
       {people.length < 2 && (
         <p className="text-xs text-gray-400 dark:text-gray-500">
-          Two people placed on the map is the minimum — add addresses above and press
-          &ldquo;Put them on the map&rdquo;.
+          Two people is the minimum. {hasMap ? 'Drag them onto the map, or type' : 'Type'} their addresses above and press
+          &ldquo;Find these addresses&rdquo;.
         </p>
       )}
     </div>

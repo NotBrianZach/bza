@@ -1,7 +1,6 @@
 'use client'
 
-import Link from 'next/link'
-import { ArrowLeft, Users } from 'lucide-react'
+import ConnectHeader from '@/components/connect/ConnectHeader'
 import MeetingPlanner from '@/components/connect/MeetingPlanner'
 
 /**
@@ -25,24 +24,11 @@ import MeetingPlanner from '@/components/connect/MeetingPlanner'
 export default function ConnectPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-        <div className="container mx-auto px-4 py-4">
-          <Link
-            href="/"
-            className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 inline-flex items-center gap-1 mb-2"
-          >
-            <ArrowLeft size={13} /> Home
-          </Link>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-            <Users size={22} /> Connect
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 max-w-2xl">
-            Work out where a group should meet, and what is worth doing when you get there.
-            Everybody says where they are starting from; the planner finds the point that is
-            fairest — by whichever notion of fair you pick — and looks at what is around it.
-          </p>
-        </div>
-      </div>
+      <ConnectHeader here="/connect">
+        Work out where a group should meet, and what is worth doing when you get there.
+        Say where everybody is starting from, or drag them onto the map; the planner finds the
+        point that is fairest, by whichever notion of fair you pick, and looks at what is around it.
+      </ConnectHeader>
 
       <div className="container mx-auto px-4 py-6 max-w-3xl">
         <MeetingPlanner />

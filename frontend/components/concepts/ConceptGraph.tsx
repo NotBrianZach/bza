@@ -10,6 +10,9 @@ import { MATHEMATICS } from '@/lib/concepts/atlas'
 import { openingsForConcept } from '@/lib/concepts/socratic'
 import { isPractisable } from '@/lib/concepts/tasks'
 import { gameHref, gamesForConcept, playHref } from '@/lib/games/registry'
+import { outline } from '@/lib/outline'
+import OutlineTree from '@/components/views/OutlineTree'
+import ViewSwitch, { useView } from '@/components/views/ViewSwitch'
 import ConceptReadings from '@/components/knowledge/ConceptReadings'
 
 /**
@@ -61,6 +64,8 @@ interface ConceptState {
 
 /** The filter's "no filter" value. A sentinel rather than '' so it can be read. */
 const ALL_AREAS = '__all__'
+
+const VIEWS = [{ id: 'graph', name: 'Graph' }, { id: 'tree', name: 'Tree' }, { id: 'list', name: 'List' }] as const
 
 const LAYER_W = 196
 const NODE_W = 160
@@ -184,6 +189,16 @@ export default function ConceptGraph({
     }
     return out
   }, [ontology, area, areaNames])
+
+  const [view, setView] = useView('bza-atlas-view', VIEWS)
+  /** Which way the tree opens: from the basics to what they open, or from a goal to what it rests on. */
+  const [fromGoal, setFromGoal] = useState(false)
+  const [find, setFind] = useState('')
+  const tree = useMemo(() => {
+    const ids = ontology.concepts.filter(c => visible === null || visible.has(c.id)).map(c => c.id)
+    return outline(ids, edgesOfKind(ontology, 'prerequisite')
+      .map(e => (fromGoal ? { parent: e.to, child: e.from } : { parent: e.from, child: e.to })))
+  }, [ontology, visible, fromGoal])
 
   const isContext = (id: string) =>
     visible !== null && ontology.concepts.find(c => c.id === id)?.subjectId !== area
@@ -434,12 +449,29 @@ export default function ConceptGraph({
       behavior: 'smooth',
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, positions])
+  }, [selected, positions, view])
+
+  /** The state in words beside its colour, for the views with room to say it. */
+  const badge = (id: string) => {
+    const a = appearance(id)
+    return (
+      <span className='inline-flex items-center gap-1 text-[11px] text-gray-400'>
+        <span className='inline-block h-2 w-2 rounded-full' style={{ background: a.stroke }} />{a.short}
+      </span>
+    )
+  }
+  const needle = find.trim().toLowerCase()
+  const listed = ontology.concepts.filter(c => positions.has(c.id) && c.name.toLowerCase().includes(needle))
+  const listedAreas = [...new Set(listed.map(c => c.subjectId))]
+    // The area asked for, then the areas its neighbours are from.
+    .sort((a, b) => Number(b === area) - Number(a === area))
 
   return (
     <div className='rounded-lg border border-gray-800 bg-gray-900'>
       <div className='flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-gray-800 px-3 py-2'>
-        <h3 className='text-xs font-medium text-gray-300'>The graph</h3>
+        <h3 className='sr-only'>The map</h3>
+        {/* `dark`: this panel is dark in both themes, and the switch is not. */}
+        <span className='dark'><ViewSwitch views={VIEWS} view={view} onChange={setView} label='Show the map as' /></span>
         {areaNames && (
           <select
             value={area}
@@ -458,9 +490,23 @@ export default function ConceptGraph({
               ))}
           </select>
         )}
-        <span className='text-[11px] text-gray-500'>
+        {view === 'graph' && <span className='text-[11px] text-gray-500'>
           left to right — a prerequisite is always left of what needs it
-        </span>
+        </span>}
+        {view === 'tree' && (
+          <label className='text-[11px] text-gray-400'>
+            open each to see{' '}
+            <select value={fromGoal ? 'rests' : 'opens'} onChange={e => setFromGoal(e.target.value === 'rests')}
+              className='rounded border border-gray-700 bg-gray-800 px-1.5 py-0.5 text-[11px] text-gray-200'>
+              <option value='opens'>what it leads to</option>
+              <option value='rests'>what it rests on</option>
+            </select>
+          </label>
+        )}
+        {view === 'list' && (
+          <input type='search' value={find} onChange={e => setFind(e.target.value)} placeholder='Find a concept' aria-label='Find a concept'
+            className='rounded border border-gray-700 bg-gray-800 px-2 py-1 text-base text-gray-200 placeholder:text-gray-500 sm:text-xs' />
+        )}
         {visible !== null && (
           // Said out loud, because a filtered graph that does not announce
           // itself is a graph the reader believes is the whole thing.
@@ -512,7 +558,34 @@ export default function ConceptGraph({
 
           `max-h` only ever caps, so the nine-concept subject graph is
           unaffected and still draws at its natural height. */}
-      <div ref={winRef} className='max-h-[70vh] overflow-auto px-1 py-1'>
+      {view === 'tree' && (
+        <div className='dark max-h-[70vh] overflow-auto p-2'>
+          <OutlineTree key={`${area} ${fromGoal}`} tree={tree} selected={selected} onPick={id => setSelected(selected === id ? null : id)}
+            label={fromGoal ? 'Concepts, with what each rests on' : 'Concepts, with what each leads to'}
+            row={id => ({ name: conceptById(ontology, id)?.name ?? id, after: badge(id), dim: isContext(id) })} />
+        </div>
+      )}
+      {view === 'list' && (
+        <div className='max-h-[70vh] overflow-auto p-3 text-sm'>
+          {!listed.length && <p className='text-gray-400'>No concept here has that in its name.</p>}
+          {listedAreas.map(a => (
+            <section key={a} className='mb-4'>
+              {areaNames && <h4 className='mb-1 text-xs font-medium text-gray-300'>{areaNames[a] ?? a}</h4>}
+              <ul className='divide-y divide-gray-800'>
+                {listed.filter(c => c.subjectId === a).map(c => (
+                  <li key={c.id}>
+                    <button type='button' onClick={() => setSelected(selected === c.id ? null : c.id)} aria-current={selected === c.id || undefined}
+                      className={`flex w-full flex-wrap items-baseline gap-x-3 px-2 py-2 text-left hover:bg-gray-800 ${selected === c.id ? 'bg-blue-900/40' : ''}`}>
+                      <span className='text-gray-100'>{c.name}</span>{badge(c.id)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
+      {view === 'graph' && <><div ref={winRef} className='max-h-[70vh] overflow-auto px-1 py-1'>
         <svg width={width} height={height} className='min-w-full'>
           <defs>
             <marker id='cg-arrow' viewBox='0 0 10 10' refX='9' refY='5'
@@ -603,7 +676,7 @@ export default function ConceptGraph({
         <span>── prerequisite (gates)</span>
         <span className='text-emerald-300/70'>– – encompasses (propagates credit)</span>
         <span className='text-rose-300/70'>· · · interferes with (confusable)</span>
-      </div>
+      </div></>}
 
       {/* Pinned to the bottom of the screen while a node is selected.
 
