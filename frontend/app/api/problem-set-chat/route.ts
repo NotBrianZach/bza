@@ -1,3 +1,4 @@
+import { FOLLOW_LATEST } from '@/lib/latestModel'
 import { NextRequest, NextResponse } from 'next/server'
 import { logProviderCall } from '@/lib/apiCost'
 import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
@@ -40,7 +41,7 @@ export async function POST(req: NextRequest) {
   }
 
   const viaOpenRouter = requestProvider === 'openrouter' && process.env.OPENROUTER_API_KEY
-  const record = ownRecord(requestModel || (viaOpenRouter ? 'anthropic/claude-haiku-4-5' : 'gpt-4o-mini'), conceptId)
+  const record = ownRecord(requestModel || (viaOpenRouter ? FOLLOW_LATEST : 'gpt-4o-mini'), conceptId)
 
   // Extract mode: AI-powered exercise extraction from page source
   if (mode === 'extract') {
@@ -107,7 +108,7 @@ Return ONLY valid JSON array, no other text.`
     if (userId) { const q = await checkQuota(userId); if (q) return NextResponse.json({ error: q }, { status: 429 }) }
     const from = bookTitle ? `"${bookTitle}"` : 'a textbook'
     const prompt = mode === 'graph' ? edgesPrompt(from, problems) : storyPrompt(from, problems, edges ?? [], narrativeStyle?.trim().slice(0, 200) ?? '')
-    const modelId = viaOpenRouter ? requestModel || 'anthropic/claude-haiku-5.5' : 'gpt-4o-mini'
+    const modelId = viaOpenRouter ? requestModel || FOLLOW_LATEST : 'gpt-4o-mini'
     const res = await fetch(viaOpenRouter ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${viaOpenRouter ? process.env.OPENROUTER_API_KEY : process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
@@ -152,7 +153,7 @@ Return ONLY the markdown content.`
     const useOpenRouter = requestProvider === 'openrouter' && process.env.OPENROUTER_API_KEY
     const apiUrl = useOpenRouter ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions'
     const apiKey = useOpenRouter ? process.env.OPENROUTER_API_KEY! : process.env.OPENAI_API_KEY!
-    const modelId = requestModel || (useOpenRouter ? 'anthropic/claude-haiku-4-5' : 'gpt-4o-mini')
+    const modelId = requestModel || (useOpenRouter ? FOLLOW_LATEST : 'gpt-4o-mini')
 
     const cRes = await fetch(apiUrl, { method: 'POST', headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: modelId, messages: [{ role: 'system', content: checkPrompt }], max_tokens: useOpenRouter ? THINKING_ROOM : 800, ...(useOpenRouter ? { usage: { include: true } } : {}) }) })
@@ -195,7 +196,7 @@ Return ONLY the markdown content for this one step.`
     const useOpenRouter = requestProvider === 'openrouter' && process.env.OPENROUTER_API_KEY
     const apiUrl = useOpenRouter ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions'
     const apiKey = useOpenRouter ? process.env.OPENROUTER_API_KEY! : process.env.OPENAI_API_KEY!
-    const modelId = requestModel || (useOpenRouter ? 'anthropic/claude-haiku-4-5' : 'gpt-4o-mini')
+    const modelId = requestModel || (useOpenRouter ? FOLLOW_LATEST : 'gpt-4o-mini')
 
     const sRes = await fetch(apiUrl, { method: 'POST', headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: modelId, messages: [{ role: 'system', content: stepPrompt }], max_tokens: useOpenRouter ? THINKING_ROOM : 600, ...(useOpenRouter ? { usage: { include: true } } : {}) }) })
@@ -280,7 +281,7 @@ Return ONLY the markdown content. No code fences around the whole response.`
   const useOpenRouter = requestProvider === 'openrouter' && process.env.OPENROUTER_API_KEY
   const apiUrl = useOpenRouter ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions'
   const apiKey = useOpenRouter ? process.env.OPENROUTER_API_KEY! : process.env.OPENAI_API_KEY!
-  const modelId = requestModel || (useOpenRouter ? 'anthropic/claude-haiku-4-5' : 'gpt-4o-mini')
+  const modelId = requestModel || (useOpenRouter ? FOLLOW_LATEST : 'gpt-4o-mini')
 
   const res = await fetch(apiUrl, {
     method: 'POST',

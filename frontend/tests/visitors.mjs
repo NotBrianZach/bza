@@ -14,7 +14,7 @@ let passed = 0, failed = 0
 const test = async (name, fn) => { try { await fn(); passed++ } catch (e) { failed++; console.error(`✗ ${name}\n  ${e.message}`) } }
 try {
   execFileSync(process.execPath, [join(ROOT, 'node_modules/typescript/bin/tsc'), '--outDir', dir, '--rootDir', ROOT, '--module', 'commonjs',
-    '--target', 'es2020', '--strict', '--skipLibCheck', ...['lib/demo/clifford.ts', 'lib/funnel.ts', 'lib/guestTicket.ts', 'lib/classics.ts', 'lib/pinnedFeeds.ts',
+    '--target', 'es2020', '--strict', '--skipLibCheck', ...['lib/demo/clifford.ts', 'lib/funnel.ts', 'lib/guestTicket.ts', 'lib/classics.ts', 'lib/pinnedFeeds.ts', 'lib/latestModel.ts',
       'lib/knowledge/types.ts', 'lib/knowledge/passages.ts', 'lib/knowledge/sections.ts'].map(f => join(ROOT, f))], { cwd: ROOT, stdio: 'inherit' })
   const need = createRequire(import.meta.url)
   const D = need(join(dir, 'lib/demo/clifford.js'))
@@ -30,6 +30,17 @@ try {
       assert.ok(locateQuote(i.quote, passages), `${i.id} in the essay`)
     }
     for (const p of [D.STORY, ...D.VERDICT]) assert.ok(essay.replaceAll('*', '').includes(p))
+  })
+  const L = need(join(dir, 'lib/latestModel.js'))
+  await test('defaults nobody chose are dropped once, and picks are kept', () => {
+    const old = JSON.stringify({ chat: 'anthropic/claude-haiku-5.5', libraryChat: 'anthropic/claude-haiku-4-5', problemSet: 'google/gemini-3.8-flash' })
+    const once = L.cleanChoices(old)
+    assert.equal(once.changed, true)
+    assert.deepEqual([once.choices.chat, once.choices.libraryChat, once.choices.problemSet], [undefined, undefined, 'google/gemini-3.8-flash'])
+    const again = L.cleanChoices(JSON.stringify({ ...once.choices, chat: 'anthropic/claude-haiku-5.5' }))
+    assert.equal(again.changed, false)
+    assert.equal(again.choices.chat, 'anthropic/claude-haiku-5.5')
+    for (const bad of [null, '', '{', '[]', '"x"', '{"chat":3}']) assert.equal(L.cleanChoices(bad).choices.chat, undefined)
   })
   await test('nothing that answers the question is shown before it is asked', () => {
     const early = new Set(D.IDEAS.filter(i => !i.after).map(i => i.id))

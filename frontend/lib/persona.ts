@@ -174,6 +174,7 @@ function stripMarkdown(text: string): string {
 }
 
 import { getAuthHeaders } from './authedFetch'
+import { FOLLOW_LATEST, cleanChoices } from './latestModel'
 
 /**
  * The features that remember a model, and the key they share.
@@ -205,19 +206,10 @@ const MODEL_CHOICES_KEY = 'bza-model-choices'
  * value is needed as a plain constant rather than through the getter.
  */
 export const MODEL_DEFAULTS: Record<ModelFeature, { model: string; provider: 'openai' | 'openrouter' }> = {
-  chat: { model: 'anthropic/claude-haiku-5.5', provider: 'openrouter' },
-  problemSet: { model: 'anthropic/claude-haiku-5.5', provider: 'openrouter' },
-  libraryChat: { model: 'anthropic/claude-haiku-4-5', provider: 'openrouter' },
-  /*
-   * The same id `/api/chat` already falls back to when a client sends no model,
-   * so a reader who never opens the picker gets exactly what they got before.
-   *
-   * Dashed, which does not match the catalogue's `anthropic/claude-haiku-4.5` —
-   * both are served, and ModelPicker renders an id it cannot find rather than
-   * treating this as unset. Do not "correct" it to the dotted form to make the
-   * lists agree; that would change which string every existing install sends.
-   */
-  chatBook: { model: 'anthropic/claude-haiku-4-5', provider: 'openrouter' },
+  chat: { model: FOLLOW_LATEST, provider: 'openrouter' },
+  problemSet: { model: FOLLOW_LATEST, provider: 'openrouter' },
+  libraryChat: { model: FOLLOW_LATEST, provider: 'openrouter' },
+  chatBook: { model: FOLLOW_LATEST, provider: 'openrouter' },
 }
 
 /**
@@ -241,14 +233,6 @@ export const MODEL_DEFAULTS: Record<ModelFeature, { model: string; provider: 'op
  */
 const RETIRED_MODELS: Record<string, string> = {
   'google/gemini-2.5-flash': 'google/gemini-3.8-flash',
-  /*
-   * Not dead, outdated. It was the default for `chat` and `problemSet` until
-   * 2026-12-26, and Settings saves its whole dict, defaults included, so a
-   * reader who changed any one feature has this stored without choosing it.
-   * Only the bare id, which is the one Settings wrote. Somebody who picks
-   * `openai/gpt-4o-mini` out of the full catalogue keeps it.
-   */
-  'gpt-4o-mini': 'anthropic/claude-haiku-5.5',
 }
 
 /** The live id for a stored one. Identity for anything not retired. */
@@ -256,43 +240,30 @@ export function liveModelId(modelId: string): string {
   return RETIRED_MODELS[modelId] ?? modelId
 }
 
-/** Get the user's model choice for a feature */
+function readChoices(): Record<string, string> {
+  const { choices, changed } = cleanChoices(localStorage.getItem(MODEL_CHOICES_KEY))
+  if (changed) try { localStorage.setItem(MODEL_CHOICES_KEY, JSON.stringify(choices)) } catch { /* read-only storage */ }
+  return choices
+}
+
+/** The model for a feature: the one picked, or the latest. */
 export function getModelChoice(feature: ModelFeature): { model: string; provider: 'openai' | 'openrouter' } {
   try {
-    const raw = localStorage.getItem(MODEL_CHOICES_KEY)
-    if (!raw) return MODEL_DEFAULTS[feature]
-    const choices = JSON.parse(raw) as Record<string, string>
-    const stored = choices[feature]
+    const stored = readChoices()[feature]
     if (!stored) return MODEL_DEFAULTS[feature]
-    const modelId = liveModelId(stored)
-    const provider = modelId.includes('/') ? 'openrouter' as const : 'openai' as const
-    return { model: modelId, provider }
+    const model = liveModelId(stored)
+    return { model, provider: model.includes('/') ? 'openrouter' : 'openai' }
   } catch {
     return MODEL_DEFAULTS[feature]
   }
 }
 
-/**
- * Remember a model choice, so the next visit to the surface opens on it.
- *
- * Read-modify-write on the whole dict rather than a key per feature, because
- * that dict is what `getModelChoice` and Settings → AI Models already read. A
- * corrupt or absent value starts from `{}` instead of throwing, which loses a
- * stored preference for the other features — but the alternative is a picker
- * whose click does nothing, and the value being unparseable means it was
- * already not readable by anyone.
- */
+/** Remember a model for one feature. Picking "Follow latest" forgets the old pick. */
 export function setModelChoice(feature: ModelFeature, modelId: string): void {
   try {
-    let choices: Record<string, string> = {}
-    try {
-      const raw = localStorage.getItem(MODEL_CHOICES_KEY)
-      if (raw) {
-        const parsed = JSON.parse(raw)
-        if (parsed && typeof parsed === 'object') choices = parsed as Record<string, string>
-      }
-    } catch { /* fall through with {} */ }
-    choices[feature] = modelId
+    const choices = readChoices()
+    if (modelId === FOLLOW_LATEST) delete choices[feature]
+    else choices[feature] = modelId
     localStorage.setItem(MODEL_CHOICES_KEY, JSON.stringify(choices))
   } catch { /* storage disabled; the choice just will not persist */ }
 }

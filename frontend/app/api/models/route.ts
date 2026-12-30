@@ -46,6 +46,7 @@ interface OpenRouterModel {
   pricing?: { prompt?: string; completion?: string }
   endpoints?: string[]
   expiration_date?: string | null
+  alias_target?: { name?: string } | null
 }
 
 /** What the client gets. Kept small: the raw payload is ~860KB for 434 models. */
@@ -80,6 +81,8 @@ export interface ChatModelOption {
    * a choice, so the client says so.
    */
   alias: boolean
+  /** The model an alias means today, e.g. "Claude Haiku 5.5". */
+  now?: string
 }
 
 const CATALOGUE_URL = 'https://openrouter.ai/api/v1/models'
@@ -137,6 +140,7 @@ function shape(m: OpenRouterModel): ChatModelOption {
     completionPrice,
     free: promptPrice === 0 && completionPrice === 0,
     alias,
+    ...(alias && m.alias_target?.name ? { now: m.alias_target.name.replace(/^[^:]+: /, '') } : {}),
   }
 }
 

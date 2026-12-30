@@ -10,7 +10,9 @@
  */
 
 import { useEffect, useState } from 'react'
-import { liveModelId } from '@/lib/persona'
+import { getModelChoice, setModelChoice, MODEL_DEFAULTS, type ModelFeature } from '@/lib/persona'
+import { FOLLOW_LATEST } from '@/lib/latestModel'
+import { useModelNow } from '../ModelPicker'
 
 /**
  * The models offered per feature.
@@ -45,10 +47,12 @@ import { liveModelId } from '@/lib/persona'
  * it. Run it when touching this list.
  */
 const AI_MODELS = [
+  { id: FOLLOW_LATEST, label: 'Follow latest', provider: 'openrouter', desc: 'Newest fast model', tier: 'free' },
+  { id: '~anthropic/claude-sonnet-latest', label: 'Latest Claude Sonnet', provider: 'openrouter', desc: 'Best quality, costs more', tier: 'free' },
   { id: 'anthropic/claude-haiku-5.5', label: 'Claude Haiku 5.5', provider: 'openrouter', desc: 'Fast & cheap', tier: 'free' },
   { id: 'openai/gpt-6-luna', label: 'GPT-6 Luna', provider: 'openrouter', desc: 'OpenAI, fast & cheap', tier: 'free' },
   { id: 'anthropic/claude-haiku-4-5', label: 'Claude Haiku 4.5', provider: 'openrouter', desc: 'Older, costs more', tier: 'free' },
-  { id: 'anthropic/claude-sonnet-5', label: 'Claude Sonnet 5', provider: 'openrouter', desc: 'Best quality', tier: 'free' },
+  { id: 'anthropic/claude-sonnet-5', label: 'Claude Sonnet 5', provider: 'openrouter', desc: 'Strong, costs more', tier: 'free' },
   { id: 'google/gemini-3.8-flash', label: 'Gemini 3.8 Flash', provider: 'openrouter', desc: 'Google, fast', tier: 'free' },
   /*
    * DeepSeek, via OpenRouter. Both carry a 1M context and cost a fraction of
@@ -67,60 +71,34 @@ const AI_MODELS = [
 ] as const
 
 const MODEL_FEATURES = [
-  { key: 'chat', label: 'Book Chat', desc: 'Sidebar tutor / Q&A' },
+  { key: 'chat', label: 'Tutor', desc: 'Answers beside the book you are reading' },
   { key: 'problemSet', label: 'Problem Set', desc: 'Links and stories between a book’s problems' },
-  { key: 'libraryChat', label: 'Library Chat', desc: 'Cross-book intelligence' },
+  { key: 'libraryChat', label: 'Librarian and buddy', desc: 'Talks with you about your whole library' },
 ] as const
 
-const STORAGE_KEY = 'bza-model-choices'
-
-const DEFAULTS: Record<string, string> = {
-  chat: 'anthropic/claude-haiku-5.5',
-  problemSet: 'anthropic/claude-haiku-5.5',
-  libraryChat: 'anthropic/claude-haiku-4-5',
-}
-
 export default function AiModelsSection() {
-  const [choices, setChoices] = useState<Record<string, string>>(DEFAULTS)
+  const [choices, setChoices] = useState<Record<ModelFeature, string>>({
+    chat: MODEL_DEFAULTS.chat.model,
+    problemSet: MODEL_DEFAULTS.problemSet.model,
+    libraryChat: MODEL_DEFAULTS.libraryChat.model,
+    chatBook: MODEL_DEFAULTS.chatBook.model,
+  })
+  const now = useModelNow(FOLLOW_LATEST)
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY)
-      if (!raw) return
-      const stored = JSON.parse(raw) as Record<string, string>
-
-      /*
-       * Repair retired ids on the way in, and WRITE THE REPAIR BACK.
-       *
-       * `liveModelId` already covers every read that goes through
-       * `getModelChoice`, but MetaDrawer parses this key inline for its
-       * library-chat call and does not. Rewriting the stored dict here fixes
-       * that reader too, for anyone who opens this page — which is cheap
-       * insurance against the next death, since one more line in
-       * RETIRED_MODELS then repairs everybody rather than only the call paths
-       * that happen to use the getter.
-       *
-       * Written only when something actually changed, so a normal visit does
-       * not touch storage.
-       */
-      const repaired: Record<string, string> = {}
-      let changed = false
-      for (const [feature, id] of Object.entries(stored)) {
-        const live = liveModelId(id)
-        repaired[feature] = live
-        if (live !== id) changed = true
-      }
-      if (changed) {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(repaired)) } catch { /* ignore */ }
-      }
-      setChoices(prev => ({ ...prev, ...repaired }))
-    } catch { /* ignore */ }
+    setChoices({
+      chat: getModelChoice('chat').model,
+      problemSet: getModelChoice('problemSet').model,
+      libraryChat: getModelChoice('libraryChat').model,
+      chatBook: getModelChoice('chatBook').model,
+    })
   }, [])
 
-  const save = (feature: string, modelId: string) => {
-    const next = { ...choices, [feature]: modelId }
-    setChoices(next)
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)) } catch { /* ignore */ }
+  /* Only the feature that was changed is stored, so the others go on following
+     the latest instead of being fixed at today's default. */
+  const save = (feature: ModelFeature, modelId: string) => {
+    setChoices(prev => ({ ...prev, [feature]: modelId }))
+    setModelChoice(feature, modelId)
   }
 
   return (
@@ -129,7 +107,7 @@ export default function AiModelsSection() {
         ⚡ AI Models
       </h2>
       <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
-        Choose which model powers each feature. Pro models use more credits.
+        “Follow latest” moves to the newest model by itself. Pick a particular one to stay on it.
       </p>
       <div className="space-y-4">
         {MODEL_FEATURES.map(({ key, label, desc }) => (
@@ -169,7 +147,7 @@ export default function AiModelsSection() {
                   }`}
                 >
                   <div className="font-medium">{m.label}</div>
-                  <div className="text-[10px] text-gray-400 mt-0.5">{m.desc}</div>
+                  <div className="text-[10px] text-gray-400 mt-0.5">{m.id === FOLLOW_LATEST && now ? `Now ${now}` : m.desc}</div>
                 </button>
               ))}
             </div>

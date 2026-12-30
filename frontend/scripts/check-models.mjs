@@ -58,6 +58,7 @@ if (!KEY) {
  * treated as an error below rather than as a pass.
  */
 const SOURCES = [
+  { file: join('lib', 'latestModel.ts'), what: 'Follow latest' },
   { file: join('components', 'settings', 'AiModelsSection.tsx'), what: 'Settings → AI Models' },
   { file: join('lib', 'supabase-queries.ts'), what: 'image / translate / tts lists' },
   { file: join('lib', 'usePicturebook.ts'), what: 'picturebook defaults' },
@@ -65,7 +66,7 @@ const SOURCES = [
 ]
 
 /** Provider-qualified ids only: a slash is what routes a model to OpenRouter. */
-const ID_RE = /'([a-z0-9][a-z0-9-]*\/[A-Za-z0-9._:-]+)'/g
+const ID_RE = /'(~?[a-z0-9][a-z0-9-]*\/[A-Za-z0-9._:-]+)'/g
 
 /**
  * Things that look like a model id and are not one.

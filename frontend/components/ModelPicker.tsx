@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown, Loader2, Search } from 'lucide-react'
+import { FOLLOW_LATEST } from '@/lib/latestModel'
 
 /**
  * ModelPicker — choose any OpenRouter model this deployment can call.
@@ -40,6 +41,7 @@ export interface ChatModelOption {
   completionPrice: number | null
   free: boolean
   alias: boolean
+  now?: string
 }
 
 /**
@@ -67,8 +69,20 @@ function loadCatalogue(): Promise<ChatModelOption[]> {
   return cataloguePromise
 }
 
+/** What a "latest" name means today, or '' until the list has loaded. */
+export function useModelNow(id: string): string {
+  const [now, setNow] = useState('')
+  useEffect(() => {
+    let live = true
+    loadCatalogue().then(ms => { if (live) setNow(ms.find(m => m.id === id)?.now ?? '') }, () => {})
+    return () => { live = false }
+  }, [id])
+  return now
+}
+
 /** "Anthropic: Claude Haiku 4.5" from an id, for a model the catalogue omits. */
 function labelFromId(id: string): string {
+  if (id === FOLLOW_LATEST) return 'Follow latest'
   const [provider, ...rest] = id.replace(/^~/, '').split('/')
   const slug = rest.join('/') || provider
   const words = slug
@@ -94,7 +108,8 @@ function labelFromId(id: string): string {
  * more useful thing to show anyway: it is what gets sent.
  */
 function detailLabel(m: ChatModelOption, unlisted: boolean): string {
-  if (unlisted) return m.id
+  if (unlisted) return m.id === FOLLOW_LATEST ? 'The newest Claude Haiku' : m.id
+  if (m.now) return `Now ${m.now} · ${detailLabel({ ...m, now: undefined }, false)}`
   if (m.free) return 'Free'
   if (m.promptPrice === null || m.completionPrice === null) return 'Variable pricing'
   const fmt = (n: number) => (n >= 1 ? `$${n.toFixed(2)}` : `$${n.toFixed(3)}`)
@@ -143,7 +158,11 @@ export default function ModelPicker({
   useEffect(() => {
     let live = true
     loadCatalogue()
-      .then(ms => { if (live) setModels(ms) })
+      .then(ms => {
+        /* "Follow latest" leads the list under its own name; it is the default. */
+        const lead = ms.find(m => m.id === FOLLOW_LATEST)
+        if (live) setModels(lead ? [{ ...lead, name: 'Follow latest' }, ...ms.filter(m => m !== lead)] : ms)
+      })
       .catch(err => { if (live) setLoadError(err.message || 'Could not load models') })
     return () => { live = false }
   }, [])
@@ -189,6 +208,7 @@ export default function ModelPicker({
 
   /** "Claude Haiku 4.5" out of "Anthropic: Claude Haiku 4.5" — for `compact`. */
   const shortName = useMemo(() => {
+    if (selected.id === FOLLOW_LATEST) return selected.now ? `Latest: ${selected.now}` : 'Follow latest'
     const i = selected.name.indexOf(': ')
     return i > 0 ? selected.name.slice(i + 2) : selected.name
   }, [selected])
@@ -197,7 +217,11 @@ export default function ModelPicker({
     const all = models ?? []
     /* The selection first, and only synthesised when genuinely absent — so the
        list never shows the same model twice. */
-    const withSelection = all.some(m => m.id === value) ? all : [selected, ...all]
+    const known = all.some(m => m.id === value) ? all : [selected, ...all]
+    /* Always offered, even when the catalogue did not list it. */
+    const withSelection = models && !known.some(m => m.id === FOLLOW_LATEST)
+      ? [{ ...selected, id: FOLLOW_LATEST, name: 'Follow latest', promptPrice: null, completionPrice: null, free: false, alias: true, now: undefined }, ...known]
+      : known
     const q = query.trim().toLowerCase()
     if (!q) return withSelection
     /* Match on id as well as name: people paste ids, and the id is the thing
@@ -205,7 +229,7 @@ export default function ModelPicker({
        "sonnet 5" narrows rather than widening to everything named either. */
     const terms = q.split(/\s+/)
     return withSelection.filter(m => {
-      const hay = `${m.id} ${m.name}`.toLowerCase()
+      const hay = `${m.id} ${m.name} ${m.now ?? ''}`.toLowerCase()
       return terms.every(t => hay.includes(t))
     })
   }, [models, query, selected, value])
@@ -237,7 +261,7 @@ export default function ModelPicker({
         >
           <span className="text-gray-400 shrink-0">{label}</span>
           <span className="flex-1 min-w-0 truncate font-medium text-gray-900 dark:text-gray-100">
-            {selected.name}
+            {selected.name}{selected.now && ` (now ${selected.now})`}
           </span>
           {selected.free && (
             <span className="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300">
@@ -305,17 +329,17 @@ export default function ModelPicker({
                         deploy — and on the one family anyone measured it billed
                         about twice the dated id. lib/models.ts has the numbers.
                         Worth one word rather than a hidden footgun. */}
-                    {m.alias && (
+                    {m.alias && m.id !== FOLLOW_LATEST && (
                       <span
-                        title="Routing alias: follows the newest model in this family, and may bill differently from a dated id"
+                        title="Moves to the newest model in this family by itself. The price can change with it."
                         className="ml-1.5 text-[10px] font-normal text-amber-600 dark:text-amber-400"
                       >
-                        alias
+                        follows latest
                       </span>
                     )}
                   </span>
                   <span className="block text-[10px] text-gray-400 truncate">
-                    {detailLabel(m, unlisted && m.id === value)}
+                    {detailLabel(m, (unlisted && m.id === value) || (m.id === FOLLOW_LATEST && !m.now))}
                   </span>
                 </span>
               </button>

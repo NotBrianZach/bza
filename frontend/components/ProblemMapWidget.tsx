@@ -5,6 +5,7 @@ import { Book } from '@/types'
 import { X, Loader2, ChevronDown, ChevronRight, BookOpen, Image as ImageIcon } from 'lucide-react'
 import { authedFetch } from '@/lib/authedFetch'
 import { getModelChoice } from '@/lib/persona'
+import { FOLLOW_LATEST } from '@/lib/latestModel'
 import { EXERCISE_HEADER_RE, extractProblems } from '@/lib/problemMap'
 import { imageQueries } from '@/lib/queries/images'
 import ReactMarkdown from 'react-markdown'
@@ -152,6 +153,7 @@ const MathContent = ({ children }: { children: string }) => {
 // ── Provider / model selector ──
 
 const TEXT_MODELS = [
+  { id: FOLLOW_LATEST, label: 'Follow latest', provider: 'openrouter' },
   { id: 'anthropic/claude-haiku-5.5', label: 'Claude Haiku 5.5', provider: 'openrouter' },
   { id: 'openai/gpt-6-luna', label: 'GPT-6 Luna', provider: 'openrouter' },
   { id: 'anthropic/claude-haiku-4-5', label: 'Claude Haiku 4.5', provider: 'openrouter' },

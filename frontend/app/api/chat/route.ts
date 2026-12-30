@@ -1,3 +1,4 @@
+import { FOLLOW_LATEST } from '@/lib/latestModel'
 import { NextRequest } from 'next/server'
 import { logProviderCall } from '@/lib/apiCost'
 import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
@@ -78,7 +79,7 @@ export async function POST(req: NextRequest) {
   const apiUrl = useOpenRouter
     ? 'https://openrouter.ai/api/v1/chat/completions'
     : 'https://api.openai.com/v1/chat/completions'
-  const modelId = requestModel || (useOpenRouter ? 'anthropic/claude-haiku-4-5' : 'gpt-4o-mini')
+  const modelId = requestModel || (useOpenRouter ? FOLLOW_LATEST : 'gpt-4o-mini')
 
   // Build system prompt
   let systemPrompt = `You are a knowledgeable reading companion. You help readers understand, discuss, and explore the book they're reading. Be concise but thorough. Use markdown for formatting.`

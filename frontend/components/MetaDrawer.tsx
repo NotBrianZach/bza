@@ -1,5 +1,6 @@
 'use client'
 
+import { getModelChoice } from '@/lib/persona'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Book } from '@/types'
 import { supabase } from '@/lib/supabase'
@@ -606,7 +607,7 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
     try {
       const personaPrompt = (() => { try { const r = localStorage.getItem('bza-persona'); if (!r) return undefined; const p = JSON.parse(r); return p.id !== 'none' ? p.prompt : undefined } catch { return undefined } })()
       const answer = await askLibrarian(
-        { messages: nextMessages, books: bookContext, concepts: relevantConcepts, personaPrompt, canAdd: true, canOffer: true, ...(() => { try { const c = JSON.parse(localStorage.getItem('bza-model-choices') ?? '{}'); const m = c.libraryChat; if (!m) return {}; return { model: m, provider: m.includes('/') ? 'openrouter' : 'openai' } } catch { return {} } })() },
+        { messages: nextMessages, books: bookContext, concepts: relevantConcepts, personaPrompt, canAdd: true, canOffer: true, ...getModelChoice('libraryChat') },
         {
           onStatus: status => patchReply({ status }),
           // Deduped on the url because `done` carries the full list too. See
