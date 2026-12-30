@@ -9,7 +9,7 @@ export default function PrivacyPage() {
         <Link href="/" className="text-sm text-indigo-600 hover:underline no-underline">← Back to aireadalong</Link>
 
         <h1 className="mt-6">Privacy Policy</h1>
-        <p className="text-gray-500 text-sm">Last updated: May 2026</p>
+        <p className="text-gray-500 text-sm">Last updated: December 2026</p>
 
         <h2>What we collect</h2>
         <ul>
@@ -19,6 +19,8 @@ export default function PrivacyPage() {
           <li><strong>Exercise log</strong> — what you enter in the exercise tracker while signed in: the activity, day, time, distance, note and your weekly goal. Signed out, it stays in your browser.</li>
           <li><strong>Billing information</strong> — handled entirely by Stripe. We store only your Stripe customer ID; we never see your card details.</li>
           <li><strong>Usage data</strong> — API call counts used for quota enforcement (e.g. AI image generations, OCR pages).</li>
+          <li><strong>Visits</strong> — which parts of the site a browser uses, its type, and the site it came from, under a random number kept in that browser. Not your name or email address.</li>
+          <li><strong>What you try without an account</strong> — practice answers are stored under a guest number, and what you type to a tutor is sent to the AI service that replies.</li>
         </ul>
 
         <h2>Browser extension</h2>

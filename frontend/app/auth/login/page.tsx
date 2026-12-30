@@ -1,12 +1,13 @@
 'use client'
 
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { auth } from '@/lib/supabase'
+import { rememberGuest } from '@/lib/guest'
 import { Mail, Lock, AlertCircle } from 'lucide-react'
 
 const loginSchema = z.object({
@@ -21,7 +22,9 @@ function LoginForm() {
   const searchParams = useSearchParams()
   const redirectTo = searchParams.get('redirect') || '/'
   
-  const [error, setError] = useState<string | null>(null)
+  // What the way here had to say, such as a Google sign-in that did not finish.
+  const [error, setError] = useState<string | null>(searchParams.get('error'))
+  useEffect(() => { rememberGuest() }, [])
   const [isLoading, setIsLoading] = useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
 
@@ -68,11 +71,16 @@ function LoginForm() {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">Welcome Back</h1>
-          <p className="text-gray-600 dark:text-gray-400">Sign in to your BZA account</p>
+          <p className="text-gray-600 dark:text-gray-400">Sign in to your account</p>
         </div>
 
         {/* Login Form */}
         <div className="card">
+          {searchParams.get('confirmed') && !error && (
+            <p role="status" className="mb-4 rounded-lg border border-green-300 bg-green-50 p-4 text-sm text-green-900 dark:border-green-800 dark:bg-green-950/40 dark:text-green-100">
+              Once your email is confirmed, sign in here to open your account.
+            </p>
+          )}
           {error && (
             <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start">
               <AlertCircle className="text-red-600 mr-2 flex-shrink-0 mt-0.5" size={20} />

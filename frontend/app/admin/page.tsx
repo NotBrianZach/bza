@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
+import DropOff from '@/components/admin/DropOff'
 import { Loader2, Save, Plus, RefreshCw, TrendingUp, Users, BookOpen, DollarSign } from 'lucide-react'
 
 interface PricingRow {
@@ -134,6 +135,8 @@ export default function AdminPage() {
           <RefreshCw size={14} /> Refresh stats
         </button>
       </div>
+
+      <DropOff />
 
       {/* Stats */}
       <section>

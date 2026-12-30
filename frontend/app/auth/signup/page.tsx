@@ -1,13 +1,14 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { Suspense, useEffect, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { auth } from '@/lib/supabase'
 import { track } from '@/lib/analytics'
+import { rememberGuest } from '@/lib/guest'
 import { Mail, Lock, AlertCircle, CheckCircle } from 'lucide-react'
 
 const signupSchema = z.object({
@@ -22,8 +23,16 @@ const signupSchema = z.object({
 
 type SignupForm = z.infer<typeof signupSchema>
 
-export default function SignupPage() {
+const KEEPS: Record<string, string> = {
+  demo: 'The essay, its ideas and your answer will be in your library.',
+  learn: 'The answers you have given will come with you.',
+}
+
+function Signup() {
   const router = useRouter()
+  const from = useSearchParams().get('from') ?? ''
+  const [sentTo, setSentTo] = useState<string | null>(null)
+  useEffect(() => { track('signup_opened', { from }); rememberGuest() }, [from])
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
@@ -33,6 +42,7 @@ export default function SignupPage() {
     try {
       setError(null)
       setIsGoogleLoading(true)
+      track('signup_google')
       await auth.signInWithGoogle(window.location.origin)
     } catch (err: any) {
       setError(err.message || 'Failed to sign in with Google')
@@ -53,8 +63,12 @@ export default function SignupPage() {
       setError(null)
       setIsLoading(true)
 
-      await auth.signUp(data.email, data.password)
+      const made = await auth.signUp(data.email, data.password)
       track('signup_completed')
+
+      // No session means the address has to be confirmed first. Saying "taking you
+      // to your library" here lost two of the first three people who signed up.
+      if (!made.session) { setSentTo(data.email); return }
 
       setSuccess(true)
       
@@ -71,6 +85,20 @@ export default function SignupPage() {
     }
   }
 
+  if (sentTo) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
+        <div role="status" className="max-w-md w-full card text-center">
+          <Mail className="mx-auto text-indigo-600 dark:text-indigo-400 mb-4" size={48} />
+          <h1 className="text-2xl font-bold mb-2">Check your email</h1>
+          <p className="text-gray-700 dark:text-gray-200">We sent a link to <strong className="break-all">{sentTo}</strong>. Open it to finish making your account.</p>
+          <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">Nothing there after a few minutes? Look in your spam folder. If you already have an account with this address, <Link href="/auth/login" className="underline">sign in</Link> instead.</p>
+          <button type="button" onClick={() => setSentTo(null)} className="tap mt-4">Use a different address</button>
+        </div>
+      </div>
+    )
+  }
+
   if (success) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
@@ -78,7 +106,7 @@ export default function SignupPage() {
           <CheckCircle className="mx-auto text-green-600 mb-4" size={48} />
           <h2 className="text-2xl font-bold mb-2">Account Created!</h2>
           <p className="text-gray-600 dark:text-gray-300 mb-4">
-            Welcome to BZA. Taking you to your library...
+            Taking you to your library...
           </p>
           <div className="spinner mx-auto"></div>
         </div>
@@ -92,7 +120,7 @@ export default function SignupPage() {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">Create Account</h1>
-          <p className="text-gray-600 dark:text-gray-300">Start enhancing your reading with AI</p>
+          <p className="text-gray-600 dark:text-gray-300">{KEEPS[from] ?? 'Your library, your map and your progress, on every device.'}</p>
         </div>
 
         {/* Signup Form */}
@@ -238,10 +266,9 @@ export default function SignupPage() {
           <div className="mt-6 p-4 bg-primary-50 rounded-lg">
             <p className="text-sm text-primary-800 font-medium mb-2">Free Tier Includes:</p>
             <ul className="text-sm text-primary-700 space-y-1">
-              <li>• 100,000 tokens per month</li>
-              <li>• 10 AI-generated images per month</li>
-              <li>• Up to 3 books</li>
-              <li>• Transparent 2x markup pricing</li>
+              <li>• $5 of AI use every month</li>
+              <li>• Your books, map and flashcards kept in your account</li>
+              <li>• No card needed</li>
             </ul>
           </div>
 
@@ -273,4 +300,8 @@ export default function SignupPage() {
       </div>
     </div>
   )
+}
+
+export default function SignupPage() {
+  return <Suspense><Signup /></Suspense>
 }

@@ -6,6 +6,7 @@ import { Book } from '@/types'
 import { CLASSICS, stripGutenberg } from '@/lib/classics'
 import { booksQueries } from '@/lib/queries'
 import { supabase } from '@/lib/supabase'
+import { track } from '@/lib/analytics'
 import { saveLocalBook, saveBookContent } from '@/lib/localStorage'
 
 
@@ -161,6 +162,7 @@ export default function ClassicLibrary({
         bookId = newBook.id
       }
 
+      track('book_upload', { source: 'classic', slug })
       storeId(slug, bookId)
       setBookIds(prev => ({ ...prev, [slug]: bookId }))
       onBookAdded(addedBook)

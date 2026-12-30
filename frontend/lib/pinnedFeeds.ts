@@ -16,10 +16,13 @@ const KEY = 'bza-pinned-feeds'
  * the remedy; what it cannot be is a default.
  */
 const DEFAULT_FEEDS: PinnedFeed[] = [
-  { id: 'hn-default', label: 'Hacker News', url: 'feed://hn' },
-  { id: 'gnews-default', label: 'Google News', url: 'https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en' },
-  { id: '4chan-g', label: '/g/ — Technology', url: 'feed://4chan/g' },
+  { id: 'aeon-default', label: 'Aeon essays', url: 'https://aeon.co/feed.rss' },
+  { id: 'quanta-default', label: 'Quanta Magazine', url: 'https://www.quantamagazine.org/feed/' },
+  { id: 'bbc-default', label: 'BBC World News', url: 'https://feeds.bbci.co.uk/news/world/rss.xml' },
 ]
+
+/** Put there for everybody, so not something this reader chose. */
+export const isDefaultFeed = (id: string) => DEFAULT_FEEDS.some(f => f.id === id)
 
 /**
  * Drop defaults we have since retired from feeds that were seeded before the

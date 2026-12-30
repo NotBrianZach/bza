@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import 'katex/dist/katex.min.css'
 import AuthProvider from '@/components/AuthProvider'
+import Arrivals from '@/components/Arrivals'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import LibrarianDock from '@/components/LibrarianDock'
 import PreviewBanner from '@/components/PreviewBanner'
@@ -12,8 +13,8 @@ import { missingFilesScript } from '@/lib/missingFiles'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'AI Read Along — Read Smarter with AI',
-  description: 'Upload any book, article, or PDF. Get AI chat, problem sets, character analysis, flashcards, audiobook narration, and translations — all in one place.',
+  title: 'AI Read Along — Read with a tutor that asks you questions',
+  description: 'Add any book, article or PDF. See its ideas as a map, and talk them through with a tutor that asks you questions. Try it on a short passage, no account needed.',
   keywords: ['AI reading', 'book AI', 'PDF reader', 'AI tutor', 'audiobook', 'flashcards', 'problem sets', 'translate books'],
   // The manifest covers the install prompt; these cover the two places that do
   // not read it — the tab strip, and iOS, which takes a screenshot of the page
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'AI Read Along',
-    description: 'Read smarter with AI — chat, problem sets, audiobooks, translations, and more.',
+    description: 'Read anything with a tutor that asks you questions, and a map of the ideas in it.',
     url: 'https://aireadalong.com',
     siteName: 'AI Read Along',
     type: 'website',
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'AI Read Along',
-    description: 'Upload any book. Get AI-powered reading tools.',
+    description: 'Read anything with a tutor that asks you questions, and a map of the ideas in it.',
   },
 }
 
@@ -95,6 +96,7 @@ export default function RootLayout({
           <AuthProvider>
             {children}
             <UpdatePrompt />
+            <Arrivals />
             {/* The librarian, on every page. Inside AuthProvider because it
                 renders nothing signed out, and last in the tree so its fixed
                 position sits above the page rather than inside whatever

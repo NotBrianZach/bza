@@ -11,6 +11,10 @@ function ExchangeHandler() {
   useEffect(() => {
     const code = searchParams.get('code')
     const next = searchParams.get('next') ?? '/'
+    // The link in a confirmation email, opened in another browser than the one
+    // that signed up. The address is confirmed; only this sign-in cannot finish.
+    const giveUp = (message: string) => router.replace(next.includes('confirmed=1')
+      ? '/auth/login?confirmed=1' : `/auth/login?error=${encodeURIComponent(message)}`)
 
     if (!code) {
       router.replace(next)
@@ -23,14 +27,14 @@ function ExchangeHandler() {
     supabase.auth.exchangeCodeForSession(code)
       .then(({ error }) => {
         if (error) {
-          router.replace(`/auth/login?error=${encodeURIComponent(error.message)}`)
+          giveUp(error.message)
           return
         }
         window.location.replace(next)
       })
       .catch((e: unknown) => {
         const msg = e instanceof Error ? e.message : String(e)
-        router.replace(`/auth/login?error=${encodeURIComponent(msg)}`)
+        giveUp(msg)
       })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 

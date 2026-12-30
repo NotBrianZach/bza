@@ -13,6 +13,12 @@ export async function GET(request: NextRequest) {
   const next = requestUrl.searchParams.get('next') ?? '/'
   const origin = requestUrl.origin
 
+  // A confirmation link that was used before or is too old brings no code. The
+  // address may well be confirmed, so signing in is the thing to try.
+  if (!code && next.includes('confirmed=1')) {
+    return NextResponse.redirect(new URL('/auth/login?confirmed=1', origin))
+  }
+
   if (!code) {
     return NextResponse.redirect(new URL(next, origin))
   }

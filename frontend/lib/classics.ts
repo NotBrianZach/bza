@@ -11,7 +11,7 @@ export interface Classic {
   articleType?: string // passed to booksQueries.upload; defaults to 'fiction'
 }
 
-export const CLASSICS: Classic[] = [
+const ALL: Classic[] = [
   {
     slug: 'bible-douay-rheims',
     title: 'The Holy Bible',
@@ -285,6 +285,17 @@ export const CLASSICS: Classic[] = [
     coverPrompt: 'Calculus Made Easy by Silvanus Thompson. A playful chalkboard covered in elegant calculus equations and smooth curves, integral signs and derivatives drawn with chalk, warm classroom light, mathematical beauty made approachable.',
     articleType: 'math_textbook',
   },
+]
+
+/**
+ * The five a new reader sees first: a novel, an epic, a horror story, philosophy
+ * and mathematics. The list itself is grouped by tradition, which opened the
+ * library on five books of scripture.
+ */
+export const SHOWN_FIRST = ['pride-and-prejudice', 'odyssey', 'frankenstein', 'meditations', 'calculus-made-easy']
+export const CLASSICS: Classic[] = [
+  ...SHOWN_FIRST.map(slug => ALL.find(c => c.slug === slug)!),
+  ...ALL.filter(c => !SHOWN_FIRST.includes(c.slug)),
 ]
 
 /** Strip the Project Gutenberg header and footer from plain-text files. */

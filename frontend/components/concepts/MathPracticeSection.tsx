@@ -22,11 +22,9 @@ import { authedFetch } from '@/lib/authedFetch'
  * ── SIGNED OUT, IT RENDERS NOTHING ────────────────────────────────────────
  *
  * Deliberately unlike the games strip, which shows to anonymous visitors because
- * /play makes an anonymous session on load. /learn does not: every route under
- * /api/learn answers 401 without a user, and the page turns that into an error
- * banner. Advertising it to someone who would land on an error is worse than not
- * advertising it, so this returns null until there is a session. If /learn ever
- * grows an anonymous mode, drop the guard.
+ * /play makes an anonymous session on load. /learn makes one too now, but this
+ * strip reports counts, and asking for them would make a guest of everybody who
+ * only opened the home page. The band's links are the way in without an account.
  *
  * ── WHAT IT SHOWS ─────────────────────────────────────────────────────────
  *

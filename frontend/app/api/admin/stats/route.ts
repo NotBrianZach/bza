@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextRequest, NextResponse } from 'next/server'
 import { serverData } from '@/lib/supabaseSchema'
 import { schemaHeaders } from '@/lib/supabaseSchema'
+import { readFunnel } from '@/lib/funnelRead'
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'poinkcompany@gmail.com'
 
@@ -25,6 +26,13 @@ async function getAuthUser(req: NextRequest): Promise<string | null> {
 export async function GET(req: NextRequest) {
   const email = await getAuthUser(req)
   if (email !== ADMIN_EMAIL) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+
+  // ?funnel=30: where new visitors stopped in the last thirty days.
+  const funnelDays = req.nextUrl.searchParams.get('funnel')
+  if (funnelDays) {
+    try { return NextResponse.json(await readFunnel(Number(funnelDays))) }
+    catch (e) { console.error('[funnel]', e); return NextResponse.json({ error: 'The events could not be read' }, { status: 500 }) }
+  }
 
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL!
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY!

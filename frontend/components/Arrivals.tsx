@@ -1,0 +1,96 @@
+'use client'
+
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
+import type { User } from '@supabase/supabase-js'
+import { hasVisitedBefore, track } from '@/lib/analytics'
+import { clearDemo, readDemo } from '@/lib/demo/progress'
+import { claimGuest } from '@/lib/guest'
+import { emitBookAdded, onBookAdded } from '@/lib/libraryEvents'
+import { supabase } from '@/lib/supabase'
+
+const WEEK = 7 * 86_400_000
+const once = (key: string) => { try { if (localStorage.getItem(key)) return false; localStorage.setItem(key, '1'); return true } catch { return false } }
+
+/**
+ * What happens as somebody arrives: a visit is counted, once per tab, and when a
+ * guest becomes an account, what they did as a guest is brought in after them.
+ */
+export default function Arrivals() {
+  const [note, setNote] = useState<{ text: string; href?: string; open?: string } | null>(null)
+
+  useEffect(() => {
+    let busy = false
+    let account: User | null = null
+
+    const countBook = async () => {
+      if (!account || Date.now() - Date.parse(account.created_at) > WEEK) return
+      const { count } = await supabase.from('books').select('id', { count: 'exact', head: true })
+      if (count && once(`bza-counted-book-${account.id}`)) track('account_book')
+    }
+
+    const settle = async (user: User) => {
+      if (busy) return
+      busy = true
+      account = user
+      try {
+        if (Date.now() - Date.parse(user.created_at) < WEEK && once(`bza-counted-ready-${user.id}`)) {
+          track('account_ready', { via: user.app_metadata?.provider ?? 'email' })
+        }
+        const moved = await claimGuest()
+        const demo = readDemo()
+        if (demo.keep) {
+          setNote({ text: 'Adding the essay to your library…' })
+          const { keepDemo } = await import('@/lib/demo/keep')
+          try {
+            const { id, missed } = await keepDemo(demo.said)
+            clearDemo()
+            emitBookAdded(id)
+            setNote({
+              text: missed.length ? `The essay is in your library, but ${missed.join(' and ')} could not be added.` : 'The essay, its ideas and your answer are in your library.',
+              href: `/books/${id}`, open: 'Open it',
+            })
+          } catch (e) {
+            console.error('Keeping the demo:', e)
+            setNote({ text: 'The essay could not be added just now. It will be tried again next time you open the site.' })
+          }
+        } else if (moved) {
+          setNote({ text: `Your practice came with you: ${moved} answer${moved === 1 ? '' : 's'}.`, href: '/learn', open: 'Carry on' })
+        }
+        await countBook()
+      } catch (e) { console.error('Arriving:', e) } finally { busy = false }
+    }
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      const user = session?.user
+      try {
+        if (!sessionStorage.getItem('bza-visit')) {
+          sessionStorage.setItem('bza-visit', '1')
+          let from = ''
+          try { from = document.referrer ? new URL(document.referrer).hostname : '' } catch { /* not an address */ }
+          track('visit', { signed_in: !!user?.email, new: !hasVisitedBefore(), from: from === location.hostname ? '' : from, page: location.pathname })
+        }
+      } catch { /* storage refused: not counted */ }
+      if (user?.email) settle(user)
+    }).catch(() => {})
+
+    // Signing in on the sign-in page does not load a new page. Nothing may be asked
+    // of supabase inside this callback, or it waits for itself.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      const user = session?.user
+      if (event === 'SIGNED_IN' && user?.email && user.id !== account?.id) setTimeout(() => settle(user), 0)
+    })
+    const off = onBookAdded(() => { countBook().catch(() => {}) })
+    return () => { subscription.unsubscribe(); off() }
+  }, [])
+
+  if (!note) return null
+  return (
+    <div role="status" className="fixed inset-x-4 bottom-4 z-30 ml-16 flex flex-wrap items-center gap-2 rounded-xl border border-gray-200 bg-white p-3 text-sm shadow-lg dark:border-gray-700 dark:bg-gray-800 sm:left-auto sm:ml-0 sm:w-96"
+      style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
+      <p className="min-w-0 flex-1 text-gray-900 dark:text-gray-100">{note.text}</p>
+      {note.href && <Link href={note.href} onClick={() => setNote(null)} className="tap">{note.open}</Link>}
+      <button type="button" onClick={() => setNote(null)} className="min-h-[40px] px-2 text-gray-600 hover:underline dark:text-gray-300">Close</button>
+    </div>
+  )
+}

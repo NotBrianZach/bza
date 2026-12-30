@@ -8,6 +8,7 @@ import {
   ArrowRight, Compass, Eye, HelpCircle, Loader2, Lock, MapPin, RotateCcw, Send,
   Shuffle,
 } from 'lucide-react'
+import { track } from '@/lib/analytics'
 import { authedFetch } from '@/lib/authedFetch'
 import { conceptById } from '@/lib/concepts/registry'
 import {
@@ -179,6 +180,7 @@ export default function SocraticWalk({
       const d = await res.json() as Asked & { error?: string }
       if (d.error) { setError(d.error); return }
       if (mode === 'nudge') {
+        if (said.trim()) track('tutor_answered')
         setThread(t => [...t, { said, reply: d }])
         // Only on success. Clearing the box before the reply lands would lose
         // the learner's words to a failed request.

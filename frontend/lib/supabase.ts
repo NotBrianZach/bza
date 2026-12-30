@@ -56,12 +56,19 @@ export const storage = {
   },
 }
 
+/** Where the link in a confirmation email leads. */
+export const CONFIRMED = '/?confirmed=1'
+
 /**
  * Auth helper functions
  */
 export const auth = {
   async signUp(email: string, password: string) {
-    const { data, error } = await supabase.auth.signUp({ email, password })
+    // Without this the link in the email goes to the home page, which does not
+    // read the code in it, and they arrive still signed out.
+    const emailRedirectTo = typeof window !== 'undefined'
+      ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(CONFIRMED)}` : undefined
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo } })
     if (error) throw error
     return data
   },

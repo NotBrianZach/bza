@@ -19,6 +19,7 @@ import { billingQueries, quizQueries, settingsQueries, UserPrefs } from '@/lib/q
 import { bookmarksQueries } from '@/lib/queries/bookmarks'
 import type { PageBookmark } from '@/lib/queries/types'
 import { ThemeToggle } from '@/components/ThemeProvider'
+import TryPassage from '@/components/demo/TryPassage'
 import ClassicLibrary from '@/components/ClassicLibrary'
 import MetaDrawer from '@/components/MetaDrawer'
 import ReadingStreaks from '@/components/ReadingStreaks'
@@ -31,7 +32,7 @@ import ExerciseSection from '@/components/exercise/ExerciseSection'
 import PagedGrid from '@/components/views/PagedGrid'
 import MathPracticeSection from '@/components/concepts/MathPracticeSection'
 import SuggestedFeedSection from '@/components/suggest/SuggestedFeedSection'
-import { getPinnedFeeds, savePinnedFeeds, PinnedFeed } from '@/lib/pinnedFeeds'
+import { getPinnedFeeds, isDefaultFeed, savePinnedFeeds, PinnedFeed } from '@/lib/pinnedFeeds'
 import { AUTO_COVER_KEY, autoCoverEnabled } from '@/lib/queries/images'
 
 type SectionId = 'streaks' | 'revisit' | 'diveback' | 'games' | 'hostedgames' | 'practice' | 'books' | 'feeds' | 'suggested' | 'classics' | 'meet' | 'exercise'
@@ -551,7 +552,9 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
     if (dbFeeds?.length) {
       // DB is the source of truth; also pick up any feeds added locally since last sync
       const dbIds = new Set(dbFeeds.map(f => f.id))
-      const localOnly = local.filter(f => !dbIds.has(f.id))
+      // The ones everybody starts with are not this reader's: on a new browser
+      // they would otherwise be added to an account that never asked for them.
+      const localOnly = local.filter(f => !dbIds.has(f.id) && !isDefaultFeed(f.id))
       const merged: PinnedFeed[] = [
         ...dbFeeds.map(f => ({ ...f, expanded: local.find(lf => lf.id === f.id)?.expanded })),
         ...localOnly,
@@ -748,6 +751,9 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
     )
   }
 
+  /** No account and nothing added yet: shown what this is before being shown a library. */
+  const newcomer = isAuthenticated === false && books.length === 0
+
   // Per-section renderer. Lifted out of the inline sections.map it used to
   // live in so the Read/Play/Learn bands can each call it and decide, from
   // what it RETURNS, whether their heading has anything to sit above.
@@ -799,10 +805,8 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
             />
           )
 
-          // Signed-in only, unlike games: /learn has no anonymous mode — every
-          // /api/learn route 401s without a user and the page renders that as an
-          // error. The component guards internally too; this is belt and braces
-          // so the reason is visible from the layout as well.
+          // Signed-in only: it reports counts for an account. A guest reaches
+          // /learn from the band's links, and gets a session when they do.
           if (section.id === 'practice') return isAuthenticated ? (
             <MathPracticeSection key="practice" isAuthenticated={isAuthenticated} />
           ) : null
@@ -1153,8 +1157,9 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
       {/* Header */}
       <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between flex-wrap gap-3 mb-3">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">My Library</h1>
+          <div className={`flex items-center justify-between flex-wrap gap-3 ${newcomer ? '' : 'mb-3'}`}>
+            {newcomer ? <p className="text-xl font-bold text-gray-900 dark:text-gray-100">AI Read Along</p>
+              : <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">My Library</h1>}
 
 
             <div className="flex items-center gap-2 sm:gap-3">
@@ -1257,14 +1262,9 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                       <Link href="/play" onClick={() => setMobileMenuOpen(false)} className="w-full text-left px-4 py-3 text-base text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2">
                         <Shuffle size={15} /> Play Along
                       </Link>
-                      {/* Signed-in only: /learn 401s without a user. The home
-                          section is gated the same way, so the two entry points
-                          agree about who can use it. */}
-                      {isAuthenticated === true && (
-                        <Link href="/learn" onClick={() => setMobileMenuOpen(false)} className="w-full text-left px-4 py-3 text-base text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2">
-                          <Sigma size={15} /> Maths Practice
-                        </Link>
-                      )}
+                      <Link href="/learn" onClick={() => setMobileMenuOpen(false)} className="w-full text-left px-4 py-3 text-base text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2">
+                        <Sigma size={15} /> Maths Practice
+                      </Link>
                       <Link href="/settings" onClick={() => setMobileMenuOpen(false)} className="w-full text-left px-4 py-3 text-base text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2">
                         <Settings size={15} /> Settings
                       </Link>
@@ -1293,8 +1293,8 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
             </div>
           </div>
 
-          {/* Compact stat strip */}
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-gray-500 dark:text-gray-400">
+          {/* Compact stat strip. Four figures about nothing, to a newcomer. */}
+          {!newcomer && <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-gray-500 dark:text-gray-400">
             <span className="flex items-center gap-1.5">
               <BookOpen size={14} className="text-gray-400" />
               <strong className="text-gray-700 dark:text-gray-200">{books.length}</strong>
@@ -1332,54 +1332,25 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                 Free
               </Link>
             )}
-          </div>
+          </div>}
         </div>
       </div>
 
-      {/* Hero section for non-authenticated users */}
-      {isAuthenticated === false && books.length === 0 && (
-        <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 text-white">
-          <div className="container mx-auto px-4 py-7 text-center max-w-3xl">
-            <h1 className="text-2xl sm:text-3xl font-bold mb-1.5">Read smarter with AI</h1>
-            <p className="text-sm text-white/80 mb-4 max-w-lg mx-auto">
-              Upload any book, article, or PDF — explanations, problem sets, flashcards, and audiobook narration in one place.
+      {newcomer && (
+        <div className="border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-900">
+          <div className="container mx-auto max-w-6xl px-4 py-8">
+            <h1 className="max-w-3xl text-3xl font-bold text-gray-900 dark:text-gray-100 sm:text-4xl">Read with a tutor that asks you questions</h1>
+            <p className="mb-6 mt-2 max-w-2xl text-lg text-gray-700 dark:text-gray-200">
+              Add any book, article or PDF. See its ideas as a map, and find out whether you followed it. Try it here first, no account needed.
             </p>
-            <div className="flex flex-wrap justify-center gap-2.5 mb-4">
-              <a
-                href="/auth/signup"
-                onClick={() => track('upgrade_clicked', { source: 'hero-signup' })}
-                className="px-6 py-3 bg-white text-indigo-700 rounded-full font-semibold text-base hover:bg-gray-100 transition-colors shadow"
-              >
-                Get Started Free
-              </a>
-              <a href="/auth/login" className="px-6 py-3 bg-white/10 text-white rounded-full font-semibold text-base hover:bg-white/20 transition-colors border border-white/60">
-                Sign In
-              </a>
-            </div>
-            {/* One wrapping row of chips, not a 2×3 grid: the grid was the bulk
-                of the banner's height and the copy above already says it. */}
-            <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-white/85">
-              {[
-                { icon: '📖', label: 'AI chat' },
-                { icon: '📝', label: 'Problem sets' },
-                { icon: '🎭', label: 'Persona librarians' },
-                { icon: '🔊', label: 'Narration' },
-                { icon: '🌐', label: 'Translation' },
-                { icon: '🧠', label: 'Flashcards' },
-              ].map(f => (
-                <span key={f.label} className="flex items-center gap-1">
-                  <span>{f.icon}</span>
-                  <span>{f.label}</span>
-                </span>
-              ))}
-            </div>
+            <TryPassage />
           </div>
         </div>
       )}
 
       <div className="container mx-auto px-4 py-8">
         {/* Free Tier Notice */}
-        {!isAuthenticated && (
+        {!isAuthenticated && !newcomer && (
           <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <div className="flex items-start gap-3">
               <HardDrive className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
@@ -1839,7 +1810,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                       </div>
                     )}
                     {rendered.length === 0 && (
-                      <p className="text-sm text-gray-500 dark:text-gray-400">{group.empty}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">{group.id === 'learn' && !isAuthenticated ? 'Pick Practice, Tutor or Concept map to start. No account needed.' : group.empty}</p>
                     )}
                     {rendered.length > 0 && !perSection && rendered.map(r => r.node)}
                     {rendered.length > 0 && perSection && rendered.map(({ section, node }) => {

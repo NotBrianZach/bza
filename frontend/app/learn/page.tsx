@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, Loader2 } from 'lucide-react'
 import { ThemeToggle } from '@/components/ThemeProvider'
+import { track } from '@/lib/analytics'
+import { ensureSession, hasRealAccount } from '@/lib/anonAuth'
 import { authedFetch } from '@/lib/authedFetch'
 import { RPG_MODE } from '@/lib/games/registry'
 import { getOntology, ONTOLOGIES } from '@/lib/concepts/ontology'
@@ -486,10 +488,14 @@ export default function LearnPage() {
    * last, a commission would wait forever on a session for the wrong subject.
    */
   const newestLoad = useRef(0)
+  /** No account. They can do everything here; what they do is kept once they sign up. */
+  const [guest, setGuest] = useState(false)
   const load = useCallback(async () => {
     const mine = ++newestLoad.current
     setLoading(true)
     try {
+      if (!await ensureSession()) throw new Error('Practice could not be started just now. The Concepts tab works without it.')
+      setGuest(!await hasRealAccount())
       const query = `?size=8&save=${openSave()}` + (subject ? `&subject=${encodeURIComponent(subject)}` : '')
       const response = await authedFetch(`/api/learn/session${query}`)
       const data = (await response.json()) as SessionResponse
@@ -624,6 +630,7 @@ export default function LearnPage() {
    * about the wrong problem would be a lie the fiction told itself.
    */
   const onRuled = useCallback((taskId: string, verdict: { ruling: string }, assisted: boolean) => {
+    track('learn_answered', { ruling: verdict.ruling })
     setCommission(c => {
       if (!c || c.taskId !== taskId) return c
       const event = `ruled-${verdict.ruling}` as ChartEvent
@@ -837,8 +844,8 @@ export default function LearnPage() {
             <ArrowLeft size={18} />
           </Link>
           <div className='min-w-0 flex-1'>
-            <h1 className='text-base font-semibold'>{TRAVERSAL_GAME.name}</h1>
-            <p className='truncate text-xs text-gray-500'>{TRAVERSAL_GAME.tagline}</p>
+            <h1 className='text-base font-semibold'>{guest ? 'Learn maths by working problems' : TRAVERSAL_GAME.name}</h1>
+            <p className='truncate text-xs text-gray-500'>{guest ? 'Your answers are checked, and a tutor can lead you through.' : TRAVERSAL_GAME.tagline}</p>
           </div>
           <a className='shrink-0 rounded border border-teal-600 px-2 py-1 text-xs text-teal-400' href='/transfer-lab.html'>
             Transfer Lab
@@ -895,6 +902,13 @@ export default function LearnPage() {
       </header>
 
       <div className='mx-auto max-w-4xl space-y-4 px-4 py-5'>
+        {guest && (
+          <div className='flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-gray-200'>
+            <p className='min-w-0 flex-1 basis-56'>You are trying this without an account. Sign up and your answers come with you.</p>
+            <Link href='/auth/signup?from=learn' className='rounded bg-emerald-800 px-3 py-2 font-medium text-white hover:bg-emerald-700'>Sign up free</Link>
+          </div>
+        )}
+
         {loading && !state && (
           <p className='flex items-center gap-2 text-sm text-gray-400'>
             <Loader2 size={14} className='animate-spin' /> Loading…
@@ -1495,7 +1509,7 @@ export default function LearnPage() {
                 reaches across subjects whichever scope the graph is in, so the
                 rows need names for subjects the current view does not show. */}
             <div className='rounded-lg border border-gray-800 bg-gray-900 px-3 py-2'>
-              <ClaimsList subjectNames={SUBJECT_NAMES} refreshKey={claimsVersion} onChanged={load} />
+              {state && !state.error && <ClaimsList subjectNames={SUBJECT_NAMES} refreshKey={claimsVersion} onChanged={load} />}
             </div>
             {/* The browser stays on the subject in both scopes. It prints every
                 concept's full text, which is right for nine and unreadable for

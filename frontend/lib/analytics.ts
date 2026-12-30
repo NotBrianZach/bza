@@ -9,6 +9,13 @@
 
 const SESSION_KEY = 'bza-analytics-session'
 
+/** Whether this browser had been here before this page was opened. */
+const before = (() => { try { return typeof window !== 'undefined' && !!localStorage.getItem(SESSION_KEY) } catch { return false } })()
+export const hasVisitedBefore = () => before
+
+/** An address on /auth can hold a one-use sign-in code. */
+const whereNow = () => window.location.pathname + (window.location.pathname.startsWith('/auth') ? '' : window.location.search)
+
 function getOrCreateSessionId(): string {
   if (typeof window === 'undefined') return 'ssr'
   try {
@@ -24,6 +31,17 @@ function getOrCreateSessionId(): string {
 }
 
 export type AnalyticsEvent =
+  | 'visit'
+  | 'demo_idea_opened'
+  | 'demo_answered'
+  | 'demo_finished'
+  | 'demo_keep_clicked'
+  | 'learn_answered'
+  | 'tutor_answered'
+  | 'signup_opened'
+  | 'signup_google'
+  | 'account_ready'
+  | 'account_book'
   | 'book_upload'
   | 'book_open'
   | 'chat_message_sent'
@@ -42,7 +60,7 @@ export function track(name: AnalyticsEvent | string, props?: Record<string, unkn
     name,
     props: props ?? {},
     session_id: getOrCreateSessionId(),
-    url: window.location.pathname + window.location.search,
+    url: whereNow(),
   })
   try {
     // Prefer sendBeacon so navigation-triggered events survive page unload.
