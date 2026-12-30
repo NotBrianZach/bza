@@ -8,7 +8,7 @@
     "dev:functions": "templedb secret export bza --format dotenv > ../supabase/.env && supabase functions serve --env-file ../supabase/.env --no-verify-jwt",
     "dev:all": "concurrently -n next,functions -c blue,green \"npm run dev\" \"npm run dev:functions\"",
     "build": "next build",
-    "build:cf": "rm -rf .open-next && opennextjs-cloudflare build",
+    "build:cf": "rm -rf .open-next && opennextjs-cloudflare build && node scripts/keep-static.mjs",
     "deploy:cf": "npm run build:cf && npx wrangler deploy",
     "preview:cf": "npm run build:cf && npx wrangler dev",
     "start": "next start",

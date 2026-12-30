@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -19,7 +19,7 @@ const test = (name, fn) => { try { fn(); passed++ } catch (e) { failed++; consol
 try {
   execFileSync(process.execPath, [join(ROOT, 'node_modules/typescript/bin/tsc'), '--outDir', dir, '--module', 'commonjs',
     '--target', 'es2020', '--lib', 'es2022,dom', '--types', 'node', '--typeRoots', join(ROOT, 'node_modules/@types'), '--strict', '--skipLibCheck',
-    ...['appHost', 'appUpdate', 'supabaseCookieOptions'].map(f => join(ROOT, 'lib', `${f}.ts`))], { cwd: ROOT, stdio: 'inherit' })
+    ...['appHost', 'appUpdate', 'missingFiles', 'supabaseCookieOptions'].map(f => join(ROOT, 'lib', `${f}.ts`))], { cwd: ROOT, stdio: 'inherit' })
   process.env.NEXT_PUBLIC_APP_ENV = 'production'
   const need = createRequire(import.meta.url)
   const { siteFor } = need(join(dir, 'appHost.js'))
@@ -62,6 +62,34 @@ try {
     assert.equal(go(1_000_000 + 5 * 60_000), true)
     assert.equal(reloadOnce({ getItem: () => { throw new Error('blocked') }, setItem() {} }, () => reloads++), false)
     assert.equal(reloads, 2)
+  })
+  test('a build takes the earlier ones with it, keeps its own, and forgets old ones', () => {
+    const work = join(dir, 'build'), kept = join(dir, 'kept'), out = join(work, '.open-next/assets/_next/static/chunks')
+    const build = (id, chunks) => {
+      rmSync(work, { recursive: true, force: true })
+      mkdirSync(join(work, '.next'), { recursive: true }); mkdirSync(out, { recursive: true })
+      writeFileSync(join(work, '.next/BUILD_ID'), id)
+      for (const [n, text] of Object.entries(chunks)) writeFileSync(join(out, n), text)
+      const r = spawnSync(process.execPath, [join(ROOT, 'scripts/keep-static.mjs')], { cwd: work, encoding: 'utf8', env: { ...process.env, BZA_STATIC_ARCHIVE: kept } })
+      assert.equal(r.status, 0); assert.equal(r.stderr, '')
+      return readdirSync(out).sort()
+    }
+    assert.deepEqual(build('one', { 'a-1.js': 'a', 'same.js': 'first' }), ['a-1.js', 'same.js'])
+    assert.deepEqual(build('two', { 'a-2.js': 'a', 'same.js': 'second' }), ['a-1.js', 'a-2.js', 'same.js'])
+    assert.equal(readFileSync(join(out, 'same.js'), 'utf8'), 'second', 'never replaces a file of the new build')
+    assert.ok(!existsSync(join(kept, 'two/chunks/a-1.js')), 'only its own files are kept under its name')
+    writeFileSync(join(kept, 'one/.whole'), '2020-01-01T00:00:00Z')
+    assert.deepEqual(build('three', { 'a-3.js': 'a' }), ['a-2.js', 'a-3.js', 'same.js'])
+    assert.ok(!existsSync(join(kept, 'one')))
+  })
+  test('a build is not stopped when the earlier files cannot be had', () => {
+    const r = spawnSync(process.execPath, [join(ROOT, 'scripts/keep-static.mjs')], { cwd: dir, encoding: 'utf8', env: { ...process.env, BZA_STATIC_ARCHIVE: join(dir, 'none') } })
+    assert.equal(r.status, 0); assert.match(r.stderr, /WARNING/)
+  })
+  test('the script in the page can be read by a browser', () => {
+    const { missingFilesScript } = need(join(dir, 'missingFiles.js'))
+    new Function(missingFilesScript)
+    assert.ok(!/<\/script/i.test(missingFilesScript))
   })
   test('the deploy script refuses a target it does not know, before it does anything', () => {
     for (const word of ['dev', 'stagin', 'prod']) {

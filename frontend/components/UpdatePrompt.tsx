@@ -20,6 +20,8 @@ export default function UpdatePrompt() {
   const quietUntil = useRef(0)
 
   useEffect(() => {
+    // The page has started: lib/missingFiles.ts leaves it alone from here.
+    ;(window as { __bzaUp?: boolean }).__bzaUp = true
     if (RUNNING === 'unknown') return // local development
     let seen: Sighting | null = null
     let asked = 0

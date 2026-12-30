@@ -7,6 +7,7 @@ import { ThemeProvider } from '@/components/ThemeProvider'
 import LibrarianDock from '@/components/LibrarianDock'
 import PreviewBanner from '@/components/PreviewBanner'
 import UpdatePrompt from '@/components/UpdatePrompt'
+import { missingFilesScript } from '@/lib/missingFiles'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -69,6 +70,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: missingFilesScript }} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#4f46e5" />
