@@ -4,7 +4,7 @@ import ExerciseTracker from '@/components/exercise/ExerciseTracker'
 
 export const metadata: Metadata = { title: 'Exercise' }
 
-/** Usable signed out, as the meeting planner is: the log is kept in the browser. */
+/** Usable signed out, as the meeting planner is: the log is in the browser until there is an account to keep it in. */
 export default function ExercisePage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">

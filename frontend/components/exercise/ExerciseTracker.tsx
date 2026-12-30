@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
+import Link from 'next/link'
 import { Pencil, Trash2 } from 'lucide-react'
 import { ACTIVITIES, HAS_DISTANCE, dateOf, dayOf, duration, newestFirst, problem, run, weeks, type Activity, type Entry } from '@/lib/exercise/log'
 import { useLog } from './useLog'
@@ -13,7 +14,7 @@ const dayWords = (day: string) => dateOf(day).toLocaleDateString(undefined, { we
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
 
 export default function ExerciseTracker() {
-  const { log, failed, change } = useLog()
+  const { log, failed, where, waiting, read, save: keep, remove: drop, setGoal: putGoal, bringIn } = useLog()
   const [form, setForm] = useState({ activity: 'Walk' as Activity, minutes: '30', km: '', day: '', note: '' })
   const [editing, setEditing] = useState<string | null>(null)
   const [wrong, setWrong] = useState('')
@@ -21,8 +22,12 @@ export default function ExerciseTracker() {
   const [undo, setUndo] = useState<Entry | null>(null)
   const [all, setAll] = useState(false)
   const [goal, setGoal] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  /** The next one's id, kept through a failed try so that trying again cannot add it twice. */
+  const next = useRef(newId())
+  const doing = async (what: () => Promise<boolean>) => { setBusy(true); try { return await what() } finally { setBusy(false) } }
 
-  if (!log) return failed ? <p role="alert" className="text-sm">{failed}</p> : <div className="h-64 animate-pulse rounded-xl bg-gray-100 dark:bg-gray-800" />
+  if (!log) return failed ? <p role="alert" className="text-sm">{failed} <button type="button" className="underline" onClick={() => void read()}>Try again</button></p> : <div className="h-64 animate-pulse rounded-xl bg-gray-100 dark:bg-gray-800" />
   // Read on every draw, so a page left open past midnight does not keep yesterday.
   const today = dayOf(new Date())
   const shown = weeks(log.entries, today, 8), now = shown[7], row = run(log, today)
@@ -30,8 +35,9 @@ export default function ExerciseTracker() {
   const far = HAS_DISTANCE.includes(form.activity)
   const set = (patch: Partial<typeof form>) => setForm(f => ({ ...f, ...patch }))
 
-  const save = (ev: FormEvent) => {
+  const save = async (ev: FormEvent) => {
     ev.preventDefault()
+    if (busy) return
     const entry: Omit<Entry, 'id'> = {
       day: form.day || today, activity: form.activity, minutes: Math.round(Number(form.minutes)),
       ...(far && form.km.trim() ? { km: Number(form.km) } : {}),
@@ -40,8 +46,8 @@ export default function ExerciseTracker() {
     const bad = problem(entry, today)
     setWrong(bad ?? '')
     if (bad) return
-    const id = editing ?? newId()
-    if (!change(l => ({ ...l, entries: l.entries.some(e => e.id === id) ? l.entries.map(e => (e.id === id ? { ...entry, id } : e)) : [...l.entries, { ...entry, id }] }))) return
+    if (!await doing(() => keep({ ...entry, id: editing ?? next.current }))) return
+    if (!editing) next.current = newId()
     setSaid(editing ? 'Changed.' : `Added: ${entry.activity.toLowerCase()}, ${duration(entry.minutes)}.`)
     setUndo(null); setEditing(null); set({ km: '', note: '', day: '' })
   }
@@ -50,19 +56,24 @@ export default function ExerciseTracker() {
     setForm({ activity: e.activity, minutes: String(e.minutes), km: e.km === undefined ? '' : String(e.km), day: e.day, note: e.note ?? '' })
     document.getElementById('exercise-form')?.scrollIntoView({ block: 'center' })
   }
-  const remove = (e: Entry) => {
-    if (!change(l => ({ ...l, entries: l.entries.filter(x => x.id !== e.id) }))) return
+  const remove = async (e: Entry) => {
+    if (busy || !await doing(() => drop(e.id))) return
     if (editing === e.id) setEditing(null)
     setUndo(e); setSaid('Deleted.')
   }
-  const keepGoal = () => {
+  const keepGoal = async () => {
     const n = Math.round(Number(goal))
-    if (n >= 1 && n <= 10080) change(l => ({ ...l, goal: n }))
-    setGoal(null)
+    if (!(n >= 1 && n <= 10080) || await doing(() => putGoal(n))) setGoal(null)
   }
 
   return (
     <div className="space-y-6 text-gray-900 dark:text-gray-100">
+      {waiting > 0 && (
+        <section aria-label="From before you signed in" className={`${box} flex flex-wrap items-center gap-3 text-sm`}>
+          <p className="min-w-0 flex-1 basis-60">{waiting === 1 ? 'One entry is' : `${waiting} entries are`} still in this browser from before you signed in.</p>
+          <button type="button" className="tap-sm" disabled={busy} onClick={async () => { if (await doing(bringIn)) setSaid('Added to your account.') }}>Add to my account</button>
+        </section>
+      )}
       <section aria-label="This week" className={box}>
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
           <div>
@@ -72,7 +83,7 @@ export default function ExerciseTracker() {
           <div className="text-sm text-gray-600 dark:text-gray-300">
             {goal === null
               ? <p>{now.minutes >= log.goal ? 'Goal met' : `${duration(log.goal - now.minutes)} to go`} of {duration(log.goal)} <button type="button" className="ml-1 underline" onClick={() => setGoal(String(log.goal))}>Change goal</button></p>
-              : <form className="flex items-center gap-2" onSubmit={e => { e.preventDefault(); keepGoal() }}>
+              : <form className="flex items-center gap-2" onSubmit={e => { e.preventDefault(); void keepGoal() }}>
                   <label className="flex items-center gap-2">Minutes a week <input type="number" min={1} max={10080} required autoFocus value={goal} onChange={e => setGoal(e.target.value)} className={`${field} !w-24`} /></label>
                   <button className="tap-sm">Save</button>
                 </form>}
@@ -98,10 +109,10 @@ export default function ExerciseTracker() {
         </div>
         {(wrong || failed) && <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">{wrong || failed}</p>}
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button className="btn btn-primary">{editing ? 'Save' : 'Add'}</button>
+          <button className="btn btn-primary" disabled={busy}>{editing ? 'Save' : 'Add'}</button>
           {editing && <button type="button" className="text-sm underline" onClick={() => { setEditing(null); setWrong(''); set({ km: '', note: '', day: '' }) }}>Cancel</button>}
           <p role="status" className="text-sm text-gray-600 dark:text-gray-300">{said}</p>
-          {undo && <button type="button" className="text-sm underline" onClick={() => { if (change(l => ({ ...l, entries: [...l.entries, undo] }))) { setUndo(null); setSaid('Put back.') } }}>Undo</button>}
+          {undo && <button type="button" className="text-sm underline" disabled={busy} onClick={async () => { if (await doing(() => keep(undo))) { setUndo(null); setSaid('Put back.') } }}>Undo</button>}
         </div>
       </form>
 
@@ -120,7 +131,8 @@ export default function ExerciseTracker() {
           ))}
         </ul>
         {!all && list.length > FIRST && <button type="button" className="mt-2 text-sm underline" onClick={() => setAll(true)}>Show all {list.length}</button>}
-        <p className="mt-3 text-xs text-gray-600 dark:text-gray-300">Kept in this browser only. It will not appear on your other devices, and clearing your browsing data deletes it.</p>
+        <p className="mt-3 text-xs text-gray-600 dark:text-gray-300">{where === 'account' ? 'Kept in your account, on every device you sign in on. Only you can see it.'
+          : <>Kept in this browser only: it will not appear on your other devices, and clearing your browsing data deletes it. <Link href="/auth/login" className="underline">Sign in</Link> to keep it in your account.</>}</p>
       </section>
     </div>
   )

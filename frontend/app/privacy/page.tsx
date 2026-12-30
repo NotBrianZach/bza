@@ -16,6 +16,7 @@ export default function PrivacyPage() {
           <li><strong>Account information</strong> — your email address when you sign up.</li>
           <li><strong>Content you upload</strong> — PDFs, text, and markdown files you add to your library, stored in your private cloud storage.</li>
           <li><strong>Reading progress</strong> — page position, bookmarks, and flashcards associated with your account.</li>
+          <li><strong>Exercise log</strong> — what you enter in the exercise tracker while signed in: the activity, day, time, distance, note and your weekly goal. Signed out, it stays in your browser.</li>
           <li><strong>Billing information</strong> — handled entirely by Stripe. We store only your Stripe customer ID; we never see your card details.</li>
           <li><strong>Usage data</strong> — API call counts used for quota enforcement (e.g. AI image generations, OCR pages).</li>
         </ul>
