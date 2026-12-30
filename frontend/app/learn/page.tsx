@@ -1006,7 +1006,8 @@ export default function LearnPage() {
               </label>
             )}
 
-            {state.traversal && (
+            {/* A guest meets a problem first; the choice of topics follows it below. */}
+            {state.traversal && !guest && (
               <TraversalMap
                 traversal={state.traversal}
                 openings={state.traversal.openings ?? []}
@@ -1224,6 +1225,14 @@ export default function LearnPage() {
               onTaskChange={setCurrentTask}
               focusTaskId={focusTaskId}
             />
+
+            {state.traversal && guest && (
+              <TraversalMap
+                traversal={state.traversal}
+                openings={state.traversal.openings ?? []}
+                onChanged={load}
+              />
+            )}
 
             {/* The walk, offered from the problem — the direction `convertsTo`
                 does not cover.

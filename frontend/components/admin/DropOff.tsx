@@ -42,13 +42,13 @@ export default function DropOff() {
           {worst > 0 && lost[worst] > 0 && (
             <p className="mb-4 text-sm">The biggest loss: <strong>{lost[worst]} of {data.steps[worst - 1].visitors}</strong> stopped after “{data.steps[worst - 1].name}”.</p>
           )}
-          <table className="w-full text-sm">
+          <table className="w-full table-fixed text-sm">
             <thead className="text-left text-xs text-gray-500 dark:text-gray-400">
-              <tr><th className="pb-2 font-medium">Step</th><th className="pb-2 font-medium">Visitors</th><th className="hidden pb-2 text-right font-medium sm:table-cell">Of all</th><th className="pb-2 text-right font-medium">Of the step before</th></tr>
+              <tr><th className="w-28 pb-2 font-medium sm:w-52">Step</th><th className="pb-2 font-medium">Visitors</th><th className="hidden w-20 pb-2 text-right font-medium sm:table-cell">Of all</th><th className="w-16 pb-2 text-right font-medium sm:w-36"><span className="sm:hidden">Went on</span><span className="hidden sm:inline">Of the step before</span></th></tr>
             </thead>
             <tbody>{data.steps.map((s, i) => (
               <tr key={s.id} title={`${s.name}: ${s.visitors} of ${top}${i ? `, ${lost[i]} stopped before this` : ''}`} className="hover:bg-gray-50 dark:hover:bg-gray-700/40">
-                <td className="w-32 py-1.5 pr-3 sm:w-52">{s.name}</td>
+                <td className="py-1.5 pr-3">{s.name}</td>
                 <td className="py-1.5"><span className="flex items-center gap-2">
                   <span className="h-5 rounded-r bg-[#257de0]" style={{ width: `calc((100% - 3rem) * ${s.visitors / top})`, minWidth: s.visitors ? 3 : 0 }} />
                   <span className="tabular-nums">{s.visitors}</span>
