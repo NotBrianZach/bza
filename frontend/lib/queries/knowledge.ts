@@ -13,6 +13,9 @@ const fail = (what: string, error: { message: string } | null) => {
   if (error) throw new Error(error.message || what)
 }
 
+/** The ids go in the address, which has a longest length. */
+const hundreds = (ids: string[]) => Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) => ids.slice(i * 100, i * 100 + 100))
+
 async function call<T>(url: string, method = 'GET', body?: object): Promise<T> {
   const res = await authedFetch(url, {
     method, ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
@@ -98,15 +101,19 @@ export const knowledgeQueries = {
     fail('Could not take that back', error)
   },
   async reject(ids: string[], reason: string | null) {
-    const { error } = await supabase.from('knowledge_proposals')
-      .update({ status: 'rejected', reject_reason: reason, reviewed_at: new Date().toISOString() })
-      .in('id', ids).neq('status', 'accepted')
-    fail('Could not save that', error)
+    for (const some of hundreds(ids)) {
+      const { error } = await supabase.from('knowledge_proposals')
+        .update({ status: 'rejected', reject_reason: reason, reviewed_at: new Date().toISOString() })
+        .in('id', some).neq('status', 'accepted')
+      fail('Could not save that', error)
+    }
   },
   async restore(ids: string[]) {
-    const { error } = await supabase.from('knowledge_proposals')
-      .update({ status: 'pending', reject_reason: null, reviewed_at: null }).in('id', ids).eq('status', 'rejected')
-    fail('Could not save that', error)
+    for (const some of hundreds(ids)) {
+      const { error } = await supabase.from('knowledge_proposals')
+        .update({ status: 'pending', reject_reason: null, reviewed_at: null }).in('id', some).eq('status', 'rejected')
+      fail('Could not save that', error)
+    }
   },
   async edit(id: string, payload: ProposalPayload, operation: Operation) {
     const { error } = await supabase.from('knowledge_proposals')

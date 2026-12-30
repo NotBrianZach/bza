@@ -246,6 +246,16 @@ try {
     assert.deepEqual(ids(['b']), ['a', 'c2'])
     assert.deepEqual(ids(['c1'], ['old']), ['a', 'b', 'c2', 'c3'])
   })
+  test('turning down what is unticked takes the connections that needed it, and nothing else', () => {
+    const f = (i, section, from, to) => ({ id: i, ingestion: 'g', section, payload: { predicate: 'supports', from, to } })
+    const found = [f('a', 'new'), f('b', 'new'), f('p', 'practice'), f('ab', 'connection', { proposal: 'a' }, { proposal: 'b' }), f('ae', 'connection', { proposal: 'a' }, { entity: 'e' })]
+    const ids = off => L.toRefuse(found, new Set(off)).map(x => x.id)
+    assert.deepEqual(ids([]), [])
+    assert.deepEqual(ids(['b']), ['b', 'ab'])
+    assert.deepEqual(ids(['ae', 'p']), ['ae'])
+    // Never both kept and turned down.
+    for (const off of [[], ['a'], ['b', 'ae'], ['ab']]) assert.ok(!L.toKeep(found, new Set(off), new Set()).some(k => ids(off).includes(k.id)))
+  })
   test('the drawing keeps what the reader drew, fits, and does not move', () => {
     const nodes = new Map([...Array(200)].map((_, i) => [`n${i}`, { id: `n${i}`, title: `T${i}`, book: i === 0 }]))
     const edges = [...Array(198)].map((_, i) => ({ id: `s${i}`, from: 'n0', to: `n${i + 1}`, predicate: 'mentions', own: false }))

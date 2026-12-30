@@ -14,7 +14,7 @@ let passed = 0, failed = 0
 const test = (name, fn) => { try { fn(); passed++ } catch (e) { failed++; console.error(`✗ ${name}\n  ${e.message}`) } }
 try {
   execFileSync(process.execPath, [join(ROOT, 'node_modules/typescript/bin/tsc'), '--outDir', dir, '--rootDir', join(ROOT, 'lib'), '--module', 'commonjs',
-    '--target', 'es2020', '--strict', '--skipLibCheck', ...['paging.ts', 'outline.ts', 'exercise/log.ts'].map(f => join(ROOT, 'lib', f))], { cwd: ROOT, stdio: 'inherit' })
+    '--target', 'es2020', '--strict', '--skipLibCheck', ...['paging.ts', 'outline.ts', 'picks.ts', 'exercise/log.ts'].map(f => join(ROOT, 'lib', f))], { cwd: ROOT, stdio: 'inherit' })
   const need = createRequire(import.meta.url)
   const { pageOf, pageNumbers } = need(join(dir, 'paging.js'))
   const { outline } = need(join(dir, 'outline.js'))
@@ -52,6 +52,16 @@ try {
   })
   test('two different connections between the same two are both kept', () => {
     assert.equal(outline(['a', 'b'], [{ parent: 'a', child: 'b', word: 'supports' }, { parent: 'a', child: 'b', word: 'refines' }]).children.get('a').length, 2)
+  })
+
+  const { between, stateOf, matches } = need(join(dir, 'picks.js'))
+  test('a range runs either way, and is one thing when its start is not shown', () => {
+    const s = ['a', 'b', 'c', 'd']
+    assert.deepEqual(between(s, 'b', 'd'), ['b', 'c', 'd'])
+    assert.deepEqual(between(s, 'd', 'b'), ['b', 'c', 'd'])
+    assert.deepEqual([between(s, null, 'c'), between(s, 'gone', 'c'), between(s, 'a', 'gone')], [['c'], ['c'], []])
+    assert.deepEqual([['a'], ['a', 'x'], ['x']].map(l => stateOf(l, i => i === 'a')), ['all', 'some', 'none'])
+    assert.ok(matches('mean limit', 'Limits', undefined, 'what they mean') && !matches('mean zebra', 'Limits mean'))
   })
 
   const e = (day, minutes, more) => ({ id: `${day}${minutes}`, day, activity: 'Run', minutes, ...more })

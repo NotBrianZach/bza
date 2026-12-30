@@ -21,6 +21,12 @@ export function toKeep(found: Found[], off: Set<string>, held: Set<string>): Fou
   return [...ideas, ...found.filter(f => f.section === 'connection' && !off.has(f.id) && there(f.payload.from) && there(f.payload.to))]
 }
 
+/** What to turn down when what is unticked is not wanted: that, and any connection that needs it. */
+export function toRefuse(found: Found[], off: Set<string>): Found[] {
+  const gone = (e: ProposalPayload['from']) => !!e && 'proposal' in e && off.has(e.proposal)
+  return found.filter(f => f.section !== 'practice' && (off.has(f.id) || (f.section === 'connection' && (gone(f.payload.from) || gone(f.payload.to)))))
+}
+
 export interface DrawnNode { id: string; title: string; book: boolean }
 export interface DrawnEdge { id: string; from: string; to: string; predicate: string; own: boolean }
 export const MOST_DRAWN = 50

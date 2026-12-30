@@ -65,6 +65,8 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
   const [status, setStatus] = useState<{ start: number; text: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  /** The last lot rejected together, to put back together. */
+  const [refused, setRefused] = useState<string[]>([])
   const shown = useRef<number | null>(null)
   shown.current = start
 
@@ -88,7 +90,7 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
   }, [bookId, start])
 
   useEffect(() => {
-    setLoading(true); setError(null); setIngestion(null); setProposals([])
+    setLoading(true); setError(null); setIngestion(null); setProposals([]); setRefused([])
     void load()
   }, [load])
 
@@ -140,6 +142,12 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
       const concept = p.payload.target?.entity ? conceptOf(p) : undefined
       return concept ? [{ proposal: p.id, concept }] : []
     }))
+  })
+
+  const refuse = (ps: Proposal[]) => act(async () => {
+    const ids = ps.map(p => p.id)
+    await knowledgeQueries.reject(ids, null)
+    setRefused(ids)
   })
 
   if (!section) {
@@ -199,6 +207,12 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
               {easy.length > 1 && (
                 <button disabled={busy} onClick={() => accept(easy)} className={`${small} bg-blue-600 text-white hover:bg-blue-700`}>Accept {easy.length === pending.length ? 'all ' : ''}{easy.length}</button>
               )}
+              {pending.length > 1 && <button disabled={busy} onClick={() => void refuse(pending)} className={quiet}><X size={12} /> Reject {kept.length ? 'the other' : 'all'} {pending.length}</button>}
+              {refused.length > 0 && (
+                <button disabled={busy} onClick={() => act(async () => { await knowledgeQueries.restore(refused); setRefused([]) })} className={quiet}>
+                  <RotateCcw size={12} /> Put back the {refused.length} rejected
+                </button>
+              )}
               {kept.length > 1 && (
                 <button disabled={busy} onClick={() => act(() => knowledgeQueries.undo(kept.map(p => p.id)))} className={quiet}>
                   <RotateCcw size={12} /> Take back all {kept.length}
@@ -210,15 +224,22 @@ export default function IdeasPanel({ bookId, bookTitle, sections, currentPage, o
           {proposals.length > 0 && SECTIONS.map(s => {
             const mine = proposals.filter(p => p.section === s.id)
             const links = s.id === 'practice' ? proposals.filter(p => p.payload.href && p.status !== 'rejected') : []
-            const open = mine.filter(p => p.status === 'pending' && !blocked(p) && !undecided(p))
+            const waiting = mine.filter(p => p.status === 'pending' && !blocked(p))
+            const open = waiting.filter(p => !undecided(p))
             return (
               <section key={s.id} aria-label={s.title}>
                 <div className="flex items-baseline gap-2">
                   <h4 className="text-sm font-semibold">{s.title}</h4>
                   {mine.length > 0 && <span className="text-xs text-gray-400">{mine.length}</span>}
+                  <span className="ml-auto" />
                   {open.length > 1 && (
-                    <button disabled={busy} onClick={() => accept(open)} className="ml-auto text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50">
+                    <button disabled={busy} onClick={() => accept(open)} className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50">
                       Accept these {open.length}
+                    </button>
+                  )}
+                  {waiting.length > 1 && (
+                    <button disabled={busy} onClick={() => void refuse(waiting)} className="text-xs text-gray-600 dark:text-gray-300 hover:underline disabled:opacity-50">
+                      Reject these {waiting.length}
                     </button>
                   )}
                 </div>
