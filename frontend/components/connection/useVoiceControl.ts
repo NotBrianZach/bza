@@ -119,6 +119,8 @@ function makeEarcon(): (kind: 'ok' | 'no') => void {
 const SETTLE_MS = 900
 
 export interface VoiceHandlers {
+  /** Only consume exact commands while a guided workout is active. */
+  onWorkout?: (line: string) => boolean
   /** Act on a parsed command. Returns a line to speak, or null to say nothing. */
   onIntent: (intent: VoiceIntent) => string | null | Promise<string | null>
   /** The last answer in full, for "say that again". */
@@ -366,6 +368,11 @@ export function useVoiceControl(
       return
     }
 
+    if (!ctx.audioPlaying && ctx.stage === 'idle' && handlersRef.current.onWorkout?.(utterance)) {
+      setLastResult(utterance)
+      earcon.current('ok')
+      return
+    }
     const intent = parseVoice(utterance, ctx)
     if (!intent) {
       // Deliberately quiet. The microphone is open while the player talks to the
