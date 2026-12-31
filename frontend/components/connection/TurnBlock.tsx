@@ -14,6 +14,7 @@ import { isStationTurn, STATION_TURN_LINE } from '@/lib/connection/station'
 import type { ConnectionClaim, ConnectionTurn } from '@/lib/connection/types'
 import type { OfferingPlayer } from './useOfferingPlayer'
 import OfferingCard from './OfferingCard'
+import Workout from './Workout'
 import DiscussPanel from './DiscussPanel'
 import PuzzleBlock, { isPuzzleTurn } from './PuzzleBlock'
 import { useSelectionIn } from './useSelectionIn'
@@ -191,6 +192,8 @@ export default function TurnBlock({
     )
   }
 
+  const physical = [move, turn.reply_offering].find(o =>
+    o && ['gesture', 'movement', 'stretch', 'exercise'].includes(o.medium))
   const crossed = turn.reply_offering && turn.reply_offering.medium !== move.medium
   const linked = turn.link_turn_id ? graph.nodes.get(turn.link_turn_id)?.turn ?? null : null
 
@@ -316,6 +319,8 @@ export default function TurnBlock({
           </p>
         </div>
       )}
+
+      {physical && <Workout key={turn.id} turn={turn.id} label={physical.title} />}
 
       {turn.narration && (
         <p className="text-sm text-gray-800 dark:text-gray-200 leading-relaxed pl-1">{turn.narration}</p>
