@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { getUserFromToken, checkConvertQuota, checkQuota, logUsage } from '@/lib/apiQuota'
+import { getUserFromToken, checkConvertQuota, checkQuota } from '@/lib/apiQuota'
+import { logUnitCall } from '@/lib/apiCost'
 import { serverData } from '@/lib/supabaseSchema'
 
 /**
@@ -47,7 +48,7 @@ export async function POST(req: NextRequest) {
 
   // Counted before it starts, and in api_usage, which the reader cannot edit.
   // convert_jobs they can.
-  await logUsage(userId, 0, { model: 'convert', endpoint: 'convert', provider: 'cloud-run' }, { costBasis: 'unmetered', units: 1 })
+  await logUnitCall(userId, 'conversion', 1, { model: 'convert', endpoint: 'convert', provider: 'cloud-run' })
 
   // Forward to Cloud Run — starts background job
   const res = await fetch(`${workerUrl.replace(/\/$/, '')}/convert`, {

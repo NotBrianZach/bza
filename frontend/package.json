@@ -52,7 +52,7 @@
     "test:talks": "node tests/talks.mjs",
     "test:plan-limits": "node tests/plan-limits.mjs",
     "test:timers": "node tests/timers.mjs",
-    "test:limits": "node tests/hard-limits.mjs",
+    "test:limits": "node tests/hard-limits.mjs && node tests/billing-no-estimates.mjs",
     "test:visitors": "node tests/visitors.mjs"
   },
   "dependencies": {

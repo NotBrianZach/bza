@@ -224,6 +224,8 @@ export const UNIT_PRICE_VARS = {
    * be applied to rows already booked at zero.
    */
   ttsCharacter: 'TTS_CHARACTER_USD',
+  /** One book our own server converts. No price: it is here to be counted, see checkConvertQuota. */
+  conversion: 'CONVERSION_USD',
 } as const
 
 /** What Jina says an answer used. Null when it did not say. */

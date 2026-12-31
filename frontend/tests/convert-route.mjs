@@ -38,8 +38,8 @@ const stubs = {
     getUserFromToken: async h => ({ 'Bearer alice-token': 'alice', 'Bearer bob-token': 'bob' })[h] ?? null,
     checkQuota: async () => quota,
     checkConvertQuota: async () => used,
-    logUsage: async (who, _cost, what) => { if (who === 'alice' && what.endpoint === 'convert') counted++ },
   },
+  '@/lib/apiCost': { logUnitCall: async (who, _kind, n, what) => { if (who === 'alice' && what.endpoint === 'convert') counted += n } },
 }
 process.env.WORKER_URL = 'https://worker.test'
 process.env.WORKER_SECRET = 's'
