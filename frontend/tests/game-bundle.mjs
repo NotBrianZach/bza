@@ -91,10 +91,12 @@ for (const slug of slugs) {
   })
 }
 
+/** Organum is a studio with no save slots to choose from, so it opens straight in. */
+const NO_SLOTS = ['organum']
 console.log('start screen')
-await check('every hosted game opens on the same start screen', () => {
+await check('every hosted game with save slots opens on the same start screen', () => {
   for (const file of ['startscreen.js', 'startscreen.css']) {
-    const copies = slugs.map(s => readFileSync(join(GAMES, s, 'play', file), 'utf8'))
+    const copies = slugs.filter(s => !NO_SLOTS.includes(s)).map(s => readFileSync(join(GAMES, s, 'play', file), 'utf8'))
     assert(copies.every(c => c === copies[0]), `${file} differs between games; copy the newer one to all of them and to their own repositories`)
   }
 })

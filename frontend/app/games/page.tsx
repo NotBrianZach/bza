@@ -72,7 +72,9 @@ export default function GamesPage() {
         <h1 className="mt-6">Math games</h1>
         <p>
           Games about mathematics rather than decorated with it. RPG mode keeps your journey in your
-          account, so it needs you signed in. The others need no account or install. Organum saves compositions in this browser and exports editable files. Sequencebreaker and The Manifold can also sync saves to your account. Separate from <Link href="/play">/play</Link>, which is the connection-games
+          account, so it needs you signed in. The others need no account or install, and save in this browser. When you are signed in,
+          Sequencebreaker and The Manifold save in your account too. Organum’s compositions can be
+          downloaded as files to move them. Separate from <Link href="/play">/play</Link>, which is the connection-games
           engine and part of the product proper.
         </p>
 
