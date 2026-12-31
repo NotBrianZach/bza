@@ -37,21 +37,7 @@ import { AUTO_COVER_KEY, autoCoverEnabled } from '@/lib/queries/images'
 
 type SectionId = 'streaks' | 'revisit' | 'diveback' | 'games' | 'hostedgames' | 'practice' | 'books' | 'feeds' | 'suggested' | 'classics' | 'meet' | 'exercise'
 
-/**
- * Read, Play, Learn — the three things this app does.
- *
- * The bands exist because the flat section list buried two of them. Five of the
- * seven sections are reading, so Play (one strip) and Learn (one strip) read as
- * afterthoughts between library shelves, and /learn had no entry point at all
- * until yesterday.
- *
- * Order is fixed rather than user-reorderable. Sections still move and hide
- * freely WITHIN a band — the arrows operate on the flat list and the bands
- * partition it, so a section's position inside its own band is whatever the user
- * chose. Letting the bands themselves reorder would mean a second ordering
- * concept for three items, and the Customize panel already labels which band
- * each section belongs to, which is the part that was actually confusing.
- */
+// Keep the four stored ids. Learn is the second view within Play.
 type GroupId = 'read' | 'play' | 'learn' | 'connect'
 const GROUPS: {
   id: GroupId
@@ -74,7 +60,7 @@ const GROUPS: {
 }[] = [
   {
     id: 'read', label: 'Read',
-    blurb: 'your library, your feeds, and whatever is due to revisit',
+    blurb: 'Your library, feeds and reading list.',
     // No "Library" link: the library is this page, and the band renders it
     // directly below. It used to point at /dashboard, which held an earlier,
     // smaller version of what is here now.
@@ -89,28 +75,8 @@ const GROUPS: {
   },
   {
     id: 'play', label: 'Play',
-    /*
-     * Was "answer a song with a painting, a painting with a passage".
-     *
-     * That line described the connection engine, and when the engine was the
-     * only thing in the band it was the right line — it named the single most
-     * surprising thing a reader could do here. The band holds two kinds of
-     * game now: the engine, and the standalone games under it that open on a
-     * scene of their own and share nothing with the engine but a band. A
-     * blurb naming only the first says the second is not here.
-     *
-     * So it names the two things you come to a game for rather than the one
-     * mechanic — explore (the engine, where nobody is keeping score) or
-     * practise (the standalone games, which do). The lost specificity is not
-     * lost: the engine's own section still opens on an example chain, which
-     * SHOWS the song-and-painting move instead of claiming it.
-     */
-    blurb: 'games to explore or practice',
-    // No links of its own. "Browse games" was here, above both sections, and
-    // /play only holds connection games — so it now sits inside that section
-    // (ConnectionGamesSection), where it cannot be read as covering the maths
-    // games too.
-    links: [],
+    blurb: 'Explore mathematical ideas through games, or switch to guided practice.',
+    links: [{ label: 'Browse math games', href: '/games' }],
     empty: 'No games in progress.',
   },
   {
@@ -129,7 +95,7 @@ const GROUPS: {
      * of claimed: MathPracticeSection names the 3/2-and-1.5 case, and the
      * verifier itself states its method on every ruling.
      */
-    blurb: 'navigate through topics by working problems',
+    blurb: 'Practice a skill, ask the tutor or explore the concept map.',
     links: [
       { label: 'Practice', href: '/learn' },
       /*
@@ -164,41 +130,14 @@ const GROUPS: {
     empty: 'Nothing due right now.',
   },
   {
-    id: 'connect', label: 'Socialize',
-    blurb: 'find a fair place to meet, and keep track of your exercise',
-    /*
-     * The first band that is about more than one person.
-     *
-     * THE ID STAYS `connect` while the label reads "Socialize", and that is
-     * deliberate rather than an oversight. BAND_KEY and COLLAPSED_KEY store
-     * ids, so renaming the id would read as "band nobody has opened" to
-     * everybody whose localStorage predates the rename — a label change is
-     * not worth resetting somebody's home layout over. The route is still
-     * /connect for the same reason.
-     *
-     * Read, Play and Learn are all somebody alone with a text. This one is a
-     * group deciding something together, and the hard part is not
-     * understanding anything — it is that "the midpoint" has three different
-     * answers depending on what the group means by fair, and somebody has to
-     * choose between them.
-     */
-    links: [{ label: 'Meeting planner', href: '/connect' }, { label: 'Exercise', href: '/connect/exercise' }],
-    empty: 'Nothing planned.',
+    id: 'connect', label: 'Connect',
+    blurb: 'Answer a song with a painting, a passage or a movement.',
+    links: [{ label: 'All connection games', href: '/play' }, { label: 'My map', href: '/knowledge' }],
+    empty: 'Use Customize to show your games, exercise log or meeting planner.',
   },
 ]
 const BAND_KEY = 'bza-home-band'
-/**
- * Which sections inside an open band are shut.
- *
- * A LIST OF THE SHUT ONES, not of the open ones, and that is the whole reason
- * no migration is needed: an absent key and an empty list both mean "everything
- * open", which is the behaviour this page had before sections could collapse.
- * Storing the open ones instead would make a first visit — and anybody whose
- * localStorage predates this — read as every section collapsed.
- *
- * It is also why a section id arriving later needs no handling: an id nobody has
- * shut is not in the list, so a twelfth section appears open.
- */
+// An explicit empty list still means everything is open.
 const COLLAPSED_KEY = 'bza-home-collapsed'
 const SECTION_GROUP: Record<SectionId, GroupId> = {
   revisit: 'read',
@@ -211,11 +150,7 @@ const SECTION_GROUP: Record<SectionId, GroupId> = {
   streaks: 'read',
   books: 'read',
   classics: 'read',
-  games: 'play',
-  // Same band as the connection games, directly under them. They are a
-  // different kind of thing — no offering, no session, no ruling — but "Play"
-  // is still the honest band for them, and splitting the band would say they
-  // are a different *activity* rather than a differently-built one.
+  games: 'connect',
   hostedgames: 'play',
   practice: 'learn',
   meet: 'connect',
@@ -232,28 +167,13 @@ const DEFAULT_SECTIONS: SectionConfig[] = [
   // under the AI prompts section. It never did, and /dashboard never passed the
   // custom prompt through — so that setting has been inert. It works here.
   { id: 'diveback', label: 'Dive Back In', visible: true },
-  // Connection games were a pill in the header, which is where features go to be
-  // ignored. High on the page, but below the spaced-repetition prompt — that is the
-  // one thing a returning reader came here to act on.
   { id: 'games', label: 'Connection Games', visible: true },
-  // DIRECTLY BELOW the connection games, which is the whole placement brief.
-  // A returning player's active games are the thing they came back for, so
-  // these sit under them rather than competing with them — and under rather
-  // than inside, because a hosted game shares nothing with the engine above it
-  // but a band.
-  //
-  // THE STORED-LAYOUT CAVEAT, same as `practice` and `meet` below:
-  // getHomeLayout() sorts ids it has never seen to the END, so anyone who has
-  // previously customised their home layout gets this appended at the bottom
-  // instead of here, and can drag it up. That is the deliberate trade the two
-  // sections after this one already made — no migration, and nobody has to
-  // clear localStorage to keep the order they chose.
   { id: 'hostedgames', label: 'Math Games', visible: true },
   // After games, before feeds. getHomeLayout() sorts ids it has never seen to
   // the end, so anyone with a stored layout gets this appended rather than
   // losing their order — no migration, and nobody has to clear localStorage.
   { id: 'practice', label: 'Maths Practice', visible: true },
-  // Socialize's two. getHomeLayout() sorts ids it has never
+  // Connect tools. getHomeLayout() sorts ids it has never
   // seen to the END, so everybody with a stored layout gets this appended
   // rather than losing their order — no migration, nobody clears anything.
   { id: 'meet', label: 'Meet Halfway', visible: true },
@@ -492,10 +412,15 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
       // a choice and has to survive a reload. Removing the key would make the
       // two indistinguishable and quietly re-open Read every visit.
       if (b === 'none') setOpenBand(null)
-      else if (b === 'read' || b === 'play' || b === 'learn') setOpenBand(b)
+      else if (b === 'read' || b === 'play' || b === 'learn' || b === 'connect') setOpenBand(b)
     } catch {}
     try {
       const c = localStorage.getItem(COLLAPSED_KEY)
+      if (!c && !localStorage.getItem(LAYOUT_KEY) && !localStorage.getItem(BAND_KEY)) {
+        const quiet: SectionId[] = ['feeds', 'suggested', 'streaks', 'classics', 'revisit', 'diveback', 'meet', 'exercise']
+        setCollapsedSections(quiet)
+        localStorage.setItem(COLLAPSED_KEY, JSON.stringify(quiet))
+      }
       // Filtered against the ids this build knows, so a renamed or retired
       // section cannot leave a dead id in the list holding nothing shut.
       if (c) {
@@ -722,7 +647,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
         <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
           <div className="container mx-auto px-4 py-4">
             <div className="flex items-center justify-between">
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">My Library</h1>
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{openBand === 'read' ? 'My Library' : 'AI Read Along'}</h1>
               <div className="w-40 h-9 bg-gray-100 dark:bg-gray-700 rounded animate-pulse" />
             </div>
           </div>
@@ -753,6 +678,16 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
 
   /** No account and nothing added yet: shown what this is before being shown a library. */
   const newcomer = isAuthenticated === false && books.length === 0
+
+  const lastRead = sections.some(s => s.id === 'books' && s.visible)
+    ? books.filter(b => b.last_read_at && !b.deleted_at)
+      .sort((a, b) => Date.parse(b.last_read_at!) - Date.parse(a.last_read_at!))[0]
+    : undefined
+  const chooseBand = (next: GroupId | null) => {
+    setOpenBand(next)
+    try { localStorage.setItem(BAND_KEY, next ?? 'none') } catch {}
+  }
+  const primary = openBand === 'learn' ? 'play' : openBand
 
   // Per-section renderer. Lifted out of the inline sections.map it used to
   // live in so the Read/Play/Learn bands can each call it and decide, from
@@ -820,22 +755,6 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
             return (
               <div key="revisit" className="mb-8">
                 <div className="flex gap-3 overflow-x-auto pb-1">
-                  {/* Jump to last read — most recently read book */}
-                  {(() => {
-                    const lastRead = [...books].filter(b => b.last_read_at).sort((a, b) => new Date(b.last_read_at!).getTime() - new Date(a.last_read_at!).getTime())[0]
-                    if (!lastRead) return null
-                    return (
-                      <Link
-                        key="jump-last-read"
-                        href={`/books/${lastRead.id}`}
-                        className="flex-shrink-0 flex flex-col justify-center items-start w-52 bg-white dark:bg-gray-800 border border-indigo-200 dark:border-indigo-800/50 rounded-xl p-3 hover:bg-indigo-50/50 dark:hover:bg-indigo-900/20 transition-colors"
-                      >
-                        <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-300 mb-1">Jump to last read</p>
-                        <p className="text-base font-semibold text-gray-800 dark:text-gray-100 line-clamp-2 leading-snug">{lastRead.title}</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{timeAgo(new Date(lastRead.last_read_at!))}</p>
-                      </Link>
-                    )
-                  })()}
                   {dueBooks.slice(0, 8).map(book => (
                     <div key={book.id} className="flex-shrink-0 w-52 bg-white dark:bg-gray-800 border border-amber-200 dark:border-amber-800/50 rounded-xl overflow-hidden group">
                       <Link
@@ -902,30 +821,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                       </>
                     ) : (
                       <>
-                        <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-2">Welcome to your Library</h2>
-                        <p className="text-gray-500 dark:text-gray-400 mb-6">Add your first book, article, or PDF to get started.</p>
-                        <Link href="/upload" className="btn btn-primary inline-flex mb-8">
-                          <Plus size={20} className="mr-2 flex-shrink-0" />Add Your First Text
-                        </Link>
-                        <div className="text-left space-y-4">
-                          <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">What you can do</p>
-                          {[
-                            { icon: '📖', title: 'Read with AI', desc: 'Chat about any page, get explanations, create flashcards' },
-                            { icon: '📝', title: 'Problem Sets', desc: 'Extract exercises from textbooks, work through them with hints' },
-                            { icon: '🎭', title: 'AI Personas', desc: 'Choose a librarian personality — Sensei, Rival, Professor, and more' },
-                            { icon: '🔊', title: 'Listen', desc: 'Convert any text to audiobook with AI narration' },
-                            { icon: '🌐', title: 'Translate', desc: 'Translate entire books or read side-by-side with the original' },
-                            { icon: '🧠', title: 'Flashcards', desc: 'Auto-generated flashcards with spaced-repetition review' },
-                          ].map(f => (
-                            <div key={f.title} className="flex items-start gap-3">
-                              <span className="text-xl flex-shrink-0">{f.icon}</span>
-                              <div>
-                                <p className="text-sm font-medium text-gray-800 dark:text-gray-200">{f.title}</p>
-                                <p className="text-xs text-gray-500 dark:text-gray-400">{f.desc}</p>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
+                        <p className="text-gray-600 dark:text-gray-300">Your books will appear here when you add a text.</p>
                       </>
                     )}
                   </div>
@@ -1159,7 +1055,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
         <div className="container mx-auto px-4 py-4">
           <div className={`flex items-center justify-between flex-wrap gap-3 ${newcomer ? '' : 'mb-3'}`}>
             {newcomer ? <p className="text-xl font-bold text-gray-900 dark:text-gray-100">AI Read Along</p>
-              : <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">My Library</h1>}
+              : <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{openBand === 'read' ? 'My Library' : 'AI Read Along'}</h1>}
 
 
             <div className="flex items-center gap-2 sm:gap-3">
@@ -1287,7 +1183,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
           </div>
 
           {/* Compact stat strip. Four figures about nothing, to a newcomer. */}
-          {!newcomer && <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-gray-500 dark:text-gray-400">
+          {openBand === 'read' && !newcomer && <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-gray-500 dark:text-gray-400">
             <span className="flex items-center gap-1.5">
               <BookOpen size={14} className="text-gray-400" />
               <strong className="text-gray-700 dark:text-gray-200">{books.length}</strong>
@@ -1329,7 +1225,40 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
         </div>
       </div>
 
-      {newcomer && (
+      <nav aria-label="Home activities" className="mx-auto max-w-3xl px-4 pt-5">
+        <div className="grid grid-cols-3 gap-2 rounded-2xl bg-gray-200/70 p-1.5 dark:bg-gray-800">
+          {GROUPS.filter(g => g.id !== 'learn').map(g => (
+            <button key={g.id} type="button" aria-expanded={primary === g.id}
+              onClick={() => chooseBand(primary === g.id ? null : g.id)}
+              className={`min-h-12 flex items-center justify-center gap-1.5 rounded-xl py-3 font-semibold ${primary === g.id
+                ? 'bg-indigo-700 text-white shadow-sm' : 'text-gray-700 dark:text-gray-200 hover:bg-white/50 dark:hover:bg-gray-700'}`}>
+              {g.id === 'read' ? <BookOpen size={18} /> : g.id === 'play' ? <Shuffle size={18} /> : <Users size={18} />}
+              {g.label}
+            </button>
+          ))}
+        </div>
+        {primary === 'play' && (
+          <div className="mt-3 flex flex-wrap justify-center gap-3">
+            {(['play', 'learn'] as const).map(id => (
+              <button type="button" key={id} aria-pressed={openBand === id} onClick={() => chooseBand(id)}
+                className={`tap ${openBand === id ? 'font-semibold text-indigo-700 dark:text-indigo-300' : ''}`}>
+                {id === 'play' ? 'Math games' : 'Learn & practice'}
+              </button>
+            ))}
+          </div>
+        )}
+        {openBand === 'read' && lastRead && (
+          <Link href={`/books/${lastRead.id}`} className="mt-4 flex items-center gap-4 rounded-2xl bg-indigo-950 p-5 text-white">
+            <span className="min-w-0 flex-1">
+              <span className="text-sm text-indigo-200">Continue reading · {timeAgo(new Date(lastRead.last_read_at!))}</span>
+              <strong className="block truncate text-xl">{lastRead.title}</strong>
+            </span>
+            <ArrowRight />
+          </Link>
+        )}
+      </nav>
+
+      {newcomer && openBand === 'read' && (
         <div className="border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-900">
           <div className="container mx-auto max-w-6xl px-4 py-8">
             <h1 className="max-w-3xl text-3xl font-bold text-gray-900 dark:text-gray-100 sm:text-4xl">Read with a tutor that asks you questions</h1>
@@ -1343,7 +1272,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
 
       <div className="container mx-auto px-4 py-8">
         {/* Free Tier Notice */}
-        {!isAuthenticated && !newcomer && (
+        {openBand === 'read' && !isAuthenticated && !newcomer && (
           <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <div className="flex items-start gap-3">
               <HardDrive className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
@@ -1380,10 +1309,10 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
           </div>
         )}
 
-        {isAuthenticated && books.length > 0 && <Opener key={userEmail} />}
+        {openBand === 'read' && isAuthenticated && books.length > 0 && <Opener key={userEmail} />}
 
         {/* Study / SRS badge */}
-        {isAuthenticated && dueCardCount > 0 && (
+        {openBand === 'learn' && isAuthenticated && dueCardCount > 0 && (
           <Link
             href="/quiz"
             className="mb-6 flex items-center gap-3 p-4 bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors"
@@ -1415,7 +1344,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
           * appear underneath. Nothing was dropped; there is just one place to
           * type now.
           */}
-        {(isAuthenticated || books.length > 0) && (
+        {openBand === 'read' && (isAuthenticated || books.length > 0) && (
           <div className="mb-4">
             <div className="relative max-w-xl">
               <Search size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
@@ -1640,49 +1569,8 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
           </div>
         )}
 
-        {/* Read / Play / Learn, as an accordion.
-
-            The collapsed headers ARE the chooser — three rows naming what the
-            app does, always visible, one of them open. That replaces the
-            separate card row this started as: with the headers doing the
-            choosing, cards above them said the same three things twice.
-
-            At most one open, Read by default, remembered per browser. Clicking
-            the open band collapses it, so all-collapsed is reachable: three
-            headings and nothing else is the most compact this page gets.
-
-            That state is stored as 'none' rather than by clearing the key. An
-            absent key means "never chose" and should keep the Read default,
-            while all-collapsed is a choice and has to survive a reload —
-            clearing the key would make the two indistinguishable and quietly
-            re-open Read on every visit.
-
-            UNLIKE THE EARLIER VERSION, A BAND WITH NOTHING TO SHOW STILL
-            RENDERS. When these were only groupings, an empty heading was
-            clutter and got dropped. They are navigation now, so dropping
-            "Learn" because nothing is due would remove the door to it — which
-            is the problem this whole change exists to fix. An open band with no
-            content says so in a line instead.
-
-            THAT APPLIED TO EVERY BAND BUT ONE, AND THE EXCEPTION OUTLIVED ITS
-            REASON. This line read
-            `GROUPS.filter(g => g.id !== 'learn' || isAuthenticated === true)`,
-            which hid the Learn band from every signed-out visitor — the exact
-            thing the paragraph above argues against, one line below where it
-            says it. Measured against production on 2026-12-24: three bands
-            rendered signed out, Learn was not one of them, and /learn answers
-            200 without a session. So the concept map and the tutor had no door
-            on the home page for anybody who had not signed in yet, which is
-            precisely the reader who needs one.
-
-            The band is not empty for them either. `practice` is the only
-            section in it and that section is auth-gated, but a band is its
-            links as much as its sections — Practice, Tutor, Flashcards,
-            and Concept map all render regardless, and `empty` covers the
-            rest. */}
         <div className="mb-8 space-y-3">
-          {GROUPS.map(group => {
-            const open = openBand === group.id
+          {GROUPS.filter(group => group.id === openBand).map(group => {
             /* Kept as (config, node) pairs rather than bare nodes, because each
                one now needs its own heading and the heading comes from the
                config. `renderSection` still decides whether a section has
@@ -1693,45 +1581,10 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
               .filter(s => SECTION_GROUP[s.id] === group.id)
               .map(s => ({ section: s, node: renderSection(s) }))
               .filter(r => !!r.node)
-            /* The bar is the section's ONLY heading: the sections inside Read
-               and Play carry no title of their own, so those two bands always
-               draw it, even when hiding sections leaves just one. Learn's one
-               section and Socialize's two name themselves; a bar there would
-               say the same thing twice. */
-            const perSection = group.id === 'read' || group.id === 'play' || (rendered.length > 1 && group.id !== 'connect')
+            const perSection = group.id !== 'learn'
             return (
-              <div key={group.id}>
-                <button
-                  onClick={() => {
-                    const next = open ? null : group.id
-                    setOpenBand(next)
-                    try { localStorage.setItem(BAND_KEY, next ?? 'none') } catch {}
-                  }}
-                  aria-expanded={open}
-                  className={`group w-full flex items-center gap-3 sm:gap-4 text-left p-4 rounded-xl border-2 shadow-sm transition-colors hover:border-indigo-500 dark:hover:border-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-                    open
-                      ? 'bg-indigo-50 dark:bg-gray-800 border-indigo-300 dark:border-indigo-500/60'
-                      : 'bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600'
-                  }`}
-                >
-                  {group.id === 'read' && <BookOpen size={28} className="flex-shrink-0 text-indigo-500" />}
-                  {group.id === 'play' && <Shuffle size={28} className="flex-shrink-0 text-fuchsia-500" />}
-                  {group.id === 'learn' && <Sigma size={28} className="flex-shrink-0 text-sky-500" />}
-                  {group.id === 'connect' && <Users size={28} className="flex-shrink-0 text-emerald-500" />}
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xl font-bold text-gray-900 dark:text-gray-100">{group.label}</span>
-                    <span className="block text-sm text-gray-600 dark:text-gray-300">{group.blurb}</span>
-                  </span>
-                  {/* Drawn as a button because the whole row is one, and a
-                      heading with a chevron does not say so. A span: a button
-                      cannot hold another. */}
-                  <span className="tap flex-shrink-0 px-3 sm:px-4 group-hover:border-indigo-500">
-                    {open ? 'Close' : 'Open'}
-                    <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
-                  </span>
-                </button>
-
-                {open && (
+              <section key={group.id} aria-label={group.label}>
+                {group.id !== 'read' && <p className="text-gray-600 dark:text-gray-300">{group.blurb}</p>}
                   <div className="pt-4 pb-6">
                     {/*
                       * THE TWO WAYS TO PUT SOMETHING ON THE SHELF.
@@ -1791,7 +1644,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                         compete with the heading for the same click. */}
                     {group.links.length > 0 && (
                       <div className="flex flex-wrap items-center gap-3 mb-6">
-                        {group.links.map(l => (
+                        {group.links.filter(l => l.href !== '/play' || !rendered.some(r => r.section.id === 'games' && !collapsedSections.includes('games'))).map(l => (
                           <Link
                             key={l.href + l.label}
                             href={l.href}
@@ -1839,9 +1692,14 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                         </div>
                       )
                     })}
+                    {group.id === 'learn' && (
+                      <details className="mt-5 text-sm text-gray-600 dark:text-gray-300">
+                        <summary className="cursor-pointer py-3">Labs · experimental tools</summary>
+                        <a href="/transfer-lab.html" className="tap">Transfer Lab</a>
+                      </details>
+                    )}
                   </div>
-                )}
-              </div>
+              </section>
             )
           })}
         </div>
