@@ -33,14 +33,16 @@ ok('a feed and an ordinary page still load without one', feed[1].type === 'rss' 
 const b = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || `${process.env.HOME}/.nix-profile/bin/chromium`, headless: 'new', env: { ...process.env, LD_LIBRARY_PATH: '' }, args: ['--no-sandbox', '--disable-dev-shm-usage'] })
 try {
   const p = await b.newPage(), chats = []
-  p.on('response', r => { if (r.url().endsWith('/api/library-chat')) chats.push(r.status()) })
+  p.on('response', r => { if (r.url().endsWith('/api/chat')) chats.push(r.status()) })
   await p.setViewport({ width: 1280, height: 900 })
   await p.goto(`${BASE}/`, { waitUntil: 'networkidle2', timeout: 60000 })
   const guest = () => p.evaluate(() => /auth-token/.test(document.cookie))
   ok('opening the home page makes no account', !await guest())
-  await p.evaluate(() => [...document.querySelectorAll('button')].find(x => /librarian/i.test(x.textContent + x.ariaLabel + x.title))?.click())
-  const box = await until(async () => p.$('textarea, input[placeholder*="ibrar"]'))
-  await box?.type('Answer with one word: yes'); await p.keyboard.press('Enter')
-  ok('a visitor who asks the librarian becomes a guest and is answered', !!await until(async () => chats.includes(200) && await guest(), 40000), chats)
+  await p.goto(`${BASE}/upload`, { waitUntil: 'networkidle2', timeout: 60000 })
+  await p.evaluate(() => [...document.querySelectorAll('button')].find(x => /chat/i.test(x.textContent))?.click())
+  const box = await until(() => p.$('textarea'))
+  await box.type('Answer with one word: yes'); await p.keyboard.press('Enter')
+  ok('a visitor who writes to the AI becomes a guest and is answered', !!await until(async () => chats.includes(200) && await guest(), 40000), chats)
+  ok('and only then', chats[0] === 401, chats)
 } catch (e) { ok('ran to the end', false, e.stack) } finally { await b.close() }
 done()
