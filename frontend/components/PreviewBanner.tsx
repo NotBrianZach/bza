@@ -10,7 +10,7 @@ export default function PreviewBanner() {
   useEffect(() => { setShow(siteFor(window.location.hostname) === 'preview') }, [])
   if (!show) return null
   return (
-    <div className="w-full bg-amber-400 text-amber-900 text-center text-xs font-semibold py-1 px-4 z-[9999] sticky top-0">
+    <div className="w-full bg-amber-400 text-amber-900 text-center text-xs font-semibold py-1 px-4">
       Staging {RUNNING.slice(0, 8)}: not released yet. Your account, books and payments here are the real ones.
     </div>
   )

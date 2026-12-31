@@ -185,7 +185,7 @@ export default function ProbePanel({
       // sent answer vanishing from the screen is what made the walk's first
       // version look like it had not sent anything.
       setThread(t => [...t, { said: stuck ? '' : said, reply: data as Asked }])
-      keep({ type: 'discussion', title: `${asked.anchorName} and ${asked.otherName}`, concept: target.anchorId }, [
+      keep({ type: 'discussion', title: `${asked.anchorName} and ${asked.otherName}: ${said || 'I am stuck.'}`, concept: target.anchorId }, [
         ...(thread.length ? [] : [{ who: 'other' as const, text: asked.question }]),
         { who: 'reader', text: said || 'I am stuck.' }, { who: 'other', text: (data as Asked).question },
       ])

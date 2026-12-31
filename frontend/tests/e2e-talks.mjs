@@ -81,6 +81,11 @@ try {
   await press(kept?.title ?? '?', false); await sleep(2000); await shot('tutor-talk')
   ok('and reads back in full', (await text()).includes(mark))
 
+  for (const width of [640, 768, 1024]) {
+    await p.setViewport({ width, height: 900 }); await home()
+    ok(`at ${width} wide nothing in the header runs off the side`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('button.tap')].filter(x => x.offsetParent).every(x => x.getBoundingClientRect().right <= innerWidth && x.getBoundingClientRect().left >= 0)))
+    await shot(`header-${width}`)
+  }
   await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
   await home()
   await (await p.$('button[aria-label="Menu"]')).click(); await sleep(500); await shot('phone-menu')

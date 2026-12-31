@@ -1164,7 +1164,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
 
             <div className="flex items-center gap-2 sm:gap-3">
               {/* Desktop-only buttons */}
-              <div className="hidden sm:flex items-center gap-3">
+              <div className="hidden md:flex items-center gap-3">
                 {/* The "Get Capture Extension" pill was here, shown to anyone
                     whose document carried no `data-aireadalong-ext` marker.
                     Removed because the extension is not being developed: the
@@ -1232,7 +1232,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                   and the header had no room for. See the band body below. */}
 
               {/* Mobile hamburger menu */}
-              <div className="relative sm:hidden">
+              <div className="relative md:hidden">
                 <button
                   onClick={() => setMobileMenuOpen(v => !v)}
                   aria-label="Menu"

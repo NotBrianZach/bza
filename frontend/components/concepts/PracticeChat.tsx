@@ -127,7 +127,7 @@ export default function PracticeChat({
       }
       setTurns(t => [...t, { mode, question: asked, content }])
       const button = INTENTS.find(i => i.mode === mode)!.label
-      keep({ type: 'discussion', title: conceptById(MATHEMATICS, conceptId ?? '')?.name ?? subjectName ?? 'Maths', concept: conceptId ?? undefined }, [
+      keep({ type: 'discussion', title: `${conceptById(MATHEMATICS, conceptId ?? '')?.name ?? subjectName ?? 'Maths'}: ${problem.replace(/\s+/g, ' ')}`, concept: conceptId ?? undefined }, [
         ...(told.current ? [] : [{ who: 'other' as const, text: `The problem: ${problem}` }]),
         { who: 'reader', text: asked ? `${button}: ${asked}` : button }, { who: 'other', text: content },
       ])
