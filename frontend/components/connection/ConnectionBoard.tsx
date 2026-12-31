@@ -1539,7 +1539,9 @@ export default function ConnectionBoard({
   // The effect itself lives below `useVoiceControl`, because it now reads
   // `voice.listening` and that does not exist until the hook has run.
 
-  const play = useCallback(async (draft: MoveDraft) => {
+  const play = useCallback(async (draft: MoveDraft): Promise<boolean> => {
+    // Whether the move landed, for a caller that must only offer something once.
+    let landed = false
     setPending(true)
     setError('')
     setNotice('')
@@ -1590,6 +1592,7 @@ export default function ConnectionBoard({
            reads the body first and falls back to the tuning. */
       })
       absorb(data)
+      landed = !!data.turn?.legal
       // Remembered before focus moves, and only for a turn that landed: a move
       // that was turned away established nothing to re-ask.
       if (data.turn?.legal) setLastMove({ draft, parentId: focusId })
@@ -1698,6 +1701,7 @@ export default function ConnectionBoard({
     } finally {
       setPending(false)
     }
+    return landed
   }, [
     session.mode, branch.mode, armedSwitch,
     prediction, focusId, tuning, graph, postTurn, absorb, continueAlone,

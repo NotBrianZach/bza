@@ -5,6 +5,8 @@ import { exerciseQueries } from '@/lib/queries/exercise'
 import { EMPTY, parse, type Entry, type Log } from '@/lib/exercise/log'
 
 const KEY = 'bza-exercise'
+/** Said on this page after a change, so every log open on it shows the same. */
+const CHANGED = 'bza:exercise-log'
 const stored = (): Log | null => { try { return parse(localStorage.getItem(KEY)) } catch { return null } }
 
 /** In place of the one with its id, or after the rest. */
@@ -51,9 +53,11 @@ export function useLog() {
     const heard = (e: StorageEvent) => { if (e.key === KEY || e.key === null) void read() }
     // Coming back to it, perhaps after adding something on a phone.
     const seen = () => { if (document.visibilityState === 'visible') void read() }
+    const beside = (e: Event) => { if ((e as CustomEvent).detail !== user) void read() }
     window.addEventListener('storage', heard)
+    window.addEventListener(CHANGED, beside)
     document.addEventListener('visibilitychange', seen)
-    return () => { window.removeEventListener('storage', heard); document.removeEventListener('visibilitychange', seen) }
+    return () => { window.removeEventListener('storage', heard); window.removeEventListener(CHANGED, beside); document.removeEventListener('visibilitychange', seen) }
   }, [read])
 
   const change = async (how: (log: Log) => Log, send: (user: string) => Promise<void>): Promise<boolean> => {
@@ -69,6 +73,8 @@ export function useLog() {
         setLog(next)
       }
       setFailed('')
+      // This hook's own ref says who spoke: it has the change already.
+      window.dispatchEvent(new CustomEvent(CHANGED, { detail: user }))
       return true
     } catch {
       setFailed(user.current ? 'That was not saved. Check your connection and try again.' : 'This browser would not save that.')

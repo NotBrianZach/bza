@@ -15,7 +15,8 @@ type Props = {
   busy: boolean
   voice: VoiceControl
   command: MutableRefObject<((line: string) => boolean) | null>
-  play: (move: MoveDraft) => Promise<void>
+  /** Whether the turn landed, so one that did not can be tried again. */
+  play: (move: MoveDraft) => Promise<boolean>
 }
 type Phase = 'setup' | 'warm' | 'move' | 'rest' | 'cool' | 'summary'
 const button = 'tap min-h-[44px] px-3 disabled:opacity-40'
@@ -147,19 +148,20 @@ function Session({ enabled, medium, target, focus, busy, voice, command, play, c
     return () => { command.current = null }
   })
 
-  function offer() {
+  async function offer() {
     if (!medium || offered || busy || !confirmed || source.focus !== focus || !enabled) return
     setOffered(true)
-    void play({
+    const landed = await play({
       medium, composed: { title: move.title, steps: [move.cue], intent: 'shown' },
       framing: move.link + (source.target ? ' in response to ' + source.target.slice(0, 90) : '') + '.',
     })
+    if (!landed) setOffered(false)
   }
 
   return (
     <section aria-label="Guided workout" className="my-4 rounded-2xl border border-teal-500/50 bg-teal-50 p-4 text-slate-900 dark:bg-slate-900 dark:text-slate-100 sm:p-6">
       <div className="flex items-center justify-between gap-3">
-        <strong>Embodiment · {setup.minutes + extra * 2} min</strong>
+        <strong>Guided workout · {setup.minutes + extra * 2} min</strong>
         {active ? <button type="button" className={button} onClick={() => { if (cues) voice.hush(); begin('summary', 0) }}>End workout</button>
           : <button type="button" className={button} onClick={close}>Close</button>}
       </div>
@@ -197,7 +199,7 @@ function Session({ enabled, medium, target, focus, busy, voice, command, play, c
             </p>
           )}
           <div className="my-3 flex flex-wrap gap-2">
-            {seconds > 0 && <button type="button" className={primary} onClick={() => pause(!paused)}>{paused ? 'Resume' : 'Pause'}</button>}
+            {(seconds > 0 || paused) && <button type="button" className={primary} onClick={() => pause(!paused)}>{paused ? 'Resume' : 'Pause'}</button>}
             {phase === 'move' && <>
               <button type="button" className={button} onClick={swap}>Swap this</button>
               <button type="button" className={button} onClick={easier}>Too hard · pause & reset</button>
@@ -250,7 +252,7 @@ function Results({ done }: { done: Done[] }) {
     setBusy(true)
     try {
       await save({ id, day: today, activity: 'Other', minutes: report.minutes,
-        note: ('Connections · Embodiment · ' + done.map(d => d.movement.title + ' (' + d.effort + ')').join(', ')).slice(0, 300) })
+        note: ('Connections · Guided workout · ' + done.map(d => d.movement.title + ' (' + d.effort + ')').join(', ')).slice(0, 300) })
     } finally { saving.current = false; setBusy(false) }
   }
   return (
