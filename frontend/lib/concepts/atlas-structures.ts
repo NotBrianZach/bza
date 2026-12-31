@@ -3374,9 +3374,12 @@ const ABSTRACT_ALGEBRA: MapArea = {
     'reverse are all powers of a single one, and how much harder it is to recover the exponent ' +
     'than to apply it, which is `primitive-roots`, in the same subject. And a ninth on top of it: ' +
     'what the hard direction of a power is good for in cryptography, key exchange and RSA and ' +
-    'signatures, which is `cryptographic-number-theory`, there as well. What remains mapped is ' +
-    'what rests on a SOLVED congruence, a SPLIT modulus and a REDUCED exponent: which classes ' +
-    'are squares; and, resting on less, how the primes are spread. ' +
+    'signatures, which is `cryptographic-number-theory`, there as well. And a tenth ' +
+    'beside that one: which classes are squares, and why two primes asking that about each other ' +
+    'get related answers, which is `quadratic-reciprocity`, in the same subject again. ' +
+    'Those last three rest on a SOLVED congruence, a SPLIT modulus and a REDUCED exponent. What ' +
+    'remains mapped of this half rests on less: how the primes are spread, and what complex ' +
+    'analysis says about it. ' +
     'THEN THE STRUCTURES. ' +
     'What is built ON a field, and what a group does once its subgroups are allowed to ' +
     'be special: what ' +
@@ -4819,7 +4822,7 @@ const ABSTRACT_ALGEBRA: MapArea = {
     // from number theory
     'division-algorithm', 'euclidean-algorithm', 'modular-arithmetic', 'linear-congruences',
     'chinese-remainder', 'fermat-euler', 'diophantine-equations', 'primitive-roots',
-    'cryptographic-number-theory',
+    'cryptographic-number-theory', 'quadratic-reciprocity',
     // from abstract algebra, the first two after the merge
     'polynomial-rings', 'field-extensions',
     'binary-operations',
@@ -5117,14 +5120,18 @@ const ABSTRACT_ALGEBRA: MapArea = {
      *
      * It was one of Hasspab's three anchors. armature.ts has the refill.
      */
-    {
-      id: 'quadratic-reciprocity',
-      match: /\b(quadratic (reciprocity|residue)|legendre symbol)\b/i,
-      name: 'Quadratic residues and reciprocity',
-      is: 'Which numbers are squares modulo p, and the unexpected symmetry between two primes asking about each other.',
-      needs: ['primitive-roots'],
-      terms: 'quadratic residue legendre symbol reciprocity euler criterion',
-    },
+    /*
+     * `quadratic-reciprocity` WAS HERE (2026-12-30) and is the eighth concept of
+     * `congruences-and-residues`. It had to leave: `atlasProblems` rejects a node whose id
+     * is also an authored concept. Its one `needs`, `primitive-roots`, is in that subject,
+     * so the edge is there and no `links` entry was owed. It declared no `confusedWith`,
+     * `exercises` or `encompasses`, and nothing depended on it, so it made nothing ready.
+     *
+     * IT PUT THIS AREA ON THE FIVE-NODE FLOOR. `unique-factorisation-domains` and
+     * `galois-theory` are ready and refused nowhere, and neither may leave until a person
+     * merges the area with another. It was an anchor of Hasspab, which had nothing to refill
+     * the slot with and now has two; armature.ts has that decision.
+     */
     /*
      * ── `diophantine-equations` WAS HERE AND JOINED THAT SAME SUBJECT TOO ───
      *

@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from 'react'
 import { Book, ChatMessage } from '@/types'
 import { chatQueries } from '@/lib/queries'
 import { track } from '@/lib/analytics'
-import UpgradeGate from './UpgradeGate'
 import { Loader2, MessageCircle, X } from 'lucide-react'
 import { PromptInput } from './PromptInput'
 
@@ -20,7 +19,6 @@ export default function ChatPanel({ book, isOpen, onClose }: ChatPanelProps) {
   const [inputValue, setInputValue] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [isSending, setIsSending] = useState(false)
-  const [quotaGateOpen, setQuotaGateOpen] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -101,21 +99,15 @@ export default function ChatPanel({ book, isOpen, onClose }: ChatPanelProps) {
       console.error('Error sending message:', err)
 
       const msg = String(err?.message ?? '')
-      const guestLimit = msg.includes('allowance for guests')
-      const isQuotaHit = msg.toLowerCase().includes('quota') ||
-                         msg.toLowerCase().includes('limit') ||
-                         msg.toLowerCase().includes('upgrade')
-
-      if (isQuotaHit) {
-        setQuotaGateOpen(true)
-      }
+      // Says for itself what happened and when it ends.
+      const limitHit = /allowance|quota/i.test(msg)
 
       const errorMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
         book_id: book.id,
         role: 'assistant',
-        content: guestLimit ? msg : isQuotaHit
-          ? 'You\'ve hit your AI budget for this month. Upgrade to Pro to keep chatting.'
+        content: limitHit
+          ? msg
           : 'Sorry, I encountered an error. Please try again.',
         created_at: new Date().toISOString()
       }
@@ -212,11 +204,6 @@ export default function ChatPanel({ book, isOpen, onClose }: ChatPanelProps) {
           placeholder="Ask about the book..."
         />
       </div>
-      <UpgradeGate
-        open={quotaGateOpen}
-        reason="chat_quota"
-        onClose={() => setQuotaGateOpen(false)}
-      />
     </div>
   )
 }

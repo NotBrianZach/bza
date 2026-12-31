@@ -1,6 +1,7 @@
 'use client'
 
 import { PricingConfig } from '@/types'
+import { AI_A_MONTH } from '@/lib/plans'
 
 interface PricingTableProps {
   pricing: PricingConfig[]
@@ -18,10 +19,9 @@ export default function PricingTable({ pricing }: PricingTableProps) {
           <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">Free</div>
           <div className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1">$0<span className="text-base font-normal text-gray-500">/mo</span></div>
           <ul className="text-sm text-gray-600 dark:text-gray-300 space-y-1.5 mt-3">
-            <li>✓ $2 of AI included per month</li>
+            <li>✓ ${AI_A_MONTH.free} of AI included per month</li>
             <li>✓ Chat, analysis, quizzes</li>
             <li>✓ Local storage (browser only)</li>
-            <li className="text-gray-400">✗ Blocked when $2 quota reached</li>
             <li className="text-gray-400">✗ No cloud backup</li>
           </ul>
         </div>
@@ -29,13 +29,11 @@ export default function PricingTable({ pricing }: PricingTableProps) {
           <div className="text-xs font-semibold uppercase tracking-wide text-primary-600 dark:text-primary-400 mb-2">Pro</div>
           <div className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1">$6.55<span className="text-base font-normal text-gray-500">/mo</span></div>
           <ul className="text-sm text-gray-600 dark:text-gray-300 space-y-1.5 mt-3">
-            <li>✓ $5 of AI included per month</li>
-            <li>✓ Pay-as-you-go beyond $5 (2× API cost)</li>
+            <li>✓ ${AI_A_MONTH.pro} of AI included per month</li>
             <li>✓ Cloud storage + sync across devices</li>
             <li>✓ 2 GB cloud storage (+ $1/mo per 2 GB)</li>
             <li>✓ AI-generated illustrations</li>
           </ul>
-          <p className="text-xs text-gray-400 dark:text-gray-500 mt-3">Includes $5 AI budget ($2 free + $3 pro)</p>
         </div>
       </div>
 
@@ -135,9 +133,9 @@ export default function PricingTable({ pricing }: PricingTableProps) {
 
       {/* Transparency Note */}
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <h4 className="text-sm font-semibold text-blue-900 mb-2">How overage billing works</h4>
+        <h4 className="text-sm font-semibold text-blue-900 mb-2">How the monthly AI allowance works</h4>
         <p className="text-sm text-blue-800">
-          Pro includes $5 of AI per month. Once you exceed that, additional usage is billed at 2× the raw API cost — you only pay for what you use. Free accounts are hard-capped at $2 with no overage.
+          Each AI feature counts against your allowance at 2× what it costs us. When the allowance runs out, AI features stop until the 1st of the next month. You are never charged more than your subscription.
         </p>
       </div>
     </div>

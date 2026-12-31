@@ -255,6 +255,11 @@ const HASSPAB_ANCHORS_AT_MERGE = ['prime-distribution', 'primitive-roots', 'quad
 /** Each anchor of that triple is still one, or left the only legitimate way. */
 const hasspabAnchorsHeldOrAuthored = () => HASSPAB_ANCHORS_AT_MERGE.every(id =>
   regionBy('hasspab').anchors.includes(id) || isTeachable(MATHEMATICS, id))
+/*
+ * Three anchors to a region, except Hasspab: its third was authored on 2026-12-30 and its
+ * share had no node left to refill the slot with. `armatureProblems` holds the rule.
+ */
+const anchorsAreFull = r => (r.anchors ?? []).length === (r.id === 'hasspab' ? 2 : 3)
 const NUMBER_THEORY_HOME = 'abstract-algebra'
 const MERGED_AREA = AREAS.find(a => a.id === NUMBER_THEORY_HOME)
 const COVERS_SPLIT = 'THEN THE STRUCTURES. '
@@ -14691,7 +14696,7 @@ t('the anchor slot emptied a sixth time and the rule returned two existing ancho
       // is what reports loudly — this is one of the few costs that does.
       && anchors.length === 3
       && anchors.every(id => P53_LINALG.nodes.some(n => n.id === id))
-      && armatureRegions().filter(r => r.area).every(r => (r.anchors ?? []).length === 3)
+      && armatureRegions().filter(r => r.area).every(anchorsAreFull)
       && (regionBy('krull').authored ?? []).includes('matrices-and-determinants')
   })(),
   `${(regionBy('krull').anchors ?? []).join(', ')} | at depth one: `
@@ -15204,7 +15209,7 @@ t('the anchor slot emptied a seventh time and the departing node supplied the re
       // reports loudly — one of the few costs of a promotion that does.
       && anchors.length === 3
       && anchors.every(id => P54_LINALG.nodes.some(n => n.id === id))
-      && armatureRegions().filter(r => r.area).every(r => (r.anchors ?? []).length === 3)
+      && armatureRegions().filter(r => r.area).every(anchorsAreFull)
   })(),
   `${(regionBy('krull').anchors ?? []).join(', ')} | at depth one: `
   + (P54_DEPTH_ONE.join(' ') || 'none'))
@@ -15651,7 +15656,7 @@ t('the anchor slot emptied a sixth time, refilled with the fallback named two ru
       && anchors.includes('central-limit-theorem')
       && anchors.length === 3
       && anchors.every(id => P55_PROB.nodes.some(n => n.id === id))
-      && armatureRegions().filter(r => r.area).every(r => (r.anchors ?? []).length === 3)
+      && armatureRegions().filter(r => r.area).every(anchorsAreFull)
       && (regionBy('rubneb').authored ?? []).join(',') === 'chance-and-events'
       && armatureRegions().filter(r =>
         (r.authored ?? []).includes('chance-and-events')).length === 1
@@ -16138,7 +16143,7 @@ t('the slot emptied an eighth time, the criterion returned two, and the refill i
       // reports loudly — one of the few costs of a promotion that does.
       && anchors.length === 3
       && anchors.every(id => P56_LINALG.nodes.some(n => n.id === id))
-      && armatureRegions().filter(r => r.area).every(r => (r.anchors ?? []).length === 3)
+      && armatureRegions().filter(r => r.area).every(anchorsAreFull)
       // `armatureProblems` itself needs the concept index and the subject list,
       // so the Armature group runs it properly; what is checkable from here is
       // the condition it would complain about.
@@ -16684,7 +16689,7 @@ t('the slot emptied a ninth time, the criterion returned one, and the refill is 
       // reports loudly — one of the few costs of a promotion that does.
       && anchors.length === 3
       && anchors.every(id => P57_LINALG.nodes.some(n => n.id === id))
-      && armatureRegions().filter(r => r.area).every(r => (r.anchors ?? []).length === 3)
+      && armatureRegions().filter(r => r.area).every(anchorsAreFull)
       && anchors.every(id => !isTeachable(MATHEMATICS, id))
   })(),
   `${(regionBy('krull').anchors ?? []).join(', ')}`)
@@ -18011,7 +18016,7 @@ t('a region counts its mapped area AND the authored subjects it holds',
 t('no concept is counted in two regions or in none, shares included',
   armatureCov.reduce((n, c) => n + c.concepts, 0) === MATHEMATICS.concepts.length)
 t('a node held through a share pins to the region holding it, the rest to the owner',
-  regionForConcept('abstract-algebra', 'quadratic-reciprocity')?.id === 'hasspab'
+  regionForConcept('abstract-algebra', 'prime-distribution')?.id === 'hasspab'
   // And an authored node stays in the region, through its subject.
   && regionForConcept('congruences-and-residues', 'primitive-roots')?.id === 'hasspab'
   && regionForConcept('abstract-algebra', 'galois-theory')?.id === 'tellgrad'
@@ -24257,8 +24262,9 @@ t('the root set SHRANK to two, asserted by name on both survivors',
  */
 const P72_ON_THE_LITERAL_SINCE = ['abstract-algebra']
 const ON_THE_LITERAL_THEN = ['algebra-foundations', 'linear-algebra', 'number-theory']
-// Off the literal because a person merged them into one area, 2026-12-25.
-const RELIEVED_BY_MERGE = ['number-theory', 'abstract-algebra']
+// Off the literal because a person merged it into `abstract-algebra`, 2026-12-25. That area
+// was off it too until 2026-12-30, when `quadratic-reciprocity` left it with five again.
+const RELIEVED_BY_MERGE = ['number-theory']
 /*
  * "The areas sitting on the five-node literal are still the three I found there,
  * and I neither relieved the block nor joined it."
@@ -24454,7 +24460,7 @@ t('the field it left was these sixteen, by name, each still ready or since autho
   && P72_ARRIVED_SINCE.filter(id => isTeachable(MATHEMATICS, id)).join(',')
     === 'groups,subgroups-and-cosets,rings,group-homomorphisms,quotient-groups,'
       + 'group-actions,finite-group-classification,ideals-and-quotient-rings,fields,polynomial-rings,'
-      + 'cryptographic-number-theory,field-extensions',
+      + 'quadratic-reciprocity,cryptographic-number-theory,field-extensions',
   `${P72_READY.length} ready: ${P72_READY.map(n => n.id).slice().sort().join(' ')}`)
 /*
  * Nodes that have become FLOOR-BLOCKED since this promotion measured the seven
@@ -24651,8 +24657,9 @@ t('no anchor was emptied and none was spent, and the floor is what made them dur
   && (regionBy('hasspab').anchors ?? []).every(id =>
     !prerequisitesOf(MATHEMATICS, id).includes('diophantine-equations'))
   // `quadratic-reciprocity` waited on `primitive-roots` and became ready with it.
-  && P72_READY.some(n => n.id === 'quadratic-reciprocity')
-    === isTeachable(MATHEMATICS, 'primitive-roots')
+  // It has since been authored.
+  && (P72_READY.some(n => n.id === 'quadratic-reciprocity')
+    || isTeachable(MATHEMATICS, 'quadratic-reciprocity'))
   && !P72_READY.some(n => n.id === 'prime-distribution')
   // And the floor is what the durability now rests on, which is the claim worth
   // asserting because it expires the moment a person frees this area.
@@ -24969,7 +24976,7 @@ t('the field it left was these fifteen, by name, each still ready or since autho
   && P73_ARRIVED_SINCE.filter(id => isTeachable(MATHEMATICS, id)).join(',')
     === 'groups,subgroups-and-cosets,rings,group-homomorphisms,quotient-groups,'
       + 'group-actions,finite-group-classification,ideals-and-quotient-rings,fields,polynomial-rings,'
-      + 'cryptographic-number-theory,field-extensions',
+      + 'quadratic-reciprocity,cryptographic-number-theory,field-extensions',
   `${P73_READY.length} ready: ${P73_READY.map(n => n.id).slice().sort().join(' ')}`)
 /*
  * THE FIELD FELL TO FIFTEEN AND THE GUARDS ARE WHY THAT NUMBER IS NOT THE
@@ -28127,12 +28134,14 @@ t('each of the nine is still refused, and every arrival since has left by a name
   // six have been authored; two are ready, unwritten and behind the floor.
   && P78_READY_SINCE.filter(id => isTeachable(MATHEMATICS, id)).join(',')
     === 'group-actions,finite-group-classification,ideals-and-quotient-rings,fields,'
-      + 'primitive-roots,polynomial-rings,cryptographic-number-theory,field-extensions'
+      + 'primitive-roots,polynomial-rings,quadratic-reciprocity,cryptographic-number-theory,'
+      + 'field-extensions'
   && P78_READY_SINCE.filter(id => !isTeachable(MATHEMATICS, id)).join(',')
-    === 'unique-factorisation-domains,quadratic-reciprocity,galois-theory'
+    === 'unique-factorisation-domains,galois-theory'
   && P78_READY_SINCE.filter(id => !isTeachable(MATHEMATICS, id)).every(id =>
     P78_READY.some(n => n.id === id)
-    && P78_AREA_SIZE(id) > 5),
+    // Both behind the floor since `quadratic-reciprocity` left their area with five.
+    && P78_AREA_SIZE(id) === 5),
   `${P78_PAST_FLOOR.length} past the floor; unrefused: `
   + `${P78_PAST_FLOOR.filter(n => !P78_REFUSED.some(([id]) => id === n.id)
     && !P78_READY_SINCE.includes(n.id)).map(n => n.id).join(' ') || 'none'}`)
@@ -30549,7 +30558,7 @@ t('the merged area recorded the departure, and its territory is still twenty-sev
   && new Set(PR_AREA.departed).size === PR_AREA.departed.length,
   `${PR_AREA.nodes.length} nodes + ${PR_AREA.departed.length} departed`)
 t('its two needs split: one edge in the ontology, one in the area links, neither twice',
-  // The live edge count is in the `cryptographic-number-theory` group.
+  // The live edge count is in the `quadratic-reciprocity` group.
   CONGRUENCES_AND_RESIDUES.edges.some(e => e.from === 'fermat-euler'
     && e.to === 'primitive-roots' && e.kind === 'prerequisite' && !!e.rationale)
   && !CONGRUENCES_AND_RESIDUES.edges.some(e => e.from === 'logarithm-definition')
@@ -30573,7 +30582,8 @@ t('both took its place among the area roots, by name',
   && !roots(areaOntology(PR_AREA)).includes('primitive-roots'))
 t('the anchor slot went to a node this promotion did not make ready',
   regionBy('hasspab').anchors.slice().sort().join(',')
-    === 'analytic-number-theory,prime-distribution,quadratic-reciprocity'
+    // `quadratic-reciprocity` was the third until it was authored.
+    === 'analytic-number-theory,prime-distribution'
   && !PR_READY.some(n => n.id === 'analytic-number-theory')
   && !regionBy('hasspab').areaShare.includes('primitive-roots')
   && armatureProblems(conceptIdsByArea, authoredSubjectIds).length === 0,
@@ -30679,7 +30689,7 @@ t('it is a concept of the rings subject and a node nowhere',
   && FEX_RF.concepts.map(c => c.id).join(',')
     === 'rings,ideals-and-quotient-rings,fields,polynomial-rings,field-extensions')
 t('the merged area recorded this departure, and its territory is still twenty-seven',
-  // Seven nodes as this left it. The live split is in the `cryptographic-number-theory` group.
+  // Seven nodes as this left it. The live split is in the `quadratic-reciprocity` group.
   FEX_AREA.nodes.length + FEX_AREA.departed.length === 27
   && FEX_AREA.departed.includes('field-extensions'),
   `${FEX_AREA.nodes.length} nodes + ${FEX_AREA.departed.length} departed`)
@@ -30733,8 +30743,8 @@ t('the composed graph has no structural problems after the promotion of field-ex
 
 /*
  * `cryptographic-number-theory`, 2026-12-29: the fourth promotion out of the merged
- * area, and the seventh concept of `congruences-and-residues`. This group holds the
- * live figures it moved; the next promotion to move one should take it.
+ * area, and the seventh concept of `congruences-and-residues`. The live figures it moved
+ * are now in the `quadratic-reciprocity` group.
  */
 group('the promotion of cryptographic-number-theory: what the hard direction is good for')
 const CNT_AREA = AREAS.find(a => a.id === 'abstract-algebra')
@@ -30744,17 +30754,14 @@ t('it is the seventh concept of the congruences subject and a node nowhere',
   && areaOf(MATHEMATICS, 'cryptographic-number-theory') === 'congruences-and-residues'
   && !AREAS.some(a => a.nodes.some(n => n.id === 'cryptographic-number-theory'))
   && MATHEMATICS.concepts.filter(c => c.id === 'cryptographic-number-theory').length === 1
-  && CONGRUENCES_AND_RESIDUES.concepts.length === 7
   && CONGRUENCES_AND_RESIDUES.concepts[6].id === 'cryptographic-number-theory')
-t('the merged area is at six live nodes, clear of the floor by one',
-  CNT_AREA.nodes.length === 6
-  && CNT_AREA.departed.includes('cryptographic-number-theory')
-  && CNT_AREA.departed.length === 21
-  && new Set(CNT_AREA.departed).size === 21,
+t('the merged area recorded this departure too, and its territory is still twenty-seven',
+  // Six nodes as this left it.
+  CNT_AREA.nodes.length + CNT_AREA.departed.length === 27
+  && CNT_AREA.departed.includes('cryptographic-number-theory'),
   `${CNT_AREA.nodes.length} nodes + ${CNT_AREA.departed.length} departed`)
 t('both its needs are ontology edges, and neither is an area link',
-  CONGRUENCES_AND_RESIDUES.edges.length === 8
-  && ['fermat-euler', 'primitive-roots'].every(from =>
+  ['fermat-euler', 'primitive-roots'].every(from =>
     CONGRUENCES_AND_RESIDUES.edges.some(e => e.from === from
       && e.to === 'cryptographic-number-theory' && e.kind === 'prerequisite' && !!e.rationale))
   && !AREAS.some(a => (a.links ?? []).some(l =>
@@ -30767,7 +30774,7 @@ t('nothing depends on it, so it made nothing ready and stranded nothing',
     && [e.from, e.to].includes('cryptographic-number-theory')))
 /*
  * NEITHER REGION OF THE AREA HAS A SPARE NODE. Hasspab's share and its anchors are the
- * same three, as Tellgrad's already were.
+ * same nodes, as Tellgrad's already were.
  */
 t('no anchor slot emptied, and Hasspab has no node in reserve either',
   regionBy('hasspab').areaShare.slice().sort().join(',')
@@ -30782,6 +30789,70 @@ t('all three titles are recognised, the RSA article since the pattern repair',
   ['Public-key cryptography', 'Diffie–Hellman key exchange', 'RSA (cryptosystem)'].every(title =>
     conceptsInOffering(MATHEMATICS, thm(title))[0]?.id === 'cryptographic-number-theory'))
 t('the composed graph has no structural problems after the promotion of cryptographic-number-theory',
+  shippedAtlasProblems().length === 0
+  && ontologyProblems(MATHEMATICS).length === 0
+  && cycles(MATHEMATICS).length === 0, shippedAtlasProblems().join('; '))
+
+/*
+ * `quadratic-reciprocity`, 2026-12-30: the fifth promotion out of the merged area, and the
+ * eighth concept of `congruences-and-residues`. This group holds the live figures it
+ * moved; the next promotion to move one should take it.
+ */
+group('the promotion of quadratic-reciprocity: which classes are squares')
+const QRE_AREA = AREAS.find(a => a.id === 'abstract-algebra')
+
+t('it is the eighth concept of the congruences subject and a node nowhere',
+  isPractisable(MATHEMATICS, 'quadratic-reciprocity')
+  && areaOf(MATHEMATICS, 'quadratic-reciprocity') === 'congruences-and-residues'
+  && !AREAS.some(a => a.nodes.some(n => n.id === 'quadratic-reciprocity'))
+  && MATHEMATICS.concepts.filter(c => c.id === 'quadratic-reciprocity').length === 1
+  && CONGRUENCES_AND_RESIDUES.concepts.length === 8
+  && CONGRUENCES_AND_RESIDUES.concepts[7].id === 'quadratic-reciprocity')
+/*
+ * THE AREA IS ON THE FLOOR AND NOTHING UNREFUSED IS LEFT TO CHOOSE, anywhere on the map.
+ * The two nodes it withholds are named, so a run that finds this red knows a person has
+ * merged something or a new node has come ready.
+ */
+t('the merged area is on the five-node floor, with two ready nodes it may not release',
+  QRE_AREA.nodes.length === 5
+  && QRE_AREA.departed.includes('quadratic-reciprocity')
+  && QRE_AREA.departed.length === 22
+  && new Set(QRE_AREA.departed).size === 22
+  && ['unique-factorisation-domains', 'galois-theory'].every(id =>
+    QRE_AREA.nodes.some(n => n.id === id) && P78_READY.some(n => n.id === id)
+    && !P78_REFUSED.some(([rid]) => rid === id))
+  && P78_PAST_FLOOR.every(n => P78_REFUSED.some(([id]) => id === n.id)),
+  `${QRE_AREA.nodes.length} nodes + ${QRE_AREA.departed.length} departed`)
+t('its one need is an ontology edge and not an area link',
+  CONGRUENCES_AND_RESIDUES.edges.length === 9
+  && CONGRUENCES_AND_RESIDUES.edges.some(e => e.from === 'primitive-roots'
+    && e.to === 'quadratic-reciprocity' && e.kind === 'prerequisite' && !!e.rationale)
+  && !AREAS.some(a => (a.links ?? []).some(l =>
+    [l.from, l.to].includes('quadratic-reciprocity')))
+  && MATHEMATICS.edges.filter(e => e.kind === 'prerequisite'
+    && e.to === 'quadratic-reciprocity').length === 1)
+t('nothing depends on it, so it made nothing ready and stranded nothing',
+  dependentsOf(MATHEMATICS, 'quadratic-reciprocity').length === 0
+  && !MATHEMATICS.edges.some(e => ['interferes_with', 'encompasses'].includes(e.kind)
+    && [e.from, e.to].includes('quadratic-reciprocity')))
+t('Hasspab dropped to two anchors, which are its whole share, and still holds the concept',
+  regionBy('hasspab').anchors.join(',') === 'analytic-number-theory,prime-distribution'
+  && regionBy('hasspab').areaShare.slice().sort().join(',')
+    === regionBy('hasspab').anchors.slice().sort().join(',')
+  && regionForConcept('congruences-and-residues', 'quadratic-reciprocity')?.id === 'hasspab'
+  && armatureProblems(conceptIdsByArea, authoredSubjectIds).length === 0,
+  regionBy('hasspab').anchors.join(' '))
+t('the area names where it went, and the subject no longer defers it',
+  /which is `quadratic-reciprocity`, in the same subject again/.test(QRE_AREA.covers)
+  && /TWO ODD PRIMES ANSWER EACH OTHER ALIKE/.test(CONGRUENCES_AND_RESIDUES.subject.covers)
+  && !/Which classes are SQUARES is `quadratic-reciprocity`/
+    .test(CONGRUENCES_AND_RESIDUES.subject.covers))
+t('its three titles are recognised, and the title it misses is recorded as a miss',
+  ['Quadratic residue', 'Quadratic reciprocity', 'Legendre symbol'].every(title =>
+    conceptsInOffering(MATHEMATICS, thm(title)).some(c => c.id === 'quadratic-reciprocity'))
+  && !conceptsInOffering(MATHEMATICS, thm('Euler\'s criterion'))
+    .some(c => c.id === 'quadratic-reciprocity'))
+t('the composed graph has no structural problems after the promotion of quadratic-reciprocity',
   shippedAtlasProblems().length === 0
   && ontologyProblems(MATHEMATICS).length === 0
   && cycles(MATHEMATICS).length === 0, shippedAtlasProblems().join('; '))

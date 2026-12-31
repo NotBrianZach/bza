@@ -222,17 +222,6 @@ test('Webhook event types are valid', () => {
 
 console.log('\n--- Quota System ---')
 
-test('Free user blocked at spend limit', () => {
-  const checkQuota = (tier, spend, limit) => {
-    if (tier !== 'free') return null
-    if (spend >= limit) return 'Monthly AI quota reached.'
-    return null
-  }
-  assert(checkQuota('free', 2.5, 2) !== null, 'Over limit = blocked')
-  assert(checkQuota('free', 1.5, 2) === null, 'Under limit = allowed')
-  assert(checkQuota('pro', 100, 5) === null, 'Pro always passes')
-})
-
 test('Usage costs are reasonable', () => {
   const costs = {
     'problem-set-chat': 0.002,

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { ownUpload } from '@/lib/ownUpload'
 import { serverData } from '@/lib/supabaseSchema'
+import { checkQuota } from '@/lib/apiQuota'
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -38,6 +39,8 @@ export async function POST(req: NextRequest) {
     if (tier === 'free' || tier === 'anonymous') {
       return NextResponse.json({ error: 'Mathpix OCR requires a Pro account' }, { status: 403 })
     }
+    const blocked = await checkQuota(user.id)
+    if (blocked) return NextResponse.json({ error: blocked }, { status: 429 })
 
     // Download PDF from storage
     const { data: fileData, error: dlErr } = await adminClient.storage

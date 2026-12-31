@@ -106,8 +106,7 @@ export const serverData = { ...dbSchema, ...noStoreFetch } as const
  * client builds. A raw `fetch(`${url}/rest/v1/books`)` has no client, so it
  * resolves against the server's default schema no matter what any client
  * nearby is configured to do. Several routes read this way to avoid pulling
- * supabase-js into an edge bundle, and `scripts/reconcile-overages.sh` calls
- * the billing RPC with curl — none of those are reached by the client change.
+ * supabase-js into an edge bundle — none of those are reached by the client change.
  *
  * PostgREST takes the schema from a header, and which header depends on the
  * verb: `Accept-Profile` for GET/HEAD, `Content-Profile` for POST/PATCH/PUT/

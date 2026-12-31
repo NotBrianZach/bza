@@ -103,7 +103,7 @@ export default function BookUpload({ useLocalStorage = false, isPro = false, onS
           <AlertCircle className="text-red-600 mr-2 flex-shrink-0 mt-0.5" size={20} />
           <p className="text-sm text-red-600">
             {error}
-            {(error.includes('quota') || error.includes('Upgrade') || error.includes('upgrade')) && (
+            {/quota|allowance|upgrade/i.test(error) && (
               <> <a href="/billing" className="underline font-medium">Manage your plan →</a></>
             )}
           </p>

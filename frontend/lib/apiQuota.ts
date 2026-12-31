@@ -39,11 +39,11 @@ export async function checkQuota(userId: string): Promise<string | null> {
     const { data } = await (db.rpc as any)('get_user_quota', { user_uuid: userId })
     const row = data?.[0] as { tier?: string; spend_this_month?: number; spend_limit?: number } | undefined
     if (!row) return null // no quota row = allow
-    // A guest is 'anonymous' here, not 'free', and has a limit too.
-    if (row.tier !== 'free' && row.tier !== 'anonymous') return null
-    if ((row.spend_this_month ?? 0) >= (row.spend_limit ?? 2)) {
+    // Every plan stops at its limit. Pro used to pass here and be billed instead.
+    if (Number(row.spend_this_month ?? 0) >= Number(row.spend_limit ?? 2)) {
       if (row.tier === 'anonymous') return 'You have used the free AI allowance for guests this month. A free account has a larger one.'
-      return 'Monthly AI quota reached. Upgrade to Pro for more usage.'
+      // Nobody is told to upgrade: this month's use counts under Pro too.
+      return `You have used this month's AI allowance ($${Number(row.spend_limit ?? 2)}). It starts again on the 1st.`
     }
     return null
   } catch { return null } // fail open

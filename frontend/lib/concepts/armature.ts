@@ -194,7 +194,7 @@ export const REGIONS: Region[] = [
     km: 1000, area: 'abstract-algebra', xy: { x: 0.551, y: 0.449 },
     // `number-theory` was merged into `abstract-algebra` on 2026-12-25. Tellgrad
     // owns the merged area; this region keeps the number theory in it.
-    areaShare: ['quadratic-reciprocity', 'prime-distribution', 'analytic-number-theory'],
+    areaShare: ['prime-distribution', 'analytic-number-theory'],
     // `division-algorithm` was the first anchor until the thirty-ninth promotion
     // wrote it into `arithmetic-foundations`. An anchor must be a node of `area`,
     // so a promotion empties the slot rather than leaving it, and
@@ -428,8 +428,11 @@ export const REGIONS: Region[] = [
     // mod p is a question the engine can mark. That puts the area at five live nodes,
     // where the floor keeps the other two on the map. They stay unwritten there until a
     // person merges the area with another.
+    //
+    // IT LEFT ON 2026-12-30, into `congruences-and-residues`, so this region still holds it
+    // through `authored`. The two anchors below are every node left in the share.
     authored: ['congruences-and-residues'],
-    anchors: ['quadratic-reciprocity', 'analytic-number-theory', 'prime-distribution'],
+    anchors: ['analytic-number-theory', 'prime-distribution'],
     because: 'Mage-priests read divine law off a sepulcher of basalt and desert glass cut down into bedrock. Number theory is the mathematics that feels found rather than built, inscribed rather than invented — which is how Hasspab treats its law.',
   },
   {

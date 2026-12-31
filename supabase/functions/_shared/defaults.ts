@@ -74,11 +74,11 @@ export async function getDefault(db: any, key: string): Promise<string> {
 /**
  * Quota exceeded error message — context-aware for anonymous vs registered users.
  */
-export function quotaExceededMessage(tier: string): string {
+export function quotaExceededMessage(tier: string, limit: number): string {
   if (tier === 'anonymous') {
     return 'You have used the free AI allowance for guests this month. A free account has a larger one.'
   }
-  return 'Monthly AI quota reached. Upgrade to Pro for $5/mo included plus pay-as-you-go.'
+  return `You have used this month's AI allowance ($${limit}). It starts again on the 1st.`
 }
 
 /**

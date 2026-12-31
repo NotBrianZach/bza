@@ -133,6 +133,13 @@ await test('Mathpix is for Pro: neither a free account nor a guest reaches it', 
     assert.deepEqual([route, t, r.status, fetched.length], [route, t, t === 'pro' ? 200 : 403, t === 'pro' ? 1 : 0])
   }
 })
+await test('Pro stops at its allowance too, before Mathpix or Jina is paid', async () => {
+  for (const [route, body] of [['mathpix-submit', mine], ['mathpix-url', { url: 'https://x.test/a.pdf' }], ['process-pdf', mine]]) for (const [s, status] of [[4.99, 200], [5, 429]]) {
+    as('pro', 0, s); const r = await post(route, body)
+    assert.deepEqual([route, s, r.status, fetched.length], [route, s, status, status === 200 ? 1 : 0])
+    if (status === 429) assert.match(r.body.error, /allowance \(\$5\)/)
+  }
+})
 await test('nobody can convert, or delete, a file that is not theirs', async () => {
   as('pro')
   for (const storagePath of ['users/them/uploads/a.pdf', 'users/me/../them/a.pdf', 'users/me2/a.pdf', ['users/me/a']]) for (const route of ['process-pdf', 'mathpix-submit']) {

@@ -127,9 +127,6 @@ try {
     assert.ok(all.every(f => isDefaultFeed(f.id) && !/4chan|reddit/.test(f.url)))
     assert.ok(!isDefaultFeed('hn-default') && !isDefaultFeed('1766000000000'))
   })
-  await test('a guest has a spending limit', () => {
-    assert.match(readFileSync(join(ROOT, 'lib/apiQuota.ts'), 'utf8'), /row\.tier !== 'free' && row\.tier !== 'anonymous'\) return null/)
-  })
 } finally { rmSync(dir, { recursive: true, force: true }) }
 console.log(`${passed} passed, ${failed} failed`)
 process.exit(failed ? 1 : 0)

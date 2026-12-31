@@ -371,10 +371,10 @@
  * number satisfying two congruences at once." Every word of that is still true of
  * the two concepts it was about, and the boundary has MOVED rather than been
  * wrong: the first two concepts still touch no pair of moduli, and the third is
- * where a pair arrives. WHICH CLASSES ARE SQUARES IS STILL `quadratic-reciprocity`
- * and is still untouched — the third concept asks which classes square to 1, four
+ * where a pair arrives. The third concept asks which classes square to 1, four
  * squarings at a split modulus, and never which right-hand sides have a square
- * root at all.
+ * root at all. That question is `quadratic-reciprocity`, the eighth concept since
+ * 2026-12-30.
  *
  * THE DIGIT-SUM TEST FOR 9 IS ALREADY WRITTEN, one layer down, and that is the
  * omission most likely to surprise — it is the first thing a reader expects a
@@ -684,10 +684,20 @@ const subject: Subject = {
     + 'a message needs either is not known, and nothing here proves that any of it is hard. '
     + 'Eighteenth, THE ARITHMETIC DOES NOT SAY WHO IS SPEAKING. Somebody between the two sides can '
     + 'share a secret with each while every calculation is correct, and signing, which is the '
-    + 'private exponent used first, is what stops it. What is NOT here is a boundary '
-    + 'rather than a backlog. Which classes are SQUARES is `quadratic-reciprocity`; the ninth '
-    + 'part asks only which classes square to 1, settled by enumerating three or four of them, '
-    + 'and the tenth asks which powers are 1 without ever asking which classes are reached. '
+    + 'private exponent used first, is what stops it. Nineteenth, HALF THE NONZERO CLASSES MODULO '
+    + 'AN ODD PRIME ARE SQUARES, AND ONE POWER SAYS WHICH. The ninth part asked which classes '
+    + 'square to 1; this asks which are squares at all. x and −x share a square and nothing else '
+    + 'does, so there are (p − 1)/2 of them, the even powers of a primitive root, and a^((p−1)/2) '
+    + 'is 1 for those and −1 for the rest. Modulo 13 they are 1, 3, 4, 9, 10 and 12. −1 is one '
+    + 'exactly when p leaves 1 on division by 4, and 2 exactly when p leaves 1 or 7 on division by '
+    + '8. Twentieth, TWO ODD PRIMES ANSWER EACH OTHER ALIKE UNLESS BOTH LEAVE 3 ON DIVISION BY 4. '
+    + 'That is quadratic reciprocity. 5 is a square modulo 101 because 101 ≡ 1 is one modulo 5, '
+    + 'and 45² ≡ 5 confirms it; 7 is a square modulo 3 while 3 is not one modulo 7. Factoring, '
+    + 'flipping and reducing settles any case at a prime modulus. At a composite one, being a '
+    + 'square has to hold at each prime separately. What is NOT here is a boundary '
+    + 'rather than a backlog. QUADRATIC RECIPROCITY IS STATED AND USED IN THE TWENTIETH PART AND '
+    + 'NOT PROVED, and finding a square root, as against knowing that there is one, is given a '
+    + 'method only for primes that leave 3 on division by 4. '
     + 'That every PRIME has a primitive root is used in the fourteenth part and not proved, and '
     + 'neither is the full list of moduli that have one: 2, 4, the powers of an odd prime, and '
     + 'twice those. The fifteenth part says that no fast way back is known and does not say that '
@@ -4206,6 +4216,416 @@ const CONCEPTS: Concept[] = [
       },
     ],
   },
+  {
+    id: 'quadratic-reciprocity',
+    name: 'Quadratic residues and reciprocity',
+    subjectId: subject.id,
+    scope: {
+      id: 'quadratic-reciprocity',
+      label: 'Quadratic residues and reciprocity',
+      hint: 'quadratic residue legendre symbol reciprocity euler criterion',
+      /*
+       * Carried verbatim from the map node. All three branches are live, on "Quadratic
+       * residue", "Quadratic reciprocity" and "Legendre symbol". The miss is "Euler's
+       * criterion", which is the second point's subject and is claimed by nothing.
+       */
+      match: /\b(quadratic (reciprocity|residue)|legendre symbol)\b/i,
+    },
+    fidelity: 'checked',
+    objectives: [
+      {
+        id: 'produce-how-many-classes-are-squares-and-the-second-square-root',
+        statement:
+          'Produce how many of the nonzero classes modulo an odd prime are squares, and from one '
+          + 'square root of a class produce the other.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-the-legendre-symbol-by-eulers-criterion-and-by-factoring',
+        statement:
+          'Produce the 1 or −1 that Euler\'s criterion gives for a class, and produce the symbol of '
+          + 'a product from the symbols of its factors.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-the-sign-for-minus-one-and-the-count-that-settles-two',
+        statement:
+          'Produce the symbol of −1 from the prime, and the count of even numbers that decides '
+          + 'whether 2 is a square.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-the-sign-between-two-primes-and-the-smaller-question',
+        statement:
+          'Produce the sign that relates two primes\' questions about each other, and the smaller '
+          + 'residue the question becomes when it is turned round.',
+        taskKinds: ['evaluate'],
+      },
+      {
+        id: 'produce-a-symbol-by-flipping-and-reducing-and-count-squares-at-a-composite',
+        statement:
+          'Produce a symbol by factoring, flipping and reducing, and count the reversible squares '
+          + 'modulo a product of two odd primes.',
+        taskKinds: ['evaluate'],
+      },
+    ],
+    knowledgePoints: [
+      {
+        id: 'exactly-half-the-nonzero-classes-modulo-an-odd-prime-are-squares',
+        conceptId: 'quadratic-reciprocity',
+        statement:
+          'Take an odd prime p and ask which classes x² can be. A nonzero class that is a square '
+          + 'modulo p is called a QUADRATIC RESIDUE, and one that is not is a NON-RESIDUE. x and −x '
+          + 'have the same square, and nothing else shares it: if x² ≡ y² then p divides '
+          + '(x − y)(x + y), and a prime that divides a product divides one of the factors, so '
+          + 'y ≡ x or y ≡ −x. Since p is odd, x and −x are different classes whenever x is not 0. So '
+          + 'the p − 1 nonzero classes pair off, each pair gives one square, and EXACTLY '
+          + '(p − 1)/2 OF THE NONZERO CLASSES ARE SQUARES, each with exactly two square roots. A '
+          + 'primitive root g shows which half it is: g^k is a square exactly when k is even. If '
+          + 'k = 2j the root is g^j. If g^k ≡ (g^j)² then k and 2j differ by a multiple of p − 1, '
+          + 'which is even, so k is even too.',
+        position: 1,
+        workedExample: {
+          problem:
+            'Find every nonzero square modulo 13, show that none has been missed or counted twice, '
+            + 'and find the same classes among the powers of the primitive root 2.',
+          subgoals: [
+            {
+              label: 'Square half of the classes',
+              detail:
+                '1² = 1, 2² = 4, 3² = 9, 4² = 16 ≡ 3, 5² = 25 ≡ 12 and 6² = 36 ≡ 10. That is the '
+                + 'list 1, 4, 9, 3, 12, 10.',
+              socratic:
+                'Square 1, 2, 3, 4, 5 and 6 and reduce each modulo 13. Which classes appear?',
+            },
+            {
+              label: 'Say why the other half adds nothing',
+              detail:
+                'The classes 7 to 12 are −6 to −1. (−x)² = x², so 7 squares to what 6 did, 8 to what '
+                + '5 did, and so on up to 12, which squares to 1. The list is complete.',
+              socratic:
+                'Write 7 as a negative class modulo 13. What does that tell you about its square '
+                + 'before you work it out, and does the same thing happen for 8 to 12?',
+            },
+            {
+              label: 'Say why the six squares are all different',
+              detail:
+                'If x and y are two different numbers from 1 to 6 with the same square, 13 divides '
+                + '(x − y)(x + y), so it divides one of those factors. But x − y is between −5 and 5 '
+                + 'and is not 0, and x + y is between 3 and 11. Neither can be a multiple of 13.',
+              socratic:
+                'Suppose two different numbers from 1 to 6 had the same square. What would 13 have to '
+                + 'divide, and how large can those factors be?',
+            },
+            {
+              label: 'Find them again as powers of 2',
+              detail:
+                'The even powers 2², 2⁴, 2⁶, 2⁸, 2¹⁰ and 2¹² reduce to 4, 3, 12, 9, 10 and 1, the same '
+                + 'six classes. The odd powers give 2, 8, 6, 11, 5 and 7, which are the non-residues. '
+                + 'Exponents reduce modulo 12, and taking away an even number never turns an even '
+                + 'exponent odd.',
+              socratic:
+                'Every nonzero class is 2 to some power. What has to be true of that power for the '
+                + 'class to have a square root which is itself a power of 2?',
+            },
+          ],
+          answer:
+            'The squares modulo 13 are 1, 3, 4, 9, 10 and 12: six of the twelve nonzero classes, and '
+            + 'exactly the even powers of 2.',
+        },
+      },
+      {
+        id: 'one-power-decides-whether-a-class-is-a-square-and-the-answers-multiply',
+        conceptId: 'quadratic-reciprocity',
+        statement:
+          'You do not need the list. For p an odd prime and a not divisible by p, a^((p−1)/2) is 1 '
+          + 'when a is a square modulo p and −1 when it is not. This is EULER\'S CRITERION. Write '
+          + 'a ≡ g^k for a primitive root g. Then a^((p−1)/2) ≡ g^(k(p−1)/2), and since g has order '
+          + 'p − 1 that is 1 exactly when p − 1 divides k(p−1)/2, which is exactly when k is even. '
+          + 'When it is not 1 it is still a class whose square is a^(p−1) ≡ 1, and the only square '
+          + 'roots of 1 modulo a prime are 1 and −1. The value is written (a/p) and called the '
+          + 'LEGENDRE SYMBOL; it is not a fraction, and it is set to 0 when p divides a. Because '
+          + '(ab)^((p−1)/2) is the product of the two separate powers, (ab/p) = (a/p)(b/p). So a '
+          + 'square times a non-square is a non-square, and TWO NON-SQUARES MULTIPLY TO A SQUARE. '
+          + 'The criterion says that a root exists and does not hand you one.',
+        position: 2,
+        workedExample: {
+          problem:
+            'Decide whether 2, 5 and 10 are squares modulo 23, and find a square root of any that is.',
+          subgoals: [
+            {
+              label: 'Find the exponent, and what the result can be',
+              detail:
+                '(23 − 1)/2 = 11. Whatever a¹¹ is, its square is a²² ≡ 1 by Fermat, and 23 divides '
+                + '(y − 1)(y + 1) only when y ≡ 1 or y ≡ −1. So the outcome is 1 or 22, and any other '
+                + 'result is a slip in the arithmetic.',
+              socratic:
+                'Which power does the criterion ask for at 23? If you squared the result, what would '
+                + 'you be certain to get?',
+            },
+            {
+              label: 'Test 2',
+              detail:
+                '2¹¹ = 2048 = 23·89 + 1, so (2/23) = 1 and 2 is a square modulo 23.',
+              socratic:
+                'What does 2048 leave on division by 23, and what does that say about 2?',
+            },
+            {
+              label: 'Test 5 by squaring first',
+              detail:
+                '5² = 25 ≡ 2, so 5¹⁰ ≡ 2⁵ = 32 ≡ 9, and 5¹¹ ≡ 45 = 23 + 22 ≡ −1. So (5/23) = −1 and 5 '
+                + 'is not a square modulo 23.',
+              socratic:
+                'Reduce 5² first. How does that turn 5¹⁰ into a small power of something else, and '
+                + 'where does one more factor of 5 leave you?',
+            },
+            {
+              label: 'Get 10 from the other two',
+              detail:
+                '10 = 2 · 5, so (10/23) = 1 · (−1) = −1, and 10 is not a square. No new power was '
+                + 'needed. The two non-squares 5 and 10 multiply to 50 ≡ 4, which is 2².',
+              socratic:
+                'You have already tested both factors of 10. What does that settle about 10, and what '
+                + 'do you expect of the product 5 · 10?',
+            },
+            {
+              label: 'Find a root of the one that has one',
+              detail:
+                'Because 23 leaves 3 on division by 4, there is a shortcut: (2⁶)² = 2¹² = 2¹¹ · 2 ≡ 2, '
+                + 'so 2⁶ = 64 ≡ 18 is a root. The other is −18 ≡ 5, and 5² = 25 ≡ 2 confirms it. This '
+                + 'works because 11 + 1 is even. At a prime that leaves 1 on division by 4 the '
+                + 'exponent cannot be halved like this.',
+              socratic:
+                'You know 2¹¹ ≡ 1. Multiply both sides by 2: which power of 2 is now equal to 2, and '
+                + 'can you see a square root of that power?',
+            },
+          ],
+          answer:
+            '2¹¹ ≡ 1, so 2 is a square modulo 23, with roots 5 and 18. 5¹¹ ≡ −1 and '
+            + '(10/23) = (2/23)(5/23) = −1, so 5 and 10 are not.',
+        },
+      },
+      {
+        id: 'minus-one-and-two-are-decided-by-the-prime-modulo-four-and-eight',
+        conceptId: 'quadratic-reciprocity',
+        statement:
+          'Turn the question round: fix the number and ask at which primes it is a square. For −1 '
+          + 'the criterion answers at once. (−1/p) = (−1)^((p−1)/2), so −1 IS A SQUARE MODULO p '
+          + 'EXACTLY WHEN p LEAVES 1 ON DIVISION BY 4. For 2 there is one trick. Multiply the even '
+          + 'numbers 2, 4, …, p − 1 together. Taking a 2 out of each gives 2^((p−1)/2) times '
+          + '1 · 2 · … · (p−1)/2. Now replace each even number c above p/2 by −(p − c). The numbers '
+          + 'p − c are the odd ones below p/2, so apart from signs the product is again '
+          + '1 · 2 · … · (p−1)/2. Cancel it, and 2^((p−1)/2) ≡ (−1)^m, where m counts THE EVEN '
+          + 'NUMBERS BETWEEN p/2 AND p. That count is even when p leaves 1 or 7 on division by 8 and '
+          + 'odd when p leaves 3 or 5. So 2 IS A SQUARE MODULO p EXACTLY WHEN p LEAVES 1 OR 7 ON '
+          + 'DIVISION BY 8. In both cases the answer depends only on a remainder of p.',
+        position: 3,
+        workedExample: {
+          problem:
+            'Decide whether −1 and 2 are squares modulo 11 and modulo 17, using the count and not a '
+            + 'power.',
+          subgoals: [
+            {
+              label: 'Settle −1 at both primes',
+              detail:
+                '(11 − 1)/2 = 5 is odd, so (−1)⁵ = −1 and −1 is not a square modulo 11. '
+                + '(17 − 1)/2 = 8 is even, so −1 is a square modulo 17, and indeed 4² = 16 ≡ −1.',
+              socratic:
+                'Put a = −1 into Euler\'s criterion. What is the only thing about the exponent that '
+                + 'matters, and what is it at 11 and at 17?',
+            },
+            {
+              label: 'Multiply the even numbers below 11 one way',
+              detail:
+                '2 · 4 · 6 · 8 · 10 = (2·1)(2·2)(2·3)(2·4)(2·5) = 2⁵ · (1 · 2 · 3 · 4 · 5).',
+              socratic:
+                'Take a factor of 2 out of each of 2, 4, 6, 8 and 10. How many 2s come out, and what '
+                + 'product is left behind?',
+            },
+            {
+              label: 'Multiply them again modulo 11, using small negatives',
+              detail:
+                '6 ≡ −5, 8 ≡ −3 and 10 ≡ −1, while 2 and 4 stay. The product is '
+                + '2 · 4 · (−5)(−3)(−1) = −(1 · 2 · 3 · 4 · 5). Three numbers were above 11/2, so there '
+                + 'are three minus signs.',
+              socratic:
+                'Rewrite each even number above 5.5 as a negative class. Which sizes turn up '
+                + 'altogether, and how many minus signs came with them?',
+            },
+            {
+              label: 'Compare the two products',
+              detail:
+                '1 · 2 · 3 · 4 · 5 is not divisible by 11, so it cancels and 2⁵ ≡ −1. So 2 is not a '
+                + 'square modulo 11. As a check, 2⁵ = 32 = 33 − 1.',
+              socratic:
+                'Both calculations are the same number modulo 11. What is left when you cancel what '
+                + 'they share, and why is cancelling allowed?',
+            },
+            {
+              label: 'Do only the counting at 17',
+              detail:
+                'The even numbers between 8.5 and 17 are 10, 12, 14 and 16. There are four, so '
+                + '2⁸ ≡ (−1)⁴ = 1 and 2 is a square modulo 17: 6² = 36 = 34 + 2. The remainders agree, '
+                + 'since 17 leaves 1 on division by 8 and 11 leaves 3.',
+              socratic:
+                'You no longer need the products. Which even numbers lie between 17/2 and 17, and '
+                + 'what does their number decide?',
+            },
+          ],
+          answer:
+            'Modulo 11 neither −1 nor 2 is a square: the exponent 5 is odd, and three even numbers lie '
+            + 'above 11/2. Modulo 17 both are: 4² ≡ −1 and 6² ≡ 2.',
+        },
+      },
+      {
+        id: 'two-odd-primes-answer-each-other-alike-unless-both-leave-three',
+        conceptId: 'quadratic-reciprocity',
+        statement:
+          'Now let two different odd primes p and q ask about each other: is p a square modulo q, '
+          + 'and is q a square modulo p? These look unrelated, being questions in two different '
+          + 'arithmetics. QUADRATIC RECIPROCITY says that they have THE SAME ANSWER, unless p and q '
+          + 'both leave 3 on division by 4, and then they have OPPOSITE ANSWERS. In symbols, '
+          + '(p/q)(q/p) = (−1)^(((p−1)/2)·((q−1)/2)). The exponent is odd only when both halves are '
+          + 'odd, which is the case of two 3s. The theorem was noticed from tables by Euler and '
+          + 'Legendre and first proved by Gauss, who gave several proofs. NONE IS GIVEN HERE: '
+          + 'everything in the three points before this was derived, and this law is stated, checked '
+          + 'on examples and used. What it buys is a change of size. Whether 5 is a square modulo a '
+          + 'large prime q becomes whether q is a square modulo 5, and that depends only on the '
+          + 'remainder of q on division by 5.',
+        position: 4,
+        workedExample: {
+          problem:
+            'Check the law on the pair 13 and 17 and on the pair 3 and 7, and then use it to decide '
+            + 'whether 5 is a square modulo 101.',
+          subgoals: [
+            {
+              label: 'Ask 13 and 17 about each other',
+              detail:
+                '17 ≡ 4 = 2² modulo 13, so 17 is a square modulo 13. Modulo 17, 8² = 64 = 51 + 13, so '
+                + '13 is a square modulo 17. The answers agree.',
+              socratic:
+                'What is 17 modulo 13, and is that a square there? Then run through the squares '
+                + 'modulo 17: does 13 turn up?',
+            },
+            {
+              label: 'Ask 3 and 7 about each other',
+              detail:
+                '7 ≡ 1 = 1² modulo 3, so 7 is a square modulo 3. The nonzero squares modulo 7 are 1, 4 '
+                + 'and 2, so 3 is not a square modulo 7. The answers are opposite.',
+              socratic:
+                'What is 7 modulo 3? And which classes are the squares of 1, 2 and 3 modulo 7?',
+            },
+            {
+              label: 'See what tells the two pairs apart',
+              detail:
+                '13 and 17 both leave 1 on division by 4, and the exponent is 6 · 8 = 48, which is '
+                + 'even. 3 and 7 both leave 3, and the exponent is 1 · 3 = 3, which is odd. One prime '
+                + 'leaving 1 would have been enough to make the exponent even.',
+              socratic:
+                'Work out (p − 1)/2 for each of the four primes. In which pair is the product of the '
+                + 'two halves odd, and what does each prime have to be like for that?',
+            },
+            {
+              label: 'Turn the question about 101 round',
+              detail:
+                '5 leaves 1 on division by 4, so (5/101) = (101/5) with no change of sign. And '
+                + '101 = 5·20 + 1, so 101 ≡ 1 modulo 5, a square. So 5 is a square modulo 101.',
+              socratic:
+                'Does exchanging 5 and 101 change the answer? Once they are exchanged, what does 101 '
+                + 'reduce to?',
+            },
+            {
+              label: 'Confirm it with a root',
+              detail:
+                '45² = 2025 = 101·20 + 5. The law promised that such a root existed and gave no hint '
+                + 'that it was 45, which took a search.',
+              socratic:
+                'What does 45² leave on division by 101, and did anything in the law tell you to try '
+                + '45?',
+            },
+          ],
+          answer:
+            '13 and 17 are squares modulo each other. 7 is a square modulo 3 while 3 is not one modulo '
+            + '7, both leaving 3 on division by 4. And (5/101) = (101/5) = (1/5) = 1, with 45² ≡ 5.',
+        },
+      },
+      {
+        id: 'factor-flip-and-reduce-computes-any-symbol-but-only-at-a-prime-modulus',
+        conceptId: 'quadratic-reciprocity',
+        statement:
+          'The pieces make a method for (a/p). Reduce a modulo p. FACTOR it, because the law is '
+          + 'about primes, and the symbol of a product is the product of the symbols. A factor of 2 '
+          + 'is read off p modulo 8. FLIP each odd prime factor q, changing the sign only if q and p '
+          + 'both leave 3 on division by 4, and REDUCE p modulo q. The new question has a smaller '
+          + 'modulus, so repeating this must end. ALL OF IT NEEDS THE MODULUS ON THE BOTTOM TO BE '
+          + 'PRIME. Modulo n = pq, with p and q different odd primes and a coprime to n, '
+          + '`chinese-remainder` says that a is a square exactly when it is a square modulo p AND '
+          + 'modulo q. So BOTH symbols have to be 1, and their product being 1 is not enough, since '
+          + '(−1)(−1) = 1 as well. Counting pairs of residues, ((p−1)/2)((q−1)/2) reversible classes '
+          + 'are squares, which is a quarter of them and not half.',
+        position: 5,
+        workedExample: {
+          problem:
+            'Decide whether 6 and 42 are squares modulo the prime 101. Then decide whether 2 is a '
+            + 'square modulo 15.',
+          subgoals: [
+            {
+              label: 'Factor, and deal with 2',
+              detail:
+                '6 = 2 · 3 and 42 = 2 · 3 · 7, so three symbols are needed. 101 = 8·12 + 5 leaves 5 on '
+                + 'division by 8, so (2/101) = −1.',
+              socratic:
+                'Which primes do 6 and 42 need between them? For the even one, which remainder of 101 '
+                + 'decides?',
+            },
+            {
+              label: 'Flip 3',
+              detail:
+                '101 leaves 1 on division by 4, so flipping never changes the sign here. '
+                + '(3/101) = (101/3), and 101 = 3·33 + 2. The only nonzero square modulo 3 is 1, so 2 '
+                + 'is not one and (3/101) = −1.',
+              socratic:
+                'What does 101 leave on division by 4, and what does that say about every flip you '
+                + 'make? What does 101 become modulo 3?',
+            },
+            {
+              label: 'Flip 7, and then flip again',
+              detail:
+                '(7/101) = (101/7), and 101 = 7·14 + 3, so this is (3/7). Now 3 and 7 both leave 3 on '
+                + 'division by 4, so (3/7) = −(7/3) = −(1/3) = −1. The two flips followed different '
+                + 'rules because the pair had changed.',
+              socratic:
+                'After one flip you are asking about 3 modulo 7. If you exchange those two, does the '
+                + 'sign survive this time?',
+            },
+            {
+              label: 'Multiply the symbols',
+              detail:
+                '(6/101) = (−1)(−1) = 1, so 6 is a square, and 39² = 1521 = 101·15 + 6 shows a root. '
+                + '(42/101) = (−1)(−1)(−1) = −1, so 42 is not a square, and no search is needed to '
+                + 'know it.',
+              socratic:
+                'You have a symbol for each of 2, 3 and 7. What do they multiply to for 6, and what '
+                + 'does bringing in 7 do?',
+            },
+            {
+              label: 'Try 2 modulo 15',
+              detail:
+                '15 = 3 · 5. The squares modulo 3 are 0 and 1, and modulo 5 they are 0, 1 and 4, so 2 '
+                + 'is a square at neither. If x² ≡ 2 modulo 15, then x² ≡ 2 modulo 3 too, which is '
+                + 'impossible. So 2 is not a square modulo 15, although (2/3)(2/5) = (−1)(−1) = 1.',
+              socratic:
+                'If some x had x² ≡ 2 modulo 15, what would x² be modulo 3? Is the product of the two '
+                + 'symbols telling you the same thing?',
+            },
+          ],
+          answer:
+            '(2/101), (3/101) and (7/101) are all −1, so 6 is a square modulo 101, with 39² ≡ 6, and '
+            + '42 is not. Modulo 15, 2 is not a square, because it is not one modulo 3.',
+        },
+      },
+    ],
+  },
 ]
 
 /*
@@ -4529,6 +4949,19 @@ const EDGES: ConceptEdge[] = [
       + 'logarithm has no known quick route. The concept below ends on exactly that gap, with the '
       + 'cost of each direction counted. Without it the first point above is a trick with exponents '
       + 'and there is no saying what a listener would have to do.',
+  },
+  {
+    id: 'primitive-roots->quadratic-reciprocity',
+    from: 'primitive-roots',
+    to: 'quadratic-reciprocity',
+    kind: 'prerequisite',
+    promotedBy: 'author:congruences-and-residues',
+    rationale:
+      'Writing a class as a power of a primitive root turns "is it a square?" into "is the exponent '
+      + 'even?", and Euler\'s criterion is that sentence raised to the power (p − 1)/2. The step which '
+      + 'reads the result, that a power of g is 1 exactly when p − 1 divides the exponent, is the '
+      + 'first point of the concept below. Without it the criterion can be computed and not '
+      + 'explained.',
   },
 ]
 

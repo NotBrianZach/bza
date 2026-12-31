@@ -5,7 +5,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
 import { requireAuth, corsResponse, corsError, CORS_HEADERS } from '../_shared/auth.ts'
-import { reportOverageIfNeeded } from '../_shared/stripe-overage.ts'
 import { overLimit } from '../_shared/quota.ts'
 import { priceOf, costOf } from '../_shared/spend.ts'
 
@@ -478,7 +477,6 @@ async function generateAllImages(
     // Store the new book ID in result metadata
     ...(newBookId ? { error: null } : {}),
   }).eq('id', runId)
-  await reportOverageIfNeeded(db, userId)
   return { completed, totalCost, bookId: newBookId }
 }
 

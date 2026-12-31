@@ -1,5 +1,6 @@
 'use client'
 
+import { AI_A_MONTH } from '@/lib/plans'
 import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -266,7 +267,7 @@ function Signup() {
           <div className="mt-6 p-4 bg-primary-50 rounded-lg">
             <p className="text-sm text-primary-800 font-medium mb-2">Free Tier Includes:</p>
             <ul className="text-sm text-primary-700 space-y-1">
-              <li>• $5 of AI use every month</li>
+              <li>• ${AI_A_MONTH.free} of AI use every month</li>
               <li>• Your books, map and flashcards kept in your account</li>
               <li>• No card needed</li>
             </ul>

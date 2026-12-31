@@ -6,7 +6,6 @@
  * tracking on click. See task #4 (deliberate free→paid conversion gates).
  *
  * Variants:
- *   - <UpgradeGate open reason="chat_quota" onClose={...} />
  *   - <UpgradeGate open reason="storage_full" onClose={...} />
  *   - <UpgradeGate open reason="translate_book" onClose={...} />
  *   - <UpgradeGate open reason="tts_pro_voice" onClose={...} />
@@ -19,7 +18,6 @@ import { X, ArrowUpRight, Sparkles } from 'lucide-react'
 import { track } from '@/lib/analytics'
 
 export type UpgradeReason =
-  | 'chat_quota'
   | 'storage_full'
   | 'book_quota'
   | 'translate_book'
@@ -36,12 +34,6 @@ interface UpgradeGateProps {
 }
 
 const COPY: Record<UpgradeReason, { title: string; body: string; cta: string; href: string }> = {
-  chat_quota: {
-    title: 'You\'ve used your free AI budget',
-    body: 'Free tier gives you $2/mo in AI chat, structure scans, and problem-set generation. Pro includes $5/mo + pay-as-you-go, so you can keep the conversation going.',
-    cta: 'Upgrade to Pro — $5/mo',
-    href: '/billing',
-  },
   storage_full: {
     title: 'Your browser storage is full',
     body: 'Free tier stores books in your browser (localStorage, ~5MB). Upgrade to Pro and your library moves to the cloud — unlimited books, sync across devices, and safe from cache clears.',

@@ -206,11 +206,11 @@ await T('storage can be bought by a Pro reader', async () => {
   return [r.json.url === 'https://checkout.test/c1' && made[0].line_items[0].quantity === 2, r]
 })
 
-await T('guests and free accounts stop at their allowance, and Pro does not', async () => {
+await T('every plan stops at its allowance, and Pro is not told to upgrade', async () => {
   const { overLimit } = load('_shared/quota.ts')
   const at = (tier, spent, most) => overLimit({ rpc: async () => ({ data: tier ? [{ tier, spend_this_month: spent, spend_limit: most }] : null }) }, 'me')
-  const saw = [await at('anonymous', '2.0000', '2.0000'), await at('anonymous', 1.99, 2), await at('free', 5, 5), await at('free', 4, 5), await at('pro', 1e5, 9999), await at(null)]
-  return [/for guests/.test(saw[0]) && saw[1] === null && /quota/.test(saw[2]) && saw.slice(3).every(x => x === null), saw]
+  const saw = [await at('anonymous', '2.0000', '2.0000'), await at('anonymous', 1.99, 2), await at('free', 5, 5), await at('free', 4, 5), await at('pro', 4.99, 5), await at(null), await at('pro', '5.0000', '5.0000')]
+  return [/for guests/.test(saw[0]) && saw[1] === null && /allowance \(\$5\)/.test(saw[2]) && saw.slice(3, 6).every(x => x === null) && /allowance \(\$5\)/.test(saw[6]) && !/upgrade/i.test(saw[2] + saw[6]), saw]
 })
 await T('every function that calls a model asks about the allowance first', async () => {
   const dir = new URL('../../supabase/functions/', import.meta.url)

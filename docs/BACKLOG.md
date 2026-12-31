@@ -39,98 +39,12 @@ rediscovering the problem. The rules that make the queue trustworthy:
 
 ---
 
-## 1. Nothing schedules the overage billing reconcile — DECISION NEEDED
+## 1. Overage billing — CLOSED 2026-12-30
 
-`scripts/reconcile-overages.sh` is the one metering path to Stripe and nothing
-runs it: no pg_cron job, no systemd timer. Overage usage accrues in
-`api_usage` and is never billed. Migration
-`58_overage_billing_is_the_one_path.sql` deliberately left scheduling out, so
-this is a gap rather than a regression.
-
-The script is safe to re-run (verified by rollback test: 314¢ delta on first
-run, no row on immediate re-run), so a timer is low-risk. What needs deciding
-is cadence and where it runs, because this host is a laptop and a missed
-window silently defers revenue rather than erroring.
-
-Two things not to get wrong when wiring it:
-
-- `api_usage.charged_cost` is a GENERATED column (`base_cost ×
-  markup_multiplier`). Never apply markup in a caller — doing both bills 4×.
-- Both functions mark the delta reported BEFORE the caller reaches Stripe, so
-  a Stripe failure loses that usage rather than risking a double charge. The
-  script prints those as `UNREPORTED` and nothing retries them. Any scheduled
-  wrapper must surface `UNREPORTED` somewhere a human sees it, or the one
-  failure mode that loses money becomes invisible.
-
-Verified 2026-11-26 23:30 UTC (all four checks re-run): nothing schedules
-it by any available route. `systemctl --user list-timers --all` shows
-**seven** timers and no overage timer; `select count(*) from pg_extension
-where extname='pg_cron'` is 0, so no pg_cron job can exist whatever anyone
-schedules; `frontend/wrangler.jsonc` declares no cron triggers; and `graph
-who-uses reconcile-overages` turns up no caller.
-
-The timer count is the one thing that has moved, and it is not this item
-getting closer: the seventh is `templedb-deploy-verify-bza.timer`,
-installed 2026-11-22 11:31 CST, which health-checks production hourly and
-has nothing to do with billing. The other six are unchanged
-(poincare-sync, templedb-{ingest,backup,reconcile,agent-tick},
-systemd-tmpfiles-clean), and the count has held at those seven through
-2026-11-26. Read a rising timer count as somebody scheduling something
-*else* until you have read the unit, because this list is the natural place
-to expect the fix to show up.
-
-The pg_cron check is worth keeping first in that list because it is
-structural rather than a snapshot: the installed extensions are plpgsql,
-pg_stat_statements, uuid-ossp, pgcrypto, supabase_vault, pg_jsonschema and
-plpgsql_check. Scheduling inside the database is not an option anyone can
-take without installing an extension first, so this is a host-timer
-decision whatever else changes.
-
-That search returns five files, every one a prose mention: the script
-itself, `frontend/lib/supabaseSchema.ts`, migrations 57 and 58, and this
-backlog file. Expect it to include this item — naming the script here is
-what puts `docs/BACKLOG.md` in the results, so the hit count rises when
-this item gets edited and that is not a caller appearing. An earlier
-version of this line promised "two non-script hits" and was wrong on both
-counts the moment it was committed.
-
-Migration 58 sitting in `supabase/setup/archive/` is not removal of the
-billing path: every applied migration 50–69 is filed there, and the
-functions are live in `bza_public`.
-
-Sized 2026-11-20 and re-measured on each parked run since, latest
-2026-11-26 23:30 UTC, because the paragraphs above read more urgent than
-the numbers support. Every figure below is a fresh query, not a quotation
-— the recorded peak was once 13× low because it was copied forward
-instead of re-run. The allowance is
-`app_config['billing.included_cents']` =
-500, so $5 per customer-month, and the largest single user-month ever
-recorded is 14.80¢, in 2026-08 — 3% of one allowance. Lifetime
-`charged_cost` across all customers is 40.26¢ over 1610 rows, the current
-month's heaviest user is at 1.53¢, and all three `billing_customers` rows
-sit at `overage_reported_cents` = 0. So `reconcile_all_overages()` would
-return zero rows today and the UNREPORTED path that can lose money has
-never fired. The gap is real and worth closing before usage grows, but it
-has never cost anything — decide this as a cadence question, not as a leak.
-
-Through 2026-11-22 the row count was the only figure that moved: 1565 on
-the morning of 2026-11-21, 1568 that evening, with the lifetime total still
-39.98¢ at both, and on 2026-11-22 even the count came back byte-identical
-across fourteen hours of a weekend. That was the sizing argument's
-strongest form — not a leak slowly filling but a path barely used — and it
-is also the reason not to treat a quiet re-measurement as a reason to stop
-measuring, because on 2026-11-26 the sum moved for the first time. Four
-days took it to 1610 rows and 40.26¢, with the current month's heaviest
-user going 1.26¢ → 1.53¢: a quarter of a cent of use. So re-run the sum and
-not just the count, and then read a moved sum the way you read a moved
-count. The figure that would change the verdict is a user-month approaching
-500¢, and nothing here is within two orders of magnitude of it.
-
-When re-checking those numbers: `api_usage`'s time column is `timestamp`,
-not `created_at`, so a month filter on `created_at` errors rather than
-returning nothing. There is no `included_cents` column anywhere; it is an
-`app_config` key, and both functions take it as a parameter defaulting to
-500.
+Decided: Pro stops at the AI it includes, and nobody is charged for more. The
+limit is `app_config['billing.included_cents']`, enforced by `get_user_quota`
+(`supabase/setup/99b_pro_spending_limit.sql`). The code that reported overage to
+Stripe is gone; its meter there was never attached to a price.
 
 ## 2. Who takes authored mathematics the rest of the way — DECISION NEEDED
 

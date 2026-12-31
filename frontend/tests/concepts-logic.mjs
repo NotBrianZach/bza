@@ -23942,7 +23942,7 @@ t('the subject is a FORK and that is what makes the interference expressible',
   // the figure the seventy-first's group had as `every(kind === 'prerequisite')`.
   // It was one of five then; the other four are the prerequisites to this point.
   && MA.edges.filter(e => e.kind === 'prerequisite'
-    && !['primitive-roots', 'cryptographic-number-theory'].includes(e.to)).length === 4
+    && !['primitive-roots', 'cryptographic-number-theory', 'quadratic-reciprocity'].includes(e.to)).length === 4
   && teachingOrder(MA).slice(0, 4).join(',')
     === 'modular-arithmetic,linear-congruences,chinese-remainder,fermat-euler'
   && roots(MA).join(',') === 'modular-arithmetic'
@@ -27930,7 +27930,7 @@ const PR_MODULI = [...Array(118).keys()].map(i => i + 3)
 t('the sixth concept: five points in order and no structural faults',
   PRT_POINTS.map(p => p.position).join(',') === '1,2,3,4,5'
   && PRT_POINTS.every(p => p.conceptId === 'primitive-roots')
-  // The live totals are in the `cryptographic-number-theory` group.
+  // The live totals are in the `quadratic-reciprocity` group.
   && MA.concepts[5].id === 'primitive-roots'
   && ontologyProblems(MA).length === 0
   && fidelityMismatches(MA).length === 0
@@ -28284,12 +28284,10 @@ const cnReverse = (e, f) => [...Array(f + 1).keys()].find(d => d > 0 && (e * d) 
 /** How many messages below n survive encrypting with e and decrypting with d. */
 const cnBack = (n, e, d) => [...Array(n).keys()].filter(m => prPow(prPow(m, e, n), d, n) === m).length
 
-t('the seventh concept: five points in order, two tasks to each, and the live totals',
+t('the seventh concept: five points in order, and two tasks to each',
   CNT_POINTS.map(p => p.position).join(',') === '1,2,3,4,5'
   && CNT_POINTS.every(p => p.conceptId === 'cryptographic-number-theory')
-  && MA.concepts.length === 7
-  && MA.concepts.map(c => c.knowledgePoints.length).join(',') === '4,4,4,4,4,5,5'
-  && MA.edges.length === 8
+  && MA.concepts[6].id === 'cryptographic-number-theory'
   && ontologyProblems(MA).length === 0
   && fidelityMismatches(MA).length === 0
   && cycles(MA).length === 0
@@ -28359,6 +28357,117 @@ t('what is believed is said to be believed, and the bare version is not recommen
   /believed and not proved/.test(CNT_POINTS[0].statement)
   && /Nor is it proved that factoring is hard/.test(CNT_POINTS[3].statement)
   && /nobody should protect anything with the bare version/.test(CNT_POINTS[4].statement))
+
+/*
+ * `quadratic-reciprocity`, into `congruences-and-residues`.
+ *
+ * Whether a class is a square is decided here by squaring every class, and the criterion,
+ * the two special cases, the law and the counts are each held against that list. The law is
+ * not proved in the material, so it is checked over every pair of odd primes below 200.
+ */
+group('quadratic residues: every symbol, count and root checked against a full list of squares')
+const QRE = MA.concepts.find(c => c.id === 'quadratic-reciprocity')
+const QRE_POINTS = QRE.knowledgePoints
+const QRE_SUBGOALS = QRE_POINTS.flatMap(p => p.workedExample.subgoals)
+const QRE_TASKS = QRE_POINTS.flatMap(p => tasksForPoint(p.id))
+const QRE_PRIMES = [...Array(200).keys()].filter(n =>
+  n > 2 && [...Array(n).keys()].slice(2).every(d => n % d !== 0))
+const QRE_SQUARES = new Map(QRE_PRIMES.map(p =>
+  [p, new Set([...Array(p).keys()].slice(1).map(x => (x * x) % p))]))
+/** The symbol of a at p, read off the list of squares and not computed by any theorem. */
+const qrSym = (a, p) => {
+  const r = ((a % p) + p) % p
+  return r === 0 ? 0 : QRE_SQUARES.get(p).has(r) ? 1 : -1
+}
+const qrUnitSquares = n => [...new Set(prUnits(n).map(x => (x * x) % n))].sort((a, b) => a - b)
+
+t('the eighth concept: five points in order, two tasks to each, and the live totals',
+  QRE_POINTS.map(p => p.position).join(',') === '1,2,3,4,5'
+  && QRE_POINTS.every(p => p.conceptId === 'quadratic-reciprocity')
+  && MA.concepts.length === 8
+  && MA.concepts.map(c => c.knowledgePoints.length).join(',') === '4,4,4,4,4,5,5,5'
+  && MA.edges.length === 9
+  && ontologyProblems(MA).length === 0
+  && fidelityMismatches(MA).length === 0
+  && cycles(MA).length === 0
+  && QRE_POINTS.every(p => tasksForPoint(p.id).length === 2)
+  && isPractisable(MA, 'quadratic-reciprocity'))
+t('point 1: half the nonzero classes are squares at every odd prime, and at 13 the even powers of 2',
+  QRE_PRIMES.length === 45
+  && QRE_PRIMES.every(p => QRE_SQUARES.get(p).size === (p - 1) / 2)
+  && [1, 2, 3, 4, 5, 6].map(x => (x * x) % 13).join(',') === '1,4,9,3,12,10'
+  && prOrder(2, 13) === 12
+  && [2, 4, 6, 8, 10, 12].map(e => prPow(2, e, 13)).join(',') === '4,3,12,9,10,1'
+  && [1, 3, 5, 7, 9, 11].map(e => prPow(2, e, 13)).join(',') === '2,8,6,11,5,7')
+t('point 2: Euler\'s criterion agrees with the list for every class at every prime in range',
+  QRE_PRIMES.every(p => [...Array(p).keys()].slice(1).every(a =>
+    prPow(a, (p - 1) / 2, p) === (qrSym(a, p) === 1 ? 1 : p - 1)))
+  && 2048 === 23 * 89 + 1 && prPow(5, 10, 23) === 9 && prPow(5, 11, 23) === 22
+  && qrSym(2, 23) === 1 && qrSym(5, 23) === -1 && qrSym(10, 23) === -1
+  && 50 % 23 === 4 && 64 % 23 === 18 && 25 % 23 === 2 && (18 * 18) % 23 === 2
+  // The shortcut to a root, at every prime it is claimed for.
+  && QRE_PRIMES.filter(p => p % 4 === 3).every(p => [...QRE_SQUARES.get(p)].every(a =>
+    prPow(prPow(a, (p + 1) / 4, p), 2, p) === a)))
+t('point 3: the rules for -1 and 2 hold at every prime in range, and so does the count of evens',
+  QRE_PRIMES.every(p => (qrSym(-1, p) === 1) === (p % 4 === 1)
+    && (qrSym(2, p) === 1) === [1, 7].includes(p % 8)
+    && qrSym(2, p) === (-1) ** [...Array(p).keys()].filter(c => c % 2 === 0 && c > p / 2).length)
+  // The rewriting step: the even numbers above p/2 become the odd ones below it.
+  && QRE_PRIMES.every(p => [...Array(p).keys()].filter(c => c % 2 === 0 && c > p / 2)
+    .map(c => p - c).sort((a, b) => a - b).join(',')
+    === [...Array(p).keys()].filter(c => c % 2 === 1 && c < p / 2).join(','))
+  && 32 === 33 - 1 && 16 % 17 === 17 - 1 && 36 % 17 === 2)
+t('point 4: the law holds for every pair of odd primes in range, and so do its examples',
+  QRE_PRIMES.every(p => QRE_PRIMES.filter(q => q !== p).every(q =>
+    (qrSym(p, q) === qrSym(q, p)) === !(p % 4 === 3 && q % 4 === 3)
+    && qrSym(p, q) * qrSym(q, p) === (-1) ** (((p - 1) / 2) * ((q - 1) / 2))))
+  && 17 % 13 === 4 && 64 === 51 + 13 && 51 % 17 === 0
+  && qrSym(7, 3) === 1 && qrSym(3, 7) === -1
+  && [1, 2, 3].map(x => (x * x) % 7).join(',') === '1,4,2'
+  && 45 * 45 === 101 * 20 + 5 && 101 % 5 === 1)
+t('point 5: the symbols at 101, and a composite modulus needs both symbols and has a quarter',
+  [2, 3, 7].every(q => qrSym(q, 101) === -1)
+  && 101 % 8 === 5 && 101 % 3 === 2 && 101 % 7 === 3
+  && qrSym(6, 101) === 1 && qrSym(42, 101) === -1 && 39 * 39 === 101 * 15 + 6
+  && ![...Array(15).keys()].some(x => (x * x) % 15 === 2)
+  && qrSym(2, 3) * qrSym(2, 5) === 1
+  && [3, 5, 7, 11, 13].every(p => [3, 5, 7, 11, 13].filter(q => q > p).every(q =>
+    qrUnitSquares(p * q).length === ((p - 1) / 2) * ((q - 1) / 2)
+    && qrUnitSquares(p * q).length * 4 === prUnits(p * q).length
+    && prUnits(p * q).every(a => qrUnitSquares(p * q).includes(a)
+      === (qrSym(a, p) === 1 && qrSym(a, q) === 1)))))
+t('the debriefs\' own figures are right as well',
+  [1, 2, 3, 4, 5, 6, 7, 8, 9].map(x => (x * x) % 19).join(',') === '1,4,9,16,6,17,11,7,5'
+  && 144 === 19 * 7 + 11 && 3 ** 9 === 19683 && 19 * 1036 === 19684
+  && qrSym(2, 19) === -1 && qrSym(3, 19) === -1 && 24 % 19 === 5 && 81 === 19 * 4 + 5
+  && qrSym(-1, 43) === -1 && 43 % 4 === 3
+  && 64 === 31 * 2 + 2 && 31 % 8 === 7
+  && [2, 4, 6, 8, 10, 12, 14].every(c => c < 31 / 2) && 16 > 31 / 2
+  && 19 % 7 === 5 && qrSym(19, 7) === -1 && qrSym(7, 19) === 1 && 64 === 19 * 3 + 7
+  && 400 === 79 * 5 + 5 && qrSym(5, 79) === 1
+  && 43 % 11 === 10 && qrSym(2, 11) === -1 && qrSym(5, 11) === 1 && 441 === 43 * 10 + 11
+  && prUnits(21).length === 12 && qrUnitSquares(21).join(',') === '1,4,16'
+  && prUnits(21).filter(a => qrSym(a, 3) * qrSym(a, 7) === 1).length === 6
+  && qrSym(5, 3) === -1 && qrSym(5, 7) === -1)
+t('ten tasks, each reference agreeing with its own given, and the symbols with the list',
+  QRE_TASKS.length === 10
+  && QRE_TASKS.every(x => x.kind === 'evaluate' && fldAt(x.given, x.at) === x.reference)
+  && [['eulers-criterion-for-three-1', 3, 19], ['the-symbol-of-a-product-1', 24, 19],
+    ['the-symbol-of-minus-one-1', -1, 43], ['a-symbol-by-flipping-and-factoring-1', 11, 43]]
+    .every(([id, a, p]) => QRE_TASKS.find(x => x.id === id).reference === String(qrSym(a, p)))
+  && QRE_TASKS.every(x => !!x.debrief && x.confirmsAStatedValue === undefined)
+  && QRE_TASKS.every(x => !/\byour answer\b|\byou get\b|the answer is/i.test(x.prompt)),
+  QRE_TASKS.map(x => `${x.given}=${fldAt(x.given, x.at)}/${x.reference}`).join(' '))
+t('every subgoal asks a real question, and every objective names a kind its points ship',
+  QRE_SUBGOALS.length === 24
+  && QRE_SUBGOALS.every(g => g.label && g.detail && g.socratic?.trim().endsWith('?'))
+  && QRE.objectives.length === 5
+  && QRE.objectives.every((o, i) => o.taskKinds.length > 0 && o.taskKinds.every(kind =>
+    tasksForPoint(QRE_POINTS[i].id).some(x => x.kind === kind))))
+t('the law is said to be unproved here, in the point and in the subject',
+  /NONE IS GIVEN HERE/.test(QRE_POINTS[3].statement)
+  && /QUADRATIC RECIPROCITY IS STATED AND USED IN THE TWENTIETH PART AND NOT PROVED/
+    .test(MA.subject.covers))
 
 console.log(
   `\npractisable: ${PRACTISABLE_IDS.length} of ${TEACHABLE_IDS.length} teachable `

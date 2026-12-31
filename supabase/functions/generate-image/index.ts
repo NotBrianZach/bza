@@ -3,7 +3,6 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
-import { reportOverageIfNeeded } from '../_shared/stripe-overage.ts'
 import { getDefaults } from '../_shared/defaults.ts'
 import { dbSchema } from '../_shared/db.ts'
 import { overLimit } from '../_shared/quota.ts'
@@ -104,7 +103,7 @@ serve(async (req) => {
       throw new Error('Unauthorized')
     }
 
-    // Guests and free accounts stop at their allowance; Pro is billed past it instead
+    // Every plan stops at its monthly allowance
     const limit = await overLimit(db, user.id)
     if (limit) {
       return new Response(JSON.stringify({ error: limit }), {
@@ -319,9 +318,6 @@ serve(async (req) => {
           prompt_length: finalPrompt.length,
         },
       })
-
-    // Report overage to Stripe meter if user has exceeded $3 included quota
-    await reportOverageIfNeeded(db, user.id)
 
     return new Response(
       JSON.stringify({

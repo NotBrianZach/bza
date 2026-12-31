@@ -11,7 +11,7 @@ import Link from 'next/link'
  * so they cannot drift into disagreeing about data handling.
  *
  * NAMES NO PRICES. Every figure on /billing — the included AI budget per tier,
- * the Pro monthly, the overage multiple, the storage block — is read live from
+ * the Pro monthly, the storage block — is read live from
  * quota rows and Stripe. Restating one here would make this document wrong the
  * first time it moved, in a document people are asked to agree to. So this
  * describes the mechanism and points at /billing for the amounts.
@@ -109,17 +109,15 @@ export default function TermsPage() {
 
         <h2>Paying</h2>
         <p>
-          There is a free tier with a monthly AI budget included, and a Pro subscription with a
-          larger one. Current prices, included amounts and optional storage blocks are on the{' '}
+          There is a free tier and a Pro subscription, each with a monthly AI budget included. Current prices, included amounts and optional storage blocks are on the{' '}
           <Link href="/billing">billing page</Link>, which reads them live — we have deliberately
           not copied any figure into this document.
         </p>
         <ul>
           <li>Stripe handles payments. We never see your card details. Subscriptions renew monthly until cancelled.</li>
           <li>
-            AI usage beyond your included budget is billed afterwards, at a published multiple of
-            what the provider charges us, and appears on your next invoice. The billing page shows
-            your spend against your budget as you go.
+            When you have used your included AI budget, AI features stop until the next month. We do
+            not charge for going over. The billing page shows your use against your budget as you go.
           </li>
           <li>
             Cancel any time through the billing portal, which is Stripe’s and states when the

@@ -4193,6 +4193,37 @@ const A_MODULUS_AND_ITS_PRIME: VariableDeclaration[] = [
   { name: 'n', assumptions: { integer: true } },
   { name: 'p', assumptions: { integer: true } },
 ]
+const AN_ODD_PRIME: VariableDeclaration[] = [
+  { name: 'p', assumptions: { integer: true } },
+]
+const AN_ODD_PRIME_AND_A_SQUARE_ROOT: VariableDeclaration[] = [
+  { name: 'p', assumptions: { integer: true } },
+  { name: 'r', assumptions: { integer: true } },
+]
+const A_CLASS_AN_ODD_PRIME_AND_A_MULTIPLE: VariableDeclaration[] = [
+  { name: 'a', assumptions: { integer: true } },
+  { name: 'p', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
+/** Each is 1 or −1. */
+const TWO_LEGENDRE_SYMBOLS: VariableDeclaration[] = [
+  { name: 's', assumptions: { integer: true } },
+  { name: 't', assumptions: { integer: true } },
+]
+/** The prime, and how many even numbers lie below half of it. */
+const AN_ODD_PRIME_AND_THE_SMALL_EVENS: VariableDeclaration[] = [
+  { name: 'p', assumptions: { integer: true } },
+  { name: 'e', assumptions: { integer: true } },
+]
+const TWO_ODD_PRIMES: VariableDeclaration[] = [
+  { name: 'p', assumptions: { integer: true } },
+  { name: 'q', assumptions: { integer: true } },
+]
+const TWO_ODD_PRIMES_AND_A_MULTIPLE: VariableDeclaration[] = [
+  { name: 'q', assumptions: { integer: true } },
+  { name: 'p', assumptions: { integer: true } },
+  { name: 'k', assumptions: { integer: true } },
+]
 const A_SUM_AND_A_PRODUCT_OF_PRIMES: VariableDeclaration[] = [
   { name: 's', assumptions: { integer: true } },
   { name: 'n', assumptions: { integer: true } },
@@ -22454,6 +22485,175 @@ export const TASKS: PracticeTask[] = [
     // 125 − 121 = 4.
     reference: '4',
     at: { g: '5', x: '3', m: '11', k: '11' },
+  },
+  // ── congruences-and-residues: quadratic-reciprocity
+  //
+  // Ten tasks, two on each of five points, all `evaluate`. "Is it a square?" is a yes or
+  // a no, which nothing here marks, but the symbol is a number: 1 or −1. So the tasks ask
+  // for a symbol, or for the count or residue that decides one. None of the moduli is one
+  // that a worked example settles for the same number.
+  {
+    id: 'how-many-classes-are-squares-1',
+    knowledgePointId: 'exactly-half-the-nonzero-classes-modulo-an-odd-prime-are-squares',
+    kind: 'evaluate',
+    prompt:
+      'How many of the 18 nonzero classes modulo 19 are squares? Evaluate (p - 1)/2 at p = 19.',
+    debrief:
+      'Squaring 1 to 9 gives them all: 1, 4, 9, 16, 6, 17, 11, 7 and 5. The classes 10 to 18 are −9 '
+      + 'to −1 and give the same squares again.',
+    given: '(p - 1)/2',
+    variables: AN_ODD_PRIME,
+    // 18 ÷ 2 = 9.
+    reference: '9',
+    at: { p: '19' },
+  },
+  {
+    id: 'the-other-square-root-1',
+    knowledgePointId: 'exactly-half-the-nonzero-classes-modulo-an-odd-prime-are-squares',
+    kind: 'evaluate',
+    prompt:
+      'Modulo 19, 7² = 49 ≡ 11. Exactly one other class from 1 to 18 has the square 11. Find it: '
+      + 'evaluate p - r at p = 19, r = 7.',
+    debrief:
+      '12 is −7, and 12² = 144 = 19·7 + 11. There is no third root, because 19 would have to divide '
+      + '(x − 7)(x + 7) without dividing either factor.',
+    given: 'p - r',
+    variables: AN_ODD_PRIME_AND_A_SQUARE_ROOT,
+    // 19 − 7 = 12.
+    reference: '12',
+    at: { p: '19', r: '7' },
+  },
+  {
+    id: 'eulers-criterion-for-three-1',
+    knowledgePointId: 'one-power-decides-whether-a-class-is-a-square-and-the-answers-multiply',
+    kind: 'evaluate',
+    prompt:
+      'Find the Legendre symbol of 3 modulo 19. The multiple of 19 below is the one that brings the '
+      + 'power to 1 or −1: evaluate a^((p - 1)/2) - p*k at a = 3, p = 19, k = 1036.',
+    debrief:
+      '3⁹ = 19683 is one less than 19·1036 = 19684, so 3 is not a square modulo 19. It is missing '
+      + 'from the list 1, 4, 5, 6, 7, 9, 11, 16, 17, and one power said so without the list.',
+    given: 'a^((p - 1)/2) - p*k',
+    variables: A_CLASS_AN_ODD_PRIME_AND_A_MULTIPLE,
+    // 19683 − 19684 = −1.
+    reference: '-1',
+    at: { a: '3', p: '19', k: '1036' },
+  },
+  {
+    id: 'the-symbol-of-a-product-1',
+    knowledgePointId: 'one-power-decides-whether-a-class-is-a-square-and-the-answers-multiply',
+    kind: 'evaluate',
+    prompt:
+      'Modulo 19 the symbols of 2 and of 3 are both −1. Since 24 = 2³ · 3, find the symbol of 24: '
+      + 'evaluate s^3*t at s = -1, t = -1.',
+    debrief:
+      'Four factors that are not squares, and their product is one. As a check, 24 ≡ 5 modulo 19, '
+      + 'and 9² = 81 = 19·4 + 5.',
+    given: 's^3*t',
+    variables: TWO_LEGENDRE_SYMBOLS,
+    // (−1)³ · (−1) = 1.
+    reference: '1',
+    at: { s: '-1', t: '-1' },
+  },
+  {
+    id: 'the-symbol-of-minus-one-1',
+    knowledgePointId: 'minus-one-and-two-are-decided-by-the-prime-modulo-four-and-eight',
+    kind: 'evaluate',
+    prompt:
+      'Find the Legendre symbol of −1 modulo 43: evaluate (-1)^((p - 1)/2) at p = 43.',
+    debrief:
+      'The exponent is 21, which is odd because 43 leaves 3 on division by 4. So −1 is not a square '
+      + 'modulo 43, and of any nonzero class and its negative exactly one is a square there.',
+    given: '(-1)^((p - 1)/2)',
+    variables: AN_ODD_PRIME,
+    // (−1)²¹ = −1.
+    reference: '-1',
+    at: { p: '43' },
+  },
+  {
+    id: 'the-even-numbers-above-half-the-prime-1',
+    knowledgePointId: 'minus-one-and-two-are-decided-by-the-prime-modulo-four-and-eight',
+    kind: 'evaluate',
+    prompt:
+      'To decide whether 2 is a square modulo 31, count the even numbers between 31/2 and 31. There '
+      + 'are (p − 1)/2 even numbers from 2 to 30, and 7 of them are below 31/2: evaluate '
+      + '(p - 1)/2 - e at p = 31, e = 7.',
+    debrief:
+      'They are 16, 18, 20, 22, 24, 26, 28 and 30. The count is even, so the symbol is 1 and 2 is a '
+      + 'square modulo 31: 8² = 64 = 31·2 + 2. The remainder rule agrees, since 31 leaves 7 on '
+      + 'division by 8.',
+    given: '(p - 1)/2 - e',
+    variables: AN_ODD_PRIME_AND_THE_SMALL_EVENS,
+    // 15 − 7 = 8.
+    reference: '8',
+    at: { p: '31', e: '7' },
+  },
+  {
+    id: 'the-sign-between-two-primes-1',
+    knowledgePointId: 'two-odd-primes-answer-each-other-alike-unless-both-leave-three',
+    kind: 'evaluate',
+    prompt:
+      'Find the sign that relates the questions "is 7 a square modulo 19?" and "is 19 a square '
+      + 'modulo 7?": evaluate (-1)^(((p - 1)/2)*((q - 1)/2)) at p = 7, q = 19.',
+    debrief:
+      'Both primes leave 3 on division by 4, so the answers are opposite. 19 ≡ 5 modulo 7, and the '
+      + 'squares there are 1, 2 and 4, so 19 is not a square modulo 7. So 7 must be one modulo 19, '
+      + 'and 8² = 64 = 19·3 + 7.',
+    given: '(-1)^(((p - 1)/2)*((q - 1)/2))',
+    variables: TWO_ODD_PRIMES,
+    // 3 · 9 = 27, which is odd.
+    reference: '-1',
+    at: { p: '7', q: '19' },
+  },
+  {
+    id: 'the-smaller-question-after-a-flip-1',
+    knowledgePointId: 'two-odd-primes-answer-each-other-alike-unless-both-leave-three',
+    kind: 'evaluate',
+    prompt:
+      '5 leaves 1 on division by 4, so 5 is a square modulo 79 exactly when 79 is a square modulo 5. '
+      + 'Reduce that second question: evaluate q - p*k at q = 79, p = 5, k = 15.',
+    debrief:
+      '4 = 2² is a square modulo 5, so 5 is a square modulo 79. A root is 20, since '
+      + '400 = 79·5 + 5. The law said that there was one and did not say which.',
+    given: 'q - p*k',
+    variables: TWO_ODD_PRIMES_AND_A_MULTIPLE,
+    // 79 − 75 = 4.
+    reference: '4',
+    at: { q: '79', p: '5', k: '15' },
+  },
+  {
+    id: 'a-symbol-by-flipping-and-factoring-1',
+    knowledgePointId: 'factor-flip-and-reduce-computes-any-symbol-but-only-at-a-prime-modulus',
+    kind: 'evaluate',
+    prompt:
+      'Find the symbol of 11 modulo 43. Both primes leave 3 on division by 4, so it is minus the '
+      + 'symbol of 43 modulo 11, and 43 ≡ 10 = 2 · 5. Modulo 11 the symbol of 2 is −1 and the symbol '
+      + 'of 5 is 1. Evaluate -(s*t) at s = -1, t = 1.',
+    debrief:
+      'So 11 is a square modulo 43, and 21² = 441 = 43·10 + 11. Forgetting the sign that the flip '
+      + 'costs would have given the opposite verdict.',
+    given: '-(s*t)',
+    variables: TWO_LEGENDRE_SYMBOLS,
+    // −(−1 · 1) = 1.
+    reference: '1',
+    at: { s: '-1', t: '1' },
+  },
+  {
+    id: 'counting-squares-modulo-a-product-1',
+    knowledgePointId: 'factor-flip-and-reduce-computes-any-symbol-but-only-at-a-prime-modulus',
+    kind: 'evaluate',
+    prompt:
+      'Of the 12 classes modulo 21 that are coprime to 21, how many are squares? One has to be a '
+      + 'nonzero square modulo 3 and modulo 7: evaluate ((p - 1)/2)*((q - 1)/2) at p = 3, q = 7.',
+    debrief:
+      'They are 1, 4 and 16. The two symbols multiply to 1 for six of the twelve classes, so that '
+      + 'product is not a test: 5 is a square neither modulo 3 nor modulo 7, and its two −1s '
+      + 'multiply to 1.',
+    given: '((p - 1)/2)*((q - 1)/2)',
+    variables: TWO_ODD_PRIMES,
+    // 1 · 3 = 3.
+    reference: '3',
+    at: { p: '3', q: '7' },
   },
   /*
    * ── `binary-operations`, THE SEVENTY-FOURTH PROMOTION ─────────────────────

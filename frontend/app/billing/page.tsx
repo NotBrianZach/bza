@@ -6,6 +6,7 @@ import { Invoice, PricingConfig } from '@/types'
 import { billingQueries, UserQuota } from '@/lib/queries'
 import UsageStats from '@/components/billing/UsageStats'
 import InvoiceList from '@/components/billing/InvoiceList'
+import { AI_A_MONTH } from '@/lib/plans'
 import PricingTable from '@/components/billing/PricingTable'
 import { CreditCard, TrendingUp, FileText, DollarSign, Loader2, ExternalLink, ArrowLeft, RefreshCw } from 'lucide-react'
 
@@ -242,7 +243,7 @@ export default function BillingPage() {
                     {isRedirecting ? <Loader2 size={16} className="animate-spin mr-2" /> : <CreditCard size={16} className="mr-2" />}
                     Upgrade to Pro
                   </button>
-                  <span className="text-xs text-gray-500 dark:text-gray-400">$6.55/mo — includes $5 AI budget</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">$6.55/mo — includes ${AI_A_MONTH.pro} of AI</span>
                 </div>
               ) : (
                 <span className="text-sm text-gray-500 dark:text-gray-400 italic">
@@ -289,27 +290,13 @@ export default function BillingPage() {
         {/* Tab Content */}
         {activeTab === 'overview' && quota && costs && (
           <div className="space-y-6">
-            {/* Quota Warning / Overage Notice */}
+            {/* Allowance used up */}
             {quota.spend_this_month >= quota.spend_limit && (
-              <div className={`border rounded-lg p-4 ${quota.tier === 'pro' ? 'bg-blue-50 border-blue-200' : 'bg-yellow-50 border-yellow-200'}`}>
-                <h3 className={`text-sm font-semibold mb-2 ${quota.tier === 'pro' ? 'text-blue-900' : 'text-yellow-900'}`}>
-                  {quota.tier === 'pro' ? 'Using Pay-as-you-go AI' : 'Free Quota Reached'}
-                </h3>
-                <p className={`text-sm ${quota.tier === 'pro' ? 'text-blue-800' : 'text-yellow-800'}`}>
-                  {quota.tier === 'pro'
-                    ? 'You\'ve used your $5 included AI budget this month. Additional usage is billed at cost (2× API rate) and will appear on your next invoice.'
-                    : 'You\'ve used your $2 free AI budget. Upgrade to Pro for $5 included per month, then pay-as-you-go beyond that.'}
+              <div className="border rounded-lg p-4 bg-yellow-50 border-yellow-200">
+                <h3 className="text-sm font-semibold mb-2 text-yellow-900">This month’s AI allowance is used up</h3>
+                <p className="text-sm text-yellow-800">
+                  You have used your ${Number(quota.spend_limit).toFixed(2)} of AI. AI features start again on the 1st, and you will not be charged for more.
                 </p>
-                {quota.tier !== 'pro' && stripeConfigured && (
-                  <button
-                    onClick={handleUpgrade}
-                    disabled={isRedirecting}
-                    className="mt-3 btn btn-sm btn-primary"
-                  >
-                    {isRedirecting ? <Loader2 size={12} className="animate-spin mr-1" /> : null}
-                    Upgrade to Pro
-                  </button>
-                )}
               </div>
             )}
 
@@ -321,16 +308,11 @@ export default function BillingPage() {
 
               <div className="space-y-3">
                 <UsageRow
-                  label={quota.tier === 'pro' ? 'AI Spend (incl. $2 free + $3 pro)' : 'AI Spend (free tier)'}
+                  label="AI used this month"
                   value={`$${Number(quota.spend_this_month).toFixed(2)} / $${Number(quota.spend_limit).toFixed(2)} included`}
                   cost=""
                   percentage={Math.min(100, (Number(quota.spend_this_month) / Number(quota.spend_limit)) * 100)}
                 />
-                {quota.tier === 'pro' && Number(quota.spend_this_month) > Number(quota.spend_limit) && (
-                  <p className="text-xs text-blue-600 dark:text-blue-400 pl-1">
-                    ${(Number(quota.spend_this_month) - Number(quota.spend_limit)).toFixed(2)} over included budget — billed at 2× API cost
-                  </p>
-                )}
 
                 <div className="pt-3 border-t border-gray-200">
                   <div className="flex items-center justify-between text-sm">
