@@ -185,6 +185,14 @@ export const HOSTED_GAMES: HostedGame[] = [
       'cartesian-plane',
     ],
   },
+  {
+    slug: 'organum',
+    name: 'Organum',
+    tagline: 'Play seven mathematical instruments and write music by shaping waves, matrices and symmetries.',
+    exercises:
+      'Move two basis vectors to collapse the grid or reverse its orientation. Shear the grid while keeping its area fixed. Build a rosette from rotations and reflections, then score its sound in the piano roll.',
+    conceptIds: ['determinant', 'plane-vectors', 'plane-transformations', 'isometries-and-symmetry'],
+  },
 ]
 
 /**
