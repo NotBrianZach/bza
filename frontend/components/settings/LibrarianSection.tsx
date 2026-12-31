@@ -27,6 +27,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { Sparkles, Loader2 } from 'lucide-react'
+import ScopePicker, { saveScope, useLibrarianScope } from '../librarian/ScopePicker'
 
 interface Coverage {
   total: number
@@ -38,6 +39,7 @@ interface Coverage {
 }
 
 export default function LibrarianSection() {
+  const { saved } = useLibrarianScope()
   const [coverage, setCoverage] = useState<Coverage | null>(null)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<string | null>(null)
@@ -98,6 +100,12 @@ export default function LibrarianSection() {
       <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2 mb-1">
         🧭 Librarian
       </h2>
+      <div className="mb-4 mt-2 space-y-1">
+        <ScopePicker scope={saved} onChange={saveScope} label="A new chat looks at" />
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          You can change it above any librarian chat. It is remembered in this browser.
+        </p>
+      </div>
       <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
         Scheduled librarian tasks can look through your library by meaning — &ldquo;find something
         related to this&rdquo; — but only for books that have been read into an index first. This builds

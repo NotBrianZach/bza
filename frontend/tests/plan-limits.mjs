@@ -10,7 +10,7 @@ const read = p => readFileSync(join(ROOT, p), 'utf8')
 
 const sql = read('supabase/setup/99c_hard_limits.sql')
 const num = re => Number(sql.match(re)?.[1])
-const cents = Number(read('supabase/setup/99b_pro_spending_limit.sql').match(/'billing\.included_cents', '(\d+)'/)?.[1])
+const cents = Number(read('supabase/setup/99d_private_settings_and_pro.sql').match(/'billing\.included_cents', '(\d+)'/)?.[1])
 const { AI_A_MONTH, BOOKS, FILES_MB } = Function(read('frontend/lib/plans.ts').replace(/export const/g, 'const').replace(/as const/g, '') + ';return { AI_A_MONTH, BOOKS, FILES_MB }')()
 assert.deepEqual(AI_A_MONTH, { anonymous: num(/ai := case t when 'free' then \d+ else (\d+)/), free: num(/ai := case t when 'free' then (\d+)/), pro: cents / 100 })
 const books = sql.match(/case t when 'pro' then (\d+) when 'free' then (\d+) else (\d+) end,/)

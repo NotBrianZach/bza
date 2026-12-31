@@ -6,6 +6,8 @@ import { librarianContext, sectionsNeeded } from '@/lib/librarian/context'
 import { readerKnowledge, readerPassages } from '@/lib/knowledge/store'
 import { describeSurfaces } from '@/lib/librarian/surfaces'
 import { describePage, pageContext } from '@/lib/librarian/page'
+import { gameContext } from '@/lib/librarian/gameContext'
+import { DEFAULT_SCOPE, gameNeeded, parseScope, resolveScope, SECTION_LABELS, SECTIONS } from '@/lib/librarian/scope'
 import {
   acquisitionTools, claimsAButton, collectProposals, describeAcquisition, loadShelf, runSearch,
   MAX_PROPOSALS, MAX_SEARCHES_PER_TURN, PROPOSE_TOOL, SEARCH_TOOL,
@@ -113,7 +115,7 @@ export async function POST(req: NextRequest) {
   const {
     messages, books, concepts, personaPrompt,
     model: requestModel, provider: requestProvider,
-    includeFeed, includePractice, pathname, surface, reading, canAdd, canOffer, stream,
+    contextScope, gameId, pathname, surface, reading, canAdd, canOffer, stream,
   }: {
     messages: ChatMessage[]
     books: BookContext[]
@@ -122,18 +124,13 @@ export async function POST(req: NextRequest) {
     model?: string
     provider?: 'openai' | 'openrouter'
     /**
-     * Whether to load the feed and practice context.
-     *
-     * Omitted means DECIDE FROM THE CONVERSATION — `sectionsNeeded` scans the
-     * last few messages for feed or practice vocabulary. Loading both on every
-     * message costs two rounds of database reads and a meaningful number of
-     * tokens, which is not worth paying when somebody is asking about a book.
-     *
-     * Pass `true` to force a section on (a dedicated feed-side chat entry
-     * point would), or `false` to force it off.
+     * Which of the reader's things may be loaded, as they chose it beside the
+     * chat (lib/librarian/scope.ts). Omitted means the default: the library,
+     * and the rest when the page or the conversation is about it.
      */
-    includeFeed?: boolean
-    includePractice?: boolean
+    contextScope?: unknown
+    /** The game open on /play. Looked up among the reader's own, never trusted. */
+    gameId?: unknown
     /**
      * Where the reader is, as a pathname, from the dock that follows them.
      *
@@ -202,6 +199,9 @@ export async function POST(req: NextRequest) {
 
   if (!messages?.length) return NextResponse.json({ error: 'messages required' }, { status: 400 })
 
+  const scope = contextScope === undefined ? DEFAULT_SCOPE : parseScope(contextScope)
+  if (!scope) return NextResponse.json({ error: 'That is not something the librarian can look at.' }, { status: 400 })
+
   const userId = await getUserFromToken(req.headers.get('authorization'))
   const long = tooLong(messages, books, concepts, personaPrompt, reading)
   if (long) return NextResponse.json({ error: long }, { status: 413 })
@@ -266,32 +266,28 @@ export async function POST(req: NextRequest) {
    * being a books-only assistant rather than returning an error for a chat
    * message that had nothing to do with either feature.
    */
-  const needed = sectionsNeeded(messages)
   /**
    * The page the dock is standing on, and what it is owed.
    *
-   * `wants` is OR'd with the conversation scan rather than replacing it: being
-   * on /suggest is reason enough to load the feed, because "why this one?" is
-   * the commonest question anybody standing there has and it contains none of
-   * the vocabulary `sectionsNeeded` looks for. An explicit `includeFeed:false`
-   * still wins over both — a caller that says no means no.
+   * Being on /suggest is reason enough to load the feed, because "why this
+   * one?" is the commonest question anybody standing there has and it contains
+   * none of the vocabulary `sectionsNeeded` looks for. A part the reader turned
+   * off stays off whatever the page or the question.
    */
   const page = pathname ? pageContext(pathname, surface ?? 'dock') : null
+  const looks = resolveScope(scope, pathname ?? '/', surface ?? 'dock', { ...sectionsNeeded(messages), game: gameNeeded(messages) })
   // Named for what it is doing, not for the module doing it. This can be two
   // rounds of database reads over the feed and the practice state, and it is
   // the first thing that takes any real time.
-  emit({ type: 'status', text: 'Looking over your library…' })
-  const mapRead = userId
+  emit({ type: 'status', text: looks.library ? 'Looking over your library…' : 'Thinking…' })
+  const mapRead = userId && looks.library
     ? readerKnowledge(userId, messages.slice(-4).map(m => m.content).join('\n'), reading?.bookId ?? null)
     : Promise.resolve('')
-  const passagesRead = userId
+  const passagesRead = userId && looks.library
     ? readerPassages(userId, messages.filter(m => m.role === 'user').at(-1)?.content ?? '') : Promise.resolve('')
-  const extraContext = userId
-    ? await librarianContext(userId, {
-        feed: includeFeed ?? (needed.feed || !!page?.wants.feed),
-        practice: includePractice ?? (needed.practice || !!page?.wants.practice),
-      }).catch(() => '')
-    : ''
+  const gamesRead = userId && looks.game ? gameContext(userId, gameId) : Promise.resolve('')
+  const sectionContext = userId ? await librarianContext(userId, looks, scope.mode === 'smart').catch(() => '') : ''
+  const extraContext = [sectionContext, await gamesRead].filter(Boolean).join('\n\n')
   const map = [await mapRead, await passagesRead].filter(Boolean).join('\n\n')
 
   /*
@@ -308,7 +304,7 @@ export async function POST(req: NextRequest) {
     `- "${b.title}"${b.content_type ? ` (${b.content_type.replace(/_/g, ' ')})` : ''}${b.summary ? `: ${b.summary.slice(0, 200)}` : ''}`
   ), ...unlisted.slice(0, 150).map(b => `- "${b.title}"`)].join('\n')
 
-  const conceptList = concepts?.length
+  const conceptList = looks.library && concepts?.length
     ? concepts.slice(0, 25).map(c =>
         `- ${c.term} [${c.concept_type}] in "${c.bookTitle}" p.${c.first_page}${c.explanation ? `: ${c.explanation}` : ''}`
       ).join('\n')
@@ -349,8 +345,9 @@ export async function POST(req: NextRequest) {
 
   const systemPrompt = `You are a reading assistant helping a user explore and connect ideas across their personal library.${personaLine}
 
-Their library (${total} text${total !== 1 ? 's' : ''}${unlisted.length > 150 ? ', not all listed' : ''}):
-${bookList}
+${looks.library ? `Their library (${total} text${total !== 1 ? 's' : ''}${unlisted.length > 150 ? ', not all listed' : ''}):
+${bookList}` : 'THEIR LIBRARY IS NOT LOADED, because they chose what you look at and left it out. You do not know what is in it, and it is not empty.'}
+${scope.mode === 'smart' ? '' : `\nTHEY CHOSE WHAT YOU LOOK AT: ${SECTIONS.filter(s => looks[s]).map(s => SECTION_LABELS[s]).join(', ') || 'none of their things'}. If a question needs something else of theirs, tell them to change "Looks at" above this chat. Asking again will not load it.\n`}
 
 ${conceptList ? `Relevant concepts from their library:\n${conceptList}\n` : ''}${map ? `\n${map}\n` : ''}${extraContext ? `\n${extraContext}\n` : ''}${readingLine ? `\n${readingLine}\n` : ''}${page ? `\n${describePage(page)}\n` : ''}
 ${describeSurfaces()}

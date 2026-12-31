@@ -6,7 +6,7 @@
  */
 
 /** Dollars of AI a month, at 2x what a call costs us. */
-export const AI_A_MONTH = { anonymous: 2, free: 5, pro: 5 } as const
+export const AI_A_MONTH = { anonymous: 2, free: 5, pro: 10 } as const
 
 export const BOOKS = { anonymous: 50, free: 100, pro: 2000 } as const
 

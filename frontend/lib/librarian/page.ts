@@ -164,11 +164,11 @@ export function pageContext(pathname: string, surface: Surface = 'dock'): PageCo
         'They are in AI Play Along — the connection games, where a player offers ' +
         'something and a partner answers it with something from another medium.',
       blind:
-        'You cannot see the game itself: not the chain, not the offerings in it, ' +
-        'not whose turn it is, not what the partner said. You can explain how the ' +
-        'section works and what the controls do. You must NOT discuss the ' +
-        'particular chain, name anything in it, or characterise how the game is ' +
-        'going — you would be inventing all of it.',
+        'You cannot see the board or whose turn it is. If the open game or the saved ' +
+        'games are given above, you may talk about what is written there and nothing ' +
+        'more. If they are not, you can explain how the section works and what the ' +
+        'controls do, but you must NOT discuss the particular chain, name anything ' +
+        'in it, or characterise how the game is going — you would be inventing all of it.',
       wants: {},
     }
   }

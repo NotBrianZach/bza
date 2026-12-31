@@ -13,6 +13,7 @@ import { pageContext } from '@/lib/librarian/page'
 import { askLibrarian, LibrarianCancelled } from '@/lib/librarian/stream'
 import { spoken } from '@/lib/librarian/spoken'
 import { useKept } from '@/lib/useKept'
+import ScopePicker, { useLibrarianScope } from './librarian/ScopePicker'
 import { supabase } from '@/lib/supabase'
 import { getLocalBooks } from '@/lib/localStorage'
 
@@ -152,6 +153,7 @@ function DockFace({ state, size }: { state: AvatarState; size: 'sm' | 'md' }) {
 
 export default function LibrarianDock() {
   const pathname = usePathname() || '/'
+  const { scope, setScope } = useLibrarianScope()
   const [signedIn, setSignedIn] = useState<boolean | null>(null)
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<Msg[]>([])
@@ -363,6 +365,8 @@ export default function LibrarianDock() {
           personaPrompt: getPersonaPrompt(),
           model: choice.model,
           provider: choice.provider,
+          contextScope: scope,
+          gameId: pathname === '/play' ? new URLSearchParams(window.location.search).get('game') ?? undefined : undefined,
           pathname,
           // Stated rather than left to the route's default, because the two
           // surfaces now get different blind notices for the same path and a
@@ -536,6 +540,10 @@ export default function LibrarianDock() {
         >
           <X size={14} />
         </button>
+      </div>
+
+      <div className="border-b border-gray-100 px-3 py-1.5 dark:border-gray-700">
+        <ScopePicker scope={scope} onChange={setScope} disabled={busy} />
       </div>
 
       <div className="flex-1 overflow-y-auto px-3 py-2 space-y-2">

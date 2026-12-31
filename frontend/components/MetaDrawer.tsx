@@ -25,6 +25,7 @@ import LibrarianOffers from './librarian/LibrarianOffers'
 import LibrarianProse from './librarian/LibrarianProse'
 import type { Offer } from '@/lib/librarian/offers'
 import { spoken } from '@/lib/librarian/spoken'
+import ScopePicker, { useLibrarianScope } from './librarian/ScopePicker'
 
 interface MetaDrawerProps {
   books: Book[]
@@ -301,6 +302,7 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
   const [flashcardsLoading, setFlashcardsLoading] = useState(false)
   const [showFlashcards, setShowFlashcards] = useState(false)
   const [flippedCards, setFlippedCards] = useState<Set<number>>(new Set())
+  const { scope, setScope } = useLibrarianScope()
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([])
   const [chatInput, setChatInput] = useState('')
   const [chatLoading, setChatLoading] = useState(false)
@@ -515,7 +517,7 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
     try {
       const personaPrompt = (() => { try { const r = localStorage.getItem('bza-persona'); if (!r) return undefined; const p = JSON.parse(r); return p.id !== 'none' ? p.prompt : undefined } catch { return undefined } })()
       const answer = await askLibrarian(
-        { messages: nextMessages, books: bookContext, concepts: relevantConcepts, personaPrompt, canAdd: true, canOffer: true, ...getModelChoice('libraryChat') },
+        { messages: nextMessages, books: bookContext, concepts: relevantConcepts, personaPrompt, contextScope: scope, canAdd: true, canOffer: true, ...getModelChoice('libraryChat') },
         {
           onStatus: status => patchReply({ status }),
           // Deduped on the url because `done` carries the full list too. See
@@ -700,8 +702,11 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
               {chatMessages.length > 0 && !chatLoading && (
                 <button type="button" onClick={() => { begin(); setChatMessages([]) }} className="self-start px-3 py-2 text-sm text-blue-600 hover:underline dark:text-blue-400">Start a new chat</button>
               )}
+              <div className="border-t border-gray-200 px-3 pt-2 dark:border-gray-700">
+                <ScopePicker scope={scope} onChange={setScope} disabled={chatLoading} />
+              </div>
               {/* Input */}
-              <div className="border-t border-gray-200 dark:border-gray-700 px-3 py-2 flex gap-2 bg-white dark:bg-gray-900">
+              <div className="px-3 py-2 flex gap-2 bg-white dark:bg-gray-900">
                 <input
                   value={chatInput}
                   onChange={e => setChatInput(e.target.value)}

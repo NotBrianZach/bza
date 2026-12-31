@@ -19,6 +19,7 @@ import ReactMarkdown from 'react-markdown'
 import AddProposal, { proposalKey, type Proposal } from './librarian/AddProposal'
 import LibrarianOffers from './librarian/LibrarianOffers'
 import LibrarianProse from './librarian/LibrarianProse'
+import ScopePicker, { useLibrarianScope } from './librarian/ScopePicker'
 import remarkGfm from 'remark-gfm'
 import BookmarkPanel from './BookmarkPanel'
 import CharacterPanel from './CharacterPanel'
@@ -329,6 +330,7 @@ function ChatPanelContent({
   const [showConvList, setShowConvList] = useState(false)
   const [includePageContext, setIncludePageContext] = useState(true)
   const [contextMode, setContextMode] = useState<Scope>('page')
+  const { scope: looksAt, setScope: setLooksAt } = useLibrarianScope()
   const [showContextMenu, setShowContextMenu] = useState(false)
   const [customContextPages, setCustomContextPages] = useState('')
   /**
@@ -660,6 +662,7 @@ function ChatPanelContent({
           // surface can and cannot see is the route's to write, not ours.
           pathname: `/books/${book.id}`,
           surface: 'reader',
+          contextScope: looksAt,
           reading: { bookId: book.id, page: currentPageRef.current },
           // This surface draws the cards too, under the finished answer.
           canAdd: true,
@@ -1037,6 +1040,11 @@ function ChatPanelContent({
         )}
       </div>
 
+      {isLibrary && (
+        <div className="border-b border-gray-100 px-3 py-1.5 dark:border-gray-700">
+          <ScopePicker scope={looksAt} onChange={setLooksAt} disabled={isSending} />
+        </div>
+      )}
       {/* Messages */}
       <div className="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-3 bg-gray-50 dark:bg-gray-900">
         {view.length === 0 ? (
