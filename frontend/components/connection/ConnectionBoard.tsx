@@ -52,6 +52,7 @@ import OfferingPicker, { type MoveDraft } from './OfferingPicker'
 import ReplyCategories from './ReplyCategories'
 import GameSwitch from './GameSwitch'
 import VoiceBar, { VoiceHint } from './VoiceBar'
+import GuidedWorkout from './GuidedWorkout'
 import { useVoiceControl } from './useVoiceControl'
 import BoardHeader from './BoardHeader'
 import BoardSidebar from './BoardSidebar'
@@ -2431,7 +2432,9 @@ export default function ConnectionBoard({
     replyable,
   ])
 
+  const workoutCommand = useRef<((line: string) => boolean) | null>(null)
   const voice = useVoiceControl(voiceContext, {
+    onWorkout: line => workoutCommand.current?.(line) ?? false,
     onIntent: onVoiceIntent,
     lastReading: () => lastReadingRef.current,
     unreadRest: () => {
@@ -2712,6 +2715,10 @@ export default function ConnectionBoard({
     ? Math.max(0, session.turn_limit - (session.turn_count ?? 0))
     : null
   const outOfTurns = turnsLeft === 0
+  const physicalMedium = media.find(m => m === 'movement' || m === 'exercise' || m === 'gesture')
+  const canGuide = !isOver && !outOfTurns && !armedSwitch && !radio && !station &&
+    !!physicalMedium && (branch.mode === 'embodiment' || media.includes('exercise')) &&
+    !isPuzzle(composerGame) && composerGame?.declaredRelation !== 'required' && !wantsPrediction(composerGame)
 
   /**
    * The share link, carrying the track if one is playing.
@@ -2763,6 +2770,18 @@ export default function ConnectionBoard({
            the boundary where the promise actually exists. */
         onCommitRename={() => { void commitRename() }}
         onCancelRename={() => { setRenaming(false); setDraftTitle(session.title) }}
+      />
+
+      <GuidedWorkout
+        key={session.id}
+        enabled={canGuide}
+        medium={physicalMedium}
+        target={onTheTable?.title}
+        focus={focusId}
+        busy={pending}
+        voice={voice}
+        command={workoutCommand}
+        play={play}
       />
 
       {/* The share link, shown rather than only copied: the clipboard write needs
