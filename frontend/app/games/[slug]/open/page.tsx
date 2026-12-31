@@ -1,9 +1,9 @@
 import { notFound } from 'next/navigation'
 import ArcadeFrame from '@/components/games/ArcadeFrame'
-import { HOSTED_GAMES, gameBySlug } from '@/lib/games/registry'
+import { gameBySlug } from '@/lib/games/registry'
 
-export const dynamicParams = false
-export const generateStaticParams = () => HOSTED_GAMES.map(g => ({ slug: g.slug }))
+// Never built ahead of time: the Worker keeps no built pages, so it would answer 404.
+export const dynamic = 'force-dynamic'
 export function generateMetadata({ params }: { params: { slug: string } }) {
   return { title: gameBySlug(params.slug)?.name ?? 'Math games', robots: { index: false } }
 }

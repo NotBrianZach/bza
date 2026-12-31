@@ -10,7 +10,7 @@
  */
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -50,6 +50,12 @@ const run = (floor, at = 1) => JSON.stringify({ state: { floor }, meta: { wins: 
 const floor = (browser, key = 'breaker.v1') => browser.has(key) ? JSON.parse(browser.get(key)).state.floor : null
 const T = (name, f) => test(name, async () => { laptop = new Map(); phone = new Map(); me = account(); full = false; await f() })
 
+await test('no page is left to be found among pages built ahead of time', () => {
+  // The Worker keeps none, so such a page is a 404 in production and works everywhere else.
+  const app = new URL('../app/', import.meta.url)
+  const bad = readdirSync(app, { recursive: true }).filter(f => /page\.tsx$/.test(f) && /export const dynamicParams = false/.test(readFileSync(new URL(f.split('/').map(encodeURIComponent).join('/'), app), 'utf8')))
+  assert.deepEqual(bad, [])
+})
 await T('a game started on one device carries on from another, both ways', async () => {
   await on(laptop); await on(phone)
   laptop.set('breaker.v1', run(2)); assert.equal((await on(laptop)).sent, 1)
