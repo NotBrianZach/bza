@@ -25,6 +25,7 @@ export default function ArcadeFrame({ slug, name }: { slug: string; name: string
   const [busy, setBusy] = useState(false)
   const shown = useRef(false)
   const later = useRef(false)
+  const frame = useRef<HTMLIFrameElement>(null)
   const asking = useRef(false)
   const chain = useRef<Promise<unknown>>(Promise.resolve())
 
@@ -84,6 +85,13 @@ export default function ArcadeFrame({ slug, name }: { slug: string; name: string
     }
   }, [run, show, slug])
 
+  // What follows # in the address is for the game: Organum's links to songs.
+  useEffect(() => {
+    const pass = () => { if (frame.current?.contentWindow) frame.current.contentWindow.location.hash = window.location.hash }
+    window.addEventListener('hashchange', pass)
+    return () => window.removeEventListener('hashchange', pass)
+  }, [])
+
   const choose = async (choices: Record<string, Choice>) => { setBusy(true); await run(choices); setBusy(false) }
 
   return (
@@ -100,7 +108,7 @@ export default function ArcadeFrame({ slug, name }: { slug: string; name: string
       )}
       {open ? (
         <iframe
-          src={playHref(slug)} title={name} allow="autoplay; fullscreen; clipboard-write" className="min-h-0 w-full flex-1 border-0"
+          ref={frame} src={playHref(slug) + window.location.hash} title={name} allow="autoplay; fullscreen; clipboard-write" className="min-h-0 w-full flex-1 border-0"
           onLoad={e => {
             const w = e.currentTarget.contentWindow
             try {

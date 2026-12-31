@@ -1,5 +1,6 @@
 'use client'
 
+import { aiFetch } from '@/lib/aiFetch'
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { AlertCircle, MessageSquare, Loader2, Save } from 'lucide-react'
@@ -79,17 +80,12 @@ export function ChatBookCreator({ useLocalStorage, onSuccess }: { useLocalStorag
     }
 
     try {
-      const { data: { session } } = await supabase.auth.getSession()
-
       const historyMsgs = messages.map(m => ({ role: m.role, content: m.content }))
       historyMsgs.push({ role: 'user', content: text })
 
-      const response = await fetch('/api/chat', {
+      const response = await aiFetch('/api/chat', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(session?.access_token ? { 'Authorization': `Bearer ${session.access_token}` } : {}),
-        },
+        headers: { 'Content-Type': 'application/json' },
         /* `model` was absent here, so every conversation ran on the route's
            own fallback and the picker would have been decorative. The route
            has no allowlist — it forwards whatever arrives — which is why the

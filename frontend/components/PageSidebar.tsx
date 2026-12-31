@@ -1,5 +1,6 @@
 'use client'
 
+import { aiFetch } from '@/lib/aiFetch'
 import { useState, useEffect, useRef } from 'react'
 import { Book } from '@/types'
 import { MessageCircle, Bookmark, Users, Image, X, Send, Square, AlertCircle, BookOpen, GraduationCap, Sparkles } from 'lucide-react'
@@ -781,14 +782,9 @@ function ChatPanelContent({
       }))
       historyMsgs.push({ role: 'user', content: finalText })
 
-      const { data: { session } } = await supabase.auth.getSession()
-
-      const response = await fetch('/api/chat', {
+      const response = await aiFetch('/api/chat', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(session?.access_token ? { 'Authorization': `Bearer ${session.access_token}` } : {}),
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           messages: historyMsgs,
           bookTitle: book.title,
@@ -847,6 +843,7 @@ function ChatPanelContent({
 
       // Save to DB if we have a conversation
       if (conversationId && fullContent) {
+        const { data: { session } } = await supabase.auth.getSession()
         // Save user message
         supabase.from('chat_messages').insert({
           user_id: session?.user?.id, conversation_id: conversationId,

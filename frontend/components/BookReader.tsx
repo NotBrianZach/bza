@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { Book, Page } from '@/types'
 import { booksQueries, imageQueries } from '@/lib/queries'
-import { authedFetch } from '@/lib/authedFetch'
+import { aiFetch } from '@/lib/aiFetch'
 import { answered, asked, readReply, turnsOf } from '@/lib/chatBook'
 import { drawnBreaks, markPlaces, pageAtTop, readPlace, topOfPage } from './reader/scrollPages'
 import { getModelChoice } from '@/lib/persona'
@@ -664,7 +664,7 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
       const existing = chatBookContent || contentCacheRef.current || fullContent || ''
 
       const { model } = getModelChoice('chatBook')
-      const res = await authedFetch('/api/chat', {
+      const res = await aiFetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: [...turnsOf(existing), { role: 'user', content: msg }], model }),

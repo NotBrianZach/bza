@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { logProviderCall } from '@/lib/apiCost'
-import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
+import { getUserFromToken, refuseSpending } from '@/lib/apiQuota'
 
 /**
  * Parse manga/comic page images through a vision model.
@@ -12,10 +12,8 @@ import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
  */
 export async function POST(req: NextRequest) {
   const userId = await getUserFromToken(req.headers.get('authorization'))
-  if (userId) {
-    const quotaErr = await checkQuota(userId)
-    if (quotaErr) return NextResponse.json({ error: quotaErr }, { status: 429 })
-  }
+  const refused = await refuseSpending(userId)
+  if (refused) return NextResponse.json({ error: refused.error }, { status: refused.status })
 
   const { imageBase64, pageNum, bookTitle, model: requestModel } = await req.json()
 

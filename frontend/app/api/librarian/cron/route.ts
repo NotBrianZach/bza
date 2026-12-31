@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { serverData } from '@/lib/supabaseSchema'
+import { checkQuota } from '@/lib/apiQuota'
 import { nextRun } from '@/lib/librarian/cron'
 import { runTask, type TaskRow } from '@/lib/librarian/run'
 
@@ -99,7 +100,10 @@ export async function POST(req: NextRequest) {
 
     let outcome
     try {
-      outcome = await runTask(task as TaskRow)
+      const blocked = await checkQuota(task.user_id)
+      outcome = blocked
+        ? { status: 'failed' as const, citedBookIds: [] as number[], error: blocked }
+        : await runTask(task as TaskRow)
     } catch (e) {
       outcome = {
         status: 'failed' as const,

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { logUnitCall } from '@/lib/apiCost'
-import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
+import { getUserFromToken, refuseSpending } from '@/lib/apiQuota'
 import { openaiVoiceFor } from '@/lib/connection/voices'
 
 /** What we ask OpenAI for. `tts-1` and not `gpt-4o-mini-tts` because that is
@@ -39,10 +39,8 @@ const TTS_MODEL = 'tts-1'
  */
 export async function POST(req: NextRequest) {
   const userId = await getUserFromToken(req.headers.get('authorization'))
-  if (userId) {
-    const quotaErr = await checkQuota(userId)
-    if (quotaErr) return NextResponse.json({ error: quotaErr }, { status: 429 })
-  }
+  const refused = await refuseSpending(userId)
+  if (refused) return NextResponse.json({ error: refused.error }, { status: refused.status })
 
   const body = await req.json()
   const text = body.text ?? body.input ?? ''

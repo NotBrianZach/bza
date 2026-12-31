@@ -29,7 +29,7 @@ const createClient = (_url, _key, options) => {
   }
   return q
 }
-let quota = null
+let quota = null, used = null, counted = 0
 const stubs = {
   'next/server': { NextResponse: { json: (body, init) => ({ body, status: init?.status ?? 200 }) } },
   '@supabase/supabase-js': { createClient },
@@ -37,6 +37,8 @@ const stubs = {
   '@/lib/apiQuota': {
     getUserFromToken: async h => ({ 'Bearer alice-token': 'alice', 'Bearer bob-token': 'bob' })[h] ?? null,
     checkQuota: async () => quota,
+    checkConvertQuota: async () => used,
+    logUsage: async (who, _cost, what) => { if (who === 'alice' && what.endpoint === 'convert') counted++ },
   },
 }
 process.env.WORKER_URL = 'https://worker.test'
@@ -60,6 +62,10 @@ let pass = 0, fail = 0
 const t = (name, ok, got) => { ok ? pass++ : fail++; console.log(`  ${ok ? '✓' : '✗'} ${name}${ok ? '' : ` — ${JSON.stringify(got)}`}`) }
 
 const own = await call('Bearer alice-token', { book_id: 1, mode: 'audiobook' })
+used = 'enough'
+const spent = await call('Bearer alice-token', { book_id: 1 })
+used = null
+t('a conversion is counted, and past the month’s number none is started', counted === 1 && spent.status === 429 && !spent.sent.length, { counted, spent })
 t('your own book is converted as you', own.status === 200 && own.sent[0]?.user_id === 'alice' && own.sent[0].mode === 'audiobook', own)
 const forged = await call(null, { book_id: 2, userId: 'bob', user_id: 'bob' })
 t('no token is refused, whoever the body names', forged.status === 401 && !forged.sent.length, forged)

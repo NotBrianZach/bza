@@ -1,7 +1,7 @@
 import { FOLLOW_LATEST } from '@/lib/latestModel'
 import { NextRequest, NextResponse } from 'next/server'
 import { logProviderCall } from '@/lib/apiCost'
-import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
+import { getUserFromToken, refuseSpending, tooLong } from '@/lib/apiQuota'
 import { learnerContext } from '@/lib/concepts/learnerContext'
 import { ownRecord } from '@/lib/concepts/modelCards'
 import { edgesPrompt, readEdges, readStory, storyPrompt, type MapEdge, type MapProblem } from '@/lib/problemMap'
@@ -39,6 +39,13 @@ export async function POST(req: NextRequest) {
     /** The atlas concept a /learn problem is on. The tutor is told what the learner has shown on it. */
     conceptId?: string
   }
+
+  // Once, before any of the modes: each used to ask for itself, and one never did.
+  const userId = await getUserFromToken(req.headers.get('authorization'))
+  const long = tooLong(problem, scratchpad, selectedSpaces, personaPrompt, problems, edges, instruction)
+  if (long) return NextResponse.json({ error: long }, { status: 413 })
+  const refused = await refuseSpending(userId)
+  if (refused) return NextResponse.json({ error: refused.error }, { status: refused.status })
 
   const viaOpenRouter = requestProvider === 'openrouter' && process.env.OPENROUTER_API_KEY
   const record = ownRecord(requestModel || (viaOpenRouter ? FOLLOW_LATEST : 'gpt-4o-mini'), conceptId)
@@ -91,6 +98,7 @@ Return ONLY valid JSON array, no other text.`
     }
 
     const extractData = await extractRes.json()
+    if (userId) await logProviderCall(userId, extractData, { model: 'gpt-4o-mini', endpoint: 'problem-set-extract' })
     let raw = extractData.choices?.[0]?.message?.content?.trim() ?? '[]'
     raw = raw.replace(/^```[\w]*\n?/, '').replace(/\n?```$/, '').trim()
     try {
@@ -104,8 +112,6 @@ Return ONLY valid JSON array, no other text.`
   // How a book's problems relate, and a story through them.
   if (mode === 'graph' || mode === 'narrative') {
     if (!problems?.length) return NextResponse.json(mode === 'graph' ? { edges: [] } : { nodes: [] })
-    const userId = await getUserFromToken(req.headers.get('authorization'))
-    if (userId) { const q = await checkQuota(userId); if (q) return NextResponse.json({ error: q }, { status: 429 }) }
     const from = bookTitle ? `"${bookTitle}"` : 'a textbook'
     const prompt = mode === 'graph' ? edgesPrompt(from, problems) : storyPrompt(from, problems, edges ?? [], narrativeStyle?.trim().slice(0, 200) ?? '')
     const modelId = viaOpenRouter ? requestModel || FOLLOW_LATEST : 'gpt-4o-mini'
@@ -127,8 +133,6 @@ Return ONLY valid JSON array, no other text.`
     if (!problem?.trim() || !scratchpad?.trim()) {
       return NextResponse.json({ content: 'Write your working in the scratchpad first, then I can check it.' })
     }
-    const userId = await getUserFromToken(req.headers.get('authorization'))
-    if (userId) { const q = await checkQuota(userId); if (q) return NextResponse.json({ error: q }, { status: 429 }) }
 
     const learner = await learnerContext(userId, conceptId)
     const checkPrompt = `You are a math tutor checking a student's work. ${bookTitle ? `From "${bookTitle}"${pageNum ? `, page ${pageNum}` : ''}.` : ''}${personaPrompt ? `\nPERSONALITY: ${personaPrompt}` : ''}
@@ -168,8 +172,6 @@ Return ONLY the markdown content.`
   // Step mode: reveal just the next step of the solution
   if (mode === 'step') {
     if (!problem?.trim()) return NextResponse.json({ error: 'problem required' }, { status: 400 })
-    const userId = await getUserFromToken(req.headers.get('authorization'))
-    if (userId) { const q = await checkQuota(userId); if (q) return NextResponse.json({ error: q }, { status: 429 }) }
 
     const stepNum = (stepsRevealed ?? 0) + 1
     const prevContext = scratchpad?.trim() ? `\n\nStudent's working so far:\n${scratchpad}` : ''
@@ -211,13 +213,6 @@ Return ONLY the markdown content for this one step.`
 
   if (!problem?.trim()) {
     return NextResponse.json({ error: 'problem required' }, { status: 400 })
-  }
-
-  // Quota enforcement
-  const userId = await getUserFromToken(req.headers.get('authorization'))
-  if (userId) {
-    const quotaErr = await checkQuota(userId)
-    if (quotaErr) return NextResponse.json({ error: quotaErr }, { status: 429 })
   }
 
 

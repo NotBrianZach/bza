@@ -143,10 +143,9 @@ function speakElevenLabs(text: string, personaId: string | undefined, onStart?: 
   } else {
     ;(async () => {
       try {
-        const authHeaders = await getAuthHeaders()
-        const res = await fetch('/api/tts', {
+        const res = await aiFetch('/api/tts', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', ...authHeaders },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text, persona_id: personaId }),
         })
         if (!res.ok || cancelled) { if (!cancelled) onEnd?.(); return }
@@ -173,6 +172,7 @@ function stripMarkdown(text: string): string {
     .trim()
 }
 
+import { aiFetch } from './aiFetch'
 import { getAuthHeaders } from './authedFetch'
 import { FOLLOW_LATEST, cleanChoices } from './latestModel'
 

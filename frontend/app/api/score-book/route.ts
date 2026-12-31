@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextRequest, NextResponse } from 'next/server'
 import type { ScoreBar } from '@/types'
 import { logProviderCall } from '@/lib/apiCost'
-import { checkQuota } from '@/lib/apiQuota'
+import { refuseSpending } from '@/lib/apiQuota'
 import { schemaHeaders, serverData } from '@/lib/supabaseSchema'
 
 const MAX_BARS = 5
@@ -41,9 +41,7 @@ export async function POST(req: NextRequest) {
      * (lib/queries/scores.ts) sends no Authorization header, and the browser
      * sends cookies by itself, so nothing on the client changes.
      *
-     * Not a hard 401, for the same reason as transform: scoring runs on books a
-     * signed-out reader can have locally, and a 401 would remove a working
-     * feature rather than close a hole.
+     * With no session it is refused, quietly: a score is an extra.
      */
     const response = NextResponse.next()
     const supabase = createServerClient(
@@ -58,12 +56,8 @@ export async function POST(req: NextRequest) {
       },
     )
     const { data: { user } } = await supabase.auth.getUser()
-    if (user) {
-      const blocked = await checkQuota(user.id)
-      if (blocked) return NextResponse.json({ error: blocked }, { status: 429 })
-    } else {
-      console.warn('[score-book] no session — serving unbilled, cost falls to the platform')
-    }
+    const refused = await refuseSpending(user?.id)
+    if (refused) return NextResponse.json({ error: refused.error }, { status: refused.status })
 
     const orKey = process.env.OPENROUTER_API_KEY
     if (!orKey) return NextResponse.json({ error: 'Scoring is not configured' }, { status: 503 })

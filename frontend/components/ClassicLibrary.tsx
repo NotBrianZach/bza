@@ -1,5 +1,6 @@
 'use client'
 
+import { aiFetch } from '@/lib/aiFetch'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Book } from '@/types'
@@ -109,7 +110,7 @@ export default function ClassicLibrary({
           }
         }
         if (!markdown) {
-          const res = await fetch('/api/fetch-url', {
+          const res = await aiFetch('/api/fetch-url', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ url: classic.gutenbergUrl }),

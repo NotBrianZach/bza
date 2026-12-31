@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
+import { getUserFromToken, checkConvertQuota, checkQuota, logUsage } from '@/lib/apiQuota'
 import { serverData } from '@/lib/supabaseSchema'
 
 /**
@@ -18,7 +18,7 @@ import { serverData } from '@/lib/supabaseSchema'
 export async function POST(req: NextRequest) {
   const userId = await getUserFromToken(req.headers.get('authorization'))
   if (!userId) return NextResponse.json({ error: 'Sign in to convert a book' }, { status: 401 })
-  const quotaErr = await checkQuota(userId)
+  const quotaErr = await checkQuota(userId) ?? await checkConvertQuota(userId)
   if (quotaErr) return NextResponse.json({ error: quotaErr }, { status: 429 })
 
   const body = await req.json().catch(() => null)
@@ -44,6 +44,10 @@ export async function POST(req: NextRequest) {
     .from('books').select('id').eq('id', body.book_id).maybeSingle()
   if (bookErr) return NextResponse.json({ error: 'Could not look that book up' }, { status: 502 })
   if (!book) return NextResponse.json({ error: 'Book not found' }, { status: 404 })
+
+  // Counted before it starts, and in api_usage, which the reader cannot edit.
+  // convert_jobs they can.
+  await logUsage(userId, 0, { model: 'convert', endpoint: 'convert', provider: 'cloud-run' }, { costBasis: 'unmetered', units: 1 })
 
   // Forward to Cloud Run — starts background job
   const res = await fetch(`${workerUrl.replace(/\/$/, '')}/convert`, {

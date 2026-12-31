@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { Loader2, MapPin, Plus, Sparkles, Trash2, Users, X, ExternalLink, Scissors } from 'lucide-react'
-import { authedFetch } from '@/lib/authedFetch'
+import { aiFetch } from '@/lib/aiFetch'
 import {
   CRITERIA, distanceKm, meetingOptions, splitGroup,
   type Criterion, type LatLon, type MeetingPoint, type Person,
@@ -204,7 +204,7 @@ export default function MeetingPlanner() {
     if (!places?.length) return
     setError(''); setAsking(true)
     try {
-      const res = await authedFetch('/api/connect/suggest', {
+      const res = await aiFetch('/api/connect/suggest', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

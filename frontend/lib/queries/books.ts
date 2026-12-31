@@ -107,7 +107,11 @@ export const booksQueries = {
     const quota = quotaRows?.[0] as UserQuota | undefined
     if (quota && quota.storage_limit_bytes > 0 &&
         quota.storage_bytes_used >= quota.storage_limit_bytes) {
-      throw new Error('Storage quota exceeded. Add more storage at /billing.')
+      throw new Error('Your storage is full. Delete a book, or see /billing for more room.')
+    }
+    // The database refuses this too. Here it is before a PDF is paid for.
+    if (quota && quota.books_used >= quota.books_limit) {
+      throw new Error(`Your library is full: this account can hold ${quota.books_limit} books. Delete one to add another.`)
     }
 
     const charPageLength = metadata.charPageLength || 420

@@ -1,5 +1,6 @@
 'use client'
 
+import { aiFetch } from '@/lib/aiFetch'
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { Youtube, Rss, Globe, Check, FileText, BookOpen } from 'lucide-react'
@@ -169,7 +170,7 @@ export function UrlTab({
     setFetchResult(null)
     onError(null)
     try {
-      const res = await fetch('/api/fetch-url', {
+      const res = await aiFetch('/api/fetch-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: urlInput.trim(), method: urlMethod === 'supadata' ? 'supadata' : undefined }),

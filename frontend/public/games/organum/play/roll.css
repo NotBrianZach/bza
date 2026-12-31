@@ -27,3 +27,10 @@
 #studio button,#shelf button{padding:8px 10px}#keyboard button{padding:0}
 #shelf .row{margin:10px 0}#versions button{width:100%;text-align:left;margin:4px 0;overflow-wrap:anywhere}#songTempo{width:80px}
 @media(max-width:820px){#studio{padding:9px}.studioBody{grid-template-columns:1fr;grid-template-rows:minmax(245px,1fr) 230px;min-height:490px}#noteValues{grid-template-columns:repeat(4,1fr)}#inspector p{max-width:none;min-height:0}#studio button,#studio select{font-size:13px}#keyboard button{padding:0}}
+#list .link{padding:8px 15px;margin:-4px 0 16px;background:none;font-size:13px}
+#sharing .row,#arrival .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#sharing h2,#arrival h2{overflow-wrap:anywhere}
+#shareUrl{width:100%;padding:10px;margin-bottom:12px;color:#eef7fa;background:#122531;border:1px solid #32414b;border-radius:8px;font:14px monospace}
+#copyLink,#arrivePlay{color:#0d1821;background:var(--a);border-color:transparent}
+#guide{width:min(94vw,690px)}#guide img{display:block;width:100%;height:auto;margin:14px 0;border:1px solid #31525b;border-radius:10px}
+#guide ol{padding-left:22px;color:#b7c9d1;line-height:1.5}#guide li{margin:8px 0}

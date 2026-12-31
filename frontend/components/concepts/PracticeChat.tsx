@@ -5,7 +5,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import { ArrowDownToLine, Loader2, Send, Sigma } from 'lucide-react'
-import { authedFetch } from '@/lib/authedFetch'
+import { aiFetch } from '@/lib/aiFetch'
 import { useKept } from '@/lib/useKept'
 import { MATHEMATICS } from '@/lib/concepts/atlas'
 import { conceptById } from '@/lib/concepts/registry'
@@ -104,7 +104,7 @@ export default function PracticeChat({
     setError(null)
     const asked = question.trim() || null
     try {
-      const res = await authedFetch('/api/problem-set-chat', {
+      const res = await aiFetch('/api/problem-set-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

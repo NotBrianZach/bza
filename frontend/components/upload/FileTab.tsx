@@ -155,11 +155,12 @@ export function FileTab({
     } catch (err: any) {
       console.error('Upload error:', err)
       const msg = err?.message ?? ''
-      if (msg.includes('quota exceeded')) {
-        onError('Book quota exceeded. Upgrade to Pro for unlimited books.')
+      if (/library is full|storage is full/i.test(msg)) {
+        // Which limit, and what it is: the message says both.
+        onError(msg)
         onGateReason('book_quota')
       } else if (msg.includes('too large') || err?.name === 'QuotaExceededError' || msg.includes('exceeded the quota')) {
-        onError('Book too large for browser storage. Please upgrade to Pro for unlimited cloud storage.')
+        onError('Book too large for browser storage. Make a free account to keep books online instead.')
         onGateReason('storage_full')
       } else {
         onError(msg || 'Failed to upload book')

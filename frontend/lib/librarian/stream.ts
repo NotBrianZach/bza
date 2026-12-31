@@ -1,4 +1,4 @@
-import { authedFetch } from '@/lib/authedFetch'
+import { aiFetch } from '@/lib/aiFetch'
 import type { Offer } from '@/lib/librarian/offers'
 import type { Proposal } from '@/components/librarian/AddProposal'
 
@@ -105,7 +105,7 @@ export async function askLibrarian(
 ): Promise<LibrarianAnswer> {
   let res: Response
   try {
-    res = await authedFetch(ENDPOINT, {
+    res = await aiFetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...body, stream: true }),

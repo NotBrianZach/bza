@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { Book } from '@/types'
 import { X, Loader2, ChevronDown, ChevronRight, BookOpen, Image as ImageIcon } from 'lucide-react'
-import { authedFetch } from '@/lib/authedFetch'
+import { aiFetch } from '@/lib/aiFetch'
 import { getModelChoice } from '@/lib/persona'
 import { FOLLOW_LATEST } from '@/lib/latestModel'
 import { EXERCISE_HEADER_RE, extractProblems } from '@/lib/problemMap'
@@ -320,7 +320,7 @@ export default function ProblemMapWidget({ book, getPageSource, onClose, onNavig
     setStage('graphing')
     setFailed(null)
     try {
-      const res = await authedFetch('/api/problem-set-chat', {
+      const res = await aiFetch('/api/problem-set-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -357,7 +357,7 @@ export default function ProblemMapWidget({ book, getPageSource, onClose, onNavig
     setStage('narrating')
     setFailed(null)
     try {
-      const res = await authedFetch('/api/problem-set-chat', {
+      const res = await aiFetch('/api/problem-set-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

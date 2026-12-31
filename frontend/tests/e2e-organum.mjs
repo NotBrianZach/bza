@@ -67,11 +67,45 @@ try {
   ok('it is there after a reload', !!await until(() => click('#versions button', 'Browser check')))
   ok('and opens with the edit in it', !!await until(async () => await notes() === before + 1, 30000), [before, await notes()])
 
+  // Keys of your own, a loop made with them, and a link to it.
+  await p.setViewport({ width: 1280, height: 850 })
+  await p.evaluate(() => localStorage.removeItem('organumNotes')); await p.reload({ waitUntil: 'load' }); f = await game(); await sleep(800)
+  const frameEl = await p.$('iframe'); await (frameEl ?? p).focus?.().catch(() => {}); await f.evaluate(() => { free = true; show(); document.activeElement?.blur() })
+  const shift = async n => { await p.keyboard.down('Shift'); await p.keyboard.press(`Digit${n}`); await p.keyboard.up('Shift') }
+  await shift(1); await p.keyboard.press('v'); await shift(2)
+  ok('Shift + a number keeps a sound without pressing P first', await f.evaluate(() => noteMode && !!library['0:1'] && !!library['0:2'] && /Press 2 to play/.test(document.getElementById('padHint').textContent)))
+  await f.evaluate(() => { const s = document.getElementById('bpm'); s.value = 200; document.getElementById('bars').value = '1'; settings() })
+  await p.keyboard.press('r'); await f.waitForFunction('waiting===0', { polling: 5, timeout: 9000 })
+  await p.keyboard.press('Digit1', { delay: 200 }); await p.keyboard.press('Digit2', { delay: 200 })
+  await f.waitForFunction('armed<0', { timeout: 9000 })
+  await click('#share')
+  const link = await until(() => f.evaluate(() => document.getElementById('shareUrl').value), 30000)
+  ok('a loop played live can be linked, at the address people see', link?.startsWith(p.url().split('#')[0] + '#song='), link)
+  await shot('share'); await click('#closeShare')
+  const open = async at => {
+    await p.goto('about:blank'); await p.goto(at, { waitUntil: 'load' }); f = await game()
+    const offered = await until(() => f.evaluate(() => document.getElementById('arrival').open && !document.getElementById('arrivePlay').hidden && document.getElementById('arriveTitle').textContent))
+    await shot('arrive'); if (!offered) return null
+    await (await f.$('#arrivePlay')).click()
+    return await until(() => f.evaluate(() => !document.getElementById('arrival').open && running && { session, name: titleOf(session), notes: events.map(r => r.length), sound: tracks.some(t => t?.[0].some(v => Math.abs(v) > .001)) }), 40000)
+  }
+  const got = link && await open(link)
+  ok('the link opens the song, and it plays', got?.session === 3 && got.notes[0] === 2 && got.sound, got)
+  ok('and leaves your own loop alone', await f.evaluate(() => !!home?.tracks[0]))
+  const demo = await open(p.url().split('#')[0] + '#demo=odd-hours')
+  ok('a demo has a link of its own', demo?.name === 'Odd Hours' && demo.session === 2, demo)
+  await p.goto('about:blank'); await p.goto(url.split('#')[0] + '#song=abc', { waitUntil: 'load' }); f = await game()
+  ok('a broken link says so', !!await until(() => f.evaluate(() => /does not open/.test(document.getElementById('arriveTitle').textContent) && document.getElementById('arrivePlay').hidden)))
+  await click('#closeArrival'); await click('#tips')
+  ok('the guide opens on a song being made', !!await until(() => f.evaluate(() => { const x = document.querySelector('#guide img'), r = x.getBoundingClientRect(); return x.complete && x.naturalWidth === 640 && r.top >= 0 && r.top < innerHeight / 2 })))
+  await shot('guide')
+  await p.goto(url.split('#')[0]); await sleep(500)
+
   for (const [w, h] of [[390, 844], [820, 1180]]) {
     await p.setViewport({ width: w, height: h, isMobile: true, hasTouch: true })
     await p.reload({ waitUntil: 'load' }); f = await game(); await sleep(800); await shot(`w${w}`)
     // A phone has to scroll down for Record and Play.
-    ok(`at ${w} wide nothing runs off the side, and each button can be tapped`, await f.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && ['rec', 'loop', 'rollBtn', 'demos', 'tips'].every(id => { const x = document.getElementById(id); x.scrollIntoView({ block: 'center' }); const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('button') === x })))
+    ok(`at ${w} wide nothing runs off the side, and each button can be tapped`, await f.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && ['rec', 'loop', 'rollBtn', 'demos', 'share', 'tips'].every(id => { const x = document.getElementById(id); x.scrollIntoView({ block: 'center' }); const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('button') === x })))
   }
   ok('no errors on the page', !errors.length, errors)
 } catch (e) { ok('ran to the end', false, e.stack) } finally { await b.close() }

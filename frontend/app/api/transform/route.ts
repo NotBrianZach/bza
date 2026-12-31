@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextRequest, NextResponse } from 'next/server'
 import { logProviderCall } from '@/lib/apiCost'
-import { checkQuota } from '@/lib/apiQuota'
+import { refuseSpending, tooLong } from '@/lib/apiQuota'
 import { CHAT_MODEL } from '@/lib/models'
 import { serverData } from '@/lib/supabaseSchema'
 
@@ -54,12 +54,10 @@ export async function POST(req: NextRequest) {
   )
   const { data: { user } } = await supabase.auth.getUser()
 
-  if (user) {
-    const blocked = await checkQuota(user.id)
-    if (blocked) return NextResponse.json({ error: blocked, markdown }, { status: 429 })
-  } else {
-    console.warn('[transform] no session — serving unbilled, cost falls to the platform')
-  }
+  const long = tooLong(markdown, prompt)
+  if (long) return NextResponse.json({ error: long, markdown }, { status: 413 })
+  const refused = await refuseSpending(user?.id)
+  if (refused) return NextResponse.json({ error: refused.error, markdown }, { status: refused.status })
 
   const key = process.env.OPENROUTER_API_KEY
   if (!key) return NextResponse.json({ error: 'Transform is not configured', markdown }, { status: 503 })

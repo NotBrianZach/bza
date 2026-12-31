@@ -25,11 +25,12 @@ export const billingQueries = {
       return {
         tier: 'free',
         books_used: 0,
-        books_limit: 999999,
+        books_limit: 100,
         spend_this_month: 0,
         spend_limit: 5.0,
         storage_bytes_used: 0,
         storage_limit_bytes: 0,
+        site_full: false,
       }
     }
 

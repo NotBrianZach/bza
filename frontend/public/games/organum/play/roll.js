@@ -57,6 +57,7 @@ const roll = (() => {
    const {pcm}=await task({...synth(),k,before:rows(),after:next,pcm:tracks[k]})
    if(action==='undo'){future.push(prior);history.pop()}
    else {history.push(prior);if(history.length>60)history.shift();if(action==='redo')future.pop();else future=[]}
+   Takes.keep(pcm,Takes.of(tracks[k]))
    events[k]=next;idx=pick;undoTake=null;replace(k,pcm);renderGrid();summary()
    if(!running&&selected())hear(selected())
   }catch(e){tell(e.message);renderGrid()}

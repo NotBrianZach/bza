@@ -1,7 +1,7 @@
 'use client'
 
 import { PricingConfig } from '@/types'
-import { AI_A_MONTH } from '@/lib/plans'
+import { AI_A_MONTH, BOOKS, FILES_MB } from '@/lib/plans'
 
 interface PricingTableProps {
   pricing: PricingConfig[]
@@ -21,8 +21,8 @@ export default function PricingTable({ pricing }: PricingTableProps) {
           <ul className="text-sm text-gray-600 dark:text-gray-300 space-y-1.5 mt-3">
             <li>✓ ${AI_A_MONTH.free} of AI included per month</li>
             <li>✓ Chat, analysis, quizzes</li>
-            <li>✓ Local storage (browser only)</li>
-            <li className="text-gray-400">✗ No cloud backup</li>
+            <li>✓ {BOOKS.free} books and {FILES_MB.free} MB of files, kept online</li>
+            <li>✓ 30 PDFs converted per month</li>
           </ul>
         </div>
         <div className="card border-2 border-primary-500">
@@ -30,8 +30,8 @@ export default function PricingTable({ pricing }: PricingTableProps) {
           <div className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1">$6.55<span className="text-base font-normal text-gray-500">/mo</span></div>
           <ul className="text-sm text-gray-600 dark:text-gray-300 space-y-1.5 mt-3">
             <li>✓ ${AI_A_MONTH.pro} of AI included per month</li>
-            <li>✓ Cloud storage + sync across devices</li>
-            <li>✓ 2 GB cloud storage (+ $1/mo per 2 GB)</li>
+            <li>✓ {BOOKS.pro.toLocaleString('en-US')} books and {FILES_MB.pro / 1024} GB of files (+ $1/mo per 2 GB)</li>
+            <li>✓ 300 PDFs converted per month</li>
             <li>✓ AI-generated illustrations</li>
           </ul>
         </div>

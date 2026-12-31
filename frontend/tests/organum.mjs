@@ -12,7 +12,10 @@ const context=vm.createContext({Math,Float32Array,importScripts(){},Blob,TextEnc
 const execute=code=>vm.runInContext(code,context)
 execute(read('voices.js')+'\n'+read('model.js')+'\n'+read('scores.js')+'\n'+read('engine.js'))
 execute('const $=()=>({}), data=Array(7).fill(0);'+read('projects.js'))
-const {render,patch,NoteModel,Projects,LoopEngine}=execute('({render,patch,NoteModel,Projects,LoopEngine})')
+// share.js is two parts; the links themselves need no page.
+Object.assign(context,{Blob,CompressionStream,DecompressionStream,btoa,atob,Uint8Array})
+execute(read('share.js').split('const Sharing=')[0])
+const {render,patch,NoteModel,Projects,LoopEngine,Links}=execute('({render,patch,NoteModel,Projects,LoopEngine,Links})')
 for(let id=0;id<3;id++){
  const bpm=[108,76,136][id],rate=12000,bars=8
  const {events,tracks}=render(id,rate,bpm)
@@ -26,6 +29,12 @@ for(let id=0;id<3;id++){
  assert.equal(JSON.stringify(result.meta.events),JSON.stringify(events))
  assert.equal(result.layers[1][1][155],.125)
  await assert.rejects(Projects.unpack(saved.slice(0,-1)))
+ // The same song out of a link, to a rounding nobody can hear.
+ const link=await Links.pack(meta),back=await Links.unpack(link)
+ assert(/^[\w-]+$/.test(link)&&link.length<8000,'link of '+link.length)
+ assert.equal(back.name,meta.name);assert.equal(back.bpm,bpm);assert(back.audio.every(a=>!a))
+ back.events.forEach((row,k)=>{assert.equal(row.length,events[k].length);row.forEach((e,j)=>e.slice(0,6).forEach((v,c)=>assert(Math.abs(v-events[k][j][c])<.006)))})
+ await assert.rejects(Links.unpack(link.slice(0,-40)))
  for(let k=0;k<7;k++){
   const pcm=tracks[k], before=events[k]
   assert(before.length&&pcm[0].length===N&&pcm[0].some(x=>Math.abs(x)>.001))
@@ -46,5 +55,15 @@ for(let id=0;id<3;id++){
  assert.equal(engine.size,N)
 }
 assert.throws(()=>Projects.validate({format:'Organum/1'}))
-for(const s of [script,read('roll.js'),read('projects.js')]) new vm.Script(s)
-console.log('Organum: demo edits, 21 stems, project round trips, audio retention and loop lengths passed')
+// A link is somebody else's text: a note at the very end survives, a bad song and a small one that unpacks to a huge one do not.
+const song=(events,o={})=>({name:'x',id:-1,bpm:100,bars:1,solo:-1,mutes:Array(7).fill(false),levels:Array(7).fill(1),events,...o})
+const row=e=>[[e],[],[],[],[],[],[]]
+assert.equal((await Links.unpack(await Links.pack(song(row([3.99999,60,.02,.09,0,.35]))))).events[0].length,1)
+await assert.rejects(Links.unpack(await Links.pack(song(row([5,60,1,.09,0,.35])))),/Invalid/)
+await assert.rejects(Links.unpack(await Links.pack(song(row([0,60,1,.09,0,.35]),{name:'y'.repeat(2000000)}))),/too large/)
+await assert.rejects(Links.unpack('A'.repeat(Links.LONGEST+1)),/too large/)
+assert.deepEqual(['Copper Current','Winter Meridian','Odd Hours'].map(Links.slug),['copper-current','winter-meridian','odd-hours'])
+const listed=fs.readFileSync(new URL('../app/games/organum/page.tsx',import.meta.url),'utf8')
+for(const [,title] of script.matchAll(/^ \['([^']+)',\d+,'/gm))assert(listed.includes("'"+Links.slug(title)+"', '"+title+"'"),title+' has no link on the page')
+for(const s of [script,read('roll.js'),read('projects.js'),read('share.js')]) new vm.Script(s)
+console.log('Organum: demo edits, 21 stems, project and link round trips, audio retention and loop lengths passed')

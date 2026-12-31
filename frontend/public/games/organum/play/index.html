@@ -25,7 +25,7 @@ main.wide>:not(#hall){display:none}#hall:not([hidden]){pointer-events:auto;displ
 <header><div class=row id=brand><svg width="37" height="36" viewBox="-20 -20 40 40" fill="none" stroke="currentColor"><ellipse rx="17" ry="8"/><ellipse rx="17" ry="8" transform="rotate(60)"/><ellipse rx="17" ry="8" transform="rotate(-60)"/></svg><strong>Organum</strong></div><div class=row id=mode><button id=study class=on>Challenges</button><button id=free>Free play</button></div><div class=row><span id=count></span><span id=note></span><button id=tips>Keys</button><button id=sound>♪ Sound on</button></div></header>
 <main><canvas id=stage aria-label="Play by dragging or using arrow keys"></canvas><div id=info><div><small id=topic></small><h1 id=nameplate></h1><p id=hint></p></div><div id=meters></div></div>
 <aside id=math></aside><aside id=keys></aside><div id=mission><small id=label></small><div id=goal></div><button id=next hidden>Next challenge</button><div id=bar><div id=fill></div></div></div><div id=hall hidden><div id=clock><small id=clockBeat></small><strong id=pieceName></strong><span id=position></span><div id=dots></div><p>Select a tile to play along. Open Tracks to mix.</p></div></div></main>
-<div id=noteBar><button id=rollBtn>Piano roll</button><button id=demos>Demos</button><button id=view>Ensemble</button><button id=padMode>P · Instruments</button><div id=pads hidden></div><span id=padHint></span></div><footer>
+<div id=noteBar><button id=rollBtn>Piano roll</button><button id=demos>Demos</button><button id=share>Share</button><button id=view>Ensemble</button><button id=padMode>P · Instruments</button><div id=pads hidden></div><span id=padHint></span></div><footer>
 <div class=row><button id=rec>● Record</button><button id=loop>▶ Play</button><button id=mixer>Tracks · 0</button></div>
 <div id=timeline><div id=status>Ready · R to record</div><div id=ruler><div id=head></div></div></div>
 <div class=row id=setup><label><input id=bpm type=number min=55 max=200 value=100> BPM</label><select id=bars aria-label="Loop length"><option value=1>1 bar</option><option value=2 selected>2 bars</option><option value=4>4 bars</option><option value=8>8 bars</option></select><button id=clicker>Click</button></div>
@@ -58,12 +58,14 @@ main.wide>:not(#hall){display:none}#hall:not([hidden]){pointer-events:auto;displ
  <div class="row"><h2>Compositions</h2><button id="backRoll">Back</button></div>
  <p>Save a named version in this browser or take an editable project to another device. Project files include audio overdubs.</p>
  <input id="songName" maxlength="70" placeholder="Composition name" aria-label="Composition name">
- <div class="row"><button id="saveSong">Save version</button><button id="downloadSong">Download .organum</button></div>
+ <div class="row"><button id="saveSong">Save version</button><button id="shareSong">Share a link</button><button id="downloadSong">Download .organum</button></div>
  <div class="row"><button id="importSong">Open file</button><button id="blankSong">New composition</button><input id="songFile" type="file" accept=".organum" hidden></div>
  <div id="newSetup" hidden><label>BPM <input type="number" id="songTempo" min="55" max="200" value="110"></label> <select id="songBars"><option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option><option value="8" selected>8 bars</option></select> <button id="makeSong">Create</button></div>
  <p id="shelfStatus" role="status"></p><div id="versions"></div>
 </dialog>
-<dialog id=pieces><div class=row><h2>Demo sessions</h2><button id=dismiss>Close</button></div><p id=loading></p><div id=list></div><button id=original hidden>Reset current demo</button></dialog><dialog id=guide><h2>Play the keyboard</h2><p><strong>H</strong> opens demos. Press <strong>;</strong> for the piano roll and composition library. <strong>Y</strong> toggles Ensemble. <strong>1–7</strong> switch instruments. <strong>F</strong> toggles free play. <strong>G</strong> changes task. <strong>0</strong> resets the current instrument.</p><p><strong>A / D · S / W · Q / E</strong> decrease or increase the three parameters on the right. Hold several keys together. Hold <strong>Shift</strong> for fine motion. Arrows also move the first two parameters.</p><p>Linear Organ adds <strong>J / L · K / I</strong> for the second vector and <strong>U / O</strong> for an area-preserving shear. <strong>Q / E</strong> rotates both vectors.</p><p><strong>Z X C V B N M ,</strong> play an ascending A major scale. Each key transposes the instrument from its starting pitch. <strong>[ ]</strong> shift octaves. Hold <strong>Space</strong> to sustain.</p><p><strong>P</strong> switches the digits to your note library. Shift + digit saves a pitch and shape per instrument. A digit plays it. Press P again to switch instruments by number.</p><p><strong>R</strong> arms one loop. Play after the four-beat count or the next bar. Press R early to finish. Changing instruments keeps finished parts playing. <strong>T</strong> stops or restarts the transport. Tracks opens volume, mute, solo, overdub, replace, undo and stereo WAV export. Clear all tracks to change tempo or bar count.</p><form method=dialog><button>Back to playing</button></form></dialog><script src="model.js"></script><script src="voices.js"></script><script src="engine.js"></script><script>
+<dialog id=pieces><div class=row><h2>Demo sessions</h2><button id=dismiss>Close</button></div><p id=loading></p><div id=list></div><button id=original hidden>Reset current demo</button></dialog><dialog id=sharing><div class=row><h2 id=shareTitle></h2><button id=closeShare>Close</button></div><p id=shareNote></p><input id=shareUrl readonly aria-label="Link"><button id=copyLink>Copy link</button></dialog>
+<dialog id=arrival><h2 id=arriveTitle></h2><p id=arriveText></p><div class=row><button id=arrivePlay>▶ Play</button><button id=closeArrival>Not now</button></div><p id=arriveStatus role=status></p></dialog>
+<dialog id=guide><h2>Make your own keys</h2><picture><source media="(prefers-reduced-motion: reduce)" srcset="compose.png"><img src="compose.gif" width=640 height=400 loading=lazy alt="A song being made: a sound is shaped and kept with Shift and a number, three of them are played into a loop, and a second instrument joins."></picture><ol><li>Shape a sound: drag the picture, or hold the letters beside it. <strong>Z</strong> to <strong>,</strong> choose its note.</li><li><strong>Shift + 1</strong> keeps it on the 1 key. Change the sound, then <strong>Shift + 2</strong>, and so on up to 0.</li><li>Press <strong>1</strong>, <strong>2</strong>, <strong>3</strong> to play them. <strong>R</strong> records what you play into a loop.</li><li><strong>P</strong> gives the numbers back to the instruments. Pick another and add to the loop.</li></ol><h2>All the keys</h2><p><strong>H</strong> opens demos. Press <strong>;</strong> for the piano roll and composition library. <strong>Y</strong> toggles Ensemble. <strong>1–7</strong> switch instruments. <strong>F</strong> toggles free play. <strong>G</strong> changes task. <strong>0</strong> resets the current instrument.</p><p><strong>A / D · S / W · Q / E</strong> decrease or increase the three parameters on the right. Hold several keys together. Hold <strong>Shift</strong> for fine motion. Arrows also move the first two parameters.</p><p>Linear Organ adds <strong>J / L · K / I</strong> for the second vector and <strong>U / O</strong> for an area-preserving shear. <strong>Q / E</strong> rotates both vectors.</p><p><strong>Z X C V B N M ,</strong> play an ascending A major scale. Each key transposes the instrument from its starting pitch. <strong>[ ]</strong> shift octaves. Hold <strong>Space</strong> to sustain.</p><p><strong>P</strong> switches the numbers between your saved sounds and the instruments. Each instrument has ten sounds of its own. <strong>Shift + a number</strong> saves over an old one.</p><p><strong>R</strong> arms one loop. Play after the four-beat count or the next bar. Press R early to finish. Changing instruments keeps finished parts playing. <strong>T</strong> stops or restarts the transport. Tracks opens volume, mute, solo, overdub, replace, undo and stereo WAV export. Clear all tracks to change tempo or bar count.</p><form method=dialog><button>Back to playing</button></form></dialog><script src="model.js"></script><script src="voices.js"></script><script src="engine.js"></script><script src="takes.js"></script><script>
 const $=id=>document.getElementById(id),C=$('stage'),g=C.getContext('2d'),pi=Math.PI,T=2*pi,{sin,cos,sqrt,abs,round,hypot,exp}=Math,A='#73f2dc',B='#ffd28b',F='#d2a3ff',clip=(x,l=0,h=1)=>Math.max(l,Math.min(h,x))
 const data=[
 ['Symmetry Engine','Dihedral symmetry','Drag sideways to change the number of sectors. Move up to open the petals.','Sectors','Opening',['Find 6 sectors and open them to 60%.',6,60,0,5],['Make a tight 9-fold rosette at 25%.',9,25,0,5],['Open a triangle of mirrors to 85%.',3,85,0,5]],
@@ -125,19 +127,21 @@ function play(f,a){
  master.gain.setTargetAtTime(mute?0:.65,z,.02)
  if(gate&&(!previousGate||i==0&&oldSector!=f[1]))nextHit=0
  previousGate=gate;oldSector=f[1]
+ Takes.sing(gate,[0,110,0,165,165,0,f[0]][i]*trans)
  if(gate&&z>=nextHit){
  let k=hitCount++%4
  if(i==0){
  let sectors=round((f[1]-110)/11)
- chime(z,(220+11*sectors)*trans, sin(pi*p+k*pi/2),spectrum(0,y),1.45,.62)
+ chime(z,(220+11*sectors)*trans, sin(pi*p+k*pi/2),spectrum(0,y),1.45,.62);Takes.strike((220+11*sectors)*trans,1.45,.45*sin(k*pi/2))
  nextHit=z+2.1/sectors
  }else if(i==2){
- chime(z,f[k]*trans*2,cos(k*pi/2)*.65,spectrum(2),1.3/(1+.6*p),.92)
+ chime(z,f[k]*trans*2,cos(k*pi/2)*.65,spectrum(2),1.3/(1+.6*p),.92);Takes.strike(f[k]*trans*2,1.3/(1+.6*p),cos(k*pi/2)*.65)
  nextHit=z+.52/(.6+3*y)
  }else if(i==5){
  let [b,c]=cloud[Math.floor(Math.random()*cloud.length)],rho=1.96*x-.98
  let step=clip(round(4+(rho*b+sqrt(1-rho*rho)*c)*(1+.75*p)*2),0,8)
- chime(z,330*trans*2**([0,2,4,7,9,12,14,16,19][step]/12),b*.58,spectrum(5),2.3,.37)
+ const hz=330*trans*2**([0,2,4,7,9,12,14,16,19][step]/12)
+ chime(z,hz,b*.58,spectrum(5),2.3,.37);Takes.strike(hz,2.3,b*.58)
  nextHit=z+.08+Math.random()*(.6-.43*y)
  }}
  voices.forEach(({o,a:amp,mod,index},k)=>{
@@ -230,12 +234,12 @@ function pads(){
  $('padMode').textContent=noteMode?'P · Notes':'P · Instruments'
  $('padMode').classList.toggle('on',noteMode)
  $('pads').hidden=!noteMode
- $('padHint').textContent=noteMode?'Shift + digit saves · Tap to play':'1–7 switch · P opens saved notes'
+ $('padHint').textContent=noteMode?'1–0 play · Shift + number saves this sound · P for instruments':'Shift + a number keeps this sound on that key'
  $('pads').innerHTML=''
  for(let n of '1234567890'){
   const a=library[i+':'+n],b=document.createElement('button')
-  b.textContent=n+' '+(a?['A','B','C♯','D','E','F♯','G♯','A'][scale.indexOf(a[5])]+(2+a[6]+Number(a[5]>=4)):'+')
-  b.title=a?'Recall pitch and shape · Shift to replace':'Save this sound'
+  b.textContent=n+' '+(a?['A','B','C♯','D','E','F♯','G♯','A'][scale.indexOf(a[5])]+(2+a[6]+Number(a[5]>=4)):'⇧')
+  b.title=a?'Play this sound · Shift + '+n+' saves over it':'Empty · Shift + '+n+', or tap, keeps this sound here'
   b.className=n===lastSlot?'on':''
   b.onclick=e=>slot(n,e.shiftKey||!a)
   $('pads').append(b)
@@ -245,8 +249,9 @@ function slot(n,save){
  let id=i+':'+n,a=library[id]
  if(save){
   library[id]=[x,y,u,v,p,pitch,oct]
-  lastSlot=n;pads()
-  try{localStorage.organumNotes=JSON.stringify(library);$('padHint').textContent='Saved '+n+' · Shift + digit to replace'}catch{$('padHint').textContent='Saved for this session only'}
+  // The numbers play from here on, or the next press would change instrument.
+  lastSlot=n;noteMode=true;pads()
+  try{localStorage.organumNotes=JSON.stringify(library);$('padHint').textContent='Saved. Press '+n+' to play it · P for instruments'}catch{$('padHint').textContent='Saved for this session only'}
  }else if(a){
   ;[x,y,u,v,p,pitch,oct]=a;lastSlot=n;pads();sound()
  }else $('padHint').textContent='Empty · Shift + '+n+' to save'
@@ -287,9 +292,10 @@ function statusLine(){
 function mix(){if(session<0)try{localStorage.organumMix=JSON.stringify({levels,mutes:[...silenced]})}catch{}tx({op:'mix',levels:levels.map((v,k)=>audible(k)?v:0)})}
 function receive(d){
  if(d.type==='time'){
-  running=d.run;cycle=d.phase;let redraw=waiting>0&&d.wait===0;waiting=d.wait
+  running=d.run;cycle=d.phase;let redraw=waiting>0&&d.wait===0;waiting=d.wait;Takes.clock(d)
   if(redraw)controls();else statusLine()
  }else{
+  Takes.finish(d,$('modeRec').value==='add'&&tracks[d.k])
   if(d.type==='take'){
    let oldScore=events?.[d.k];if(events&&$('modeRec').value==='replace')events[d.k]=[]
    undoTake=[d.k,tracks[d.k],bars,bpm,oldScore];tracks[d.k]=d.pcm;notice='Take saved';persist(d.k)
@@ -344,6 +350,7 @@ async function transport(record){
  notice=''
  if(record){
   armed=i;waiting=4;silenced.delete(i);if(solo!==i)solo=-1;mix()
+  Takes.arm()
   tx({op:'arm',k:i,mode:$('modeRec').value})
  }else tx({op:'play'})
  running=true;controls()
@@ -386,7 +393,7 @@ const restored=new Promise(resolve=>{
      let length=round(ac.sampleRate*240*d.bars/d.bpm)
      d.pcm=d.pcm.map(a=>Float32Array.from({length},(_,h)=>{let u=h*a.length/length,l=Math.floor(u);return a[l]+(a[(l+1)%a.length]-a[l])*(u-l)}));d.rate=ac.sampleRate
     }
-    tracks[d.k]=d.pcm;if(d.notes)events[d.k]=d.notes;rate=d.rate;bars=d.bars;bpm=d.bpm
+    tracks[d.k]=d.pcm;Takes.keep(d.pcm,d.heard);if(d.notes)events[d.k]=d.notes;rate=d.rate;bars=d.bars;bpm=d.bpm
    }
    $('bars').value=bars;$('bpm').value=bpm;controls();resolve()
   }
@@ -398,7 +405,7 @@ function persist(k){
  if(!db)return
  try{
  const s=db.transaction('parts','readwrite').objectStore('parts')
- const r=tracks[k]?s.put({k,rate,bpm,bars,notes:events?.[k],pcm:tracks[k]},k):s.delete(k)
+ const r=tracks[k]?s.put({k,rate,bpm,bars,notes:events?.[k],heard:Takes.of(tracks[k]),pcm:tracks[k]},k):s.delete(k)
  r.onerror=()=>{$('saved').textContent='Storage full · Export before leaving'}
  }catch{$('saved').textContent='Save failed · Export before leaving'}
 }
@@ -511,7 +518,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){clearKeys(
 function keyOf(e){return ({arrowleft:'a',arrowright:'d',arrowdown:'s',arrowup:'w','<':','})[e.key.toLowerCase()]||e.key.toLowerCase()}
 onkeyup=e=>{held.delete(e.code);release(keyOf(e))}
 onkeydown=e=>{
- if($('pieces').open||changing)return
+ if($('pieces').open||$('sharing').open||$('arrival').open||changing)return
  if($('studio').open||$('shelf').open)return
  if(e.key==='Escape')$('desk').hidden=true
  if(e.target.matches?.('input,select')&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Enter'].includes(e.key))return
@@ -522,7 +529,8 @@ onkeydown=e=>{
  if(k===';'){if(!e.repeat)roll.open();return}
  if(k=='h'||k=='y'){if(!e.repeat)$(k=='h'?'demos':'view').click();return}
  if(k=='p'){if(!e.repeat)$('padMode').click();return}
- if(noteMode&&/^Digit[0-9]$/.test(e.code)){
+ // Shift + number saves whether or not P was pressed: it did nothing before, without saying so.
+ if((noteMode||e.shiftKey)&&/^Digit[0-9]$/.test(e.code)){
   e.preventDefault();if(!e.repeat){let n=e.code.slice(-1);slot(n,e.shiftKey);if(!e.shiftKey&&library[i+':'+n])held.add(e.code)}return
  }
  if(k=='shift'||k==' '||notes.includes(k)||pairs.slice(0,fields[i].length).join('').includes(k)){e.preventDefault();if(!e.repeat)press(k);return}
@@ -532,7 +540,7 @@ onkeydown=e=>{
  let action=({'?':'tips',r:'rec',t:'loop',f:free?'study':'free','0':'again',g:'skip'})[k]
  if(action){e.preventDefault();$(action).click()}
 }
-$('tips').onclick=()=>{clearKeys();$('guide').showModal()}
+$('tips').onclick=()=>{clearKeys();$('guide').showModal();$('guide').scrollTop=0}
 let last=0,old=''
 function frame(now){let dt=Math.min(.25,(now-last)/1000);last=now;t+=dt;tick(Math.min(dt,.05))
  let [m,n]=metrics(),d=data[i],q=d[j+5]
@@ -548,6 +556,9 @@ const catalog=[
  ['Winter Meridian',76,'D major','A slow bowed melody crosses long reed chords. Mute the violin and take its place with the keys.'],
  ['Odd Hours',136,'F♯ minor','The bells divide eight pulses into 3 + 3 + 2. Listen to how the bass pushes against them.']
 ]
+// What a demo was, to tell a changed one from the demo itself.
+const demoNotes={}
+const unchanged=id=>JSON.stringify(events)===demoNotes[id]&&levels.every(v=>v===.85)&&!silenced.size&&solo<0
 let projectVoice=-1,projectName='Untitled',session=-1,changing=false,events=data.map(()=>[]),view=false,home=null,partsCache={},lastVis=-1
 const titleOf=k=>k===3?projectName:k<0?'My loop':catalog[k][0]
 function snapshot(){
@@ -556,7 +567,7 @@ function snapshot(){
 function freshDemo(id){
  return new Promise((resolve,reject)=>{
   const worker=new Worker('scores.js')
-  worker.onmessage=e=>{worker.terminate();resolve({...e.data,bars:8,bpm:catalog[id][1],levels:data.map(()=>.85),silenced:new Set,solo:-1,metro:false,free:true,i:id===1?6:4,j:0,undoTake:null})}
+  worker.onmessage=e=>{worker.terminate();demoNotes[id]=JSON.stringify(e.data.events);resolve({...e.data,bars:8,bpm:catalog[id][1],levels:data.map(()=>.85),silenced:new Set,solo:-1,metro:false,free:true,i:id===1?6:4,j:0,undoTake:null})}
   worker.onerror=()=>{worker.terminate();reject(Error('Score renderer unavailable'))}
   worker.postMessage({id,bpm:catalog[id][1],rate})
  })
@@ -598,6 +609,8 @@ function menu(){
  $('list').innerHTML=''
  function add(id,txt){
   let b=document.createElement('button');b.innerHTML=txt;b.onclick=()=>loadPiece(id);$('list').append(b)
+  if(id<0)return
+  let c=document.createElement('button');c.className='link';c.textContent='Share a link to '+catalog[id][0];c.onclick=()=>Sharing.demo(id);$('list').append(c)
  }
  if(session>=0)add(-1,'<strong>Return to my loop</strong><p>Your own tracks are kept separate.</p>')
  catalog.forEach(([title,tempo,key,desc],id)=>add(id,'<small>'+tempo+' BPM · '+key+' · 8 bars</small><strong>'+title+(session===id?'  /  Current':'')+'</strong><p>'+desc+'</p>'))
@@ -672,4 +685,4 @@ function visualize(now){
 }
 
 select(0);size();requestAnimationFrame(frame)
-</script><script src="roll.js"></script><script src="projects.js"></script></html>
+</script><script src="roll.js"></script><script src="projects.js"></script><script src="share.js"></script></html>

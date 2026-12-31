@@ -1,5 +1,6 @@
 'use client'
 
+import { aiFetch } from '@/lib/aiFetch'
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { Upload, X, AlertCircle, FileText, Loader2, Save } from 'lucide-react'
@@ -70,8 +71,6 @@ export function MangaUploader({
     setProcessedCount(0)
     setError(null)
 
-    const { data: { session } } = await supabase.auth.getSession()
-
     for (let i = 0; i < pages.length; i++) {
       const page = pages[i]
       if (page.status === 'done') { setProcessedCount(i + 1); continue }
@@ -82,12 +81,9 @@ export function MangaUploader({
         // Convert image to base64
         const base64 = await fileToBase64(page.file)
 
-        const res = await fetch('/api/manga-parse', {
+        const res = await aiFetch('/api/manga-parse', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(session?.access_token ? { 'Authorization': `Bearer ${session.access_token}` } : {}),
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             imageBase64: base64,
             pageNum: page.pageNum,

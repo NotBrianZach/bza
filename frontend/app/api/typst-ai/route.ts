@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextRequest, NextResponse } from 'next/server'
 import { logProviderCall } from '@/lib/apiCost'
-import { checkQuota } from '@/lib/apiQuota'
+import { refuseSpending } from '@/lib/apiQuota'
 import { serverData } from '@/lib/supabaseSchema'
 
 /**
@@ -44,8 +44,8 @@ export async function POST(req: NextRequest) {
     : prompt
 
   // Session from cookies, as in transform and score-book. This route had no
-  // authentication, so there was nobody to bill. Not a hard 401 — the Typst
-  // scratchpad is reachable without an account and a 401 would remove it.
+  // authentication, so there was nobody to bill. Now it is refused:
+  // see refuseSpending.
   const response = NextResponse.next()
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -59,12 +59,8 @@ export async function POST(req: NextRequest) {
     },
   )
   const { data: { user } } = await supabase.auth.getUser()
-  if (user) {
-    const blocked = await checkQuota(user.id)
-    if (blocked) return NextResponse.json({ error: blocked }, { status: 429 })
-  } else {
-    console.warn('[typst-ai] no session — serving unbilled, cost falls to the platform')
-  }
+  const refused = await refuseSpending(user?.id)
+  if (refused) return NextResponse.json({ error: refused.error }, { status: refused.status })
 
   const orKey = process.env.OPENROUTER_API_KEY
   if (!orKey) return NextResponse.json({ error: 'Typst generation is not configured' }, { status: 503 })

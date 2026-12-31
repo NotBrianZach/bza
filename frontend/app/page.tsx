@@ -1298,7 +1298,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
               {isAuthenticated
                 ? (quota && quota.storage_limit_bytes > 0
                     ? <><strong className="text-gray-700 dark:text-gray-200">{(quota.storage_bytes_used / (1024**3)).toFixed(2)} GB</strong> / {(quota.storage_limit_bytes / (1024**3)).toFixed(1)} GB</>
-                    : <strong className="text-gray-700 dark:text-gray-200">Unlimited</strong>)
+                    : null)
                 : <><strong className="text-gray-700 dark:text-gray-200">{(storageUsage.used / 1024 / 1024).toFixed(1)} MB</strong> used locally</>
               }
             </span>
@@ -1356,7 +1356,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                 </p>
                 {storageUsage.percentage > 80 && (
                   <p className="text-sm text-orange-700 mt-2 font-medium">
-                    ⚠️ Storage almost full! <a href="/auth/signup" className="underline">Upgrade to Pro</a> for unlimited cloud storage.
+                    ⚠️ Storage almost full! <a href="/auth/signup" className="underline">Make a free account</a> to keep your books online.
                   </p>
                 )}
               </div>

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { getUserFromToken } from '@/lib/apiQuota'
+import { getUserFromToken, refuseSpending } from '@/lib/apiQuota'
 import { serverData } from '@/lib/supabaseSchema'
 import {
   EMBEDDING_MODEL, EmbeddingUnavailable, embed, embeddingSourceFor, sourceHash, toVectorLiteral,
@@ -121,6 +121,9 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const userId = await getUserFromToken(req.headers.get('authorization'))
   if (!userId) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
+
+  const refused = await refuseSpending(userId)
+  if (refused) return NextResponse.json({ error: refused.error }, { status: refused.status })
 
   const body = await req.json().catch(() => ({})) as
     { bookIds?: number[]; force?: boolean; limit?: number }

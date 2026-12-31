@@ -295,7 +295,7 @@ export default function BillingPage() {
               <div className="border rounded-lg p-4 bg-yellow-50 border-yellow-200">
                 <h3 className="text-sm font-semibold mb-2 text-yellow-900">This month’s AI allowance is used up</h3>
                 <p className="text-sm text-yellow-800">
-                  You have used your ${Number(quota.spend_limit).toFixed(2)} of AI. AI features start again on the 1st, and you will not be charged for more.
+                  {quota.site_full ? 'The whole site has used its AI for this month. It starts again on the 1st.' : <>You have used your ${Number(quota.spend_limit).toFixed(2)} of AI. AI features start again on the 1st, and you will not be charged for more.</>}
                 </p>
               </div>
             )}
@@ -311,7 +311,7 @@ export default function BillingPage() {
                   label="AI used this month"
                   value={`$${Number(quota.spend_this_month).toFixed(2)} / $${Number(quota.spend_limit).toFixed(2)} included`}
                   cost=""
-                  percentage={Math.min(100, (Number(quota.spend_this_month) / Number(quota.spend_limit)) * 100)}
+                  percentage={Number(quota.spend_limit) ? Math.min(100, (Number(quota.spend_this_month) / Number(quota.spend_limit)) * 100) : 100}
                 />
 
                 <div className="pt-3 border-t border-gray-200">

@@ -13,6 +13,7 @@
  * Each reason has bespoke copy + CTA text tuned to the moment.
  */
 
+import { BOOKS } from '@/lib/plans'
 import { useEffect } from 'react'
 import { X, ArrowUpRight, Sparkles } from 'lucide-react'
 import { track } from '@/lib/analytics'
@@ -36,13 +37,13 @@ interface UpgradeGateProps {
 const COPY: Record<UpgradeReason, { title: string; body: string; cta: string; href: string }> = {
   storage_full: {
     title: 'Your browser storage is full',
-    body: 'Free tier stores books in your browser (localStorage, ~5MB). Upgrade to Pro and your library moves to the cloud — unlimited books, sync across devices, and safe from cache clears.',
+    body: 'This browser holds about 5 MB. With an account your library is kept online instead: it is on every device you use, and clearing the browser does not lose it.',
     cta: 'Upgrade to Cloud',
     href: '/auth/signup',
   },
   book_quota: {
-    title: 'You\'ve hit your book limit',
-    body: 'Your current plan caps how many books you can add. Pro removes the cap and unlocks larger file uploads, faster processing, and priority workers.',
+    title: 'Your library is full',
+    body: `Your plan holds ${BOOKS.free} books. Pro holds ${BOOKS.pro.toLocaleString('en-US')}, and 2 GB of files. Deleting a book makes room too.`,
     cta: 'Upgrade to Pro',
     href: '/billing',
   },

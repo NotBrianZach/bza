@@ -1,5 +1,6 @@
 'use client'
 
+import { aiFetch } from '@/lib/aiFetch'
 import { useState } from 'react'
 import Link from 'next/link'
 import { BookPlus, Check, ExternalLink, Loader2, Search, Upload } from 'lucide-react'
@@ -113,12 +114,11 @@ export default function AddProposal({ proposal, compact = false, onAsk }: {
     setBusy('fetching')
     try {
       /*
-       * Plain `fetch`, matching UrlTab. /api/fetch-url identifies the caller
-       * from COOKIES (`billableUser`) and not from the bearer token, so an
-       * Authorization header would be decoration — and a reader who looked at
-       * it would reasonably conclude the attribution depended on it.
+       * /api/fetch-url identifies the caller from COOKIES (`billableUser`), not
+       * from the bearer token. `aiFetch` is here for its other half: a visitor
+       * with no account becomes a guest when the page needs a paid reader.
        */
-      const res = await fetch('/api/fetch-url', {
+      const res = await aiFetch('/api/fetch-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: proposal.url }),

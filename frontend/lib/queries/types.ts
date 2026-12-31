@@ -151,6 +151,8 @@ export interface UserQuota {
   spend_limit: number
   storage_bytes_used: number
   storage_limit_bytes: number
+  /** The whole site has used its AI for the month, and spend_limit is 0 for everybody. */
+  site_full: boolean
 }
 
 export interface ApiUsage {

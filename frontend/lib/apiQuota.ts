@@ -32,48 +32,89 @@ export async function getUserFromToken(authHeader: string | null): Promise<strin
   } catch { return null }
 }
 
+/** What get_user_quota answers. supabase/setup/99c_hard_limits.sql decides the numbers. */
+interface Quota { tier: string; spend_this_month: number; spend_limit: number; site_full?: boolean }
+
+async function quotaOf(userId: string): Promise<Quota> {
+  const { data, error } = await (getServiceClient().rpc as any)('get_user_quota', { user_uuid: userId })
+  // The function answers for any id, so nothing back means it could not be asked.
+  if (error || !data?.[0]) throw new Error(error?.message ?? 'no quota row')
+  return data[0]
+}
+
+/** Said when the limit cannot be read. A limit that lets people past when it breaks is not one. */
+export const CANNOT_CHECK = 'We could not check your AI allowance just now. Try again in a minute.'
+
 /** Check if a user can make an API call. Returns null if allowed, error string if blocked. */
 export async function checkQuota(userId: string): Promise<string | null> {
   try {
-    const db = getServiceClient()
-    const { data } = await (db.rpc as any)('get_user_quota', { user_uuid: userId })
-    const row = data?.[0] as { tier?: string; spend_this_month?: number; spend_limit?: number } | undefined
-    if (!row) return null // no quota row = allow
-    // Every plan stops at its limit. Pro used to pass here and be billed instead.
-    if (Number(row.spend_this_month ?? 0) >= Number(row.spend_limit ?? 2)) {
-      if (row.tier === 'anonymous') return 'You have used the free AI allowance for guests this month. A free account has a larger one.'
-      // Nobody is told to upgrade: this month's use counts under Pro too.
-      return `You have used this month's AI allowance ($${Number(row.spend_limit ?? 2)}). It starts again on the 1st.`
-    }
-    return null
-  } catch { return null } // fail open
+    const row = await quotaOf(userId)
+    if (row.site_full) return 'The site has used all the AI it can this month. It starts again on the 1st.'
+    if (Number(row.spend_this_month) < Number(row.spend_limit)) return null
+    if (row.tier === 'anonymous') return 'You have used the free AI allowance for guests this month. A free account has a larger one.'
+    // Nobody is told to upgrade: this month's use counts under Pro too.
+    return `You have used this month's AI allowance ($${Number(row.spend_limit)}). It starts again on the 1st.`
+  } catch (e) {
+    console.error('[quota] could not be checked:', e instanceof Error ? e.message : e)
+    return CANNOT_CHECK
+  }
 }
 
 /**
- * PDFs a month, by tier. Counted as well as priced: one costs so little at Jina
- * that the spending limit above would let through thousands.
+ * May this caller spend money? Null to go on, or the answer to send.
+ *
+ * Every route that pays for a call asks this, with whoever it found. Finding
+ * nobody is a refusal: eight routes used to skip the check then, so a caller
+ * without an account had no limit at all. The browser makes a guest account and
+ * asks again (lib/aiFetch.ts), so a visitor sees no difference.
  */
-export const PDFS_A_MONTH: Record<string, number> = { anonymous: 5, free: 30 }
+export async function refuseSpending(userId: string | null | undefined): Promise<{ error: string; status: 401 | 429 } | null> {
+  if (!userId) return { error: 'Sign in, or carry on as a guest, to use AI here.', status: 401 }
+  const error = await checkQuota(userId)
+  return error ? { error, status: 429 } : null
+}
 
-/** Null if this account may convert another PDF, or what to tell them. */
-export async function checkPdfQuota(userId: string): Promise<string | null> {
+/**
+ * Too much text for one call, or null. The limit is checked before a call and its
+ * cost recorded after, so what a single call can cost has to end somewhere too.
+ * This is about a hundred pages.
+ */
+export const MOST_CHARACTERS = 300_000
+export const tooLong = (...parts: unknown[]): string | null =>
+  (JSON.stringify(parts)?.length ?? 0) > MOST_CHARACTERS ? 'That is too much text to send at once. Send less, or start a new chat.' : null
+
+/**
+ * Documents a month, by tier. Counted as well as priced: one costs so little
+ * that the spending limit above would let through thousands. A tier that is not
+ * here gets the guests' number.
+ */
+export const PDFS_A_MONTH: Record<string, number> = { anonymous: 5, free: 30, pro: 300 }
+
+async function countCheck(userId: string, provider: string, endpoint: string, what: string): Promise<string | null> {
   try {
-    const db = getServiceClient()
-    const { data } = await (db.rpc as any)('get_user_quota', { user_uuid: userId })
-    const tier = (data?.[0]?.tier ?? '') as string
-    const most = PDFS_A_MONTH[tier]
-    if (!most) return null
+    const { tier } = await quotaOf(userId)
+    const most = PDFS_A_MONTH[tier] ?? PDFS_A_MONTH.anonymous
     const now = new Date()
-    const { count } = await (db.from('api_usage') as any)
+    const { count, error } = await (getServiceClient().from('api_usage') as any)
       .select('id', { count: 'exact', head: true })
-      .eq('user_id', userId).eq('api_provider', 'jina').eq('endpoint_type', 'document')
+      .eq('user_id', userId).eq('api_provider', provider).eq('endpoint_type', endpoint)
       .gte('timestamp', new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString())
+    if (error) throw new Error(error.message)
     if ((count ?? 0) < most) return null
     return tier === 'anonymous'
-      ? `Guests can convert ${most} PDFs a month. A free account can convert ${PDFS_A_MONTH.free}.`
-      : `A free account can convert ${most} PDFs a month, and you have used them all. Pro has no monthly number.`
-  } catch { return null } // fail open, like checkQuota
+      ? `Guests can convert ${most} ${what} a month. A free account can convert ${PDFS_A_MONTH.free}.`
+      : `This account can convert ${most} ${what} a month, and you have used them all. It starts again on the 1st.`
+  } catch (e) {
+    console.error('[quota] could not be counted:', e instanceof Error ? e.message : e)
+    return CANNOT_CHECK
+  }
 }
+
+/** Null if this account may convert another PDF, or what to tell them. */
+export const checkPdfQuota = (userId: string) => countCheck(userId, 'jina', 'document', 'PDFs')
+
+/** The same for a book our own server converts, which has no price on file. */
+export const checkConvertQuota = (userId: string) => countCheck(userId, 'cloud-run', 'convert', 'books')
 
 /** What a reader is charged for each dollar a call cost. */
 export const MARKUP = 2.0

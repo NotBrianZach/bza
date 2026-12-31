@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Loader2, MessageSquare, Send, X } from 'lucide-react'
-import { authedFetch } from '@/lib/authedFetch'
+import { aiFetch } from '@/lib/aiFetch'
 import { track } from '@/lib/analytics'
 import { getMedium } from '@/lib/connection/media'
 import type { Offering } from '@/lib/connection/types'
@@ -94,7 +94,7 @@ export default function DiscussPanel({
     })
 
     try {
-      const res = await authedFetch('/api/chat', {
+      const res = await aiFetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

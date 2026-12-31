@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { CANNOT_CHECK, checkQuota } from '@/lib/apiQuota'
 import { serverData } from '@/lib/supabaseSchema'
 import { buildPlan } from '@/lib/plans/build'
 
@@ -152,6 +153,17 @@ export async function POST(req: NextRequest) {
         updated_at: new Date().toISOString(),
       }).eq('id', plan.id)
       results.push({ id: plan.id, status: 'abandoned' })
+      continue
+    }
+
+    // Asked again here, because POST asked when the plan was requested. If the
+    // limit could not be read, the claim lapses and a later tick tries again.
+    const blocked = await checkQuota(plan.user_id)
+    if (blocked) {
+      if (blocked !== CANNOT_CHECK) await supabase.from('reading_plans').update({
+        status: 'failed', note: blocked, updated_at: new Date().toISOString(),
+      }).eq('id', plan.id)
+      results.push({ id: plan.id, status: 'refused', error: blocked })
       continue
     }
 

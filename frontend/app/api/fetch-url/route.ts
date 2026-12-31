@@ -4,7 +4,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextRequest, NextResponse } from 'next/server'
 import { jinaTokens, logUnitCall } from '@/lib/apiCost'
 import { decodeEntities, htmlToMarkdown, stripChrome } from '@/lib/htmlToMarkdown'
-import { checkQuota } from '@/lib/apiQuota'
+import { refuseSpending } from '@/lib/apiQuota'
 import { splitJinaHeader } from '@/lib/jinaReader'
 import { isSupadataUrl } from '@/lib/supadata'
 // `schemaHeaders` went with the raw `get_user_quota` RPC that billableUser used
@@ -419,6 +419,7 @@ async function fetchViaJina(
   url: string,
   userId: string | null,
 ): Promise<{ title: string; markdown: string }> {
+  await maySpend(userId)
   const headers: Record<string, string> = {
     'User-Agent': UA,
     'Accept': 'text/plain',
@@ -929,6 +930,16 @@ async function assertMayFetch(url: string): Promise<void> {
   }
 }
 
+/** This page can only be had from a paid reader, and this caller may not pay. */
+class SpendingRefused extends Error {
+  constructor(message: string, readonly status: number) { super(message) }
+}
+
+async function maySpend(userId: string | null) {
+  const refused = await refuseSpending(userId)
+  if (refused) throw new SpendingRefused(refused.error, refused.status)
+}
+
 // ─── Route ────────────────────────────────────────────────────────────────────
 
 /**
@@ -949,18 +960,13 @@ async function assertMayFetch(url: string): Promise<void> {
  * also takes a whole round trip off the Supadata path, which is the slowest one
  * in this route.
  *
- * ── SIGNED-OUT CALLERS STILL PASS, AND THAT IS NOT AN OVERSIGHT ───────────
+ * ── SIGNED-OUT CALLERS GET WHAT IS FREE ───────────────────────────────────
  *
- * This route serves the public home page — HomeFeedSection, ClassicLibrary and
- * FeedBrowser all call it before anyone signs in. There is no quota to check
- * against an anonymous caller and nobody to bill, so returning null here means
- * "fetch it, record nothing", exactly as before. `logUnitCall` drops the row on
- * a null user by design rather than inventing an owner.
- *
- * Whether URL import should REQUIRE a session is a live product question — the
- * same one open against /api/transform, score-book and typst-ai — and it is not
- * settled by "all paid calls should be quota gated", because a 401 here would
- * delete the signed-out home page rather than gate it.
+ * This route serves the public home page, so a caller with no account may have
+ * anything we can fetch ourselves: feeds, Wikipedia, ordinary pages. The two
+ * paid readers ask `maySpend` first and answer 401, and the browser then makes
+ * a guest account and asks again. Before that, anybody could spend here without
+ * limit and without a record.
  */
 async function billableUser(req: NextRequest): Promise<string | null> {
   let res = NextResponse.next()
@@ -1022,30 +1028,9 @@ export async function POST(req: NextRequest) {
     let { url, method } = await req.json() as { url: string; method?: string }
     if (!url || typeof url !== 'string') return NextResponse.json({ error: 'url required' }, { status: 400 })
 
-    /*
-     * Resolved ONCE, and gated once, for every paid branch below.
-     *
-     * This route can reach two paid providers — r.jina.ai on three branches and
-     * Supadata on one — and until now it checked nothing and billed only the
-     * Supadata one, for Pro accounts only. So a free-tier reader who was over
-     * their monthly limit could keep importing URLs indefinitely, which is the
-     * one thing the limit exists to stop.
-     *
-     * Resolved at the top rather than per branch because the branches do not
-     * know whether they are the paid one: a direct fetch can fall through to
-     * Jina several screens further down, and a per-branch check would have to be
-     * repeated in each place that fall-through can land. One auth call here
-     * replaces the auth-plus-RPC the Supadata path used to make, so the hot path
-     * gets cheaper rather than more expensive.
-     *
-     * Anonymous callers pass — see billableUser. The gate applies to whoever
-     * can be identified and billed.
-     */
+    // Each paid branch asks `maySpend` with this. Free ones never do, so somebody
+    // over their limit can still read their feeds.
     const userId = await billableUser(req)
-    if (userId) {
-      const blocked = await checkQuota(userId)
-      if (blocked) return NextResponse.json({ error: blocked }, { status: 429 })
-    }
 
     /*
      * Google News — resolve redirect to real article URL first.
@@ -1096,11 +1081,12 @@ export async function POST(req: NextRequest) {
 
     // Explicit Supadata method OR auto-detect social media URLs
     if (method === 'supadata' || isSupadataUrl(url)) {
+      await maySpend(userId)
       const result = await fetchViaSupadata(url)
       // Every signed-in caller now, not Pro only. A free reader's transcript was
       // always fetched and paid for upstream; the old pro-only condition just
       // meant nobody wrote the cost down.
-      if (userId) await logSupadataUsage(userId, result.requestType)
+      await logSupadataUsage(userId!, result.requestType)
       if (result.requestType === 'youtube_transcript') {
         return NextResponse.json({ type: 'youtube', title: result.title, channelName: result.channelName ?? '', markdown: result.markdown })
       }
@@ -1340,7 +1326,7 @@ export async function POST(req: NextRequest) {
       if (markdown.length < floor) throw new Error('Insufficient content from direct fetch')
     } catch (directErr) {
       // A refusal is an answer. The fallbacks are for pages that failed.
-      if (directErr instanceof SiteRefused) throw directErr
+      if (directErr instanceof SiteRefused || directErr instanceof SpendingRefused) throw directErr
       // Fallback 1: Jina Reader — handles paywalls, JS rendering, bot blocks
       try {
         const jina = await fetchViaJina(url, userId)
@@ -1363,6 +1349,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ type: 'webpage', title, description, markdown, ...(feedLinks.length ? { feedLinks } : {}) })
   } catch (err: any) {
     if (err instanceof SiteRefused) return NextResponse.json({ error: err.message }, { status: 422 })
+    if (err instanceof SpendingRefused) return NextResponse.json({ error: err.message }, { status: err.status })
     return NextResponse.json({ error: err.message ?? 'Unknown error' }, { status: 500 })
   }
 }

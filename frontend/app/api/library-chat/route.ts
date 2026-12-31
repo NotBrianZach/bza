@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { logProviderCall } from '@/lib/apiCost'
 import { CHAT_MODEL } from '@/lib/models'
-import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
+import { getUserFromToken, refuseSpending, tooLong } from '@/lib/apiQuota'
 import { librarianContext, sectionsNeeded } from '@/lib/librarian/context'
 import { readerKnowledge, readerPassages } from '@/lib/knowledge/store'
 import { describeSurfaces } from '@/lib/librarian/surfaces'
@@ -203,10 +203,10 @@ export async function POST(req: NextRequest) {
   if (!messages?.length) return NextResponse.json({ error: 'messages required' }, { status: 400 })
 
   const userId = await getUserFromToken(req.headers.get('authorization'))
-  if (userId) {
-    const quotaErr = await checkQuota(userId)
-    if (quotaErr) return NextResponse.json({ error: quotaErr }, { status: 429 })
-  }
+  const long = tooLong(messages, books, concepts, personaPrompt, reading)
+  if (long) return NextResponse.json({ error: long }, { status: 413 })
+  const refused = await refuseSpending(userId)
+  if (refused) return NextResponse.json({ error: refused.error }, { status: refused.status })
 
   /*
    * ── FROM HERE DOWN IS ONE TURN, AND IT IS A FUNCTION SO IT CAN BE EITHER

@@ -25,7 +25,13 @@ export async function hasRealAccount(): Promise<boolean> {
  * If no session exists, silently creates an anonymous one.
  * Returns the session user ID, or null if creation failed.
  */
-export async function ensureSession(): Promise<string | null> {
+export function ensureSession(): Promise<string | null> {
+  // Shared: two callers at once would otherwise each make a guest.
+  return making ??= makeSession().finally(() => { making = null })
+}
+let making: Promise<string | null> | null = null
+
+async function makeSession(): Promise<string | null> {
   const { data: { session } } = await supabase.auth.getSession()
 
   // Already has a session (real or anonymous)

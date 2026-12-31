@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { logProviderCall } from '@/lib/apiCost'
 import { CHAT_MODEL } from '@/lib/models'
-import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
+import { getUserFromToken, refuseSpending } from '@/lib/apiQuota'
 import { distanceKm, type LatLon } from '@/lib/connect/geometry'
 import type { Place } from '@/lib/connect/places'
 
@@ -79,10 +79,8 @@ export async function POST(req: NextRequest) {
     }
 
     const userId = await getUserFromToken(req.headers.get('authorization'))
-    if (userId) {
-      const quotaErr = await checkQuota(userId)
-      if (quotaErr) return NextResponse.json({ error: quotaErr }, { status: 429 })
-    }
+    const refused = await refuseSpending(userId)
+    if (refused) return NextResponse.json({ error: refused.error }, { status: refused.status })
 
     /*
      * Nearest first, then truncated. If the list has to be cut, cutting the

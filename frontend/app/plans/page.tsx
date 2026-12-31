@@ -1,5 +1,6 @@
 'use client'
 
+import { aiFetch } from '@/lib/aiFetch'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
@@ -204,7 +205,7 @@ export default function PlansPage() {
     if (!item.url) return
     setBusy(`adopt:${item.id}`); setError(null)
     try {
-      const res = await fetch('/api/fetch-url', {
+      const res = await aiFetch('/api/fetch-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: item.url }),

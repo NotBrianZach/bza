@@ -107,8 +107,8 @@ const post = async (route, body) => { fetched = []; removed = []; return load(`a
 const mine = { storagePath: 'users/me/uploads/a.pdf' }
 const as = (t, n = 0, s = 0) => { tier = t; used = n; spent = s }
 
-await test('guests and free accounts can convert so many PDFs a month, and Pro any number', async () => {
-  for (const [t, n, status] of [['anonymous', 4, 200], ['anonymous', 5, 429], ['free', 5, 200], ['free', 30, 429], ['pro', 5000, 200]]) {
+await test('guests and free accounts can convert so many PDFs a month, and so can Pro', async () => {
+  for (const [t, n, status] of [['anonymous', 4, 200], ['anonymous', 5, 429], ['free', 5, 200], ['free', 30, 429], ['pro', 299, 200], ['pro', 300, 429], ['new-plan', 5, 429]]) {
     as(t, n); const r = await post('process-pdf', mine)
     assert.deepEqual([t, n, r.status, fetched.length], [t, n, status, status === 200 ? 1 : 0])
   }
@@ -155,8 +155,8 @@ await test('nobody can convert, or delete, a file that is not theirs', async () 
 await test('the document server has the same limit, asked before a job is made', async () => {
   const Q = load('../supabase/functions/_shared/quota.ts', { './defaults.ts': { quotaExceededMessage: () => 'no' } })
   assert.deepEqual(Q.JOBS_A_MONTH, quota.PDFS_A_MONTH)
-  const saw = []; for (const [t, n] of [['anonymous', 4], ['anonymous', 5], ['free', 29], ['free', 30], ['pro', 999]]) { as(t, n); saw.push(!!await Q.overJobs(db, 'me')) }
-  assert.deepEqual(saw, [false, true, false, true, false])
+  const saw = []; for (const [t, n] of [['anonymous', 4], ['anonymous', 5], ['free', 29], ['free', 30], ['pro', 299], ['pro', 300]]) { as(t, n); saw.push(!!await Q.overJobs(db, 'me')) }
+  assert.deepEqual(saw, [false, true, false, true, false, true])
   const src = readFileSync(new URL('../../supabase/functions/create-document-job/index.ts', import.meta.url), 'utf8')
   const at = src.indexOf('await overJobs('); assert.ok(at > 0 && src.indexOf('await overLimit(') < at && at < src.indexOf('.insert('))
 })

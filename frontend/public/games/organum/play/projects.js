@@ -34,9 +34,9 @@ const Projects=(()=>{
   }
   return {meta,layers}
  }
- async function encode(){
+ async function describe(){
   const name=$('songName').value.trim()||titleOf(session)
-  const meta={format:'Organum/1',name,...roll.synth(),events:events||empty(),levels,solo,mutes:data.map((_,k)=>silenced.has(k)),audio:[]}
+  const meta={format:'Organum/1',name,...roll.synth(),events:events||empty(),levels,solo,mutes:data.map((_,k)=>silenced.has(k)),audio:[],heard:tracks.map(a=>Takes.of(a)||null)}
   const layers=[]
   for(let k=0;k<7;k++){
    const row=meta.events[k]
@@ -45,7 +45,11 @@ const Projects=(()=>{
    meta.audio.push(!!pcm)
    if(pcm)layers.push(pcm)
   }
-  return {name,file:pack(meta,layers)}
+  return {meta,layers}
+ }
+ async function encode(){
+  const {meta,layers}=await describe()
+  return {name:meta.name,file:pack(meta,layers)}
  }
  async function install(meta,layers){
   const {name,events:notes,id,levels:mixLevels,solo:soloIndex,bpm:tempo,bars:count,mutes}=meta
@@ -60,7 +64,7 @@ const Projects=(()=>{
     }))
    }
    if(notes[k].length)base=(await roll.task({id,k,bpm:tempo,bars:count,rate,before:[],after:notes[k],pcm:base})).pcm
-   pcm.push(base)
+   Takes.keep(base,meta.heard?.[k]);pcm.push(base)
   }
   await connectMixer()
   if(session<0)home=snapshot();else if(session<3)partsCache[session]=snapshot()
@@ -139,5 +143,5 @@ const Projects=(()=>{
  }
  $('shelf').oncancel=e=>{if(pending)e.preventDefault()}
  $('backRoll').onclick=()=>$('shelf').close()
- return {pack,unpack,validate}
+ return {pack,unpack,validate,describe,install}
 })()

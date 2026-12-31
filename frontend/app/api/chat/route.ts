@@ -1,7 +1,7 @@
 import { FOLLOW_LATEST } from '@/lib/latestModel'
 import { NextRequest } from 'next/server'
 import { logProviderCall } from '@/lib/apiCost'
-import { getUserFromToken, checkQuota } from '@/lib/apiQuota'
+import { getUserFromToken, refuseSpending, tooLong } from '@/lib/apiQuota'
 
 /**
  * Streaming chat API route for book conversations, and for a thing in play.
@@ -39,15 +39,8 @@ interface AboutInPlay {
 }
 export async function POST(req: NextRequest) {
   const userId = await getUserFromToken(req.headers.get('authorization'))
-  if (userId) {
-    const quotaErr = await checkQuota(userId)
-    if (quotaErr) {
-      return new Response(JSON.stringify({ error: quotaErr }), {
-        status: 429,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    }
-  }
+  const refused = await refuseSpending(userId)
+  if (refused) return Response.json({ error: refused.error }, { status: refused.status })
 
   const {
     messages,
@@ -66,6 +59,8 @@ export async function POST(req: NextRequest) {
     personaPrompt?: string
     about?: AboutInPlay
   }
+  const long = tooLong(messages, pageContent, personaPrompt, about)
+  if (long) return Response.json({ error: long }, { status: 413 })
 
   const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPENAI_API_KEY
   if (!apiKey) {

@@ -1,5 +1,6 @@
 'use client'
 
+import { aiFetch } from '@/lib/aiFetch'
 import { useState, useCallback, useEffect } from 'react'
 import Link from 'next/link'
 import { ChevronDown, ChevronUp, RefreshCw, ExternalLink, MessageSquare, ArrowUp, X, Rss, Pencil, Check, LayoutGrid, List, ImageIcon } from 'lucide-react'
@@ -101,7 +102,7 @@ export default function HomeFeedSection({ feed, isAuthenticated, onUnpinned, onR
         const isExternalLink = post.url !== post.commentsUrl
         if (isExternalLink) {
           try {
-            const res = await fetch('/api/fetch-url', {
+            const res = await aiFetch('/api/fetch-url', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ url: post.url }),
@@ -126,7 +127,7 @@ export default function HomeFeedSection({ feed, isAuthenticated, onUnpinned, onR
         const isExternal = post.url !== post.commentsUrl
         if (isExternal) {
           try {
-            const res = await fetch('/api/fetch-url', {
+            const res = await aiFetch('/api/fetch-url', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ url: post.url }),
@@ -152,7 +153,7 @@ export default function HomeFeedSection({ feed, isAuthenticated, onUnpinned, onR
           markdown = `# ${title}\n\n${post.body}`
         }
         if (!markdown || markdown.length < 200) {
-          const res = await fetch('/api/fetch-url', {
+          const res = await aiFetch('/api/fetch-url', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ url: post.url }),

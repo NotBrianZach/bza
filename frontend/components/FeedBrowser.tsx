@@ -1,5 +1,6 @@
 'use client'
 
+import { aiFetch } from '@/lib/aiFetch'
 import { useState, useCallback } from 'react'
 import Link from 'next/link'
 import { ExternalLink, RefreshCw, ArrowUp, MessageSquare, Bookmark, BookmarkCheck, Filter } from 'lucide-react'
@@ -142,7 +143,7 @@ export default function FeedBrowser({ isAuthenticated, onBookAdded }: Props) {
         const isExternalLink = post.url !== post.commentsUrl
         if (isExternalLink) {
           try {
-            const res = await fetch('/api/fetch-url', {
+            const res = await aiFetch('/api/fetch-url', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ url: post.url }),
@@ -168,7 +169,7 @@ export default function FeedBrowser({ isAuthenticated, onBookAdded }: Props) {
         const isExternal = post.url !== post.commentsUrl
         if (isExternal) {
           try {
-            const res = await fetch('/api/fetch-url', {
+            const res = await aiFetch('/api/fetch-url', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ url: post.url }),
@@ -194,7 +195,7 @@ export default function FeedBrowser({ isAuthenticated, onBookAdded }: Props) {
         if (post.body && post.body.length > 500) {
           markdown = `# ${post.title}\n\n${post.body}`
         } else {
-          const res = await fetch('/api/fetch-url', {
+          const res = await aiFetch('/api/fetch-url', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ url: post.url }),
@@ -210,7 +211,7 @@ export default function FeedBrowser({ isAuthenticated, onBookAdded }: Props) {
       // Apply content filter if set
       if (filterPrompt.trim()) {
         try {
-          const tr = await fetch('/api/transform', {
+          const tr = await aiFetch('/api/transform', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ markdown, prompt: filterPrompt.trim() }),
