@@ -13,7 +13,7 @@ const roll = (() => {
    w.postMessage(payload)
   })
  }
- const synth=()=>({id:session===3?projectVoice:session,rate,bpm,bars})
+ const synth=()=>({id:session===PROJECT?projectVoice:session,rate,bpm,bars})
  function renderGrid(){
   grid.style.width=(key+beat*4*bars)+'px'
   grid.style.setProperty('--snap',beat*snap()+'px')

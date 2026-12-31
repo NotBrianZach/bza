@@ -21,6 +21,10 @@ input,select{accent-color:#76eddc;background:#0c191f;color:white;border:1px soli
 @media(min-width:981px) and (max-height:870px){header{padding:6px 2%}nav{padding:6px 2%}nav button{padding:4px 0;gap:2px}nav canvas{height:32px;width:60px}main{min-height:490px}#info{padding:10px 2%}#math,#keys{top:36%;padding:10px}#math div{margin:4px 0}#keys section{margin-top:5px}#mission{margin-bottom:7px}#hint{font-size:14px}h1{font-size:32px;margin:4px 0}#keys p{margin-top:6px}footer{padding:5px 2%}}
 #demos{background:#f7d590;color:#131a21;border-color:transparent;font-weight:600}#pieces .row{justify-content:space-between}#list button{display:block;text-align:left;width:100%;padding:15px;margin-bottom:9px;background:#122531}#list button:hover{border-color:var(--gold);background:#193541}#list strong{display:block;font:24px Georgia;color:var(--gold);margin-top:5px}#list p{margin:5px 0 0;font-size:14px}
 main.wide>:not(#hall){display:none}#hall:not([hidden]){pointer-events:auto;display:grid;flex:1;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:10px;padding:14px 2%;background:radial-gradient(ellipse at 50% 75%,#10343a,#060f16)}#hall button,#clock{border:1px solid #2c4953;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;min-width:0;position:relative;background:#08141bec;padding:12px 8px}#hall button.on{border-color:var(--gold);box-shadow:inset 0 0 35px #c49c4126}#hall span{font:clamp(16px,1.5vw,27px) Georgia;color:#f4eddc}#hall canvas{width:100%;max-height:clamp(100px,17vh,220px);object-fit:contain}#hall em{font:11px monospace;color:#ffce94;letter-spacing:1px;height:13px}#hall small{min-height:16px;text-transform:none}#clock{text-align:center;gap:10px}#clock strong{color:var(--gold)}#clock p{font-size:14px}#dots{color:var(--a)}@media(max-width:850px){#hall:not([hidden]){grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);gap:5px;padding:6px}#hall canvas{max-height:90px}#clock strong{font-size:21px}#clock p{display:none}#hall button{padding:4px}#clock small{letter-spacing:0}#hall small{font-size:11px}}
+#rack{display:flex;overflow-x:auto;flex:none;scroll-snap-type:x proximity}
+#rack button{flex:0 0 max(115px,13%);scroll-snap-align:start}
+#hall:not([hidden]){overflow-y:auto;grid-template-rows:none;grid-auto-rows:minmax(175px,1fr)}
+#pieces{max-height:90dvh;overflow:auto}
 </style><link rel="stylesheet" href="roll.css">
 <header><div class=row id=brand><svg width="37" height="36" viewBox="-20 -20 40 40" fill="none" stroke="currentColor"><ellipse rx="17" ry="8"/><ellipse rx="17" ry="8" transform="rotate(60)"/><ellipse rx="17" ry="8" transform="rotate(-60)"/></svg><strong>Organum</strong></div><div class=row id=mode><button id=study class=on>Challenges</button><button id=free>Free play</button></div><div class=row><span id=count></span><span id=note></span><button id=tips>Keys</button><button id=sound>♪ Sound on</button></div></header>
 <main><canvas id=stage aria-label="Play by dragging or using arrow keys"></canvas><div id=info><div><small id=topic></small><h1 id=nameplate></h1><p id=hint></p></div><div id=meters></div></div>
@@ -65,7 +69,7 @@ main.wide>:not(#hall){display:none}#hall:not([hidden]){pointer-events:auto;displ
 </dialog>
 <dialog id=pieces><div class=row><h2>Demo sessions</h2><button id=dismiss>Close</button></div><p id=loading></p><div id=list></div><button id=original hidden>Reset current demo</button></dialog><dialog id=sharing><div class=row><h2 id=shareTitle></h2><button id=closeShare>Close</button></div><p id=shareNote></p><input id=shareUrl readonly aria-label="Link"><button id=copyLink>Copy link</button></dialog>
 <dialog id=arrival><h2 id=arriveTitle></h2><p id=arriveText></p><div class=row><button id=arrivePlay>▶ Play</button><button id=closeArrival>Not now</button></div><p id=arriveStatus role=status></p></dialog>
-<dialog id=guide><h2>Make your own keys</h2><picture><source media="(prefers-reduced-motion: reduce)" srcset="compose.png"><img src="compose.gif" width=640 height=400 loading=lazy alt="A song being made: a sound is shaped and kept with Shift and a number, three of them are played into a loop, and a second instrument joins."></picture><ol><li>Shape a sound: drag the picture, or hold the letters beside it. <strong>Z</strong> to <strong>,</strong> choose its note.</li><li><strong>Shift + 1</strong> keeps it on the 1 key. Change the sound, then <strong>Shift + 2</strong>, and so on up to 0.</li><li>Press <strong>1</strong>, <strong>2</strong>, <strong>3</strong> to play them. <strong>R</strong> records what you play into a loop.</li><li><strong>P</strong> gives the numbers back to the instruments. Pick another and add to the loop.</li></ol><h2>All the keys</h2><p><strong>H</strong> opens demos. Press <strong>;</strong> for the piano roll and composition library. <strong>Y</strong> toggles Ensemble. <strong>1–7</strong> switch instruments. <strong>F</strong> toggles free play. <strong>G</strong> changes task. <strong>0</strong> resets the current instrument.</p><p><strong>A / D · S / W · Q / E</strong> decrease or increase the three parameters on the right. Hold several keys together. Hold <strong>Shift</strong> for fine motion. Arrows also move the first two parameters.</p><p>Linear Organ adds <strong>J / L · K / I</strong> for the second vector and <strong>U / O</strong> for an area-preserving shear. <strong>Q / E</strong> rotates both vectors.</p><p><strong>Z X C V B N M ,</strong> play an ascending A major scale. Each key transposes the instrument from its starting pitch. <strong>[ ]</strong> shift octaves. Hold <strong>Space</strong> to sustain.</p><p><strong>P</strong> switches the numbers between your saved sounds and the instruments. Each instrument has ten sounds of its own. <strong>Shift + a number</strong> saves over an old one.</p><p><strong>R</strong> arms one loop. Play after the four-beat count or the next bar. Press R early to finish. Changing instruments keeps finished parts playing. <strong>T</strong> stops or restarts the transport. Tracks opens volume, mute, solo, overdub, replace, undo and stereo WAV export. Clear all tracks to change tempo or bar count.</p><form method=dialog><button>Back to playing</button></form></dialog><script src="model.js"></script><script src="voices.js"></script><script src="engine.js"></script><script src="takes.js"></script><script>
+<dialog id=guide><h2>Make your own keys</h2><picture><source media="(prefers-reduced-motion: reduce)" srcset="compose.png"><img src="compose.gif" width=640 height=400 loading=lazy alt="A song being made: a sound is shaped and kept with Shift and a number, three of them are played into a loop, and a second instrument joins."></picture><ol><li>Shape a sound: drag the picture, or hold the letters beside it. <strong>Z</strong> to <strong>,</strong> choose its note.</li><li><strong>Shift + 1</strong> keeps it on the 1 key. Change the sound, then <strong>Shift + 2</strong>, and so on up to 0.</li><li>Press <strong>1</strong>, <strong>2</strong>, <strong>3</strong> to play them. <strong>R</strong> records what you play into a loop.</li><li><strong>P</strong> gives the numbers back to the instruments. Pick another and add to the loop.</li></ol><h2>All the keys</h2><p><strong>H</strong> opens demos. Press <strong>;</strong> for the piano roll and composition library. <strong>Y</strong> toggles Ensemble. <strong>1–9</strong> select instruments. Use − / = for previous / next. <strong>F</strong> toggles free play. <strong>G</strong> changes task. <strong>0</strong> resets the current instrument.</p><p><strong>A / D · S / W · Q / E</strong> decrease or increase the three parameters on the right. Hold several keys together. Hold <strong>Shift</strong> for fine motion. Arrows also move the first two parameters.</p><p>Linear Organ adds <strong>J / L · K / I</strong> for the second vector and <strong>U / O</strong> for an area-preserving shear. <strong>Q / E</strong> rotates both vectors.</p><p><strong>Z X C V B N M ,</strong> play an ascending A major scale. Each key transposes the instrument from its starting pitch. <strong>[ ]</strong> shift octaves. Hold <strong>Space</strong> to sustain.</p><p><strong>P</strong> switches the numbers between your saved sounds and the instruments. Each instrument has ten sounds of its own. <strong>Shift + a number</strong> saves over an old one.</p><p><strong>R</strong> arms one loop. Play after the four-beat count or the next bar. Press R early to finish. Changing instruments keeps finished parts playing. <strong>T</strong> stops or restarts the transport. Tracks opens volume, mute, solo, overdub, replace, undo and stereo WAV export. Clear all tracks to change tempo or bar count.</p><form method=dialog><button>Back to playing</button></form></dialog><script src="model.js"></script><script src="voices.js"></script><script src="engine.js"></script><script src="takes.js"></script><script>
 const $=id=>document.getElementById(id),C=$('stage'),g=C.getContext('2d'),pi=Math.PI,T=2*pi,{sin,cos,sqrt,abs,round,hypot,exp}=Math,A='#73f2dc',B='#ffd28b',F='#d2a3ff',clip=(x,l=0,h=1)=>Math.max(l,Math.min(h,x))
 const data=[
 ['Symmetry Engine','Dihedral symmetry','Drag sideways to change the number of sectors. Move up to open the petals.','Sectors','Opening',['Find 6 sectors and open them to 60%.',6,60,0,5],['Make a tight 9-fold rosette at 25%.',9,25,0,5],['Open a triangle of mirrors to 85%.',3,85,0,5]],
@@ -75,6 +79,10 @@ const data=[
 ['Curvature Glove','Surface geometry','Bend the horizontal and depth axes by moving sideways and up. Watch the curvature at the center.','Curvature','Mean bend',['Make a saddle with curvature −1.',-1,null,.13],['Make a dome. Aim for curvature +1 and negative mean bend.',1,-1,.15,.2],['Flatten both directions. Bring both readings to zero.',0,0,.06,.1]],
 ['Probability Garden','Gaussian distributions','Drag sideways to correlate the two coordinates. Move up to spread the cloud.','Correlation','Spread',['Remove correlation and set the spread to 1.',0,1,.08,.08],['Form a rising cloud with correlation 0.80.',.8,null,.06],['Form a tight falling cloud at −0.75 and spread 0.50.',-.75,.5,.08,.09]],
 ['Optimization Violin','Variational calculus','Bend a string between two fixed ends. Minimize its length or shape an arch.','Length','Midpoint',['Find the shortest path. Reach length 2.00.',2,null,.005],['Lift the midpoint to 0.60 while keeping length near 2.41.',2.41,.6,.05,.04],['Make a wave of length 3 with midpoint zero.',3,0,.08,.07]]]
+for(const [name,topic,timbre,[first,second],limits,defaults,formula] of extensions){
+ const target=([a,b])=>['Set '+first+' to '+a+' and '+second+' to '+b+'.',a,b,0,.045]
+ data.push([name,topic,formula,first,second,target([defaults[0],.7]),target([1,.2]),target([limits[0],.9])])
+}
 let i=0,j=0,x,y,u,v,W,H,R,Y,t=0,free=false,won=false,hold=0,done={},active=new Map,ac,master,voices=[],mute=false,until=0
 try{done=JSON.parse(localStorage.organum||'{}')}catch{}
 function reset(){clearKeys();p=0;x=.48;y=.36;u=.22;v=.82;if(i==1){x=.86;y=.17;u=-.19}if(i==2)x=.7;if(i==3)y=.76;hold=0;active.clear()}
@@ -82,6 +90,7 @@ function size(){W=C.clientWidth;H=C.clientHeight;let d=Math.min(devicePixelRatio
 onresize=size
 let bank=-1,nextHit=0,hitCount=0,bus,oldSector,previousGate=false
 const timbres=['Bronze bells','Reed pipes','Plucked strings','Pure harmonics','FM glass','Wind chimes','Bowed strings']
+timbres.push(...extensions.map(e=>e[2]))
 function sound(){
  if(mute||!window.AudioContext)return
  initAudio()
@@ -158,6 +167,7 @@ function play(f,a){
 }
 $('sound').onclick=()=>{mute=!mute;$('sound').textContent=mute?'♪ Muted':'♪ Sound on';if(ac&&!mute)ac.resume()}
 function metrics(){
+ if(i>=7)return [1+round(x*(extensions[i-7][4][0]-1)),y]
  if(!i)return[3+round(x*9),100*y]
  if(i==1)return[x*v-y*u,x*u+y*v]
  if(i==2)return[sqrt(Math.max(0,2*x-1)/(1+.75*p)),.3+3*y]
@@ -171,7 +181,28 @@ function line(c,n,fn,w=1,alpha=1){g.beginPath();for(let k=0;k<=n;k++){let [a,b]=
 function dot(a,b,c,r=6){g.fillStyle=c;g.beginPath();g.arc(a*R,-b*R,r,0,T);g.fill()}
 function tip(a,b,c){g.shadowBlur=16;g.shadowColor=c;dot(a,b,c,10);g.shadowBlur=0;dot(a,b,'#10212b',7);dot(a,b,c,4)}
 let cloud=Array.from({length:1000},()=>{let a=Math.random()*T,b=sqrt(-2*Math.log(1-Math.random()));return[b*cos(a),b*sin(a)]})
+function playExtension(m,n){
+ if(!ac)return
+ const z=ac.currentTime
+ if(bank!==i)buildBank(z)
+ master.gain.setTargetAtTime(mute?0:.65,z,.02)
+ Takes.sing(false,0)
+ const gate=!mute&&!document.hidden&&(active.size||held.size>Number(held.has('shift'))||performance.now()<until)
+ if(!gate){previousGate=false;return}
+ if(previousGate&&z<nextHit)return
+ previousGate=true
+ const seconds=(i===12||i===10?4:i===8?.5:1.5)*60/bpm
+ const hz=(i===12?55:i===11?110:220)*2**(pitch/12+oct)
+ const buffer=ac.createBuffer(1,round(rate*seconds),rate),wave=buffer.getChannelData(0)
+ extensionWave(wave,i,hz,rate,[m,n,p])
+ for(let s=0;s<wave.length;s++)wave[s]*=Math.min(1,s/(rate*.004),(wave.length-s)/(rate*.05))
+ const src=ac.createBufferSource()
+ src.buffer=buffer;src.connect(bus);src.start(z)
+ Takes.strike(hz,seconds)
+ nextHit=z+seconds
+}
 function playLive(m,n){
+ if(i>=7)return playExtension(m,n)
  let q=x*x+y*y+u*u+v*v,s=sqrt((q+sqrt(Math.max(0,q*q-4*m*m)))/2),r=abs(m)/(s||1)
  switch(i){case 0:play([110,110+m*11,220+220*y+75*p,440+55*m],[.8,.52,.4,.25*y]);break
 case 1:play([110,110+110*s,110+110*r,m<0?165:330],[.35,.6*clip(s),.6*clip(r),.3*clip(abs(m))]);break
@@ -189,7 +220,12 @@ function draw(m,n){
  for(let r of [.32,.66,1,1.065])line('#91c7cc',160,a=>polar(r,T*a),.8,.16)
  for(let k=0;k<120;k++)line(B,1,a=>polar(1.065-a*(k%5?.013:.04),k*T/120),1,k%5?.24:.6)
  g.globalCompositeOperation='lighter'
- if(!i){g.rotate(-pi*p)
+ if(i>=7){
+  const wave=new Float32Array(1024)
+  extensionWave(wave,i,10,1024,[m,n,p])
+  for(let j=0;j<9;j++)line(j?A:B,512,s=>[2*s-1,.52*wave[Math.floor(s*1023)]+.035*j*sin(t+6*s)],j?1:2,j?.32:1)
+  tip(2*x-1,2*y-1,B)
+ }else if(!i){g.rotate(-pi*p)
  for(let h=0;h<2;h++)for(let k=0;k<34;k++){
  let z=k/33,fn=a=>{let b=a*T,d=m*b,r=.15+.22*z+(.43+.2*y)*(.5+.5*cos(d+pi*h))**(.55+2*y+z);return polar(r,b+sin(d)*(.24+.56*z)/m)}
  line(h?B:A,360,fn,k%11? .85:1.6,k%11?.24:.61)
@@ -259,7 +295,7 @@ function slot(n,save){
 $('padMode').onclick=()=>{noteMode=!noteMode;pads()}
 let liveBus,node,opening,tx=()=>{},running=false,armed=-1,waiting=null,metro=false,notice='',undoTake=null,cycle=0
 let tracks=data.map(()=>null),levels=data.map(()=>.85),silenced=new Set,solo=-1,bpm=100,bars=2,rate=0
-try{const pref=JSON.parse(localStorage.organumMix);if(pref.levels.length===7){levels=pref.levels;silenced=new Set(pref.mutes)}}catch{}
+try{const pref=JSON.parse(localStorage.organumMix);if([7,data.length].includes(pref.levels.length)){levels=data.map((_,k)=>pref.levels[k]??.85);silenced=new Set(pref.mutes)}}catch{}
 const total=()=>tracks.filter(Boolean).length
 const audible=k=>!silenced.has(k)&&(solo<0||solo===k)
 const buttons=()=>Array.from($('rack').children)
@@ -423,18 +459,18 @@ $('wav').onclick=()=>{
 }
 function show(){panel();if(!view)size();
  let d=data[i];$('nameplate').textContent=d[0];$('topic').textContent=d[1]+' · '+timbres[i];$('hint').textContent=d[2]
- $('count').textContent=Object.keys(done).length+' / 28'
+ $('count').textContent=Object.keys(done).length+' / '+data.length*4
  $('label').textContent=free?'Free play':won?'✓ Challenge complete':'Challenge '+(j+1)+' / 4'+(done[i+'-'+j]?' · Cleared':'')
- $('goal').textContent=free?['Mirror a petal across every sector.','The two voices track the singular values.','Cross the center to hear a stable orbit emerge.','Shape a tone with three sine waves.','Opposite bends make a saddle.','Listen to the voices split as correlation grows.','A longer string sounds lower.'][i]:d[5+j][0]
+ $('goal').textContent=free?i>=7?NoteModel.formulas[i]:['Mirror a petal across every sector.','The two voices track the singular values.','Cross the center to hear a stable orbit emerge.','Shape a tone with three sine waves.','Opposite bends make a saddle.','Listen to the voices split as correlation grows.','A longer string sounds lower.'][i]:d[5+j][0]
  $('next').hidden=!won||free;$('skip').disabled=free;$('bar').hidden=free||won
  $('study').classList.toggle('on',!free);$('free').classList.toggle('on',free)
  Array.from($('rack').children).forEach((b,k)=>b.classList.toggle('on',k==i))
 }
 function select(k,l=0){
  if(armed>=0)tx({op:'finish'})
- until=0;i=k;j=l;won=false;reset();lastSlot=-1;show();controls();pads()
+ buttons()[k]?.scrollIntoView({block:'nearest',inline:'nearest'});until=0;i=k;j=l;won=false;reset();lastSlot=-1;show();controls();pads()
 }
-$('next').onclick=$('skip').onclick=()=>select(j==3?(i+1)%7:i,(j+1)%4)
+$('next').onclick=$('skip').onclick=()=>select(j==3?(i+1)%data.length:i,(j+1)%4)
 $('again').onclick=()=>{reset();won=false;show()}
 $('free').onclick=()=>{free=true;show()};$('study').onclick=()=>{free=false;hold=0;show()}
 data.forEach((d,k)=>{
@@ -442,7 +478,7 @@ data.forEach((d,k)=>{
  let c=b.firstChild.getContext('2d');c.translate(90,48)
  for(let h=0;h<12;h++){c.fillStyle=A;c.strokeStyle=h%3?A:B;c.globalAlpha=.72;c.lineWidth=1.6;c.beginPath()
  for(let l=0;l<=160;l++){let a=l/160,T0=T*a,q=2*a-1,r=15+19*cos(6*T0)+h*.9
- let [X,Z]=[[r*cos(T0),r*sin(T0)],h<6?[q*41+3*h-8,10*h-25-q*11]:[10*(h-8.5)+q*14,q*35],[42*a*cos(T0*1.5+h*.55),35*a*sin(T0*1.5+h*.55)],[q*67,22*sin(T0+h*.15)+11*sin(T0*3)],[q*54,25*q*q-h*4+5],[cloud[l+h*30][0]*24,cloud[l+h*30][1]*14],[q*60,(h-5)*5*sin(pi*a)]][k]
+ let [X,Z]=k>=7?[60*q,26*sin(T0*(k-5)+h*.17)*cos(pi*q+h*.12)]:[[r*cos(T0),r*sin(T0)],h<6?[q*41+3*h-8,10*h-25-q*11]:[10*(h-8.5)+q*14,q*35],[42*a*cos(T0*1.5+h*.55),35*a*sin(T0*1.5+h*.55)],[q*67,22*sin(T0+h*.15)+11*sin(T0*3)],[q*54,25*q*q-h*4+5],[cloud[l+h*30][0]*24,cloud[l+h*30][1]*14],[q*60,(h-5)*5*sin(pi*a)]][k]
  if(k==5){if(l<24)c.fillRect(X,Z-X*.3,2,2)}else c.lineTo(X,Z)}c.stroke()}
 })
 function move(e){let a=active.get(e.pointerId);if(!a)return;let r=C.getBoundingClientRect(),b=(e.clientX-r.left-W/2)/R,c=(Y-e.clientY+r.top)/R
@@ -459,8 +495,9 @@ let p=0, pitch=0,oct=0,held=new Set,notes='zxcvbnm,',scale=[0,2,4,5,7,9,11,12],p
 ['Correlation ρ','Spread σ','Ratio k'],
 ['Mode b','Mode a','Mode c']]
 const fmt=a=>(abs(a)<.0005?0:a).toFixed(3),sq=a=>a*a
-function values(m,n){return [[m,n,p*180],[x,y,null,u,v,null],[2*x-1,n,1+.75*p],[m,n,p],[3*x-1.5,3*y-1.5,p],[m,n,1+.75*p],[1.4*(x-.5),2*y-1,p]][i]}
+function values(m,n){if(i>=7)return [m,n,p];return [[m,n,p*180],[x,y,null,u,v,null],[2*x-1,n,1+.75*p],[m,n,p],[3*x-1.5,3*y-1.5,p],[m,n,1+.75*p],[1.4*(x-.5),2*y-1,p]][i]}
 function derived(m,n){
+ if(i>=7)return extensions[i-7][7](m,n)
  let h=x*x+y*y+u*u+v*v,hi=sqrt((h+sqrt(Math.max(0,h*h-4*m*m)))/2),lo=abs(m)/(hi||1)
  return [2*m,lo>1e-8?hi/lo:Infinity,(2*x-1)/(1+.75*p),sqrt((1+m*m+n*n+p*p)/2),sqrt(Math.max(0,n*n-m)),n**4*(1+.75*p)**2*(1-m*m),pi*pi/4*(sq(2*y-1)+4*sq(1.4*(x-.5))+9*p*p)][i]
 }
@@ -480,6 +517,12 @@ const advanced=[
 ['Make a pure twist saddle. Set both bends to 0 and K₀ to −0.64.',m=>abs(x-.5)+abs(y-.5)<.045&&abs(m+.64)<.06],
 ['At σ = 1 and ρ = 0, stretch vertically to det Σ = 2.25.',(m,n,r)=>abs(n-1)<.05&&abs(m)<.05&&abs(r-2.25)<.14],
 ['Use only mode c. Reach energy 5.55.',(m,n,r)=>abs(x-.5)+abs(y-.5)<.04&&abs(r-5.55)<.32]]
+for(const [name,topic,timbre,labels,max,defaults,formula,measure,result] of extensions){
+ fields.push(labels)
+ theory.push([name,topic,result,formula])
+ reading.push([topic,'https://en.wikipedia.org/wiki/'+topic.replaceAll(' ','_')])
+ advanced.push(['Set '+labels[0]+' to '+defaults[0]+' and '+labels[2]+' to −0.5.',m=>m===defaults[0]&&abs(p+.5)<.055])
+}
 advanced.forEach(([msg],k)=>data[k].push([msg]))
 function panel(){
  let a=theory[i];$('math').innerHTML='<small>Live model</small><div>'+a[0]+'<br>'+a[1]+'</div><small>'+a[2]+'</small><output id=result></output><p>'+a[3]+'</p>'
@@ -535,7 +578,8 @@ onkeydown=e=>{
  }
  if(k=='shift'||k==' '||notes.includes(k)||pairs.slice(0,fields[i].length).join('').includes(k)){e.preventDefault();if(!e.repeat)press(k);return}
  if(e.repeat)return
- if(/^[1-7]$/.test(k)){select(+k-1);return}
+ if(k==='-'||k==='='){select((i+data.length+(k==='='?1:-1))%data.length);return}
+ if(/^[1-9]$/.test(k)){select(+k-1);return}
  if(k=='['||k==']'){oct=clip(oct+(k=='['?-1:1),-1,2);sound();return}
  let action=({'?':'tips',r:'rec',t:'loop',f:free?'study':'free','0':'again',g:'skip'})[k]
  if(action){e.preventDefault();$(action).click()}
@@ -551,30 +595,34 @@ function frame(now){let dt=Math.min(.25,(now-last)/1000);last=now;t+=dt;tick(Mat
  if($('studio').open && typeof roll!=='undefined')roll.follow()
  if(view){playLive(m,n);visualize(now)}else draw(m,n);requestAnimationFrame(frame)}
 $('bpm').onkeydown=e=>{if(e.key=='Enter')e.target.blur()}
+const PROJECT=Number.MAX_SAFE_INTEGER
 const catalog=[
  ['Copper Current',108,'A Dorian','A syncopated bass and plucked figures trade accents under an FM glass melody. Solo the harp, then bring the bass back.'],
  ['Winter Meridian',76,'D major','A slow bowed melody crosses long reed chords. Mute the violin and take its place with the keys.'],
- ['Odd Hours',136,'F♯ minor','The bells divide eight pulses into 3 + 3 + 2. Listen to how the bass pushes against them.']
+ ['Odd Hours',136,'F♯ minor','The bells divide eight pulses into 3 + 3 + 2. Listen to how the bass pushes against them.'],
+ ['Glass Orchard',112,'D minor','Prime Carillon calls across the stereo field. Graph Marimba answers with five wooden strikes.',7],
+ ['If Then',82,'A minor','Complex Resonator floats above Proof Loom. Change the premise period and listen for the two pulses to meet.',9],
+ ['Rule After Dark',128,'E minor','Tensor Forge plays a broken bass riff. Solo Cellular Automata Drums and compare the eight rules.',12]
 ]
 // What a demo was, to tell a changed one from the demo itself.
 const demoNotes={}
 const unchanged=id=>JSON.stringify(events)===demoNotes[id]&&levels.every(v=>v===.85)&&!silenced.size&&solo<0
 let projectVoice=-1,projectName='Untitled',session=-1,changing=false,events=data.map(()=>[]),view=false,home=null,partsCache={},lastVis=-1
-const titleOf=k=>k===3?projectName:k<0?'My loop':catalog[k][0]
+const titleOf=k=>k===PROJECT?projectName:k<0?'My loop':catalog[k][0]
 function snapshot(){
  return {tracks,levels,silenced,solo,bpm,bars,events,undoTake,metro,free,i,j,params:[x,y,u,v,p,pitch,oct]}
 }
 function freshDemo(id){
  return new Promise((resolve,reject)=>{
   const worker=new Worker('scores.js')
-  worker.onmessage=e=>{worker.terminate();demoNotes[id]=JSON.stringify(e.data.events);resolve({...e.data,bars:8,bpm:catalog[id][1],levels:data.map(()=>.85),silenced:new Set,solo:-1,metro:false,free:true,i:id===1?6:4,j:0,undoTake:null})}
+  worker.onmessage=e=>{worker.terminate();demoNotes[id]=JSON.stringify(e.data.events);resolve({...e.data,bars:8,bpm:catalog[id][1],levels:data.map(()=>.85),silenced:new Set,solo:-1,metro:false,free:true,i:catalog[id][4]??(id===1?6:4),j:0,undoTake:null})}
   worker.onerror=()=>{worker.terminate();reject(Error('Score renderer unavailable'))}
   worker.postMessage({id,bpm:catalog[id][1],rate})
  })
 }
 async function loadPiece(id,restart=false){
  if(changing||armed>=0||busy)return
- if(session===3&&!confirm('Leave this composition? Save a version first to keep unsaved edits.'))return
+ if(session===PROJECT&&!confirm('Leave this composition? Save a version first to keep unsaved edits.'))return
  if(id===session&&!restart){$('pieces').close();if(!running)transport(false);return}
  if(restart&&!confirm('Replace your edits to '+titleOf(id)+' with the original demo?'))return
  changing=true;$('pieces').querySelectorAll('button').forEach(b=>b.disabled=true)
@@ -583,7 +631,7 @@ async function loadPiece(id,restart=false){
   initAudio();ac.resume();await restored;await connectMixer()
   let target=id<0?home:!restart&&partsCache[id]||await freshDemo(id)
   if(!target)throw Error('Missing session')
-  if(session<0)home=snapshot();else if(session!==3)partsCache[session]=snapshot();if(id>=0)partsCache[id]=target
+  if(session<0)home=snapshot();else if(session!==PROJECT)partsCache[session]=snapshot();if(id>=0)partsCache[id]=target
   tx({op:'stop'});running=false;cycle=0;session=id
   ;({tracks,levels,silenced,solo,bpm,bars,events,undoTake,metro,free}=target)
   $('bpm').value=bpm;$('bars').value=bars
@@ -614,7 +662,7 @@ function menu(){
  }
  if(session>=0)add(-1,'<strong>Return to my loop</strong><p>Your own tracks are kept separate.</p>')
  catalog.forEach(([title,tempo,key,desc],id)=>add(id,'<small>'+tempo+' BPM · '+key+' · 8 bars</small><strong>'+title+(session===id?'  /  Current':'')+'</strong><p>'+desc+'</p>'))
- $('original').hidden=session<0||session===3;$('loading').textContent='Play or overdub any part. Save a version in the piano roll to keep edits. Your own loop stays separate.'
+ $('original').hidden=session<0||session===PROJECT;$('loading').textContent='Play or overdub any part. Save a version in the piano roll to keep edits. Your own loop stays separate.'
  $('pieces').showModal()
 }
 $('original').onclick=()=>loadPiece(session,true)
@@ -660,7 +708,9 @@ function visualize(now){
   function curve(fn,N=120,a=.8,color=ink,w=1.6){
    c.beginPath();for(let j=0;j<=N;j++)c.lineTo(...fn(j/N));c.strokeStyle=color;c.globalAlpha=a*(.5+.5*amp);c.lineWidth=w;c.stroke()
   }
-  if(k===0){
+  if(k>=7){
+   for(let j=0;j<7;j++)curve(s=>[320*(s-.5),(25+amp*41)*sin(T*s*(k-5)+j*.21+spin)*cos(T*s+tone*.1)],140,.76,j?A:B)
+  }else if(k===0){
    for(let j=0;j<15;j++)curve(s=>{let u=s*T+spin/4,r=16+j*2+(24+amp*18)*cos((4+tone%6)*s*T+j*.08);return [r*cos(u),r*sin(u)]},190,.68,j%3?A:B)
   }else if(k===1){
    c.rotate(.17*sin(spin));for(let j=-6;j<=6;j++)for(let q of [0,1])curve(s=>{let a=(s-.5)*146,d=j*12;return q?[a+(.25+amp)*d,d]:[d+(.25+amp)*a,a]},1,.8,q?B:A)

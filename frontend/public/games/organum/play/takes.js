@@ -4,13 +4,14 @@
 const Takes=(()=>{
  const kept=new WeakMap,STEADY=[1,3,4,6]
  // Measured, so that a note is as loud as the take it stands for.
- const LOUD=[.08,.33,.097,.24,.45,.075,.35]
+ const LOUD=[.08,.33,.097,.24,.45,.075,.35,...extensions.map(()=>.145)]
  let row=[],held=null,start=null
  const loop=()=>bars*240000/bpm
  const midi=hz=>clip(round(69+12*Math.log2(hz/440)),24,96)
  // The live controls, as the three knobs a note has.
  function knobs(){
   const [m,n]=metrics(),d=NoteModel.knobs[i]
+  if(i>=7)return [m,n,p]
   return [[m,n/100,p],[hypot(x,y),hypot(u,v),x*u+y*v],[2*x-1,n,1+.75*p],[m,n,p],[3*x-1.5,3*y-1.5,p],[m,n,1+.75*p],[2*y-1,1.4*(x-.5),p]][i]
    .map((v,j)=>clip(d[j][3]?round(v):v,d[j][1],d[j][2]))
  }

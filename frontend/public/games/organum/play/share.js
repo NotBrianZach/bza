@@ -29,7 +29,7 @@ const Links=(()=>{
   const bytes=Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))
   const [v,name,id,bpm,bars,solo,mutes,levels,events]=JSON.parse(new TextDecoder().decode(await gather(through(bytes,new DecompressionStream('deflate-raw')),LARGEST)))
   if(v!==1)throw Error('newer')
-  const meta={format:'Organum/1',name,id,rate:48000,bpm,bars,solo,levels,events,mutes:mutes.map(Boolean),audio:Array(7).fill(false)}
+  const meta={format:'Organum/1',name,id,rate:48000,bpm,bars,solo,levels,events,mutes:mutes.map(Boolean),audio:Array(events.length).fill(false)}
   Projects.validate(meta)
   return meta
  }
@@ -72,7 +72,7 @@ const Sharing=(()=>{
     ?'This recording is audio with no notes kept beside it, and audio is too large for a link. Use Download .organum in Compositions to send it.'
     :'Record a loop with R, or add notes in the piano roll, then share it.')
    const left=lost.length?' It leaves out the audio on '+lost.join(', ')+'. Download .organum in Compositions to send that too.':''
-   if(session>=0&&session<3&&!heard&&unchanged(session))return show('Share '+titleOf(session),demoLink(session),'Opens this demo, ready to play.'+left)
+   if(session>=0&&session<PROJECT&&!heard&&unchanged(session))return show('Share '+titleOf(session),demoLink(session),'Opens this demo, ready to play.'+left)
    const packed=await Links.pack(meta)
    if(packed.length>Links.LONGEST)return show('Too long for a link','','This song has too many notes. Use Download .organum in Compositions to send it.')
    show('Share '+meta.name,address('#song='+packed),'The whole song is inside this link. Later edits need a new one.'+(heard?' What you played live goes in as notes, so it can sound a little different.':'')+left)
@@ -101,9 +101,9 @@ const Sharing=(()=>{
     $('arriveTitle').textContent=meta.name||'Untitled'
     $('arriveText').textContent='A song made in Organum. '+meta.bpm+' BPM, '+meta.bars+(meta.bars>1?' bars, ':' bar, ')+meta.events.reduce((n,r)=>n+r.length,0)+' notes. Play it, then change anything: your copy is your own.'
     start=async()=>{
-     if(session===3&&!confirm('Open the shared song? Save a version first to keep unsaved edits.'))return null
+     if(session===PROJECT&&!confirm('Open the shared song? Save a version first to keep unsaved edits.'))return null
      initAudio();ac.resume();await restored;await connectMixer()
-     await Projects.install(meta,Array(7).fill(null))
+     await Projects.install(meta,data.map(()=>null))
      mute=false;$('sound').textContent='♪ Sound on';setView(true)
      if(total()){tx({op:'play'});running=true}
      controls();return true
