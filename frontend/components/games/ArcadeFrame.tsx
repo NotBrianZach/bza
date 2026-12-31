@@ -57,6 +57,12 @@ export default function ArcadeFrame({ slug, name }: { slug: string; name: string
   }, [show, slug])
 
   useEffect(() => {
+    // Games without arcade slots (e.g. Organum's audio projects) own their storage.
+    if (!SLOTS.some(slot => slot.game === slug)) {
+      shown.current = true
+      setOpen(true)
+      return
+    }
     run()
     const slow = setTimeout(() => { if (!shown.current && !asking.current) show(true) }, PATIENCE)
     const keys = new Set(SLOTS.filter(s => s.game === slug).flatMap(s => s.keys))

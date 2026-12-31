@@ -58,7 +58,7 @@ import { HOSTED_GAMES, RPG_MODE, gameHref, openHref } from '@/lib/games/registry
 export const metadata = {
   title: 'Math games — aireadalong',
   description:
-    'Math games on aireadalong: RPG mode, a journey across a world map of mathematics; Sequencebreaker, a roguelite about integer sequences; and The Manifold, a tactical RPG about geometry.',
+    'Math games on aireadalong: RPG mode, a journey across a world map of mathematics; Sequencebreaker, a roguelite about integer sequences; The Manifold, a tactical RPG about geometry; and Organum, a mathematical music studio.',
 }
 
 export default function GamesPage() {
@@ -72,8 +72,7 @@ export default function GamesPage() {
         <h1 className="mt-6">Math games</h1>
         <p>
           Games about mathematics rather than decorated with it. RPG mode keeps your journey in your
-          account, so it needs you signed in. The others need no account or install. They save in this
-          browser, and in your account too when you are signed in. Separate from <Link href="/play">/play</Link>, which is the connection-games
+          account, so it needs you signed in. The others need no account or install. Organum saves compositions in this browser and exports editable files. Sequencebreaker and The Manifold can also sync saves to your account. Separate from <Link href="/play">/play</Link>, which is the connection-games
           engine and part of the product proper.
         </p>
 
