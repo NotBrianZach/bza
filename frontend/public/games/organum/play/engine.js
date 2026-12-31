@@ -1,8 +1,8 @@
 // A single sample counter for all tracks. The input contains only the live synth.
 class LoopEngine{
  constructor(rate,send){
-  this.rate=rate;this.send=send;this.tracks=Array(7).fill(null)
-  this.levels=Array(7).fill(.85);this.gain=this.levels.slice()
+  this.rate=rate;this.send=send;this.tracks=Array(13).fill(null)
+  this.levels=Array(13).fill(.85);this.gain=this.levels.slice()
   this.pos=0;this.run=false;this.job=null;this.click=false;this.clock=0
  }
  command(d){
@@ -48,7 +48,7 @@ class LoopEngine{
   for(let h=0;h<left.length;h++){
    let s=this.pos,j=this.job,L=0,R=0
    if(s>=0){
-    for(let k=0;k<7;k++){
+    for(let k=0;k<this.tracks.length;k++){
      let tr=this.tracks[k];if(!tr)continue
      let dest=j&&j.wait===0&&j.mode==='replace'&&j.k===k?0:this.levels[k]
      let gain=this.gain[k]+=(dest-this.gain[k])*.012

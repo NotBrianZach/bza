@@ -1,8 +1,9 @@
 importScripts('voices.js','model.js')
 // Original eight-bar scores. Times in quarter notes, pitches in MIDI units.
 function score(id){
- const voices=Array.from({length:7},()=>[])
+ const voices=Array.from({length:NoteModel.knobs.length},()=>[])
  function hit(k,b,n,len,amp,pan=0,color=.35){voices[k].push([b,n,len,amp,pan,color])}
+ if(id>=3)return reel(id,voices)
  const chords=[
  [[45,60,64,67,71],[50,60,64,66,69],[43,59,62,66,69],[48,59,62,64,67],[45,60,64,67,71],[47,59,62,66,69],[50,60,64,66,69],[52,59,62,64,69]],
  [[38,57,61,64,66],[45,57,59,61,64],[47,54,57,61,62],[43,55,59,62,66],[42,54,57,61,64],[40,55,59,62,66],[43,55,59,61,62],[45,55,57,62,64]],
@@ -44,10 +45,10 @@ function render(id,rate,bpm,events=score(id),bars=8,only=-1){
  const sec=60/bpm,N=Math.round(rate*60*bars*4/bpm)
  const sine=Float32Array.from({length:16384},(_,i)=>Math.sin(2*Math.PI*i/16384))
  const sn=a=>sine[Math.floor(a*16384)&16383]
- const balance=[[1.55,1,1.18,.69,1.18,1.68,1.1],[1,.78,1.18,.62,1.65,1.16,1],[1.68,1.28,1.6,.77,1.48,1.75,1.25]][id]||Array(7).fill(1)
+ const balance=[[1.55,1,1.18,.69,1.18,1.68,1.1],[1,.78,1.18,.62,1.65,1.16,1],[1.68,1.28,1.6,.77,1.48,1.75,1.25]][id]||[]
  const tables={}
  const tracks=events.map((row,k)=>{
-  if(only>=0&&only!==k)return null
+  if(only<0&&!row.length||only>=0&&only!==k)return null
   let left=new Float32Array(N),right=new Float32Array(N)
   for(let [beat,midi,len,gain,pan,col,params] of row){
    const [a,b,c]=params||NoteModel.defaults(k,col)
@@ -57,7 +58,9 @@ function render(id,rate,bpm,events=score(id),bars=8,only=-1){
    pan=Math.max(-1,Math.min(1,pan))
    const freq=440*2**((midi-69)/12),phase=freq/rate,start=Math.round(beat*sec*rate),dur=Math.round(len*sec*rate),L=gain*Math.sqrt(.5-.5*pan),R=gain*Math.sqrt(.5+.5*pan)
    let wave=new Float32Array(dur)
-   if([0,2,5].includes(k)){
+   if(k>=7){
+    extensionWave(wave,k,freq,rate,[a,b,c])
+   }else if([0,2,5].includes(k)){
     spectrum(k,b).forEach((ratio,j)=>{
      const d=Math.floor(dur/(1+.55*j))
      const beta=k===2?c:k===5?1/Math.sqrt(c*b*b*Math.sqrt(1-a*a)):1
@@ -87,10 +90,10 @@ function render(id,rate,bpm,events=score(id),bars=8,only=-1){
      wave[s]=table[Math.floor(z*16384)&16383]
     }
    }
-   const attack=Math.min(dur*.25,rate*[.006,.065,.006,.009,.012,.006,.18][k]),release=Math.min(dur*.37,rate*[.04,.12,.052,.075,.18,.15,.24][k])
+   const attack=Math.min(dur*.25,rate*([.006,.065,.006,.009,.012,.006,.18][k]||.004)),release=Math.min(dur*.37,rate*([.04,.12,.052,.075,.18,.15,.24][k]||.05))
    for(let s=0;s<dur;s++){
     const h=(start+s)%N,v=wave[s]*Math.min(1,s/attack,(dur-s)/release)
-    left[h]+=v*L*balance[k];right[h]+=v*R*balance[k]
+    left[h]+=v*L*(balance[k]??1);right[h]+=v*R*(balance[k]??1)
    }
   }
   return [left,right]
@@ -100,7 +103,7 @@ function render(id,rate,bpm,events=score(id),bars=8,only=-1){
 
 // Replace the synthesized layer only. Raw overdubs stay sample aligned.
 function patch({id,rate,bpm,bars,k,before,after,pcm}){
- const make=row=>render(id,rate,bpm,Array.from({length:7},(_,j)=>k===j?row:[]),bars,k).tracks[k]
+ const make=row=>render(id,rate,bpm,Array.from({length:NoteModel.knobs.length},(_,j)=>k===j?row:[]),bars,k).tracks[k]
  const old=before.length&&pcm?make(before):null
  const next=make(after)
  let peak=0
@@ -116,6 +119,34 @@ onmessage=({data:d})=>{
   postMessage({pcm},pcm?pcm.map(a=>a.buffer):[])
  }else{
   let result=render(d.id,d.rate,d.bpm)
-  postMessage(result,result.tracks.flat().map(a=>a.buffer))
+  postMessage(result,result.tracks.flat().filter(Boolean).map(a=>a.buffer))
  }
+}
+
+// Three original eight-bar loops. Explicit parameter triples keep each gesture editable.
+function reel(id,voices){
+ const hit=(k,t,n,l,g,p,...q)=>voices[k].push([t,n,l,g,p,.35,q])
+ const roots=[[38,34,41,36,38,43,34,33],[45,41,48,43,45,41,38,40],[40,40,36,38,40,43,36,35]][id-3]
+ const answers=[[74,81,77,76,74,72,69,73],[76,72,79,74,81,76,77,80],[71,67,64,66,76,74,72,66]][id-3]
+ roots.forEach((r,j)=>{
+  const t=j*4,n=answers[j],sign=j%2?1:-1
+  if(id===3){
+   // Bell calls leave a half-bar for the wooden answer.
+   hit(7,t,n,1.9,.14,-.24,2+j%4,.72,sign*.26)
+   if(j%2)hit(7,t+.75,n-5,1,.078,.38,2,.32,-.4)
+   ;[0,7,12,7,19].forEach((d,h)=>hit(8,t+[1.25,1.75,2,2.75,3.5][h],r+12+d,.57,.21,.32*sign,4+h,.3+h*.09,-.3))
+   hit(11,t,r,3.8,.105,0,2,.36,.1)
+  }else if(id===4){
+   hit(9,t,n,j===7?2.3:3,.14,-.18,2+j%5,.64,sign*.73)
+   hit(9,t+2.75,n+(j===7?-4:sign*2),1.16,.092,.37,5,.44,-.6)
+   hit(10,t,r+12,4,.174,.21,[3,4,5,6][j%4],.78,sign*.44)
+   if(j%2)hit(7,t+3.5,n+7,1.6,.06,-.6,3,.65,.4)
+  }else{
+   hit(12,t,36,4,.32,0,[90,150,30,110,90,126,54,182][j],.26+.1*(j%3),sign*.5)
+   ;[0,.75,1.5,2.75,3.5].forEach((d,h)=>hit(11,t+d,r+[0,12,7,0,j===7?5:10][h],h===0?.68:.36,.17,0,2+h%3,.52,sign*.6))
+   if(j>1)hit(10,t+1,n-12,2,.12,.32,4,.67,-.24)
+   if(j%2)hit(8,t+3,n,.7,.17,-.48,6,.44,.2)
+  }
+ })
+ return voices
 }

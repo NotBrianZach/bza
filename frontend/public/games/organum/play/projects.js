@@ -1,14 +1,21 @@
 // A small JSON score followed by stereo Float32 audio for non-score material only.
 const Projects=(()=>{
- const empty=()=>Array.from({length:7},()=>[])
+ const empty=()=>Array.from({length:data.length},()=>[])
  const must=ok=>{if(!ok)throw Error('Invalid or unsupported Organum project')}
  function validate(m){
   must(m?.format==='Organum/1'&&typeof m.name==='string'&&m.name.length<=70)
   must([1,2,4,8].includes(m.bars)&&Number.isInteger(m.bpm)&&m.bpm>=55&&m.bpm<=200)
-  must([-1,0,1,2].includes(m.id)&&Number.isInteger(m.rate)&&m.rate>=8000&&m.rate<=192000)
-  must([m.levels,m.audio,m.events,m.mutes].every(a=>Array.isArray(a)&&a.length===7))
+  must([-1,0,1,2,3,4,5].includes(m.id)&&Number.isInteger(m.rate)&&m.rate>=8000&&m.rate<=192000)
+  // Expand legacy seven-part projects without changing the audio byte order.
+  if([m.levels,m.audio,m.events,m.mutes].every(a=>Array.isArray(a)&&a.length===7)){
+   must(m.solo<7)
+   while(m.events.length<data.length){
+    m.events.push([]);m.levels.push(.85);m.audio.push(false);m.mutes.push(false)
+   }
+  }
+  must([m.levels,m.audio,m.events,m.mutes].every(a=>Array.isArray(a)&&a.length===data.length))
   must(m.levels.every(v=>Number.isFinite(v)&&v>=0&&v<=1.25)&&[...m.audio,...m.mutes].every(v=>typeof v==='boolean'))
-  must(Number.isInteger(m.solo)&&m.solo>=-1&&m.solo<7)
+  must(Number.isInteger(m.solo)&&m.solo>=-1&&m.solo<data.length)
   m.events.forEach((r,k)=>must(Array.isArray(r)&&r.length<=512&&r.every(e=>NoteModel.valid(e,k,m.bars*4))&&r.reduce((v,e)=>v+e[2],0)<=512))
  }
  function pack(meta,layers){
@@ -38,7 +45,7 @@ const Projects=(()=>{
   const name=$('songName').value.trim()||titleOf(session)
   const meta={format:'Organum/1',name,...roll.synth(),events:events||empty(),levels,solo,mutes:data.map((_,k)=>silenced.has(k)),audio:[],heard:tracks.map(a=>Takes.of(a)||null)}
   const layers=[]
-  for(let k=0;k<7;k++){
+  for(let k=0;k<data.length;k++){
    const row=meta.events[k]
    let pcm=tracks[k]
    if(pcm&&row.length)pcm=(await roll.task({...roll.synth(),k,pcm,before:row,after:[]})).pcm
@@ -54,7 +61,7 @@ const Projects=(()=>{
  async function install(meta,layers){
   const {name,events:notes,id,levels:mixLevels,solo:soloIndex,bpm:tempo,bars:count,mutes}=meta
   const pcm=[]
-  for(let k=0;k<7;k++){
+  for(let k=0;k<data.length;k++){
    let base=layers[k]
    if(base&&rate!==meta.rate){
     const n=Math.round(rate*240*count/tempo)
@@ -67,9 +74,9 @@ const Projects=(()=>{
    Takes.keep(base,meta.heard?.[k]);pcm.push(base)
   }
   await connectMixer()
-  if(session<0)home=snapshot();else if(session<3)partsCache[session]=snapshot()
+  if(session<0)home=snapshot();else if(session<PROJECT)partsCache[session]=snapshot()
   tx({op:'stop'});running=false;cycle=0;undoTake=null
-  session=3;projectVoice=id;projectName=name;tracks=pcm;events=notes;levels=mixLevels;solo=soloIndex
+  session=PROJECT;projectVoice=id;projectName=name;tracks=pcm;events=notes;levels=mixLevels;solo=soloIndex
   silenced=new Set(mutes.flatMap((v,j)=>v?[j]:[]));bpm=tempo;bars=count;notice='';metro=false
   $('bpm').value=bpm;$('bars').value=bars;$('songName').value=name
   $('channels').querySelectorAll('input').forEach((a,k)=>a.value=levels[k]*100)
@@ -115,7 +122,7 @@ const Projects=(()=>{
   finally{pending=false;$('shelf').querySelectorAll('button').forEach(b=>b.disabled=false)}
  }
  function openFile(get){
-  if(session===3&&!confirm('Open a different project? Save a version first to keep any unsaved edits.'))return
+  if(session===PROJECT&&!confirm('Open a different project? Save a version first to keep any unsaved edits.'))return
   run(async()=>{const {meta,layers}=await unpack(await get());await install(meta,layers)})
  }
  $('projects').onclick=()=>{
@@ -126,7 +133,7 @@ const Projects=(()=>{
  $('saveSong').onclick=()=>run(async()=>{
   const {name,file}=await encode()
   await access('readwrite',s=>s.add(file,[Date.now(),name]))
-  if(session===3)projectName=name
+  if(session===PROJECT)projectName=name
   status('Saved in this browser.');await list()
  })
  $('downloadSong').onclick=()=>run(async()=>{
@@ -138,7 +145,7 @@ const Projects=(()=>{
  $('songFile').onchange=e=>{let f=e.target.files[0];if(f)openFile(()=>f);e.target.value=''}
  $('blankSong').onclick=()=>{$('newSetup').hidden=false;$('songName').value='Untitled'}
  $('makeSong').onclick=()=>{
-  if(session===3&&!confirm('Start a new composition? Unsaved changes to this project will be lost.'))return
+  if(session===PROJECT&&!confirm('Start a new composition? Unsaved changes to this project will be lost.'))return
   run(()=>install({name:$('songName').value.trim()||'Untitled',events:empty(),id:-1,levels:data.map(()=>.85),solo:-1,bpm:clip(round(+$('songTempo').value||110),55,200),bars:+$('songBars').value,mutes:data.map(()=>false)},data.map(()=>null)))
  }
  $('shelf').oncancel=e=>{if(pending)e.preventDefault()}

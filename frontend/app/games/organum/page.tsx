@@ -5,10 +5,13 @@ import { gameBySlug, openHref } from '@/lib/games/registry'
 export const dynamic = 'force-dynamic'
 export const metadata = {
   title: 'Organum — mathematical instruments',
-  description: 'Hear the effect of a shear, build Fourier tones, and arrange seven instruments in an editable score.',
+  description: 'Hear the effect of a shear, build Fourier tones, and arrange thirteen instruments in an editable score.',
 }
 
 const DEMOS = [
+  ['glass-orchard', 'Glass Orchard', 'a prime carillon answered by a graph marimba'],
+  ['if-then', 'If Then', 'a spinning resonator over logic pulses'],
+  ['rule-after-dark', 'Rule After Dark', 'a tensor bass riff against cellular drums'],
   ['copper-current', 'Copper Current', 'syncopated bass and plucked figures'],
   ['winter-meridian', 'Winter Meridian', 'a slow bowed melody over reed chords'],
   ['odd-hours', 'Odd Hours', 'bells that count 3 + 3 + 2'],
