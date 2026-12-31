@@ -31,7 +31,7 @@ import { serverData } from '@/lib/supabaseSchema'
  * calls. The previous version of this header called awaiting it "the same
  * failure with worse ergonomics", and that was right about a request a PERSON
  * is waiting on. It is wrong about one a TIMER is waiting on, which is the
- * whole of the fix: POST writes the row and returns, and a host timer calls the
+ * whole of the fix: POST writes the row and returns, and the timer Worker calls the
  * cron route, which claims the row and awaits the build with the connection
  * held open. Work before the response is safe here; work after it is not.
  *

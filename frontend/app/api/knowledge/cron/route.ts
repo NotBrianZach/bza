@@ -4,7 +4,7 @@ import { readNextQueued } from '@/lib/knowledge/queue'
 /**
  * Read one queued chapter: POST with `x-plans-cron: <PLANS_CRON_SECRET>`.
  *
- * Called by scripts/plans-cron.sh, which waits for the answer. Nothing else on
+ * Called by the timer Worker (timers/), which waits for the answer. Nothing else on
  * this platform can hold a minute's work (app/api/plans/cron says how that was
  * learned). One chapter a request, because a request is stopped at 50 calls out.
  */

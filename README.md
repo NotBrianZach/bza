@@ -131,8 +131,9 @@ A deployed response of `sha: "unknown"` is a fault, not an unset variable —
   built without the schema header reads an empty `public` and returns no rows
   and no error. Use the helpers in `lib/supabaseSchema.ts` (`serverData` on the
   server) rather than constructing a client by hand.
-- **There is no `pg_cron`.** Scheduled work is driven by host timers calling
-  the cron routes in `scripts/*-cron.sh`.
+- **There is no `pg_cron`.** Scheduled work is started every minute by the Worker
+  in `timers/`, released on its own with `scripts/deploy-timers.sh`, calling
+  the cron routes. `scripts/*-cron.sh` call the same routes by hand.
 - **A Worker cannot hold work that outlives its response.** A bare un-awaited
   promise never runs at all and `ctx.waitUntil` buys about 25 seconds. Anything
   longer is a claimed, leased task row driven by a cron tick — see

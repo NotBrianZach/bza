@@ -115,7 +115,7 @@ and where the text will go. Nothing is sent until the reader starts it.
 - **Pause** lets chapters being read finish. **Stop** ends them at the next question;
   one already asked is still charged. Three failures, spaced out, and it is said to
   have failed.
-- **What drives it** is `scripts/plans-cron.sh`, every minute, three side by side.
+- **What drives it** is the timer Worker (`timers/`), every minute, three side by side.
   A book of 40 chapters takes about a quarter of an hour. Without the timer it waits forever.
 
 ### On the reader's own computer

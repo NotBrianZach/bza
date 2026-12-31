@@ -22,7 +22,7 @@ import { buildPlan } from '@/lib/plans/build'
  * `waitUntil` buys tens of seconds. A plan needs minutes: s.jina.ai is 23.5s
  * for a first query and 9.9s after, several queries, plus two model calls. The
  * fix is not a longer deadline, it is a request that is being WAITED ON — this
- * one, by a host timer that holds the connection open for its duration. Work
+ * one, by the timer Worker (timers/) that holds the connection open for its duration. Work
  * before the response is safe; work after it is not.
  *
  * ── THE CLAIM COMES BEFORE THE WORK ──────────────────────────────────────

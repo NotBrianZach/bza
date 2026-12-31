@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# BY HAND ONLY since 2026-12-30: the every-minute clock is the Worker in timers/
+# (released with scripts/deploy-timers.sh). Do not put this on a timer as well.
+#
 # plans-cron.sh — build every reading plan that is waiting.
 #
 # Calls POST /api/plans/cron, which claims each `building` row and runs it
@@ -41,8 +44,6 @@
 #   bash scripts/plans-cron.sh
 #   BZA_URL=http://localhost:3000 bash scripts/plans-cron.sh
 #
-# Suggested systemd user timer (OnCalendar=*:0/1), or:
-#   * * * * * bash /path/to/scripts/plans-cron.sh >> /tmp/plans-cron.log 2>&1
 
 set -euo pipefail
 

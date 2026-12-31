@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# BY HAND ONLY since 2026-12-30: the every-minute clock is the Worker in timers/
+# (released with scripts/deploy-timers.sh). Do not put this on a timer as well.
+#
 # librarian-cron.sh — fire every scheduled librarian task that is due.
 #
 # Calls POST /api/librarian/cron, which claims each due task, runs it through
@@ -29,8 +32,6 @@
 #   bash scripts/librarian-cron.sh
 #   BZA_URL=http://localhost:3000 bash scripts/librarian-cron.sh
 #
-# Suggested systemd user timer (OnCalendar=*:0/1), or:
-#   * * * * * bash /path/to/scripts/librarian-cron.sh >> /tmp/librarian-cron.log 2>&1
 
 set -euo pipefail
 

@@ -1,0 +1,15 @@
+{
+	// The clock for aireadalong.com. See index.js. Released on its own with
+	// `bash scripts/deploy-timers.sh`, never by the site's deploy.
+	"name": "aireadalong-timers",
+	"main": "index.js",
+	"compatibility_date": "2026-08-04",
+	// Without this a fetch to a hostname on our own zone skips the site's Worker.
+	"compatibility_flags": ["global_fetch_strictly_public"],
+	// Nothing calls this Worker, so it has no address of its own.
+	"workers_dev": false,
+	"preview_urls": false,
+	"triggers": { "crons": ["* * * * *"] },
+	"vars": { "SITE": "https://aireadalong.com" },
+	"observability": { "enabled": true }
+}

@@ -12,10 +12,8 @@ import { runTask, type TaskRow } from '@/lib/librarian/run'
  * ── THE SAME SHAPE AS /api/suggest/cron, ON PURPOSE ──────────────────────
  *
  * A shared secret in a header rather than a service-role key, invoked by a
- * host timer. That pattern already exists here and is already understood, and
- * a second scheduling mechanism would be a second thing to reason about when
- * something does not fire. There is no pg_cron on this project, so a timer
- * calling a route is not one option among several — it is the only one.
+ * timer: the Worker in `timers/`, every minute. There is no pg_cron on this
+ * project, so a timer calling a route is the only way anything is scheduled.
  *
  * ── next_run_at IS ADVANCED BEFORE THE WORK, NOT AFTER ───────────────────
  *
@@ -66,7 +64,7 @@ export async function POST(req: NextRequest) {
   const now = new Date()
   const { data: due, error } = await db()
     .from('librarian_tasks')
-    .select('id, user_id, name, instructions, capabilities, cron, timezone')
+    .select('id, user_id, name, instructions, capabilities, cron, timezone, next_run_at')
     .eq('enabled', true)
     .lte('next_run_at', now.toISOString())
     .order('next_run_at', { ascending: true })
@@ -79,14 +77,21 @@ export async function POST(req: NextRequest) {
   for (const task of due) {
     // Claim first. See the header on why this precedes the work.
     const next = nextRun(task.cron, now, task.timezone ?? 'UTC')
-    await db().from('librarian_tasks').update({
+    // Only while the row still says what we read, so of two overlapping ticks
+    // that both saw it due, one wins.
+    const { data: won, error: claimError } = await db().from('librarian_tasks').update({
       last_run_at: now.toISOString(),
       // A schedule that has stopped coming round disables itself rather than
       // being retried forever. `enabled: false` is visible in the UI; a null
       // next_run_at alone would just look like a task that never fires.
       next_run_at: next ? next.toISOString() : null,
       ...(next ? {} : { enabled: false }),
-    }).eq('id', task.id)
+    }).eq('id', task.id).eq('next_run_at', task.next_run_at).select('id')
+    if (claimError) {
+      results.push({ id: task.id, name: task.name, status: 'unclaimed', error: claimError.message })
+      continue
+    }
+    if (!won?.length) continue
 
     const { data: runRow } = await db().from('librarian_task_runs').insert({
       task_id: task.id, user_id: task.user_id, status: 'running',

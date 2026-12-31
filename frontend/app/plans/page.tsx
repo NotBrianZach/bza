@@ -19,7 +19,7 @@ import type { ContentType } from '@/components/upload/types'
  * A plan is not built in the request that asks for one. It cannot be: the work
  * is minutes of paid search and the Worker drops anything that outlives a
  * response, measured twice (an un-awaited build never ran at all; `waitUntil`
- * ran one ~25s cycle of four and died). So POST writes a row and a host timer
+ * ran one ~25s cycle of four and died). So POST writes a row and the timer Worker
  * builds it, which means there is a queue, and the queue is VISIBLE here rather
  * than disguised as a slow request. "Queued" is a different sentence from
  * "working on it" and the reader is owed the true one — if the timer is not

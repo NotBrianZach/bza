@@ -16,7 +16,7 @@ type Item = FoundBook['found'][number]
 const FIRST = 12
 /** With fewer than this there is nothing to look for. */
 const MANY = 10
-/** Chapters read in a minute (scripts/plans-cron.sh). */
+/** Chapters read in a minute (timers/index.js). */
 const A_MINUTE = 3
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 const dim = 'text-sm text-gray-500 dark:text-gray-400'
