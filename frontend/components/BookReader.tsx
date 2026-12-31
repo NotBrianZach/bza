@@ -266,6 +266,9 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
   // Prevents the initial loadPage(1) from racing restoreProgress and clobbering
   // the stored page. If ?page= was provided, that's the source of truth so we
   // start unblocked.
+  // A saved place, a manual jump and the initial download can finish in any order.
+  const pageRequest = useRef(0)
+  const restoreRequest = useRef(0)
   const progressRestoredRef = useRef<boolean>(!!initialPage)
 
   const {
@@ -436,7 +439,13 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
         }
       })
     }
-    restoreProgress()
+    void restoreProgress()
+    return () => {
+      pageRequest.current++
+      restoreRequest.current++
+      if (scrollPageSyncTimer.current) clearTimeout(scrollPageSyncTimer.current)
+      if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current)
+    }
   }, [book.id])
 
   // Auth path: fetch server page on page change + reset scroll to top
@@ -577,10 +586,12 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
   }, [imagesDrawerOpen])
 
   const restoreProgress = async () => {
+    const request = ++restoreRequest.current
     try {
       let page = 0
       if (isAuthenticated) {
         const data = await booksQueries.getProgress(book.id)
+        if (request !== restoreRequest.current) return
         if (!scrollMode) setProgressPercent(data.progressPercent)
         page = data.currentPage
       } else {
@@ -598,32 +609,36 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
       }
       if (scrollMode) {
         // The page in the address wins over the saved one.
-        const want = initialPage && initialPage > 1 ? initialPage : page
+        const want = initialPage ?? page
         if (want <= 1) { scrollRestoredRef.current = true; return }
         // The saved place is exact, but only for the page it was saved on: the
         // reader may have gone on in page view, or on another device.
         let saved = null
         try { saved = readPlace(localStorage.getItem(`bza-scroll-frac-${book.id}`)) } catch {}
-        const same = saved && (saved.page === null ? want === page : saved.page === want)
+        const same = !initialPage && saved && (saved.page === null ? want === page : saved.page === want)
         restoreTo(same ? { frac: saved!.frac } : { page: want })
       }
     } catch (err) {
+      if (request !== restoreRequest.current) return
       console.error('Error loading progress:', err)
       if (scrollMode) scrollRestoredRef.current = true
     } finally {
       // Unblock progress writes; before this the initial loadPage(1)'s save is
       // suppressed to prevent clobbering a slower-returning restored page.
-      progressRestoredRef.current = true
+      if (request === restoreRequest.current) progressRestoredRef.current = true
     }
   }
 
   const loadPage = async (pageNum: number) => {
+    const request = ++pageRequest.current
     try {
       setIsLoading(true)
       setLoadError(null)
       // Download the full book once and cache it; subsequent page turns are instant string slices
       if (!contentCacheRef.current) {
-        contentCacheRef.current = await booksQueries.getContent(book.file_path)
+        const content = await booksQueries.getContent(book.file_path)
+        if (request !== pageRequest.current) return
+        contentCacheRef.current = content
         if (isChatBook) setChatBookContent(contentCacheRef.current)
         ingestContent(contentCacheRef.current)
       }
@@ -640,13 +655,14 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
       const fnBlock = footnoteBlock(footnotes)
       if (fnBlock) finalContent += `\n\n---\n\n${fnBlock}`
       setPageContent({ page_num: pageNum, content: finalContent, book_id: book.id, word_count: 0, has_images: false })
-      saveProgressDebounced(pageNum)
+      if (!scrollMode) saveProgressDebounced(pageNum)
       if (!scrollMode) setProgressPercent((pageNum / book.total_pages) * 100)
     } catch (err: any) {
+      if (request !== pageRequest.current) return
       console.error('Error loading page:', err)
       setLoadError(err?.message || 'Failed to load book content. Check your connection and try again.')
     } finally {
-      setIsLoading(false)
+      if (request === pageRequest.current) setIsLoading(false)
     }
   }
 
@@ -716,13 +732,17 @@ export default function BookReader({ book, onBack, onToggleSidebar, sidebarMode,
 
   const goToPage = (pageNum: number) => {
     if (pageNum >= 1 && pageNum <= totalPages) {
+      restoreRequest.current++
+      progressRestoredRef.current = true
+      if (scrollPageSyncTimer.current) clearTimeout(scrollPageSyncTimer.current)
       setCurrentPage(pageNum)
       lastScrollPageRef.current = pageNum
       onPageChange?.(pageNum)
 
       if (scrollMode && scrollContainerRef.current) {
-        const el = scrollContainerRef.current
-        requestAnimationFrame(() => scrollToPage(el, pageNum))
+        // Cancel a pending position restore, even when the requested page is
+        // already in React state and will not trigger a new page load.
+        restoreTo({ page: pageNum })
       }
 
       maybeShowOnPageFlip(scrollMode)

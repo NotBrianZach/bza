@@ -358,11 +358,12 @@ export default function BookPage() {
             onNavigate={page => navigateRef.current(page)} onClose={() => setPassage(null)} />
         )}
         <BookReader
+          key={book.id}
           book={book}
           onBack={() => router.push('/')}
           onToggleSidebar={cycleSidebar}
           sidebarMode={sidebarMode}
-          initialPage={urlPage > 1 || passage ? urlPage : undefined}
+          initialPage={urlPage > 1 || searchParams.get('page') === '1' || passage ? urlPage : undefined}
           onPageChange={(page) => {
             setCurrentPage(page)
             const url = page > 1 ? `/books/${bookId}?page=${page}` : `/books/${bookId}`
