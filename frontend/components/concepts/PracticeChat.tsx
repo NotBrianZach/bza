@@ -1,11 +1,14 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import { ArrowDownToLine, Loader2, Send, Sigma } from 'lucide-react'
 import { authedFetch } from '@/lib/authedFetch'
+import { useKept } from '@/lib/useKept'
+import { MATHEMATICS } from '@/lib/concepts/atlas'
+import { conceptById } from '@/lib/concepts/registry'
 import { slips } from '@/lib/concepts/modelCards'
 import { FOLLOW_LATEST } from '@/lib/latestModel'
 import { useModelNow } from '../ModelPicker'
@@ -85,6 +88,9 @@ export default function PracticeChat({
 }) {
   const [turns, setTurns] = useState<Turn[]>([])
   const [question, setQuestion] = useState('')
+  const { begin, keep } = useKept()
+  const told = useRef(false)
+  useEffect(() => { begin(); told.current = false }, [problem, begin])
   const [busy, setBusy] = useState<Mode | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -120,6 +126,12 @@ export default function PracticeChat({
         return
       }
       setTurns(t => [...t, { mode, question: asked, content }])
+      const button = INTENTS.find(i => i.mode === mode)!.label
+      keep({ type: 'discussion', title: conceptById(MATHEMATICS, conceptId ?? '')?.name ?? subjectName ?? 'Maths', concept: conceptId ?? undefined }, [
+        ...(told.current ? [] : [{ who: 'other' as const, text: `The problem: ${problem}` }]),
+        { who: 'reader', text: asked ? `${button}: ${asked}` : button }, { who: 'other', text: content },
+      ])
+      told.current = true
       setQuestion('')
     } catch {
       setError('could not reach the tutor')

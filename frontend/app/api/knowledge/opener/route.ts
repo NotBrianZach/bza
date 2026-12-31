@@ -9,6 +9,7 @@ import { answerBack, ask } from '@/lib/knowledge/openerRun'
  *
  * POST {}                   today's, if there is not one yet
  * POST { another: true }    a different one
+ * POST { voice }            from the companion, the tutor or the librarian
  * POST { link }             one about a connection they drew
  * POST { id, words }        what they say to it
  */
@@ -16,6 +17,7 @@ export const dynamic = 'force-dynamic'
 export const maxDuration = 200
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+const VOICES = ['companion', 'tutor', 'librarian'] as const
 const isId = (v: unknown): v is string => typeof v === 'string' && UUID.test(v)
 
 export async function POST(req: NextRequest) {
@@ -30,7 +32,7 @@ export async function POST(req: NextRequest) {
   if (quota) return NextResponse.json({ error: quota }, { status: 429 })
   try {
     if (isId(b.id)) { await answerBack({ userId, id: b.id, words }); return NextResponse.json({ id: b.id }) }
-    return NextResponse.json({ id: await ask({ userId, link: isId(b.link) ? b.link : undefined, another: b.another === true }) })
+    return NextResponse.json({ id: await ask({ userId, link: isId(b.link) ? b.link : undefined, another: b.another === true, voice: VOICES.find(v => v === b.voice) }) })
   } catch (e) {
     if (e instanceof IngestError) return NextResponse.json({ error: e.message }, { status: e.status })
     console.error('[opener]', (e as Error)?.message)

@@ -46,7 +46,7 @@ async function post(body: object, onStatus: (text: string) => void) {
   })
   if (!res.ok || !res.body) {
     const data = await res.json().catch(() => ({})) as { error?: string }
-    throw new Error(data.error || 'Your companion could not be reached. Try again.')
+    throw new Error(data.error || 'Your buddy could not be reached. Try again.')
   }
   await follow(res.body, onStatus)
 }

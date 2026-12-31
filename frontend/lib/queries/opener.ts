@@ -19,10 +19,11 @@ async function post(body: object): Promise<string | null> {
 }
 
 export const openerQueries = {
-  /** The latest, or the latest about one connection. */
-  async latest(link?: string): Promise<Opener | null> {
+  /** The latest, or the latest about one connection or from one of them. */
+  async latest(link?: string, voice?: Voice): Promise<Opener | null> {
     let q = supabase.from('buddy_openers').select(OPENER)
     if (link) q = q.eq('assertion_id', link)
+    if (voice) q = q.eq('voice', voice)
     const { data, error } = await q.order('created_at', { ascending: false }).limit(1)
     if (error) throw new Error(error.message)
     return (data?.[0] ?? null) as unknown as Opener | null
@@ -31,7 +32,7 @@ export const openerQueries = {
     const { count, error } = await supabase.from('knowledge_ideas').select('id', { count: 'exact', head: true })
     return !error && count === 0
   },
-  ask: (about: { link?: string; another?: boolean } = {}) => post(about),
+  ask: (about: { link?: string; another?: boolean; voice?: Voice } = {}) => post(about),
   answer: (id: string, words: string) => post({ id, words }),
   /** The reader's own words become why they drew it. */
   async keepWhy(link: string, words: string) {

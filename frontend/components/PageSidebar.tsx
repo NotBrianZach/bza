@@ -690,7 +690,7 @@ function ChatPanelContent({
       try {
         let convId = libConversationId
         if (!convId) {
-          const conv = await chatQueries.createConversation(null, 'Librarian')
+          const conv = await chatQueries.createConversation(null, finalText.slice(0, 200))
           convId = conv.id
           setLibConversationId(convId)
         }

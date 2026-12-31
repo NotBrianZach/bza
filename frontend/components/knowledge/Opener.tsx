@@ -8,14 +8,18 @@ import { FRESH_MS, MOST_TURNS, type Voice } from '@/lib/knowledge/opener'
 import { openerQueries, type Opener as Asked } from '@/lib/queries/opener'
 
 const WHO: Record<Voice, { name: string; icon: typeof BookOpen }> = {
-  companion: { name: 'Your companion', icon: MessageCircle },
+  companion: { name: 'Your buddy', icon: MessageCircle },
   tutor: { name: 'Your tutor', icon: GraduationCap },
   librarian: { name: 'Your librarian', icon: BookOpen },
 }
 const quiet = 'underline hover:no-underline disabled:opacity-50'
 
-/** One question to start from, answered where it stands. With `link`, about a connection the reader drew. */
-export default function Opener({ link, onChanged }: { link?: string; onChanged?: () => void }) {
+/**
+ * One question to start from, answered where it stands. With `link`, about a
+ * connection the reader drew. With `voice`, from that one, and `none` is shown
+ * when it has nothing to go on.
+ */
+export default function Opener({ link, voice, none = null, onChanged }: { link?: string; voice?: Voice; none?: React.ReactNode; onChanged?: () => void }) {
   const [asked, setAsked] = useState<Asked | null>(null)
   const [words, setWords] = useState('')
   const [busy, setBusy] = useState<'thinking' | 'answering' | null>('thinking')
@@ -27,16 +31,16 @@ export default function Opener({ link, onChanged }: { link?: string; onChanged?:
   const start = useCallback(async (another = false) => {
     setBusy('thinking'); setError(null)
     try {
-      const now = another ? null : await openerQueries.latest(link)
+      const now = another ? null : await openerQueries.latest(link, voice)
       if (now && (link || Date.now() - Date.parse(now.created_at) < FRESH_MS)) setAsked(now)
       else {
-        const id = await openerQueries.ask({ link, another })
-        setAsked(id ? await openerQueries.latest(link) : null)
+        const id = await openerQueries.ask({ link, another, voice })
+        setAsked(id ? await openerQueries.latest(link, voice) : null)
         setKept(false); setWords('')
       }
     } catch (e) { setError((e as Error).message) }
     setBusy(null)
-  }, [link])
+  }, [link, voice])
   useEffect(() => { void start() }, [start])
 
   const send = async () => {
@@ -46,13 +50,13 @@ export default function Opener({ link, onChanged }: { link?: string; onChanged?:
     try {
       await openerQueries.answer(asked.id, said)
       setWords('')
-      setAsked(await openerQueries.latest(link))
+      setAsked(await openerQueries.latest(link, voice))
     } catch (e) { setError((e as Error).message) }
     setBusy(null)
   }
 
   // Nothing to go on yet: an empty library.
-  if (!asked && !busy && !error) return null
+  if (!asked && !busy && !error) return <>{none}</>
   const { name, icon: Icon } = WHO[asked?.voice ?? 'companion']
   const theirs = asked?.turns.filter(t => t.who === 'reader') ?? []
   return (

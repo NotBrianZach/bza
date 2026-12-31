@@ -42,7 +42,7 @@ export default function SideBySide({ onOpen, onBack }: { onOpen: (id: string) =>
               {r.yours.length ? r.yours.map((l, n) => <div key={n}><Says link={l} /><p className={muted}>{l.own ? 'You drew this' : 'Suggested to you, and you kept it'}</p></div>) : <p className={muted}>Not connected</p>}
             </div>
             <div>
-              <p className={muted}>Your companion</p>
+              <p className={muted}>Your buddy</p>
               {r.its ? <><Says link={r.its} /><p className="mt-1 text-sm leading-relaxed text-gray-700 dark:text-gray-300">{r.its.why}</p></> : <p className={muted}>Not connected</p>}
             </div>
           </li>
@@ -55,11 +55,11 @@ export default function SideBySide({ onOpen, onBack }: { onOpen: (id: string) =>
   const own = c && apart(c)
   return (
     <div className="space-y-5">
-      <button type="button" onClick={onBack} className="text-sm text-blue-600 hover:underline dark:text-blue-400">Your companion’s notebook</button>
+      <button type="button" onClick={onBack} className="text-sm text-blue-600 hover:underline dark:text-blue-400">Your buddy’s notebook</button>
       <div>
         <h2 className="text-lg font-semibold">Side by side</h2>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          The same ideas, connected twice. Your companion sees the ideas on your map, and not how you connected them.
+          The same ideas, connected twice. Your buddy sees the ideas on your map, and not how you connected them.
           Your side is the connections you drew, and the suggestions you kept. Draw your own first, from any idea on your map, to see how the two of you differ without either leading the other.
         </p>
       </div>
@@ -72,7 +72,7 @@ export default function SideBySide({ onOpen, onBack }: { onOpen: (id: string) =>
             </p>
           )}
           {maps.total < FEWEST_IDEAS
-            ? <p className="text-sm">Keep at least {FEWEST_IDEAS} ideas from what you read, and your companion can draw its own map of them.</p>
+            ? <p className="text-sm">Keep at least {FEWEST_IDEAS} ideas from what you read, and your buddy can draw its own map of them.</p>
             : <button type="button" disabled={!!status} onClick={() => void draw()} className="btn btn-primary text-sm">{maps.drawn ? 'Ask it to draw again' : 'Ask it to draw its map'}</button>}
           {status && <p role="status" className="text-sm">{status}</p>}
           {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
@@ -86,7 +86,7 @@ export default function SideBySide({ onOpen, onBack }: { onOpen: (id: string) =>
             </p>
           )}
           <Section name="You connect these differently" about="You both joined these two, and say different things about them." rows={c.differ} />
-          <Section name="Only your companion" about="It joined these. You have not." rows={c.onlyIts} />
+          <Section name="Only your buddy" about="It joined these. You have not." rows={c.onlyIts} />
           <Section name="Only you" about="You joined these. It saw both ideas and left them apart." rows={c.onlyYours} />
           <Section name="You both see" about="Joined the same way by both." rows={c.same} />
           {!c.differ.length && !c.onlyIts.length && !c.onlyYours.length && !c.same.length && <p className="text-sm">Neither of you has connected these ideas yet.</p>}

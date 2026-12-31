@@ -21,7 +21,7 @@ import type { PageBookmark } from '@/lib/queries/types'
 import { ThemeToggle } from '@/components/ThemeProvider'
 import TryPassage from '@/components/demo/TryPassage'
 import ClassicLibrary from '@/components/ClassicLibrary'
-import MetaDrawer from '@/components/MetaDrawer'
+import MetaDrawer, { PEOPLE, type Tab as DrawerTab } from '@/components/MetaDrawer'
 import ReadingStreaks from '@/components/ReadingStreaks'
 import DiveBackIn from '@/components/DiveBackIn'
 import HomeFeedSection from '@/components/HomeFeedSection'
@@ -342,7 +342,7 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
   const [prefs, setPrefs] = useState<UserPrefs | null>(null)
   const [cardSizes, setCardSizes] = useState<CardSizes>(DEFAULT_CARD_SIZES)
   const [metaDrawerOpen, setMetaDrawerOpen] = useState(false)
-  const [metaDrawerTab, setMetaDrawerTab] = useState<'chat' | null>(null)
+  const [metaDrawerTab, setMetaDrawerTab] = useState<DrawerTab | null>(null)
   /**
    * The question the drawer should open with, when something opened it to ask
    * one.
@@ -1175,19 +1175,12 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                     anyone already running it keeps a page explaining it — this
                     drops the invitation, not the extension. The marker check
                     went with it; nothing else read that dataset key. */}
-                {isAuthenticated && (
-                  <button
-                    /* Cleared, so the drawer's own button lands where it
-                       always did rather than on whatever the dock last asked
-                       for. */
-                    onClick={() => { setMetaDrawerTab(null); setMetaDrawerSeed(null); setMetaDrawerOpen(o => !o) }}
-                    title="Librarian"
-                    className={`tap relative ${metaDrawerOpen ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-300 text-indigo-700 dark:text-indigo-300' : ''}`}
-                  >
-                    <BookOpen size={20} />
-                    Librarian
+                {isAuthenticated && Object.entries(PEOPLE).map(([id, { label, icon: Icon, tabs }]) => (
+                  <button key={id} type="button" className="tap" onClick={() => { setMetaDrawerTab(tabs[0].id); setMetaDrawerSeed(null); setMetaDrawerOpen(true) }}>
+                    <Icon size={20} aria-hidden="true" />
+                    {label}
                   </button>
-                )}
+                ))}
                 {isAuthenticated === false && (
                   <button
                     onClick={() => { setCustomizing(c => !c); setTimeout(() => document.getElementById('customize-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) }}
@@ -1251,14 +1244,14 @@ const [quota, setQuota] = useState<import('@/lib/queries').UserQuota | null>(nul
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setMobileMenuOpen(false)} />
                     <div className="absolute right-0 top-full mt-1 z-50 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg py-2 min-w-[200px]">
-                      {isAuthenticated && (
-                        <button
-                          onClick={() => { setMetaDrawerTab(null); setMetaDrawerSeed(null); setMetaDrawerOpen(o => !o); setMobileMenuOpen(false) }}
+                      {isAuthenticated && Object.entries(PEOPLE).map(([id, { label, icon: Icon, tabs }]) => (
+                        <button key={id} type="button"
+                          onClick={() => { setMetaDrawerTab(tabs[0].id); setMetaDrawerSeed(null); setMetaDrawerOpen(true); setMobileMenuOpen(false) }}
                           className="w-full text-left px-4 py-3 text-base text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2"
                         >
-                          <BookOpen size={15} /> Librarian
+                          <Icon size={15} aria-hidden="true" /> {label}
                         </button>
-                      )}
+                      ))}
                       <Link href="/play" onClick={() => setMobileMenuOpen(false)} className="w-full text-left px-4 py-3 text-base text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2">
                         <Shuffle size={15} /> Play Along
                       </Link>

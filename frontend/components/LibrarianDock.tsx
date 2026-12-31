@@ -11,6 +11,8 @@ import type { Offer } from '@/lib/librarian/offers'
 import { getModelChoice, getPersonaInfo, getPersonaPrompt } from '@/lib/persona'
 import { pageContext } from '@/lib/librarian/page'
 import { askLibrarian, LibrarianCancelled } from '@/lib/librarian/stream'
+import { spoken } from '@/lib/librarian/spoken'
+import { useKept } from '@/lib/useKept'
 import { supabase } from '@/lib/supabase'
 import { getLocalBooks } from '@/lib/localStorage'
 
@@ -297,6 +299,7 @@ export default function LibrarianDock() {
    */
   const suppressed = pathname.startsWith('/books/')
 
+  const { keep } = useKept()
   const send = useCallback(async (ask?: string) => {
     const text = (ask ?? input).trim()
     if (!text || busy) return
@@ -393,6 +396,7 @@ export default function LibrarianDock() {
         },
       )
       const said = answer.content.trim()
+      keep({ type: 'chat', title: text }, [{ who: 'reader', text }, { who: 'other', text: spoken(answer) }])
       const additions: Proposal[] | undefined = answer.additions.length ? answer.additions : undefined
       patchReply({
         // A turn that put a text forward and said nothing is legitimate — the
@@ -426,7 +430,7 @@ export default function LibrarianDock() {
       if (inFlight.current === controller) inFlight.current = null
       setBusy(false)
     }
-  }, [input, busy, messages, pathname])
+  }, [input, busy, messages, pathname, keep])
 
   /** Stop the turn in flight. See the `signal` note in lib/librarian/stream.ts. */
   const stop = useCallback(() => {

@@ -11,6 +11,7 @@ import {
 import { track } from '@/lib/analytics'
 import { authedFetch } from '@/lib/authedFetch'
 import { conceptById } from '@/lib/concepts/registry'
+import { useKept } from '@/lib/useKept'
 import {
   chainForPoint, openingsForConcept, revealOf, unmetBefore, walkTerminus,
   type Phrasing, type WalkOpening,
@@ -167,6 +168,10 @@ export default function SocraticWalk({
     [ontology, pointId],
   )
 
+  /** Kept once the learner has said something, so a walk only looked at is not a conversation. */
+  const { begin, keep } = useKept()
+  const keptStep = useRef<number | null>(null)
+
   const ask = useCallback(async (at: number, mode: 'ask' | 'nudge', said: string) => {
     if (!pointId) return
     setBusy(mode)
@@ -182,6 +187,17 @@ export default function SocraticWalk({
       if (mode === 'nudge') {
         if (said.trim()) track('tutor_answered')
         setThread(t => [...t, { said, reply: d }])
+        if (said.trim() && chain) {
+          const name = conceptById(ontology, chain.conceptId)?.name ?? 'Maths'
+          const first = keptStep.current === null
+          const step = keptStep.current !== at && asked ? asked.question : null
+          keptStep.current = at
+          keep({ type: 'discussion', title: name, concept: chain.conceptId }, [
+            ...(first ? [{ who: 'other' as const, text: chain.problem }] : []),
+            ...(step ? [{ who: 'other' as const, text: step }] : []),
+            { who: 'reader', text: said.trim() }, { who: 'other', text: d.question },
+          ])
+        }
         // Only on success. Clearing the box before the reply lands would lose
         // the learner's words to a failed request.
         if (said.trim()) setAnswer('')
@@ -191,7 +207,7 @@ export default function SocraticWalk({
     } finally {
       setBusy(null)
     }
-  }, [pointId])
+  }, [pointId, chain, asked, keep, ontology])
 
   /*
    * Ask whenever the step changes, including the first.
@@ -208,6 +224,7 @@ export default function SocraticWalk({
   }, [pointId, position, run])
 
   const start = (id: string) => {
+    begin(); keptStep.current = null
     setPointId(id)
     setPosition(0)
     setAsked(null)
@@ -325,7 +342,7 @@ export default function SocraticWalk({
       <h3 className='text-xs font-medium text-gray-300'>Tutor mode</h3>
       {/* In the header, not a footnote. See the module note. */}
       <span className='ml-auto text-[11px] text-amber-300/80'>
-        asks — never marks. Nothing here is recorded; the problem at the end is.
+        asks — never marks. Only the problem at the end counts.
       </span>
     </div>
   )

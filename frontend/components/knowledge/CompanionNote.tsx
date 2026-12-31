@@ -61,7 +61,7 @@ export default function CompanionNote({ line, onPage, onChanged }: {
       {last && (
         <div className="mt-2 space-y-1 rounded-lg bg-gray-100 px-2.5 py-2 text-sm dark:bg-gray-800">
           <p><span className="text-gray-500 dark:text-gray-400">You:</span> {last.reader_words}</p>
-          <p><span className="text-gray-500 dark:text-gray-400">Companion:</span> {last.reply}</p>
+          <p><span className="text-gray-500 dark:text-gray-400">Buddy:</span> {last.reply}</p>
         </div>
       )}
       {error && <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">{error}</p>}

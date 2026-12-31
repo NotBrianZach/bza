@@ -7,9 +7,15 @@ import { supabase } from '@/lib/supabase'
 import {
   X, Search, BookOpen, Network, GraduationCap, BarChart2,
   Loader2, ChevronRight, Hash, Clock, Layers, MessageSquare, Send, Square,
-  LayersIcon, Download, ChevronDown, RotateCcw, Maximize2, Minimize2, ClipboardList
+  LayersIcon, Download, ChevronDown, RotateCcw, Maximize2, Minimize2, ClipboardList, MessageCircle, StickyNote, type LucideIcon
 } from 'lucide-react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useKept } from '@/lib/useKept'
+import type { Who } from '@/lib/queries/talks'
+import PastTalks from './talks/PastTalks'
+import Opener from './knowledge/Opener'
+import CompanionNotebook from './knowledge/CompanionNotebook'
 import PersonaAvatar from './PersonaAvatar'
 // WikiUpdate import removed — Updates section deleted
 import type { Flashcard } from '@/lib/queries/flashcards'
@@ -18,6 +24,7 @@ import AddProposal, { proposalKey, type Proposal } from './librarian/AddProposal
 import LibrarianOffers from './librarian/LibrarianOffers'
 import LibrarianProse from './librarian/LibrarianProse'
 import type { Offer } from '@/lib/librarian/offers'
+import { spoken } from '@/lib/librarian/spoken'
 
 interface MetaDrawerProps {
   books: Book[]
@@ -50,7 +57,27 @@ interface MetaDrawerProps {
   seedChat?: string | null
 }
 
-type Tab = 'knowledge' | 'quiz' | 'insights' | 'chat' | 'problems' | 'history'
+export type Tab = 'chat' | 'history' | 'knowledge' | 'insights' | 'tutor-talks' | 'problems' | 'quiz' | 'buddy-ask' | 'buddy-talks' | 'notebook'
+
+/** The three to talk to, and what each has. The first tab is where theirs opens. */
+export const PEOPLE: Record<Who, { label: string; icon: LucideIcon; tabs: { id: Tab; label: string; icon: LucideIcon }[] }> = {
+  librarian: { label: 'Librarian', icon: BookOpen, tabs: [
+    { id: 'chat', label: 'Chat', icon: MessageSquare },
+    { id: 'history', label: 'Past chats', icon: Clock },
+    { id: 'knowledge', label: 'Knowledge', icon: Hash },
+    { id: 'insights', label: 'Insights', icon: BarChart2 },
+  ] },
+  tutor: { label: 'Tutor', icon: GraduationCap, tabs: [
+    { id: 'tutor-talks', label: 'Past chats', icon: Clock },
+    { id: 'problems', label: 'Problems', icon: ClipboardList },
+    { id: 'quiz', label: 'Quiz', icon: Layers },
+  ] },
+  buddy: { label: 'Buddy', icon: MessageCircle, tabs: [
+    { id: 'buddy-ask', label: 'Talk', icon: MessageCircle },
+    { id: 'buddy-talks', label: 'Past chats', icon: Clock },
+    { id: 'notebook', label: 'Notebook', icon: StickyNote },
+  ] },
+}
 
 interface ChatMessage {
   role: 'user' | 'assistant'
@@ -92,128 +119,6 @@ interface QuizCard {
   correct_index: number
   explanation?: string
   books?: { id: number; title: string }
-}
-
-// ─── Chat History ───────────────────────────────────────────────────────────
-
-function ChatHistory({ books }: { books: Book[] }) {
-  const [conversations, setConversations] = useState<any[]>([])
-  const [loaded, setLoaded] = useState(false)
-  const [expandedId, setExpandedId] = useState<number | null>(null)
-  const [messages, setMessages] = useState<Record<number, any[]>>({})
-  const [loadingMsgs, setLoadingMsgs] = useState<number | null>(null)
-
-  useEffect(() => {
-    ;(async () => {
-      try {
-        const { data } = await supabase
-          .from('conversations')
-          .select('id, book_id, title, created_at, updated_at')
-          .order('updated_at', { ascending: false })
-          .limit(50)
-        setConversations(data ?? [])
-      } catch {}
-      setLoaded(true)
-    })()
-  }, [])
-
-  const loadMessages = async (convId: number) => {
-    if (expandedId === convId) { setExpandedId(null); return }
-    setExpandedId(convId)
-    if (messages[convId]) return
-    setLoadingMsgs(convId)
-    const { data } = await supabase
-      .from('chat_messages')
-      .select('id, role, content, created_at')
-      .eq('conversation_id', convId)
-      .order('created_at', { ascending: true })
-      .limit(50)
-    setMessages(prev => ({ ...prev, [convId]: data ?? [] }))
-    setLoadingMsgs(null)
-  }
-
-  if (!loaded) return <div className="flex items-center justify-center py-16 text-gray-400"><Loader2 size={20} className="animate-spin mr-2" /> Loading…</div>
-
-  if (conversations.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center py-16 text-center px-6 text-gray-400">
-        <Clock size={36} className="mb-3 text-gray-300" />
-        <p className="text-sm font-medium text-gray-600 dark:text-gray-300">No conversations yet</p>
-        <p className="text-xs mt-1">Chat with your books using the sidebar — conversations are saved here.</p>
-      </div>
-    )
-  }
-
-  // Group by book
-  const byBook: Record<number, { bookTitle: string; convs: typeof conversations }> = {}
-  for (const conv of conversations) {
-    const book = books.find(b => b.id === conv.book_id)
-    const bid = conv.book_id ?? 0
-    if (!byBook[bid]) byBook[bid] = { bookTitle: book?.title ?? conv.title ?? 'Unknown', convs: [] }
-    byBook[bid].convs.push(conv)
-  }
-
-  return (
-    <div className="flex-1 overflow-y-auto custom-scrollbar">
-      {Object.entries(byBook).map(([bookIdStr, group]) => {
-        const bookId = Number(bookIdStr)
-        return (
-          <div key={bookId} className="border-b border-gray-100 dark:border-gray-800">
-            <div className="px-4 py-2 bg-gray-50 dark:bg-gray-800/50 flex items-center justify-between">
-              <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 truncate">{group.bookTitle}</p>
-              <span className="text-[10px] text-gray-400">{group.convs.length} chat{group.convs.length !== 1 ? 's' : ''}</span>
-            </div>
-            {group.convs.map(conv => {
-              const isExpanded = expandedId === conv.id
-              const msgs = messages[conv.id]
-              const preview = msgs?.[msgs.length - 1]?.content?.slice(0, 80) ?? ''
-              return (
-                <div key={conv.id}>
-                  <button
-                    onClick={() => loadMessages(conv.id)}
-                    className="w-full text-left px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-800/30 flex items-center gap-2"
-                  >
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs text-gray-700 dark:text-gray-200 truncate">
-                        {conv.title || 'Conversation'}
-                      </p>
-                      <p className="text-[10px] text-gray-400 mt-0.5">
-                        {new Date(conv.updated_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                        {preview && !isExpanded && ` — ${preview}…`}
-                      </p>
-                    </div>
-                    <ChevronRight size={12} className={`text-gray-400 transition-transform flex-shrink-0 ${isExpanded ? 'rotate-90' : ''}`} />
-                  </button>
-                  {isExpanded && (
-                    <div className="px-4 pb-3 space-y-2 max-h-64 overflow-y-auto custom-scrollbar">
-                      {loadingMsgs === conv.id ? (
-                        <div className="flex items-center gap-2 py-4 text-xs text-gray-400"><Loader2 size={12} className="animate-spin" /> Loading…</div>
-                      ) : msgs?.length ? (
-                        msgs.map((msg: any) => (
-                          <div key={msg.id} className={`flex gap-2 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                            {msg.role === 'assistant' && <PersonaAvatar state="idle" size="sm" inline />}
-                            <div className={`max-w-[85%] rounded-lg px-2.5 py-1.5 text-xs ${
-                              msg.role === 'user'
-                                ? 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-200'
-                                : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
-                            }`}>
-                              {msg.content}
-                            </div>
-                          </div>
-                        ))
-                      ) : (
-                        <p className="text-xs text-gray-400 italic py-2">No messages</p>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        )
-      })}
-    </div>
-  )
 }
 
 // ─── Cross-Book Problems & Quizzes ──────────────────────────────────────────
@@ -376,7 +281,10 @@ function CrossBookProblems({ books }: { books: Book[] }) {
 }
 
 export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openOnTab, seedChat }: MetaDrawerProps) {
-  const [activeTab, setActiveTab] = useState<Tab>('knowledge')
+  const [activeTab, setActiveTab] = useState<Tab>('chat')
+  const who = (Object.keys(PEOPLE) as Who[]).find(w => PEOPLE[w].tabs.some(t => t.id === activeTab))!
+  const router = useRouter()
+  const { begin, keep } = useKept()
   const [knowledgeSub, setKnowledgeSub] = useState<'concepts' | 'connections'>('concepts')
   const [concepts, setConcepts] = useState<Concept[]>([])
   const [conceptsLoaded, setConceptsLoaded] = useState(false)
@@ -630,6 +538,7 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
         status: undefined,
         pending: false,
       })
+      keep({ type: 'chat', title: text }, [{ who: 'reader', text }, { who: 'other', text: spoken(answer) }])
       chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
     } catch (e) {
       /*
@@ -675,48 +584,35 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
         maximized ? 'w-full lg:w-[calc(100%-64px)]' : 'w-full lg:w-[440px]'
       }`}>
 
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
-          <h2 className="font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-            <BookOpen size={18} className="text-indigo-500" />
-            Librarian
-          </h2>
-          <div className="flex items-center gap-1">
-            <button onClick={() => setMaximized(v => !v)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1 hidden lg:block" title={maximized ? 'Minimize' : 'Maximize'}>
-              {maximized ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-            </button>
-            <button onClick={onClose} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1">
-              <X size={18} />
-            </button>
+        {/* Who, then what they have for you. */}
+        <div className="flex items-center gap-1 border-b border-gray-200 bg-white px-2 py-2 dark:border-gray-700 dark:bg-gray-900">
+          <div role="group" aria-label="Who to talk to" className="flex min-w-0 flex-1 gap-1">
+            {(Object.keys(PEOPLE) as Who[]).map(w => {
+              const { label, icon: Icon, tabs } = PEOPLE[w]
+              return (
+                <button key={w} type="button" aria-pressed={who === w} onClick={() => { if (who !== w) setActiveTab(tabs[0].id) }}
+                  className={`flex min-h-[40px] items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold sm:px-3 ${who === w
+                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300'
+                    : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800'}`}>
+                  <Icon size={16} aria-hidden="true" /> {label}
+                </button>
+              )
+            })}
           </div>
+          <button onClick={() => setMaximized(v => !v)} className="hidden p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 lg:block" aria-label={maximized ? 'Make smaller' : 'Make larger'} title={maximized ? 'Make smaller' : 'Make larger'}>
+            {maximized ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+          </button>
+          <button onClick={onClose} aria-label="Close" className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+            <X size={18} />
+          </button>
         </div>
-
-        {/* Tabs */}
-        <div className="flex border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
-          {([
-            { id: 'chat', label: 'Chat', icon: MessageSquare },
-            { id: 'history', label: 'History', icon: Clock },
-            { id: 'problems', label: 'Problems', icon: ClipboardList },
-            { id: 'knowledge', label: 'Knowledge', icon: Hash },
-            { id: 'quiz', label: 'Quiz', icon: GraduationCap },
-            { id: 'insights', label: 'Insights', icon: BarChart2 },
-          ] as { id: Tab; label: string; icon: any; badge?: number }[]).map(({ id, label, icon: Icon, badge }) => (
-            <button
-              key={id}
-              onClick={() => setActiveTab(id)}
-              className={`flex-1 flex flex-col items-center gap-0.5 py-2.5 text-xs font-medium border-b-2 transition-colors relative ${
-                activeTab === id
-                  ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                  : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
-              }`}
-            >
-              <span className="relative">
-                <Icon size={15} />
-                {badge ? (
-                  <span className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-0.5 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">{badge}</span>
-                ) : null}
-              </span>
-              {label}
+        <div className="flex border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
+          {PEOPLE[who].tabs.map(({ id, label, icon: Icon }) => (
+            <button key={id} type="button" aria-pressed={activeTab === id} onClick={() => setActiveTab(id)}
+              className={`flex flex-1 flex-col items-center gap-0.5 border-b-2 py-2.5 text-xs font-medium transition-colors ${activeTab === id
+                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
+                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'}`}>
+              <Icon size={15} aria-hidden="true" /> {label}
             </button>
           ))}
         </div>
@@ -801,6 +697,9 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
                 ))}
                 <div ref={chatEndRef} />
               </div>
+              {chatMessages.length > 0 && !chatLoading && (
+                <button type="button" onClick={() => { begin(); setChatMessages([]) }} className="self-start px-3 py-2 text-sm text-blue-600 hover:underline dark:text-blue-400">Start a new chat</button>
+              )}
               {/* Input */}
               <div className="border-t border-gray-200 dark:border-gray-700 px-3 py-2 flex gap-2 bg-white dark:bg-gray-900">
                 <input
@@ -838,9 +737,41 @@ export default function MetaDrawer({ books, isOpen, onClose, dueCardCount, openO
           )}
 
           {/* ── Cross-Book Problems ── */}
-          {/* ── Chat History ── */}
           {activeTab === 'history' && (
-            <ChatHistory books={books} />
+            <PastTalks who="librarian" name="Librarian" none="Nothing yet. What you ask your librarian is kept here from now on."
+              onContinue={(id, said) => {
+                if (chatLoading) return
+                begin(id)
+                setChatMessages(said.map(s => ({ role: s.who === 'reader' ? 'user' : 'assistant', content: s.text })))
+                setActiveTab('chat')
+              }} />
+          )}
+
+          {activeTab === 'tutor-talks' && (
+            <>
+              <div className="flex flex-wrap gap-2 border-b border-gray-200 p-3 dark:border-gray-700">
+                <Link href="/learn?tab=tutor" onClick={onClose} className="btn btn-primary inline-flex min-h-[40px] items-center text-sm">Do some maths</Link>
+                {insights.recentBooks[0] && (
+                  <Link href={`/books/${insights.recentBooks[0].id}`} onClick={onClose} className="btn btn-secondary inline-flex min-h-[40px] min-w-0 items-center text-sm">
+                    <span className="truncate">Read {insights.recentBooks[0].title}</span>
+                  </Link>
+                )}
+              </div>
+              <PastTalks who="tutor" name="Tutor" none="Nothing yet. What you say to your tutor about a book or about maths is kept here." />
+            </>
+          )}
+
+          {activeTab === 'buddy-ask' && (
+            <div className="p-3">
+              <Opener voice="companion" none={<p className="p-1 text-sm text-gray-600 dark:text-gray-300">Your buddy asks about what you read. Open a book and read a page or two, then come back.</p>} />
+              <Link href="/knowledge" className="text-sm text-blue-600 hover:underline dark:text-blue-400">See your map of ideas</Link>
+            </div>
+          )}
+          {activeTab === 'buddy-talks' && (
+            <PastTalks who="buddy" name="Buddy" none="Nothing yet. Answer one of your buddy’s questions, or read a chapter together: open a book, choose Ideas, and write what you took from it." />
+          )}
+          {activeTab === 'notebook' && (
+            <div className="p-4 text-gray-900 dark:text-gray-100"><CompanionNotebook onOpen={() => router.push('/knowledge')} /></div>
           )}
 
           {activeTab === 'problems' && (

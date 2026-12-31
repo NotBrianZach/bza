@@ -27,7 +27,7 @@ export default function CompanionNotebook({ onOpen }: { onOpen: (id: string | nu
     <div className="space-y-5">
       <button type="button" onClick={() => onOpen(null)} className="text-sm text-blue-600 hover:underline dark:text-blue-400 lg:hidden">All ideas</button>
       <div>
-        <h2 className="text-lg font-semibold">Your companion’s notebook</h2>
+        <h2 className="text-lg font-semibold">Your buddy’s notebook</h2>
         <p className="text-sm text-gray-500 dark:text-gray-400">
           Its own views, from chapters you read together. None of them is on your map unless you add it.
           {yours > 0 && ` You have changed its mind ${yours === 1 ? 'about one of these' : `about ${yours} of these`}.`}
@@ -38,7 +38,7 @@ export default function CompanionNotebook({ onOpen }: { onOpen: (id: string | nu
         <span className="font-medium">Side by side</span> <span className="text-gray-500 dark:text-gray-400">How it connects your ideas, next to how you do</span>
       </button>
       {failed && <p role="alert" className="text-sm">The notebook could not be loaded. <button type="button" className="underline" onClick={() => void load()}>Try again</button></p>}
-      {notes?.length === 0 && !failed && <p className="text-sm">Nothing yet. Open a book, choose Ideas, and write what you took from a chapter. Your companion will do the same.</p>}
+      {notes?.length === 0 && !failed && <p className="text-sm">Nothing yet. Open a book, choose Ideas, and write what you took from a chapter. Your buddy will do the same.</p>}
       {[...books].map(([key, list]) => {
         const book = list[0].now.moment.book_id
         return (

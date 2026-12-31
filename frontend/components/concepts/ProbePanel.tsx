@@ -6,6 +6,7 @@ import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import { HelpCircle, Loader2, Send, Shuffle, Target } from 'lucide-react'
 import { authedFetch } from '@/lib/authedFetch'
+import { useKept } from '@/lib/useKept'
 import { conceptById } from '@/lib/concepts/registry'
 import { probesAcross, type ProbeKind, type ProbeTarget } from '@/lib/concepts/probe'
 import type { ConceptOntology } from '@/lib/concepts/types'
@@ -90,7 +91,10 @@ export default function ProbePanel({
     return { tier: 'review' as const, probes: probesAcross(ontology, known.map(c => c.conceptId)) }
   }, [ontology, concepts, masteryFloor])
 
+  const { begin, keep } = useKept()
+
   const ask = useCallback(async (t: ProbeTarget) => {
+    begin()
     setTarget(t)
     setAsked(null)
     setThread([])
@@ -117,7 +121,7 @@ export default function ProbePanel({
     } finally {
       setBusy(null)
     }
-  }, [subjectName])
+  }, [subjectName, begin])
 
   /**
    * A random one of the candidates.
@@ -181,20 +185,24 @@ export default function ProbePanel({
       // sent answer vanishing from the screen is what made the walk's first
       // version look like it had not sent anything.
       setThread(t => [...t, { said: stuck ? '' : said, reply: data as Asked }])
+      keep({ type: 'discussion', title: `${asked.anchorName} and ${asked.otherName}`, concept: target.anchorId }, [
+        ...(thread.length ? [] : [{ who: 'other' as const, text: asked.question }]),
+        { who: 'reader', text: said || 'I am stuck.' }, { who: 'other', text: (data as Asked).question },
+      ])
       setAnswer('')
     } catch {
       setError('Could not reach the tutor.')
     } finally {
       setBusy(null)
     }
-  }, [target, asked, answer, subjectName])
+  }, [target, asked, answer, subjectName, thread.length, keep])
 
   const header = (
     <div className='flex flex-wrap items-center gap-2 border-b border-gray-800 px-3 py-1.5'>
       <Target size={12} className='text-fuchsia-400' />
       <h3 className='text-xs font-medium text-gray-300'>Probe mode</h3>
       <span className='ml-auto text-[11px] text-amber-300/80'>
-        asks — never marks. Nothing here is recorded, and there is no score.
+        asks — never marks. There is no score.
       </span>
     </div>
   )

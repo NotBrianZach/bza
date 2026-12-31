@@ -51,14 +51,14 @@ export async function readTogether(opts: {
     if (unread || !prior) throw new Error(`could not read what you wrote: ${unread?.message}`)
     if (prior.status === 'ready') return { momentId: prior.id }
     if (prior.status === 'running' && Date.now() - Date.parse(prior.updated_at) < STALE_MS) {
-      throw new IngestError('Your companion is already reading this.', 409)
+      throw new IngestError('Your buddy is already reading this.', 409)
     }
     // Only if nobody has touched it since it was looked at, so one of two wins.
     const { data: taken, error: lost } = await supabase.from('companion_moments')
       .update({ status: 'running', run_token: token, updated_at: new Date().toISOString() })
       .eq('id', prior.id).eq('updated_at', prior.updated_at).select(FIELDS)
     if (lost) throw new Error(`could not start: ${lost.message}`)
-    if (!taken?.length) throw new IngestError('Your companion is already reading this.', 409)
+    if (!taken?.length) throw new IngestError('Your buddy is already reading this.', 409)
     moment = taken[0]
     error = null
   }
@@ -69,7 +69,7 @@ export async function readTogether(opts: {
     // ── 1. Its own side, without the reader's ──────────────────────────────
     let blind = moment.blind as Blind | null
     if (!blind) {
-      onStatus('Your companion is reading it too…')
+      onStatus('Your buddy is reading it too…')
       const [notes, { data: ideas, error: unmapped }] = await Promise.all([
         heldNotes(userId, 24),
         supabase.rpc('knowledge_candidates', { p_user: userId, p_text: passages.map(p => p.text).join('\n'), p_book: bookId, p_max: 40 }),
@@ -77,7 +77,7 @@ export async function readTogether(opts: {
       if (unmapped) throw new Error(`could not read your map: ${unmapped.message}`)
       const { reply } = await answer('companion', blindPrompt(book.title, section.title, passages, notes, (ideas ?? []) as Idea[]), 'companion')
       blind = readBlind(reply, passages, notes, sha)
-      if (!blind.thoughts.length) throw new IngestError('Your companion could not find anything to say about this. Try again.', 502)
+      if (!blind.thoughts.length) throw new IngestError('Your buddy could not find anything to say about this. Try again.', 502)
       const { data: saved, error: unsaved } = await supabase.from('companion_moments')
         .update({ blind, updated_at: new Date().toISOString() }).eq('id', id).eq('run_token', token).select('id')
       if (unsaved) throw new Error(`could not save: ${unsaved.message}`)
@@ -114,16 +114,16 @@ export async function reconsider(opts: { userId: string; belief: string; words: 
     .select('statement, because, doubt, excerpt, state, moment:companion_moments!inner(book_title)')
     .eq('id', opts.belief).eq('user_id', opts.userId).maybeSingle()
   if (error) throw new Error(`could not read the note: ${error.message}`)
-  if (data?.state !== 'held') throw new IngestError('Your companion no longer thinks this.', 409)
+  if (data?.state !== 'held') throw new IngestError('Your buddy no longer thinks this.', 409)
   const b = data as unknown as { statement: string; because: string; doubt: string; excerpt: string; moment: { book_title: string } }
   const { reply } = await (opts.answer ?? online(opts.userId))('reconsider', reconsiderPrompt({ ...b, book_title: b.moment.book_title }, opts.words), 'reconsider')
   const said = readReconsidered(reply, opts.words)
-  if (!said) throw new IngestError('Your companion did not give a clear answer. Try again.', 502)
+  if (!said) throw new IngestError('Your buddy did not give a clear answer. Try again.', 502)
   const { data: ok, error: failed } = await supabase.rpc('companion_answer', {
     p_user: opts.userId, p_belief: opts.belief, p_words: opts.words, p_verdict: said.verdict, p_reply: said.reply, p_new: said.next,
   })
   if (failed) throw new Error(`could not save the answer: ${failed.message}`)
-  if (!ok) throw new IngestError('Your companion no longer thinks this.', 409)
+  if (!ok) throw new IngestError('Your buddy no longer thinks this.', 409)
 }
 
 /** It connects the reader's ideas its own way. How the reader connected them is used to choose which to show, and is not in the prompt. */
@@ -143,7 +143,7 @@ export async function drawMap(opts: { userId: string; answer?: Answer }): Promis
   const joined = ([...(links.data ?? []), ...(across.data ?? [])] as unknown as { from: string; to: string }[]).filter(l => known.has(l.from) && known.has(l.to))
   const shown = chooseIdeas(all, joined)
   const { reply } = await (opts.answer ?? online(opts.userId))('map', mapPrompt(shown, (before.data?.[0]?.links ?? []) as DrawnLink[]), 'map')
-  if (!Array.isArray(reply.links)) throw new IngestError('Your companion did not give a clear answer. Try again.', 502)
+  if (!Array.isArray(reply.links)) throw new IngestError('Your buddy did not give a clear answer. Try again.', 502)
   const { error } = await supabase.from('companion_maps').insert({
     user_id: opts.userId, ideas: shown.map(i => i.id), links: readMap(reply, shown), model: KNOWLEDGE_MODEL, prompt_version: MAP_VERSION,
   })

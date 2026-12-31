@@ -28,13 +28,14 @@ export const MOST_TURNS = 12
 
 const ORDER: Voice[] = ['companion', 'librarian', 'tutor']
 
-/** Whoever has something to ask about, after whoever asked last. Null if there is nothing to go on. */
-export function whoAsks(m: Material, last: Voice | null): Voice | null {
+/** Whoever has something to ask about, after whoever asked last. `only` asks one of them. Null if there is nothing to go on. */
+export function whoAsks(m: Material, last: Voice | null, only?: Voice): Voice | null {
   const has: Record<Voice, boolean> = {
     companion: !!(m.links.length || m.ideas.length || m.notes.length || m.reading),
     librarian: m.books.length >= 2,
     tutor: m.practised.length > 0,
   }
+  if (only) return has[only] ? only : null
   const from = last ? ORDER.indexOf(last) + 1 : 0
   for (let i = 0; i < ORDER.length; i++) {
     const v = ORDER[(from + i) % ORDER.length]

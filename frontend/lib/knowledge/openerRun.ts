@@ -22,7 +22,7 @@ async function ownLink(userId: string, id: string): Promise<OwnLink | null> {
   return data && asLink(data as unknown as LinkRow)
 }
 
-async function gather(userId: string): Promise<{ material: Material; last: { voice: Voice; created_at: string } | null }> {
+async function gather(userId: string, voice?: Voice): Promise<{ material: Material; last: { voice: Voice; created_at: string } | null }> {
   const supabase = db()
   const [books, progress, ideas, links, asked, notes, strengths] = await Promise.all([
     supabase.from('books').select('id, title, content_type, total_pages').eq('user_id', userId).is('deleted_at', null)
@@ -52,7 +52,7 @@ async function gather(userId: string): Promise<{ material: Material; last: { voi
   const now = Date.now()
   const done = new Set((asked.data ?? []).map(a => a.assertion_id))
   return {
-    last: (asked.data?.[0] ?? null) as { voice: Voice; created_at: string } | null,
+    last: (asked.data?.find(a => !voice || a.voice === voice) ?? null) as { voice: Voice; created_at: string } | null,
     material: {
       books: shelf, reading, notes: notes.map(n => n.statement),
       ideas: (ideas.data ?? []) as Material['ideas'],
@@ -65,14 +65,14 @@ async function gather(userId: string): Promise<{ material: Material; last: { voi
   }
 }
 
-/** `link`: about that one. `another`: even if there is one from today. */
-export async function ask(opts: { userId: string; link?: string; another?: boolean; answer?: Answer }): Promise<string | null> {
+/** `link`: about that one. `another`: even if there is one from today. `voice`: from that one. */
+export async function ask(opts: { userId: string; link?: string; another?: boolean; voice?: Voice; answer?: Answer }): Promise<string | null> {
   const { userId } = opts
-  const { material, last } = await gather(userId)
+  const { material, last } = await gather(userId, opts.voice)
   if (!opts.link && !opts.another && last && Date.now() - Date.parse(last.created_at) < FRESH_MS) return null
   const chosen = opts.link ? await ownLink(userId, opts.link) : null
   if (opts.link && !chosen) throw new IngestError('That connection is not one you drew.', 404)
-  const voice = chosen ? 'companion' : whoAsks(material, last?.voice ?? null)
+  const voice = chosen ? 'companion' : whoAsks(material, last?.voice ?? null, opts.voice)
   if (!voice) return null
   const link = chosen ?? (voice === 'companion' ? material.links[0] ?? null : null)
   const answer = opts.answer ?? online(userId)

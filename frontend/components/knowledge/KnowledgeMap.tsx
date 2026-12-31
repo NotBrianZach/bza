@@ -100,7 +100,7 @@ export default function KnowledgeMap() {
               </button>
               <button type="button" aria-current={companion || undefined} onClick={() => router.push('/knowledge?companion=1', { scroll: false })}
                 className="mb-4 w-full rounded-xl border border-gray-300 px-3 py-2 text-left text-sm hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800">
-                <span className="font-medium">Your companion’s notebook</span> <span className="text-gray-500 dark:text-gray-400">What it thinks, and what changed its mind</span>
+                <span className="font-medium">Your buddy’s notebook</span> <span className="text-gray-500 dark:text-gray-400">What it thinks, and what changed its mind</span>
               </button>
               {pending.length > 0 && (
                 <section aria-label="Waiting for you" className="mb-5 rounded-xl border border-dashed border-gray-300 p-3 dark:border-gray-600">

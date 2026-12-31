@@ -38,10 +38,10 @@ export async function POST(req: NextRequest) {
       try {
         if (chapter) await readTogether({ userId, bookId, page, take, onStatus: text => send({ type: 'status', text }) })
         else if (draw) {
-          send({ type: 'status', text: 'Your companion is drawing its map…' })
+          send({ type: 'status', text: 'Your buddy is drawing its map…' })
           await drawMap({ userId })
         } else {
-          send({ type: 'status', text: 'Your companion is thinking it over…' })
+          send({ type: 'status', text: 'Your buddy is thinking it over…' })
           await reconsider({ userId, belief: belief!, words: words! })
         }
         send({ type: 'done' })

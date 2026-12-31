@@ -47,6 +47,8 @@ export const chatQueries = {
       .from('conversations')
       .select('*')
       .is('book_id', null)
+      // The maths tutor's belong to no book either.
+      .eq('conversation_type', 'chat')
       .order('updated_at', { ascending: false })
 
     if (error) throw error
@@ -62,6 +64,7 @@ export const chatQueries = {
       .select('*')
       .eq('conversation_id', conversationId)
       .order('created_at', { ascending: true })
+      .order('id', { ascending: true })
 
     if (error) throw error
     return data || []

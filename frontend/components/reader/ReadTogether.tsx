@@ -59,16 +59,16 @@ export default function ReadTogether({ bookId, section, name, onNavigate, onDisc
   }
 
   if (state === 'loading') return null
-  const working = status ?? (elsewhere ? 'Your companion is still reading…' : null)
+  const working = status ?? (elsewhere ? 'Your buddy is still reading…' : null)
   const quote = (text: string) => <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-gray-700 dark:text-gray-300">{text}</p>
 
   return (
     <section aria-label="Read together" className="space-y-3">
       <div>
         <h4 className="text-sm font-semibold">Read together</h4>
-        {!moment && <p className="text-xs text-gray-500 dark:text-gray-400">Say what you took from {name}. Your companion writes its own thoughts without seeing yours, then you compare.</p>}
+        {!moment && <p className="text-xs text-gray-500 dark:text-gray-400">Say what you took from {name}. Your buddy writes its own thoughts without seeing yours, then you compare.</p>}
       </div>
-      {state === 'failed' && <p role="alert" className="text-sm">Your companion’s notes could not be loaded. <button type="button" onClick={() => void load()} className="underline">Try again</button></p>}
+      {state === 'failed' && <p role="alert" className="text-sm">Your buddy’s notes could not be loaded. <button type="button" onClick={() => void load()} className="underline">Try again</button></p>}
       {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
 
       {state === 'ready' && !moment && !working && (writing ? (
@@ -86,27 +86,27 @@ export default function ReadTogether({ bookId, section, name, onNavigate, onDisc
       {moment && <div><h5 className="text-xs font-medium text-gray-500 dark:text-gray-400">You wrote</h5>{quote(moment.reader_take)}</div>}
       {working && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 size={16} className="flex-shrink-0 animate-spin" /> {working}</p>}
       {moment && moment.status !== 'ready' && !working && (
-        <button type="button" onClick={() => void go(moment.reader_take)} className="btn btn-primary w-full justify-center text-sm">Ask your companion again</button>
+        <button type="button" onClick={() => void go(moment.reader_take)} className="btn btn-primary w-full justify-center text-sm">Ask your buddy again</button>
       )}
 
       {moment?.status === 'ready' && (
         <>
           <div>
-            <h5 className="mb-1 text-xs font-medium text-gray-500 dark:text-gray-400">Your companion thinks</h5>
+            <h5 className="mb-1 text-xs font-medium text-gray-500 dark:text-gray-400">Your buddy thinks</h5>
             <ul className="space-y-2">{found!.notes.map(l => <CompanionNote key={l.now.id} line={l} onChanged={load} onPage={l.now.moment.book_id === bookId ? onNavigate : undefined} />)}</ul>
           </div>
           {(moment.shared || moment.difference) && (
             <div><h5 className="text-xs font-medium text-gray-500 dark:text-gray-400">Side by side</h5>
               {moment.shared && quote(moment.shared)}{moment.difference && quote(moment.difference)}</div>
           )}
-          {moment.recall && <div><h5 className="text-xs font-medium text-gray-500 dark:text-gray-400">It reminded your companion of something</h5>{quote(moment.recall)}</div>}
+          {moment.recall && <div><h5 className="text-xs font-medium text-gray-500 dark:text-gray-400">It reminded your buddy of something</h5>{quote(moment.recall)}</div>}
           {moment.question && (
             <div><h5 className="text-xs font-medium text-gray-500 dark:text-gray-400">A question for you both</h5>{quote(moment.question)}
               <button type="button" onClick={() => onDiscuss(`Let us think about this together, from ${moment.book_title}: ${moment.question}`)}
                 className="-ml-2 inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"><MessageCircle size={12} /> Discuss</button>
             </div>
           )}
-          <a href="/knowledge?companion=1" className="block text-xs font-medium text-blue-600 hover:underline dark:text-blue-400">See your companion’s notebook</a>
+          <a href="/knowledge?companion=1" className="block text-xs font-medium text-blue-600 hover:underline dark:text-blue-400">See your buddy’s notebook</a>
         </>
       )}
     </section>

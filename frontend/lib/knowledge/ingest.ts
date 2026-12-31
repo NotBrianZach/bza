@@ -52,7 +52,7 @@ export class Lapsed extends Error {}
 
 export type Step = 'extract' | 'reconcile' | 'check' | 'connect' | 'doubt' | 'companion' | 'compare' | 'reconsider' | 'map' | 'opener' | 'answer'
 const DOING: Record<Step, string> = { extract: 'reading', reconcile: 'comparing', check: 'checking', connect: 'looking for connections', doubt: 'checking them',
-  companion: 'your companion was reading', compare: 'comparing what you wrote', reconsider: 'your companion was thinking', map: 'your companion was drawing its map', opener: 'thinking of a question', answer: 'answering you' }
+  companion: 'your buddy was reading', compare: 'comparing what you wrote', reconsider: 'your buddy was thinking', map: 'your buddy was drawing its map', opener: 'thinking of a question', answer: 'answering you' }
 export interface Prompt { system: string; user: string }
 type Reply = Record<string, unknown>
 /** Whoever answers: the online model, or the reader's own computer. `charged` is in dollars, to them. */
