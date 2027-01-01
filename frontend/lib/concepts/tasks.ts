@@ -1221,58 +1221,8 @@ const DIVIDEND_DIVISOR_QUOTIENT: VariableDeclaration[] = [
   { name: 'k', assumptions: { integer: true } },
 ]
 
-/**
- * A divisor, a quotient and a remainder — the three symbols the dividend is
- * reassembled from.
- *
- * The same three numbers as `DIVIDEND_DIVISOR_QUOTIENT` holds, with the dividend
- * dropped and the remainder named, because the one task on it runs the division
- * BACKWARDS: `p*k + r`, which is the left-hand side of a = bq + r being built
- * rather than the remainder being read off. A separate list rather than a reuse
- * for the reason `NUMBER_UNDER_TEST`'s comment gives about `WHOLE_NUMBER_INDEX`:
- * the other list's comment is a claim about reading a remainder, and attaching it
- * to the task that does the opposite would make the comment wrong about one of
- * its users.
- *
- * `integer` throughout and nothing `positive`, since the quotient is negative in
- * the concept's second point and a remainder of 0 is the exact case that point's
- * last subgoal turns on.
- */
-const DIVISOR_QUOTIENT_REMAINDER: VariableDeclaration[] = [
-  { name: 'p', assumptions: { integer: true } },
-  { name: 'k', assumptions: { integer: true } },
-  { name: 'r', assumptions: { integer: true } },
-]
 
-/**
- * A divisor and a remainder, with no dividend and no quotient.
- *
- * For the one task that computes b − r: the remainder −a leaves, given the
- * remainder a leaves. Two symbols rather than four because the claim genuinely
- * does not mention the other two — whatever a and q were, a positive a leaving r
- * forces −a to leave b − r — and declaring symbols a task cannot use would say
- * the fact depends on them.
- */
-const DIVISOR_AND_REMAINDER: VariableDeclaration[] = [
-  { name: 'p', assumptions: { integer: true } },
-  { name: 'r', assumptions: { integer: true } },
-]
 
-/**
- * A divisor and a count of cases somebody checked.
- *
- * Separate from `DIVISOR_AND_REMAINDER` despite being two integers alongside the
- * same `p`, and the distinction is the one `SET_SIZES_AND_OVERLAP` and
- * `SET_SIZE_AND_OVERLAP` draw: `c` is not a remainder. It counts how many of the
- * b residue classes an argument examined, so `p - c` is the number of forms the
- * argument said nothing about. Calling it `r` would have made the expression read
- * as a remainder subtraction and invited the reuse that silently changes what a
- * task is about.
- */
-const DIVISOR_AND_CASES_CHECKED: VariableDeclaration[] = [
-  { name: 'p', assumptions: { integer: true } },
-  { name: 'c', assumptions: { integer: true } },
-]
 
 /**
  * A pair of numbers and the two coefficients that combine them — the four
@@ -3024,91 +2974,113 @@ export const TASKS: PracticeTask[] = [
     at: { n: '1960', p: '2', q: '5' },
     reference: '196',
   },
-
-  /*
-   * ── gcd-and-lcm ─────────────────────────────────────────────────────────
-   *
-   * `evaluate` like the rest of this subject, and under a sharper version of
-   * the same constraint. ontology.ts recorded the problem when it skipped this
-   * node: a gcd is a NUMBER, every task must declare a symbol, and so "what is
-   * gcd(48, 180)" has no shape here at all. The answer is that while a gcd is
-   * not an expression, `p^a · q^b` at stated primes and exponents is — and it
-   * IS the gcd once the exponents are the minima.
-   *
-   * So each of these hands over what the previous concept supplies and asks the
-   * arithmetic that turns it into the answer. The first is given the
-   * factorisations and the minima; the second is given the gcd; the third is
-   * given the lcm and told the result will not be in lowest terms. What none of
-   * them asks is which exponent is the smaller, because that is a relation
-   * between two integers and no form in forms.ts can demand one — the same gap
-   * that stops a task asking for a product of primes. Each prompt names the
-   * step it stands in for, and the choosing is what the worked examples teach.
-   *
-   * Different numbers from the worked examples in all three cases, so none is a
-   * recall of its own example. Every reference is reproducible from its given
-   * by exact rational arithmetic, which is what the subject's test group checks
-   * over every task it owns.
-   */
   {
     id: 'gcd-from-the-exponents-1',
     knowledgePointId: 'the-exponents-decide-both',
     kind: 'evaluate',
-    prompt:
-      '540 = 2² · 3³ · 5 and 378 = 2 · 3³ · 7. The gcd takes the smaller exponent of each '
-      + 'prime: one 2, three 3s, and nothing of the 5 or the 7 because each is missing from one '
-      + 'of the two. Evaluate p^a · q^b at p = 2, a = 1, q = 3, b = 3 — that product is the gcd.',
+    wordProblem: true,
+    prompt: 'What is the greatest common divisor of 54 and 90?',
+    given: 'p * q^b',
+    at: { p: '2', q: '3', b: '2' },
+    variables: letters('pqb'),
+    reference: '18',
+    debrief: '54 = 2 × 3 × 3 × 3 and 90 = 2 × 3 × 3 × 5. They share one 2 and two 3s: 18.',
+  },
+  {
+    id: 'gcd-from-the-exponents-2',
+    knowledgePointId: 'the-exponents-decide-both',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'What is the least common multiple of 12 and 18?',
     given: 'p^a * q^b',
-    variables: [
-      { name: 'p', assumptions: { integer: true, positive: true } },
-      { name: 'a', assumptions: { integer: true } },
-      { name: 'q', assumptions: { integer: true, positive: true } },
-      { name: 'b', assumptions: { integer: true } },
-    ],
-    at: { p: '2', a: '1', q: '3', b: '3' },
-    reference: '54',
+    at: { p: '2', a: '2', q: '3', b: '2' },
+    variables: letters('paqb'),
+    reference: '36',
+    debrief: '12 = 2 × 2 × 3 and 18 = 2 × 3 × 3. You need two 2s and two 3s: 36. If you got 216, you multiplied the numbers.',
+  },
+  {
+    id: 'gcd-from-the-exponents-3',
+    knowledgePointId: 'the-exponents-decide-both',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'You have 48 pens and 36 notebooks. You want to make identical packs and use everything. What is the largest number of packs you can make?',
+    given: 'p^a * q',
+    at: { p: '2', a: '2', q: '3' },
+    variables: letters('paq'),
+    reference: '12',
+    debrief: 'The number of packs must divide both 48 and 36, and the largest number that does is 12. Each pack has 4 pens and 3 notebooks.',
   },
   {
     id: 'lcm-from-the-gcd-1',
     knowledgePointId: 'the-product-is-the-pair',
     kind: 'evaluate',
-    prompt:
-      '90 = 2 · 3² · 5 and 48 = 2⁴ · 3, so gcd(90, 48) = 2 · 3 = 6. Because gcd · lcm is the '
-      + 'product of the pair, the lcm is that product divided by the gcd — no second pass over '
-      + 'the exponents is needed. Evaluate (a · b)/g at a = 90, b = 48, g = 6.',
+    wordProblem: true,
+    prompt: 'The greatest common divisor of 90 and 48 is 6. What is their least common multiple?',
     given: '(a * b) / g',
-    variables: [
-      { name: 'a', assumptions: { integer: true } },
-      { name: 'b', assumptions: { integer: true } },
-      { name: 'g', assumptions: { integer: true, nonzero: true } },
-    ],
     at: { a: '90', b: '48', g: '6' },
+    variables: letters('abg'),
     reference: '720',
+    debrief: '90 × 48 = 4320, and 4320 / 6 = 720.',
   },
-  /*
-   * The same `given` as `fraction-add-1`, deliberately, because the numbers are
-   * the content here. That task adds thirds and quarters: coprime denominators,
-   * so their lcm IS their product and the answer is already in lowest terms —
-   * which makes it exactly the case in which neither of these two numbers has
-   * anything to do. This one is the case where both do.
-   */
+  {
+    id: 'lcm-from-the-gcd-2',
+    knowledgePointId: 'the-product-is-the-pair',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'Two numbers have greatest common divisor 4 and least common multiple 60. One of them is 12. What is the other?',
+    given: '(g * m) / a',
+    at: { g: '4', m: '60', a: '12' },
+    variables: letters('gma'),
+    reference: '20',
+    debrief: '4 × 60 = 240, and 240 / 12 = 20.',
+  },
+  {
+    id: 'lcm-from-the-gcd-3',
+    knowledgePointId: 'the-product-is-the-pair',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'One light flashes every 8 seconds and another every 14 seconds. They have just flashed together. In how many seconds will they do that again?',
+    given: '(a * b) / g',
+    at: { a: '8', b: '14', g: '2' },
+    variables: letters('abg'),
+    reference: '56',
+    debrief: 'The GCD of 8 and 14 is 2, so the LCM is 112 / 2 = 56.',
+  },
   {
     id: 'common-denominator-is-an-lcm-1',
     knowledgePointId: 'a-common-denominator-is-an-lcm',
     kind: 'evaluate',
-    prompt:
-      'Evaluate a/b + c/d at a = 1, b = 15, c = 1, d = 10, and give the answer in lowest terms. '
-      + '15 = 3 · 5 and 10 = 2 · 5, so the denominator to work over is lcm(15, 10) = 30 rather '
-      + 'than 150 — and when the two numerators are added the result still shares a factor with '
-      + '30, so the addition is not the last step.',
+    wordProblem: true,
+    prompt: 'What is 1/15 + 1/10?',
     given: 'a/b + c/d',
-    variables: [
-      { name: 'a', assumptions: { integer: true } },
-      { name: 'b', assumptions: { integer: true, nonzero: true } },
-      { name: 'c', assumptions: { integer: true } },
-      { name: 'd', assumptions: { integer: true, nonzero: true } },
-    ],
     at: { a: '1', b: '15', c: '1', d: '10' },
+    variables: letters('abcd'),
     reference: '1/6',
+    debrief: 'The LCM of 15 and 10 is 30: 2/30 + 3/30 = 5/30 = 1/6.',
+  },
+  {
+    id: 'common-denominator-is-an-lcm-2',
+    knowledgePointId: 'a-common-denominator-is-an-lcm',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'Write 84/126 in its simplest form. What is the bottom number?',
+    given: 'b/g',
+    at: { b: '126', g: '42' },
+    variables: letters('bg'),
+    reference: '3',
+    debrief: 'The GCD of 84 and 126 is 42, so 84/126 = 2/3.',
+  },
+  {
+    id: 'common-denominator-is-an-lcm-3',
+    knowledgePointId: 'a-common-denominator-is-an-lcm',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'What is 5/12 − 3/8?',
+    given: 'a/b - c/d',
+    at: { a: '5', b: '12', c: '3', d: '8' },
+    variables: letters('abcd'),
+    reference: '1/24',
+    debrief: 'The LCM of 12 and 8 is 24: 10/24 − 9/24 = 1/24.',
   },
 
   /*
@@ -3240,548 +3212,545 @@ export const TASKS: PracticeTask[] = [
     at: { a: '99', b: '70' },
     reference: '9801/4900',
   },
-
-  /*
-   * ── decimal-representation ──────────────────────────────────────────────
-   *
-   * Three `evaluate` tasks, one per knowledge point, and the missing-form wall
-   * is steeper here than anywhere else in the subject: the thing this concept
-   * teaches is how to WRITE a rational number, and 0.125 and 1/8 are the same
-   * rational number. So an equivalence check cannot prefer one over the other,
-   * and asking "write 1/8 as a decimal" would mark `1/8` correct. There is no
-   * form to demand the decimal shape — the concept's header in
-   * ontology-arithmetic.ts names the one that would do it and says why it was
-   * not added in a content pass.
-   *
-   * So none of these asks for a decimal. Each asks the arithmetic the method
-   * genuinely turns on, where the answer is a single number that only comes out
-   * right if the step was understood, and each prompt names the move it stands
-   * in for:
-   *
-   *  - the first completes a denominator to a power of ten, which is the step
-   *    that converts at all. The reduction to 1/8 is handed over in the prompt,
-   *    because reducing is the other thing no form can demand.
-   *  - the second divides 10⁶ − 1 by 7, which is the recurrence fact without
-   *    the long division: the quotient 142857 IS the repeating block of 1/7, so
-   *    the answer is the digits rather than a number about them.
-   *  - the third performs the align-and-subtract itself, as the one quotient
-   *    (416 − 41)/(1000 − 100) the method reduces to.
-   *
-   * All three are integer arithmetic settled by `exactValue` with no worker, so
-   * none goes in `WORKER_ONLY`. Different numbers from the worked examples
-   * throughout — those use 7/56, 3/7 and 0.41666… — except the 7 in the second,
-   * which is deliberate: it is the same denominator seen from the other side,
-   * and the prompt says so.
-   */
   {
     id: 'complete-the-denominator-1',
     knowledgePointId: 'terminates-when-the-denominator-is-only-2s-and-5s',
     kind: 'evaluate',
-    prompt:
-      '14/112 reduces to 1/8, and 8 = 2³ contains no prime but 2, so this one terminates. '
-      + 'Converting it means completing the denominator to a power of ten: 2³ needs three 5s to '
-      + 'become 2³ · 5³ = 1000. Evaluate (a * p^k) / (b * p^k) at a = 1, b = 8, p = 5, k = 3. '
-      + 'Your answer is 1/8, and the numerator and denominator you pass through on the way — '
-      + 'read as a numerator over a power of ten — are what its three decimal places are.',
-    given: '(a * p^k) / (b * p^k)',
-    variables: [
-      { name: 'a', assumptions: { integer: true } },
-      { name: 'b', assumptions: { integer: true, nonzero: true } },
-      { name: 'p', assumptions: { integer: true, positive: true } },
-      { name: 'k', assumptions: { integer: true } },
-    ],
-    at: { a: '1', b: '8', p: '5', k: '3' },
-    reference: '0.125',
+    wordProblem: true,
+    prompt: '3/8 is the same as how many thousandths?',
+    given: 'a * n / b',
+    at: { a: '3', n: '1000', b: '8' },
+    variables: letters('anb'),
+    reference: '375',
+    debrief: '1000 / 8 = 125, and 3 × 125 = 375. So 3/8 = 0.375.',
+  },
+  {
+    id: 'complete-the-denominator-2',
+    knowledgePointId: 'terminates-when-the-denominator-is-only-2s-and-5s',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'How many digits after the point does the decimal of 7/80 have?',
+    given: 'a',
+    at: { a: '4' },
+    variables: letters('a'),
+    reference: '4',
+    debrief: '80 = 2 × 2 × 2 × 2 × 5. You need four 2s and four 5s to make a power of ten, which is 10000: 7/80 = 875/10000 = 0.0875.',
+  },
+  {
+    id: 'complete-the-denominator-3',
+    knowledgePointId: 'terminates-when-the-denominator-is-only-2s-and-5s',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'Only one of 1/6, 1/14, 1/25 and 1/30 has a decimal that stops. What is its bottom number?',
+    given: 'p * p',
+    at: { p: '5' },
+    variables: letters('p'),
+    reference: '25',
+    debrief: '25 = 5 × 5. The others have a 3 or a 7 in the bottom. 1/25 = 0.04.',
   },
   {
     id: 'repeating-block-from-nines-1',
     knowledgePointId: 'a-remainder-must-repeat',
     kind: 'evaluate',
-    prompt:
-      'A block of length n means the denominator divides 10ⁿ − 1, which is why a purely '
-      + 'recurring decimal can be written over a string of nines. For 7 the block has length 6, '
-      + 'so 7 divides 999999. Evaluate (10^n - 1) / d at n = 6, d = 7. Your answer is not just a '
-      + 'quotient: it is the repeating block of 1/7 itself, digit for digit.',
-    given: '(10^n - 1) / d',
-    variables: [
-      { name: 'n', assumptions: { integer: true, positive: true } },
-      { name: 'd', assumptions: { integer: true, nonzero: true } },
-    ],
-    at: { n: '6', d: '7' },
-    reference: '142857',
+    wordProblem: true,
+    prompt: '1/7 is 0.142857, repeating for ever. What is the 100th digit after the point?',
+    given: 'a - 10*b',
+    at: { a: '1428', b: '142' },
+    variables: letters('ab'),
+    reference: '8',
+    debrief: 'The digits repeat every 6, and 100 = 6 × 16 + 4. So it is the 4th digit of 142857, which is 8.',
+  },
+  {
+    id: 'repeating-block-from-nines-2',
+    knowledgePointId: 'a-remainder-must-repeat',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'How many digits are in the repeating part of 1/37?',
+    given: 'a',
+    at: { a: '3' },
+    variables: letters('a'),
+    reference: '3',
+    debrief: '100 / 37 is 2 with 26 left, 260 / 37 is 7 with 1 left, and then you are back at 1. With the 0 at the start: 0.027 027 …, which is 3 digits.',
+  },
+  {
+    id: 'repeating-block-from-nines-3',
+    knowledgePointId: 'a-remainder-must-repeat',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'Without dividing, what is the most digits that the repeating part of 5/23 could have?',
+    given: 'd - 1',
+    at: { d: '23' },
+    variables: letters('d'),
+    reference: '22',
+    debrief: 'Dividing by 23 can leave 1 to 22, so one must come back within 22 steps.',
   },
   {
     id: 'align-and-subtract-1',
     knowledgePointId: 'subtract-to-clear-the-recurring-tail',
     kind: 'evaluate',
-    prompt:
-      'Take x = 0.41666…, where only the 6 repeats. Two fixed digits and a block of one give '
-      + '1000x = 416.666… and 100x = 41.666…, whose tails are identical — so subtracting leaves '
-      + 'whole numbers on both sides. That subtraction is this quotient: evaluate '
-      + '(a - b) / (c - d) at a = 416, b = 41, c = 1000, d = 100. Your answer is x exactly.',
-    given: '(a - b) / (c - d)',
-    variables: [
-      { name: 'a', assumptions: { integer: true } },
-      { name: 'b', assumptions: { integer: true } },
-      { name: 'c', assumptions: { integer: true } },
-      { name: 'd', assumptions: { integer: true } },
-    ],
-    at: { a: '416', b: '41', c: '1000', d: '100' },
-    reference: '5/12',
+    wordProblem: true,
+    prompt: 'Write 0.272727…, where the 27 repeats, as a fraction.',
+    given: 'a / (n - b)',
+    at: { a: '27', n: '100', b: '1' },
+    variables: letters('anb'),
+    reference: '3/11',
+    debrief: '100x − x = 27, so 99x = 27 and x = 27/99 = 3/11.',
   },
-
-  /*
-   * ── real-number-line ────────────────────────────────────────────────────
-   *
-   * Three `evaluate` tasks, one per knowledge point, and this concept is the
-   * hardest case in the subject for the proxy rule rather than for the missing
-   * form. The content is a decimal expansion that does not stop, a set with no
-   * last element, and an axiom about infinite sets. None of those is a value,
-   * and no `NamedForm` would change that — unlike `decimal-representation`,
-   * where a `decimal_expansion` form genuinely would close the gap.
-   *
-   * So each asks the one comparison the argument turns on, and each prompt
-   * names what it stands in for:
-   *
-   *  - the first clears the decimal point and compares two integers. 2.64² < 7
-   *    and 264² < 7 · 100² are the same statement, and the integer form is the
-   *    mathematically honest one: it is what shows that every digit of an
-   *    irrational root is settled by whole-number arithmetic, so the
-   *    irrationality lives in the non-termination and never in a step.
-   *  - the second is the mean itself, which is the one part of that point that
-   *    IS a construction with an answer. The conclusion it supports — that the
-   *    move never runs out, so nothing has a next number — cannot be asked.
-   *  - the third is one hypothesis of a two-hypothesis argument: that 17/12 is
-   *    above √2, hence above every term of the increasing list. "And no bound
-   *    is least" is the other half and is unaskable; the prompt says so.
-   *
-   * The first and third are both "square and subtract", which is worth
-   * admitting rather than disguising: they are the same decision procedure run
-   * in opposite directions, one establishing a lower bracket on a digit and one
-   * an upper bound on a set, and on different kinds of operand — integers after
-   * clearing a decimal, and a fraction. They are not proxies for each other,
-   * and the middle task is a different shape entirely.
-   *
-   * All three are integer or rational arithmetic settled by `exactValue` with
-   * no worker, which was worth checking for a concept about numbers
-   * `exactValue` returns null for. Not one of them asks for an irrational
-   * value. Different numbers from the worked examples where it matters — those
-   * use √7 at 2.64, the pair 2/9 and 3/13, and the bound 17/12 — except the
-   * 17/12 in the third, deliberately: it is the bound the example establishes
-   * and the task is the single comparison that establishes it, so a different
-   * fraction would be a different claim rather than a fresh exercise.
-   */
+  {
+    id: 'align-and-subtract-2',
+    knowledgePointId: 'subtract-to-clear-the-recurring-tail',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'Write 0.1555…, where only the 5 repeats, as a fraction.',
+    given: '(a - b) / (c - d)',
+    at: { a: '15', b: '1', c: '100', d: '10' },
+    variables: letters('abcd'),
+    reference: '7/45',
+    debrief: '100x − 10x = 15 − 1, so 90x = 14 and x = 14/90 = 7/45.',
+  },
+  {
+    id: 'align-and-subtract-3',
+    knowledgePointId: 'subtract-to-clear-the-recurring-tail',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'Write 0.123123123…, where the 123 repeats, as a fraction.',
+    given: 'a / (n - b)',
+    at: { a: '123', n: '1000', b: '1' },
+    variables: letters('anb'),
+    reference: '41/333',
+    debrief: '1000x − x = 123, so x = 123/999 = 41/333.',
+  },
   {
     id: 'clear-the-point-to-settle-a-digit-1',
     knowledgePointId: 'every-digit-is-settled-by-whole-numbers',
     kind: 'evaluate',
-    prompt:
-      '2.65² = 7.0225 is already past 7, so the second decimal place of √7 is 4 rather than 5 — '
-      + 'provided 2.64 is still short of it. Comparing 2.64² with 7 is the same as comparing '
-      + '264² with 7 · 100², which is the form worth seeing: the digits of an irrational root '
-      + 'are decided by whole-number arithmetic, and nothing at any single step is approximate. '
-      + 'Evaluate n * m^2 - d^2 at n = 7, m = 100, d = 264. A positive answer says 2.64² is '
-      + 'still below 7 and the digit stands. The task cannot ask for the digit itself — a digit '
-      + 'is not a value this engine can demand of an expression — so it asks the comparison the '
-      + 'digit rests on.',
-    given: 'n * m^2 - d^2',
-    variables: [
-      { name: 'n', assumptions: { integer: true, positive: true } },
-      { name: 'm', assumptions: { integer: true, positive: true } },
-      { name: 'd', assumptions: { integer: true, positive: true } },
-    ],
-    at: { n: '7', m: '100', d: '264' },
-    reference: '304',
+    wordProblem: true,
+    prompt: 'What is the largest whole number whose square is less than 200?',
+    given: 'a',
+    at: { a: '14' },
+    variables: letters('a'),
+    reference: '14',
+    debrief: '14 × 14 = 196 and 15 × 15 = 225. So √200 is between 14 and 15.',
+  },
+  {
+    id: 'clear-the-point-to-settle-a-digit-2',
+    knowledgePointId: 'every-digit-is-settled-by-whole-numbers',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'What is the first digit after the point in √30?',
+    given: 'a - 10*b',
+    at: { a: '54', b: '5' },
+    variables: letters('ab'),
+    reference: '4',
+    debrief: '5.4 × 5.4 = 29.16 and 5.5 × 5.5 = 30.25, so √30 starts 5.4.',
+  },
+  {
+    id: 'clear-the-point-to-settle-a-digit-3',
+    knowledgePointId: 'every-digit-is-settled-by-whole-numbers',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'What is the largest number with two digits after the point whose square is less than 3?',
+    given: 'a/n',
+    at: { a: '173', n: '100' },
+    variables: letters('an'),
+    reference: '1.73',
+    debrief: '1.73 × 1.73 = 2.9929 and 1.74 × 1.74 = 3.0276.',
   },
   {
     id: 'mean-of-two-fractions-1',
     knowledgePointId: 'no-two-reals-are-adjacent',
     kind: 'evaluate',
-    prompt:
-      'Over the common denominator 165 the fractions 4/15 and 3/11 are 44/165 and 45/165 — '
-      + 'consecutive numerators, which is exactly the shape that makes adjacency look real. The '
-      + 'mean settles it, and it is also the whole construction rather than a check on one: '
-      + 'evaluate (a/b + c/d) / 2 at a = 4, b = 15, c = 3, d = 11. Your answer lies strictly '
-      + 'between the two, so they were never adjacent — and the same move applies to it and '
-      + 'either of them in turn, which is the part no task can ask you for.',
+    wordProblem: true,
+    prompt: 'What number is exactly halfway between 4/15 and 3/11?',
     given: '(a/b + c/d) / 2',
-    variables: [
-      { name: 'a', assumptions: { integer: true } },
-      { name: 'b', assumptions: { integer: true, nonzero: true } },
-      { name: 'c', assumptions: { integer: true } },
-      { name: 'd', assumptions: { integer: true, nonzero: true } },
-    ],
     at: { a: '4', b: '15', c: '3', d: '11' },
+    variables: letters('abcd'),
     reference: '89/330',
+    debrief: '4/15 = 44/165 and 3/11 = 45/165. Halfway is 89/330.',
+  },
+  {
+    id: 'mean-of-two-fractions-2',
+    knowledgePointId: 'no-two-reals-are-adjacent',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'What number is exactly halfway between −3/4 and 1/2?',
+    given: '(a + b)/2',
+    at: { a: '-3/4', b: '1/2' },
+    variables: letters('ab'),
+    reference: '-1/8',
+    debrief: 'Add them and halve: −3/4 + 1/2 = −1/4, and half of that is −1/8.',
+  },
+  {
+    id: 'mean-of-two-fractions-3',
+    knowledgePointId: 'no-two-reals-are-adjacent',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'How many numbers with exactly three digits after the point, such as 0.314, are between 0.310 and 0.320? Do not count those two.',
+    given: 'a - b - 1',
+    at: { a: '320', b: '310' },
+    variables: letters('ab'),
+    reference: '9',
+    debrief: '0.311, 0.312 and so on up to 0.319: 9 of them. With four digits there would be 99.',
   },
   {
     id: 'a-rational-upper-bound-1',
     knowledgePointId: 'completeness-is-assumed-not-proved-here',
     kind: 'evaluate',
-    prompt:
-      'Showing that 17/12 bounds the increasing list 1, 1.4, 1.41, 1.414, … means showing '
-      + '(17/12)² is above 2, since squaring preserves order on the positives and every term of '
-      + 'the list squares to below 2. That is one subtraction and its sign is the ruling: '
-      + 'evaluate (p/q)^2 - n at p = 17, q = 12, n = 2. A positive answer makes 17/12 an upper '
-      + 'bound. How SMALL the answer is hints at the other half of the point, which is that no '
-      + 'rational bound is the least one — and that half is a claim about an infinite set, so no '
-      + 'task in this build can ask for it.',
+    wordProblem: true,
+    prompt: 'How much more than 3 is the square of 7/4?',
     given: '(p/q)^2 - n',
-    variables: [
-      { name: 'p', assumptions: { integer: true, positive: true } },
-      { name: 'q', assumptions: { integer: true, nonzero: true } },
-      { name: 'n', assumptions: { integer: true, positive: true } },
-    ],
-    at: { p: '17', q: '12', n: '2' },
-    reference: '1/144',
+    at: { p: '7', q: '4', n: '3' },
+    variables: letters('pqn'),
+    reference: '1/16',
+    debrief: '49/16 − 48/16 = 1/16. So 7/4 is a little above √3.',
   },
-
-  /*
-   * ── ratio-and-rate ──────────────────────────────────────────────────────
-   *
-   * Three `evaluate` tasks, one per knowledge point, exact rational arithmetic
-   * throughout so the subject's "gradable with no worker" contract still holds
-   * over every task it owns.
-   *
-   * THIS IS THE FIRST BLOCK IN THE SUBJECT THAT OWES NO PROXY APOLOGY, and the
-   * reason is a property of the concept rather than better asks. Every one of
-   * its three points is about a NUMBER: a share is a value, a price per
-   * kilogram is a value, and "how far apart are the two readings" is a value.
-   * Compare `real-number-line` directly above, where the content is a
-   * non-terminating expansion, a set with no last element and an axiom about
-   * infinite sets, and all three tasks had to stand in for something. Nothing
-   * here stands in for anything.
-   *
-   * What each one asks, and why it is the content rather than beside it:
-   *
-   *  - the first is one part times a term. The whole error the point exists to
-   *    stop is using the wrong denominator — 3/5 of the total instead of 3/8 —
-   *    and `p + q` in the given is exactly the disputed quantity, so a learner
-   *    who makes that mistake cannot arrive at the reference.
-   *  - the second is a difference of two unit rates, and its SIGN is the
-   *    ruling. That is the point's own shape: the comparison is the content and
-   *    the two prices are not, which is why the task subtracts rather than
-   *    asking for either rate alone.
-   *  - the third is the proportional reading minus the additive one. A non-zero
-   *    answer refutes the additive reading arithmetically, which is the
-   *    refutation-by-value shape `plane-geometry` found five times over. Zero
-   *    would mean the two readings agreed, and they agree only when the scale
-   *    factor is 1.
-   *
-   * Different numbers from the worked examples in all three, since none of
-   * these is establishing a specific claim the example made: the shares are
-   * 360 in 4 : 5 rather than 240 in 3 : 5, the bags are 4 kg and 6 kg rather
-   * than 3 kg and 5 kg, and the paint is 9 litres over 4 rooms rather than 8
-   * over 5.
-   *
-   * What stays unscored is one step, and it is the same one every block in this
-   * subject names: which way up the second task's division goes. A learner
-   * handed `a/b - c/d` with a in pence and b in kilograms has been told it is
-   * price per weight. The prompt says so.
-   */
+  {
+    id: 'a-rational-upper-bound-2',
+    knowledgePointId: 'completeness-is-assumed-not-proved-here',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'Which is the smaller of 7/4 and 26/15? Both are above √3.',
+    given: 'a/b',
+    at: { a: '26', b: '15' },
+    variables: letters('ab'),
+    reference: '26/15',
+    debrief: 'Over 60 they are 105/60 and 104/60, so 26/15 is smaller. Its square is 676/225, just over 3 = 675/225.',
+  },
+  {
+    id: 'a-rational-upper-bound-3',
+    knowledgePointId: 'completeness-is-assumed-not-proved-here',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'The numbers 1/2, 2/3, 3/4, 4/5, … keep growing. What is the smallest number that none of them goes above?',
+    given: 'a',
+    at: { a: '1' },
+    variables: letters('a'),
+    reference: '1',
+    debrief: 'They get as close to 1 as you like and never pass it. Anything smaller than 1 is passed sooner or later.',
+  },
   {
     id: 'one-part-settles-both-shares-1',
     knowledgePointId: 'a-ratio-fixes-the-quotient-not-the-quantities',
     kind: 'evaluate',
-    prompt:
-      'Share 360 in the ratio 4 : 5 and give the FIRST share. The terms count parts, so the '
-      + 'denominator is their sum and not either of them — which is the whole of what this task '
-      + 'checks, since using 4/5 instead of 4/9 lands somewhere else entirely. Evaluate '
-      + 't * p / (p + q) at t = 360, p = 4, q = 5. The second share is the same expression with '
-      + 'p and q swapped, and the two must total 360.',
+    wordProblem: true,
+    prompt: '£360 is shared in the ratio 4 : 5. How many pounds is the smaller share?',
     given: 't * p / (p + q)',
-    variables: [
-      { name: 't', assumptions: { integer: true, positive: true } },
-      { name: 'p', assumptions: { integer: true, positive: true } },
-      { name: 'q', assumptions: { integer: true, positive: true } },
-    ],
     at: { t: '360', p: '4', q: '5' },
+    variables: letters('tpq'),
     reference: '160',
+    debrief: '4 + 5 = 9 parts of £40 each, and 4 × 40 = 160. If you got 288, you took 4/5 of the total.',
+  },
+  {
+    id: 'one-part-settles-both-shares-2',
+    knowledgePointId: 'a-ratio-fixes-the-quotient-not-the-quantities',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'A paint is 2 parts blue to 7 parts white. You have used 21 litres of white. How many litres of blue do you need?',
+    given: 't * p / q',
+    at: { t: '21', p: '2', q: '7' },
+    variables: letters('tpq'),
+    reference: '6',
+    debrief: '7 parts are 21 litres, so one part is 3 litres, and 2 parts are 6.',
+  },
+  {
+    id: 'one-part-settles-both-shares-3',
+    knowledgePointId: 'a-ratio-fixes-the-quotient-not-the-quantities',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'At a shelter there are 3 cats for every 4 dogs, and 2 dogs for every 5 rabbits. There are 12 cats. How many rabbits are there?',
+    given: 'c * (q/p) * (s/r)',
+    at: { c: '12', p: '3', q: '4', r: '2', s: '5' },
+    variables: letters('cpqrs'),
+    reference: '40',
+    debrief: '12 cats go with 16 dogs, and 16 dogs go with 40 rabbits.',
   },
   {
     id: 'which-bag-is-dearer-per-kilogram-1',
     knowledgePointId: 'a-rate-has-two-ways-up-and-they-compare-oppositely',
     kind: 'evaluate',
-    prompt:
-      'A 4 kg bag costs 900p and a 6 kg bag costs 1320p. Different sizes, so the prices are not '
-      + 'comparable until each is divided by its weight — pence by kilograms, in that order. '
-      + 'Evaluate a/b - c/d at a = 900, b = 4, c = 1320, d = 6. A positive answer says the first '
-      + 'bag is DEARER per kilogram. Note that the sign is the ruling rather than the size: had '
-      + 'you divided the other way up, into kilograms per penny, the same conclusion would have '
-      + 'come out with the opposite sign, which is the part of the point a single task cannot '
-      + 'ask you for.',
+    wordProblem: true,
+    prompt: 'A 4 kg bag costs £9.00 and a 6 kg bag costs £13.20. How many pence more does a kilogram cost in the 4 kg bag?',
     given: 'a/b - c/d',
-    variables: [
-      { name: 'a', assumptions: { integer: true, positive: true } },
-      { name: 'b', assumptions: { integer: true, positive: true } },
-      { name: 'c', assumptions: { integer: true, positive: true } },
-      { name: 'd', assumptions: { integer: true, positive: true } },
-    ],
     at: { a: '900', b: '4', c: '1320', d: '6' },
+    variables: letters('abcd'),
     reference: '5',
+    debrief: '900 / 4 = 225p and 1320 / 6 = 220p, so 5p more.',
+  },
+  {
+    id: 'which-bag-is-dearer-per-kilogram-2',
+    knowledgePointId: 'a-rate-has-two-ways-up-and-they-compare-oppositely',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'A car uses 6 litres of petrol every 100 km. How many kilometres can it go on 45 litres?',
+    given: 'a * d / b',
+    at: { a: '45', b: '6', d: '100' },
+    variables: letters('abd'),
+    reference: '750',
+    debrief: '45 litres is 7.5 lots of 6 litres, and 7.5 × 100 = 750.',
+  },
+  {
+    id: 'which-bag-is-dearer-per-kilogram-3',
+    knowledgePointId: 'a-rate-has-two-ways-up-and-they-compare-oppositely',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'You drive 60 km at 40 km an hour, and drive back at 60 km an hour. What is your average speed for the whole trip, in km an hour?',
+    given: '2*d / (d/a + d/b)',
+    at: { d: '60', a: '40', b: '60' },
+    variables: letters('dab'),
+    reference: '48',
+    debrief: 'The trip is 120 km and takes 1.5 + 1 = 2.5 hours: 120 / 2.5 = 48. If you got 50, you averaged the speeds, but you spent longer at the slower one.',
   },
   {
     id: 'the-additive-reading-is-a-different-claim-1',
     knowledgePointId: 'proportional-is-not-additive-and-zero-is-the-test',
     kind: 'evaluate',
-    prompt:
-      '9 litres of paint covers 4 rooms. The proportional reading scales by the factor the '
-      + 'rooms grew by, giving e * n / m for n rooms; the additive one adds the extra rooms to '
-      + 'the litres, giving e + (n - m). Evaluate e * n / m - (e + (n - m)) at e = 9, m = 4, '
-      + 'n = 12 — the gap between the two readings. Anything other than 0 means they are '
-      + 'different claims rather than two routes to one answer, and they agree only when the '
-      + 'factor is 1. Which of the two is RIGHT is decided by what the relationship gives at '
-      + 'zero, and that test is not something an expression can be asked for.',
-    given: 'e * n / m - (e + (n - m))',
-    variables: [
-      { name: 'e', assumptions: { integer: true, positive: true } },
-      { name: 'm', assumptions: { integer: true, positive: true } },
-      { name: 'n', assumptions: { integer: true, positive: true } },
-    ],
-    at: { e: '9', m: '4', n: '12' },
-    reference: '10',
+    wordProblem: true,
+    prompt: 'A recipe for 4 people needs 300 g of rice. How many grams do 10 people need?',
+    given: 'e * n / m',
+    at: { e: '300', n: '10', m: '4' },
+    variables: letters('enm'),
+    reference: '750',
+    debrief: '300 / 4 = 75 g each, and 10 × 75 = 750.',
   },
-
-  /*
-   * ── percent ─────────────────────────────────────────────────────────────
-   *
-   * Three `evaluate` tasks, one per knowledge point, exact rational arithmetic
-   * throughout so the subject's "gradable with no worker" contract still holds
-   * over every task it owns.
-   *
-   * The second concept in this subject that owes no proxy apology, after
-   * `ratio-and-rate` directly above, and for its reason: every point here ends
-   * in a NUMBER. An amount, a price before a discount and a price after two
-   * changes are all values, so nothing stands in for anything.
-   *
-   * What each one asks, and why it is the content rather than beside it:
-   *
-   *  - the first is the percent applied to a base, with `/100` written out in
-   *    the `given`. That division is the disputed quantity — the error the
-   *    point exists to stop is reading the percent as the amount — so a learner
-   *    who makes it cannot reach the reference. The prompt names the second
-   *    base, 80, because the point is that the SAME percent gives a different
-   *    amount, and one evaluation cannot show two.
-   *  - the second is the gap between the two readings of a reverse percentage:
-   *    divide by the factor, or apply the percentage back the other way. A
-   *    non-zero answer refutes the second arithmetically, which is the
-   *    refutation-by-value shape `plane-geometry` found five times over. It
-   *    vanishes only at p = 0, since 100² = (100+p)(100−p) forces p = 0 — so
-   *    the two readings agree exactly when there is no change to reverse.
-   *  - the third composes two changes and asks where the price ENDS relative to
-   *    where it started, so a learner who believes equal percentages cancel
-   *    predicts 0 and the reference refutes it. Worth knowing about this one:
-   *    its reference is 0 for some inputs and that is the content rather than a
-   *    defect, since (100+p)(100−q) = 10000 is exactly the undoing condition.
-   *    At p = 25 the undoing fall is q = 20, which the prompt gives as the
-   *    contrast — the pair that does cancel is not the equal one.
-   *
-   * None of the three is 0 at its own inputs, and none has an
-   * input-independent reference: the first moves with both p and b, the second
-   * with s and p, the third with all of b, p and q. A task whose answer does
-   * not move when its input moves can be answered without the content, which is
-   * the trap `absolute-value` had to pair a task to get out of.
-   *
-   * Different numbers from the worked examples in all three, since none of them
-   * is establishing a specific claim an example made: 35% of 120 rather than
-   * 60% of 30, a 10% discount leaving 180 rather than a 20% one leaving 84, and
-   * 25% either way on 64 rather than 20% either way on 50.
-   *
-   * What stays unscored is which of 100 − p and 100 + p belongs in a reverse
-   * percentage's denominator. Both appear in the second task's `given`, so the
-   * learner is told; choosing between them unprompted is the step a single
-   * expression cannot ask for, and the second knowledge point's first two
-   * subgoals are where it is taught.
-   */
+  {
+    id: 'the-additive-reading-is-a-different-claim-2',
+    knowledgePointId: 'proportional-is-not-additive-and-zero-is-the-test',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'A phone plan costs £8 a month plus £2 for each gigabyte. You use 5 gigabytes one month and 10 the next. By how many pounds is the second bill less than double the first?',
+    given: '2*(a + b*n) - (a + b*2*n)',
+    at: { a: '8', b: '2', n: '5' },
+    variables: letters('abn'),
+    reference: '8',
+    debrief: 'The bills are £18 and £28. Double £18 is £36, which is £8 more than £28: doubling counts the fixed £8 twice.',
+  },
+  {
+    id: 'the-additive-reading-is-a-different-claim-3',
+    knowledgePointId: 'proportional-is-not-additive-and-zero-is-the-test',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: '6 people can paint a fence in 4 hours. How many hours would 8 people take, working at the same speed?',
+    given: 'a * b / c',
+    at: { a: '6', b: '4', c: '8' },
+    variables: letters('abc'),
+    reference: '3',
+    debrief: 'The job is 6 × 4 = 24 hours of work. Shared by 8 people that is 3 hours each. More people means less time, so this is not proportional.',
+  },
   {
     id: 'percent-of-a-stated-base-1',
     knowledgePointId: 'a-percent-abbreviates-a-fraction-and-needs-a-base',
     kind: 'evaluate',
-    prompt:
-      '35% of a club\'s 120 members voted in favour. How many is that? The % sign supplies the '
-      + 'denominator 100, which is why it is written out below rather than hidden in the '
-      + 'arithmetic — reading the 35 as the answer is the error this task checks against. '
-      + 'Evaluate p * b / 100 at p = 35, b = 120. Had the club had 80 members the same 35% '
-      + 'would have been 28 instead, which is the half of the point one evaluation cannot show '
-      + 'you: the percent fixes the quotient and the base fixes the amount.',
+    wordProblem: true,
+    prompt: 'What is 35% of 120?',
     given: 'p * b / 100',
-    variables: [
-      { name: 'p', assumptions: { integer: true, positive: true } },
-      { name: 'b', assumptions: { integer: true, positive: true } },
-    ],
     at: { p: '35', b: '120' },
+    variables: letters('pb'),
     reference: '42',
+    debrief: '0.35 × 120 = 42.',
+  },
+  {
+    id: 'percent-of-a-stated-base-2',
+    knowledgePointId: 'a-percent-abbreviates-a-fraction-and-needs-a-base',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: '18 of the 24 seats on a bus are taken. What percentage is that? Give the number without the % sign.',
+    given: '100 * a / b',
+    at: { a: '18', b: '24' },
+    variables: letters('ab'),
+    reference: '75',
+    debrief: '18/24 = 3/4 = 75/100.',
+  },
+  {
+    id: 'percent-of-a-stated-base-3',
+    knowledgePointId: 'a-percent-abbreviates-a-fraction-and-needs-a-base',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: '40% of the 200 adults in a village can swim, and 80% of the 50 children can. What percentage of all 250 people can swim? Give the number without the % sign.',
+    given: '(p*a + q*b) / (a + b)',
+    at: { p: '40', a: '200', q: '80', b: '50' },
+    variables: letters('paqb'),
+    reference: '48',
+    debrief: '80 adults and 40 children is 120 people, and 120/250 = 48%. If you got 60, you averaged 40 and 80, but there are far more adults.',
   },
   {
     id: 'reverse-a-discount-1',
     knowledgePointId: 'a-change-is-a-factor-so-reversing-it-is-a-division',
     kind: 'evaluate',
-    prompt:
-      'A jacket costs £180 after a 10% discount. The correct reading divides by the factor it '
-      + 'was multiplied by, giving s * 100 / (100 - p); the wrong one applies the percentage '
-      + 'back the other way, giving s * (100 + p) / 100. Evaluate '
-      + 's * 100 / (100 - p) - s * (100 + p) / 100 at s = 180, p = 10 — the gap between the two '
-      + 'in pounds. Anything other than 0 means they are different calculations rather than two '
-      + 'routes to one answer, and they agree only when p = 0, since 100 * 100 = (100 + p)(100 - p) '
-      + 'forces it. Which of 100 - p and 100 + p belongs underneath is handed to you here, and '
-      + 'that choice is the step no single expression can ask you to make.',
-    given: 's * 100 / (100 - p) - s * (100 + p) / 100',
-    variables: [
-      { name: 's', assumptions: { integer: true, positive: true } },
-      { name: 'p', assumptions: { integer: true, positive: true } },
-    ],
+    wordProblem: true,
+    prompt: 'A bike costs £180 after a 10% discount. How many pounds did it cost before?',
+    given: 's / (1 - p/100)',
     at: { s: '180', p: '10' },
-    reference: '2',
+    variables: letters('sp'),
+    reference: '200',
+    debrief: '£180 is 90% of the old price: 180 / 0.9 = 200. If you got 198, you added 10% of the new price.',
+  },
+  {
+    id: 'reverse-a-discount-2',
+    knowledgePointId: 'a-change-is-a-factor-so-reversing-it-is-a-division',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'A town grew by 5% and now has 8400 people. How many did it have before?',
+    given: 's / (1 + p/100)',
+    at: { s: '8400', p: '5' },
+    variables: letters('sp'),
+    reference: '8000',
+    debrief: '8400 / 1.05 = 8000.',
+  },
+  {
+    id: 'reverse-a-discount-3',
+    knowledgePointId: 'a-change-is-a-factor-so-reversing-it-is-a-division',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'A price goes up from £40 to £46. By what percentage did it rise? Give the number without the % sign.',
+    given: '100 * (b - a) / a',
+    at: { a: '40', b: '46' },
+    variables: letters('ab'),
+    reference: '15',
+    debrief: 'It rose by £6, and 6/40 = 15/100. Always compare with the price you started from.',
   },
   {
     id: 'equal-rises-and-falls-1',
     knowledgePointId: 'successive-changes-multiply-so-equal-ones-do-not-cancel',
     kind: 'evaluate',
-    prompt:
-      'A £64 holding rises 25% and then falls 25%. Each change is a multiplication by a factor, '
-      + 'so the pair is b * (100 + p) / 100 * (100 - q) / 100, and subtracting b gives the net '
-      + 'change in pounds. Evaluate b * (100 + p) / 100 * (100 - q) / 100 - b at b = 64, p = 25, '
-      + 'q = 25. A learner who thinks equal percentages cancel predicts 0; the sign of what you '
-      + 'get says which way the holding actually moved. The fall that WOULD have undone the rise '
-      + 'is q = 20 rather than q = 25, and at that value this expression really is 0 — the pair '
-      + 'that cancels is not the equal one, because the fall acts on the larger base.',
-    given: 'b * (100 + p) / 100 * (100 - q) / 100 - b',
-    variables: [
-      { name: 'b', assumptions: { integer: true, positive: true } },
-      { name: 'p', assumptions: { integer: true, positive: true } },
-      { name: 'q', assumptions: { integer: true, positive: true } },
-    ],
-    at: { b: '64', p: '25', q: '25' },
-    reference: '-4',
+    wordProblem: true,
+    prompt: 'A share costs £64. It rises by 25% and then falls by 25%. How many pounds does it cost now?',
+    given: 'b * (1 + p/100) * (1 - p/100)',
+    at: { b: '64', p: '25' },
+    variables: letters('bp'),
+    reference: '60',
+    debrief: '64 × 1.25 = 80, and 80 × 0.75 = 60.',
   },
-
-  /*
-   * ── scientific-notation ─────────────────────────────────────────────────
-   *
-   * Three `evaluate` tasks, one per knowledge point, exact rational arithmetic
-   * throughout. `10^n` with n substituted from `at` is settled by `exactValue`'s
-   * integer-power branch, including the negative exponent in the second task, so
-   * none of these goes in `WORKER_ONLY` and the subject's "gradable with no
-   * worker" contract still holds over every task it owns.
-   *
-   * THE REFERENCE MAY BE ANSWERED IN THE NOTATION BEING TAUGHT, which is worth
-   * stating because it is the opposite of the limitation this concept was
-   * expected to have. `ruleEvaluate` compares exact rationals rather than
-   * strings, so `4 * 10^5` and `400000` are the same answer and both are marked
-   * correct against a reference of `400000`. That was verified against
-   * `ruleEvaluate` before these were written rather than assumed from reading
-   * it — all three were run with the scientific-notation form as the answer.
-   * The consequence is that the learner is never forced to abandon the form to
-   * be graded, which is as close as an `evaluate` task gets to ruling on the
-   * notation itself.
-   *
-   * What is still unscored is the CHOICE of a and n. "Put this in scientific
-   * notation" asks for a pair, no task kind carries a pair, and no `NamedForm`
-   * in forms.ts can see a power of ten — the same mechanism that keeps
-   * `sigma-notation` from naming `transform_to_form`. So the choosing is done
-   * in the worked examples and these tasks rule the number it produces. The
-   * third task is the nearest thing to an exception: the form rules out a digit
-   * part of 11 on its own, so a learner who makes the aligned-addition error
-   * can detect it without the arithmetic, and the subgoal says so.
-   *
-   * What each one asks, and why it is the content rather than beside it:
-   *
-   *  - the first is a refutation by value, the shape `plane-geometry` found five
-   *    times and `percent`'s second task reuses. Counting the zeros after the
-   *    point and counting the places give −3 and −4, and the task evaluates the
-   *    gap between the two readings. A learner is not asked which is right; they
-   *    are shown that the two name different numbers, and by how much. It
-   *    vanishes only at a = 0, since a/10³ = a/10⁴ forces it — so the readings
-   *    agree exactly when there is no quantity to write.
-   *  - the second multiplies two quantities and is the one task here whose
-   *    `given` hands over nothing: the digit product and the exponent sum are
-   *    both left to the learner. Adding the exponents versus multiplying them
-   *    is sixteen orders of magnitude apart at these inputs, and the product
-   *    leaves the admissible range, so the renormalising step is exercised
-   *    rather than described.
-   *  - the third adds two quantities with different exponents, where the
-   *    plausible error — add the digit parts, keep the larger exponent — gives
-   *    15 × 10⁷ against a true 6.9 × 10⁷, more than double. The alignment is
-   *    the content and the sum is what reports whether it happened.
-   *
-   * None of the three is 0 at its own inputs and none has an input-independent
-   * reference: the first moves with a, z and p, the second with all four, the
-   * third with all four. A task whose answer does not move when its input moves
-   * can be answered without the content, which is the trap `absolute-value` had
-   * to pair a task to get out of.
-   *
-   * Different numbers from the worked examples in all three — 5 at 10⁻³ against
-   * 10⁻⁴ rather than the example's comparison of 0.0005 with 52 000, 8 × 10⁶
-   * times 5 × 10⁻² rather than 5 × 10⁴ times 4 × 10³, and 6 × 10⁷ plus 9 × 10⁶
-   * rather than 7 × 10⁵ plus 4 × 10⁴ — since none of them is establishing a
-   * specific claim an example made. The one deliberate carry-over is the digit
-   * 5 in the first, which is the same digit the example mis-counts, because the
-   * task is the arithmetic that settles that exact dispute.
-   */
+  {
+    id: 'equal-rises-and-falls-2',
+    knowledgePointId: 'successive-changes-multiply-so-equal-ones-do-not-cancel',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'A shirt is reduced by 50%, and then by another 20% of the new price. What single percentage cut is that? Give the number without the % sign.',
+    given: '100 - 100 * (1 - p/100) * (1 - q/100)',
+    at: { p: '50', q: '20' },
+    variables: letters('pq'),
+    reference: '60',
+    debrief: '0.5 × 0.8 = 0.4, so you pay 40% and save 60%. If you got 70, you added the cuts.',
+  },
+  {
+    id: 'equal-rises-and-falls-3',
+    knowledgePointId: 'successive-changes-multiply-so-equal-ones-do-not-cancel',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'A price falls by 20%. By what percentage must it rise to get back to where it was? Give the number without the % sign.',
+    given: '100 * (1/(1 - p/100) - 1)',
+    at: { p: '20' },
+    variables: letters('p'),
+    reference: '25',
+    debrief: 'From £100 it falls to £80. It has to rise by £20, which is 20/80 = 25% of £80.',
+  },
   {
     id: 'count-the-places-not-the-zeros-1',
     knowledgePointId: 'the-exponent-counts-the-shift-not-the-zeros',
     kind: 'evaluate',
-    prompt:
-      '0.0005 is to be written as 5 × 10ⁿ. Counting the zeros between the point and the 5 gives '
-      + 'three; counting the places the digits have to shift gives four, and the exponent is a '
-      + 'count of places. Rather than being told which is right, evaluate the gap between the '
-      + 'two readings: evaluate a / 10^z - a / 10^p at a = 5, z = 3, p = 4. Anything other than 0 '
-      + 'means they name different numbers rather than one number written two ways, and the '
-      + 'result is nine times the 0.0005 being written — so the mis-count is not a rounding '
-      + 'matter. The two readings agree only when a = 0, since a/10³ = a/10⁴ forces it.',
-    given: 'a / 10^z - a / 10^p',
-    variables: [
-      { name: 'a', assumptions: { integer: true, positive: true } },
-      { name: 'z', assumptions: { integer: true } },
-      { name: 'p', assumptions: { integer: true } },
-    ],
-    at: { a: '5', z: '3', p: '4' },
-    reference: '0.0045',
+    wordProblem: true,
+    prompt: '0.0072 = 7.2 × 10ⁿ. What is n?',
+    given: '0 - a',
+    at: { a: '3' },
+    variables: letters('a'),
+    reference: '-3',
+    debrief: 'From 7.2 to 0.0072 the digits move 3 places down. If you got −2, you counted the zeros after the point.',
+  },
+  {
+    id: 'count-the-places-not-the-zeros-2',
+    knowledgePointId: 'the-exponent-counts-the-shift-not-the-zeros',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'Write 3.06 × 10⁵ as an ordinary number.',
+    given: 'a * 10^n',
+    at: { a: '306/100', n: '5' },
+    variables: letters('an'),
+    reference: '306000',
+    debrief: 'Move the digits 5 places up: 306 000. Two of the places are filled by the 06.',
+  },
+  {
+    id: 'count-the-places-not-the-zeros-3',
+    knowledgePointId: 'the-exponent-counts-the-shift-not-the-zeros',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'How many times bigger is 6 × 10⁷ than 3 × 10⁴?',
+    given: '(a * 10^m) / (b * 10^n)',
+    at: { a: '6', m: '7', b: '3', n: '4' },
+    variables: letters('ambn'),
+    reference: '2000',
+    debrief: '6 / 3 = 2, and 10⁷ / 10⁴ = 10³. So 2 × 1000 = 2000.',
   },
   {
     id: 'multiply-and-renormalise-1',
     knowledgePointId: 'multiplying-adds-the-exponents-and-may-need-renormalising',
     kind: 'evaluate',
-    prompt:
-      'A probe collects 8 × 10⁶ samples, each of mass 5 × 10⁻² grams. The digit parts multiply '
-      + 'and the exponents ADD; multiplying the exponents instead would put the answer sixteen '
-      + 'orders of magnitude away. Evaluate a * 10^m * b * 10^n at a = 8, m = 6, b = 5, n = -2 '
-      + 'for the total mass in grams. Writing your answer in scientific notation needs one '
-      + 'further step, because the digit parts take the product outside 1 ≤ a < 10 and a factor '
-      + 'of ten has to move from the digit part into the exponent — dropping that ten instead of '
-      + 'carrying it leaves you a tenth of the right answer. Either writing is accepted here: '
-      + '4 * 10^5 and 400000 are the same number.',
+    wordProblem: true,
+    prompt: 'What is (8 × 10⁶) × (5 × 10⁻²)? Give an ordinary number.',
     given: 'a * 10^m * b * 10^n',
-    variables: [
-      { name: 'a', assumptions: { integer: true, positive: true } },
-      { name: 'm', assumptions: { integer: true } },
-      { name: 'b', assumptions: { integer: true, positive: true } },
-      { name: 'n', assumptions: { integer: true } },
-    ],
     at: { a: '8', m: '6', b: '5', n: '-2' },
+    variables: letters('ambn'),
     reference: '400000',
+    debrief: '8 × 5 = 40, and 6 + (−2) = 4, so 40 × 10⁴ = 400 000.',
+  },
+  {
+    id: 'multiply-and-renormalise-2',
+    knowledgePointId: 'multiplying-adds-the-exponents-and-may-need-renormalising',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: '(3 × 10⁵) × (4 × 10⁶) = 1.2 × 10ⁿ. What is n?',
+    given: 'a + b + 1',
+    at: { a: '5', b: '6' },
+    variables: letters('ab'),
+    reference: '12',
+    debrief: '3 × 4 = 12 and 5 + 6 = 11, which gives 12 × 10¹¹. Tidied up, that is 1.2 × 10¹².',
+  },
+  {
+    id: 'multiply-and-renormalise-3',
+    knowledgePointId: 'multiplying-adds-the-exponents-and-may-need-renormalising',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'Light travels 3 × 10⁵ km each second. The Sun is about 1.5 × 10⁸ km away. How many seconds does its light take to reach us?',
+    given: '(a * 10^m) / (b * 10^n)',
+    at: { a: '3/2', m: '8', b: '3', n: '5' },
+    variables: letters('ambn'),
+    reference: '500',
+    debrief: '1.5 / 3 = 0.5 and 10⁸ / 10⁵ = 10³. So 0.5 × 1000 = 500 seconds, a little over 8 minutes.',
   },
   {
     id: 'align-before-adding-1',
     knowledgePointId: 'adding-needs-a-common-power-of-ten',
     kind: 'evaluate',
-    prompt:
-      'Two counts are 6 × 10⁷ and 9 × 10⁶. Evaluate a * 10^m + b * 10^n at a = 6, m = 7, b = 9, '
-      + 'n = 6 for the total. The exponents differ, so the digit parts 6 and 9 are counts of '
-      + 'different-sized units and cannot be added as they stand — one term has to be rewritten '
-      + 'on the other\'s power of ten first. A learner who adds the digit parts and keeps the '
-      + 'larger exponent gets 15 × 10⁷, more than double the true total, and that answer also '
-      + 'fails the form on its own: a digit part of 15 is outside 1 ≤ a < 10.',
+    wordProblem: true,
+    prompt: 'What is 6 × 10⁷ + 9 × 10⁶? Give an ordinary number.',
     given: 'a * 10^m + b * 10^n',
-    variables: [
-      { name: 'a', assumptions: { integer: true, positive: true } },
-      { name: 'm', assumptions: { integer: true } },
-      { name: 'b', assumptions: { integer: true, positive: true } },
-      { name: 'n', assumptions: { integer: true } },
-    ],
     at: { a: '6', m: '7', b: '9', n: '6' },
+    variables: letters('ambn'),
     reference: '69000000',
+    debrief: '9 × 10⁶ = 0.9 × 10⁷, and 6.9 × 10⁷ = 69 000 000.',
+  },
+  {
+    id: 'align-before-adding-2',
+    knowledgePointId: 'adding-needs-a-common-power-of-ten',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: '5 × 10⁴ − 3 × 10³ = a × 10⁴. What is a?',
+    given: 'a - b/10',
+    at: { a: '5', b: '3' },
+    variables: letters('ab'),
+    reference: '4.7',
+    debrief: '3 × 10³ = 0.3 × 10⁴, and 5 − 0.3 = 4.7. Check: 50 000 − 3000 = 47 000.',
+  },
+  {
+    id: 'align-before-adding-3',
+    knowledgePointId: 'adding-needs-a-common-power-of-ten',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: '9.6 × 10³ + 7 × 10² = 1.03 × 10ⁿ. What is n?',
+    given: 'a + 1',
+    at: { a: '3' },
+    variables: letters('a'),
+    reference: '4',
+    debrief: '9.6 + 0.7 = 10.3, so 10.3 × 10³. Tidied up, that is 1.03 × 10⁴. Check: 9600 + 700 = 10 300.',
   },
 
   // ── polynomial-arithmetic ───────────────────────────────────────────────
@@ -5407,97 +5376,113 @@ export const TASKS: PracticeTask[] = [
     at: { a: '5', b: '3', c: '8' },
     reference: '10',
   },
-  /*
-   * `absolute-value`, THE FIRST TASKS IN THE BUILD TO USE `abs`.
-   *
-   * Worth a block, because the concept was declined in writing for years on
-   * the ground that they could not exist. ontology-arithmetic.ts's header said
-   * "`exactValue` returns null for a `function` node, so nothing here uses
-   * `abs`", and that stopped being true when numerals.ts grew its
-   * `case 'function'` branch — `abs` is handled there exactly, by the sign of a
-   * rational it already holds. So all four of these are settled locally with no
-   * worker, like every other task in this subject, and none of them goes near
-   * the ratchet in tests/concepts-logic.mjs capping how many shipped `evaluate`
-   * tasks may need one.
-   *
-   * Every answer is an integer, and that is a property of the concept rather
-   * than of careful input choice: `abs` of a whole number is a whole number,
-   * and there is nothing else in the material.
-   *
-   * THE SECOND POINT CARRIES TWO, AND THEY ASK DIFFERENT QUESTIONS. The
-   * quotient `abs(x)/x` is the sign claim — it is −1 at every negative x, which
-   * is the whole of what it reports — and a learner could land on it by
-   * remembering "negative, so −1" without having understood anything. So the
-   * difference `abs(x) - x` sits beside it, where the answer depends on the
-   * input and the two wrong readings are both visible in it: a learner who
-   * believes |x| = x gets 0, and one who negates the wrong term gets 0 as well,
-   * while the right answer is twice the size. One task of the pair is cheap to
-   * guess and the other is not, which is why neither is sufficient alone.
-   *
-   * NO TASK ASKS FOR THE SYMMETRY, deliberately. The third point's claim is
-   * |a − b| = |b − a|, whose natural ask is `abs(a - b) - abs(b - a)` — and the
-   * answer to that is 0 for every pair of inputs, so a learner who writes 0
-   * without reading the question is marked correct. A task whose reference is
-   * independent of its inputs is not evidence, which is the proxy-task failure
-   * this file warns about wearing a more flattering shape. The symmetry is
-   * argued in the worked example's third subgoal instead, and the task asks for
-   * the gap itself, where the number is the thing being claimed.
-   */
   {
     id: 'abs-two-branches-1',
     knowledgePointId: 'distance-from-zero-has-two-branches',
     kind: 'evaluate',
-    prompt:
-      'Evaluate |x − 9| at x = 2. Work out what is inside the bars first, then apply the branch '
-      + 'the sign of that number selects — there is a minus sign written in x − 9 at every input '
-      + 'and at none of them is it the thing to delete. The answer is how far 2 is from 9.',
-    given: 'abs(x - a)',
-    variables: [
-      { name: 'x', assumptions: { integer: true } },
-      { name: 'a', assumptions: { integer: true } },
-    ],
-    at: { x: '2', a: '9' },
+    wordProblem: true,
+    prompt: 'What is |3 − 10|?',
+    given: 'abs(a - b)',
+    at: { a: '3', b: '10' },
+    variables: letters('ab'),
     reference: '7',
+    debrief: '3 − 10 = −7, and −7 is 7 away from 0.',
+  },
+  {
+    id: 'abs-two-branches-2',
+    knowledgePointId: 'distance-from-zero-has-two-branches',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'What is |2x + 1| when x is −6?',
+    given: 'abs(2*x + 1)',
+    at: { x: '-6' },
+    variables: letters('x'),
+    reference: '11',
+    debrief: '2 × (−6) + 1 = −11, and |−11| = 11. If you got 13, you changed the sign of −6 before doing the inside.',
+  },
+  {
+    id: 'abs-two-branches-3',
+    knowledgePointId: 'distance-from-zero-has-two-branches',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'What is |−8| − |3 − 5|?',
+    given: 'abs(a) - abs(b - c)',
+    at: { a: '-8', b: '3', c: '5' },
+    variables: letters('abc'),
+    reference: '6',
+    debrief: '|−8| = 8 and |3 − 5| = |−2| = 2, so 8 − 2 = 6.',
   },
   {
     id: 'abs-negative-branch-1',
     knowledgePointId: 'the-negative-branch-returns-the-positive-number',
     kind: 'evaluate',
-    prompt:
-      'Evaluate |x|/x at x = −12. The answer is 1 or −1 and nothing else, whatever x is — so the '
-      + 'question is which, and that is the question of whether the bars changed the number.',
+    wordProblem: true,
+    prompt: 'x is −12. What is |x| divided by x?',
     given: 'abs(x)/x',
-    variables: [{ name: 'x', assumptions: { integer: true } }],
     at: { x: '-12' },
+    variables: letters('x'),
     reference: '-1',
+    debrief: '12 / (−12) = −1. Every negative number gives −1, and every positive number gives 1.',
   },
   {
     id: 'abs-gap-size-1',
     knowledgePointId: 'the-negative-branch-returns-the-positive-number',
     kind: 'evaluate',
-    prompt:
-      'Evaluate |x| − x at x = −7. Anybody who thinks |x| and x are the same number here will '
-      + 'write 0; the right answer says how far apart they really are.',
+    wordProblem: true,
+    prompt: 'x is −7. What is |x| − x?',
     given: 'abs(x) - x',
-    variables: [{ name: 'x', assumptions: { integer: true } }],
     at: { x: '-7' },
+    variables: letters('x'),
     reference: '14',
+    debrief: '7 − (−7) = 7 + 7 = 14. If you got 0, you took away 7 and not −7.',
+  },
+  {
+    id: 'abs-negative-branch-2',
+    knowledgePointId: 'the-negative-branch-returns-the-positive-number',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'x is −9. What is −|x|?',
+    given: '0 - abs(x)',
+    at: { x: '-9' },
+    variables: letters('x'),
+    reference: '-9',
+    debrief: '|x| is 9, and the minus sign is outside the bars, so the answer is −9.',
   },
   {
     id: 'abs-distance-between-1',
     knowledgePointId: 'the-bars-measure-a-gap-either-way-round',
     kind: 'evaluate',
-    prompt:
-      'Evaluate |a − b| at a = −9 and b = 6. The two numbers are on opposite sides of zero, so '
-      + 'the gap between them is not the difference of their sizes — and subtracting the other '
-      + 'way round must give the same answer.',
+    wordProblem: true,
+    prompt: 'How far apart are −9 and 6 on the number line?',
     given: 'abs(a - b)',
-    variables: [
-      { name: 'a', assumptions: { integer: true } },
-      { name: 'b', assumptions: { integer: true } },
-    ],
     at: { a: '-9', b: '6' },
+    variables: letters('ab'),
     reference: '15',
+    debrief: '|−9 − 6| = |−15| = 15. If you got 3, you left out the minus sign on the 9.',
+  },
+  {
+    id: 'abs-distance-between-2',
+    knowledgePointId: 'the-bars-measure-a-gap-either-way-round',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'A submarine is at −120 metres and a diver is at −35 metres. How many metres apart are their depths?',
+    given: 'abs(a - b)',
+    at: { a: '-120', b: '-35' },
+    variables: letters('ab'),
+    reference: '85',
+    debrief: '|−120 − (−35)| = |−85| = 85. Both are below the surface, so the distances do not add.',
+  },
+  {
+    id: 'abs-distance-between-3',
+    knowledgePointId: 'the-bars-measure-a-gap-either-way-round',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'Two numbers are 8 away from 3 on the number line. What is the smaller one?',
+    given: 'a - b',
+    at: { a: '3', b: '8' },
+    variables: letters('ab'),
+    reference: '-5',
+    debrief: '8 to the left of 3 is −5. The other number is 11.',
   },
   {
     id: 'divides-exactly-1',
@@ -5657,337 +5642,221 @@ export const TASKS: PracticeTask[] = [
     reference: '-9',
     at: { x: '-3' },
   },
-
-  // ── expressions-and-equations: linear-equations ─────────────────────────
-  //
-  // SIX SOLVE TASKS EXPRESSED AS `evaluate`, AND WHAT MAKES THAT HONEST.
-  //
-  // There is no `solve` kind and these do not pretend to be one. A solution is
-  // in general a SET — none, one, or infinitely many — and no `evaluate` target
-  // expresses a set. What these four ask for is the NUMBER the method produces:
-  // `given` carries the expression the unknown is left equal to once the
-  // operations have been undone, and `prompt` carries the equation. The learner
-  // does the solving and submits a number that is ruled exactly.
-  //
-  // `solve-exponential-1` is the precedent and types.ts argues it at length.
-  // The one-variable linear case is where the shape is SAFEST: with a non-zero
-  // coefficient there is exactly one solution, so the set and the value
-  // coincide and nothing is being quietly rounded off.
-  //
-  // THIS COMMENT WENT ON TO SAY THAT `systems-of-linear-equations` "STILL
-  // CANNOT" BE AUTHORED, and that clause is gone because it was wrong; the
-  // seven tasks for it are below. The reasoning offered was that a system
-  // "answers with a point, a line, or nothing, and that distinction is the
-  // whole content of it". The distinction is PART of the content and the
-  // conclusion did not follow: a point is two values and costs two tasks, and
-  // the distinction between the other two outcomes is decided by a number the
-  // elimination hands you. ontology-algebra.ts argues both at length and
-  // reproduces the refusal rather than deleting it. Corrected here rather than
-  // silently dropped because a comment in a data file is where the next author
-  // looks for what has already been ruled out.
-  //
-  // THE FIRST TWO ARE A PAIR SPLIT ON THE SIGN OF b, which is why their
-  // `given`s differ by one character. `solve-linear-one-sided-1` is ax − b = c
-  // and undoing the subtraction ADDS, so its solution is (c + b)/a;
-  // `solve-linear-non-integer-1` is ax + b = c and undoes the other way. A
-  // learner who has memorised one shape rather than the move gets exactly one
-  // of the two right, which is the only way this build can see the difference.
-  //
-  // `solve-linear-non-integer-1` answers 7/4 ON PURPOSE, for the reason
-  // `solve-exponential-1` answers 3/2: an integer answer can be reached by
-  // trying numbers, so the division step is only load-bearing when the answer
-  // is not one.
-  //
-  // THE SECOND PAIR IS THE SAME EQUATION CLEARED FROM OPPOSITE SIDES, and the
-  // pairing is the point rather than repetition. `(d - b)/(a - c)` is what
-  // subtracting the smaller term in the unknown leaves; `(b - d)/(c - a)` is
-  // what subtracting the larger one leaves, and it divides by a negative. Both
-  // evaluate to 5 at the same inputs. A single task could not have asked
-  // whether the answer depends on the choice, which is the knowledge point.
-  //
-  // THE LAST PAIR IS THE ONE PLACE A SOLUTION SET IS SAYABLE HERE, and it is
-  // sayable because one number is a value. Multiplying 2x − 6 = 0 through by
-  // x − 1 is not invertible, and the two tasks are the two halves of the
-  // evidence: x = 1 sends the multiplied left side to 0, so it solves the new
-  // equation, and sends the original left side to −4, so it does not solve the
-  // old one. Neither task alone shows anything — the first is "a product with a
-  // zero factor is zero" and the second is arithmetic. Read together they are
-  // the solution set having changed, which is as close to the degenerate cases
-  // as this build can get. ontology-algebra.ts says what stays out and why.
   {
     id: 'solve-linear-one-sided-1',
     knowledgePointId: 'undo-the-operations-in-reverse-order',
     kind: 'evaluate',
-    prompt:
-      'Solve 3x − 7 = 11. Undo the operations in the reverse of the order they were applied: '
-      + 'the subtraction went on last, so it comes off first, and the multiplication by 3 comes '
-      + 'off second. Submit the number x has to be.',
-    given: '(c + b)/a',
-    variables: REAL_ABC,
-    // The equation is ax − b = c, so undoing the subtraction ADDS b:
-    // x = (11 + 7)/3 = 18/3 = 6. Checking against the equation itself,
-    // 3·6 − 7 = 18 − 7 = 11.
+    wordProblem: true,
+    prompt: 'Solve 4x + 9 = 33. What is x?',
+    given: '(c - b)/a',
+    at: { a: '4', b: '9', c: '33' },
+    variables: letters('abc'),
     reference: '6',
-    at: { a: '3', b: '7', c: '11' },
+    debrief: 'Take away 9: 4x = 24. Divide by 4: x = 6.',
   },
   {
     id: 'solve-linear-non-integer-1',
     knowledgePointId: 'undo-the-operations-in-reverse-order',
     kind: 'evaluate',
-    prompt:
-      'Solve 4x + 5 = 12. This one adds rather than subtracts, so the first step off is a '
-      + 'subtraction — and the answer is not a whole number, which is the point: no amount of '
-      + 'trying values gets there, only the division does.',
+    wordProblem: true,
+    prompt: 'Solve 4x + 5 = 12. What is x?',
     given: '(c - b)/a',
-    variables: REAL_ABC,
-    // ax + b = c, so x = (12 − 5)/4 = 7/4. Checking, 4·(7/4) + 5 = 7 + 5 = 12.
-    // Not an integer deliberately — see the note above.
-    reference: '7/4',
     at: { a: '4', b: '5', c: '12' },
+    variables: letters('abc'),
+    reference: '7/4',
+    debrief: '4x = 7, so x = 7/4. An answer does not have to be a whole number.',
+  },
+  {
+    id: 'solve-linear-one-sided-2',
+    knowledgePointId: 'undo-the-operations-in-reverse-order',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'Solve x/3 − 2 = 5. What is x?',
+    given: '(c + b)*a',
+    at: { a: '3', b: '2', c: '5' },
+    variables: letters('abc'),
+    reference: '21',
+    debrief: 'Add 2: x/3 = 7. Multiply by 3: x = 21. If you got 17, you multiplied 5 by 3 before adding the 2.',
   },
   {
     id: 'collect-unknown-both-sides-1',
     knowledgePointId: 'the-unknown-on-both-sides-is-collected-first',
     kind: 'evaluate',
-    prompt:
-      'Solve 5x + 4 = 2x + 19. Nothing can be undone while x stands on both sides, so subtract '
-      + '2x from both sides first — the same move as subtracting a number, since 2x names one — '
-      + 'and then finish as a one-sided equation.',
+    wordProblem: true,
+    prompt: 'Solve 7x − 3 = 4x + 18. What is x?',
     given: '(d - b)/(a - c)',
-    variables: REAL_ABCD,
-    // ax + b = cx + d, so x = (d − b)/(a − c) = (19 − 4)/(5 − 2) = 15/3 = 5.
-    // Checking against the equation: 5·5 + 4 = 29 and 2·5 + 19 = 29.
-    reference: '5',
-    at: { a: '5', b: '4', c: '2', d: '19' },
+    at: { a: '7', b: '-3', c: '4', d: '18' },
+    variables: letters('abcd'),
+    reference: '7',
+    debrief: 'Take away 4x: 3x − 3 = 18. Add 3: 3x = 21, so x = 7.',
   },
   {
     id: 'collect-from-the-other-side-1',
     knowledgePointId: 'the-unknown-on-both-sides-is-collected-first',
     kind: 'evaluate',
-    prompt:
-      'The same equation, 5x + 4 = 2x + 19, cleared the other way: subtract 5x from both sides '
-      + 'instead of 2x. The last step is a division by a negative number. Submit the solution, '
-      + 'and note whether it is the one the other route gave.',
+    wordProblem: true,
+    prompt: 'Solve 2x + 9 = 6x − 11. What is x?',
     given: '(b - d)/(c - a)',
-    variables: REAL_ABCD,
-    // Clearing the larger term instead leaves b − d = (c − a)x, so
-    // x = (4 − 19)/(2 − 5) = (−15)/(−3) = 5. The same number as
-    // `collect-unknown-both-sides-1`, from a different expression at the same
-    // inputs — which is the knowledge point's fourth subgoal as a ruling.
+    at: { a: '2', b: '9', c: '6', d: '-11' },
+    variables: letters('abcd'),
     reference: '5',
-    at: { a: '5', b: '4', c: '2', d: '19' },
+    debrief: 'Take away 2x: 9 = 4x − 11. Add 11: 20 = 4x, so x = 5.',
+  },
+  {
+    id: 'collect-unknown-both-sides-2',
+    knowledgePointId: 'the-unknown-on-both-sides-is-collected-first',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'Solve 3(x + 4) = 5x − 2. What is x?',
+    given: '(a*b + d)/(c - a)',
+    at: { a: '3', b: '4', c: '5', d: '2' },
+    variables: letters('abcd'),
+    reference: '7',
+    debrief: 'Multiply out: 3x + 12 = 5x − 2. Then 14 = 2x, so x = 7. If you got 3, you multiplied the x by 3 but not the 4.',
   },
   {
     id: 'gained-solution-satisfies-the-new-equation-1',
     knowledgePointId: 'a-non-invertible-step-changes-the-solutions',
     kind: 'evaluate',
-    prompt:
-      '2x − 6 = 0 was multiplied through by x − 1, giving (x − 1)(2x − 6) = 0. Evaluate the left '
-      + 'side of that new equation at x = 1. A left side of 0 means 1 satisfies it.',
-    given: '(x - 1)*(2*x - 6)',
-    variables: REAL_X,
-    // (1 − 1)(2·1 − 6) = 0 · (−4) = 0. So x = 1 solves the multiplied equation.
-    // Half of a pair; the other half shows it does not solve the original.
-    reference: '0',
-    at: { x: '1' },
+    wordProblem: true,
+    prompt: 'The equation 2x − 6 = 0 has the answer 3. Multiply both sides by x − 1, and the new equation has two answers. One is 3. What is the other?',
+    given: 'a',
+    at: { a: '1' },
+    variables: letters('a'),
+    reference: '1',
+    debrief: 'When x is 1, x − 1 is 0, so the left side is 0 as well. But 2 × 1 − 6 = −4, so 1 does not work in the equation you started with.',
   },
   {
     id: 'gained-solution-fails-the-original-1',
     knowledgePointId: 'a-non-invertible-step-changes-the-solutions',
     kind: 'evaluate',
-    prompt:
-      'Now the same x = 1 in the equation that was multiplied, 2x − 6 = 0. Evaluate its left '
-      + 'side. Anything other than 0 means 1 does not satisfy this one — so the step that '
-      + 'produced it changed which numbers are solutions rather than rearranging the equation.',
-    given: '2*x - 6',
-    variables: REAL_X,
-    // 2·1 − 6 = −4, which is not 0. Paired with the task above: one number,
-    // satisfying the multiplied equation and failing the original, is the
-    // solution the non-invertible step created.
-    reference: '-4',
-    at: { x: '1' },
+    wordProblem: true,
+    prompt: 'x × x = 5x is true for two values of x. If you divide both sides by x, you find only one of them. Which one do you lose?',
+    given: 'a',
+    at: { a: '0' },
+    variables: letters('a'),
+    reference: '0',
+    debrief: 'Dividing gives x = 5. But 0 × 0 = 5 × 0 is true too. You cannot divide by x when x is 0, so that answer disappears.',
   },
-
-  // ── expressions-and-equations: systems-of-linear-equations ──────────────
-  //
-  // SEVEN MORE `evaluate` TASKS, AND THE THREE SHAPES THEY TAKE ARE THE THREE
-  // THINGS `evaluate` CAN DO FOR AN ANSWER THAT IS NOT ONE NUMBER.
-  //
-  // Every `given` here is the method carried out ON THE LETTERS, which is the
-  // property that makes a solve expressible as an `evaluate` honest rather
-  // than a dodge. Eliminating y from ax + by = c and dx + ey = f — multiply
-  // the first by e, the second by b, subtract — leaves (ae − bd)x = ce − bf,
-  // so `(c*e - b*f)/(a*e - b*d)` is the learner's own elimination written down
-  // once in general. It is not a formula quoted at them: the prompt carries
-  // the system in numbers and nothing in the task data carries the formula to
-  // them. Same for the substitution task, whose `given` is what putting
-  // ax + b in for y leaves.
-  //
-  // A POINT COSTS TWO TASKS, which is the first shape. The first two ask for
-  // the x and the y of 2x + 3y = 12 with 5x − y = 13, and the pairing is the
-  // point rather than repetition — a solution here is a PAIR, `evaluate`
-  // takes one value, and a learner who produced only one coordinate has not
-  // solved the system. `gained-solution-*` above is the same device for a
-  // different reason, so the shape is established in this file.
-  //
-  // THE SECOND SHAPE IS TWO ROUTES AT ONE SYSTEM. `solve-system-by-
-  // substitution-1` and `solve-system-same-point-by-elimination-1` are
-  // y = 2x − 1 with 3x + 2y = 12, once by substitution and once with the first
-  // equation rewritten as 2x − y = 1 and eliminated. Their `given`s are
-  // different expressions and their `at`s are different parameterisations of
-  // one system, and both reach 2. That is the knowledge point's fourth subgoal
-  // as a ruling, and it is the same device as `collect-unknown-both-sides-1`
-  // against `collect-from-the-other-side-1` one concept down — where the two
-  // `given`s differed and the inputs did not. Here both differ, because the
-  // two methods do not even agree on how many coefficients the system has.
-  //
-  // THE THIRD SHAPE IS THE ONE THAT ANSWERS THE SOLUTION-SET REFUSAL, and it
-  // is a pair differing in ONE INPUT. `inconsistent-system-leftover-1` and
-  // `dependent-system-leftover-1` share the expression `a*b - c` and the first
-  // two inputs, and differ in the third: 2 · 7 − 11 = 3 against 2 · 7 − 14 = 0.
-  // Both are the number the elimination leaves when doubling 2x + 3y = 7 and
-  // subtracting the other equation kills both letters at once. 3 means 0 = 3,
-  // so no pair satisfies both; 0 means 0 = 0, so every pair on the line does.
-  // Neither task asks HOW MANY solutions there are — that is a classification
-  // and no verifiable kind returns one. Each asks for the number that decides
-  // it, which is a value, and which the learner can only get by doing the
-  // elimination.
-  //
-  // `dependent-system-pick-a-y-1` IS THE THIRD IN THAT GROUP AND THE ONLY ONE
-  // THAT EVIDENCES "INFINITELY MANY" RATHER THAN "NOT NONE". A leftover of 0
-  // says the second equation added no condition; it takes an actual pair to
-  // show the solutions are there to be had. So that task fixes y = 2 and asks
-  // for the x beside it, and the answer is 1/2 — deliberately not an integer,
-  // for the reason `solve-linear-non-integer-1` answers 7/4: a whole number
-  // can be reached by trying values, and the line is not a list of lattice
-  // points. It also uses a different y from the worked example's 3, so the two
-  // together show two solutions rather than one twice.
-  //
-  // All seven are exact rational arithmetic on whole numbers, so this subject
-  // still rules with no worker configured — which matters more here than
-  // elsewhere, because it sits directly above the arithmetic on the entry
-  // route and a worker outage must not wall off the way in.
+  {
+    id: 'gained-solution-satisfies-the-new-equation-2',
+    knowledgePointId: 'a-non-invertible-step-changes-the-solutions',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'Solve 10/(x + 1) = 2. What is x? Check that it works.',
+    given: 'a/b - c',
+    at: { a: '10', b: '2', c: '1' },
+    variables: letters('abc'),
+    reference: '4',
+    debrief: 'Multiply by x + 1: 10 = 2x + 2, so x = 4. Check: 10/5 = 2. The bottom is not 0, so it works.',
+  },
   {
     id: 'solve-system-eliminate-for-x-1',
     knowledgePointId: 'eliminate-a-letter-by-combining-the-equations',
     kind: 'evaluate',
-    prompt:
-      'Solve 2x + 3y = 12 and 5x − y = 13, and submit the value of x. Multiply the second '
-      + 'equation by 3 so that the y terms become +3y and −3y, add the two equations to remove '
-      + 'y altogether, and divide. The y is asked for separately, because a solution here is a '
-      + 'pair and each coordinate is its own answer.',
-    given: '(c*e - b*f)/(a*e - b*d)',
-    variables: REAL_ABCDEF,
-    // The system is ax + by = c with dx + ey = f, so eliminating y leaves
-    // (ae − bd)x = ce − bf. At a=2, b=3, c=12, d=5, e=−1, f=13:
-    // ae − bd = −2 − 15 = −17 and ce − bf = −12 − 39 = −51, so x = 3.
-    // Against the equations themselves: 2·3 + 3·2 = 12 and 5·3 − 2 = 13.
-    reference: '3',
-    at: { a: '2', b: '3', c: '12', d: '5', e: '-1', f: '13' },
+    wordProblem: true,
+    prompt: 'x + y = 11 and x − y = 3. What is x?',
+    given: '(a + b)/2',
+    at: { a: '11', b: '3' },
+    variables: letters('ab'),
+    reference: '7',
+    debrief: 'Add them: 2x = 14, so x = 7. Then y = 4.',
   },
   {
     id: 'solve-system-eliminate-for-y-1',
     knowledgePointId: 'eliminate-a-letter-by-combining-the-equations',
     kind: 'evaluate',
-    prompt:
-      'The other coordinate of the same system, 2x + 3y = 12 and 5x − y = 13. Submit the value '
-      + 'of y — either by putting your x into one equation and checking the pair in the other, '
-      + 'or by eliminating x instead. The two coordinates together are the solution; one of them '
-      + 'is half of it.',
-    given: '(a*f - c*d)/(a*e - b*d)',
-    variables: REAL_ABCDEF,
-    // Eliminating x instead leaves (ae − bd)y = af − cd. At the same inputs
-    // af − cd = 26 − 60 = −34 over −17, so y = 2 — which is also what putting
-    // x = 3 into 5x − y = 13 gives. Same denominator as the task above, which
-    // is the point of the third knowledge point.
+    wordProblem: true,
+    prompt: '2x + 3y = 12 and 5x − y = 13. What is y?',
+    given: '(a*f - c*d)/(a*h - b*d)',
+    at: { a: '2', b: '3', c: '12', d: '5', h: '-1', f: '13' },
+    variables: letters('abcdhf'),
     reference: '2',
-    at: { a: '2', b: '3', c: '12', d: '5', e: '-1', f: '13' },
+    debrief: 'Three times the second is 15x − 3y = 39. Add the first: 17x = 51, so x = 3. Then 6 + 3y = 12 gives y = 2. If you got 3, that is x.',
+  },
+  {
+    id: 'solve-system-eliminate-for-x-2',
+    knowledgePointId: 'eliminate-a-letter-by-combining-the-equations',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'Adult tickets cost £8 and child tickets cost £5. A group of 10 people paid £62. How many adults were there?',
+    given: '(t - c*n)/(a - c)',
+    at: { t: '62', c: '5', n: '10', a: '8' },
+    variables: letters('tcna'),
+    reference: '4',
+    debrief: 'x + y = 10 and 8x + 5y = 62. Five times the first is 5x + 5y = 50. Subtract: 3x = 12, so 4 adults.',
   },
   {
     id: 'solve-system-by-substitution-1',
     knowledgePointId: 'substitution-reduces-the-system-to-one-equation',
     kind: 'evaluate',
-    prompt:
-      'Solve y = 2x − 1 and 3x + 2y = 12 by substitution, and submit the value of x. The first '
-      + 'equation already names y, so put 2x − 1 in for it — brackets included, since y stands '
-      + 'for one whole number — and what is left is one equation in one unknown.',
-    given: '(e - d*b)/(c + d*a)',
-    variables: REAL_ABCDE,
-    // The system is y = ax + b with cx + dy = e. Substituting gives
-    // cx + d(ax + b) = e, so (c + da)x = e − db. At a=2, b=−1, c=3, d=2, e=12:
-    // (12 + 2)/(3 + 4) = 14/7 = 2. Against the equations: y = 2·2 − 1 = 3 and
-    // 3·2 + 2·3 = 12.
+    wordProblem: true,
+    prompt: 'y = 2x − 1 and 3x + 2y = 12. What is x?',
+    given: '(t - d*b)/(c + d*a)',
+    at: { a: '2', b: '-1', c: '3', d: '2', t: '12' },
+    variables: letters('abcdt'),
     reference: '2',
-    at: { a: '2', b: '-1', c: '3', d: '2', e: '12' },
+    debrief: '3x + 2(2x − 1) = 12, so 7x − 2 = 12, 7x = 14 and x = 2.',
   },
   {
     id: 'solve-system-same-point-by-elimination-1',
     knowledgePointId: 'substitution-reduces-the-system-to-one-equation',
     kind: 'evaluate',
-    prompt:
-      'The same system by the other route. Rewrite y = 2x − 1 as 2x − y = 1, then eliminate: '
-      + 'double it so the y terms become −2y and +2y, add 3x + 2y = 12, and divide. Submit the '
-      + 'value of x, and note whether it is the one substitution gave.',
-    given: '(c*e - b*f)/(a*e - b*d)',
-    variables: REAL_ABCDEF,
-    // Now in the ax + by = c, dx + ey = f shape: a=2, b=−1, c=1, d=3, e=2,
-    // f=12. ae − bd = 4 + 3 = 7 and ce − bf = 2 + 12 = 14, so x = 2 — the same
-    // number as `solve-system-by-substitution-1` from a different expression at
-    // different inputs, which is that knowledge point's fourth subgoal.
-    reference: '2',
-    at: { a: '2', b: '-1', c: '1', d: '3', e: '2', f: '12' },
+    wordProblem: true,
+    prompt: 'y = x + 3 and 2x + y = 18. What is y?',
+    given: '(t - b)/c + b',
+    at: { t: '18', b: '3', c: '3' },
+    variables: letters('tbc'),
+    reference: '8',
+    debrief: '2x + x + 3 = 18, so 3x = 15 and x = 5. Then y = 5 + 3 = 8. If you got 5, that is x.',
+  },
+  {
+    id: 'solve-system-by-substitution-2',
+    knowledgePointId: 'substitution-reduces-the-system-to-one-equation',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'A rectangle is 3 cm longer than it is wide. Its perimeter is 34 cm. How many centimetres wide is it?',
+    given: '(t/2 - b)/2',
+    at: { t: '34', b: '3' },
+    variables: letters('tb'),
+    reference: '7',
+    debrief: 'Length = width + 3, and two of each make 34, so one of each makes 17. 2 × width + 3 = 17, so the width is 7.',
   },
   {
     id: 'inconsistent-system-leftover-1',
     knowledgePointId: 'when-both-letters-cancel-the-leftover-decides',
     kind: 'evaluate',
-    prompt:
-      '2x + 3y = 7 and 4x + 6y = 11. Double the first equation and subtract the second. Both '
-      + 'the x terms and the y terms cancel, so the left side is 0 for every pair of numbers — '
-      + 'submit the number left on the right. Anything other than 0 means no pair satisfies both '
-      + 'equations, because 0 cannot equal it.',
-    given: 'a*b - c',
-    variables: REAL_ABC,
-    // a is the multiplier, b the first equation's right side, c the second's.
-    // Doubling 2x + 3y = 7 gives 4x + 6y = 14, and 2·7 − 11 = 3, so the
-    // elimination ends at 0 = 3. The left sides are identical after doubling,
-    // which is why both letters go at once.
-    reference: '3',
-    at: { a: '2', b: '7', c: '11' },
+    wordProblem: true,
+    prompt: 'x + 2y = 5 and 3x + 6y = c have no answer, unless c is one particular number. Which number?',
+    given: 'a*b',
+    at: { a: '3', b: '5' },
+    variables: letters('ab'),
+    reference: '15',
+    debrief: 'Three times the first is 3x + 6y = 15. If c is 15 the equations agree, and there are endless answers.',
   },
   {
     id: 'dependent-system-leftover-1',
     knowledgePointId: 'when-both-letters-cancel-the-leftover-decides',
     kind: 'evaluate',
-    prompt:
-      'The same move on 2x + 3y = 7 and 4x + 6y = 14 — one number changed. Double the first and '
-      + 'subtract the second, and submit what is left on the right. A leftover of 0 says the '
-      + 'second equation repeated the first and added no condition at all.',
-    given: 'a*b - c',
-    variables: REAL_ABC,
-    // Same expression and same first two inputs as the task above, one input
-    // different: 2·7 − 14 = 0, so the elimination ends at 0 = 0, true for every
-    // pair. The pair of tasks is the two degenerate outcomes side by side, and
-    // it is as close as `evaluate` gets to a solution set — see the group note.
-    reference: '0',
-    at: { a: '2', b: '7', c: '14' },
+    wordProblem: true,
+    prompt: '2x + y = 3 and 6x + ky = 10 have an answer for every value of k except one. Which one?',
+    given: 'a*b',
+    at: { a: '3', b: '1' },
+    variables: letters('ab'),
+    reference: '3',
+    debrief: 'Three times the first is 6x + 3y = 9. If k is 3, the left sides match but 9 is not 10, so there is no answer.',
   },
   {
     id: 'dependent-system-pick-a-y-1',
     knowledgePointId: 'when-both-letters-cancel-the-leftover-decides',
     kind: 'evaluate',
-    prompt:
-      'A leftover of 0 says there is no condition left to narrow 2x + 3y = 7, so pick a y and '
-      + 'there will be an x beside it. Take y = 2 and submit that x. It is not a whole number, '
-      + 'which is the point: the solutions are every point on a line, not a list of the tidy ones.',
+    wordProblem: true,
+    prompt: '2x + 3y = 7 and 4x + 6y = 14 have endless answers. In the one where y is 2, what is x?',
     given: '(c - b*d)/a',
-    variables: REAL_ABCD,
-    // 2x + 3y = 7 solved for x with y = d: x = (c − bd)/a = (7 − 6)/2 = 1/2.
-    // Checking in both equations: 2(1/2) + 3·2 = 7 and 4(1/2) + 6·2 = 14, so
-    // (1/2, 2) satisfies the whole system. A different y from the worked
-    // example's 3, which gives (−1, 3), so the two exhibit two solutions.
-    reference: '1/2',
     at: { a: '2', b: '3', c: '7', d: '2' },
+    variables: letters('abcd'),
+    reference: '1/2',
+    debrief: '2x + 6 = 7, so 2x = 1 and x = 1/2.',
   },
 
   // ── expressions-and-equations: gaussian-elimination ────────────────────
@@ -13505,281 +13374,113 @@ export const TASKS: PracticeTask[] = [
     reference: '2',
     at: { n: '4', r: '14' },
   },
-
-  // ── arithmetic-foundations, thirty-ninth promotion: division-algorithm
-  //
-  // Nine tasks, three on each point, and all nine are `evaluate` settled by
-  // exact integer arithmetic with no worker — the same single-kind list `sets`
-  // shipped one promotion ago, and for once without the apology that went with
-  // it. That block had to record that a set cannot be asked for and that its
-  // numbers were sizes standing in for members. Nothing stands in for anything
-  // here. The theorem's own content IS two whole numbers.
-  //
-  // THE ENCODING IS THE THEOREM'S OWN FORMULA. a = bq + r rearranges to
-  // r = a - bq, which is `n - p*k`, and six of the nine tasks are that one
-  // expression at six substitutions:
-  //
-  //     ( 2026,  7,  289) ->  3   the remainder
-  //     ( 2026,  7,  288) -> 10   a quotient one too small: 10 is not < 7
-  //     (-2026,  7, -289) -> -3   the remainder the sign suggests: not >= 0
-  //     (-2026,  7, -290) ->  4   the remainder a negative dividend really has
-  //     ( 2026,  9,  225) ->  1   which of NINE forms 2026 has
-  //     (   10,  9,    1) ->  1   its digit sum's form, which must agree
-  //
-  // The other three are the moves that formula cannot make: `p*k + r` puts the
-  // dividend back together, `p - r` gets the remainder of -a from the remainder
-  // of a, and `p - c` counts the forms an incomplete case split missed.
-  //
-  // SIX USES OF ONE EXPRESSION IS FURTHER THAN ANY SUBJECT HAS CARRIED ONE —
-  // `sets` managed three — AND THE DEFENCE IS NOT "IT IS THE SAME MOVE". It is
-  // that the expression is the concept. Asking it six times is asking what the
-  // theorem claims six times, and each answer is a different fact about it: two
-  // are admissible remainders, two are leftovers that FAIL the window from
-  // opposite sides, and two are the same residue reached by two routes. A
-  // learner who answers all six has evaluated r = a - bq at a negative dividend,
-  // at a wrong quotient, at two divisors and at a digit sum.
-  //
-  // TWO TASKS EXIST TO PRODUCE A NUMBER THAT IS WRONG, which is this concept's
-  // one piece of luck and the reason it does not need `counterexample`. That
-  // kind would be the natural way to ask "show me a pair the theorem does not
-  // name", and it needs a checker that tests a produced object against a claim,
-  // which this build declares verifiable and ships nowhere. Here the refutation
-  // is itself a number: 10 is a true leftover that is too big, -3 is a true
-  // leftover that is negative, and both are `evaluate`-gradable. The prompts say
-  // plainly that a correct answer to the task is an inadmissible answer to the
-  // division, because a learner who is not told that will read a green tick as
-  // "so 288 was the quotient after all".
-  //
-  // THE RESERVED SUBSTITUTION IS NAMED IN DIVIDEND_DIVISOR_QUOTIENT'S COMMENT
-  // and is worth repeating at the call site: (2027, 3, 675) -> 2 already exists
-  // in the `proof-techniques` block, which imported this concept's fact as a
-  // single instance because the general form was unwritten. The general form is
-  // written now and may not re-ask the instance.
-  //
-  // NO `domainConditions` ON ANY OF THE NINE. Every expression is a sum, a
-  // difference or a product of integers; nothing divides by a symbol, so there
-  // is no value of a declared variable at which anything is undefined. The
-  // divisor appears only as a multiplicand.
   {
     id: 'the-remainder-is-what-the-whole-bs-leave-1',
     knowledgePointId: 'the-window-on-the-remainder-is-what-makes-the-pair-unique',
     kind: 'evaluate',
-    prompt:
-      '289 whole 7s fit inside 2026 and a 290th does not: 7·289 = 2023 and 7·290 = 2030, which '
-      + 'is already past 2026. The remainder is whatever the 289 sevens left behind, which is '
-      + 'a − bq. Evaluate n - p*k at n = 2026, p = 7, k = 289. Then check your answer against '
-      + 'the condition the theorem attaches: it has to be at least 0 and strictly less than 7, '
-      + 'and if it were not, the quotient would be the thing that was wrong.',
+    wordProblem: true,
+    prompt: 'What is the remainder when 250 is divided by 12?',
     given: 'n - p*k',
-    variables: DIVIDEND_DIVISOR_QUOTIENT,
-    // 2026 − 2023 = 3, and 0 ≤ 3 < 7.
-    //
-    // THE DIVIDEND IS 2026 IN FIVE OF THE NINE TASKS, which is the discipline
-    // the `sets` block states: a learner meets one number across the whole
-    // concept rather than a fresh pair per question, so the three points are
-    // visibly about the same object seen three ways. It is divided by 7 here and
-    // in the next point, by 9 in the third, and negated in between.
-    reference: '3',
-    at: { n: '2026', p: '7', k: '289' },
+    at: { n: '250', p: '12', k: '20' },
+    variables: letters('npk'),
+    reference: '10',
+    debrief: '12 × 20 = 240, and 250 − 240 = 10.',
   },
   {
     id: 'a-quotient-one-too-small-leaves-too-much-1',
     knowledgePointId: 'the-window-on-the-remainder-is-what-makes-the-pair-unique',
     kind: 'evaluate',
-    prompt:
-      'Now take the quotient to be 288 instead of 289. The equation a = bq + r can still be '
-      + 'satisfied — some leftover will always make it true, which is exactly why the equation '
-      + 'alone names nothing. Evaluate n - p*k at n = 2026, p = 7, k = 288.',
-    // THE SECOND-PERSON VERDICT WAS IN THE PROMPT AND WAS READ BEFORE THE
-    // ANSWER. "Your answer is CORRECT as an answer to this task and
-    // INADMISSIBLE as a remainder" is the right sentence and it was in the
-    // wrong place: it reads as though the engine has already seen a submission,
-    // and it tells the learner what to conclude before they have concluded
-    // anything. Same text, moved to where there is an answer for it to be about.
-    debrief:
-      'That is CORRECT as an answer to this task and INADMISSIBLE as a remainder: it is not less '
-      + 'than 7, so a whole 7 is still sitting inside it and 288 was not the quotient. Taking '
-      + 'that 7 across moves the quotient up by one and the leftover down by seven, which is why '
-      + 'this answer and the previous task\'s differ by exactly 7 and not by anything else.',
-    given: 'n - p*k',
-    variables: DIVIDEND_DIVISOR_QUOTIENT,
-    // 2026 − 2016 = 10, and 10 ≥ 7, so the pair (288, 10) fails the window.
-    //
-    // 10 − 3 = 7 IS THE WHOLE LESSON AND IS WHY 288 WAS CHOSEN OVER 280. A
-    // quotient further out would make the leftover obviously absurd and teach
-    // nothing; one step out makes the two pairs look like alternatives, and the
-    // difference of exactly one divisor is what shows they are the same division
-    // with one 7 on the wrong side of the plus sign.
-    reference: '10',
-    at: { n: '2026', p: '7', k: '288' },
+    wordProblem: true,
+    prompt: '143 people are going on a trip in minibuses that seat 12. How many minibuses do they need?',
+    given: '(n - r)/p + 1',
+    at: { n: '143', r: '11', p: '12' },
+    variables: letters('nrp'),
+    reference: '12',
+    debrief: '143 = 12 × 11 + 11. Eleven full minibuses leave 11 people behind, so they need one more: 12.',
   },
   {
     id: 'division-reassembles-the-dividend-1',
     knowledgePointId: 'the-window-on-the-remainder-is-what-makes-the-pair-unique',
     kind: 'evaluate',
-    prompt:
-      'A division is finished when the pair puts the original number back. You have q = 289 and '
-      + 'r = 3 for dividing by 7. Evaluate p*k + r at p = 7, k = 289, r = 3 and confirm you get '
-      + 'the number you started from. This is the check worth doing every time, and it catches '
-      + 'the commonest clerical error in long division without needing to re-do any of it: a '
-      + 'quotient and a remainder written the wrong way round give 7·3 + 289 = 310, which is not '
-      + '2026 and says so immediately.',
+    wordProblem: true,
+    prompt: 'You divide a number by 9 and get 14 with remainder 5. What was the number?',
     given: 'p*k + r',
-    variables: DIVISOR_QUOTIENT_REMAINDER,
-    // 7 · 289 + 3 = 2023 + 3 = 2026.
-    //
-    // THE ONE TASK IN THE CONCEPT THAT RUNS THE DIVISION BACKWARDS, and the
-    // reason `division-algorithm => divisibility` is declined in
-    // ontology-arithmetic.ts: answering this is a multiplication and an
-    // addition, and no divisibility question is asked anywhere in it. An
-    // `encompasses` edge that claimed otherwise would be measured against a task
-    // that refutes it.
-    reference: '2026',
-    at: { p: '7', k: '289', r: '3' },
+    at: { p: '9', k: '14', r: '5' },
+    variables: letters('pkr'),
+    reference: '131',
+    debrief: '9 × 14 + 5 = 126 + 5 = 131.',
   },
   {
     id: 'the-negated-remainder-is-not-a-remainder-1',
     knowledgePointId: 'a-negative-dividend-still-leaves-a-non-negative-remainder',
     kind: 'evaluate',
-    prompt:
-      'Dividing 2026 by 7 gave 289 and 3. The instinct for −2026 is to negate both and answer '
-      + '−289 remainder −3, so test it: evaluate n - p*k at n = -2026, p = 7, k = -289. Your '
-      + 'answer is again correct as arithmetic — 7·(−289) = −2023 and −2023 plus your answer is '
-      + '−2026 — and again inadmissible as a remainder, this time for failing the OTHER side of '
-      + 'the window: a remainder is never negative. The condition is 0 ≤ r < 7, and both halves '
-      + 'of it are conditions.',
+    wordProblem: true,
+    prompt: 'What is the remainder when −30 is divided by 7? It must be 0 or more.',
     given: 'n - p*k',
-    variables: DIVIDEND_DIVISOR_QUOTIENT,
-    // −2026 − 7·(−289) = −2026 + 2023 = −3, which fails 0 ≤ r.
-    //
-    // THE SECOND OF THE TWO DELIBERATELY-WRONG ANSWERS, and the pair of them is
-    // what the window being two inequalities buys: the first point's 10 fails on
-    // the upper bound and this fails on the lower, so between them the two tasks
-    // demonstrate that neither half is decoration. Asking only one would leave a
-    // learner able to believe the window is "small enough".
-    reference: '-3',
-    at: { n: '-2026', p: '7', k: '-289' },
+    at: { n: '-30', p: '7', k: '-5' },
+    variables: letters('npk'),
+    reference: '5',
+    debrief: 'The multiple of 7 just below −30 is −35, and from −35 up to −30 is 5. If you got −2, you started from −28, which is above −30.',
   },
   {
     id: 'the-quotient-steps-down-not-towards-zero-1',
     knowledgePointId: 'a-negative-dividend-still-leaves-a-non-negative-remainder',
     kind: 'evaluate',
-    prompt:
-      'The quotient is the largest integer q with 7q ≤ a, and for a = −2026 that is not −289: '
-      + '7·(−289) = −2023, which is ABOVE −2026, so it is too big. The next one down is −290, '
-      + 'and 7·(−290) = −2030, which is below. Evaluate n - p*k at n = -2026, p = 7, k = -290. '
-      + 'Your answer is in 0 ≤ r < 7, so this is the division — and note the quotient moved away '
-      + 'from zero rather than towards it, which is where "rounding" as an instinct goes wrong.',
-    given: 'n - p*k',
-    variables: DIVIDEND_DIVISOR_QUOTIENT,
-    // −2026 − (−2030) = 4, and 0 ≤ 4 < 7.
-    reference: '4',
-    at: { n: '-2026', p: '7', k: '-290' },
+    wordProblem: true,
+    prompt: 'What is the quotient when −50 is divided by 8, if the remainder must be 0 or more?',
+    given: '(n - r)/p',
+    at: { n: '-50', r: '6', p: '8' },
+    variables: letters('nrp'),
+    reference: '-7',
+    debrief: '8 × (−7) = −56 is the multiple just below −50, and it leaves 6. 8 × (−6) = −48 is already too high.',
   },
   {
     id: 'the-negated-remainder-is-the-complement-1',
     knowledgePointId: 'a-negative-dividend-still-leaves-a-non-negative-remainder',
     kind: 'evaluate',
-    prompt:
-      'The two remainders you have found, 3 and 4, are not independent. Whenever a positive '
-      + 'number leaves r on division by b and r is not 0, its negative leaves b − r: one extra b '
-      + 'is taken out and one extra b goes back, which is the whole of the adjustment. Evaluate '
-      + 'p - r at p = 7, r = 3. You should get the remainder of −2026 without dividing anything. '
-      + 'The one case this does not cover is r = 0, where nothing has to be repaired — 2023 '
-      + 'leaves 0 and so does −2023.',
+    wordProblem: true,
+    prompt: 'A number leaves remainder 3 when you divide it by 8. Change its sign. What remainder does it leave now?',
     given: 'p - r',
-    variables: DIVISOR_AND_REMAINDER,
-    // 7 − 3 = 4, which is the remainder the task above computed by dividing.
-    //
-    // THE SAME ANSWER AS THE TASK ABOVE AND THAT IS THE POINT, which is the one
-    // place in this concept where two tasks agreeing is the content rather than
-    // a duplication. There it was reached by finding the right quotient; here by
-    // a subtraction that never mentions a quotient at all, because the fact does
-    // not depend on one — see `DIVISOR_AND_REMAINDER`, which declares two
-    // symbols for exactly that reason. Two routes to one number is a check a
-    // learner can run on any pair afterwards.
-    reference: '4',
-    at: { p: '7', r: '3' },
+    at: { p: '8', r: '3' },
+    variables: letters('pr'),
+    reference: '5',
+    debrief: 'Try 11: it leaves 3. −11 = 8 × (−2) + 5, so −11 leaves 5. The two remainders add to 8.',
   },
   {
     id: 'which-of-nine-forms-a-number-has-1',
     knowledgePointId: 'the-window-gives-exactly-b-forms-and-a-case-split-must-use-all-of-them',
     kind: 'evaluate',
-    prompt:
-      'Division by 9 sorts every integer into nine forms — 9k, 9k + 1, up to 9k + 8 — one for '
-      + 'each whole number the condition 0 ≤ r < 9 allows, so the number of forms is the divisor '
-      + 'itself. 9·225 = 2025. Evaluate n - p*k at n = 2026, p = 9, k = 225. Your answer says '
-      + 'which of the nine forms 2026 has, and k = 225 says which member of that form it is. '
-      + 'Deciding the case is a division and never a judgement.',
+    wordProblem: true,
+    prompt: 'It is 10 o’clock. What hour will a 12-hour clock show in 53 hours?',
     given: 'n - p*k',
-    variables: DIVIDEND_DIVISOR_QUOTIENT,
-    // 2026 − 2025 = 1, so 2026 = 9·225 + 1 and its form is 9k + 1.
-    //
-    // DIVISOR 9 AND NOT 3, for two reasons that point the same way. The
-    // (2027, 3, 675) substitution is reserved — it is a `proof-techniques` task
-    // — and a second divisor is what this point has to demonstrate anyway, since
-    // the claim is that the case count is b. Using 3 again would have let a
-    // reader carry away "there are three cases" from a concept whose content is
-    // that there are b of them. 9 also sets up the digit-sum cross-check below,
-    // which no other small divisor has.
-    reference: '1',
-    at: { n: '2026', p: '9', k: '225' },
+    at: { n: '63', p: '12', k: '5' },
+    variables: letters('npk'),
+    reference: '3',
+    debrief: '10 + 53 = 63, and 63 = 12 × 5 + 3. So it shows 3.',
   },
   {
     id: 'the-digit-sum-reaches-the-same-form-1',
     knowledgePointId: 'the-window-gives-exactly-b-forms-and-a-case-split-must-use-all-of-them',
     kind: 'evaluate',
-    prompt:
-      '`divisibility`, the concept below this one, shows that a number and its digit sum leave '
-      + 'the SAME remainder on division by 9, because every power of ten is one more than a '
-      + 'multiple of 9. The digit sum of 2026 is 2 + 0 + 2 + 6 = 10, and 9·1 = 9. Evaluate '
-      + 'n - p*k at n = 10, p = 9, k = 1. Your answer should match the form you found for 2026 '
-      + 'itself, and the match is guaranteed in advance rather than a coincidence worth noticing '
-      + '— which is what makes the digit sum a way of reading a residue off at a glance.',
-    given: 'n - p*k',
-    variables: DIVIDEND_DIVISOR_QUOTIENT,
-    // 10 − 9 = 1, the same residue 2026 has.
-    //
-    // ONE EXPRESSION, TWO SUBSTITUTIONS, ONE ANSWER — AND IT IS A PROOF HERE
-    // RATHER THAN A CHECK, which is the one place this concept parts company
-    // with the `sets` block it otherwise follows. There, two counts agreeing was
-    // explicitly NOT a proof, because equal sizes do not make equal sets. Here
-    // the agreement is forced by a theorem one concept below: `divisibility`'s
-    // second knowledge point establishes it for every number, not for this one.
-    // So the prompt is entitled to say "guaranteed", and saying so is the
-    // difference between a learner who has a trick and one who has a reason.
-    reference: '1',
-    at: { n: '10', p: '9', k: '1' },
+    wordProblem: true,
+    prompt: 'A number and the sum of its digits leave the same remainder when you divide by 9. What remainder does 52874 leave?',
+    given: '(a + b + c + d + f) - p*k',
+    at: { a: '5', b: '2', c: '8', d: '7', f: '4', p: '9', k: '2' },
+    variables: letters('abcdfpk'),
+    reference: '8',
+    debrief: '5 + 2 + 8 + 7 + 4 = 26, and 26 = 9 × 2 + 8.',
   },
   {
     id: 'an-incomplete-split-leaves-b-minus-c-forms-1',
     knowledgePointId: 'the-window-gives-exactly-b-forms-and-a-case-split-must-use-all-of-them',
     kind: 'evaluate',
-    prompt:
-      'A claim about every integer is argued by splitting on the remainder on division by 12, '
-      + 'and the argument checks the six even remainders: 0, 2, 4, 6, 8, 10. Division by 12 '
-      + 'gives twelve forms, because 0 ≤ r < 12 allows twelve whole numbers. Evaluate p - c at '
-      + 'p = 12, c = 6. Your answer is how many forms the argument has said NOTHING about — half '
-      + 'the integers, 13 among them, since 13 = 12·1 + 1. The hard part is not the subtraction; '
-      + 'it is that such an argument can still reach a conclusion that happens to be TRUE, so '
-      + 'nothing about it looks wrong from the inside.',
+    wordProblem: true,
+    prompt: 'You want to check something for every whole number, one remainder at a time, dividing by 12. You have done the remainders 0, 2, 4, 6, 8 and 10. How many remainders are left to check?',
     given: 'p - c',
-    variables: DIVISOR_AND_CASES_CHECKED,
-    // 12 − 6 = 6: six of the twelve residue classes unexamined.
-    //
-    // DIVISOR 12 AND NOT 9, so the learner has to recount the window instead of
-    // reusing the nine from two tasks up — the count is b, and a task that let 9
-    // be carried over would be testing recall of a number rather than of the
-    // rule. 12 also makes the gap a half rather than a sliver, which is the
-    // honest size of what an even-remainders-only argument misses.
-    //
-    // THE GENERALISATION OF `proof-techniques`' OWN TRAP. That concept's third
-    // point splits on division by 3 and forgets 3k + 2: one case out of three.
-    // This is six out of twelve. Neither is an argument and the difference in
-    // scale is the reason to state the rule as "all b of them" rather than as
-    // "do not forget the last one".
-    reference: '6',
     at: { p: '12', c: '6' },
+    variables: letters('pc'),
+    reference: '6',
+    debrief: 'There are 12 remainders, 0 to 11, and you have done 6. The odd ones, 1, 3, 5, 7, 9 and 11, are left.',
   },
   // ── arithmetic-foundations, fortieth promotion: euclidean-algorithm
   //
@@ -13991,9 +13692,8 @@ export const TASKS: PracticeTask[] = [
     knowledgePointId: 'the-combination-decides-which-equations-have-whole-number-solutions',
     kind: 'evaluate',
     prompt:
-      '`division-algorithm`, the concept below this one, divides 2026 by 7 in its own first '
-      + 'worked example and gets 2026 = 7·289 + 3. That division is step one of this algorithm, '
-      + 'so the pair is already 7 and 3 and you need not redo it. Take the next step: 3·2 = 6, '
+      'Dividing 2026 by 7 gives 2026 = 7·289 + 3. That division is step one of this algorithm, '
+      + 'so the pair is already 7 and 3. Take the next step: 3·2 = 6, '
       + 'and a third 3 would be 9, which is past 7. Evaluate n - p*k at n = 7, p = 3, k = 2. '
       + 'One more division finishes it — 3 = 1·3 + 0 — so your answer is the last non-zero '
       + 'remainder and therefore gcd(2026, 7). Two numbers whose gcd is that are called coprime.',

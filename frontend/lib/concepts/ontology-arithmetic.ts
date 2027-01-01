@@ -1341,26 +1341,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'choose-the-branch-the-sign-selects',
-        statement:
-          'Evaluate an absolute value by working out what is inside it first and applying the '
-          + 'branch the sign of that number selects, rather than by looking for a minus sign to '
-          + 'delete.',
+        statement: 'Find the absolute value of a number or a sum.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'show-that-the-bars-change-the-number',
-        statement:
-          'Produce the number that separates |x| from x when x is negative — the quotient that '
-          + 'is −1 rather than 1, and the difference that is twice the size rather than zero — so '
-          + 'that "|x| = x" is held as a statement about the non-negative numbers and not as an '
-          + 'identity.',
+        statement: 'Explain why an absolute value is never negative.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'read-a-pair-of-bars-as-a-gap',
-        statement:
-          'Compute the distance between two numbers as |a − b|, including when they lie on '
-          + 'opposite sides of zero, and get the same answer subtracting either way round.',
+        statement: 'Use absolute value to find how far apart two numbers are.',
         taskKinds: ['evaluate'],
       },
     ],
@@ -1368,200 +1359,103 @@ const CONCEPTS: Concept[] = [
       {
         id: 'distance-from-zero-has-two-branches',
         conceptId: 'absolute-value',
-        statement:
-          '|x| is how far x is from 0, so it is never negative. The definition has two branches '
-          + '— |x| = x when x is zero or positive, and |x| = −x when x is negative — and which '
-          + 'one applies is decided by the sign of what is inside the bars. "Delete the minus '
-          + 'sign" is a rule about how a number happens to be WRITTEN, which is why it stops '
-          + 'working the moment the inside is an expression: there may be no minus sign there to '
-          + 'delete, or one that is not the sign of the whole.',
         position: 1,
-        automaticityTarget: 10_000,
+        statement: 'The absolute value of a number is how far it is from 0. It is written with bars: |5| is 5, and |−5| is 5 too.',
         workedExample: {
-          problem:
-            'Evaluate |x − 9| at x = 4 and at x = 14, and say which branch of the definition each '
-            + 'one uses.',
+          problem: 'What is |x − 9| when x is 4? And when x is 14?',
           subgoals: [
             {
-              label: 'Work out the inside before choosing a branch',
-              detail:
-                'At x = 4 the inside is 4 − 9 = −5. At x = 14 it is 14 − 9 = 5. Nothing about '
-                + 'the bars can be decided until those two numbers exist, because the branch is '
-                + 'selected by the sign of the inside and by nothing else.',
-              socratic:
-                'The definition has two branches and only one of them applies. What do you have '
-                + 'to work out before you can tell which?',
+              label: 'Work out the inside first',
+              detail: '4 − 9 = −5, and 14 − 9 = 5.',
+              socratic: 'What is inside the bars when x is 4? When x is 14?',
             },
             {
-              label: 'Apply the branch the sign selects',
-              detail:
-                '−5 is negative, so the second branch applies: |−5| = −(−5) = 5. 5 is positive, '
-                + 'so the first branch applies and |5| = 5. The same expression used different '
-                + 'branches at the two inputs.',
-              socratic:
-                'The inside came out as −5 at one input and 5 at the other, and both gave the '
-                + 'same answer. Which branch of the definition did each one use?',
+              label: 'Find how far each is from 0',
+              detail: '−5 and 5 are both 5 away from 0, so both answers are 5.',
+              socratic: 'How far is −5 from 0? How far is 5?',
             },
             {
-              label: 'Notice what the written form never told you',
-              detail:
-                'x − 9 is written with a minus sign in it at both inputs, and at neither was that '
-                + 'the thing to remove. The minus in −(−5) is not in the expression at all; it is '
-                + 'the one the definition puts there. A rule about deleting a visible sign cannot '
-                + 'even be attempted on a letter, because a letter carries its sign invisibly.',
-              socratic:
-                'x − 9 is written with a minus sign in it at both inputs, and the answer is '
-                + 'positive at both. So what is wrong with "cross out the minus" as the rule '
-                + 'here?',
+              label: 'Write the rule',
+              detail: 'If the inside is 0 or more, leave it alone. If it is negative, change its sign: |−5| = −(−5) = 5.',
+              socratic: 'What did you do to −5 that you did not do to 5?',
             },
             {
-              label: 'Read what the bars measured, which is the point of writing them this way',
-              detail:
-                '4 is five below 9 and 14 is five above it, so both gave 5. |x − 9| is the '
-                + 'distance from x to 9, and it agrees on the two sides because a distance does '
-                + 'not record a direction. That is the same claim as "distance from zero", with '
-                + 'the zero moved: |x| is |x − 0|.',
-              socratic:
-                '4 and 14 both gave 5. Where do 4 and 14 sit in relation to 9, and what does that '
-                + 'make |x − 9| a measurement of?',
+              label: 'See what it means here',
+              detail: '4 and 14 are both 5 away from 9. That is why they give the same answer.',
+              socratic: 'Where are 4 and 14 on the number line, compared with 9?',
             },
           ],
-          answer:
-            '5 at both inputs. At x = 4 the inside is −5, which is negative, so the second branch '
-            + 'gives −(−5) = 5; at x = 14 the inside is 5, which is positive, so the first branch '
-            + 'gives 5. Both say that x is 5 away from 9.',
+          answer: '5 both times.',
         },
+        watchOut: 'Treat the bars like brackets and finish the inside first. |4 − 9| is 5. It is not 4 + 9.',
+        automaticityTarget: 10_000,
       },
       {
         id: 'the-negative-branch-returns-the-positive-number',
         conceptId: 'absolute-value',
-        statement:
-          'The branch |x| = −x looks as though the absolute value could come out negative. It '
-          + 'cannot: that branch is only ever used when x is negative, and negating a negative '
-          + 'number gives a positive one of the same size. Two numbers settle how far |x| is from '
-          + 'x — the quotient |x|/x, which is −1 for every negative x and 1 for every positive '
-          + 'one, and the difference |x| − x, which is twice the size rather than zero. So '
-          + '"|x| = x" is a statement that holds for the non-negative numbers and fails for every '
-          + 'other one, rather than an identity.',
         position: 2,
+        statement: 'If x is negative, then |x| is −x. That looks negative, but it is not: changing the sign of a negative number makes it positive.',
         workedExample: {
-          problem:
-            'At x = −5, evaluate −x, then |x|, then |x|/x and |x| − x. Decide whether |x| = x.',
+          problem: 'x is −5. Find −x, |x| and |x| − x. What would |x| − x be if x were 5?',
           subgoals: [
             {
-              label: 'Evaluate the suspicious branch before judging it',
-              detail:
-                '−x at x = −5 is −(−5) = 5. The minus in front of the letter is an instruction to '
-                + 'negate whatever the letter holds, and what it holds here is already negative, '
-                + 'so negating it produces a positive number. Nothing in "−x" says "a negative '
-                + 'number"; it says "the other sign from x".',
-              socratic:
-                'Here x stands for −5. What number is −x, and is it negative?',
+              label: 'Find −x',
+              detail: '−(−5) = 5.',
+              socratic: 'What is the opposite of −5?',
             },
             {
-              label: 'Check it against what the definition requires',
-              detail:
-                '|x| has to be the distance from −5 to 0, which is 5. The branch produced 5. So '
-                + 'the branch that reads as though it returns something negative returns exactly '
-                + 'the right positive number, for precisely the inputs it is used on.',
-              socratic:
-                'The definition says |x| is how far x is from 0. How far is −5 from 0, and does '
-                + 'the branch −x agree with that?',
+              label: 'Find |x|',
+              detail: '−5 is 5 away from 0, so |x| = 5. That is the same as −x.',
+              socratic: 'How far is −5 from 0? Which of your numbers so far is that the same as?',
             },
             {
-              label: 'Divide, to turn the difference between |x| and x into a number',
-              detail:
-                '|x|/x = 5/(−5) = −1. A quotient of −1 says the two are the same size and '
-                + 'opposite in sign. At any positive x the same quotient is 1, and at x = 0 there '
-                + 'is no quotient at all. So the quotient is a two-valued record of which branch '
-                + 'was used.',
-              socratic:
-                'You now have |x| = 5 and x = −5. What does dividing one by the other tell you '
-                + 'that stating them side by side does not?',
+              label: 'Find the difference',
+              detail: '|x| − x = 5 − (−5) = 10.',
+              socratic: 'What happens when you take away a negative number?',
             },
             {
-              label: 'Subtract, to measure the gap rather than only its direction',
-              detail:
-                '|x| − x = 5 − (−5) = 10, which is twice the size of x. At any non-negative x the '
-                + 'same difference is 0. The quotient said which way |x| and x differ; the '
-                + 'difference says by how much, and the two answers together are why "|x| = x" '
-                + 'cannot be repaired into an identity by being more careful.',
-              socratic:
-                'The quotient told you the signs disagree. What does |x| − x come to here, and '
-                + 'what would it come to at x = 5?',
+              label: 'Try a positive number',
+              detail: 'If x is 5, then |x| is 5 and |x| − x = 0. The bars only change negative numbers.',
+              socratic: 'When x is already positive, what do the bars do to it?',
             },
           ],
-          answer:
-            '−x = 5, |x| = 5, |x|/x = −1 and |x| − x = 10. So |x| ≠ x at x = −5: the two are the '
-            + 'same size and opposite in sign, and they differ by 10, which is twice the size of '
-            + 'x. |x| = x holds exactly when x is zero or positive.',
+          answer: '−x = 5, |x| = 5 and |x| − x = 10. If x were 5, |x| − x would be 0.',
         },
+        watchOut: 'Read −x as "the opposite of x", not as "a negative number". When x is −5, −x is 5.',
       },
       {
         id: 'the-bars-measure-a-gap-either-way-round',
         conceptId: 'absolute-value',
-        statement:
-          '|a − b| is the distance between a and b on the line, which is why it does not matter '
-          + 'which way round you subtract: a − b and b − a are the same size with opposite signs, '
-          + 'and the bars discard the sign. It also means the two numbers\' own signs need no '
-          + 'separate treatment — one expression covers both numbers on the same side of zero, '
-          + 'where the gap is a difference, and on opposite sides, where it is a sum.',
         position: 3,
-        automaticityTarget: 12_000,
+        statement: '|a − b| is the distance between a and b on the number line. It does not matter which one you subtract from which.',
         workedExample: {
-          problem:
-            'Evaluate |a − b| and |b − a| at a = −4 and b = 7, and say why the two had to agree.',
+          problem: 'It is −4 °C in the morning and 7 °C at noon. How far apart are the two temperatures? Try subtracting both ways round.',
           subgoals: [
             {
-              label: 'Subtract one way and take the size',
-              detail:
-                'a − b = −4 − 7 = −11, so |a − b| = 11. Subtracting a positive number from a '
-                + 'negative one is where a sign error is most likely, and the bars do not rescue '
-                + 'it: a wrong inside gives a wrong size, because the bars only discard a sign '
-                + 'they are given.',
-              socratic:
-                'a stands for −4 and b for 7. What is a − b, and what does that make |a − b|?',
+              label: 'Subtract one way',
+              detail: '−4 − 7 = −11, and |−11| = 11.',
+              socratic: 'Start from the morning temperature and take away the noon one. What do you get?',
             },
             {
-              label: 'Subtract the other way and watch which part changes',
-              detail:
-                'b − a = 7 − (−4) = 11, so |b − a| = 11. The inside moved from −11 to 11: the '
-                + 'size is untouched and only the sign has changed, and the sign is the one thing '
-                + 'the bars throw away.',
-              socratic:
-                'Now subtract the other way round. What has changed about the inside, and what '
-                + 'has not?',
+              label: 'Subtract the other way',
+              detail: '7 − (−4) = 7 + 4 = 11, and |11| = 11.',
+              socratic: 'Now start from noon. What is 7 take away −4?',
             },
             {
-              label: 'Name why it had to happen, rather than noting that it did',
-              detail:
-                'b − a = −(a − b) for any two numbers at all, and |−t| = |t| by the two branches '
-                + 'of the definition: at most one of t and −t is negative, the branch used on it '
-                + 'returns the other one, and if neither is negative they are both 0. So the '
-                + 'agreement is forced by the definition and is not a coincidence of these two '
-                + 'numbers.',
-              socratic:
-                'You got 11 both ways. What is the relationship between a − b and b − a that '
-                + 'makes this happen for every pair of numbers rather than just this one?',
+              label: 'See why they agree',
+              detail: 'The two results are opposites, −11 and 11, and the bars make them the same.',
+              socratic: 'How are the two results related before you use the bars?',
             },
             {
-              label: 'Read the number as a position on the line',
-              detail:
-                '−4 and 7 are 4 and 7 from zero on opposite sides, so the gap between them is '
-                + '4 + 7 = 11. Had they been on the same side it would have been a difference '
-                + 'instead: between 4 and 7 the gap is 3. One expression, |a − b|, delivers both '
-                + 'cases without the author having to ask which side anything is on, and that is '
-                + 'what makes it worth writing rather than a pair of rules.',
-              socratic:
-                '11 is 4 + 7. Why do the two distances from zero add here, and what would the '
-                + 'gap be instead if a were 4 rather than −4?',
+              label: 'Check by counting',
+              detail: 'It is 4 degrees up to 0, then 7 more: 11.',
+              socratic: 'How far is it from −4 up to 0, and then on to 7?',
             },
           ],
-          answer:
-            '11 both ways. a − b = −11 and b − a = 11, and the bars keep the size and discard the '
-            + 'sign, so |a − b| = |b − a| for every pair. Here the number is the gap between −4 '
-            + 'and 7, which is 4 + 7 = 11 because they lie on opposite sides of zero.',
+          answer: '11 degrees apart.',
         },
+        watchOut: 'Take care with two minus signs in a row: 7 − (−4) is 7 + 4, not 7 − 4.',
+        automaticityTarget: 12_000,
       },
     ],
   },
@@ -2009,25 +1903,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'divide-and-name-the-pair-the-window-allows',
-        statement:
-          'Divide one whole number by another, name the quotient and the remainder, and show '
-          + 'that a quotient one step out gives a leftover the condition 0 ≤ r < b rejects.',
+        statement: 'Divide and find the remainder.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'divide-a-negative-number-and-keep-the-remainder-non-negative',
-        statement:
-          'Divide a negative number and produce the non-negative remainder, rather than the '
-          + 'negated remainder of its positive twin, and compute the remainder of −a from the '
-          + 'remainder of a.',
+        statement: 'Divide a negative number.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'count-the-residue-classes-and-what-a-split-leaves-out',
-        statement:
-          'Say how many forms division by b sorts the integers into, decide which form a given '
-          + 'number has, and count how many forms an incomplete case split has said nothing '
-          + 'about.',
+        statement: 'Use remainders to solve problems with a repeating pattern.',
         taskKinds: ['evaluate'],
       },
     ],
@@ -2035,253 +1921,101 @@ const CONCEPTS: Concept[] = [
       {
         id: 'the-window-on-the-remainder-is-what-makes-the-pair-unique',
         conceptId: 'division-algorithm',
-        statement:
-          'For whole numbers a and b with b > 0 there is exactly one pair q, r with a = bq + r '
-          + 'AND 0 ≤ r < b. The equation on its own names nothing: 2026 = 7·289 + 3 and '
-          + '2026 = 7·288 + 10 and 2026 = 7·290 − 4 are all true, and there are infinitely many '
-          + 'more. What does the work is the second condition. The quotient is how many whole '
-          + 'b\'s fit inside a, and the remainder is what is left — which has to be smaller than '
-          + 'b, or another whole b would still fit, and cannot be negative, or one too many were '
-          + 'taken.',
         position: 1,
-        /*
-         * No `automaticityTarget` on any of the three points, which is a
-         * departure from most of this file and has one reason that covers all
-         * three: the error each point exists to stop is a SKIPPED WINDOW CHECK.
-         * Timing an answer rewards reading off the division and stopping, which
-         * is precisely the move that produces 288 remainder 10 here, −289
-         * remainder −3 in the next point, and a two-case split in the third.
-         * `scientific-notation` omitted its targets on the same argument, and
-         * the arithmetic underneath — one multiplication and one subtraction —
-         * is already timed further up this file where it is the skill rather
-         * than the trap.
-         */
+        statement: 'When you divide into equal groups, there is exactly one answer for how many groups and how many are left over, as long as what is left is smaller than a group.',
         workedExample: {
-          problem:
-            'Divide 2026 by 7: name the quotient and the remainder, show what goes wrong with a '
-            + 'quotient of 288, and show that no second pair can satisfy both conditions.',
+          problem: '100 eggs are packed in boxes of 6. How many full boxes are there, and how many eggs are left over?',
           subgoals: [
             {
-              label: 'Build the quotient by fitting whole b\'s, which is what q counts',
-              detail:
-                '7·200 = 1400, leaving 626. 7·80 = 560, leaving 66. 7·9 = 63, leaving 3. So '
-                + '200 + 80 + 9 = 289 whole 7s fit and 3 is left: 2026 = 7·289 + 3, and the '
-                + 'check is 2023 + 3 = 2026. The quotient was assembled rather than guessed, '
-                + 'and each stage took as many 7s as the place allowed.',
-              socratic:
-                '2026 is not a multiple of 7. What is the largest multiple of 7 that is not '
-                + 'bigger than it, and how do you build it up a place at a time instead of '
-                + 'testing multiples one by one?',
+              label: 'Fill as many boxes as you can',
+              detail: '16 boxes take 6 × 16 = 96 eggs. 17 boxes would take 102, which is too many.',
+              socratic: 'How many boxes of 6 can you fill before you run out of eggs?',
             },
             {
-              label: 'Check the leftover against the window, which is the step that can fail',
-              detail:
-                '0 ≤ 3 < 7, so the pair is admissible. This is not a formality: a leftover of 7 '
-                + 'or more means another whole 7 still fits and q was too small, and a negative '
-                + 'leftover means one 7 too many was taken. The window is exactly the statement '
-                + '"nothing further can be taken out, and nothing has to be put back".',
-              socratic:
-                'Your leftover is 3 and you divided by 7. What would a leftover of 9 have told '
-                + 'you about the 289 — and what would a leftover of −2 have told you?',
+              label: 'Count what is left',
+              detail: '100 − 96 = 4 eggs.',
+              socratic: 'How many eggs are not in a full box?',
             },
             {
-              label: 'Run the wrong quotient and read the failure off as a number',
-              detail:
-                'Take q = 288 instead. 7·288 = 2016 and 2026 − 2016 = 10, so 2026 = 7·288 + 10 '
-                + 'is a TRUE equation. It is not the division, because 10 is not less than 7: '
-                + 'there is still a whole 7 inside the 10. Taking it out moves one 7 from the '
-                + 'leftover to the quotient and lands back on 289 and 3 — which is why 10 and 3 '
-                + 'differ by exactly 7 rather than by anything else.',
-              socratic:
-                '2026 = 7·288 + 10 is arithmetically correct. Which of the two conditions does '
-                + 'it fail, and what does the amount by which it fails tell you to do to the '
-                + '288?',
+              label: 'Write it in one line',
+              detail: '100 = 6 × 16 + 4. Here 16 is the quotient and 4 is the remainder.',
+              socratic: 'How can you write 100 using 6, 16 and 4?',
             },
             {
-              label: 'Close uniqueness by trapping the difference of two remainders',
-              detail:
-                'Suppose 2026 = 7q₁ + r₁ = 7q₂ + r₂ with both remainders in the window. '
-                + 'Subtracting, r₁ − r₂ = 7(q₂ − q₁), so the difference of the two remainders is '
-                + 'a multiple of 7. But both lie in 0 ≤ r < 7, so their difference lies strictly '
-                + 'between −7 and 7, and the only multiple of 7 in that stretch is 0. So '
-                + 'r₁ = r₂, and then 7q₁ = 7q₂ gives q₁ = q₂. The window did it: without it the '
-                + 'difference could have been any multiple of 7 at all, which is the infinitely '
-                + 'many pairs the statement began with.',
-              socratic:
-                'Two admissible pairs would make r₁ − r₂ a multiple of 7. If both remainders are '
-                + 'between 0 and 6, what range is their difference trapped in, and which '
-                + 'multiples of 7 survive that?',
+              label: 'See why there is only one answer',
+              detail: 'With 15 boxes, 10 eggs are left, and you could fill another box. So 15 is not the answer.',
+              socratic: 'If you stopped at 15 boxes, how would you know that you were not finished?',
             },
           ],
-          answer:
-            '2026 = 7·289 + 3, so q = 289 and r = 3, and 0 ≤ 3 < 7. q = 288 gives the true '
-            + 'equation 2026 = 7·288 + 10, which is not the division because 10 ≥ 7 — a whole 7 '
-            + 'is still inside the leftover, and moving it across returns 289 and 3. No second '
-            + 'admissible pair exists: two of them would make r₁ − r₂ a multiple of 7 lying '
-            + 'strictly between −7 and 7, so r₁ − r₂ = 0 and then q₁ = q₂.',
+          answer: '16 full boxes, with 4 eggs left over.',
         },
+        watchOut: '100 = 6 × 15 + 10 is true, but 10 is not the remainder. The remainder must be smaller than the number you divide by.',
       },
       {
         id: 'a-negative-dividend-still-leaves-a-non-negative-remainder',
         conceptId: 'division-algorithm',
-        statement:
-          'The window 0 ≤ r < b is not something that merely happens to hold when a is positive. '
-          + 'Dividing −2026 by 7 does NOT give −289 remainder −3, even though 7·(−289) − 3 is '
-          + '−2026: a remainder is never negative, so the quotient has to step one further DOWN '
-          + '— away from zero, not towards it — until what is left over is non-negative again. '
-          + 'The two remainders are then tied together: if a positive a leaves r and r is not 0, '
-          + 'then −a leaves b − r.',
         position: 2,
+        statement: 'You can divide negative numbers too. The remainder is still 0 or more, so the quotient goes down to the next whole number, not towards zero.',
         workedExample: {
-          problem:
-            'Divide −2026 by 7. Then say what the remainder of −a must be whenever a leaves '
-            + 'remainder 3 on division by 7, and what happens when a leaves 0.',
+          problem: 'Divide −17 by 5. What are the quotient and the remainder?',
           subgoals: [
             {
-              label: 'Negate the previous answer and watch it fail the window',
-              detail:
-                'The point above gave 2026 = 7·289 + 3. Negating throws '
-                + '−2026 = 7·(−289) − 3, and the arithmetic is right: −2023 − 3 = −2026. But −3 '
-                + 'is not in 0 ≤ r < 7, so this is not the division the theorem names. The '
-                + 'previous point\'s lesson — a true equation is not an answer — arrives here '
-                + 'where it actually costs something, because this is the answer almost everyone '
-                + 'gives.',
-              socratic:
-                '−2026 = 7·(−289) − 3 is arithmetically correct. Which of the theorem\'s two '
-                + 'conditions does it fail, and is that condition optional?',
+              label: 'Look at the multiples of 5 nearby',
+              detail: '−17 is between −20 and −15.',
+              socratic: 'Which two multiples of 5 is −17 between?',
             },
             {
-              label: 'Step the quotient one further down, which means more negative',
-              detail:
-                'The quotient is the largest integer q with 7q ≤ a. Here 7·(−289) = −2023, and '
-                + '−2023 is GREATER than −2026, so −289 is already too big. −290 works: '
-                + '7·(−290) = −2030, which is below −2026, and no integer between them does. '
-                + 'This is where the sign misleads — "round towards zero" is the instinct and it '
-                + 'is wrong, because the window is one-sided.',
-              socratic:
-                'You need the biggest multiple of 7 that is not above −2026. Is −2023 above or '
-                + 'below −2026, and which way does that answer send the quotient?',
+              label: 'Take the one below',
+              detail: '−20 = 5 × (−4), so the quotient is −4.',
+              socratic: 'The remainder is added on, and it cannot be negative. So which of those two do you have to start from?',
             },
             {
-              label: 'Read the remainder off the new multiple and check the window',
-              detail:
-                '−2026 − (−2030) = 4, and 0 ≤ 4 < 7, so −2026 = 7·(−290) + 4. Confirm it '
-                + 'forwards: −2030 + 4 = −2026. Both conditions hold, so by the uniqueness in '
-                + 'the point above this is the only admissible pair and the −289, −3 reading is '
-                + 'not a rival answer but a non-answer.',
-              socratic:
-                'Your multiple is −2030 and the number is −2026. What is left over, and does it '
-                + 'sit in the window?',
+              label: 'Count up to −17',
+              detail: 'From −20 up to −17 is 3, so the remainder is 3.',
+              socratic: 'How far up is it from −20 to −17?',
             },
             {
-              label: 'Tie the two remainders together, which makes this a rule and not a knack',
-              detail:
-                '3 and 4 add to 7, and that is forced. If a = bq + r with 0 < r < b then '
-                + '−a = −bq − r = b(−q − 1) + (b − r), and 0 < b − r < b, so b − r is a genuine '
-                + 'remainder and −q − 1 is the quotient. One extra b comes out and one extra b '
-                + 'goes back, which is the whole of the move. The case r = 0 is the exception and '
-                + 'needs no shift at all: 2023 = 7·289 + 0 and −2023 = 7·(−289) + 0, because '
-                + 'there is no leftover to repair.',
-              socratic:
-                '2026 left 3 and −2026 left 4. What do those two add to — and before computing '
-                + 'anything, what would −2023 leave, given that 2023 leaves 0?',
+              label: 'Check',
+              detail: '5 × (−4) + 3 = −20 + 3 = −17.',
+              socratic: 'How can you check a quotient and a remainder?',
             },
           ],
-          answer:
-            '−2026 = 7·(−290) + 4, so q = −290 and r = 4. NOT q = −289, r = −3: that equation is '
-            + 'true and its leftover is outside 0 ≤ r < 7, so it is not the division. In general '
-            + 'a positive a leaving r with 0 < r < b forces −a to leave b − r, since '
-            + '−a = b(−q − 1) + (b − r) — which is why 3 and 4 add to 7 — and r = 0 is the one '
-            + 'case where the quotient simply negates.',
+          answer: 'Quotient −4, remainder 3.',
         },
+        watchOut: 'Some calculators and programming languages answer −3 with remainder −2. That adds up as well, but in maths a remainder is never negative.',
       },
       {
         id: 'the-window-gives-exactly-b-forms-and-a-case-split-must-use-all-of-them',
         conceptId: 'division-algorithm',
-        statement:
-          'Because the remainder is a whole number with 0 ≤ r < b, it has exactly b available '
-          + 'values: 0, 1, …, b − 1. So division by b sorts every integer into exactly b forms — '
-          + 'bk, bk + 1, …, bk + (b − 1) — with no integer left out, because a remainder always '
-          + 'exists, and none in two of them, because it is unique. This is what makes a proof '
-          + 'by cases about every integer a FINITE argument: there are b cases and they run out. '
-          + 'The count is b and nothing else; 3 is not special.',
         position: 3,
+        statement: 'Dividing by 7 can only leave 0, 1, 2, 3, 4, 5 or 6. So every whole number is one of seven kinds. This is how you solve problems about patterns that repeat.',
         workedExample: {
-          problem:
-            'How many forms does division by 9 give? Which one is 2026, and does the digit-sum '
-            + 'test agree? Then: a claim about every integer is split by remainder on division '
-            + 'by 12 and only the six even remainders are checked — how many forms has that said '
-            + 'nothing about?',
+          problem: 'Today is Tuesday. What day will it be in 100 days?',
           subgoals: [
             {
-              label: 'Count the available remainders, which the window does for you',
-              detail:
-                '0 ≤ r < 9 with r a whole number leaves 0, 1, 2, 3, 4, 5, 6, 7, 8 — nine values. '
-                + 'The count is not something to be worked out; it is b itself, because the '
-                + 'window is "a whole number from 0 up to but not including b". For b = 12 it is '
-                + 'twelve, and for b = 2 it is the two cases "even" and "odd" that everybody '
-                + 'already uses without calling them residues.',
-              socratic:
-                'The remainder on division by 9 must satisfy 0 ≤ r < 9. How many whole numbers '
-                + 'is that, and how many would it be for a divisor of 12?',
+              label: 'Spot the repeat',
+              detail: 'The days repeat every 7, so a whole number of weeks changes nothing.',
+              socratic: 'How many days is it until the next Tuesday? And the one after that?',
             },
             {
-              label: 'Turn each remainder into a form, and name which half of the theorem does what',
-              detail:
-                'r = 0 gives 9k, r = 1 gives 9k + 1, and so on to 9k + 8: nine forms, one per '
-                + 'remainder. EXISTENCE is what says every integer is in one of them — there is '
-                + 'always a remainder to be had — and UNIQUENESS is what says no integer is in '
-                + 'two, since a number with two forms would have two remainders. Neither half is '
-                + 'free, and a case split uses both without usually saying so.',
-              socratic:
-                'Each remainder gives one form. Which half of the first point\'s theorem '
-                + 'guarantees every integer is in some form, and which half guarantees no '
-                + 'integer is in two?',
+              label: 'Take out the whole weeks',
+              detail: '100 = 7 × 14 + 2. After 14 weeks it is Tuesday again.',
+              socratic: 'How many whole weeks are in 100 days, and how many days are left?',
             },
             {
-              label: 'Place a number, which is one division and nothing more',
-              detail:
-                '9·225 = 2025 and 2026 − 2025 = 1, so 2026 = 9·225 + 1 and its form is 9k + 1 '
-                + 'with k = 225. Deciding which case a number belongs to is never a judgement; '
-                + 'it is the division performed in the first point.',
-              socratic:
-                'To say which of the nine forms 2026 has, what single calculation do you need?',
+              label: 'Count on the remainder',
+              detail: '2 days after Tuesday is Thursday.',
+              socratic: 'Only the days left over matter. Where do they take you?',
             },
             {
-              label: 'Cross-check against the digit-sum test, which is the same fact arriving twice',
-              detail:
-                '`divisibility`, below this concept, proves that a number and its digit sum '
-                + 'leave the same remainder on division by 9, because every power of ten is one '
-                + 'more than a multiple of 9. The digit sum of 2026 is 2 + 0 + 2 + 6 = 10, and '
-                + '10 = 9·1 + 1 leaves 1 — the same 1. The agreement is not a coincidence to be '
-                + 'noticed but a consequence to be expected, and the test is what makes the '
-                + 'remainder on 9 readable at a glance for any b = 9 case split.',
-              socratic:
-                'The digit sum of 2026 is 10, and 10 leaves 1 on division by 9. Why was it '
-                + 'guaranteed in advance that 2026 would leave 1 as well?',
-            },
-            {
-              label: 'Count what an incomplete split leaves out, which is why the count matters',
-              detail:
-                'Division by 12 gives twelve forms. Checking the six even remainders — 0, 2, 4, '
-                + '6, 8, 10 — covers six of them, so 12 − 6 = 6 forms are untouched: half of the '
-                + 'integers, and the claim has said nothing whatever about any of them. The '
-                + 'failure is hard to see because such an argument can still reach a TRUE '
-                + 'conclusion, which is the trap `proof-techniques` sets out with a two-case '
-                + 'split on division by 3. That split was short by one case out of three. This '
-                + 'one is short by six out of twelve, and neither is an argument.',
-              socratic:
-                'A split on division by 12 checks the six even remainders. How many of the '
-                + 'twelve forms is that, and can you name a number it says nothing about?',
+              label: 'See the idea',
+              detail: '2, 9, 16 and 100 days from now are all Thursdays, because they all leave 2. Each remainder is one day of the week.',
+              socratic: 'Name some other numbers of days that would also land on a Thursday. What do they share?',
             },
           ],
-          answer:
-            'Nine forms — 9k, 9k + 1, …, 9k + 8 — one for each whole number the window 0 ≤ r < 9 '
-            + 'allows, so the count is b. 2026 = 9·225 + 1, so it is a 9k + 1; its digit sum 10 '
-            + 'also leaves 1, which `divisibility` guarantees rather than merely permits. The '
-            + 'split on division by 12 that checks only the six even remainders has said nothing '
-            + 'about 12 − 6 = 6 of the twelve forms — for instance about 13, which is 12·1 + 1.',
+          answer: 'Thursday.',
         },
+        watchOut: '0 is a remainder too. Dividing by 7 has seven possible remainders, 0 to 6.',
       },
     ],
   },
@@ -2878,26 +2612,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'compute-both-from-the-factorisations',
-        statement:
-          'Compute the gcd and the lcm of two whole numbers by taking the smaller and the '
-          + 'larger exponent of each prime, instead of listing factors or multiples until '
-          + 'something matches.',
+        statement: 'Find the greatest common divisor and the least common multiple of two numbers.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'trade-one-for-the-other',
-        statement:
-          'Use gcd · lcm = the product of the pair to get either one from the other in a '
-          + 'single division, and say why the argument holds for two numbers and fails for '
-          + 'three.',
+        statement: 'Use one of them to find the other.',
         taskKinds: ['evaluate', 'justify'],
       },
       {
         id: 'use-them-on-fractions',
-        statement:
-          'Add fractions over the lcm of their denominators and reduce the result by its gcd, '
-          + 'so neither the size of the intermediate numbers nor the final cancellation is '
-          + 'left to searching.',
+        statement: 'Add and simplify fractions with them.',
         taskKinds: ['evaluate'],
       },
     ],
@@ -2905,189 +2630,108 @@ const CONCEPTS: Concept[] = [
       {
         id: 'the-exponents-decide-both',
         conceptId: 'gcd-and-lcm',
-        statement:
-          'Factor both numbers and there is nothing left to search for: the gcd takes the '
-          + 'SMALLER exponent of each prime and the lcm takes the LARGER. A prime missing from '
-          + 'one of the two counts as exponent zero, which is exactly why it is absent from the '
-          + 'gcd and present in the lcm.',
         position: 1,
+        statement: 'The greatest common divisor (GCD) is the biggest number that divides both. The least common multiple (LCM) is the smallest number that both divide. You can read both off the prime factors.',
         workedExample: {
-          problem: 'Find the gcd and the lcm of 360 and 84.',
+          problem: 'Find the GCD and the LCM of 60 and 72.',
+          table: [
+            ['Prime', '2', '3', '5'],
+            ['How many in 60', '2', '1', '1'],
+            ['How many in 72', '3', '2', '0'],
+            ['GCD takes', '2', '1', '0'],
+            ['LCM takes', '3', '2', '1'],
+          ],
           subgoals: [
             {
-              label: 'Factor both over the same list of primes',
-              detail:
-                '360 = 2³ · 3² · 5 and 84 = 2² · 3 · 7. Between them the primes are 2, 3, 5 and '
-                + '7, and writing the missing ones in makes the two comparable: 360 is '
-                + '2³ · 3² · 5¹ · 7⁰ and 84 is 2² · 3¹ · 5⁰ · 7¹. Both numbers are now a choice '
-                + 'of exponent over the same four primes, which is what lets the rest be read '
-                + 'off a column at a time.',
-              socratic:
-                '360 has no 7 in it and 84 has no 5. What exponent do you write for a prime a '
-                + 'number does not contain, so that both numbers are lists over the same four '
-                + 'primes?',
+              label: 'Split both into primes',
+              detail: '60 = 2 × 2 × 3 × 5 and 72 = 2 × 2 × 2 × 3 × 3.',
+              socratic: 'Which prime numbers multiply to make 60? And 72?',
             },
             {
-              label: 'Take the smaller exponent of each prime for the gcd',
-              detail:
-                'min(3, 2) = 2 for the 2, min(2, 1) = 1 for the 3, min(1, 0) = 0 for the 5 and '
-                + 'min(0, 1) = 0 for the 7. So the gcd is 2² · 3 = 12. The smaller exponent is '
-                + 'forced rather than chosen: a number dividing both cannot ask for more 2s than '
-                + 'the one with fewer of them has, and it may take every one of those.',
-              socratic:
-                '360 has three 2s and 84 has two. How many 2s can a number that divides BOTH of '
-                + 'them contain, and which of the two numbers is what caps it?',
+              label: 'For the GCD, take what they share',
+              detail: 'Both have two 2s and one 3: 2 × 2 × 3 = 12.',
+              socratic: 'Which primes are in both lists, and how many of each?',
             },
             {
-              label: 'Take the larger exponent of each prime for the lcm',
-              detail:
-                'max(3, 2) = 3, max(2, 1) = 2, max(1, 0) = 1 and max(0, 1) = 1, so the lcm is '
-                + '2³ · 3² · 5 · 7 = 8 · 9 · 35 = 2520. Forced the other way: a multiple of 360 '
-                + 'contains everything 360 contains, a multiple of 84 contains everything 84 '
-                + 'contains, and the least number doing both takes no prime beyond what one of '
-                + 'them demanded.',
-              socratic:
-                'A multiple of 360 has to contain its three 2s, and a multiple of 84 its two. '
-                + 'How many 2s does the smallest number that is a multiple of both contain?',
+              label: 'For the LCM, take enough for both',
+              detail: '72 needs three 2s and two 3s, and 60 needs a 5: 8 × 9 × 5 = 360.',
+              socratic: 'A multiple of both must contain all of 60 and all of 72. What is the least you can get away with?',
             },
             {
-              label: 'Check the pair against the pair, not against your own arithmetic',
-              detail:
-                '12 · 2520 = 30240, and 360 · 84 = 30240. The two agree, which is the identity '
-                + 'in the next point used here as a check — and it is the check worth doing, '
-                + 'because the error this method actually produces is a min read as a max, and '
-                + 'that moves both answers at once in opposite directions.',
-              socratic:
-                'You have a gcd of 12 and an lcm of 2520 from the same two numbers. What single '
-                + 'multiplication would disagree with you if you had read one of the minima as a '
-                + 'maximum?',
+              label: 'Check',
+              detail: '60 / 12 = 5 and 72 / 12 = 6. 360 / 60 = 6 and 360 / 72 = 5.',
+              socratic: 'Does 12 divide both numbers? Do both divide 360?',
             },
           ],
-          answer: 'gcd(360, 84) = 12 and lcm(360, 84) = 2520',
+          answer: 'The GCD is 12 and the LCM is 360.',
         },
+        watchOut: 'The LCM is not always the two numbers multiplied. 60 × 72 = 4320 is a multiple of both, but 360 is much smaller.',
       },
       {
         id: 'the-product-is-the-pair',
         conceptId: 'gcd-and-lcm',
-        statement:
-          'gcd(a, b) · lcm(a, b) = a · b, and the reason is one line about exponents: of any two '
-          + 'exponents, the smaller and the larger ARE the two, so their sum is the sum you '
-          + 'started with. So either of the pair hands you the other for the price of one '
-          + 'division, and the lcm never has to be built from scratch.',
         position: 2,
+        statement: 'For two numbers, the GCD times the LCM equals the numbers multiplied together. So if you know one, you can find the other.',
         workedExample: {
-          problem: 'Find the lcm of 24 and 36, and say why finding the gcd was enough.',
+          problem: 'Two buses leave the station together at noon. One leaves every 24 minutes and the other every 36 minutes. When do they next leave together?',
           subgoals: [
             {
-              label: 'Read the gcd off the factorisations',
-              detail:
-                '24 = 2³ · 3 and 36 = 2² · 3². The smaller exponents are 2 for the 2 and 1 for '
-                + 'the 3, so the gcd is 2² · 3 = 12.',
-              socratic:
-                '24 = 2³ · 3 and 36 = 2² · 3². For a number that has to divide both, which of '
-                + 'each pair of exponents are you forced to take?',
+              label: 'See what you need',
+              detail: 'The time has to be a multiple of 24 and of 36, and the first one is the LCM.',
+              socratic: 'After how many minutes does the first bus leave again, and again? What must be true of a time when both leave?',
             },
             {
-              label: 'Show that the smaller plus the larger is the sum of the two',
-              detail:
-                'For the 2: min(3, 2) + max(3, 2) = 2 + 3, and 3 + 2 is the same sum. For the 3: '
-                + 'min(1, 2) + max(1, 2) = 1 + 2, and 1 + 2 is the same sum. Nothing is special '
-                + 'about these numbers — naming two exponents as "the smaller" and "the larger" '
-                + 'renames them without replacing them. Multiply over every prime and the '
-                + 'exponents of gcd · lcm are the exponents of a · b, so the two numbers are '
-                + 'equal.',
-              socratic:
-                'Take any two exponents and write down the smaller one and then the larger one. '
-                + 'What do you notice about the pair you have written down compared with the '
-                + 'pair you started with?',
+              label: 'Find the GCD, which is easier',
+              detail: '12 divides 24 and 36, and nothing bigger does.',
+              socratic: 'What is the biggest number that divides both 24 and 36?',
             },
             {
-              label: 'Divide rather than factor a second time',
-              detail:
-                '24 · 36 = 864, and 864 / 12 = 72, so the lcm is 72 — reached without taking a '
-                + 'single maximum. Reading it off the exponents gives 2³ · 3² = 72 as well, '
-                + 'which is the confirmation and not the method.',
-              socratic:
-                'You know 24 · 36 = 864 and that gcd(24, 36) = 12. What one piece of arithmetic '
-                + 'gets you the lcm from those two facts?',
+              label: 'Multiply, then divide by it',
+              detail: '24 × 36 = 864, and 864 / 12 = 72.',
+              socratic: 'The GCD times the LCM is 24 × 36. So how do you get the LCM?',
             },
             {
-              label: 'Find where the identity stops — it is a fact about two numbers',
-              detail:
-                'It fails for three. gcd(2, 2, 2) = 2 and lcm(2, 2, 2) = 2, so the product is 4 '
-                + 'while 2 · 2 · 2 = 8. The min-plus-max argument is what breaks: with three '
-                + 'exponents the smallest and the largest leave the middle one unaccounted for, '
-                + 'so nothing says the sums agree. A three-number lcm has to be built from the '
-                + 'exponents.',
-              socratic:
-                'Try the identity on the three numbers 2, 2 and 2. Which exponent does the '
-                + 'min-plus-max argument fail to account for?',
+              label: 'Check, and answer the question',
+              detail: '72 is 3 × 24 and 2 × 36. 72 minutes after noon is 1:12 pm.',
+              socratic: 'How many times has each bus left by then? What time is it?',
             },
           ],
-          answer: 'lcm(24, 36) = 72, from 24 · 36 = 864 divided by the gcd 12',
+          answer: 'At 1:12 pm, 72 minutes later.',
         },
+        watchOut: 'This works for two numbers, not three. For three, find the LCM of two of them, and then the LCM of that and the third.',
       },
       {
         id: 'a-common-denominator-is-an-lcm',
         conceptId: 'gcd-and-lcm',
-        statement:
-          'The two halves of fraction arithmetic are these two numbers wearing different hats. A '
-          + 'common denominator is a common multiple, and taking the LEAST one is what keeps the '
-          + 'numbers small; reducing the answer divides top and bottom by their gcd, and taking '
-          + 'the GREATEST one is what finishes the job in a single division instead of a search.',
         position: 3,
+        statement: 'To add fractions, use the LCM of the bottoms as the new bottom. To simplify a fraction, divide the top and the bottom by their GCD.',
         workedExample: {
-          problem: 'Add 1/20 + 11/30, and leave the answer in lowest terms.',
+          problem: 'You pour 1/6 of a litre of juice and 3/10 of a litre of water into a jug. How much is in the jug?',
           subgoals: [
             {
-              label: 'Use the lcm of the denominators, not their product',
-              detail:
-                '20 = 2² · 5 and 30 = 2 · 3 · 5, so the lcm is 2² · 3 · 5 = 60. The product '
-                + '20 · 30 = 600 is also a common denominator and would give the right answer, '
-                + 'but it is ten times larger than it needs to be — and the factor it is too '
-                + 'large by is exactly the gcd, which is 10. That is the identity from the '
-                + 'previous point showing up as the reason the product is ever the wrong choice.',
-              socratic:
-                '20 · 30 = 600 is certainly a denominator both twentieths and thirtieths fit '
-                + 'into. What is the smallest one, and what number is 600 too large by?',
+              label: 'Find a bottom that suits both',
+              detail: 'The LCM of 6 and 10 is 30.',
+              socratic: 'Which numbers can both 6 and 10 divide? What is the smallest?',
             },
             {
-              label: 'Rewrite each fraction over 60',
-              detail:
-                '60 / 20 = 3, so each twentieth is three sixtieths and 1/20 = 3/60. '
-                + '60 / 30 = 2, so each thirtieth is two sixtieths and 11/30 = 22/60. Each '
-                + 'numerator was multiplied by the same factor as its own denominator, so '
-                + 'neither fraction changed value — only the unit it is counted in.',
-              socratic:
-                'You are cutting twentieths up into sixtieths. How many sixtieths is one '
-                + 'twentieth, and which division tells you?',
+              label: 'Rewrite both fractions',
+              detail: '1/6 = 5/30 and 3/10 = 9/30.',
+              socratic: 'How many thirtieths is 1/6? How many is 3/10?',
             },
             {
-              label: 'Add the counts, now that the parts are the same size',
-              detail:
-                '3 sixtieths and 22 sixtieths is 25 sixtieths, so the sum is 25/60. The '
-                + 'denominator does not add; only the counts do, which is the whole of what a '
-                + 'common denominator was for.',
-              socratic:
-                'You have 3 sixtieths and 22 sixtieths. What happens to the 60 when you put the '
-                + 'two together, and why?',
+              label: 'Add the tops',
+              detail: '5/30 + 9/30 = 14/30.',
+              socratic: 'Now that both are in thirtieths, how many are there altogether?',
             },
             {
-              label: 'Reduce by the gcd, which does it in one division',
-              detail:
-                '25 = 5² and 60 = 2² · 3 · 5, so the only prime they share is 5 — and 60 has '
-                + 'just the one of it, which is the smaller exponent and therefore the one the '
-                + 'gcd takes: gcd(25, 60) = 5, and 25/60 = 5/12. Dividing by the greatest '
-                + 'common divisor is what makes "lowest terms" a single step — divide by any '
-                + 'smaller common factor and there is still something left to cancel, which is '
-                + 'how a reduction turns into a hunt.',
-              socratic:
-                '25/60 is correct but not finished. What is the largest number dividing both 25 '
-                + 'and 60, and what are you left holding if you divide by something smaller?',
+              label: 'Simplify',
+              detail: 'The GCD of 14 and 30 is 2: 14/30 = 7/15.',
+              socratic: 'What is the biggest number that divides both 14 and 30?',
             },
           ],
-          answer: '1/20 + 11/30 = 5/12',
+          answer: '7/15 of a litre.',
         },
+        watchOut: 'Do not add the bottoms. If you did, 1/2 + 1/2 would be 2/4, which is a half again.',
       },
     ],
   },
@@ -3327,7 +2971,7 @@ const CONCEPTS: Concept[] = [
         workedExample: {
           problem:
             'Find gcd(360, 84) by repeated remainder, and check the answer against the one '
-            + '`gcd-and-lcm` got from the factorisations.',
+            + 'you get from the prime factors.',
           subgoals: [
             {
               label: 'Do one division and write down the pair it hands you',
@@ -3384,8 +3028,8 @@ const CONCEPTS: Concept[] = [
             {
               label: 'Check it against the other route, which computes the same number differently',
               detail:
-                '`gcd-and-lcm`, directly above this concept, factors both: 360 = 2³ · 3² · 5 and '
-                + '84 = 2² · 3 · 7, takes the smaller exponent of each prime, and gets '
+                'The other way is to factor both: 360 = 2³ · 3² · 5 and '
+                + '84 = 2² · 3 · 7, take the smaller exponent of each prime, and get '
                 + '2² · 3 = 12. Same answer, and no step is shared — three divisions here, two '
                 + 'factorisations there. The agreement is the check. What it does not show is the '
                 + 'advantage, because these two numbers are easy to factor: the algorithm\'s point '
@@ -3399,7 +3043,7 @@ const CONCEPTS: Concept[] = [
           ],
           answer:
             '360 = 84·4 + 24, then 84 = 24·3 + 12, then 24 = 12·2 + 0. The last non-zero '
-            + 'remainder is 12, so gcd(360, 84) = 12 — the same answer `gcd-and-lcm` reaches by '
+            + 'remainder is 12, so gcd(360, 84) = 12 — the same answer you get by '
             + 'taking the smaller exponent of each prime in 2³ · 3² · 5 and 2² · 3 · 7, reached '
             + 'here without factorising either number.',
         },
@@ -3509,16 +3153,14 @@ const CONCEPTS: Concept[] = [
         position: 3,
         workedExample: {
           problem:
-            'Continue the division `division-algorithm` already performed to show that 2026 and '
-            + '7 are coprime, and write 1 as a combination of them. Then decide which of '
+            'Show that 2026 and 7 are coprime, and write 1 as a combination of them. Then decide which of '
             + '360x + 84y = 30 and 360x + 84y = 60 can be solved in whole numbers, and solve the '
             + 'one that can.',
           subgoals: [
             {
               label: 'Pick up the algorithm from a division already done',
               detail:
-                '`division-algorithm`\'s first worked example divides 2026 by 7 and gets '
-                + '2026 = 7·289 + 3. That is step one of this algorithm, so the pair is already '
+                'Dividing 2026 by 7 gives 2026 = 7·289 + 3. That is step one of this algorithm, so the pair is already '
                 + '(7, 3). Continue: 7 = 3·2 + 1, so the pair is (3, 1); then 3 = 1·3 + 0 and it '
                 + 'stops. The last non-zero remainder is 1, so gcd(2026, 7) = 1 and the two are '
                 + 'coprime. Two further divisions, and nothing was factorised — which matters '
@@ -4045,26 +3687,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'decide-termination-from-the-reduced-denominator',
-        statement:
-          'Decide whether a fraction terminates in base ten by reducing it and factorising the '
-          + 'denominator, and say why only 2s and 5s are allowed, rather than by dividing and '
-          + 'waiting to see what happens.',
+        statement: 'Tell whether the decimal of a fraction stops.',
         taskKinds: ['evaluate', 'justify'],
       },
       {
         id: 'produce-a-repeating-block-and-bound-it',
-        statement:
-          'Produce the repeating block of a fraction that does not terminate, and argue from the '
-          + 'remainders that the digits must eventually repeat and that the block is no longer '
-          + 'than one less than the denominator.',
+        statement: 'Explain why a decimal that does not stop must repeat.',
         taskKinds: ['evaluate', 'justify'],
       },
       {
         id: 'recover-the-exact-fraction-from-a-recurring-decimal',
-        statement:
-          'Recover the exact fraction a recurring decimal names, by multiplying through by the '
-          + 'two powers of ten that align the tails and subtracting — and state why those two '
-          + 'powers are the ones to choose.',
+        statement: 'Turn a repeating decimal back into a fraction.',
         taskKinds: ['evaluate', 'state'],
       },
     ],
@@ -4072,195 +3705,106 @@ const CONCEPTS: Concept[] = [
       {
         id: 'terminates-when-the-denominator-is-only-2s-and-5s',
         conceptId: 'decimal-representation',
-        statement:
-          'A decimal with n places IS a fraction over 10ⁿ — 0.125 is 125/1000 and nothing else. '
-          + 'So a fraction has a terminating decimal exactly when it can be rewritten over a '
-          + 'power of ten, and since 10ⁿ = 2ⁿ · 5ⁿ that happens exactly when the REDUCED '
-          + 'denominator is built from no primes but 2 and 5. Any other prime can never be '
-          + 'cancelled into a power of ten, because a power of ten does not contain it.',
         position: 1,
+        statement: 'Put the fraction in its simplest form and look at the bottom. If its only prime factors are 2 and 5, the decimal stops. If not, it goes on for ever.',
         workedExample: {
-          problem: 'Does 7/56 terminate in base ten, and if so write it out exactly?',
+          problem: 'Which of these decimals stop: 7/40, 7/56 and 5/12? Write out the ones that do.',
           subgoals: [
             {
-              label: 'Reduce first, because the test is about the reduced denominator',
-              detail:
-                'gcd(7, 56) = 7, so 7/56 = 1/8. This move is not tidying and skipping it gives '
-                + 'the wrong answer: 56 = 2³ · 7 contains a 7, so the unreduced denominator fails '
-                + 'the test, while the number itself passes it. The 7 was never really in the '
-                + 'denominator — it was a factor of both ends waiting to cancel.',
-              socratic:
-                'You are about to factorise the denominator of 7/56 to decide this. Is 56 the '
-                + 'number the test should be applied to?',
+              label: 'Simplify first',
+              detail: '7/40 and 5/12 are already simple. 7/56 = 1/8.',
+              socratic: 'Can any of the three fractions be made simpler?',
             },
             {
-              label: 'Factorise the denominator and look for a prime that is not 2 or 5',
-              detail:
-                '8 = 2³. There is no prime here but 2, so 1/8 terminates. The rule is not '
-                + 'arbitrary: to become a decimal the fraction must be rewritten over some 10ⁿ = '
-                + '2ⁿ · 5ⁿ, which means 8 has to DIVIDE a power of ten, and a number containing '
-                + 'any other prime cannot — unique factorisation says the power of ten has no '
-                + 'such prime to match it against.',
-              socratic:
-                '8 = 2³, and to be a decimal this has to be rewritten over a power of ten. What '
-                + 'is a power of ten made of, and does 2³ fit inside one?',
+              label: 'Split the bottoms into primes',
+              detail: '40 = 2 × 2 × 2 × 5, 8 = 2 × 2 × 2 and 12 = 2 × 2 × 3.',
+              socratic: 'Which prime numbers make up each bottom?',
             },
             {
-              label: 'Complete the denominator to a power of ten, which also says how many places',
-              detail:
-                'The denominator needs to become 2ⁿ · 5ⁿ, and 8 = 2³ already has three 2s and no '
-                + '5s — so multiplying top and bottom by 5³ = 125 gives 125/1000. The deficit '
-                + 'decides the length: n is the LARGER of the two exponents, here max(3, 0) = 3, '
-                + 'so the decimal has exactly three places.',
-              socratic:
-                'You have 1/8 = 1/2³ and you want a denominator of the form 2ⁿ · 5ⁿ. What is the '
-                + 'smallest n that works, and what does that force you to multiply by?',
+              label: 'Decide',
+              detail: '40 and 8 have only 2s and 5s, so those two stop. 12 has a 3, so 5/12 never stops.',
+              socratic: 'Stopping means you can write it over 10, 100, 1000 and so on. Which primes make those numbers?',
             },
             {
-              label: 'Read the digits off the numerator, since the denominator is now a power of ten',
-              detail:
-                '125/1000 = 0.125. No division was performed at this step and that is the point '
-                + 'of having completed the denominator: over a power of ten the decimal is the '
-                + 'numerator with the point moved, so the three places come from the three zeros '
-                + 'rather than from a long division that happened to stop.',
-              socratic:
-                'You have 125/1000. Why does this one need no division at all to be written as a '
-                + 'decimal, when 1/8 did?',
+              label: 'Write them out',
+              detail: '7/40 = 175/1000 = 0.175 and 1/8 = 125/1000 = 0.125.',
+              socratic: 'What do you multiply 40 by to get 1000? What does that do to the 7?',
             },
           ],
-          answer:
-            '7/56 = 1/8, and 8 = 2³ has no prime but 2, so it terminates: 1/8 = 125/1000 = 0.125, '
-            + 'with max(3, 0) = 3 places.',
+          answer: '7/40 = 0.175 and 7/56 = 0.125 stop. 5/12 does not.',
         },
+        watchOut: 'Simplify before you look. 56 has a 7 in it, but 7/56 is really 1/8.',
       },
       {
         id: 'a-remainder-must-repeat',
         conceptId: 'decimal-representation',
-        statement:
-          'When the reduced denominator d does contain another prime, the division never ends — '
-          + 'but it cannot wander forever either. Every step leaves a remainder in 1 … d − 1, so '
-          + 'within d − 1 steps some remainder must come back, and a repeated remainder means a '
-          + 'repeated state: from there the digits do exactly what they did before. The decimal '
-          + 'recurs because there are only finitely many places for it to be.',
         position: 2,
+        statement: 'If a decimal does not stop, it repeats. Each step of the division leaves a remainder, there are only so many of them, and sooner or later one comes back.',
         workedExample: {
-          problem: 'Divide out 3/7, and say what fixes the length of its repeating block.',
+          problem: 'Work out 3/7 as a decimal. Why does it have to repeat?',
+          table: [
+            ['Divide by 7', '30', '20', '60', '40', '50', '10'],
+            ['Digit', '4', '2', '8', '5', '7', '1'],
+            ['Left over', '2', '6', '4', '5', '1', '3'],
+          ],
           subgoals: [
             {
-              label: 'Divide, and record the REMAINDER at each step rather than only the digit',
-              detail:
-                '30 ÷ 7 = 4 r 2; 20 ÷ 7 = 2 r 6; 60 ÷ 7 = 8 r 4; 40 ÷ 7 = 5 r 5; 50 ÷ 7 = 7 r 1; '
-                + '10 ÷ 7 = 1 r 3. Digits so far: 0.428571. The remainders are the thing to watch '
-                + 'because they, not the digits, are what the next step depends on — the digit is '
-                + 'an output and the remainder is the state.',
-              socratic:
-                'At each step of this division you write down a digit and carry a remainder. '
-                + 'Which of the two determines what the next step does?',
+              label: 'Divide one digit at a time',
+              detail: '30 / 7 is 4 with 2 left. Put a 0 on the 2: 20 / 7 is 2 with 6 left. Carry on like that.',
+              socratic: 'How many 7s are in 30, and what is left? What do you divide next?',
             },
             {
-              label: 'Stop when a remainder recurs, not when a digit looks familiar',
-              detail:
-                'The last remainder is 3, which is the one the division started with. So step '
-                + 'seven must be step one again, and the six digits 428571 repeat forever: 3/7 = '
-                + '0.428571428571… The repetition is forced at the moment the remainder returns, '
-                + 'and a digit coming round again proves nothing on its own — the 4 and the 2 '
-                + 'could recur with different remainders behind them and the sequel would differ.',
-              socratic:
-                'The remainder has just come back to 3, the value you began with. What does that '
-                + 'tell you about the next six digits, and why would a repeated DIGIT not have '
-                + 'told you the same thing?',
+              label: 'Watch what is left over',
+              detail: 'The remainders are 2, 6, 4, 5, 1 and then 3. You started with 3.',
+              socratic: 'Write down what is left each time. When do you see a number you have had before?',
             },
             {
-              label: 'Bound the block by counting the states available',
-              detail:
-                'A nonzero remainder on division by 7 is one of 1, 2, 3, 4, 5, 6 — six values. '
-                + 'The six that appeared were 3, 2, 6, 4, 5, 1, all of them, so this block is as '
-                + 'long as division by 7 permits. That is the general bound: the period is at most '
-                + 'd − 1, because a seventh step would have to reuse a remainder it had already '
-                + 'had, and termination is the case where the remainder reaches 0 instead.',
-              socratic:
-                'Dividing by 7, how many different nonzero remainders can there be — and what '
-                + 'does that let you say about the period before you divide at all?',
+              label: 'See what happens next',
+              detail: 'With 3 left you divide 30 again, and everything repeats: 0.428571 428571 …',
+              socratic: 'You are back where you began. What will the next digits be?',
             },
             {
-              label: 'Check against a power of ten, which is the same fact without the division',
-              detail:
-                'A block of length 6 means 10⁶ − 1 is divisible by 7, and 999999 = 7 · 142857. '
-                + 'That is the check and also the shortcut: 1/7 = 142857/999999, and dividing by a '
-                + 'string of nines is what a purely repeating decimal IS. Multiplying by 3 gives '
-                + '3/7 = 428571/999999, whose numerator is the block just computed.',
-              socratic:
-                'If the block has length 6, then 3/7 can be written with a denominator of 999999. '
-                + 'What must be true of 7 and 10⁶ − 1 for that to work?',
+              label: 'Say why it had to happen',
+              detail: 'Dividing by 7 can only leave 1, 2, 3, 4, 5 or 6 here. So within 6 steps one of them must come back.',
+              socratic: 'How many different remainders can there be before one has to come back?',
             },
           ],
-          answer:
-            '3/7 = 0.428571428571… with a block of 6, because the remainders 3, 2, 6, 4, 5, 1 use '
-            + 'every nonzero remainder available before returning to 3 — the longest a denominator '
-            + 'of 7 allows. Equivalently 3/7 = 428571/999999.',
+          answer: '0.428571 428571 …, repeating every 6 digits.',
         },
+        watchOut: 'The repeating part can be shorter than the limit. 1/11 could take up to 10 digits, but 0.0909… repeats after 2.',
       },
       {
         id: 'subtract-to-clear-the-recurring-tail',
         conceptId: 'decimal-representation',
-        statement:
-          'A recurring decimal is not an approximation of a fraction, it is a way of writing one '
-          + 'exactly — and the fraction can be recovered. Two copies of the number scaled so their '
-          + 'infinite tails line up have a DIFFERENCE with no tail at all, which turns the '
-          + 'recurring part from the obstacle into the thing that cancels.',
         position: 3,
+        statement: 'You can turn a repeating decimal back into a fraction. Make two copies whose repeating parts line up, and subtract.',
         workedExample: {
-          problem: 'Write 0.41666… — where only the 6 repeats — as an exact fraction.',
+          problem: 'Write 0.41666…, where only the 6 repeats, as a fraction.',
           subgoals: [
             {
-              label: 'Count the two lengths, because they choose the two multipliers',
-              detail:
-                'Let x = 0.41666… There are two digits before the repetition starts (41) and one '
-                + 'digit in the repeating block (6). Those two counts are the whole of the setup: '
-                + 'everything that follows is forced by them, and a method that says "multiply by '
-                + '10 or 100 or 1000" without counting is guessing at which.',
-              socratic:
-                'In 0.41666… two things need counting before you multiply by anything. What are '
-                + 'they?',
+              label: 'Give it a name',
+              detail: 'Let x = 0.41666…',
+              socratic: 'What will you call the number you are looking for?',
             },
             {
-              label: 'Scale twice, to put the two tails in the same position',
-              detail:
-                '1000x = 416.666… and 100x = 41.666… — the 100 moves the point past the two fixed '
-                + 'digits, and the extra factor of 10 moves it on past one full block. Both now '
-                + 'have the identical tail .666…, which is the only property being engineered '
-                + 'here; their whole-number parts are allowed to be anything.',
-              socratic:
-                'You want two multiples of x whose decimal tails are identical. Given two fixed '
-                + 'digits and a block of one, which two powers of ten do that, and what is each '
-                + 'one for?',
+              label: 'Make two copies that line up',
+              detail: '100x = 41.666… and 1000x = 416.666… Both have only 6s after the point.',
+              socratic: 'What can you multiply x by so that nothing but 6s is left after the point? Can you do it in two ways?',
             },
             {
-              label: 'Subtract, and the infinite part disappears',
-              detail:
-                '1000x − 100x = 416.666… − 41.666… = 375, so 900x = 375. The tails were equal and '
-                + 'cancelled exactly — not approximately — which is why this is a derivation and '
-                + 'not an estimate. What is left is an equation between whole numbers.',
-              socratic:
-                'You have 1000x = 416.666… and 100x = 41.666…. What happens to the part that goes '
-                + 'on forever when you subtract, and how exact is that?',
+              label: 'Subtract',
+              detail: '1000x − 100x = 416.666… − 41.666…, so 900x = 375.',
+              socratic: 'What happens to the 6s when you subtract?',
             },
             {
-              label: 'Solve, reduce, and check against the terminating test',
-              detail:
-                'x = 375/900 = 5/12. Worth checking against the first point rather than trusting '
-                + 'it: 12 = 2² · 3, and the 3 is a prime other than 2 and 5, so this number had to '
-                + 'recur — and the 2² predicts exactly max(2, 0) = 2 non-repeating places, which '
-                + 'is the 41 that was counted at the start. The two points agree.',
-              socratic:
-                'You have x = 5/12 and 12 = 2² · 3. Does the first point agree that this number '
-                + 'recurs, and does it also account for the two digits before the repetition?',
+              label: 'Divide and simplify',
+              detail: 'x = 375/900 = 5/12.',
+              socratic: 'If 900 of them make 375, what is one?',
             },
           ],
-          answer:
-            'x = 0.41666… gives 1000x − 100x = 375, so x = 375/900 = 5/12. The denominator 12 = '
-            + '2² · 3 confirms it: the 3 forces recurrence, and the 2² the two fixed places.',
+          answer: '5/12.',
         },
+        watchOut: '0.999… is exactly 1, not a little less. Try it this way: if x = 0.999…, then 10x − x = 9, so x = 1.',
       },
     ],
   },
@@ -4390,27 +3934,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'compute-the-digits-of-a-number-that-is-not-a-fraction',
-        statement:
-          'Settle any decimal place of an irrational square root by squaring candidate decimals '
-          + 'and reading the sign of the comparison, and say why each digit so found is never '
-          + 'afterwards revised — rather than copying a calculator\'s display and trusting it.',
+        statement: 'Find the digits of a square root by multiplying.',
         taskKinds: ['evaluate', 'justify'],
       },
       {
         id: 'show-that-no-two-reals-are-adjacent',
-        statement:
-          'Produce a number strictly between any two given different numbers by taking their '
-          + 'mean, and use the fact that this never runs out to explain why no number on the '
-          + 'line has a next one — including why 0.4999… is not the number just below 0.5.',
+        statement: 'Find a number between any two numbers.',
         taskKinds: ['evaluate', 'justify'],
       },
       {
         id: 'state-what-completeness-assumes-and-what-it-buys',
-        statement:
-          'State the least-upper-bound property as an assumption rather than a result, exhibit a '
-          + 'rational upper bound for the decimal approximations of √2 and show that no rational '
-          + 'bound is least, and name real analysis as where a system with the property is '
-          + 'constructed.',
+        statement: 'Say what the real numbers have that fractions do not.',
         taskKinds: ['evaluate', 'state'],
       },
     ],
@@ -4418,236 +3952,106 @@ const CONCEPTS: Concept[] = [
       {
         id: 'every-digit-is-settled-by-whole-numbers',
         conceptId: 'real-number-line',
-        statement:
-          'An irrational number has a decimal expansion, and every digit of it is decided by '
-          + 'whole-number arithmetic. To find a place of √N you square candidate decimals and '
-          + 'compare the square with N: squaring preserves order on positive numbers, so the '
-          + 'comparison transfers, and you never need the root to find a digit of the root. Each '
-          + 'digit is fixed by an exact inequality and no later digit can move an earlier one — '
-          + 'what makes the number irrational is that the process does not stop, never that any '
-          + 'one step is approximate.',
         position: 1,
+        statement: 'Some numbers, such as √7, are not fractions, and their decimals never stop or repeat. You can still find as many digits as you want, just by multiplying.',
         workedExample: {
-          problem: 'Find the first two decimal places of √7, using nothing but multiplication.',
+          problem: 'Find √7 to two digits after the point, without a square root button.',
           subgoals: [
             {
-              label: 'Bracket between whole numbers first, so the later digits have somewhere to sit',
-              detail:
-                '2² = 4 and 3² = 9, and 4 < 7 < 9. Squaring is increasing on the positives, so '
-                + 'the number whose square is 7 lies between 2 and 3. The whole-number part is '
-                + 'now settled and nothing computed later can change it, which is what makes the '
-                + 'next step a search over one digit rather than over a number.',
-              socratic:
-                'You want the digits of √7 and the only operation you are allowed is '
-                + 'multiplication. Which two whole numbers can you square to trap 7 between them?',
+              label: 'Find the whole number',
+              detail: '2 × 2 = 4 is too small and 3 × 3 = 9 is too big, so √7 is between 2 and 3.',
+              socratic: 'Which whole numbers have squares on either side of 7?',
             },
             {
-              label: 'Walk the tenths and stop where the comparison changes side',
-              detail:
-                '2.6² = 6.76 and 2.7² = 7.29, so 6.76 < 7 < 7.29 and the first decimal place is '
-                + '6. Notice what was compared: the two SQUARES against 7, never the candidates '
-                + 'against √7. That is the move the whole method rests on — comparing against '
-                + 'the root would need the root, which is the thing being computed.',
-              socratic:
-                'You are testing 2.6 and 2.7 as candidates for the first digit. You cannot '
-                + 'compare either of them with √7, because that is what you are looking for — so '
-                + 'what can you compare, and against what?',
+              label: 'Find the first digit',
+              detail: '2.6 × 2.6 = 6.76 and 2.7 × 2.7 = 7.29, so it starts 2.6.',
+              socratic: 'Try 2.5, 2.6, 2.7. Where do the squares go past 7?',
             },
             {
-              label: 'Repeat at the hundredths, and watch the bracket shrink by a factor of ten',
-              detail:
-                '2.64² = 6.9696 and 2.65² = 7.0225, so 6.9696 < 7 < 7.0225 and the second place '
-                + 'is 4. The bracket has gone from width 1 to 0.1 to 0.01. That is the whole '
-                + 'cost structure of the method: one more digit costs a handful of '
-                + 'multiplications and buys one more place, and there is no step at which it '
-                + 'becomes harder.',
-              socratic:
-                'The tenths trapped √7 between 2.6 and 2.7. How wide is that interval, and how '
-                + 'wide will it be once you have settled the next digit?',
+              label: 'Find the second digit',
+              detail: '2.64 × 2.64 = 6.9696 and 2.65 × 2.65 = 7.0225, so it starts 2.64.',
+              socratic: 'It is between 2.6 and 2.7. What do you try next?',
             },
             {
-              label: 'Read off what the process delivers, and what it does not',
-              detail:
-                'It delivers 2.64…, and each digit for good: every one was fixed by an '
-                + 'inequality between exact rationals, so no later work can revise it. It does '
-                + 'not deliver an end. 7 has the odd exponent 1, so √7 is irrational by the test '
-                + 'in `roots-and-irrationals`; and `decimal-representation` showed that every '
-                + 'fraction either terminates or recurs, so this expansion can do neither. It '
-                + 'therefore names something that is not a fraction — which is the claim the '
-                + 'rest of this concept is about, and the first point at which the rationals are '
-                + 'not enough.',
-              socratic:
-                'Every digit here was fixed for good by an exact comparison, and the process '
-                + 'never ends. Given that a fraction\'s expansion must either stop or recur, '
-                + 'what does that tell you about what these digits name?',
+              label: 'Carry on as long as you like',
+              detail: 'Each new digit takes a few more multiplications. They never end and never repeat.',
+              socratic: 'How would you find the third digit?',
             },
           ],
-          answer:
-            '√7 = 2.64…: 2² = 4 < 7 < 9 = 3², then 2.6² = 6.76 < 7 < 7.29 = 2.7², then '
-            + '2.64² = 6.9696 < 7 < 7.0225 = 2.65². Every digit is settled by a comparison '
-            + 'between exact rationals and never revised, and the process does not terminate — 7 '
-            + 'has an odd exponent, so √7 is irrational, and an expansion that neither '
-            + 'terminates nor recurs is not a fraction.',
+          answer: '√7 starts 2.64.',
         },
+        watchOut: '2.64 is close to √7 but not equal to it. Its square is 6.9696, not 7.',
       },
       {
         id: 'no-two-reals-are-adjacent',
         conceptId: 'real-number-line',
-        statement:
-          'Every integer has a next one. No number on the line does. Given two different numbers, '
-          + 'their mean lies strictly between them and is a number of the same kind — so there is '
-          + 'always a third, and then infinitely many, and no "next" number for any of them to '
-          + 'be. Adjacency is never a property of two numbers; it is a property of the '
-          + 'denominator or the decimal place you happened to write them over.',
         position: 2,
+        statement: 'Between any two different numbers there is always another one. So no number has a "next" number.',
         workedExample: {
-          problem:
-            'Find a number strictly between 2/9 and 3/13, then decide what lies strictly between '
-            + '0.4999… and 0.5.',
+          problem: 'Find a number between 2/9 and 3/13. Is there a number between 0.4999…, with the 9s going on for ever, and 0.5?',
           subgoals: [
             {
-              label: 'Put the two over a common denominator, which is where the trap is set',
-              detail:
-                '9 and 13 are coprime, so the common denominator is 117: 2/9 = 26/117 and '
-                + '3/13 = 27/117. The numerators are CONSECUTIVE, and that is exactly the shape '
-                + 'that makes a learner say there is nothing in between. What has actually been '
-                + 'established is narrower: there is no number between them WITH DENOMINATOR '
-                + '117. The question was about the line.',
-              socratic:
-                '2/9 = 26/117 and 3/13 = 27/117. What makes it tempting to say nothing lies '
-                + 'between these two, and what has the common denominator actually established?',
+              label: 'Give them the same bottom',
+              detail: '2/9 = 26/117 and 3/13 = 27/117. There seems to be no room.',
+              socratic: 'How can you compare ninths with thirteenths?',
             },
             {
-              label: 'Take the mean, which moves the denominator instead of the numerators',
-              detail:
-                '(26/117 + 27/117) / 2 = (53/117) / 2 = 53/234. Over 234 the two original '
-                + 'numbers are 52/234 and 54/234, so 53/234 sits strictly between them. The '
-                + 'numerators had no room and the denominator did: doubling it is what created '
-                + 'the space, which is the sense in which adjacency was an artefact of the '
-                + 'denominator chosen.',
-              socratic:
-                'You want a number between 26/117 and 27/117 and the numerators leave no room. '
-                + 'What else about the way they are written can you change?',
+              label: 'Cut the pieces in half',
+              detail: '26/117 = 52/234 and 27/117 = 54/234. Now 53/234 is between them.',
+              socratic: '26 and 27 are next to each other. What could you do to the fractions to make room?',
             },
             {
-              label: 'Notice the move has no last step, which is the actual conclusion',
-              detail:
-                'The same argument now applies to 26/117 and 53/234, and to whatever that '
-                + 'produces, with no stopping point. So 53/234 is not the next number after 2/9 '
-                + 'and nothing else is either — 2/9 has no next number. And nothing in the '
-                + 'argument used that the two numbers were fractions: the mean of any two '
-                + 'different numbers lies strictly between them, so this is a fact about the '
-                + 'line and not about the rationals.',
-              socratic:
-                'You have found one number between these two. What stops you from calling 53/234 '
-                + 'the next number after 2/9?',
+              label: 'Do it again',
+              detail: 'You could now find a number between 52/234 and 53/234, and so on for ever.',
+              socratic: 'Is 53/234 the only number between them?',
             },
             {
-              label: 'Apply it to the case that feels like a counterexample',
-              detail:
-                '0.4999… is read as the number just below 0.5, which is a belief in a next '
-                + 'number — and the argument above has just ruled one out, since a largest '
-                + 'number below 0.5 would have a mean with 0.5 that was larger and still below. '
-                + 'So recover it with the previous concept\'s method: x = 0.4999… and '
-                + '10x = 4.999… have identical tails, so 10x − x = 4.5, giving 9x = 4.5 and '
-                + 'x = 0.5. It is not just below 0.5; it is 0.5, written differently. Two '
-                + 'expansions, one point.',
-              socratic:
-                'Recover the number 0.4999… names, by aligning the tails and subtracting. What '
-                + 'does your answer say about "the number just below 0.5"?',
+              label: 'Look at 0.4999…',
+              detail: 'If x = 0.4999…, then 100x − 10x = 49 − 4 = 45, so x = 45/90 = 1/2. It is 0.5, written another way, so there is nothing between them.',
+              socratic: 'What fraction is 0.4999…? Are these really two different numbers?',
             },
           ],
-          answer:
-            '2/9 = 26/117 and 3/13 = 27/117, and their mean 53/234 lies strictly between them, '
-            + 'since 26/117 = 52/234 and 27/117 = 54/234. The move works on any two different '
-            + 'numbers and has no last step, so nothing on the line has a next one — and '
-            + '0.4999… is therefore not just below 0.5. Aligning and subtracting gives '
-            + '9x = 4.5, so it IS 0.5.',
+          answer: '53/234 is one. There is nothing between 0.4999… and 0.5, because they are the same number.',
         },
+        watchOut: '0.51 is not the next number after 0.5. 0.501 is closer, and 0.5001 is closer still.',
       },
       {
         id: 'completeness-is-assumed-not-proved-here',
         conceptId: 'real-number-line',
-        statement:
-          'Both points above used that a decimal expansion names a number, and nothing so far has '
-          + 'said why it does. The decimals 1, 1.4, 1.41, 1.414, … increase, never pass 17/12, and '
-          + 'close in on nothing that is a fraction — so within the rationals this list has upper '
-          + 'bounds and no LEAST one. The real line is the system in which every bounded set has '
-          + 'a least upper bound, and that is assumed here rather than established: real analysis '
-          + 'constructs such a system out of the rationals. Naming the assumption is the content; '
-          + '"the line has no gaps" is a picture, and the axiom is what replaces it.',
         position: 3,
+        statement: 'Fractions alone leave gaps in the number line. √2 has a place on the line, but no fraction is there. The real numbers are what you get when every gap is filled.',
         workedExample: {
-          problem:
-            'Show that 1, 1.4, 1.41, 1.414, … has rational upper bounds but no least one, and say '
-            + 'which assumption fills the gap.',
+          problem: 'The numbers 1, 1.4, 1.41, 1.414, … close in on √2 from below. Show that 17/12 is above all of them, and that a smaller fraction is too.',
           subgoals: [
             {
-              label: 'Check the two hypotheses, because they are all the argument uses',
-              detail:
-                'Increasing: each term keeps the previous digits and appends another, and the '
-                + 'square of each stays below 2 — 1.414² = 1.999396. Bounded: '
-                + '(17/12)² = 289/144 = 2 + 1/144, which is above 2, so by the order argument of '
-                + 'the first point 17/12 is above every term whose square is below 2. The bound '
-                + 'is itself rational, and close: 17/12 = 1.41666…',
-              socratic:
-                'You want to show 17/12 is above every term of this list. You cannot compare '
-                + '17/12 with √2, since that is the number in question — so what do you compare, '
-                + 'and which fact about squaring makes the comparison transfer?',
+              label: 'Use squares to compare',
+              detail: 'Each number in the list has a square less than 2. So any positive number whose square is more than 2 is above them all.',
+              socratic: 'You cannot write √2 as a fraction. How else could you tell whether a number is above it?',
             },
             {
-              label: 'Show the bound is not the least one, by producing a smaller bound',
-              detail:
-                '1.4143² = 2.00024449, which is above 2, so 1.4143 is also an upper bound — and '
-                + '1.4143 < 17/12. So is 1.41422, since 1.41422² = 2.0000182084. Both are '
-                + 'smaller than the bound before them, and the recipe is general: take enough '
-                + 'digits of the expansion and round the last one up.',
-              socratic:
-                '17/12 bounds the list. Using the digits the first point computes, how would you '
-                + 'produce a SMALLER rational number that also bounds it?',
+              label: 'Test 17/12',
+              detail: '(17/12) × (17/12) = 289/144, and 2 is 288/144. It is just above.',
+              socratic: 'What is the square of 17/12? Is it more than 2?',
             },
             {
-              label: 'Close the gap off: no rational bound can be least',
-              detail:
-                'Let r be any rational upper bound. Then r² ≥ 2 — if r² were below 2, the '
-                + 'bracketing of the first point would eventually produce a term of the list '
-                + 'above r, and r would not have been a bound. And r² = 2 is impossible by '
-                + '`roots-and-irrationals`, so r² > 2 strictly. Now take enough digits and round '
-                + 'the last one up: that gives a rational bound within 10^(−k) of the number the '
-                + 'list approaches, so for large enough k it is below r. Every rational bound has '
-                + 'a smaller one, which means this bounded increasing list has no least upper '
-                + 'bound in the rationals. That is not a gap in the argument; it is a gap in the '
-                + 'rationals.',
-              socratic:
-                'Suppose r is a rational upper bound for the list. What do the irrationality '
-                + 'proof and the shrinking brackets of the first point together let you build '
-                + 'from r?',
+              label: 'Test a smaller one',
+              detail: '577/408 is smaller than 17/12. Its square is 332929/166464, and 2 is 332928/166464. It is above √2 as well, by even less.',
+              socratic: '577/408 is smaller than 17/12. Is its square still more than 2?',
             },
             {
-              label: 'Name the assumption, and name where it is discharged',
-              detail:
-                'The least-upper-bound property — every non-empty set with an upper bound has a '
-                + 'least one — is what the real line asserts and what the rationals have just '
-                + 'been shown to lack. It is ASSUMED here. A system satisfying it is constructed '
-                + 'from the rationals in real analysis, by Dedekind cuts or by Cauchy sequences, '
-                + 'and the map files that construction there rather than here. Everything above '
-                + 'rests on it: the digits of √7 in the first point name a number only because '
-                + 'the assumption says there is one for them to name.',
-              socratic:
-                'Those three facts — increasing, bounded, no least rational bound — are all '
-                + 'facts about the rationals, and together they say this list closes in on '
-                + 'nothing inside them. What does the real line have to assert for it to close '
-                + 'in on something, and has anything here proved that assertion?',
+              label: 'See the gap',
+              detail: 'You can always find a smaller fraction that is still above the list. So no fraction is the lowest one above it.',
+              socratic: 'If you can always find a smaller one, can there be a smallest?',
+            },
+            {
+              label: 'Fill it',
+              detail: 'Among the real numbers there is a lowest one: √2. Having no gaps like this is called being complete.',
+              socratic: 'Which number, not a fraction, sits exactly where the list is heading?',
             },
           ],
-          answer:
-            'Every term of 1, 1.4, 1.41, 1.414, … squares to below 2, and (17/12)² = 2 + 1/144 is '
-            + 'above it, so 17/12 bounds the list. It is not least: 1.4143² = 2.00024449 and '
-            + '1.41422² = 2.0000182084 are both above 2 and both smaller, and one more digit '
-            + 'rounded up always gives a smaller one again — so no rational upper bound is least. '
-            + 'The least-upper-bound property is what the real line assumes and the rationals '
-            + 'lack, and real analysis is where a system having it is built.',
+          answer: '17/12 and the smaller 577/408 both have squares just over 2, so both are above the whole list.',
         },
+        watchOut: 'More digits will not turn √2 into a fraction. A decimal that stops is a fraction, and no fraction has a square of exactly 2.',
       },
     ],
   },
@@ -4681,25 +4085,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'share-a-total-in-a-given-ratio',
-        statement:
-          'Divide a given total in a given ratio by counting the PARTS rather than the terms, '
-          + 'and say what a ratio on its own does and does not settle about the two quantities.',
+        statement: 'Share an amount in a ratio.',
         taskKinds: ['evaluate', 'justify'],
       },
       {
         id: 'put-a-rate-the-right-way-up',
-        statement:
-          'Compute either of the two unit rates a pair of unlike quantities admits, say which '
-          + 'question each one answers, and explain why the better buy is the smaller of one and '
-          + 'the larger of the other.',
+        statement: 'Compare two deals or speeds with a rate.',
         taskKinds: ['evaluate', 'justify'],
       },
       {
         id: 'tell-a-proportional-relationship-from-an-additive-one',
-        statement:
-          'Scale a quantity by multiplying by the factor the other one grew by rather than '
-          + 'adding the difference, and decide whether a stated relationship is proportional at '
-          + 'all by testing what it gives at zero.',
+        statement: 'Tell when doubling one thing doubles another.',
         taskKinds: ['evaluate', 'justify'],
       },
     ],
@@ -4707,241 +4103,101 @@ const CONCEPTS: Concept[] = [
       {
         id: 'a-ratio-fixes-the-quotient-not-the-quantities',
         conceptId: 'ratio-and-rate',
-        statement:
-          'A ratio compares two quantities by dividing them, so 3 : 5 is satisfied by 3 and 5, by '
-          + '30 and 50, and by 90 and 150 — what every such pair shares is the quotient and '
-          + 'nothing else. So a ratio never says how much of anything there is; it says how the '
-          + 'amounts are related, and one further number, usually the total, is what settles the '
-          + 'size. The terms also count PARTS rather than wholes: 3 : 5 is three parts out of '
-          + 'eight, never three out of five.',
         position: 1,
-        /*
-         * No `automaticityTarget`, and not by copying the five untimed points
-         * above it. The error this point exists to stop is reading 3 : 5 as
-         * three fifths, which is a misreading — so rewarding speed here would
-         * train precisely the mistake, which is the case ontology-geometry.ts
-         * calls the read-it-slowly one. The arithmetic underneath is one
-         * division and one multiplication, and `place-value` already times
-         * those.
-         */
+        statement: 'A ratio says how amounts compare, not how much there is. To share something in a ratio, find out how big one part is.',
         workedExample: {
-          problem: 'Share 240 in the ratio 3 : 5, and say what the ratio alone left undecided.',
+          problem: 'Two friends share £240 in the ratio 3 : 5. How much does each one get?',
           subgoals: [
             {
-              label: 'Count the parts, which is where the 8 comes from and the 5 does not',
-              detail:
-                'The terms are 3 and 5, so the total is cut into 3 + 5 = 8 equal parts. The '
-                + 'commonest error is reading 3 : 5 as "three fifths" and taking 3/5 of 240, '
-                + 'which gives 144 — a first share larger than the second, from a ratio that '
-                + 'says it is smaller. The terms are counts of parts, so the denominator has to '
-                + 'be their sum.',
-              socratic:
-                'The ratio has a 3 and a 5 in it, and the working has an 8. Where does the 8 '
-                + 'come from, and what goes wrong if you use the 5 as the denominator instead?',
+              label: 'Count the parts',
+              detail: '3 + 5 = 8 equal parts.',
+              socratic: 'If one gets 3 parts and the other 5, how many parts is the money cut into?',
             },
             {
-              label: 'Find one part, which makes both shares a multiplication',
-              detail:
-                '240 / 8 = 30, so one part is 30, and the shares are 3 · 30 = 90 and '
-                + '5 · 30 = 150. Finding the single part first is what makes the second share '
-                + 'free rather than a fresh division, and it generalises: any number of terms '
-                + 'is one division followed by that many multiplications.',
-              socratic:
-                'You have 240 split into 8 equal parts. What is the one number that turns both '
-                + 'shares into a single multiplication each?',
+              label: 'Find one part',
+              detail: '240 / 8 = £30.',
+              socratic: 'How much is each part worth?',
             },
             {
-              label: 'Check against BOTH conditions, since a wrong answer usually passes one',
-              detail:
-                'The shares must total the original: 90 + 150 = 240. And their quotient must be '
-                + 'the ratio: 90/150 = 3/5, both dividing by 30. Checking only the total is what '
-                + 'lets the misreading through — 144 and 96 also total 240, and their quotient '
-                + 'is 3/2, so the total alone cannot tell the right answer from the wrong one.',
-              socratic:
-                'Your two shares have to satisfy two separate conditions. What are they, and '
-                + 'which of the two would 144 and 96 pass?',
+              label: 'Give them out',
+              detail: '3 × 30 = £90 and 5 × 30 = £150.',
+              socratic: 'How many parts does each friend get, and what are they worth?',
             },
             {
-              label: 'Read off what the ratio never said, which is the point of the question',
-              detail:
-                '3 : 5 is equally true of 3 and 5, of 30 and 50 and of 90 and 150, so it fixed '
-                + 'the quotient and left the size open. The total 240 is the second fact and it '
-                + 'was needed — one constraint cannot settle two numbers. Run it the other way '
-                + 'and the total alone does no better: 240 also splits as 120 and 120. Each of '
-                + 'the two facts supplies exactly half of the answer.',
-              socratic:
-                '90 and 150 are in the ratio 3 : 5, and so are 30 and 50. Given that, how much '
-                + 'of your answer did the ratio actually supply, and where did the rest of it '
-                + 'come from?',
+              label: 'Check',
+              detail: '90 + 150 = 240, and 90 : 150 is 3 : 5.',
+              socratic: 'Do the shares add to the total? Are they still 3 to 5?',
             },
           ],
-          answer:
-            '90 and 150. The ratio makes 3 + 5 = 8 parts, one part is 240 / 8 = 30, and the '
-            + 'shares are 3 · 30 = 90 and 5 · 30 = 150 — which total 240 and divide to 3/5. The '
-            + 'ratio alone fixes only the quotient, so it would have been equally satisfied by '
-            + '30 and 50; the total is the second fact, and it is what settles the size.',
+          answer: '£90 and £150.',
         },
+        watchOut: 'The first friend gets 3/8 of the money, not 3/5. 3/5 compares the two shares with each other.',
       },
       {
         id: 'a-rate-has-two-ways-up-and-they-compare-oppositely',
         conceptId: 'ratio-and-rate',
-        statement:
-          'A rate divides two quantities that are not the same kind of thing, so it carries a '
-          + 'unit — pence per kilogram — and there are always two of them, each the reciprocal of '
-          + 'the other. Both are correct and they answer different questions. What does not '
-          + 'survive the swap is the DIRECTION of a comparison: the better buy is the smaller '
-          + 'number of pence per kilogram and the larger number of kilograms per pound, because '
-          + 'taking reciprocals reverses order on the positives.',
         position: 2,
-        /*
-         * Untimed for the same read-it-slowly reason as the point above, in its
-         * sharpest form here: the error is dividing the wrong way round, and a
-         * speed reward would train grabbing whichever division is to hand.
-         */
+        statement: 'A rate says how much of one thing goes with one of another, such as pounds per kilogram. You can turn it the other way up, but then the better deal may be the higher number.',
         workedExample: {
-          problem:
-            'A 3 kg bag costs £7.50 and a 5 kg bag costs £12.00. Decide which is better value, '
-            + 'both ways up.',
+          problem: 'A 3 kg bag of rice costs £7.50 and a 5 kg bag costs £12.00. Which is better value?',
           subgoals: [
             {
-              label: 'Divide price by weight, and keep the unit attached to the answer',
-              detail:
-                'Working in pence: 750 / 3 = 250 and 1200 / 5 = 240. The unit is pence per '
-                + 'kilogram and it is part of the answer rather than decoration — 250 and 240 '
-                + 'are comparable only because each is the price of one kilogram. So the 5 kg '
-                + 'bag is cheaper per kilogram, by 10p.',
-              socratic:
-                'The two bags are different sizes, so their prices cannot be compared as they '
-                + 'stand. What do you divide by what to make them comparable, and what does the '
-                + 'resulting number mean?',
+              label: 'Find the price of 1 kg',
+              detail: '7.50 / 3 = £2.50 a kilogram, and 12.00 / 5 = £2.40 a kilogram.',
+              socratic: 'How much does one kilogram cost in each bag?',
             },
             {
-              label: 'Divide the other way, and watch which answer is now the bigger',
-              detail:
-                '3 / 7.50 = 2/5 and 5 / 12, in kilograms per pound. Over 60 those are 24/60 and '
-                + '25/60, so the 5 kg bag is again the better buy — but this time it is the '
-                + 'LARGER number. Nothing about the bags changed. The question changed, from '
-                + '"what does one kilogram cost" to "what does one pound buy".',
-              socratic:
-                'You have just found the 5 kg bag better at 240 against 250 — the smaller '
-                + 'number. Divide the other way round and it is 5/12 against 2/5, the larger '
-                + 'one. Why has the better buy moved from the smaller number to the larger?',
+              label: 'Compare',
+              detail: 'The 5 kg bag is cheaper by 10p a kilogram.',
+              socratic: 'You want to pay less for each kilogram. Which bag is that?',
             },
             {
-              label: 'Name the reason the direction flipped, which is not about shopping',
-              detail:
-                'The two rates are reciprocals: 250 pence per kilogram is £2.50 per kilogram, '
-                + 'and 1 / 2.50 = 0.4 = 2/5 kilograms per pound. On the positives x ↦ 1/x is '
-                + 'decreasing, so it reverses every comparison applied to it — 240 < 250 becomes '
-                + '1/240 > 1/250. "Bigger is better" is therefore not a property of a rate at '
-                + 'all; it is a property of which way up the rate was written.',
-              socratic:
-                '250 and 240 turned into 2/5 and 5/12, and the order reversed. What operation '
-                + 'took you from the one pair to the other, and what does that operation always '
-                + 'do to an inequality between positive numbers?',
+              label: 'Turn it the other way up',
+              detail: '3 / 7.50 = 0.4 kg for each pound, and 5 / 12 is about 0.417 kg for each pound.',
+              socratic: 'How much rice do you get for £1 from each bag?',
             },
             {
-              label: 'Check the two answers are one claim rather than two',
-              detail:
-                'Within a single bag the two rates must multiply to 1, since each is the other '
-                + 'reciprocated: 2.50 · 2/5 = 1 and 2.40 · 5/12 = 1. So there is one fact about '
-                + 'each bag written two ways, not two facts that happened to agree — which is '
-                + 'why only the direction of the comparison needed care, and never the '
-                + 'conclusion.',
-              socratic:
-                'You reached the same conclusion by two different routes. What should one bag\'s '
-                + 'price per kilogram and its kilograms per pound multiply to, and do yours?',
+              label: 'Compare again',
+              detail: 'Now you want the higher number, and it is the 5 kg bag again.',
+              socratic: 'This time, is a bigger number better or worse for you?',
             },
           ],
-          answer:
-            'The 5 kg bag, both ways up. Per kilogram it costs 1200 / 5 = 240p against '
-            + '750 / 3 = 250p, so it is the smaller number; per pound it buys 5/12 kg against '
-            + '3 / 7.50 = 2/5 kg, which over 60 is 25/60 against 24/60, so it is the larger. The '
-            + 'two rates are reciprocals and x ↦ 1/x reverses order on the positives, so the '
-            + 'direction of the comparison flips while the conclusion does not.',
+          answer: 'The 5 kg bag.',
         },
+        watchOut: 'Write the units beside the number. "2.5" could be pounds per kilogram or kilograms per pound, and they mean opposite things.',
       },
       {
         id: 'proportional-is-not-additive-and-zero-is-the-test',
         conceptId: 'ratio-and-rate',
-        statement:
-          'Scaling a proportional quantity means multiplying by the factor the other one grew '
-          + 'by, not adding the difference: tripling the rooms triples the paint. The two '
-          + 'readings disagree whenever that factor is not 1, and the disagreement is a number '
-          + 'you can compute rather than a matter of taste. Not every relationship is '
-          + 'proportional, and the test is what it gives at zero — a proportional one passes '
-          + 'through 0, so doubling the input doubles the output, while one with a fixed charge '
-          + 'in it does neither.',
         position: 3,
-        /*
-         * Untimed because it is a decision with an argument behind it, which is
-         * the second of the two reasons this subject uses — the same shape as
-         * the triangle inequality in `plane-geometry`. The arithmetic carrying
-         * the decision is one multiplication and one division, already timed
-         * lower down this file.
-         */
+        statement: 'Two amounts are proportional if doubling one always doubles the other. Then zero of one means zero of the other. A fixed charge breaks this.',
         workedExample: {
-          problem:
-            '5 rooms take 8 litres of paint. Find the paint for 15 rooms, then decide whether a '
-            + 'taxi fare of £3 plus £2 a mile can be scaled the same way.',
+          problem: '(a) 5 rooms need 8 litres of paint. How much do 15 rooms need? (b) A taxi costs £3 plus £2 a mile, so 5 miles cost £13. Do 15 miles cost three times as much?',
           subgoals: [
             {
-              label: 'Find the factor the known quantity grew by',
-              detail:
-                '15 / 5 = 3, so the rooms tripled. That factor is the whole content of a '
-                + 'proportional step: it comes from dividing like by like, so it has no unit '
-                + 'attached, and being unit-free is exactly what lets it carry across to a '
-                + 'quantity measured in litres.',
-              socratic:
-                'You know 5 rooms and you want 15. What single number takes you from the one to '
-                + 'the other, and why does it have no unit on it?',
+              label: 'Find how many times bigger',
+              detail: '15 rooms is 3 times 5 rooms.',
+              socratic: 'How many times more rooms are there?',
             },
             {
-              label: 'Multiply by the factor instead of adding the difference',
-              detail:
-                '8 · 3 = 24 litres. The additive reading notices 10 more rooms and adds 10 to '
-                + 'the 8 litres, giving 18 — and the two differ by 6, which is not a rounding '
-                + 'disagreement but a different claim about how paint depends on rooms. The same '
-                + 'answer comes through the unit rate: 8/5 = 1.6 litres a room, and '
-                + '15 · 1.6 = 24.',
-              socratic:
-                'There really are 10 more rooms than before, and 8 litres did the first 5. So '
-                + 'what makes 18 litres the wrong answer?',
+              label: 'Multiply the paint by the same',
+              detail: '3 × 8 = 24 litres.',
+              socratic: 'If there are 3 times as many rooms, what happens to the paint?',
             },
             {
-              label: 'Test the taxi at zero before scaling it at all',
-              detail:
-                '5 miles costs 3 + 2 · 5 = £13, and 10 miles costs 3 + 2 · 10 = £23. Doubling '
-                + 'the distance did not double the fare: twice 13 is 26, and the shortfall is '
-                + 'exactly the £3 that got charged once rather than twice. At zero miles the '
-                + 'fare is £3 and not £0, which is the fixed charge showing up in the one place '
-                + 'a proportional relationship cannot have anything.',
-              socratic:
-                'Double the 5-mile fare and compare it with the 10-mile fare. They differ by '
-                + '£3 — what is that £3, and what does the fare at zero miles tell you about '
-                + 'scaling this one?',
+              label: 'Test the taxi at zero',
+              detail: '0 rooms need 0 paint, but a 0-mile ride already costs £3. So the fare is not proportional.',
+              socratic: 'What does a ride of no miles cost? Would that happen if the fare were proportional?',
             },
             {
-              label: 'State the test as a condition you could check on something else',
-              detail:
-                'A relationship is proportional when one quantity is a fixed multiple of the '
-                + 'other, and its two consequences are equivalent: it gives 0 at 0, and '
-                + 'multiplying the input by k multiplies the output by k. Paint passes — 0 rooms '
-                + 'take 0 litres — so the factor of 3 was legitimate. The fare fails both, so it '
-                + 'has no single rate to be scaled by, and only its per-mile PART does.',
-              socratic:
-                'Paint could be scaled by a factor and the fare could not. What property does '
-                + 'paint have that the fare lacks — and can you put it in a form you could check '
-                + 'on a relationship you have not seen yet?',
+              label: 'Work out the real fare',
+              detail: '3 + 2 × 15 = £33, not 3 × 13 = £39. You pay the £3 only once.',
+              socratic: 'What does a 15-mile ride cost, from the rule? Why is it less than three times £13?',
             },
           ],
-          answer:
-            '24 litres: the rooms grew by 15 / 5 = 3, so the paint does too, and 8 · 3 = 24 — '
-            + 'where the additive reading gives 18, a difference of 6 and a different claim. The '
-            + 'fare cannot be scaled: 5 miles is £13 and 10 miles is £23 rather than £26, short '
-            + 'by the £3 charged once instead of twice, and £3 at zero miles is what a '
-            + 'proportional relationship cannot have.',
+          answer: '(a) 24 litres. (b) No. It costs £33, not £39.',
         },
+        watchOut: 'Multiply, do not add. 10 more rooms does not mean 10 more litres.',
       },
     ],
   },
@@ -4991,24 +4247,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'take-a-percent-of-a-stated-base',
-        statement:
-          'Convert a percent to the fraction it abbreviates and compute that fraction of a '
-          + 'stated base.',
+        statement: 'Find a percentage of an amount.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'reverse-a-percentage-change',
-        statement:
-          'Recover the quantity a percentage change was applied TO, given the result, by '
-          + 'dividing by the factor — and compute how far that differs from applying the '
-          + 'percentage back the other way.',
+        statement: 'Work back to the amount before a percentage change.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'compose-two-percentage-changes',
-        statement:
-          'Combine two successive percentage changes by multiplying their factors and compute '
-          + 'the net change, including the case where equal rises and falls fail to cancel.',
+        statement: 'Combine two percentage changes.',
         taskKinds: ['evaluate'],
       },
     ],
@@ -5016,234 +4265,106 @@ const CONCEPTS: Concept[] = [
       {
         id: 'a-percent-abbreviates-a-fraction-and-needs-a-base',
         conceptId: 'percent',
-        statement:
-          'Percent is "per hundred", so the symbol supplies a denominator that never appears in '
-          + 'the question: 60% is 60/100, which is 3/5, which is 0.6. That makes it a ratio with '
-          + 'one term already fixed, and it inherits what a ratio does and does not settle — it '
-          + 'fixes a quotient and no amount. 60% of 30 is 18 and 60% of 45 is 27, and a percent '
-          + 'with no base attached is not a quantity at all.',
         position: 1,
-        /*
-         * No `automaticityTarget`. The error this point exists to stop is
-         * reading the percent as the amount, which is a misreading, so speed
-         * here would reward grabbing the number that is already written down.
-         * Same reasoning as the three points above, and the arithmetic
-         * underneath is one multiplication and one division that `place-value`
-         * already times.
-         */
+        statement: 'Percent means "out of 100". A percentage is always a percentage of something, so ask: of what?',
         workedExample: {
-          problem:
-            '60% of class A passed and 60% of class B passed. A has 30 pupils and B has 45. How '
-            + 'many passed in each, and what did the 60% settle on its own?',
+          problem: '60% of class A passed a test, and 60% of class B did too. Class A has 30 pupils and class B has 45. How many passed in each?',
           subgoals: [
             {
-              label: 'Read the hundred out of the symbol, which is where the fraction comes from',
-              detail:
-                '60% means 60 per hundred, so it is the fraction 60/100 = 3/5 = 0.6. The '
-                + 'denominator is supplied by the sign rather than by the question, which is the '
-                + 'whole of what "percent" contributes — once it is written as 3/5 there is '
-                + 'nothing left in it that is specific to percentages.',
-              socratic:
-                'The symbol % stands in for a number that appears nowhere in the question. What '
-                + 'number is it, and what does it do to the 60?',
+              label: 'Turn the percentage into a number',
+              detail: '60% is 60/100 = 0.6.',
+              socratic: 'What is 60 out of 100 as a fraction or a decimal?',
             },
             {
-              label: 'Apply the fraction to each base separately, which is two multiplications',
-              detail:
-                '30 · 3/5 = 18 and 45 · 3/5 = 27. The percent is an operator waiting for '
-                + 'something to act on: handed a base it produces an amount, and handed nothing '
-                + 'it produces nothing. So the question needed both class sizes and could not '
-                + 'have been answered from the 60% for either class.',
-              socratic:
-                'Why can "60% passed" not be turned into a number of pupils until you are told '
-                + 'the class size — and what exactly do you do to the class size once you have '
-                + 'it?',
+              label: 'Multiply by class A',
+              detail: '0.6 × 30 = 18.',
+              socratic: '60% of what, for class A?',
             },
             {
-              label: 'Check each against the definition, not the two answers against each other',
-              detail:
-                '18/30 = 3/5 and 27/45 = 3/5, both dividing through by 6 and by 9. So both '
-                + 'answers satisfy the stated 60% while being different numbers, which is the '
-                + 'thing a check against the other answer would have flagged as an error. The '
-                + 'definition is the only available check, because it is the only thing the '
-                + 'question asserted.',
-              socratic:
-                'Your two answers are 18 and 27, which are not equal. What check shows that both '
-                + 'of them are nevertheless 60%?',
+              label: 'Multiply by class B',
+              detail: '0.6 × 45 = 27.',
+              socratic: 'What is different for class B?',
             },
             {
-              label: 'Read off what the percent never said, which is the point of the question',
-              detail:
-                '60% is equally true of 18 out of 30, of 27 out of 45 and of 3 out of 5, so it '
-                + 'fixed the quotient and left the size open — exactly as 3 : 5 does, because '
-                + 'this IS 3 : 5 with the second term written as 100. The base is the second '
-                + 'fact and it was needed. Run it the other way and the base alone does no '
-                + 'better: 45 pupils is consistent with any number of them passing.',
-              socratic:
-                '18 out of 30 and 27 out of 45 are both 60%, and so is 3 out of 5. Given that, '
-                + 'how much of your answer did the 60% supply, and where did the rest of it come '
-                + 'from?',
+              label: 'Compare',
+              detail: 'The percentages are equal and the numbers are not, because the classes are different sizes.',
+              socratic: 'Both classes had 60%. Why did more people pass in class B?',
             },
           ],
-          answer:
-            '18 and 27. 60% is 60/100 = 3/5, so A gives 30 · 3/5 = 18 and B gives 45 · 3/5 = 27 '
-            + '— and both check against the definition, since 18/30 and 27/45 are each 3/5. The '
-            + '60% settled only the quotient: it is equally true of 3 out of 5. Each class size '
-            + 'is the second fact, and it is what settles the amount.',
+          answer: '18 in class A and 27 in class B.',
         },
+        watchOut: 'You cannot just average percentages of different groups. If 50% of 10 people and 100% of 90 people agree, that is 95 people out of 100, not 75%.',
       },
       {
         id: 'a-change-is-a-factor-so-reversing-it-is-a-division',
         conceptId: 'percent',
-        statement:
-          'A change of p percent is a single multiplication: up by 20% is × 6/5, down by 20% is '
-          + '× 4/5. Written that way the reverse question answers itself — if the old price was '
-          + 'multiplied by 4/5 to give the new one, the old price is the new one DIVIDED by 4/5. '
-          + 'Applying the percentage back the other way is a different calculation and gives a '
-          + 'different answer, because it takes its 20% of the new price rather than of the old.',
         position: 2,
-        /*
-         * Untimed for the read-it-slowly reason, in its sharpest form in this
-         * concept: the error is multiplying where you should divide, and a speed
-         * reward would train reaching for whichever of the two is to hand.
-         */
+        statement: 'A percentage rise or fall is one multiplication. Up 20% is × 1.2, and down 20% is × 0.8. To undo it, divide.',
         workedExample: {
-          problem: 'A coat costs £84 in a 20%-off sale. What was its price before the discount?',
+          problem: 'A coat costs £84 in a sale, after 20% off. What did it cost before?',
           subgoals: [
             {
-              label: 'Turn the discount into the factor the old price was multiplied BY',
-              detail:
-                'Taking 20% off leaves 80% behind, so the sale price is the old price × 80/100 = '
-                + '× 4/5. This is the move the whole point rests on: a percentage change is one '
-                + 'multiplication, not a subtraction performed separately, and until it is '
-                + 'written as a factor there is nothing to undo.',
-              socratic:
-                'The sale took 20% off. What single number was the old price multiplied by to '
-                + 'give £84?',
+              label: 'Say what the sale did',
+              detail: 'Taking off 20% leaves 80%, so the old price was multiplied by 0.8.',
+              socratic: 'If 20% comes off, what percentage of the old price do you pay?',
             },
             {
-              label: 'Undo a multiplication by dividing, which is what makes the question answerable',
-              detail:
-                'The old price × 4/5 = 84, so the old price is 84 ÷ 4/5 = 84 · 5/4 = 105. The '
-                + 'unknown is the INPUT of a known multiplication, so the inverse operation is '
-                + 'division — and dividing by 4/5 is multiplying by 5/4, which is why this is one '
-                + 'step rather than a new problem.',
-              socratic:
-                'You know the old price was multiplied by 4/5 and that the result was £84. Which '
-                + 'operation takes you back to the old price?',
+              label: 'Write it down',
+              detail: 'old price × 0.8 = 84.',
+              socratic: 'How do you get from the old price to £84?',
             },
             {
-              label: 'Price the wrong move, and watch it fail its own test',
-              detail:
-                'Adding 20% to £84 gives 84 · 6/5 = £100.80. Take 20% off that and you get '
-                + '£80.64, not £84 — so the answer does not satisfy the condition the question '
-                + 'stated. The reason is the base: the discount was 20% of 105, which is £21, '
-                + 'while adding 20% back takes 20% of 84, which is £16.80. Same percentage, '
-                + 'different base, and £4.20 of difference.',
-              socratic:
-                'Adding 20% back to £84 gives £100.80. Take 20% off £100.80 and you do not get '
-                + '£84 — so what is different about the two numbers each 20% was taken of?',
+              label: 'Undo it',
+              detail: '84 / 0.8 = £105.',
+              socratic: 'What undoes multiplying by 0.8?',
             },
             {
-              label: 'Check forwards, because forwards is the direction the question defined',
-              detail:
-                '20% of 105 is 21, and 105 − 21 = 84. That is the only check that uses the fact '
-                + 'the question gave, which is why it is the one to run: it re-derives the given '
-                + 'from the answer. A check that applied some other percentage to 84 would be '
-                + 'testing a claim nobody made.',
-              socratic:
-                'You have an answer of £105. What single calculation starting from £105 would '
-                + 'have to produce £84, and does yours?',
+              label: 'Check',
+              detail: '20% of 105 is 21, and 105 − 21 = 84.',
+              socratic: 'Take 20% off your answer. Do you get £84?',
             },
           ],
-          answer:
-            '£105. A 20% discount multiplies by 4/5, so the old price is 84 ÷ 4/5 = 84 · 5/4 = '
-            + '105 — and 20% of 105 is 21, with 105 − 21 = 84, which is the given re-derived. '
-            + 'Adding 20% to 84 instead gives £100.80, and 20% off £100.80 is £80.64 rather than '
-            + '£84: that move takes its 20% of the sale price (£16.80) where the discount took '
-            + 'its 20% of the original (£21).',
+          answer: '£105.',
         },
+        watchOut: 'Do not add 20% to £84. That gives £100.80, which is wrong because the 20% was 20% of the old price, not of the sale price.',
       },
       {
         id: 'successive-changes-multiply-so-equal-ones-do-not-cancel',
         conceptId: 'percent',
-        statement:
-          'Two changes applied in turn multiply their factors, so a 20% rise followed by a 20% '
-          + 'fall is × 6/5 then × 4/5, which is × 24/25 — a 4% LOSS, not a return to the start. '
-          + 'The order makes no difference, since multiplication commutes. What is asymmetric is '
-          + 'the base: the rise was 20% of the smaller number and the fall was 20% of the larger '
-          + 'one. The fall that does undo a rise of p percent is the q with those two factors '
-          + 'multiplying to 1, and it is always less than p.',
         position: 3,
-        /*
-         * Untimed because the content is a decision with an argument behind it —
-         * the second of the two reasons this subject uses, and the same shape as
-         * the point above it. The arithmetic carrying the decision is two
-         * multiplications, already timed lower down this file.
-         */
+        statement: 'When one percentage change follows another, multiply them. A rise of 20% and then a fall of 20% does not take you back to the start.',
         workedExample: {
-          problem:
-            'A share costs £50, rises 20% in one year and falls 20% the next. Where does it '
-            + 'finish, and what single percentage change is that?',
+          problem: 'A share costs £50. It rises by 20% one year and falls by 20% the next. What does it cost now, and what single percentage change is that?',
           subgoals: [
             {
-              label: 'Turn each change into a factor, which is what lets them go on one line',
-              detail:
-                'Up 20% is × 6/5 and down 20% is × 4/5. Each change has to be a factor before '
-                + 'the two can be combined at all — as amounts they are £10 and £12 and there is '
-                + 'no operation that puts those together, because they are measured against '
-                + 'different starting prices.',
-              socratic:
-                'You have two separate percentage changes. What do you turn each one into so '
-                + 'that the pair can be combined without going back to the money?',
+              label: 'Do the rise',
+              detail: '50 × 1.2 = £60.',
+              socratic: 'What is the price after the first year?',
             },
             {
-              label: 'Multiply the factors and read the net change off the product',
-              detail:
-                '6/5 · 4/5 = 24/25, so the price finishes at 24/25 = 96% of where it started: '
-                + 'down 4%. On £50 that is 50 · 6/5 = 60 then 60 · 4/5 = 48, and 48 is indeed '
-                + '96% of 50. The order is immaterial — 4/5 · 6/5 is the same 24/25, and £50 '
-                + 'falling first gives 40 then rising gives 48 as well.',
-              socratic:
-                'Your two factors are 6/5 and 4/5. What is their product, and what does a '
-                + 'product of 24/25 say about where the price finished?',
+              label: 'Do the fall',
+              detail: '60 × 0.8 = £48.',
+              socratic: 'What is the 20% a percentage of in the second year?',
             },
             {
-              label: 'Find where the loss came from, which is the bases and not the percentages',
-              detail:
-                'The rise was 20% of £50 = £10, and the fall was 20% of £60 = £12. The same '
-                + 'percentage moved the price by £2 more on the way down, and £2 is 4% of £50 — '
-                + 'which is the whole of the loss, accounted for exactly. So the 4% is not a '
-                + 'residue of the arithmetic; it is the second percentage having a larger base '
-                + 'to be taken of.',
-              socratic:
-                'Both changes were 20%, but one moved the price by £10 and the other by £12. '
-                + 'What was each of those 20%s taken of?',
+              label: 'Multiply the two changes',
+              detail: '1.2 × 0.8 = 0.96. Both years together multiply the price by 0.96.',
+              socratic: 'What one number could you multiply £50 by to do both years at once?',
             },
             {
-              label: 'State the condition for an undoing, which equal percentages fail',
-              detail:
-                'To return to the start the two factors must multiply to 1. So a rise of p '
-                + 'percent is undone by a fall of q where (1 + p/100)(1 − q/100) = 1, giving '
-                + 'q = 100p/(100 + p) — for p = 20 that is 50/3, about 16.7%, and a check '
-                + 'confirms it: 6/5 · (1 − (50/3)/100) = 1 exactly. Since 100 + p is always more '
-                + 'than 100, q is always less than p, for the reason the subgoal above gives: '
-                + 'the fall acts on the larger base. Equal percentages therefore always lose, '
-                + 'whatever p is and in whichever order.',
-              socratic:
-                'A 20% fall did not undo a 20% rise. What would the two factors have had to '
-                + 'multiply to — and can you say, before computing it, whether the fall that '
-                + 'does undo a rise is more or less than the rise?',
+              label: 'Turn it into a percentage',
+              detail: '0.96 is 4% less than 1, so it fell by 4%.',
+              socratic: 'If you have 96% left, how much has gone?',
+            },
+            {
+              label: 'See why it did not cancel',
+              detail: 'The rise was 20% of £50, which is £10. The fall was 20% of £60, which is £12.',
+              socratic: 'How many pounds was the rise? How many was the fall?',
             },
           ],
-          answer:
-            '£48, which is a 4% fall. Up 20% is × 6/5 and down 20% is × 4/5, so the pair is '
-            + '× 24/25 = 96%: 50 → 60 → 48, and 4/5 · 6/5 is the same 24/25, so the order does '
-            + 'not matter. The £2 lost is the gap between 20% of £50 = £10 and 20% of £60 = £12, '
-            + 'and £2 is 4% of £50. Undoing a 20% rise needs a fall of 100 · 20/120 = 50/3 ≈ '
-            + '16.7%, not 20%, and the undoing fall is always the smaller percentage because it '
-            + 'is taken of the larger base.',
+          answer: '£48, a fall of 4%.',
         },
+        watchOut: 'Do not add the percentages: 20 − 20 = 0 would mean that nothing changed. The order makes no difference, though. Falling first and then rising also gives £48.',
       },
     ],
   },
@@ -5304,24 +4425,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'write-a-quantity-on-a-power-of-ten',
-        statement:
-          'Convert between a quantity written out in full and the form a × 10ⁿ with '
-          + '1 ≤ a < 10, and compute what a mis-counted exponent costs.',
+        statement: 'Write very large and very small numbers with a power of ten.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'multiply-quantities-in-the-notation',
-        statement:
-          'Multiply two quantities in scientific notation by multiplying the digit parts and '
-          + 'adding the exponents, and compute the result when the product leaves the '
-          + 'admissible range and has to be renormalised.',
+        statement: 'Multiply numbers written that way.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'add-quantities-in-the-notation',
-        statement:
-          'Add two quantities in scientific notation by first rewriting them on a common power '
-          + 'of ten, and compute the total.',
+        statement: 'Add numbers written that way.',
         taskKinds: ['evaluate'],
       },
     ],
@@ -5329,240 +4443,101 @@ const CONCEPTS: Concept[] = [
       {
         id: 'the-exponent-counts-the-shift-not-the-zeros',
         conceptId: 'scientific-notation',
-        statement:
-          'Scientific notation writes a quantity as a × 10ⁿ with 1 ≤ a < 10, and that single '
-          + 'condition on a is what makes the writing unique: 0.0005 is 5 × 10⁻⁴ and nothing '
-          + 'else. The exponent counts the PLACES the digits shift to put a\'s units digit where '
-          + 'the units belong, which is not the number of zeros on the page — 0.0005 shows three '
-          + 'zeros after the point and its exponent is −4. Once two quantities are both in this '
-          + 'form the exponents alone order them by size, which is what makes orders of '
-          + 'magnitude comparable at a glance.',
         position: 1,
-        /*
-         * No `automaticityTarget`. The error this point exists to stop is a
-         * mis-count of the exponent, so timing it would reward grabbing the
-         * zeros that are already visible — the faster reading is the wrong one
-         * here, which is the one case where speed actively measures the defect.
-         */
+        statement: 'Write a number as something from 1 up to 10, times a power of ten: 52 000 is 5.2 × 10⁴. The power says how many places the digits move.',
         workedExample: {
-          problem:
-            'Write 0.0005 and 52 000 in scientific notation, say which is larger and by roughly '
-            + 'what factor, and work out what counting the zeros after the point rather than the '
-            + 'places would have cost on the first one.',
+          problem: 'Write 52 000 and 0.0005 in scientific notation. How many times bigger is the first?',
           subgoals: [
             {
-              label: 'Fix the digit part first, since the range decides it before n is touched',
-              detail:
-                'The form demands 1 ≤ a < 10, so a is settled by the digits alone and without '
-                + 'reference to the size: 0.0005 has the single significant digit 5, and 52 000 '
-                + 'gives 5.2. Neither 0.5 nor 52 is admissible. That is the whole of what the '
-                + 'condition buys — one writing per quantity, so two quantities can afterwards '
-                + 'be compared on their exponents without being compared on anything else.',
-              socratic:
-                'The digits of 52 000 could be written as 52, 5.2 or 0.52 times some power of '
-                + 'ten, and all three are the same number. What rules two of them out?',
+              label: 'Put the point after the first digit',
+              detail: '52 000 becomes 5.2 and 0.0005 becomes 5.',
+              socratic: 'Where must the point go so that the number is at least 1 and less than 10?',
             },
             {
-              label: 'Count the shift to the units place, which is where the exponent comes from',
-              detail:
-                'Getting from 0.0005 to 5 shifts the digits four places, so 0.0005 is 5 divided '
-                + 'by 10⁴, that is 5 × 10⁻⁴. Getting from 52 000 to 5.2 shifts four places the '
-                + 'other way, so 52 000 = 5.2 × 10⁴. The size of n records how far the digits '
-                + 'moved and its sign records which way, and nothing else is encoded in it.',
-              socratic:
-                'You have written the digit part of 0.0005 as 5. What has to be done to that 5 '
-                + 'to get back to the quantity you started with — and how is that recorded as a '
-                + 'power of ten?',
+              label: 'Count the places for 52 000',
+              detail: 'From 5.2 to 52 000 the digits move 4 places up: 5.2 × 10⁴.',
+              socratic: 'How many times do you multiply 5.2 by ten to get 52 000?',
             },
             {
-              label: 'Settle the zero-count against the place-count, since the two disagree',
-              detail:
-                '0.0005 shows three zeros between the point and the 5 and its exponent is −4, so '
-                + 'the two counts differ — and they differ by one whenever the digit part is a '
-                + 'single digit, because the digit itself occupies a place the zeros do not '
-                + 'show. Zeros are a fact about how the number is printed; the exponent is a '
-                + 'count of places. Settling it by arithmetic rather than by preference: '
-                + '5 × 10⁻³ is 0.005, and 5/10³ − 5/10⁴ = 0.0045, which is nine times the '
-                + '0.0005 being written.',
-              socratic:
-                'Counting the zeros after the point gives three and counting places gives four. '
-                + 'Rather than deciding which feels right — what number is 5 × 10⁻³, and how far '
-                + 'is it from 0.0005?',
+              label: 'Count the places for 0.0005',
+              detail: 'From 5 to 0.0005 they move 4 places down: 5 × 10⁻⁴.',
+              socratic: 'How many times do you divide 5 by ten to get 0.0005?',
             },
             {
-              label: 'Read the comparison off the exponents, which is what the form was for',
-              detail:
-                '5 × 10⁻⁴ against 5.2 × 10⁴: the exponents are −4 and 4, so the second is about '
-                + '10⁸ times the first, and the digit parts 5 and 5.2 barely disturb that — '
-                + 'exactly 1.04 × 10⁸, since 5.2/5 = 1.04. Written out as 0.0005 and 52 000 the '
-                + 'same comparison needs the zeros counted on both sides; in this form it needs '
-                + 'one subtraction. That is the sense in which the notation makes orders of '
-                + 'magnitude comparable at a glance, and it is why the range condition on a '
-                + 'matters: without it the exponents would not be comparable.',
-              socratic:
-                'Without multiplying anything out, roughly how many times bigger is 5.2 × 10⁴ '
-                + 'than 5 × 10⁻⁴ — and which part of each writing did you use to say so?',
+              label: 'Compare',
+              detail: 'The powers go from −4 to 4, which is 8 steps of ten, and 5.2 / 5 = 1.04. So it is 1.04 × 10⁸ times bigger, about a hundred million.',
+              socratic: 'How many steps of ten is it from −4 up to 4?',
             },
           ],
-          answer:
-            '0.0005 = 5 × 10⁻⁴ and 52 000 = 5.2 × 10⁴. The second is larger by a factor of '
-            + '1.04 × 10⁸, read off as 10⁴⁻⁽⁻⁴⁾ = 10⁸ with 5.2/5 = 1.04 correcting it. Counting '
-            + 'the three visible zeros instead of the four places would have given 5 × 10⁻³ = '
-            + '0.005, ten times too big, and the gap 5/10³ − 5/10⁴ is 0.0045 — nine times the '
-            + 'quantity being written, so the mis-count is not a rounding matter.',
+          answer: '5.2 × 10⁴ and 5 × 10⁻⁴. The first is about a hundred million times bigger.',
         },
+        watchOut: 'For a small number, count the places and not the zeros. 0.0005 has three zeros after the point, but the power is −4.',
       },
       {
         id: 'multiplying-adds-the-exponents-and-may-need-renormalising',
         conceptId: 'scientific-notation',
-        statement:
-          'A product in this notation splits into two independent pieces, because '
-          + '(a × 10ᵐ)(b × 10ⁿ) is only a reordering of a product: the digit parts multiply and '
-          + 'the exponents ADD. Adding rather than multiplying them is the step to get right — '
-          + '10⁴ · 10³ is 10⁷, not 10¹². The result can then leave the form, since ab may reach '
-          + '10 or more: 5 × 10⁴ times 4 × 10³ is 20 × 10⁷, which is the right number written '
-          + 'the wrong way, and renormalising moves one factor of ten out of the digit part and '
-          + 'into the exponent to give 2 × 10⁸.',
         position: 2,
+        statement: 'To multiply, multiply the front numbers and add the powers. Then tidy up if the front number is 10 or more.',
         workedExample: {
-          problem:
-            'A machine stamps 5 × 10⁴ parts a day, and each part carries 4 × 10³ grains of alloy '
-            + 'powder. How many grains does a day\'s run use? Give the answer in scientific '
-            + 'notation.',
+          problem: 'A factory fills 5 × 10⁴ bottles a day, and each holds 4 × 10³ drops. How many drops is that in a day?',
           subgoals: [
             {
-              label: 'Separate digits from powers, which turns one hard product into two easy ones',
-              detail:
-                '(5 × 10⁴)(4 × 10³) can be reordered as (5 · 4) × (10⁴ · 10³), because '
-                + 'multiplication does not care about order. So the digit parts and the powers '
-                + 'never interact: one multiplication of two small numbers and one question '
-                + 'about exponents, in place of multiplying 50 000 by 4 000.',
-              socratic:
-                'You have four things multiplied together: 5, 10⁴, 4 and 10³. Which two belong '
-                + 'together, and what does grouping them that way let you avoid doing?',
+              label: 'Put the front numbers together',
+              detail: '5 × 4 = 20.',
+              socratic: 'You can multiply in any order. What do the two front numbers give?',
             },
             {
-              label: 'Add the exponents, because a power of ten counts factors of ten',
-              detail:
-                '10⁴ · 10³ is four factors of ten multiplied by three more, which is seven '
-                + 'factors of ten: 10⁷. The '
-                + 'exponents add because they are counts of the same factor. Multiplying them '
-                + 'would give 10¹², and the check that it cannot be right is available without '
-                + 'any arithmetic: 10⁴ · 10³ is smaller than 10⁴ · 10⁴ = 10⁸, so no answer with '
-                + 'an exponent above 8 is possible.',
-              socratic:
-                'Write 10⁴ · 10³ out as a string of tens multiplied together and count them. '
-                + 'Does adding 4 and 3 give that count, or does multiplying them?',
+              label: 'Put the tens together',
+              detail: '10⁴ × 10³ is four tens and then three more multiplied together, which is 10⁷.',
+              socratic: 'How many tens are multiplied together in 10⁴ × 10³?',
             },
             {
-              label: 'Notice the digit part has left the admissible range',
-              detail:
-                '5 · 4 = 20, and 20 is not in 1 ≤ a < 10, so 20 × 10⁷ is the right quantity in '
-                + 'the wrong form. Nothing has gone wrong arithmetically at this stage and the '
-                + 'number needs no correction — the only thing outstanding is which of several '
-                + 'equal writings is the standard one. Distinguishing those two situations is '
-                + 'the point of this step.',
-              socratic:
-                'Your answer so far is 20 × 10⁷. Is that the wrong number, or the right number '
-                + 'written the wrong way — and what would tell you which?',
+              label: 'Tidy up',
+              detail: '20 × 10⁷ has a front number that is too big. 20 = 2 × 10, so it is 2 × 10⁸.',
+              socratic: 'Is 20 less than 10? How can you make it so without changing the value?',
             },
             {
-              label: 'Move one factor of ten from the digit part into the exponent',
-              detail:
-                '20 × 10⁷ = 2 × 10 × 10⁷ = 2 × 10⁸. The digit part is divided by ten and the '
-                + 'exponent rises by one, so the quantity is unchanged — which is the check: '
-                + '20 × 10⁷ and 2 × 10⁸ are both 200 000 000. Dropping the spare ten instead of '
-                + 'passing it across gives 2 × 10⁷, ten times too small, and that is the error '
-                + 'this step exists to prevent rather than a hypothetical one.',
-              socratic:
-                'You need to turn the 20 into a 2, which divides it by ten. What must happen to '
-                + 'the power of ten so that the quantity you are writing does not change?',
+              label: 'Check with a rough size',
+              detail: '50 000 × 4000 = 200 000 000, which has 8 zeros after the 2.',
+              socratic: 'Write both as ordinary numbers. Do you get the same?',
             },
           ],
-          answer:
-            '2 × 10⁸ grains, that is 200 000 000. The digit parts give 5 · 4 = 20 and the powers '
-            + 'give 10⁴ · 10³ = 10⁷, so the product is 20 × 10⁷; the digit part is outside '
-            + '1 ≤ a < 10, and moving one factor of ten across gives 2 × 10⁸. Multiplying the '
-            + 'exponents instead of adding them would have given 20 × 10¹², and dropping the '
-            + 'carried ten rather than passing it to the exponent would have given 2 × 10⁷.',
+          answer: '2 × 10⁸ drops.',
         },
+        watchOut: 'Add the powers, do not multiply them. 10⁴ × 10³ has seven zeros, not twelve.',
       },
       {
         id: 'adding-needs-a-common-power-of-ten',
         conceptId: 'scientific-notation',
-        statement:
-          'Addition has no rule like the product\'s, and the reason is that the digit parts of '
-          + '7 × 10⁵ and 4 × 10⁴ are counts of different units — hundred-thousands in one case '
-          + 'and ten-thousands in the other. Putting both on the SAME power of ten is what makes '
-          + 'them addable, and then the digit parts add while the shared exponent factors out '
-          + 'unchanged: 7 × 10⁵ + 4 × 10⁴ = 7 × 10⁵ + 0.4 × 10⁵ = 7.4 × 10⁵. This is the '
-          + 'column-alignment rule of written addition restated in the other notation, and what '
-          + 'it guards against is adding 7 and 4 to get 11 × 10⁵.',
         position: 3,
+        statement: 'To add, first write both numbers with the same power of ten. Then you can add the front numbers.',
         workedExample: {
-          problem:
-            'One reservoir holds 7 × 10⁵ cubic metres and a second holds 4 × 10⁴. What do the '
-            + 'two hold together, in scientific notation?',
+          problem: 'One lake holds 7 × 10⁵ cubic metres of water and another holds 4 × 10⁴. How much do they hold together?',
           subgoals: [
             {
-              label: 'Ask what each digit part counts, which is why they cannot simply be added',
-              detail:
-                'The 7 counts units of 10⁵ and the 4 counts units of 10⁴, so they are counts of '
-                + 'different-sized units: seven hundred-thousands and four ten-thousands. Adding '
-                + '7 and 4 would add a count of one thing to a count of another, which is the '
-                + 'same objection that stops you adding the 7 of 0.7 to the 4 of 40 and getting '
-                + '11 of anything.',
-              socratic:
-                'The two digit parts here are 7 and 4. Before adding them — what is each one a '
-                + 'count OF, and are those the same unit?',
+              label: 'See what each front number counts',
+              detail: 'The 7 counts hundred-thousands and the 4 counts ten-thousands.',
+              socratic: 'What is one unit of the 7 worth? And one unit of the 4?',
             },
             {
-              label: 'Rewrite one of them on the other\'s power of ten',
-              detail:
-                '4 × 10⁴ = 0.4 × 10⁵: the digit part is divided by ten and the exponent raised '
-                + 'by one, which is the quantity-preserving move from the previous point run in '
-                + 'the other direction. Both terms are now counts of 10⁵, which is what the '
-                + 'addition needs. Rewriting the larger one downward works equally well — '
-                + '7 × 10⁵ = 70 × 10⁴, giving 74 × 10⁴ — and the two routes agree, because the '
-                + 'choice of shared exponent is a choice of unit and not of answer.',
-              socratic:
-                'You want both quantities written as some number of 10⁵. What is 4 × 10⁴ as a '
-                + 'number of 10⁵, and what did you do to the 4 to keep the quantity the same?',
+              label: 'Use the same power',
+              detail: '4 × 10⁴ = 0.4 × 10⁵.',
+              socratic: 'How many hundred-thousands is 4 ten-thousands?',
             },
             {
-              label: 'Add the digit parts and factor the shared power out',
-              detail:
-                '7 × 10⁵ + 0.4 × 10⁵ = (7 + 0.4) × 10⁵ = 7.4 × 10⁵. The exponent is common to '
-                + 'both terms so it comes out as a factor, and it is not added to anything — '
-                + 'adding exponents is what a PRODUCT does, and importing that habit here is the '
-                + 'second way this calculation goes wrong. 7.4 is already in 1 ≤ a < 10, so no '
-                + 'renormalising is needed this time.',
-              socratic:
-                'Both terms are now a number of 10⁵. What does taking the 10⁵ out as a common '
-                + 'factor leave you with — and does the exponent itself change?',
+              label: 'Add',
+              detail: '7 + 0.4 = 7.4, so 7.4 × 10⁵.',
+              socratic: 'Now both count hundred-thousands. How many are there?',
             },
             {
-              label: 'Check against the written-out numbers, the one independent check available',
-              detail:
-                '700 000 + 40 000 = 740 000, and 7.4 × 10⁵ is 740 000. The check earns its place '
-                + 'because the plausible error produces a plausible-looking answer: adding the '
-                + 'digit parts unaligned gives 11 × 10⁵ = 1 100 000, which is too big by '
-                + '360 000, nearly half again the true total. It also has a tell — a digit part '
-                + 'of 11 is outside the admissible range, so the form itself reports the error '
-                + 'before any arithmetic does.',
-              socratic:
-                'Write both quantities out in full and add them. Does your 7.4 × 10⁵ agree — and '
-                + 'what is there about the answer 11 × 10⁵ that the form alone rules out?',
+              label: 'Check',
+              detail: '700 000 + 40 000 = 740 000.',
+              socratic: 'What do you get with ordinary numbers?',
             },
           ],
-          answer:
-            '7.4 × 10⁵ cubic metres, that is 740 000. The exponents differ, so one term is '
-            + 'rewritten first: 4 × 10⁴ = 0.4 × 10⁵, and then 7 × 10⁵ + 0.4 × 10⁵ = 7.4 × 10⁵. '
-            + 'Going via 10⁴ instead gives 70 × 10⁴ + 4 × 10⁴ = 74 × 10⁴, the same quantity. '
-            + 'Adding the digit parts without aligning them would have given 11 × 10⁵ = '
-            + '1 100 000, too big by 360 000, and its digit part of 11 is outside the range the '
-            + 'form allows.',
+          answer: '7.4 × 10⁵ cubic metres.',
         },
+        watchOut: 'The powers are not added here. 7 × 10⁵ + 4 × 10⁴ is not 11 × 10⁹, which would be over ten thousand times too big.',
       },
     ],
   },
@@ -5847,9 +4822,8 @@ const EDGES: ConceptEdge[] = [
     promotedBy: 'author:arithmetic-foundations',
     rationale:
       'The algorithm computes a gcd, so the concept that says what a gcd IS has to come first — '
-      + 'and the first worked example checks its answer of 12 against the 12 the factorisation '
-      + 'route reaches for the same pair, which is unreadable to a learner who has not seen that '
-      + 'route.',
+      + 'and the first worked example checks its answer by the prime-factor route, which is '
+      + 'unreadable to a learner who has not seen it.',
   },
 
   /*
@@ -6109,8 +5083,7 @@ const EDGES: ConceptEdge[] = [
     promotedBy: 'author:arithmetic-foundations',
     rationale:
       'The concept exists to say where the numbers that are not fractions sit, which is not a '
-      + 'question somebody has before they have been shown that any such number exists — and the '
-      + 'exponent test is what both the first and third points invoke by name.',
+      + 'question somebody has before they have been shown that any such number exists.',
   },
   {
     id: 'decimal-representation->real-number-line',
@@ -6271,8 +5244,8 @@ const EDGES: ConceptEdge[] = [
     kind: 'prerequisite',
     promotedBy: 'author:arithmetic-foundations',
     rationale:
-      'Every percentage change here is handled as a fraction — × 4/5, × 6/5, × 24/25 — and read '
-      + 'back as a percentage of the start, so the concept needs 24/25 and 0.96 to be one number '
+      'Every percentage change here is one multiplication — × 0.8, × 1.2, × 0.96 — and read '
+      + 'back as a percentage of the start, so the concept needs 96/100 and 0.96 to be one number '
       + 'rather than two. Establishing that a fraction\'s expansion is the same number written '
       + 'differently is what the decimals concept does.',
   },
@@ -6487,8 +5460,8 @@ const EDGES: ConceptEdge[] = [
     kind: 'encompasses',
     promotedBy: 'author:arithmetic-foundations',
     rationale:
-      'Every task in the concept computes the inside of the bars first, and at every one of them '
-      + 'the inside is a signed subtraction or a negation of a negative number — so an absolute '
+      'Every exercise works with signed numbers: it subtracts past 0, or changes the sign of a '
+      + 'negative number, before or after the bars — so an absolute '
       + 'value answered correctly is evidence about the signs as well as about the bars.',
   },
 

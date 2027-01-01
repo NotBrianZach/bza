@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * The ten lessons written for somebody who has not met the subject: counting,
- * chance, and describing data. Each answer is worked out a second time here,
+ * Lessons written for somebody who has not met the subject: arithmetic,
+ * equations, counting, chance, and describing data. Each answer is worked out a second time here,
  * mostly by listing every result, so a wrong set-up cannot agree with itself.
  *
  * Run: node tests/lessons.mjs   (from frontend/)
@@ -45,6 +45,13 @@ const fr=(l,f,w=()=>true)=>{const s=l.filter(w);return s.filter(f).length+'/'+s.
 const E=(t,f=x=>x)=>t.reduce((s,[v,p])=>op['+'](s,op['*'](q(f(v)),q(p))),q(0)), V=t=>op['-'](E(t,x=>x*x),op['*'](E(t),E(t)))
 const die=D.map(v=>[v,'1/6']), med=l=>{l=[...l].sort((a,b)=>a-b);const n=l.length;return n%2?l[(n-1)/2]:(l[n/2-1]+l[n/2])/2}
 const S=x=>String(x), deck=range(52)
+const far = (a, b) => Math.abs(a - b), left = (n, d) => ((n % d) + d) % d
+const solve = f => range(200).map(i => i - 100).filter(x => Math.abs(f(x)) < 1e-9).join()
+const pair = f => prod(range(40).map(i => i - 10), range(40).map(i => i - 10)).filter(([x, y]) => f(x, y)).flat()
+const big = (a, b) => Math.max(...range(Math.min(a, b) + 1).filter(d => d && a % d === 0 && b % d === 0)), least = (a, b) => range(a * b + 1).find(n => n && n % a === 0 && n % b === 0)
+const long = (n, d) => { const seen = [], digits = []; let r = n % d; while (r && !seen.includes(r)) { seen.push(r); digits.push(Math.floor(r * 10 / d)); r = r * 10 % d } const repeat = r ? seen.length - seen.indexOf(r) : 0; return { digits, repeat, at: k => digits[k <= digits.length ? k - 1 : digits.length - repeat + (k - 1 - digits.length) % repeat] } }
+/** 0.(places zeros, then one digit 1 when given) followed by the block for ever, totalled as the geometric series it is. */
+const back = (lead, block) => op['+'](q(lead + '/10'), op['/'](q(block + '/' + 10 ** (block.length + (lead ? 1 : 0))), op['-'](q(1), q('1/' + 10 ** block.length))))
 const X={
 'counting-principles':[[S(prod(range(6),range(10),range(10)).length),S(perm([1,2,3,4,5],3).filter(p=>p[2]%2==0).length),S(prod(range(26),range(26)).length+prod(range(26),range(10),range(10)).length)],[S(perm(range(10),3).length),S(comb(range(8),3).length),S(comb(range(12),10).length)],[S(range(120).filter(i=>(i+1)%4==0&&(i+1)%6==0).length),'0',S(40-(2+4+3+2+(20-9)+(15-8)+(10-7)))]],
 'sample-spaces':[[S(prod(D,[0,1],[0,1]).length),S(prod([0,1],[0,1],[0,1],[0,1]).filter(r=>T(r)>=3).length),S(dd.filter(r=>T(r)<=4).length)],[fr(prod([0,1],[0,1],[0,1],[0,1]),r=>r.join('')==='1001'),fr(dd,r=>r[0]==r[1]),fr(range(12),i=>i<5||i>=9)],[fr(deck,c=>c<13||c%13==0),S([...Array(31).keys()].find(b=>18+15-b==26)),fr(prod(D,D,D),r=>r.includes(6))]],
@@ -55,7 +62,17 @@ const X={
 'expectation':[[T([1,1,1,2,2,6])+'/6',T([0,1,1,1,1,2,2,2,3,3])+'/10',(200-50-40)+'/200'],['115',E([[2,'1/2'],[5,'1/4'],[11,'1/4']]),E([[1,'1/2'],[0,'1/4'],[9,'1/4']])],['56',E([0,1,2,3,4,5].map(k=>{const C=(n,k)=>k<0?0:range(k).reduce((a,i)=>a*(n-i)/(i+1),1);return[k,C(13,k)*C(39,5-k)+'/'+C(52,5)]})),'1/4']],
 'variance-and-covariance':[[V([[1,'3/4'],[5,'1/4']]),V([[0,'1/2'],[2,'1/4'],[6,'1/4']]),V(die)],[E([[0,'1/2'],[1,'1/4'],[4,'1/4']],x=>x*x),'16',op['*'](q(9),q(5))],['25','2','35',op['-'](E([[-1,'1/3'],[0,'1/3'],[1,'1/3']],x=>x**3),op['*'](E([[-1,'1/3'],[0,'1/3'],[1,'1/3']]),E([[-1,'1/3'],[0,'1/3'],[1,'1/3']],x=>x*x)))]],
 'discrete-distributions':[[V([[1,'3/4'],[0,'1/4']]),V([[1,'1/10'],[0,'9/10']]),op['-'](V([[1,'1/2'],[0,'1/2']]),V([[1,'1/4'],[0,'3/4']]))],[fr(prod(...range(5).map(()=>[0,1])),r=>T(r)==2),fr(prod(...range(3).map(()=>range(4))),r=>r.filter(x=>x==0).length==1),fr(prod(...range(4).map(()=>range(3))),r=>r.includes(0)),'6'],[fr(prod(range(3),range(3),range(3)),r=>!r.includes(0)),fr(comb(range(10),3),t=>t.every(i=>i<4)),fr(prod(range(10),range(10),range(10)),t=>t.every(i=>i<4))]],
-'descriptive-statistics':[[S(40-7-9-6-8),S(med(range(101).map(i=>i+1))),S(med([4,9,1,12,7,5]))],['1',T([2,6,7,9].map(x=>(x-6)**2))+'/4'],[S(T([20,22,23,25,60])/5-med([20,22,23,25,60])),S(T([1,8,8,9,9])/5-med([1,8,8,9,9])),S(med([9,11,14,30])-med([3,5,6,8]))]]}
+'descriptive-statistics':[[S(40-7-9-6-8),S(med(range(101).map(i=>i+1))),S(med([4,9,1,12,7,5]))],['1',T([2,6,7,9].map(x=>(x-6)**2))+'/4'],[S(T([20,22,23,25,60])/5-med([20,22,23,25,60])),S(T([1,8,8,9,9])/5-med([1,8,8,9,9])),S(med([9,11,14,30])-med([3,5,6,8]))]],
+'absolute-value': [[String(far(3, 10)), String(far(2 * -6 + 1, 0)), String(far(-8, 0) - far(3, 5))], [String(far(-12, 0) / -12), String(far(-7, 0) + 7), String(-far(-9, 0))], [String(far(-9, 6)), String(far(-120, -35)), String(range(40).map(i => i - 20).find(v => far(v, 3) === 8))]],
+'division-algorithm': [[String(left(250, 12)), String(range(99).find(n => n * 12 >= 143)), String(range(999).find(n => n > 0 && Math.floor(n / 9) === 14 && n % 9 === 5))], [String(left(-30, 7)), String((-50 - left(-50, 8)) / 8), String(left(-11, 8))], [String((10 + 53) % 12), String(52874 % 9), String(range(12).filter(r => ![0, 2, 4, 6, 8, 10].includes(r)).length)]],
+'gcd-and-lcm': [[String(big(54, 90)), String(least(12, 18)), String(big(48, 36))], [String(least(90, 48)), String(range(99).find(n => n > 0 && big(n, 12) === 4 && least(n, 12) === 60)), String(least(8, 14))], [op['+'](q('1/15'), q('1/10')), String(q('84/126')[1]), op['-'](q('5/12'), q('3/8'))]],
+'decimal-representation': [[String(range(1001).find(n => n * 8 === 3000)), String(long(7, 80).digits.length), String([6, 14, 25, 30].find(n => !long(1, n).repeat))], [String(long(1, 7).at(100)), String(long(1, 37).repeat), String(range(23).length - 1)], [back(0, '27'), back(1, '5'), back(0, '123')]],
+'real-number-line': [[String(Math.max(...range(200).filter(n => n * n < 200))), String(Math.floor(Math.sqrt(30) * 10) % 10), Math.max(...range(400).filter(n => n * n < 30000)) + '/100'], [op['*'](op['+'](q('4/15'), q('3/11')), q('1/2')), op['*'](op['+'](q('-3/4'), q('1/2')), q('1/2')), String(range(1000).filter(n => n > 310 && n < 320).length)], [op['-'](op['*'](q('7/4'), q('7/4')), q(3)), [7 / 4, 26 / 15].indexOf(Math.min(7 / 4, 26 / 15)) ? '26/15' : '7/4', String(Math.ceil(Math.max(...range(999).map(n => (n + 1) / (n + 2)))))]],
+'ratio-and-rate': [[String(range(361).find(n => n * 5 === (360 - n) * 4)), String(range(99).find(n => n * 7 === 21 * 2)), String(range(999).find(r => r * 2 === 16 * 5))], [String(900 / 4 - 1320 / 6), String(45 / (6 / 100)), String(120 / (60 / 40 + 60 / 60))], [String(10 * (300 / 4)), String(2 * (8 + 2 * 5) - (8 + 2 * 10)), String(range(25).find(h => h * 8 === 24))]],
+'percent': [[String(120 * 35 / 100), String(range(101).find(n => n * 24 === 1800)), String((80 + 40) / 250 * 100)], [String(range(999).find(n => n * 90 === 18000)), String(range(9999).find(n => n * 105 === 840000)), String(range(101).find(n => 40 * (100 + n) === 4600))], [String(64 * 5 / 4 * 3 / 4), String(100 - 100 / 2 * 8 / 10), String(range(101).find(n => 80 * (100 + n) === 10000))]],
+'scientific-notation': [[String(range(20).map(i => i - 10).find(n => Math.abs(7.2 * 10 ** n - 0.0072) < 1e-9)), '306000', String(60000000 / 30000)], [String(8000000 * 5 / 100), String(String(300000 * 4000000).length - 1), String(150000000 / 300000)], [String(60000000 + 9000000), (50000 - 3000) + '/10000', String(String(9600 + 700).length - 1)]],
+'linear-equations': [[solve(x => 4 * x + 9 - 33), '7/4', solve(x => x / 3 - 2 - 5)], [solve(x => 7 * x - 3 - 4 * x - 18), solve(x => 2 * x + 9 - 6 * x + 11), solve(x => 3 * (x + 4) - 5 * x + 2)], [range(20).filter(x => (2 * x - 6) * (x - 1) === 0 && x !== 3).join(), range(20).filter(x => x * x === 5 * x && x !== 5).join(), solve(x => 10 - 2 * (x + 1))]],
+'systems-of-linear-equations': [[pair((x, y) => x + y === 11 && x - y === 3)[0], pair((x, y) => 2 * x + 3 * y === 12 && 5 * x - y === 13)[1], pair((x, y) => x + y === 10 && 8 * x + 5 * y === 62)[0]].map(String), [pair((x, y) => y === 2 * x - 1 && 3 * x + 2 * y === 12)[0], pair((x, y) => y === x + 3 && 2 * x + y === 18)[1], pair((w, l) => l === w + 3 && 2 * l + 2 * w === 34)[0]].map(String), ['15', String(range(20).find(k => 2 * k - 6 === 0)), op['/'](op['-'](q(7), op['*'](q(3), q(2))), q(2))]]}
 const str = v => Array.isArray(v) ? v.join('/') : v
 
 // ── The lessons ────────────────────────────────────────────────────────────

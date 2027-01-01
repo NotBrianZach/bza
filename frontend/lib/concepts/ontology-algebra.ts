@@ -760,26 +760,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'solve-by-undoing-in-reverse-order',
-        statement:
-          'Solve a linear equation in one unknown by applying the inverse of each operation to ' +
-          'both sides, undoing them in the reverse of the order they were applied, and produce ' +
-          'the number that satisfies it.',
+        statement: 'Solve an equation by undoing what was done to x.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'collect-the-unknown-before-undoing',
-        statement:
-          'Given an equation with the unknown on both sides, subtract one of its terms in the ' +
-          'unknown from both sides to reduce it to the one-sided case, and produce the solution ' +
-          '— reaching the same number whichever side is cleared.',
+        statement: 'Solve an equation with x on both sides.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'show-a-non-invertible-step-changed-the-solutions',
-        statement:
-          'When a step on both sides is not invertible, produce the value of each equation at a ' +
-          'number the transformed one admits, exhibiting that it satisfies the new equation and ' +
-          'not the original.',
+        statement: 'Spot an answer that does not work, and say where it came from.',
         taskKinds: ['evaluate'],
       },
     ],
@@ -787,211 +778,103 @@ const CONCEPTS: Concept[] = [
       {
         id: 'undo-the-operations-in-reverse-order',
         conceptId: 'linear-equations',
-        statement:
-          'An equation says two expressions name the same number. Applying one operation to both ' +
-          'sides keeps that true, so the way to reach the unknown is to undo what was done to it ' +
-          '— last operation first, because that is the order a sequence comes apart in. The ' +
-          'condition is that each operation undone is invertible; dividing by 3 qualifies ' +
-          'because 3 is not zero, and that is the whole of why the rule says invertible.',
         position: 1,
-        /*
-         * Timed, unlike the point below it. Reaching for the right inverse in
-         * the right order is a procedure that has to become fluent before an
-         * equation can be a step inside a longer problem rather than the
-         * problem — which is the case types.ts names for setting the field at
-         * all. The third point is untimed for the opposite reason.
-         */
-        automaticityTarget: 20_000,
+        statement: 'To solve an equation, undo what was done to x, starting with the last thing. Do the same to both sides each time.',
         workedExample: {
-          problem: 'Solve 3x − 7 = 11.',
+          problem: 'Three cinema tickets, with £7 off, cost £11 altogether. How much is one ticket? Solve 3x − 7 = 11.',
           subgoals: [
             {
-              label: 'Read the left side as a recipe and find which step came last',
-              detail:
-                '3x − 7 says: take x, multiply by 3, then subtract 7. The order matters for what ' +
-                'follows, because undoing a sequence of operations means undoing it backwards — ' +
-                'so the subtraction, being last, is the first thing to go.',
-              socratic:
-                'The left side does two things to x. Which of the two happens last, and what in ' +
-                'the way it is written tells you so?',
+              label: 'See what was done to x',
+              detail: 'x was multiplied by 3, and then 7 was taken away.',
+              socratic: 'Start with the price of one ticket. What happened to it, in order?',
             },
             {
-              label: 'Undo the last step, on both sides at once',
-              detail:
-                'Add 7 to both sides: 3x − 7 + 7 = 11 + 7, so 3x = 18. The reason both sides get ' +
-                'it is that 3x − 7 and 11 are two names for ONE number. Add 7 to that number and ' +
-                'you have one number again, so whatever is written on each side still names the ' +
-                'same thing.',
-              socratic:
-                'You want the −7 gone. What single operation removes it — and why does the 11 ' +
-                'have to receive it too?',
+              label: 'Undo the last thing first',
+              detail: 'Add 7 to both sides: 3x = 18.',
+              socratic: 'The last thing was taking away 7. What undoes that?',
             },
             {
-              label: 'Undo the multiplication, and name the condition that permits it',
-              detail:
-                'Divide both sides by 3: x = 6. This is allowed because 3 is not zero. That is ' +
-                'the condition rather than a technicality — division by zero is the one ' +
-                'arithmetic operation with no inverse, which is exactly why the rule is "any ' +
-                'invertible operation" and not "any operation".',
-              socratic:
-                'One operation is left to undo. What is it, and what would have to be true of ' +
-                'the 3 for that undoing to be impossible?',
+              label: 'Undo the first thing',
+              detail: 'Divide both sides by 3: x = 6.',
+              socratic: 'Three tickets cost £18. What is one?',
             },
             {
-              label: 'Say why this is the whole solution set and not just one answer',
-              detail:
-                'Both moves were reversible: adding 7 undoes subtracting 7, dividing by 3 undoes ' +
-                'multiplying by 3. So 3x − 7 = 11 and x = 6 are satisfied by exactly the same ' +
-                'numbers, which makes 6 the only one. Substituting back gives 18 − 7 = 11 and ' +
-                'confirms the arithmetic, but it is the reversibility and not the substitution ' +
-                'that rules out a second answer — one substitution could never do that.',
-              socratic:
-                'You have a number that works. What is it about the steps you took — rather than ' +
-                'about checking the answer — that tells you no second number also works?',
+              label: 'Put it back',
+              detail: '3 × 6 − 7 = 18 − 7 = 11. It works.',
+              socratic: 'How can you be sure that 6 is right?',
             },
           ],
-          answer: 'x = 6',
+          answer: 'x = 6, so a ticket is £6.',
         },
+        watchOut: 'If you divide by 3 first, you have to divide everything by 3, including the 7. Undoing the last thing first avoids that.',
+        automaticityTarget: 20_000,
       },
       {
         id: 'the-unknown-on-both-sides-is-collected-first',
         conceptId: 'linear-equations',
-        statement:
-          'When the unknown appears on both sides there is no single chain of operations to ' +
-          'reverse, so nothing can be undone yet. Subtracting a term in the unknown from both ' +
-          'sides is the move that fixes it, and it is the same move as subtracting a number: ' +
-          'once x stands for a number, 2x names a number too, and adding 2x back undoes it.',
         position: 2,
-        automaticityTarget: 20_000,
+        statement: 'If x is on both sides, first take the smaller amount of x away from both sides. Then carry on as before.',
         workedExample: {
-          problem: 'Solve 5x + 4 = 2x + 19.',
+          problem: 'Gym A costs £4 to join and £5 a visit. Gym B costs £19 to join and £2 a visit. After how many visits have you paid the same? Solve 5x + 4 = 2x + 19.',
           subgoals: [
             {
-              label: 'Try to name the last operation, and find that there is not one',
-              detail:
-                'x occurs in two places, so the equation is not one chain of operations applied ' +
-                'to a single x. "Undo the last thing first" has nothing to take hold of until ' +
-                'the unknown is in one place, which is what makes collecting a step in its own ' +
-                'right rather than tidying.',
-              socratic:
-                'Try to say what the last thing done to x was here. Where does that question ' +
-                'break down?',
+              label: 'Get x on one side',
+              detail: 'Take 2x from both sides: 3x + 4 = 19.',
+              socratic: 'Both sides have at least two lots of x. What happens if you take those away?',
             },
             {
-              label: 'Subtract one of the terms in the unknown from both sides',
-              detail:
-                'Subtract 2x from both sides: 5x + 4 − 2x = 2x + 19 − 2x, so 3x + 4 = 19. This ' +
-                'is not a new kind of move. Once x stands for a number, 2x names a number, so ' +
-                'this is the same operation as subtracting 4 — and it is invertible, since ' +
-                'adding 2x back returns the equation you started from.',
-              socratic:
-                'Subtracting 4 from both sides was allowed. What makes subtracting 2x from both ' +
-                'sides the same kind of move rather than a new one needing its own licence?',
+              label: 'Undo the 4',
+              detail: 'Take 4 from both sides: 3x = 15.',
+              socratic: 'What was the last thing done to 3x?',
             },
             {
-              label: 'Finish as the one-sided case',
-              detail:
-                'The unknown is in one place now, so the previous point applies as written: ' +
-                'subtract 4 to get 3x = 15, then divide by 3 to get x = 5. Checking, the left ' +
-                'side is 25 + 4 = 29 and the right is 10 + 19 = 29.',
-              socratic:
-                'The unknown is in one place. Which problem have you turned this into, and what ' +
-                'are the two steps still to do?',
+              label: 'Undo the 3',
+              detail: 'x = 5.',
+              socratic: 'Three lots of x make 15. What is one?',
             },
             {
-              label: 'Clear the other side instead, and compare the answers',
-              detail:
-                'Subtract 5x rather than 2x: 4 = −3x + 19, then subtract 19 to get −15 = −3x, ' +
-                'then divide by −3 to get x = 5. The same number, and that is the point worth ' +
-                'taking away: both subtractions are invertible, so both preserve the solutions, ' +
-                'and nothing about the method depends on which side you clear. The second route ' +
-                'divides by a negative, which is where a sign slip lives and the reason it is ' +
-                'worth walking once.',
-              socratic:
-                'Suppose you had cleared the 5x instead of the 2x. Would you expect the same ' +
-                'number out — and what property of both moves decides that?',
+              label: 'Put it back into both sides',
+              detail: '5 × 5 + 4 = 29 and 2 × 5 + 19 = 29.',
+              socratic: 'What does each gym cost after that many visits?',
             },
           ],
-          answer: 'x = 5',
+          answer: 'x = 5, so after 5 visits. Both cost £29 by then.',
         },
+        watchOut: 'Watch the signs. In 5x = 8 − 3x, you get rid of −3x by adding 3x: 8x = 8.',
+        automaticityTarget: 20_000,
       },
       {
         id: 'a-non-invertible-step-changes-the-solutions',
         conceptId: 'linear-equations',
-        statement:
-          '"Do the same thing to both sides" was never the whole rule — the same thing has to be ' +
-          'invertible. Multiply both sides by an expression that can be zero and the new equation ' +
-          'can be satisfied by numbers the old one rejects, because at the value where the ' +
-          'multiplier is zero the step cannot be undone. The solutions were not rearranged; they ' +
-          'were changed.',
         position: 3,
-        /*
-         * No `automaticityTarget`, and the contrast with the two points above
-         * is the argument for the field existing. Those are procedures and
-         * fluency in them is the skill. This one asks which of two steps is
-         * invertible and why, and a timing target on that measures typing —
-         * the case types.ts makes for leaving it absent.
-         */
+        statement: 'Some steps can bring in an answer that does not work. If you multiply both sides by something with x in it, test every answer in the equation you started with.',
         workedExample: {
-          problem:
-            'Solve 2x − 6 = 0. Then multiply both sides by x − 1 and compare what the two ' +
-            'equations are satisfied by.',
+          problem: 'Solve x/(x − 2) = 2/(x − 2).',
           subgoals: [
             {
-              label: 'Solve it as it stands, so there is something to compare against',
-              detail:
-                'Add 6 to both sides to get 2x = 6, then divide by 2 to get x = 3. Both steps ' +
-                'are invertible, so by the first point 3 is not merely a solution but the only ' +
-                'one. That single-element solution set is the thing the next step will disturb.',
-              socratic:
-                'Before changing anything: which numbers satisfy this equation, and how many of ' +
-                'them are there?',
+              label: 'Clear the bottoms',
+              detail: 'Multiply both sides by x − 2: x = 2.',
+              socratic: 'What could you multiply by to get rid of x − 2 on both sides?',
             },
             {
-              label: 'Multiply both sides by x − 1 and ask what the result admits',
-              detail:
-                'The left side becomes (x − 1)(2x − 6) and the right becomes 0 · (x − 1), which ' +
-                'is 0. A product is zero exactly when one of its factors is, so (x − 1)(2x − 6) ' +
-                '= 0 is satisfied by x = 1 and by x = 3. Two numbers, where the equation it came ' +
-                'from had one.',
-              socratic:
-                'The right side was 0, and zero times anything is zero. Which numbers satisfy ' +
-                'the equation you are now looking at, and how does that count compare with the ' +
-                'one you started from?',
+              label: 'Test it',
+              detail: 'If x is 2, then x − 2 is 0, and you cannot divide by 0. So 2 does not work.',
+              socratic: 'Put 2 back into the first equation. What is x − 2?',
             },
             {
-              label: 'Put the extra number back into the original equation',
-              detail:
-                'At x = 1 the original left side is 2(1) − 6 = −4, and −4 is not 0. So 1 ' +
-                'satisfies the multiplied equation and fails the one it was derived from. The ' +
-                'step did not rewrite the equation into an equivalent one; it produced a ' +
-                'different question with a different answer.',
-              socratic:
-                'One of your two numbers is new. Put it into the equation you started with — ' +
-                'what does each side come to?',
+              label: 'Draw the conclusion',
+              detail: '2 was the only possibility, so there is no answer.',
+              socratic: 'If the only number you found does not work, what does that tell you?',
             },
             {
-              label: 'Name the property that the multiplier by 2 has and x − 1 does not',
-              detail:
-                'Multiplying both sides by 2 is invertible: divide by 2 and you are back. ' +
-                'Multiplying by x − 1 is not, because at x = 1 the multiplier IS zero, and ' +
-                'multiplying by zero cannot be undone — every number is sent to 0, so nothing ' +
-                'about the original survives at that one value. This is the word "invertible" in ' +
-                'the first point doing work rather than decorating, and it is where the ' +
-                'extraneous roots of a radical equation come from: squaring both sides fails the ' +
-                'same test, since two numbers share a square.',
-              socratic:
-                'Multiplying both sides by 2 is safe; multiplying both sides by x − 1 is not. ' +
-                'What is true of the first multiplier at every value of x that is not true of ' +
-                'the second one at x = 1?',
+              label: 'See where it came from',
+              detail: 'When x is 2, you multiplied both sides by 0. That makes any two things equal, so it proves nothing.',
+              socratic: 'What were you really multiplying by when x is 2?',
             },
           ],
-          answer:
-            '2x − 6 = 0 has the single solution 3. After multiplying both sides by x − 1, ' +
-            '(x − 1)(2x − 6) = 0 is satisfied by 1 and by 3. The 1 was created by the step: at ' +
-            'x = 1 the multiplier x − 1 is zero and multiplying by zero has no inverse, so that ' +
-            'step falls outside the rule the first point states.',
+          answer: 'There is no answer.',
         },
+        watchOut: 'Dividing by x is risky the other way: it can lose an answer. 2x = x × x is true for 2, but it is also true for 0.',
       },
     ],
   },
@@ -1023,27 +906,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'eliminate-a-letter-and-produce-both-coordinates',
-        statement:
-          'Solve a system of two linear equations in two unknowns by multiplying one equation ' +
-          'through so that one letter\'s coefficients cancel, adding the equations to remove it, ' +
-          'and producing each coordinate of the point that satisfies both.',
+        statement: 'Solve two equations by making one letter disappear.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'substitute-and-reach-the-same-point',
-        statement:
-          'Given a system in which one equation already names a letter in terms of the other, ' +
-          'solve it by substituting that expression — reducing the system to one equation in one ' +
-          'unknown — and produce the same coordinate elimination gives for the same system.',
+        statement: 'Solve two equations by putting one into the other.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'produce-the-leftover-when-both-letters-cancel',
-        statement:
-          'When the elimination removes both letters at once, produce the number it leaves on ' +
-          'the right: nought when the second equation repeats the first, so every pair on one ' +
-          'line solves the system, and anything else when the two equations contradict, so no ' +
-          'pair does.',
+        statement: 'Tell when there is no answer, and when there are endless answers.',
         taskKinds: ['evaluate'],
       },
     ],
@@ -1051,233 +924,113 @@ const CONCEPTS: Concept[] = [
       {
         id: 'eliminate-a-letter-by-combining-the-equations',
         conceptId: 'systems-of-linear-equations',
-        statement:
-          'One linear equation in two unknowns is satisfied by infinitely many pairs, so neither ' +
-          'equation of a system decides anything on its own and a solution is a PAIR rather than ' +
-          'a number. The way in is to combine the two equations so that one letter cancels: ' +
-          'adding equals to equals gives equals, so the combination is a condition every pair ' +
-          'satisfying both must satisfy — and it has only one letter left in it.',
         position: 1,
-        /*
-         * Timed, and at 25 seconds rather than the 20 the two procedural points
-         * in `linear-equations` carry. The longest figure in the subject, and
-         * deliberately: before the first inverse can be applied there is a
-         * multiplication through an entire equation and an addition of two,
-         * which is two equations' worth of arithmetic that a one-sided solve
-         * does not have. Fluency here is what lets a system be a step inside a
-         * longer problem rather than the problem, which is the case types.ts
-         * makes for setting the field at all.
-         */
-        automaticityTarget: 25_000,
+        statement: 'With two unknowns you need two equations. Add or subtract them so that one letter disappears, find the other letter, and then go back for the first.',
         workedExample: {
-          problem: 'Solve 2x + 3y = 12 and 5x − y = 13.',
+          problem: '2 coffees and 3 cakes cost £18. 4 coffees and 1 cake cost £16. What does each cost?',
           subgoals: [
             {
-              label: 'Check what one equation alone settles, and find that it is nothing',
-              detail:
-                '2x + 3y = 12 is satisfied by (0, 4), by (3, 2), by (6, 0) and by infinitely ' +
-                'many other pairs. 5x − y = 13 is satisfied by (2, −3), by (3, 2) and by (4, 7). ' +
-                'So neither equation picks out a pair; what the system asks for is the pair — ' +
-                'here it looks like just one — that appears in both lists.',
-              socratic:
-                'Find two different pairs that satisfy 2x + 3y = 12. How many do you think there ' +
-                'are, and what does that tell you about what one equation on its own can settle?',
+              label: 'Write it with letters',
+              detail: '2x + 3y = 18 and 4x + y = 16, where x is a coffee and y is a cake.',
+              socratic: 'If a coffee is x pounds and a cake is y pounds, what do the two bills say?',
             },
             {
-              label: 'Multiply one equation through so that a letter\'s coefficients cancel',
-              detail:
-                'The y terms are +3y and −y. Multiplying the second equation by 3 gives ' +
-                '15x − 3y = 39, and now the y terms are +3y and −3y. Multiplying both sides of ' +
-                'an equation by 3 is invertible, so the new equation is satisfied by exactly the ' +
-                'same pairs as the one it came from — which is the licence for changing it at all.',
-              socratic:
-                'You want the y terms to destroy each other when the two equations meet. The ' +
-                'coefficients are 3 and −1 — what would you have to do to one whole equation to ' +
-                'arrange that, and why is doing it allowed?',
+              label: 'Make one letter match',
+              detail: 'Double the first: 4x + 6y = 36. Now both have 4x.',
+              socratic: 'How could you get the same number of coffees in both bills?',
             },
             {
-              label: 'Add the two equations, which removes the letter and leaves one unknown',
-              detail:
-                'Adding 2x + 3y = 12 to 15x − 3y = 39 gives 17x = 51, so x = 3. The addition is ' +
-                'legal because each side of each equation names the same number as the other, so ' +
-                'the sum of the two left sides names the sum of the two right sides. The y terms ' +
-                'contribute 3y − 3y = 0, which is the whole purpose of the previous step.',
-              socratic:
-                'Add the left sides together and the right sides together. What justifies that, ' +
-                'and what has happened to the y?',
+              label: 'Subtract',
+              detail: '(4x + 6y) − (4x + y) = 36 − 16, so 5y = 20 and y = 4.',
+              socratic: 'The two bills now have the same coffees. So what explains the difference in price?',
             },
             {
-              label: 'Recover the other coordinate, then check the pair in the equation you did not use',
-              detail:
-                'Putting x = 3 into 5x − y = 13 gives 15 − y = 13, so y = 2. The check has to be ' +
-                'in the OTHER equation: 2(3) + 3(2) = 6 + 6 = 12. Substituting back into the ' +
-                'equation you just used cannot fail, because y was computed from it — so it ' +
-                'checks nothing. The pair (3, 2) satisfying both is the answer.',
-              socratic:
-                'You have x = 3 and, from one of the equations, y = 2. Which equation should you ' +
-                'put the pair into to find out whether you have made an arithmetic slip, and why ' +
-                'does it have to be that one?',
+              label: 'Go back for the other',
+              detail: '4x + 4 = 16, so 4x = 12 and x = 3.',
+              socratic: 'You know what a cake costs. Which bill tells you the price of a coffee?',
+            },
+            {
+              label: 'Check in the other equation',
+              detail: '2 × 3 + 3 × 4 = 6 + 12 = 18.',
+              socratic: 'Which equation have you not used for checking yet?',
             },
           ],
-          answer: 'x = 3 and y = 2 — the single pair (3, 2), which satisfies both equations.',
+          answer: 'A coffee is £3 and a cake is £4.',
         },
+        watchOut: 'When you double an equation, double every part of it, including the number on the right.',
+        automaticityTarget: 25_000,
       },
       {
         id: 'substitution-reduces-the-system-to-one-equation',
         conceptId: 'systems-of-linear-equations',
-        statement:
-          'When one equation already names a letter in terms of the other, that expression and ' +
-          'the letter are two names for one number wherever the equation holds — so putting it ' +
-          'in for the letter changes no pair\'s status. The point of doing it is that the second ' +
-          'equation becomes one equation in one unknown, which is the problem already solved. ' +
-          'Elimination and substitution reach the same pair because both are the same move: ' +
-          'spend one equation to remove one letter.',
         position: 2,
-        /*
-         * Timed, for the reason the point above is, and at the same figure. The
-         * knowledge point's CONTENT is that two routes agree, which is a
-         * comparison rather than a drill — but the task it sets is the
-         * substitution itself, and that is a procedure whose fluency is the
-         * skill. A timing target has to describe what is actually being asked.
-         */
-        automaticityTarget: 25_000,
+        statement: 'If one equation tells you what y is, put that in place of y in the other one. Then only x is left.',
         workedExample: {
-          problem: 'Solve y = 2x − 1 and 3x + 2y = 12, then solve the same system by elimination.',
+          problem: 'Ali is 4 years older than twice Beth’s age. Their ages add to 40. How old are they?',
           subgoals: [
             {
-              label: 'Notice that one equation already names a letter',
-              detail:
-                'y = 2x − 1 does not have to be rearranged: it says that whatever x turns out to ' +
-                'be, y is 2x − 1. That makes "y" and "2x − 1" two names for one number for every ' +
-                'pair on that line, and interchangeable in anything else that holds there.',
-              socratic:
-                'Of the two equations, one is already in a shape the other is not. What is that ' +
-                'equation telling you that you could use somewhere else?',
+              label: 'Write it with letters',
+              detail: 'If Beth is x and Ali is y, then y = 2x + 4 and x + y = 40.',
+              socratic: 'Call Beth’s age x and Ali’s y. What do the two sentences say?',
             },
             {
-              label: 'Put the expression in for the letter, with the brackets the letter was hiding',
-              detail:
-                '3x + 2y = 12 becomes 3x + 2(2x − 1) = 12. The brackets are not optional: y ' +
-                'stands for one whole number, so 2y is twice the whole of 2x − 1, and writing ' +
-                '3x + 2 · 2x − 1 = 12 is a different equation. This is the hidden-bracket rule ' +
-                'from `variables-and-expressions`, with an expression substituted rather than a ' +
-                'negative number.',
-              socratic:
-                'You are replacing y by 2x − 1 inside 2y. What has to be written down that was ' +
-                'not needed while it was still a single letter?',
+              label: 'Put one into the other',
+              detail: 'In x + y = 40, write 2x + 4 in place of y: x + 2x + 4 = 40.',
+              socratic: 'You know that y is the same as 2x + 4. Where can you use that?',
             },
             {
-              label: 'Count the unknowns, and solve the equation that is left',
-              detail:
-                'Only x occurs now, so this is a linear equation in one unknown and the previous ' +
-                'concept applies as written. Collecting gives 3x + 4x − 2 = 12, so 7x − 2 = 12, ' +
-                'then 7x = 14 and x = 2. Putting that back into y = 2x − 1 gives y = 3, and ' +
-                'checking the pair in the equation that was substituted into: 3(2) + 2(3) = 12.',
-              socratic:
-                'How many different letters are in the equation now, and which problem does that ' +
-                'make it?',
+              label: 'Solve for x',
+              detail: '3x + 4 = 40, so 3x = 36 and x = 12.',
+              socratic: 'How many lots of x are there now?',
             },
             {
-              label: 'Run the same system by elimination, and compare the answers',
-              detail:
-                'Rewrite y = 2x − 1 as 2x − y = 1 and eliminate: double it to get 4x − 2y = 2, ' +
-                'add 3x + 2y = 12, and the y terms cancel to leave 7x = 14, so x = 2 again. The ' +
-                'agreement is not a coincidence and it is not two methods checking each other. ' +
-                'Both routes spend one equation to delete one letter, and both deletions are ' +
-                'invertible, so neither changes which pairs satisfy the system — so neither can ' +
-                'reach a different pair.',
-              socratic:
-                'Both routes gave x = 2. Would you expect that of any system, or was this one ' +
-                'lucky — and what do the two methods have in common that decides it?',
+              label: 'Go back for y',
+              detail: 'y = 2 × 12 + 4 = 28. Check: 12 + 28 = 40.',
+              socratic: 'Beth is 12. How old is Ali?',
             },
           ],
-          answer:
-            'x = 2 and y = 3, by substitution and by elimination alike — the pair (2, 3).',
+          answer: 'Beth is 12 and Ali is 28.',
         },
+        watchOut: 'Put brackets round what you put in. If y = 2x − 1, then 3y is 3(2x − 1) = 6x − 3, not 6x − 1.',
+        automaticityTarget: 25_000,
       },
       {
         id: 'when-both-letters-cancel-the-leftover-decides',
         conceptId: 'systems-of-linear-equations',
-        statement:
-          'Sometimes the elimination removes both letters at once, and what is left is a sentence ' +
-          'with no letter in it to make true or false by choosing. That sentence is the answer. ' +
-          'If it is false, no pair satisfies both equations; if it is true, the second equation ' +
-          'asked for nothing the first had not, and every pair on that one line is a solution. ' +
-          'Neither outcome is a failure of the method — the method ran and reported.',
         position: 3,
-        /*
-         * No `automaticityTarget`, and the contrast with the two points above is
-         * the argument for the field existing — the same contrast
-         * `linear-equations` draws at its own third point. Those two are
-         * procedures and fluency in them is the skill. This one asks what a
-         * leftover 0 = 3 means about a pair of lines, and a timing target on
-         * that measures typing.
-         */
+        statement: 'Sometimes both letters disappear. If what is left is false, such as 14 = 11, there is no answer. If it is true, such as 14 = 14, there are endless answers.',
         workedExample: {
-          problem:
-            'Try to solve 2x + 3y = 7 with 4x + 6y = 11. Then try the same with 4x + 6y = 14.',
+          problem: 'Start with 2x + 3y = 7. What happens if the second equation is (a) 4x + 6y = 11, or (b) 4x + 6y = 14?',
           subgoals: [
             {
-              label: 'Eliminate as usual, and find that both letters go together',
-              detail:
-                'Double the first equation: 4x + 6y = 14. Taking 4x + 6y = 11 off it removes the ' +
-                'x terms and the y terms in one stroke, leaving 0 = 3. There is no x to divide ' +
-                'for and nothing to substitute back into, because the step that was supposed to ' +
-                'leave one unknown left none.',
-              socratic:
-                'Double the first equation and subtract the second. The x terms cancel as ' +
-                'planned — what happens to the y terms, and what are you left holding?',
+              label: 'Double the first equation',
+              detail: '4x + 6y = 14.',
+              socratic: 'How can you make the left sides match?',
             },
             {
-              label: 'Read the leftover sentence as a claim about every pair',
-              detail:
-                '0 = 3 is false, and there is no letter in it to be chosen well. The left side ' +
-                'is 0 for every pair of numbers whatsoever, so no pair can make it 3 — which ' +
-                'means no pair satisfies both equations. Said the other way round: if ' +
-                '2x + 3y = 7 then 4x + 6y is forced to be 14, whatever x and y are, and the ' +
-                'second equation insists it is 11.',
-              socratic:
-                'You are left with 0 = 3. There is no letter left to solve for — so what does ' +
-                'that sentence tell you about how many pairs satisfy both equations?',
+              label: 'Compare with (a)',
+              detail: '4x + 6y cannot be 14 and 11 at the same time. No pair of numbers works.',
+              socratic: 'The left sides are the same. What does that say about the right sides?',
             },
             {
-              label: 'Change one number and run it again',
-              detail:
-                'With 4x + 6y = 14, doubling the first equation produces that second equation ' +
-                'exactly, so subtracting leaves 0 = 0 — true for every pair. The second equation ' +
-                'has added no condition, so the solution set is every pair satisfying ' +
-                '2x + 3y = 7: choose any y and x is (7 − 3y)/2. At y = 3 that is x = −1, and ' +
-                '2(−1) + 3(3) = 7 with 4(−1) + 6(3) = 14, so (−1, 3) satisfies both. A different ' +
-                'y gives a different solution, and there is no last one.',
-              socratic:
-                'This time the leftover is 0 = 0. Pick a value for y — any value — and see ' +
-                'whether you can find an x to go with it. How many solutions does that make?',
+              label: 'Compare with (b)',
+              detail: 'This is the same equation again. It tells you nothing new, so every pair that fits the first one fits both.',
+              socratic: 'What does the second equation tell you that the first did not?',
             },
             {
-              label: 'Name the number that decided all three outcomes before you started',
-              detail:
-                'For ax + by = c with dx + ey = f, the elimination leaves (ae − bd)x = ce − bf, ' +
-                'so ae − bd is what the answer is divided by. Both letters cancel together ' +
-                'exactly when it is 0, which is exactly when one left side is a multiple of the ' +
-                'other: here 4x + 6y is 2(2x + 3y), and 2 · 6 − 3 · 4 = 0. For the system in the ' +
-                'first point, 2 · (−1) − 3 · 5 = −17, which is not 0, and that is why a single x ' +
-                'survived and a single point came out. So the three outcomes — one point, no ' +
-                'pairs, a whole line — are not three accidents of arithmetic: one number ' +
-                'separates the first from the other two, and the leftover separates those two ' +
-                'from each other.',
-              socratic:
-                'In the first point the elimination ended with 17x = 51 and here it ended with ' +
-                '0 = 3. Looking at the coefficients of the two systems rather than at the ' +
-                'answers — what is different about them that could have told you in advance?',
+              label: 'Find some of the pairs',
+              detail: 'Choose y, and x follows. y = 1 gives x = 2, and y = 3 gives x = −1.',
+              socratic: 'If y is 1, what must x be? And if y is 3?',
+            },
+            {
+              label: 'Picture it',
+              detail: 'Each equation is a straight line. In (a) the lines never meet, and in (b) they are the same line.',
+              socratic: 'If you drew both lines, what would you see in each case?',
             },
           ],
-          answer:
-            '2x + 3y = 7 with 4x + 6y = 11 is satisfied by no pair at all: the elimination ' +
-            'leaves 0 = 3. With 11 changed to 14 it is satisfied by every pair on the line ' +
-            '2x + 3y = 7 — (−1, 3) and (1/2, 2) among them — because the elimination leaves ' +
-            '0 = 0. Both systems have 2 · 6 − 3 · 4 = 0, which is what put them in this case ' +
-            'rather than the first point\'s.',
+          answer: '(a) No answer. (b) Endless answers: every pair with 2x + 3y = 7.',
         },
+        watchOut: 'Endless answers does not mean that any numbers will do. x = 1 and y = 1 gives 5, not 7.',
       },
     ],
   },
