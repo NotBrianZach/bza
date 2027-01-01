@@ -440,25 +440,32 @@ const CONCEPTS: Concept[] = [
         statement: 'If you make one choice and then another, multiply the numbers of options. If you pick from one list or another, and nothing is on both, add.',
         workedExample: {
           problem: 'A café sells 4 sandwiches, 3 drinks and 2 cakes. (a) A meal deal is one sandwich and one drink. How many meal deals are there? (b) A snack is one drink or one cake. How many snacks are there? (c) A lunch is one sandwich and one snack. How many lunches are there?',
+          picture: {
+            caption: 'Each square is one meal deal: 4 rows of 3.',
+            kind: 'grid',
+            rows: ['Sandwich 1', 'Sandwich 2', 'Sandwich 3', 'Sandwich 4'],
+            cols: ['Drink 1', 'Drink 2', 'Drink 3'],
+            on: [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [3, 0], [3, 1], [3, 2]],
+          },
           subgoals: [
             {
               label: 'A sandwich and a drink: multiply',
-              detail: 'Each of the 4 sandwiches can go with any of the 3 drinks. That is 3 + 3 + 3 + 3, or 4 × 3 = 12 meal deals.',
+              detail: 'Each of the 4 sandwiches can go with any of the 3 drinks. That is 3 + 3 + 3 + 3, or 4 × 3 = 12 meal deals. Multiplying is a quick way to add the same number again and again: 3 drinks for the first sandwich, 3 for the second, and so on.',
               socratic: 'Pick one sandwich. How many meal deals can you make with it? And how many sandwiches could you have started with?',
             },
             {
               label: 'A drink or a cake: add',
-              detail: 'You take one thing from the two lists together, so there are 3 + 2 = 5 snacks.',
+              detail: 'You take one thing from the two lists together, so there are 3 + 2 = 5 snacks. You are not pairing anything up here. You walk away with one item, so each item is one possible snack.',
               socratic: 'If you may take only one item, a drink or a cake, how many items are you choosing from?',
             },
             {
               label: 'Check that nothing is on both lists',
-              detail: 'No item is both a drink and a cake, so nothing has been counted twice. If something were on both lists, 3 + 2 would be too many.',
+              detail: 'No item is both a drink and a cake, so nothing has been counted twice. If something were on both lists, 3 + 2 would be too many. This is the question to ask every time you add. Say a fruit juice were sold as a drink and as a cake: you would count it twice.',
               socratic: 'When would 3 + 2 give too many snacks?',
             },
             {
               label: 'Put the two together',
-              detail: 'A lunch is a sandwich and a snack, so multiply: 4 × 5 = 20.',
+              detail: 'A lunch is a sandwich and a snack, so multiply: 4 × 5 = 20. The word "and" joins two choices you make one after the other. Each of the 4 sandwiches can go with any of the 5 snacks, so the snack count goes in as one number.',
               socratic: 'A lunch is a sandwich and then a snack. You know how many of each there are. What do you do with the two numbers?',
             },
           ],
@@ -473,30 +480,45 @@ const CONCEPTS: Concept[] = [
         statement: 'When order matters, multiply a shrinking number of options, such as 6 × 5 × 4. When order does not matter, divide that by the number of ways to shuffle the things you picked.',
         workedExample: {
           problem: 'Six runners are in a race. (a) In how many ways can gold, silver and bronze be won? (b) The first three all go through to the final. How many different groups of three could go through?',
+          picture: {
+            caption: 'All six orders of Ana, Ben and Cal. For the medals these are 6 different results. For the final they are 1 group.',
+            kind: 'grid',
+            rows: ['Order 1', 'Order 2', 'Order 3', 'Order 4', 'Order 5', 'Order 6'],
+            cols: ['First', 'Second', 'Third'],
+            on: [],
+            text: [
+              ['Ana', 'Ben', 'Cal'],
+              ['Ana', 'Cal', 'Ben'],
+              ['Ben', 'Ana', 'Cal'],
+              ['Ben', 'Cal', 'Ana'],
+              ['Cal', 'Ana', 'Ben'],
+              ['Cal', 'Ben', 'Ana'],
+            ],
+          },
           subgoals: [
             {
               label: 'Give out the medals one at a time',
-              detail: 'Any of 6 can win gold. That leaves 5 for silver and 4 for bronze: 6 × 5 × 4 = 120.',
+              detail: 'Any of 6 can win gold. That leaves 5 for silver and 4 for bronze: 6 × 5 × 4 = 120. The number goes down by one each time because a runner who has won a medal cannot win another. You stop after three numbers because there are three medals.',
               socratic: 'How many runners could win gold? Once that is settled, how many are left for silver?',
             },
             {
               label: 'Ask whether order still matters',
-              detail: 'For the final it does not. Ana, Ben, Cal is the same group as Cal, Ana, Ben, but the list of 120 has both.',
+              detail: 'For the final it does not. Ana, Ben, Cal is the same group as Cal, Ana, Ben, but the list of 120 has both. Look for what the question cares about. With medals, swapping two names changes who gets the gold. Here, swapping them changes nothing.',
               socratic: 'Swap the gold and bronze winners. Is it a different medal result? Is it a different group going to the final?',
             },
             {
               label: 'Count how often each group is repeated',
-              detail: 'Three people can be put in order in 3 × 2 × 1 = 6 ways, so every group appears 6 times in the 120.',
+              detail: 'Three people can be put in order in 3 × 2 × 1 = 6 ways, so every group appears 6 times in the 120. Any of the 3 can be written first, then either of the 2 left, then the last one. That is the medal method again, on a list of three.',
               socratic: 'Take one group: Ana, Ben and Cal. In how many different orders do those same three appear in the medal list?',
             },
             {
               label: 'Divide',
-              detail: '120 / 6 = 20 groups. This is called "6 choose 3" and written C(6, 3).',
+              detail: '120 / 6 = 20 groups. This is called "6 choose 3" and written C(6, 3). Every group was counted 6 times, so the 120 is 6 times too big. Dividing puts that right.',
               socratic: 'If the list has 120 entries and every group is in it 6 times, how many groups are there?',
             },
             {
               label: 'Use the shortcut for big groups',
-              detail: 'Choosing who goes also chooses who stays. So choosing 4 of the 6 is the same count as choosing 2 to leave out: (6 × 5) / 2 = 15.',
+              detail: 'Choosing who goes also chooses who stays. So choosing 4 of the 6 is the same count as choosing 2 to leave out: (6 × 5) / 2 = 15. You can check it the long way: (6 × 5 × 4 × 3) / (4 × 3 × 2 × 1) = 360 / 24 = 15. Use the shortcut whenever you choose more than half.',
               socratic: 'Suppose 4 of the 6 went through. Would it be easier to count the ones who go, or the ones who stay?',
             },
           ],
@@ -511,30 +533,36 @@ const CONCEPTS: Concept[] = [
         statement: 'If groups overlap, adding their sizes counts some people twice, so subtract the overlaps. With three groups, then add back anyone who is in all three.',
         workedExample: {
           problem: 'In a class, 12 pupils play football, 10 play tennis and 8 swim. 4 do football and tennis, 3 do football and swimming, 2 do tennis and swimming. 1 of them does all three. How many pupils do at least one of these?',
+          picture: {
+            caption: 'Every pupil is in exactly one region. The seven numbers add to 22.',
+            kind: 'sets',
+            names: ['Football 12', 'Tennis 10', 'Swimming 8'],
+            holds: { a: '6', b: '5', c: '4', ab: '3', ac: '2', bc: '1', abc: '1' },
+          },
           subgoals: [
             {
               label: 'Add the three groups',
-              detail: '12 + 10 + 8 = 30. This counts someone who does two of them twice.',
+              detail: '12 + 10 + 8 = 30. This counts someone who does two of them twice. That is a good first guess, and it is too big. A pupil who plays football and tennis is in the 12 and also in the 10.',
               socratic: 'Leo plays football and tennis. How many times is he counted in 12 + 10 + 8?',
             },
             {
               label: 'Subtract the pairs',
-              detail: 'Take off each overlap once: 4 + 3 + 2 = 9, and 30 − 9 = 21.',
+              detail: 'Take off each overlap once: 4 + 3 + 2 = 9, and 30 − 9 = 21. A pupil who does exactly two sports was counted twice. Taking off one overlap leaves them counted once, which is what you want.',
               socratic: 'To count Leo once and not twice, what has to come off?',
             },
             {
               label: 'Look at the pupil who does all three',
-              detail: 'That pupil was added 3 times and is in all three overlaps, so they were taken off 3 times. Right now they are not counted at all.',
+              detail: 'That pupil was added 3 times and is in all three overlaps, so they were taken off 3 times. Right now they are not counted at all. They are in football, tennis and swimming, so 3 times in. They are in football-and-tennis, football-and-swimming and tennis-and-swimming, so 3 times out. 3 − 3 = 0.',
               socratic: 'One pupil does all three. They were added three times. How many of the three overlaps are they in, and so how many times were they taken off?',
             },
             {
               label: 'Add them back',
-              detail: '21 + 1 = 22.',
+              detail: '21 + 1 = 22. You want every pupil to be counted exactly once. The only one who was not is the pupil who does all three, and there is 1 of them.',
               socratic: 'That pupil is now counted zero times. How do you put it right?',
             },
             {
               label: 'Check with each kind of pupil',
-              detail: 'Football only 6, tennis only 5, swimming only 4, exactly two of them 3 + 2 + 1, all three 1. That adds to 22.',
+              detail: 'Football only 6, tennis only 5, swimming only 4, exactly two of them 3 + 2 + 1, all three 1. That adds to 22. To get "football only", start with 12 and take away everyone in an overlap: 12 − 3 − 2 − 1 = 6. The others work the same way.',
               socratic: 'Split the pupils into kinds that do not overlap, such as football only. What do the kinds add to?',
             },
           ],

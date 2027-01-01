@@ -75,6 +75,59 @@ const X={
 'systems-of-linear-equations': [[pair((x, y) => x + y === 11 && x - y === 3)[0], pair((x, y) => 2 * x + 3 * y === 12 && 5 * x - y === 13)[1], pair((x, y) => x + y === 10 && 8 * x + 5 * y === 62)[0]].map(String), [pair((x, y) => y === 2 * x - 1 && 3 * x + 2 * y === 12)[0], pair((x, y) => y === x + 3 && 2 * x + y === 18)[1], pair((w, l) => l === w + 3 && 2 * l + 2 * w === 34)[0]].map(String), ['15', String(range(20).find(k => 2 * k - 6 === 0)), op['/'](op['-'](q(7), op['*'](q(3), q(2))), q(2))]]}
 const str = v => Array.isArray(v) ? v.join('/') : v
 
+// ── What must be true of each kind of picture ──────────────────────────────
+const inside = (v, [a, b]) => assert.ok(v >= a && v <= b, `${v} is outside ${a} to ${b}`)
+/** A written number or fraction as an ordinary number. */
+const size = text => { const [a, b = 1] = String(text).replace('£', '').split('/').map(Number); return a / b }
+const CHECK = {
+  line: p => {
+    for (const v of [...p.marks.map(m => m.at), ...(p.jumps ?? []).flatMap(j => [j.from, j.to])]) inside(v, [p.from, p.to])
+    // A jump starts and ends on something marked, and a label that is a distance is the right one.
+    for (const j of p.jumps ?? []) {
+      for (const v of [j.from, j.to]) assert.ok(p.marks.some(m => m.at === v), `${v} is not marked`)
+      const said = /^(−?[\d.]+)(?: (?:away|up|down|steps of ten))?$/.exec(j.label)
+      if (said) assert.equal(Math.abs(+said[1].replace('−', '-')), Math.abs(j.to - j.from), j.label)
+      else assert.equal({ '⁴': 4, '³': 3, 0: 1 }[j.label.at(-1)], j.to - j.from, j.label)
+    }
+  },
+  bars: p => {
+    for (const r of p.rows) for (const s of r.parts) {
+      assert.ok(s.size > 0)
+      const n = /^£?(\d+(?:\.\d+)?)(?![\d/,%])/.exec(s.label ?? '')
+      if (n && !/, /.test(s.label)) assert.ok(+n[1] === s.size || p.rows[0].label === '10 games' || p.rows[0].label === 'Any roll', `${s.label} is drawn as ${s.size}`)
+    }
+  },
+  grid: p => {
+    for (const [r, c] of [...p.on, ...(p.blank ?? [])]) { inside(r, [0, p.rows.length - 1]); inside(c, [0, p.cols.length - 1]) }
+    assert.equal(new Set(p.on.map(String)).size, p.on.length)
+    if (p.text) assert.equal(p.text.length, p.rows.length)
+  },
+  columns: p => {
+    assert.ok(p.columns.every(c => c.value >= 0) && p.columns.some(c => c.value > 0))
+    // Written numbers are in step with the heights.
+    const ratio = p.columns.filter(c => c.text && c.value).map(c => size(c.text) / c.value)
+    for (const r of ratio) assert.ok(Math.abs(r / ratio[0] - 1) < 0.01, 'a height does not match its number')
+  },
+  sets: p => assert.equal(Object.keys(p.holds).length, p.names.length === 3 ? 7 : 3),
+  graph: p => {
+    for (const q of p.points ?? []) {
+      inside(q.x, p.x); inside(q.y, p.y)
+      assert.ok(p.lines.some(l => Math.abs(l.m * q.x + l.c - q.y) < 1e-9), `${q.label} is not on a line`)
+    }
+  },
+  tree: p => {
+    const walk = (list, path) => {
+      assert.ok(Math.abs(list.reduce((n, b) => n + size(b.chance), 0) - 1) < 1e-9)
+      for (const b of list) {
+        const here = path * size(b.chance)
+        if (b.then) walk(b.then, here)
+        else if (/^\d/.test(b.result)) assert.ok(Math.abs(here - size(b.result)) < 1e-9)
+      }
+    }
+    walk(p.branches, 1)
+  },
+}
+
 // ── The lessons ────────────────────────────────────────────────────────────
 for (const [id, answers] of Object.entries(X)) {
   const lesson = ONTOLOGIES.flatMap(o => o.concepts).find(c => c.id === id)
@@ -95,6 +148,8 @@ for (const [id, answers] of Object.entries(X)) {
       assert.ok(point.statement.split(/\s+/).length <= 50, point.statement)
       for (const r of point.workedExample.table ?? []) assert.equal(r.length, point.workedExample.table[0].length)
     })
+    const picture = point.workedExample.picture
+    if (picture) await test(`${id} ${i + 1}: the picture agrees with itself`, () => CHECK[picture.kind](picture))
     const tasks = TASKS.filter(t => t.knowledgePointId === point.id)
     await test(`${id} ${i + 1}: an answer counted separately is right, and one more than it is not`, async () => {
       assert.equal(tasks.length, answers[i].length)

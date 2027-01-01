@@ -173,6 +173,35 @@ export type NamedForm =
  * which question, which is what transfers to the next problem. An unlabelled
  * worked example is a solution, not an example.
  */
+/** One way a chance can go, and what can follow it. */
+export interface ChanceBranch {
+  label: string
+  chance: string
+  /** Written after a last branch: the chance of the whole path. */
+  result?: string
+  then?: ChanceBranch[]
+}
+
+/** 1 is what the example is about, 2 is what it is compared with, 0 is the rest. */
+type Tone = 0 | 1 | 2
+
+/** A picture for a worked example, kept as numbers so that a test can check it. */
+export type LessonPicture = {
+  /** What it shows, in words. Also what a screen reader says. */
+  caption: string
+} & (
+  | { kind: 'line'; from: number; to: number; step?: number; marks: { at: number; label?: string; tone?: Tone }[]; jumps?: { from: number; to: number; label: string }[] }
+  /** Strips cut into parts. `same` draws every strip equally long, to compare shares. */
+  | { kind: 'bars'; same?: boolean; rows: { label: string; parts: { size: number; label?: string; tone?: Tone }[] }[] }
+  /** `on` and `blank` list [row, column] pairs. */
+  | { kind: 'grid'; rows: string[]; cols: string[]; across?: string; on: number[][]; blank?: number[][]; text?: string[][] }
+  | { kind: 'columns'; columns: { label: string; value: number; text?: string; on?: boolean }[]; under?: string }
+  | { kind: 'sets'; names: string[]; holds: { a: string; b: string; ab: string; c?: string; ac?: string; bc?: string; abc?: string } }
+  /** Lines y = m x + c. Each axis is [from, to, step]. */
+  | { kind: 'graph'; x: [number, number, number]; y: [number, number, number]; lines: { m: number; c: number; label: string }[]; points?: { x: number; y: number; label: string; left?: boolean }[] }
+  | { kind: 'tree'; branches: ChanceBranch[] }
+)
+
 export interface WorkedExample {
   problem: string
   subgoals: {
@@ -204,6 +233,7 @@ export interface WorkedExample {
   answer: string
   /** Figures the example works from. The first row and the first column are headings. */
   table?: string[][]
+  picture?: LessonPicture
 }
 
 export interface KnowledgePoint {

@@ -2247,25 +2247,33 @@ const CONCEPTS: Concept[] = [
         statement: 'Start by listing every result that could happen. That list is the sample space. An event is the part of the list you are interested in.',
         workedExample: {
           problem: 'You toss two coins. (a) List every result. (b) Which results have exactly one head? (c) A friend only counts the heads, so their list is 0, 1, 2. What does their list hide?',
+          picture: {
+            caption: 'Follow the branches from left to right. Each path is one result, and there are 4.',
+            kind: 'tree',
+            branches: [
+              { label: 'H', chance: '1/2', then: [{ label: 'H', chance: '1/2', result: 'HH' }, { label: 'T', chance: '1/2', result: 'HT, one head' }] },
+              { label: 'T', chance: '1/2', then: [{ label: 'H', chance: '1/2', result: 'TH, one head' }, { label: 'T', chance: '1/2', result: 'TT' }] },
+            ],
+          },
           subgoals: [
             {
               label: 'Decide what one result says',
-              detail: 'A result should say what each coin did. HT means the first was heads and the second was tails.',
+              detail: 'A result should say what each coin did. HT means the first was heads and the second was tails. This matters because the coins are separate things, even if they look the same. "One head" does not say which coin it was.',
               socratic: 'After both coins land, what would you write down so that nobody needs to ask you anything else?',
             },
             {
               label: 'List them in order',
-              detail: 'First coin heads: HH, HT. First coin tails: TH, TT. That is 2 × 2 = 4 results.',
+              detail: 'First coin heads: HH, HT. First coin tails: TH, TT. That is 2 × 2 = 4 results. Going in order is how you make sure nothing is missed. Keep the first coin still, run through the second, and then change the first.',
               socratic: 'How can you order the list so that you would notice a missing one?',
             },
             {
               label: 'Pick out the event',
-              detail: 'Exactly one head: HT and TH. So this event has 2 of the 4 results.',
+              detail: 'Exactly one head: HT and TH. So this event has 2 of the 4 results. An event is just a group of results. It has happened if the result you get is anywhere in the group.',
               socratic: 'Go along the list one at a time. Which ones have exactly one head?',
             },
             {
               label: 'Compare the shorter list',
-              detail: 'The list 0, 1, 2 covers everything too. But 1 stands for two results, and 0 and 2 stand for one each, so its three entries are not equally likely.',
+              detail: 'The list 0, 1, 2 covers everything too. But 1 stands for two results, and 0 and 2 stand for one each, so its three entries are not equally likely. If you toss two coins many times, you get one head about half the time, not a third. The full list shows why, and the short one hides it.',
               socratic: 'On your friend’s list, how many of your four results does each entry stand for?',
             },
           ],
@@ -2280,30 +2288,38 @@ const CONCEPTS: Concept[] = [
         statement: 'If every result is equally likely, the chance of an event is the number of results in it divided by the number of results altogether.',
         workedExample: {
           problem: 'You roll a red die and a blue die. What is the chance that the total is 5? The total can be any of 11 numbers, from 2 to 12, so why is the answer not 1/11?',
+          picture: {
+            caption: 'All 36 rolls, with the red die down the side. The 4 green squares have a total of 5.',
+            kind: 'grid',
+            rows: ['1', '2', '3', '4', '5', '6'],
+            cols: ['1', '2', '3', '4', '5', '6'],
+            across: 'Blue die',
+            on: [[0, 3], [1, 2], [2, 1], [3, 0]],
+          },
           subgoals: [
             {
               label: 'Count all the results',
-              detail: '6 for the red die and 6 for the blue: 6 × 6 = 36. With fair dice they are all equally likely.',
+              detail: '6 for the red die and 6 for the blue: 6 × 6 = 36. With fair dice they are all equally likely. Any red number can go with any blue number, so multiply. Keep the dice separate by colour, or you will lose track of which results are different.',
               socratic: 'How many results are there if you write down both dice?',
             },
             {
               label: 'Count the ones you want',
-              detail: 'Red and blue can be 1 and 4, 2 and 3, 3 and 2, or 4 and 1. That is 4 results.',
+              detail: 'Red and blue can be 1 and 4, 2 and 3, 3 and 2, or 4 and 1. That is 4 results. Go through the red die one number at a time and ask what blue must be. Red 5 or 6 is already too much, so there are only four.',
               socratic: 'Which pairs add to 5? Does it matter which die shows which number?',
             },
             {
               label: 'Divide',
-              detail: '4/36 = 1/9.',
+              detail: '4/36 = 1/9. The top is what you want and the bottom is everything that could happen. Both count the same kind of thing: one roll of the two dice.',
               socratic: 'You want 4 of 36 equally likely results. What chance is that?',
             },
             {
               label: 'See why 1/11 is wrong',
-              detail: 'The 11 totals are not equally likely. A total of 2 happens only one way, and a total of 7 happens six ways.',
+              detail: 'The 11 totals are not equally likely. A total of 2 happens only one way, and a total of 7 happens six ways. Dividing by the number of results only works when they all have the same chance. The 36 rolls do. The 11 totals do not.',
               socratic: 'Is a total of 2 as likely as a total of 7? How many ways can each happen?',
             },
             {
               label: 'Add chances when both cannot happen',
-              detail: 'A total of 11 can happen 2 ways. It cannot be 5 and 11 at once, so the chance of 5 or 11 is 4/36 + 2/36 = 6/36 = 1/6.',
+              detail: 'A total of 11 can happen 2 ways. It cannot be 5 and 11 at once, so the chance of 5 or 11 is 4/36 + 2/36 = 6/36 = 1/6. When two events have no result in common, nothing is counted twice, so you can just add. If they shared a result, you would have to take it off once.',
               socratic: 'What is the chance that the total is 5 or 11? Could any result be counted in both?',
             },
           ],
@@ -2318,30 +2334,38 @@ const CONCEPTS: Concept[] = [
         statement: 'The chance that something does not happen is 1 minus the chance that it does. For "A or B", add the two chances, then take off the chance of both.',
         workedExample: {
           problem: 'You roll a red die and a blue die. (a) What is the chance of at least one six? (b) Check it by adding the chance of a red six and the chance of a blue six.',
+          picture: {
+            caption: 'The 11 green rolls have at least one six. The bottom row and the last column share one square: both dice showing six.',
+            kind: 'grid',
+            rows: ['1', '2', '3', '4', '5', '6'],
+            cols: ['1', '2', '3', '4', '5', '6'],
+            across: 'Blue die',
+            on: [[0, 5], [1, 5], [2, 5], [3, 5], [4, 5], [5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5]],
+          },
           subgoals: [
             {
               label: 'Turn the question round',
-              detail: 'The opposite of "at least one six" is "no six at all". That is easier to count.',
+              detail: 'The opposite of "at least one six" is "no six at all". That is easier to count. "At least one" covers a red six, a blue six and both together. Its opposite is a single simple case, with nothing to sort out.',
               socratic: 'What would have to happen for you not to get at least one six?',
             },
             {
               label: 'Count the results with no six',
-              detail: 'Each die has 5 other numbers: 5 × 5 = 25 of the 36 results, so the chance is 25/36.',
+              detail: 'Each die has 5 other numbers: 5 × 5 = 25 of the 36 results, so the chance is 25/36. Each die must be 1, 2, 3, 4 or 5. Any of the red ones can go with any of the blue ones, so you multiply.',
               socratic: 'How many numbers can each die show if neither is a six?',
             },
             {
               label: 'Subtract from 1',
-              detail: '1 − 25/36 = 11/36.',
+              detail: '1 − 25/36 = 11/36. Either there is a six or there is not. The two chances must add up to 1, so taking one away from 1 leaves the other.',
               socratic: 'Either there is at least one six or there is none. So what do the two chances add to?',
             },
             {
               label: 'Now add the two sixes',
-              detail: 'A red six has 6 results and so does a blue six: 6/36 + 6/36 = 12/36. That is one too many.',
+              detail: 'A red six has 6 results and so does a blue six: 6/36 + 6/36 = 12/36. That is one too many. The red die is a six in 6 rolls, one for each blue number. The same is true of the blue die. But one of those rolls is in both lists.',
               socratic: 'Which result has been counted as a red six and again as a blue six?',
             },
             {
               label: 'Take off the one counted twice',
-              detail: 'Both dice showing six was counted twice. 12/36 − 1/36 = 11/36, the same as before.',
+              detail: 'Both dice showing six was counted twice. 12/36 − 1/36 = 11/36, the same as before. You want each roll to count once. Taking the shared one off once leaves it counted once. Two methods that agree are good evidence that both are right.',
               socratic: 'What do you subtract so that a double six is counted once?',
             },
           ],
@@ -2409,30 +2433,39 @@ const CONCEPTS: Concept[] = [
         statement: 'When the list of results is too long to write out, count it. Decide whether order matters, then count the top and the bottom of the fraction the same way.',
         workedExample: {
           problem: 'A box holds 10 phones and 3 of them are faulty. You take 2 at once without looking. What is the chance that both are faulty?',
+          picture: {
+            caption: 'The first phone is down the side and the second across the top. Phones 1, 2 and 3 are faulty. 6 of the 90 squares are green. Each pair is there twice, once in each order.',
+            kind: 'grid',
+            rows: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
+            cols: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
+            across: 'Second phone',
+            on: [[0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1]],
+            blank: [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6], [7, 7], [8, 8], [9, 9]],
+          },
           subgoals: [
             {
               label: 'Count every pair you could take',
-              detail: 'You take both at once, so order does not matter: (10 × 9) / 2 = 45 pairs, all equally likely.',
+              detail: 'You take both at once, so order does not matter: (10 × 9) / 2 = 45 pairs, all equally likely. 10 × 9 counts each pair twice, as phone A then B and as B then A. Dividing by 2 leaves each pair once.',
               socratic: 'How many different pairs can you take from 10 phones? Is taking phone A and B different from taking B and A?',
             },
             {
               label: 'Count the pairs you want',
-              detail: 'Both from the 3 faulty phones: (3 × 2) / 2 = 3 pairs.',
+              detail: 'Both from the 3 faulty phones: (3 × 2) / 2 = 3 pairs. This is the same sum with 3 phones in place of 10. Whatever you did for the bottom of the fraction, do for the top.',
               socratic: 'How many pairs can you make using only the 3 faulty phones?',
             },
             {
               label: 'Divide',
-              detail: '3/45 = 1/15.',
+              detail: '3/45 = 1/15. All 45 pairs are equally likely, because you take them without looking. That is what lets you just divide.',
               socratic: 'You want 3 of 45 equally likely pairs. What chance is that?',
             },
             {
               label: 'Try it with order',
-              detail: 'Take them one after the other instead: 10 × 9 = 90 results, and 3 × 2 = 6 of them are both faulty. 6/90 = 1/15 again.',
+              detail: 'Take them one after the other instead: 10 × 9 = 90 results, and 3 × 2 = 6 of them are both faulty. 6/90 = 1/15 again. Now "first A, then B" and "first B, then A" are two different results, in the top and in the bottom.',
               socratic: 'Suppose you wrote down which phone came first. How would the 45 and the 3 change?',
             },
             {
               label: 'See why it is the same',
-              detail: 'Every pair can be taken in 2 orders. That doubles the top and the bottom, so the fraction does not change.',
+              detail: 'Every pair can be taken in 2 orders. That doubles the top and the bottom, so the fraction does not change. So you may count with order or without it, whichever is easier. What you must not do is use order on the top and not on the bottom.',
               socratic: 'Why does counting with order leave the answer unchanged?',
             },
           ],
@@ -2447,30 +2480,41 @@ const CONCEPTS: Concept[] = [
         statement: 'To count mixed groups, count the choices of each kind separately, then multiply.',
         workedExample: {
           problem: 'A box holds 10 phones: 3 faulty and 7 good. You take 3 at once without looking. What is the chance that exactly one is faulty?',
+          picture: {
+            caption: 'The 120 groups of three, sorted by how many faulty phones they have.',
+            kind: 'columns',
+            columns: [
+              { label: '0', value: 35, text: '35' },
+              { label: '1', value: 63, text: '63', on: true },
+              { label: '2', value: 21, text: '21' },
+              { label: '3', value: 1, text: '1' },
+            ],
+            under: 'Faulty phones in the group',
+          },
           subgoals: [
             {
               label: 'Count every group of three',
-              detail: '(10 × 9 × 8) / 6 = 120 groups, all equally likely.',
+              detail: '(10 × 9 × 8) / 6 = 120 groups, all equally likely. 10 × 9 × 8 would count each group once for every order you could take it in. Three things have 3 × 2 × 1 = 6 orders, so divide by 6.',
               socratic: 'How many groups of 3 can you take from 10?',
             },
             {
               label: 'Choose the faulty one',
-              detail: 'There are 3 faulty phones and you want one, so 3 ways.',
+              detail: 'There are 3 faulty phones and you want one, so 3 ways. Split the group into its two kinds and take one kind at a time. This is the easy one.',
               socratic: 'In how many ways can the one faulty phone be chosen?',
             },
             {
               label: 'Choose the good ones',
-              detail: 'You need 2 of the 7 good phones: (7 × 6) / 2 = 21 ways.',
+              detail: 'You need 2 of the 7 good phones: (7 × 6) / 2 = 21 ways. If exactly one phone is faulty, then the other two are good. People often forget to choose them. Order does not matter, so divide by 2.',
               socratic: 'If exactly one is faulty, how many good phones are in the group, and how many ways can they be chosen?',
             },
             {
               label: 'Multiply, then divide by the total',
-              detail: 'One faulty and two good: 3 × 21 = 63 groups. The chance is 63/120 = 21/40.',
+              detail: 'One faulty and two good: 3 × 21 = 63 groups. The chance is 63/120 = 21/40. Each way of choosing the faulty phone can go with each way of choosing the good ones. That is an "and", so you multiply.',
               socratic: 'Each choice of a faulty phone can go with each choice of two good ones. How many groups is that?',
             },
             {
               label: 'Check that every case adds up',
-              detail: 'No faulty 35, one 63, two 3 × 7 = 21, three 1. 35 + 63 + 21 + 1 = 120, which is every group.',
+              detail: 'No faulty 35, one 63, two 3 × 7 = 21, three 1. 35 + 63 + 21 + 1 = 120, which is every group. Every group has 0, 1, 2 or 3 faulty phones, so these four counts must cover all 120. If they did not, one would be wrong.',
               socratic: 'What other numbers of faulty phones could you get? Do all the counts add to 120?',
             },
           ],
@@ -2485,30 +2529,38 @@ const CONCEPTS: Concept[] = [
         statement: 'For "at least one", count the groups that have none and take that chance from 1. It is usually far less work.',
         workedExample: {
           problem: 'Three people are picked at random from 5 women and 4 men. (a) What is the chance that at least one man is picked? (b) Ana and Ben are two of the nine. What is the chance that at least one of them is picked?',
+          picture: {
+            caption: 'Each strip is all 84 groups. Count the small grey part, and what is left is the answer.',
+            kind: 'bars',
+            rows: [
+              { label: 'At least one man', parts: [{ size: 10, label: '10' }, { size: 74, label: '74 with a man', tone: 1 }] },
+              { label: 'Ana or Ben', parts: [{ size: 35, label: '35 with neither' }, { size: 49, label: '49 with Ana or Ben', tone: 1 }] },
+            ],
+          },
           subgoals: [
             {
               label: 'Count every group of three',
-              detail: '(9 × 8 × 7) / 6 = 84 groups.',
+              detail: '(9 × 8 × 7) / 6 = 84 groups. Three people out of nine, with no order: divide by the 6 ways to arrange three people.',
               socratic: 'How many groups of 3 can be picked from 9 people?',
             },
             {
               label: 'Count the groups with no men',
-              detail: 'All three are from the 5 women: (5 × 4 × 3) / 6 = 10 groups.',
+              detail: 'All three are from the 5 women: (5 × 4 × 3) / 6 = 10 groups. The opposite of "at least one man" is "no men", which means three women. Counting it directly would mean one man, two men and three men, all separately.',
               socratic: 'If no man is picked, who are the three chosen from?',
             },
             {
               label: 'Subtract from 1',
-              detail: '1 − 10/84 = 74/84 = 37/42.',
+              detail: '1 − 10/84 = 74/84 = 37/42. The groups with no men and the groups with a man are all the groups there are. So the two chances add up to 1.',
               socratic: 'The other groups all have at least one man. What is their chance?',
             },
             {
               label: 'Do the same for Ana and Ben',
-              detail: 'Neither is picked: all three are from the other 7, which is (7 × 6 × 5) / 6 = 35 groups. 1 − 35/84 = 49/84 = 7/12.',
+              detail: 'Neither is picked: all three are from the other 7, which is (7 × 6 × 5) / 6 = 35 groups. 1 − 35/84 = 49/84 = 7/12. The opposite of "Ana or Ben or both" is "neither". Take the two of them out, and choose all three from the 7 people left.',
               socratic: 'What does it mean for neither Ana nor Ben to be picked? How many people are left to choose from?',
             },
             {
               label: 'Check by adding',
-              detail: 'Groups with Ana: 28. Groups with Ben: 28. Groups with both: 7. 28 + 28 − 7 = 49, the same.',
+              detail: 'Groups with Ana: 28. Groups with Ben: 28. Groups with both: 7. 28 + 28 − 7 = 49, the same. If Ana is in, the other two come from 8 people: (8 × 7) / 2 = 28. If both are in, the last one is any of 7. Groups with both were counted twice, so take them off once.',
               socratic: 'Groups with Ana and groups with Ben overlap. What do you take off when you add them?',
             },
           ],
@@ -2567,25 +2619,34 @@ const CONCEPTS: Concept[] = [
             ['Not students', '6', '14', '20'],
             ['Total', '12', '18', '30'],
           ],
+          picture: {
+            caption: 'Green is the share with glasses. It is bigger among the students.',
+            kind: 'bars',
+            same: true,
+            rows: [
+              { label: 'All 30 people', parts: [{ size: 12, label: '12 with glasses', tone: 1 }, { size: 18, label: '18 without' }] },
+              { label: 'Only the 10 students', parts: [{ size: 6, label: '6 with glasses', tone: 1 }, { size: 4, label: '4 without' }] },
+            ],
+          },
           subgoals: [
             {
               label: 'Start before you know anything',
-              detail: '12 of the 30 wear glasses, so the chance is 12/30 = 2/5.',
+              detail: '12 of the 30 wear glasses, so the chance is 12/30 = 2/5. This is your answer with no information. Keep it in mind, so that you can see what the new fact does to it.',
               socratic: 'If nobody tells you anything, what is the chance that the person wears glasses?',
             },
             {
               label: 'Rule people out',
-              detail: 'You know it is a student, so it is one of 10 people. The other 20 are out.',
+              detail: 'You know it is a student, so it is one of 10 people. The other 20 are out. The bottom of the fraction was 30. It is now 10, because those are the only people it could still be.',
               socratic: 'Now you know it is a student. Who could it still be?',
             },
             {
               label: 'Count and divide',
-              detail: '6 of those 10 wear glasses: 6/10 = 3/5. Being told raised the chance from 2/5 to 3/5.',
+              detail: '6 of those 10 wear glasses: 6/10 = 3/5. Being told raised the chance from 2/5 to 3/5. You are looking at one row of the table, and nothing outside it matters any more. Students here wear glasses more often than the others do.',
               socratic: 'Of the people it could still be, how many wear glasses?',
             },
             {
               label: 'Write it down',
-              detail: 'This is written P(glasses | student). Read the bar as "given". In general P(A | B) = P(A and B) / P(B). Here that is (6/30) / (10/30) = 6/10, the same.',
+              detail: 'This is written P(glasses | student). Read the bar as "given". In general P(A | B) = P(A and B) / P(B). Here that is (6/30) / (10/30) = 6/10, the same. Dividing the top and the bottom of 6/10 by 30 changes nothing. So you can use the rule when you know the chances and not the numbers of people.',
               socratic: 'You have 6 people who are students with glasses and 10 who are students. Which of them goes on the bottom, and why?',
             },
           ],
@@ -2600,30 +2661,38 @@ const CONCEPTS: Concept[] = [
         statement: 'For things that happen one after another, multiply the chances, and let each one take account of what has already happened.',
         workedExample: {
           problem: 'A bag holds 5 red and 3 blue balls. You take one, keep it out, and take another. (a) What is the chance that both are red? (b) What is the chance of one of each colour?',
+          picture: {
+            caption: 'Multiply along a path. The second chance depends on which ball has gone. The four paths add to 1.',
+            kind: 'tree',
+            branches: [
+              { label: 'Red', chance: '5/8', then: [{ label: 'Red', chance: '4/7', result: '20/56' }, { label: 'Blue', chance: '3/7', result: '15/56' }] },
+              { label: 'Blue', chance: '3/8', then: [{ label: 'Red', chance: '5/7', result: '15/56' }, { label: 'Blue', chance: '2/7', result: '6/56' }] },
+            ],
+          },
           subgoals: [
             {
               label: 'Find the chance for the first ball',
-              detail: '5 of the 8 balls are red: 5/8.',
+              detail: '5 of the 8 balls are red: 5/8. Nothing has been taken out yet, so this is an ordinary chance: red balls over all the balls.',
               socratic: 'Before you take anything, what is the chance of red?',
             },
             {
               label: 'Find it for the second, given the first',
-              detail: 'A red ball has gone, so 4 of the 7 left are red: 4/7.',
+              detail: 'A red ball has gone, so 4 of the 7 left are red: 4/7. You want both to be red, so suppose that the first one was. One red ball is missing, so both the top and the bottom go down by 1.',
               socratic: 'You took a red ball and kept it. What is in the bag now?',
             },
             {
               label: 'Multiply',
-              detail: '5/8 × 4/7 = 20/56 = 5/14.',
+              detail: '5/8 × 4/7 = 20/56 = 5/14. The first ball is red 5/8 of the time. Out of those times, the second is red 4/7 of the time. Taking a fraction of a fraction means multiplying.',
               socratic: 'In 5/8 of all tries the first ball is red. In what fraction of those is the second one red as well?',
             },
             {
               label: 'List the ways to get one of each',
-              detail: 'Red then blue: 5/8 × 3/7 = 15/56. Blue then red: 3/8 × 5/7 = 15/56.',
+              detail: 'Red then blue: 5/8 × 3/7 = 15/56. Blue then red: 3/8 × 5/7 = 15/56. "One of each" does not say which comes first, so look at both orders. They come out equal, because both have 5 × 3 on top.',
               socratic: 'In what orders could you end up with one red and one blue?',
             },
             {
               label: 'Add the ways',
-              detail: 'Only one of those orders can happen, so add: 30/56 = 15/28.',
+              detail: 'Only one of those orders can happen, so add: 30/56 = 15/28. You add because these are separate ways for the same thing to happen. Check: two reds is 20/56, one of each is 30/56, two blues is 6/56. That makes 56/56.',
               socratic: 'You have a chance for each order. What do you do with them, and why?',
             },
           ],
@@ -2638,25 +2707,34 @@ const CONCEPTS: Concept[] = [
         statement: 'Two events are independent when knowing that one happened does not change the chance of the other. Do not guess: work it out.',
         workedExample: {
           problem: 'You roll one die. Let A be "an even number" and B be "5 or more". Are A and B independent?',
+          picture: {
+            caption: 'The even share is one half in both strips, so knowing B tells you nothing about A.',
+            kind: 'bars',
+            same: true,
+            rows: [
+              { label: 'Any roll', parts: [{ size: 3, label: '2, 4, 6', tone: 1 }, { size: 3, label: '1, 3, 5' }] },
+              { label: 'Only 5 or more', parts: [{ size: 1, label: '6', tone: 1 }, { size: 1, label: '5' }] },
+            ],
+          },
           subgoals: [
             {
               label: 'Find the chance of A on its own',
-              detail: '2, 4 and 6 are even: P(A) = 3/6 = 1/2.',
+              detail: '2, 4 and 6 are even: P(A) = 3/6 = 1/2. Start with what you would say knowing nothing. Half of the six numbers are even.',
               socratic: 'If you know nothing about the roll, what is the chance that it is even?',
             },
             {
               label: 'Find it again, knowing B',
-              detail: 'If the roll is 5 or more, it is 5 or 6. One of those is even: P(A | B) = 1/2.',
+              detail: 'If the roll is 5 or more, it is 5 or 6. One of those is even: P(A | B) = 1/2. Knowing B leaves only two numbers, 5 and 6. Look at how many of those are even, and forget the rest.',
               socratic: 'Someone tells you the roll is 5 or more. What is the chance now that it is even?',
             },
             {
               label: 'Compare',
-              detail: 'It did not change, so A and B are independent.',
+              detail: 'It did not change, so A and B are independent. You went from 3 out of 6 to 1 out of 2. The numbers are different and the fraction is the same, and the fraction is what counts.',
               socratic: 'Did being told about B change the chance of A?',
             },
             {
               label: 'Use the quick test',
-              detail: 'Independent also means P(A and B) = P(A) × P(B). Only 6 is in both, so P(A and B) = 1/6, and 1/2 × 1/3 = 1/6. They match.',
+              detail: 'Independent also means P(A and B) = P(A) × P(B). Only 6 is in both, so P(A and B) = 1/6, and 1/2 × 1/3 = 1/6. They match. This form is easier when you know the chances but cannot list the results. If the two sides were different, the events would not be independent.',
               socratic: 'What is the chance that the roll is even and also 5 or more? Is it the two chances multiplied?',
             },
           ],
@@ -2715,30 +2793,39 @@ const CONCEPTS: Concept[] = [
             ['Do not', '99', '891', '990'],
             ['Total', '108', '892', '1000'],
           ],
+          picture: {
+            caption: 'Green has the illness. It is a thin slice of everyone, and still a small slice of the positive tests.',
+            kind: 'bars',
+            same: true,
+            rows: [
+              { label: '1000 people: 10 have it', parts: [{ size: 10, tone: 1 }, { size: 990, label: '990 do not' }] },
+              { label: '108 positive tests: 9 have it', parts: [{ size: 9, tone: 1 }, { size: 99, label: '99 do not' }] },
+            ],
+          },
           subgoals: [
             {
               label: 'Imagine 1000 people',
-              detail: '1 in 100 has it, so 10 have it and 990 do not.',
+              detail: '1 in 100 has it, so 10 have it and 990 do not. Any big round number works. 1000 is large enough to keep every count whole. People are easier to think about than fractions of fractions.',
               socratic: 'Picture 1000 people. How many of them have the illness?',
             },
             {
               label: 'Test the ones who have it',
-              detail: '9 in 10 of the 10 test positive: 9 people.',
+              detail: '9 in 10 of the 10 test positive: 9 people. This is the number the test makers tell you. It is about ill people only, and there are very few of them.',
               socratic: 'Of the people who have it, how many get a positive test?',
             },
             {
               label: 'Test the ones who do not',
-              detail: '1 in 10 of the 990 test positive too: 99 people.',
+              detail: '1 in 10 of the 990 test positive too: 99 people. The test is wrong only 1 time in 10 here. But it is used on 990 people, and a small share of a big group is a lot of people.',
               socratic: 'The test is sometimes wrong about healthy people. How many of the 990 get a positive test?',
             },
             {
               label: 'Look only at the positive tests',
-              detail: '9 + 99 = 108 people test positive, and 9 of them have it: 9/108 = 1/12.',
+              detail: '9 + 99 = 108 people test positive, and 9 of them have it: 9/108 = 1/12. You know your test was positive, so you are one of these 108 people. Most of them are well. That is why the chance is so much lower than 9 in 10.',
               socratic: 'You are one of the people with a positive test. How many are there, and how many of them are ill?',
             },
             {
               label: 'Write it as a rule',
-              detail: 'P(ill | positive) = P(positive | ill) × P(ill) / P(positive). Here that is (9/10 × 1/100) / (108/1000) = 1/12. This is called Bayes’ theorem.',
+              detail: 'P(ill | positive) = P(positive | ill) × P(ill) / P(positive). Here that is (9/10 × 1/100) / (108/1000) = 1/12. This is called Bayes’ theorem. The top is the people who are ill and positive, as a share of everyone. The bottom is everyone who is positive. It is the same sum as the 9 and the 108, with each divided by 1000.',
               socratic: 'Which three numbers did you use to get from "positive if ill" to "ill if positive"?',
             },
           ],
@@ -2759,30 +2846,39 @@ const CONCEPTS: Concept[] = [
             ['Real', '10', '19'],
             ['Total', '310', '49'],
           ],
+          picture: {
+            caption: 'Emails with the word "prize". Green is spam. The word is the same, and the shares are very different.',
+            kind: 'bars',
+            same: true,
+            rows: [
+              { label: 'Half of all email is spam: 300 spam, 10 real', parts: [{ size: 300, label: '300 spam', tone: 1 }, { size: 10 }] },
+              { label: '1 in 20 is spam: 30 spam, 19 real', parts: [{ size: 30, label: '30 spam', tone: 1 }, { size: 19, label: '19 real' }] },
+            ],
+          },
           subgoals: [
             {
               label: 'Imagine 2000 emails, half of them spam',
-              detail: '1000 are spam and 1000 are real.',
+              detail: '1000 are spam and 1000 are real. Choose a number that splits evenly. With 2000 emails, half and half gives 1000 of each.',
               socratic: 'Imagine 2000 emails. If half are spam, how many of each kind are there?',
             },
             {
               label: 'Count the ones with the word',
-              detail: 'Spam: 3/10 of 1000 = 300. Real: 1/100 of 1000 = 10. Altogether 310.',
+              detail: 'Spam: 3/10 of 1000 = 300. Real: 1/100 of 1000 = 10. Altogether 310. The word gets into an email in one of two ways: it is spam with the word, or it is real with the word. Both go on the bottom.',
               socratic: 'How many of the spam emails have the word in them? How many of the real ones?',
             },
             {
               label: 'Divide',
-              detail: '300/310 = 30/31. It is almost certainly spam.',
+              detail: '300/310 = 30/31. It is almost certainly spam. You know that the email has the word, so it is one of the 310. Count how many of those are spam.',
               socratic: 'Of all the emails with the word, what fraction is spam?',
             },
             {
               label: 'Start again with less spam',
-              detail: 'Now 100 are spam and 1900 are real. With the word: 30 spam and 19 real, 49 altogether.',
+              detail: 'Now 100 are spam and 1900 are real. With the word: 30 spam and 19 real, 49 altogether. 1 in 20 of 2000 is 100. Nothing about the word has changed: it is still in 3 in 10 spam emails and 1 in 100 real ones.',
               socratic: 'If only 1 in 20 is spam, how many of the 2000 are spam? How many of each kind now have the word?',
             },
             {
               label: 'Divide again and compare',
-              detail: '30/49, only a little over half. The word is the same evidence. What changed is how common spam was.',
+              detail: '30/49, only a little over half. The word is the same evidence. What changed is how common spam was. So the word alone does not tell you the answer. You also have to ask how common spam is where the email came from.',
               socratic: 'The word is just as common in spam as before. So why has the answer changed so much?',
             },
           ],
@@ -2797,30 +2893,40 @@ const CONCEPTS: Concept[] = [
         statement: 'There is a quick way using odds. Each piece of evidence multiplies the odds by how many times more likely it is when the thing is true.',
         workedExample: {
           problem: 'One person in 100 has an illness. The test is positive for 9 in 10 of the people who have it and for 1 in 10 of the people who do not. (a) Your test is positive. What is the chance that you have it? (b) A second, separate test is positive too. What is the chance now?',
+          picture: {
+            caption: 'Green is the chance that you have it. Each positive test makes it grow.',
+            kind: 'bars',
+            same: true,
+            rows: [
+              { label: 'Before any test: 1 to 99', parts: [{ size: 1, tone: 1 }, { size: 99, label: '99' }] },
+              { label: 'After one positive: 1 to 11', parts: [{ size: 1, label: '1', tone: 1 }, { size: 11, label: '11' }] },
+              { label: 'After two: 9 to 11', parts: [{ size: 9, label: '9', tone: 1 }, { size: 11, label: '11' }] },
+            ],
+          },
           subgoals: [
             {
               label: 'Write the starting odds',
-              detail: '1 person has it for every 99 who do not. The odds are 1 to 99.',
+              detail: '1 person has it for every 99 who do not. The odds are 1 to 99. Odds compare two groups directly, the ones who have it and the ones who do not. There is no total, which keeps the numbers small.',
               socratic: 'For each person who has the illness, how many do not?',
             },
             {
               label: 'Ask how strong the evidence is',
-              detail: 'A positive test is 9/10 likely if you have it and 1/10 if you do not. That is 9 times as likely.',
+              detail: 'A positive test is 9/10 likely if you have it and 1/10 if you do not. That is 9 times as likely. Compare the same result in the two groups. If the test were positive equally often in both, the answer would be 1, and it would tell you nothing.',
               socratic: 'How many times more likely is a positive test for someone who has it?',
             },
             {
               label: 'Multiply',
-              detail: '9 × 1 to 99 is 9 to 99, which is the same as 1 to 11.',
+              detail: '9 × 1 to 99 is 9 to 99, which is the same as 1 to 11. Only the first number changes, because the evidence counts in favour of having it. Then simplify, as you would with a fraction.',
               socratic: 'The evidence is 9 times as likely if you are ill. What does that do to odds of 1 to 99?',
             },
             {
               label: 'Turn the odds into a chance',
-              detail: '1 who has it for every 11 who do not is 1 in 12: a chance of 1/12.',
+              detail: '1 who has it for every 11 who do not is 1 in 12: a chance of 1/12. Add the two sides to get the total: 1 + 11 = 12 people, and 1 of them has it. This is the same 1/12 as counting a crowd gives.',
               socratic: 'With odds of 1 to 11, how many people is that altogether, and how many of them are ill?',
             },
             {
               label: 'Add the second test',
-              detail: 'Multiply by 9 again: 9 to 11. That is a chance of 9/20.',
+              detail: 'Multiply by 9 again: 9 to 11. That is a chance of 9/20. Start from the odds you have now, 1 to 11, not from the beginning. 9 out of 9 + 11 = 20 is 9/20. This needs the second test to be separate: its mistakes must not go along with those of the first.',
               socratic: 'A second positive test comes in. Do you have to start again, or can you carry on from 1 to 11?',
             },
           ],
@@ -2876,25 +2982,41 @@ const CONCEPTS: Concept[] = [
         statement: 'A random variable is a number you get from a random result, such as the total of two dice. To find the chance of one value, find all the results that give it.',
         workedExample: {
           problem: 'You roll two fair dice. Let X be the difference between them: the bigger number minus the smaller, or 0 if they are the same. What is the chance that X is 4?',
+          picture: {
+            caption: 'The number in each square is the difference between the two dice. 4 of the 36 squares say 4.',
+            kind: 'grid',
+            rows: ['1', '2', '3', '4', '5', '6'],
+            cols: ['1', '2', '3', '4', '5', '6'],
+            across: 'Second die',
+            on: [[0, 4], [1, 5], [4, 0], [5, 1]],
+            text: [
+              ['0', '1', '2', '3', '4', '5'],
+              ['1', '0', '1', '2', '3', '4'],
+              ['2', '1', '0', '1', '2', '3'],
+              ['3', '2', '1', '0', '1', '2'],
+              ['4', '3', '2', '1', '0', '1'],
+              ['5', '4', '3', '2', '1', '0'],
+            ],
+          },
           subgoals: [
             {
               label: 'See how X works',
-              detail: 'X turns each roll into one number. A roll of 2 and 5 gives 3. A roll of 6 and 6 gives 0.',
+              detail: 'X turns each roll into one number. A roll of 2 and 5 gives 3. A roll of 6 and 6 gives 0. So X is a rule: give it a roll, and it gives back a number. The chance is in the roll, not in the rule.',
               socratic: 'If the dice show 2 and 5, what is X? What if they both show 6?',
             },
             {
               label: 'Find the results that give 4',
-              detail: '1 and 5, 5 and 1, 2 and 6, 6 and 2. That is 4 results.',
+              detail: '1 and 5, 5 and 1, 2 and 6, 6 and 2. That is 4 results. Work backwards from the value. Two dice numbers that are 4 apart are 1 and 5, or 2 and 6, and each can come either way round.',
               socratic: 'Which rolls have a difference of 4? Have you counted both orders?',
             },
             {
               label: 'Divide by all the results',
-              detail: 'There are 36 equally likely rolls: 4/36 = 1/9.',
+              detail: 'There are 36 equally likely rolls: 4/36 = 1/9. X can be 0, 1, 2, 3, 4 or 5, but those six values are not equally likely. The 36 rolls are, so count rolls.',
               socratic: 'How many rolls are there altogether, and are they equally likely?',
             },
             {
               label: 'Write it down',
-              detail: 'P(X = 4) = 1/9. "X = 4" is short for "a roll whose difference is 4".',
+              detail: 'P(X = 4) = 1/9. "X = 4" is short for "a roll whose difference is 4". The capital letter is the name of the number you have not seen yet. The 4 is the value you are asking about.',
               socratic: 'What does "X = 4" mean in words?',
             },
           ],
@@ -2914,25 +3036,36 @@ const CONCEPTS: Concept[] = [
             ['Results', 'TTT', 'HTT, THT, TTH', 'HHT, HTH, THH', 'HHH'],
             ['Chance', '1/8', '3/8', '3/8', '1/8'],
           ],
+          picture: {
+            caption: 'The height is the chance. Green is at least two heads: 3/8 + 1/8.',
+            kind: 'columns',
+            columns: [
+              { label: '0', value: 1, text: '1/8' },
+              { label: '1', value: 3, text: '3/8' },
+              { label: '2', value: 3, text: '3/8', on: true },
+              { label: '3', value: 1, text: '1/8', on: true },
+            ],
+            under: 'Number of heads',
+          },
           subgoals: [
             {
               label: 'Sort the results by their value',
-              detail: 'There are 8 results. One has no heads, three have one, three have two, and one has three.',
+              detail: 'There are 8 results. One has no heads, three have one, three have two, and one has three. Each coin has 2 sides, so there are 2 × 2 × 2 = 8 results. Put each one in the column for its number of heads.',
               socratic: 'There are 8 results for three tosses. How many have no heads? One? Two? Three?',
             },
             {
               label: 'Turn counts into chances',
-              detail: 'Divide each count by 8: 1/8, 3/8, 3/8, 1/8.',
+              detail: 'Divide each count by 8: 1/8, 3/8, 3/8, 1/8. All 8 results are equally likely, so each is worth 1/8. A column with three results in it is worth three of those.',
               socratic: 'All 8 results are equally likely. What is the chance of each value?',
             },
             {
               label: 'Check the total',
-              detail: '1/8 + 3/8 + 3/8 + 1/8 = 1. If it were not 1, a result would be missing or counted twice.',
+              detail: '1/8 + 3/8 + 3/8 + 1/8 = 1. If it were not 1, a result would be missing or counted twice. Every result goes in exactly one column, so together the columns hold everything that can happen. This check finds most mistakes.',
               socratic: 'What should all the chances in the table add up to? Why?',
             },
             {
               label: 'Add the values you want',
-              detail: 'At least two heads means 2 or 3: 3/8 + 1/8 = 1/2. X has only one value at a time, so there is nothing to take off.',
+              detail: 'At least two heads means 2 or 3: 3/8 + 1/8 = 1/2. X has only one value at a time, so there is nothing to take off. You add the columns for 2 and for 3 because either will do. This is why the table is useful: you can answer any question about X from it.',
               socratic: 'Which columns count as "at least two heads"? Can two of them happen at once?',
             },
           ],
@@ -2952,30 +3085,40 @@ const CONCEPTS: Concept[] = [
             ['Chance', '1/8', '1/4', '1/2', '1/8'],
             ['Score', '1', '0', '1', '4'],
           ],
+          picture: {
+            caption: 'The chance of each score. The middle column is two results put together: −1 and 1.',
+            kind: 'columns',
+            columns: [
+              { label: '0', value: 2, text: '1/4' },
+              { label: '1', value: 5, text: '5/8', on: true },
+              { label: '4', value: 1, text: '1/8' },
+            ],
+            under: 'Score',
+          },
           subgoals: [
             {
               label: 'Apply the rule to each number',
-              detail: '−1 and 1 both score 1. 0 scores 0. 2 scores 4.',
+              detail: '−1 and 1 both score 1. 0 scores 0. 2 scores 4. Work on the numbers first and leave the chances alone. Squaring −1 gives 1, because a negative times a negative is positive.',
               socratic: 'What does each number on the spinner score?',
             },
             {
               label: 'Put equal scores together',
-              detail: 'A score of 1 comes from −1 or 1: 1/8 + 1/2 = 5/8.',
+              detail: 'A score of 1 comes from −1 or 1: 1/8 + 1/2 = 5/8. There are now two ways to score 1. Either will do, so add their chances. They do not have to be equal.',
               socratic: 'Two numbers on the spinner give the same score. What is the chance of that score?',
             },
             {
               label: 'Write the new table and check it',
-              detail: 'Score 0 has 1/4, score 1 has 5/8, score 4 has 1/8. They add to 1.',
+              detail: 'Score 0 has 1/4, score 1 has 5/8, score 4 has 1/8. They add to 1. Four spinner numbers became three scores, but no chance was lost. That is why the total is still 1.',
               socratic: 'What is the chance of each score? Do they add up to 1?',
             },
             {
               label: 'Now use what you were told',
-              detail: 'A score of 0 is ruled out. What is left has chance 1 − 1/4 = 3/4.',
+              detail: 'A score of 0 is ruled out. What is left has chance 1 − 1/4 = 3/4. Knowing that the score is not 0 leaves only scores 1 and 4. Their chances, 5/8 and 1/8, add to 3/4.',
               socratic: 'If the score is not 0, how much of the total chance is left?',
             },
             {
               label: 'Divide by what is left',
-              detail: '(1/8) / (3/4) = 1/6.',
+              detail: '(1/8) / (3/4) = 1/6. You are asking what share of that 3/4 is a score of 4. 1/8 is one of six equal parts of 6/8, so the share is 1/6.',
               socratic: 'Out of that 3/4, how much belongs to a score of 4?',
             },
           ],
@@ -3047,25 +3190,32 @@ const CONCEPTS: Concept[] = [
             ['Chance', '1/10', '3/10', '6/10'],
             ['Win × chance', '£1', '£0.60', '£0'],
           ],
+          picture: {
+            caption: 'Ten typical games: £10 once and £2 three times make £16. Shared over 10 games, that is £1.60 each.',
+            kind: 'bars',
+            rows: [
+              { label: '10 games', parts: [{ size: 1, label: '£10', tone: 1 }, { size: 1, label: '£2', tone: 2 }, { size: 1, label: '£2', tone: 2 }, { size: 1, label: '£2', tone: 2 }, { size: 1, label: '£0' }, { size: 1, label: '£0' }, { size: 1, label: '£0' }, { size: 1, label: '£0' }, { size: 1, label: '£0' }, { size: 1, label: '£0' }] },
+            ],
+          },
           subgoals: [
             {
               label: 'List every result, and include nothing',
-              detail: 'The chances must add to 1, so winning nothing has chance 1 − 1/10 − 3/10 = 6/10.',
+              detail: 'The chances must add to 1, so winning nothing has chance 1 − 1/10 − 3/10 = 6/10. Winning nothing adds £0, so it is easy to leave out. But it is the most common result, and it is what keeps the average low.',
               socratic: 'The two prizes have chances 1/10 and 3/10. What else can happen, and how likely is it?',
             },
             {
               label: 'Multiply each win by its chance',
-              detail: '10 × 1/10 = 1, 2 × 3/10 = 0.6, and 0 × 6/10 = 0.',
+              detail: '10 × 1/10 = 1, 2 × 3/10 = 0.6, and 0 × 6/10 = 0. The chance says how big a share of the games have that win. So 2 × 3/10 is what the £2 wins bring in, per game.',
               socratic: 'In 10 games, about how many times do you win £10? What does that add to each game on average?',
             },
             {
               label: 'Add them',
-              detail: '1 + 0.6 + 0 = 1.6, so £1.60 a game. This is written E[X], where X is what you win.',
+              detail: '1 + 0.6 + 0 = 1.6, so £1.60 a game. This is written E[X], where X is what you win. You never divide by the number of values. The chances have already done the sharing out.',
               socratic: 'What do the three parts come to?',
             },
             {
               label: 'Say what it means',
-              detail: 'In 100 games you would win about £160. You never win £1.60 in a single game. If a game cost £2, you would lose about 40p each time.',
+              detail: 'In 100 games you would win about £160. You never win £1.60 in a single game. If a game cost £2, you would lose about 40p each time. The average is about the long run, not the next game. It is the fair price: at £1.60 a game, neither side would gain over time.',
               socratic: 'Could you ever win exactly £1.60? Then what does £1.60 tell you?',
             },
           ],
@@ -3086,30 +3236,38 @@ const CONCEPTS: Concept[] = [
             ['Fare', '£5', '£7', '£13'],
             ['Miles squared', '1', '4', '25'],
           ],
+          picture: {
+            caption: 'The fares lie on a straight line, so the average ride has the average fare.',
+            kind: 'graph',
+            x: [0, 6, 1],
+            y: [0, 15, 5],
+            lines: [{ m: 2, c: 3, label: 'Fare in pounds, for each number of miles' }],
+            points: [{ x: 1, y: 5, label: '£5' }, { x: 2.25, y: 7.5, label: 'average: £7.50' }, { x: 5, y: 13, label: '£13' }],
+          },
           subgoals: [
             {
               label: 'Find the average distance',
-              detail: '1 × 1/2 + 2 × 1/4 + 5 × 1/4 = 2.25 miles.',
+              detail: '1 × 1/2 + 2 × 1/4 + 5 × 1/4 = 2.25 miles. This is the value-times-chance sum, done on the miles. Half the rides are short, so the average is nearer to 2 than to 5.',
               socratic: 'What is the average length of a ride?',
             },
             {
               label: 'Apply the price to the average',
-              detail: '3 + 2 × 2.25 = 7.50, so £7.50.',
+              detail: '3 + 2 × 2.25 = 7.50, so £7.50. Every ride pays the same £3 and the same £2 a mile. So you can average the miles first and work out the price once.',
               socratic: 'Every extra mile costs £2. So what does an average of 2.25 miles cost?',
             },
             {
               label: 'Check it the long way',
-              detail: 'The fares are £5, £7 and £13: 5 × 1/2 + 7 × 1/4 + 13 × 1/4 = 7.50. The same.',
+              detail: 'The fares are £5, £7 and £13: 5 × 1/2 + 7 × 1/4 + 13 × 1/4 = 7.50. The same. Here you work out three prices and then average. It is more work, and it agrees.',
               socratic: 'What is the fare for each ride? Does averaging those fares agree?',
             },
             {
               label: 'Try squaring',
-              detail: 'The average of the squares is 1 × 1/2 + 4 × 1/4 + 25 × 1/4 = 7.75. The square of the average is 2.25 × 2.25 = 5.0625. They differ.',
+              detail: 'The average of the squares is 1 × 1/2 + 4 × 1/4 + 25 × 1/4 = 7.75. The square of the average is 2.25 × 2.25 = 5.0625. They differ. Squaring makes the long rides count for far more: 5 miles becomes 25. So one long ride pulls the average of the squares up.',
               socratic: 'Square each distance and then average. Is that the same as squaring 2.25?',
             },
             {
               label: 'Write the rule',
-              detail: 'E[aX + b] = a × E[X] + b, for any numbers a and b. For any other rule, work out the new values first and then average them.',
+              detail: 'E[aX + b] = a × E[X] + b, for any numbers a and b. For any other rule, work out the new values first and then average them. Here a is 2 and b is 3. The rule works because every value is stretched and moved in the same way, so the average is too.',
               socratic: 'Which kinds of rule can you apply straight to the average?',
             },
           ],
@@ -3124,30 +3282,48 @@ const CONCEPTS: Concept[] = [
         statement: 'The average of a sum is the sum of the averages. This is true even when the things you add affect each other.',
         workedExample: {
           problem: '(a) What is the average total of two fair dice? (b) Four friends drop their phones in a bag and each takes one out at random. On average, how many get their own phone back?',
+          picture: {
+            caption: 'How many of the 36 rolls give each total. The picture balances at 7.',
+            kind: 'columns',
+            columns: [
+              { label: '2', value: 1, text: '1', on: false },
+              { label: '3', value: 2, text: '2', on: false },
+              { label: '4', value: 3, text: '3', on: false },
+              { label: '5', value: 4, text: '4', on: false },
+              { label: '6', value: 5, text: '5', on: false },
+              { label: '7', value: 6, text: '6', on: true },
+              { label: '8', value: 5, text: '5', on: false },
+              { label: '9', value: 4, text: '4', on: false },
+              { label: '10', value: 3, text: '3', on: false },
+              { label: '11', value: 2, text: '2', on: false },
+              { label: '12', value: 1, text: '1', on: false },
+            ],
+            under: 'Total of two dice',
+          },
           subgoals: [
             {
               label: 'Find the average of one die',
-              detail: '(1 + 2 + 3 + 4 + 5 + 6) / 6 = 3.5.',
+              detail: '(1 + 2 + 3 + 4 + 5 + 6) / 6 = 3.5. The six numbers are equally likely, so just share the total out. No die shows 3.5, and that is fine for an average.',
               socratic: 'What is the average roll of one die?',
             },
             {
               label: 'Add the two dice',
-              detail: '3.5 + 3.5 = 7. No need to list 36 results.',
+              detail: '3.5 + 3.5 = 7. No need to list 36 results. The total is one die plus the other. So its average is one average plus the other. Listing all 36 rolls would give 7 as well.',
               socratic: 'What is the average of the two dice added together?',
             },
             {
               label: 'Count 1 or 0 for each friend',
-              detail: 'For each friend, count 1 if they get their own phone and 0 if not. The total is the number you want.',
+              detail: 'For each friend, count 1 if they get their own phone and 0 if not. The total is the number you want. This turns a hard question into four easy ones. If Ana and Cal get their own phones, the total is 1 + 0 + 1 + 0 = 2.',
               socratic: 'How could you write "how many get their own phone" as a sum with one part for each friend?',
             },
             {
               label: 'Find the average for one friend',
-              detail: 'Any of the 4 phones is equally likely, so the chance is 1/4 and the average is 1 × 1/4 + 0 × 3/4 = 1/4.',
+              detail: 'Any of the 4 phones is equally likely, so the chance is 1/4 and the average is 1 × 1/4 + 0 × 3/4 = 1/4. Look at one friend and forget the others. When you count only 1 or 0, the average is the same as the chance of a 1.',
               socratic: 'Look at just one friend. What is the chance that they get their own phone?',
             },
             {
               label: 'Add all four',
-              detail: '1/4 + 1/4 + 1/4 + 1/4 = 1. The friends do affect each other: if three have their own, so does the fourth. Adding averages still works.',
+              detail: '1/4 + 1/4 + 1/4 + 1/4 = 1. The friends do affect each other: if three have their own, so does the fourth. Adding averages still works. Finding the chance of exactly 0, 1, 2 or 4 matches would take much longer. You did not need any of them. With 100 friends, the answer would still be 1.',
               socratic: 'What do the four averages add to? Does it matter that one friend’s phone affects the others?',
             },
           ],
@@ -3230,30 +3406,39 @@ const CONCEPTS: Concept[] = [
             ['Distance from 5', '−5', '20'],
             ['Squared', '25', '400'],
           ],
+          picture: {
+            caption: 'Game B. Its two results are far from the mean of 5: one is 5 below and the other 20 above.',
+            kind: 'line',
+            from: 0,
+            to: 25,
+            step: 5,
+            marks: [{ at: 0, label: '£0' }, { at: 5, label: 'mean', tone: 2 }, { at: 25, label: '£25' }],
+            jumps: [{ from: 5, to: 0, label: '−5' }, { from: 5, to: 25, label: '20' }],
+          },
           subgoals: [
             {
               label: 'Check the averages',
-              detail: 'A: 4 × 1/2 + 6 × 1/2 = 5. B: 0 × 4/5 + 25 × 1/5 = 5. The average cannot tell them apart.',
+              detail: 'A: 4 × 1/2 + 6 × 1/2 = 5. B: 0 × 4/5 + 25 × 1/5 = 5. The average cannot tell them apart. The two games have the same average, but they do not feel the same. One is steady and the other is mostly nothing. You need a second number to say so.',
               socratic: 'What does each game pay on average? Does that tell you which one is riskier?',
             },
             {
               label: 'Find the distances from the mean',
-              detail: 'A is always 1 away. B is 5 below or 20 above.',
+              detail: 'A is always 1 away. B is 5 below or 20 above. Spread is about how far the results are from the middle, so measure from the mean. A minus sign means below it.',
               socratic: 'How far from £5 is each possible payment?',
             },
             {
               label: 'Square them',
-              detail: 'A: 1 and 1. B: 25 and 400. Without squaring, the distances below and above the mean would cancel out.',
+              detail: 'A: 1 and 1. B: 25 and 400. Without squaring, the distances below and above the mean would cancel out. Squaring makes every distance positive. It also makes a big distance count for much more than a small one.',
               socratic: 'If you averaged −5 and 20 using their chances, what would you get? So why square first?',
             },
             {
               label: 'Average the squares, using the chances',
-              detail: 'A: 1. B: 25 × 4/5 + 400 × 1/5 = 20 + 80 = 100.',
+              detail: 'A: 1. B: 25 × 4/5 + 400 × 1/5 = 20 + 80 = 100. This is an average like any other, so use the chances. 400 has a chance of only 1/5, and it still gives most of the 100.',
               socratic: 'B is 5 away four times in five, and 20 away once in five. What is the average squared distance?',
             },
             {
               label: 'Take the square root for a distance in pounds',
-              detail: 'The root of the variance is the standard deviation: £1 for A and £10 for B.',
+              detail: 'The root of the variance is the standard deviation: £1 for A and £10 for B. The variance is in squared pounds, which nobody can picture. Taking the root undoes the squaring and brings you back to pounds.',
               socratic: 'The variance is in "square pounds". How do you get back to pounds?',
             },
           ],
@@ -3273,30 +3458,39 @@ const CONCEPTS: Concept[] = [
             ['Chance', '1/4', '1/2', '1/4'],
             ['X squared', '1', '4', '25'],
           ],
+          picture: {
+            caption: 'The three values of X and their mean, 2.5. Adding 3 would slide all of them along together. Doubling would stretch every gap.',
+            kind: 'line',
+            from: 0,
+            to: 6,
+            step: 1,
+            marks: [{ at: 1 }, { at: 2 }, { at: 2.5, label: 'mean', tone: 2 }, { at: 5 }],
+            jumps: [{ from: 2.5, to: 1, label: '−1.5' }, { from: 2.5, to: 5, label: '2.5' }],
+          },
           subgoals: [
             {
               label: 'Find the average',
-              detail: '1 × 1/4 + 2 × 1/2 + 5 × 1/4 = 2.5.',
+              detail: '1 × 1/4 + 2 × 1/2 + 5 × 1/4 = 2.5. You need this for both methods. It is each value times its chance, added up.',
               socratic: 'What is E[X]?',
             },
             {
               label: 'Find the average of the squares',
-              detail: '1 × 1/4 + 4 × 1/2 + 25 × 1/4 = 8.5.',
+              detail: '1 × 1/4 + 4 × 1/2 + 25 × 1/4 = 8.5. Square the values of X and leave the chances alone. Squaring X does not change how likely it is.',
               socratic: 'Square each value first. What is the average now?',
             },
             {
               label: 'Subtract',
-              detail: '8.5 − 2.5 × 2.5 = 8.5 − 6.25 = 2.25.',
+              detail: '8.5 − 2.5 × 2.5 = 8.5 − 6.25 = 2.25. Take the square of the mean, 6.25, away from the average of the squares, and not the other way round. A variance can never be negative.',
               socratic: 'You have the average of the squares, and the average. What do you take from what?',
             },
             {
               label: 'Check it the long way',
-              detail: 'The squared distances from 2.5 are 2.25, 0.25 and 6.25. Their average is 0.5625 + 0.125 + 1.5625 = 2.25. The same.',
+              detail: 'The squared distances from 2.5 are 2.25, 0.25 and 6.25. Their average is 0.5625 + 0.125 + 1.5625 = 2.25. The same. For this method you needed three distances, each with decimals. The quick way needed only the mean and the squares.',
               socratic: 'How could you check this using distances from the mean?',
             },
             {
               label: 'See what 2X + 3 does',
-              detail: 'Adding 3 moves every value and the mean together, so the distances do not change. Doubling doubles each distance, so the squares are 4 times as big: 4 × 2.25 = 9.',
+              detail: 'Adding 3 moves every value and the mean together, so the distances do not change. Doubling doubles each distance, so the squares are 4 times as big: 4 × 2.25 = 9. The variance only cares about distances. So the 3 disappears, and the 2 is squared: 2 × 2 = 4.',
               socratic: 'If you add 3 to every value, do they get further apart? What if you double them?',
             },
           ],
@@ -3311,35 +3505,43 @@ const CONCEPTS: Concept[] = [
         statement: 'When two things are independent, their variances add. When they are not, you also need the covariance, which says whether they tend to go up together.',
         workedExample: {
           problem: 'You toss a coin. X is 1 for heads and 0 for tails. Find the variance of X + Y when (a) Y does the same with a second coin, (b) Y is always equal to X, and (c) Y is 1 − X.',
+          picture: {
+            caption: 'The value of X + Y for heads and for tails, in cases (b) and (c). In (b) it swings from 2 to 0. In (c) it never moves.',
+            kind: 'grid',
+            rows: ['(b) Y = X', '(c) Y = 1 − X'],
+            cols: ['Heads', 'Tails'],
+            on: [[0, 0], [0, 1]],
+            text: [['2', '0'], ['1', '1']],
+          },
           subgoals: [
             {
               label: 'Find the variance of one',
-              detail: 'X is 0 or 1, so X squared is the same as X. E[X] = 1/2 and the variance is 1/2 − 1/4 = 1/4. Y has the same variance in all three cases.',
+              detail: 'X is 0 or 1, so X squared is the same as X. E[X] = 1/2 and the variance is 1/2 − 1/4 = 1/4. Y has the same variance in all three cases. Squaring 0 gives 0 and squaring 1 gives 1. So the average of the squares is just the average. Then take away the square of the mean.',
               socratic: 'What is the variance of a number that is 0 or 1 with equal chances?',
             },
             {
               label: 'Learn what covariance is',
-              detail: 'The covariance of X and Y is E[X × Y] − E[X] × E[Y]. It is positive if they tend to be high together, and negative if one is high when the other is low.',
+              detail: 'The covariance of X and Y is E[X × Y] − E[X] × E[Y]. It is positive if they tend to be high together, and negative if one is high when the other is low. If knowing that X is high tells you nothing about Y, the covariance is 0. So it tells you what adding the two variances would miss.',
               socratic: 'If Y tends to be high when X is high, will X × Y be larger or smaller on average than you would expect from the two averages?',
             },
             {
               label: '(a) Two separate coins',
-              detail: 'X × Y is 1 only when both are heads, so E[X × Y] = 1/4. The covariance is 1/4 − 1/4 = 0.',
+              detail: 'X × Y is 1 only when both are heads, so E[X × Y] = 1/4. The covariance is 1/4 − 1/4 = 0. Two coins show two heads 1 time in 4. That is just what you get from 1/2 × 1/2, so the coins have nothing to do with each other.',
               socratic: 'With two separate coins, how often is X × Y equal to 1?',
             },
             {
               label: '(b) Always the same',
-              detail: 'X × Y is 1 whenever X is 1, so E[X × Y] = 1/2. The covariance is 1/2 − 1/4 = 1/4.',
+              detail: 'X × Y is 1 whenever X is 1, so E[X × Y] = 1/2. The covariance is 1/2 − 1/4 = 1/4. If Y copies X, they are both 1 half of the time. That is more often than separate coins manage, so the covariance is positive.',
               socratic: 'If Y always equals X, how often is X × Y equal to 1?',
             },
             {
               label: '(c) Always opposite',
-              detail: 'One of them is always 0, so E[X × Y] = 0. The covariance is −1/4.',
+              detail: 'One of them is always 0, so E[X × Y] = 0. The covariance is −1/4. They are never 1 at the same time. That is less often than separate coins manage, so the covariance is negative.',
               socratic: 'If Y is always the opposite of X, can X × Y ever be 1?',
             },
             {
               label: 'Put it together',
-              detail: 'Variance of X + Y = variance of X + variance of Y + 2 × covariance. That gives (a) 1/2 + 0 = 1/2, (b) 1/2 + 1/2 = 1, and (c) 1/2 − 1/2 = 0.',
+              detail: 'Variance of X + Y = variance of X + variance of Y + 2 × covariance. That gives (a) 1/2 + 0 = 1/2, (b) 1/2 + 1/2 = 1, and (c) 1/2 − 1/2 = 0. In (b) the sum is 0 or 2, so it is spread out. In (c) it is always 1, so there is no spread at all. X and Y have the same variance every time. Only how they go together has changed.',
               socratic: 'In (c), what is X + Y every single time? So what must its variance be?',
             },
           ],
@@ -3421,30 +3623,48 @@ const CONCEPTS: Concept[] = [
         statement: 'Something works with chance p. Count 1 if it works and 0 if it does not. The average is p, and the variance is p × (1 − p).',
         workedExample: {
           problem: 'A seed grows with chance 4/5. Let X be 1 if it grows and 0 if it does not. Find the average and the variance of X. For which chance would the variance be largest?',
+          picture: {
+            caption: 'The variance p × (1 − p) for each chance p. It is highest in the middle, at 1/2.',
+            kind: 'columns',
+            columns: [
+              { label: '0', value: 0, on: false },
+              { label: '0.1', value: 9, on: false },
+              { label: '0.2', value: 16, on: false },
+              { label: '0.3', value: 21, on: false },
+              { label: '0.4', value: 24, on: false },
+              { label: '0.5', value: 25, on: true, text: '0.25' },
+              { label: '0.6', value: 24, on: false },
+              { label: '0.7', value: 21, on: false },
+              { label: '0.8', value: 16, on: false, text: '0.16' },
+              { label: '0.9', value: 9, on: false },
+              { label: '1', value: 0, on: false },
+            ],
+            under: 'Chance that it works',
+          },
           subgoals: [
             {
               label: 'Write the table',
-              detail: 'X is 1 with chance 4/5 and 0 with chance 1/5.',
+              detail: 'X is 1 with chance 4/5 and 0 with chance 1/5. Calling success 1 and failure 0 lets you do sums with them. When you add up many tries, you get the number that worked.',
               socratic: 'What are the two values X can take, and how likely is each?',
             },
             {
               label: 'Find the average',
-              detail: '1 × 4/5 + 0 × 1/5 = 4/5. It is the same as the chance itself.',
+              detail: '1 × 4/5 + 0 × 1/5 = 4/5. It is the same as the chance itself. The 0 wipes out the second part, so only the chance of success is left.',
               socratic: 'Multiply each value by its chance and add. What do you notice?',
             },
             {
               label: 'Find the variance',
-              detail: '1 and 0 do not change when you square them, so the average of the squares is 4/5 too. The variance is 4/5 − 16/25 = 4/25.',
+              detail: '1 and 0 do not change when you square them, so the average of the squares is 4/5 too. The variance is 4/5 − 16/25 = 4/25. This is the quick way to find a variance: the average of the squares, minus the square of the average. 4/5 is 20/25, and 20/25 − 16/25 = 4/25.',
               socratic: 'What happens to 1 and 0 when you square them? So what is the average of the squares?',
             },
             {
               label: 'Spot the pattern',
-              detail: '4/25 is 4/5 × 1/5: the chance that it works times the chance that it does not.',
+              detail: '4/25 is 4/5 × 1/5: the chance that it works times the chance that it does not. It works for any chance p, because p − p × p is the same as p × (1 − p). So you can skip the table next time.',
               socratic: 'How could you get 4/25 straight from 4/5 and 1/5?',
             },
             {
               label: 'Find the largest',
-              detail: 'At p = 1/2 it is 1/4. At p = 4/5 it is 0.16, and at p = 1 it is 0. Nothing beats 1/4: an even chance is the hardest to predict.',
+              detail: 'At p = 1/2 it is 1/4. At p = 4/5 it is 0.16, and at p = 1 it is 0. Nothing beats 1/4: an even chance is the hardest to predict. If something always works, or never does, there is no surprise and no spread. In the middle you can be wrong either way.',
               socratic: 'If a seed is certain to grow, how much does the result vary? When is it hardest to guess?',
             },
           ],
@@ -3463,30 +3683,42 @@ const CONCEPTS: Concept[] = [
             ['How many grow', '0', '1', '2', '3', '4'],
             ['Chance, out of 625', '1', '16', '96', '256', '256'],
           ],
+          picture: {
+            caption: 'The chance of each number of seeds growing, out of 625. Green is exactly 3.',
+            kind: 'columns',
+            columns: [
+              { label: '0', value: 1, text: '1', on: false },
+              { label: '1', value: 16, text: '16', on: false },
+              { label: '2', value: 96, text: '96', on: false },
+              { label: '3', value: 256, text: '256', on: true },
+              { label: '4', value: 256, text: '256', on: false },
+            ],
+            under: 'How many of the 4 seeds grow',
+          },
           subgoals: [
             {
               label: 'Find the chance of one order',
-              detail: 'Say the first three grow and the last does not: 4/5 × 4/5 × 4/5 × 1/5 = 64/625.',
+              detail: 'Say the first three grow and the last does not: 4/5 × 4/5 × 4/5 × 1/5 = 64/625. The seeds do not affect each other, so you can multiply their chances. Three grow, at 4/5 each, and one does not, at 1/5.',
               socratic: 'What is the chance that the first three seeds grow and the fourth does not?',
             },
             {
               label: 'Count the orders',
-              detail: 'The one that fails can be any of the 4 seeds, so there are 4 orders, all with the same chance.',
+              detail: 'The one that fails can be any of the 4 seeds, so there are 4 orders, all with the same chance. Any order with three 4/5s and one 1/5 gives 64/625, because you can multiply in any order. So you only need to know how many orders there are.',
               socratic: 'Does it have to be the fourth seed that fails? In how many ways can exactly one fail?',
             },
             {
               label: 'Multiply',
-              detail: '4 × 64/625 = 256/625, about 41%.',
+              detail: '4 × 64/625 = 256/625, about 41%. You would be happy with any of the 4 orders, so add 64/625 four times. 256 out of 625 is a little over 2 in 5.',
               socratic: 'There are 4 orders, and each has chance 64/625. What is the chance that one of them happens?',
             },
             {
               label: 'Write the rule',
-              detail: 'For k successes in n tries: C(n, k) × p^k × (1 − p)^(n − k). C(n, k) is the number of ways to choose which k tries work.',
+              detail: 'For k successes in n tries: C(n, k) × p^k × (1 − p)^(n − k). C(n, k) is the number of ways to choose which k tries work. Each part has a job. C(n, k) counts the orders, p^k is for the tries that work, and (1 − p)^(n − k) is for the ones that do not.',
               socratic: 'For 2 out of 4 seeds, which parts of the sum would change?',
             },
             {
               label: 'Find the average',
-              detail: 'Each seed adds 4/5 on average, and there are 4: 4 × 4/5 = 3.2. In general it is n × p, and the variance is n × p × (1 − p).',
+              detail: 'Each seed adds 4/5 on average, and there are 4: 4 × 4/5 = 3.2. In general it is n × p, and the variance is n × p × (1 − p). You do not need the table for this. The average of a sum is the sum of the averages, and each seed is a 1 or a 0.',
               socratic: 'Each seed counts as 4/5 on average. What do 4 seeds come to?',
             },
           ],
@@ -3501,30 +3733,45 @@ const CONCEPTS: Concept[] = [
         statement: 'If you keep trying until something works, the chance that it first works on try k is (1 − p)^(k − 1) × p: all the tries before it must fail.',
         workedExample: {
           problem: 'You roll a die until you get a six. (a) What is the chance that the first six comes on the third roll? (b) What is the chance that you need more than three rolls? (c) Would the same method give the number of hearts in 5 cards dealt from a pack?',
+          picture: {
+            caption: 'The chance that the first six comes on each roll, as a percentage. Each is 5/6 of the one before.',
+            kind: 'columns',
+            columns: [
+              { label: '1', value: 16.67, text: '16.7', on: false },
+              { label: '2', value: 13.89, text: '13.9', on: false },
+              { label: '3', value: 11.57, text: '11.6', on: true },
+              { label: '4', value: 9.65, text: '9.6', on: false },
+              { label: '5', value: 8.04, text: '8.0', on: false },
+              { label: '6', value: 6.7, text: '6.7', on: false },
+              { label: '7', value: 5.58, text: '5.6', on: false },
+              { label: '8', value: 4.65, text: '4.7', on: false },
+            ],
+            under: 'Roll with the first six',
+          },
           subgoals: [
             {
               label: 'Write out what must happen',
-              detail: 'Not a six, not a six, then a six.',
+              detail: 'Not a six, not a six, then a six. "The first six is on roll 3" says something about all three rolls. The first two must not be sixes, or you would have stopped.',
               socratic: 'If the first six comes on roll three, what happened on rolls one and two?',
             },
             {
               label: 'Multiply',
-              detail: '5/6 × 5/6 × 1/6 = 25/216. There is only one order, so nothing to multiply by.',
+              detail: '5/6 × 5/6 × 1/6 = 25/216. There is only one order, so nothing to multiply by. The rolls do not affect each other, so multiply. The six has to come last, so the order is fixed.',
               socratic: 'What is the chance of each of those three rolls? In how many orders can it happen?',
             },
             {
               label: 'Find the chance of a long wait',
-              detail: 'Needing more than three rolls just means that the first three were not sixes: 5/6 × 5/6 × 5/6 = 125/216.',
+              detail: 'Needing more than three rolls just means that the first three were not sixes: 5/6 × 5/6 × 5/6 = 125/216. You could add up the chances for roll 4, roll 5 and so on for ever. It is much easier to ask what they have in common: no six so far.',
               socratic: 'If the first six comes on roll 4, or 5, or any later one, what must have happened on the first three rolls?',
             },
             {
               label: 'Look at how the cards differ',
-              detail: 'You deal a fixed number of cards and count hearts. You are not waiting. And each card you take changes the chances for the next, so the binomial does not fit either.',
+              detail: 'You deal a fixed number of cards and count hearts. You are not waiting. And each card you take changes the chances for the next, so the binomial does not fit either. Ask two things. Is the number of tries fixed? And does the chance stay the same? For the dice, the tries are not fixed and the chance stays the same. For the cards it is the other way round.',
               socratic: 'With the cards, are you waiting for something, or counting? Does the chance stay the same from card to card?',
             },
             {
               label: 'Choose a method for the cards',
-              detail: 'Count groups of cards, or multiply chances that change: five hearts is 13/52 × 12/51 × 11/50 × 10/49 × 9/48.',
+              detail: 'Count groups of cards, or multiply chances that change: five hearts is 13/52 × 12/51 × 11/50 × 10/49 × 9/48. There are 13 hearts in 52 cards. Each heart you take leaves one fewer heart and one fewer card, so the top and the bottom both go down by 1.',
               socratic: 'After one heart has been dealt, what is the chance that the next card is a heart?',
             },
           ],

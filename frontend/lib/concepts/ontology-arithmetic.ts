@@ -1363,25 +1363,34 @@ const CONCEPTS: Concept[] = [
         statement: 'The absolute value of a number is how far it is from 0. It is written with bars: |5| is 5, and |−5| is 5 too.',
         workedExample: {
           problem: 'What is |x − 9| when x is 4? And when x is 14?',
+          picture: {
+            caption: '4 and 14 are on opposite sides of 9, and both are 5 away.',
+            kind: 'line',
+            from: 2,
+            to: 16,
+            step: 2,
+            marks: [{ at: 4, label: '4' }, { at: 9, label: '9', tone: 2 }, { at: 14, label: '14' }],
+            jumps: [{ from: 9, to: 4, label: '5 away' }, { from: 9, to: 14, label: '5 away' }],
+          },
           subgoals: [
             {
               label: 'Work out the inside first',
-              detail: '4 − 9 = −5, and 14 − 9 = 5.',
+              detail: '4 − 9 = −5, and 14 − 9 = 5. The bars work like brackets: finish the sum inside before you do anything about the sign.',
               socratic: 'What is inside the bars when x is 4? When x is 14?',
             },
             {
               label: 'Find how far each is from 0',
-              detail: '−5 and 5 are both 5 away from 0, so both answers are 5.',
+              detail: '−5 and 5 are both 5 away from 0, so both answers are 5. Absolute value asks how far, and not which way. So it forgets the minus sign, and it is never negative itself.',
               socratic: 'How far is −5 from 0? How far is 5?',
             },
             {
               label: 'Write the rule',
-              detail: 'If the inside is 0 or more, leave it alone. If it is negative, change its sign: |−5| = −(−5) = 5.',
+              detail: 'If the inside is 0 or more, leave it alone. If it is negative, change its sign: |−5| = −(−5) = 5. Changing the sign of a negative number makes it positive, so −(−5) is 5. This is the rule written as a sum, so that you can use it with letters too.',
               socratic: 'What did you do to −5 that you did not do to 5?',
             },
             {
               label: 'See what it means here',
-              detail: '4 and 14 are both 5 away from 9. That is why they give the same answer.',
+              detail: '4 and 14 are both 5 away from 9. That is why they give the same answer. |x − 9| always means the distance from x to 9. So if |x − 9| = 5, you go 5 each way from 9, and there are two answers.',
               socratic: 'Where are 4 and 14 on the number line, compared with 9?',
             },
           ],
@@ -1397,25 +1406,34 @@ const CONCEPTS: Concept[] = [
         statement: 'If x is negative, then |x| is −x. That looks negative, but it is not: changing the sign of a negative number makes it positive.',
         workedExample: {
           problem: 'x is −5. Find −x, |x| and |x| − x. What would |x| − x be if x were 5?',
+          picture: {
+            caption: '−5 and 5 are the same distance from 0, in opposite directions.',
+            kind: 'line',
+            from: -6,
+            to: 6,
+            step: 1,
+            marks: [{ at: -5, label: 'x' }, { at: 0, tone: 2 }, { at: 5, label: '−x' }],
+            jumps: [{ from: 0, to: -5, label: '5 away' }, { from: 0, to: 5, label: '5 away' }],
+          },
           subgoals: [
             {
               label: 'Find −x',
-              detail: '−(−5) = 5.',
+              detail: '−(−5) = 5. The minus sign in −x means "change the sign of x". It does not mean that the answer is negative.',
               socratic: 'What is the opposite of −5?',
             },
             {
               label: 'Find |x|',
-              detail: '−5 is 5 away from 0, so |x| = 5. That is the same as −x.',
+              detail: '−5 is 5 away from 0, so |x| = 5. That is the same as −x. For any negative x, −x is the same as |x|. People write |x| = −x and worry that it must be negative, but here −x is 5.',
               socratic: 'How far is −5 from 0? Which of your numbers so far is that the same as?',
             },
             {
               label: 'Find the difference',
-              detail: '|x| − x = 5 − (−5) = 10.',
+              detail: '|x| − x = 5 − (−5) = 10. Taking away −5 is the same as adding 5. So the two fives add up instead of cancelling.',
               socratic: 'What happens when you take away a negative number?',
             },
             {
               label: 'Try a positive number',
-              detail: 'If x is 5, then |x| is 5 and |x| − x = 0. The bars only change negative numbers.',
+              detail: 'If x is 5, then |x| is 5 and |x| − x = 0. The bars only change negative numbers. So the answer depends on the sign of x. If you are not told which it is, work out both cases.',
               socratic: 'When x is already positive, what do the bars do to it?',
             },
           ],
@@ -1430,25 +1448,34 @@ const CONCEPTS: Concept[] = [
         statement: '|a − b| is the distance between a and b on the number line. It does not matter which one you subtract from which.',
         workedExample: {
           problem: 'It is −4 °C in the morning and 7 °C at noon. How far apart are the two temperatures? Try subtracting both ways round.',
+          picture: {
+            caption: 'From −4 to 7 is 11 steps, whichever end you start from.',
+            kind: 'line',
+            from: -6,
+            to: 8,
+            step: 2,
+            marks: [{ at: -4, label: 'morning' }, { at: 0, tone: 0 }, { at: 7, label: 'noon' }],
+            jumps: [{ from: -4, to: 7, label: '11 up' }, { from: 7, to: -4, label: '11 down' }],
+          },
           subgoals: [
             {
               label: 'Subtract one way',
-              detail: '−4 − 7 = −11, and |−11| = 11.',
+              detail: '−4 − 7 = −11, and |−11| = 11. Subtracting a bigger number from a smaller one gives a minus. That only says which way round you did it.',
               socratic: 'Start from the morning temperature and take away the noon one. What do you get?',
             },
             {
               label: 'Subtract the other way',
-              detail: '7 − (−4) = 7 + 4 = 11, and |11| = 11.',
+              detail: '7 − (−4) = 7 + 4 = 11, and |11| = 11. Taking away −4 is the same as adding 4. Now the result is already positive, so the bars change nothing.',
               socratic: 'Now start from noon. What is 7 take away −4?',
             },
             {
               label: 'See why they agree',
-              detail: 'The two results are opposites, −11 and 11, and the bars make them the same.',
+              detail: 'The two results are opposites, −11 and 11, and the bars make them the same. Swapping the order of a subtraction always changes just the sign: a − b and b − a are opposites. So |a − b| and |b − a| are always equal.',
               socratic: 'How are the two results related before you use the bars?',
             },
             {
               label: 'Check by counting',
-              detail: 'It is 4 degrees up to 0, then 7 more: 11.',
+              detail: 'It is 4 degrees up to 0, then 7 more: 11. The two temperatures are on opposite sides of 0, so you add the two parts. If they were on the same side, you would subtract.',
               socratic: 'How far is it from −4 up to 0, and then on to 7?',
             },
           ],
@@ -1925,25 +1952,32 @@ const CONCEPTS: Concept[] = [
         statement: 'When you divide into equal groups, there is exactly one answer for how many groups and how many are left over, as long as what is left is smaller than a group.',
         workedExample: {
           problem: '100 eggs are packed in boxes of 6. How many full boxes are there, and how many eggs are left over?',
+          picture: {
+            caption: '100 eggs: 16 full boxes of 6, and 4 eggs that do not fill another box.',
+            kind: 'bars',
+            rows: [
+              { label: '100 eggs', parts: [{ size: 6, label: '6' }, { size: 6, label: '6' }, { size: 6, label: '6' }, { size: 6, label: '6' }, { size: 6, label: '6' }, { size: 6, label: '6' }, { size: 6, label: '6' }, { size: 6, label: '6' }, { size: 6, label: '6' }, { size: 6, label: '6' }, { size: 6, label: '6' }, { size: 6, label: '6' }, { size: 6, label: '6' }, { size: 6, label: '6' }, { size: 6, label: '6' }, { size: 6, label: '6' }, { size: 4, tone: 1 }] },
+            ],
+          },
           subgoals: [
             {
               label: 'Fill as many boxes as you can',
-              detail: '16 boxes take 6 × 16 = 96 eggs. 17 boxes would take 102, which is too many.',
+              detail: '16 boxes take 6 × 16 = 96 eggs. 17 boxes would take 102, which is too many. You are looking for the biggest number of boxes that does not go past 100.',
               socratic: 'How many boxes of 6 can you fill before you run out of eggs?',
             },
             {
               label: 'Count what is left',
-              detail: '100 − 96 = 4 eggs.',
+              detail: '100 − 96 = 4 eggs. These are the eggs that are in no box. There are fewer than 6 of them, so they cannot fill another one.',
               socratic: 'How many eggs are not in a full box?',
             },
             {
               label: 'Write it in one line',
-              detail: '100 = 6 × 16 + 4. Here 16 is the quotient and 4 is the remainder.',
+              detail: '100 = 6 × 16 + 4. Here 16 is the quotient and 4 is the remainder. This one line holds the whole answer, and you can check it: 96 + 4 = 100. You can write any division with a remainder like this.',
               socratic: 'How can you write 100 using 6, 16 and 4?',
             },
             {
               label: 'See why there is only one answer',
-              detail: 'With 15 boxes, 10 eggs are left, and you could fill another box. So 15 is not the answer.',
+              detail: 'With 15 boxes, 10 eggs are left, and you could fill another box. So 15 is not the answer. 100 = 6 × 15 + 10 is true as well, but the 10 is too big to be a remainder. Insisting on less than 6 is what leaves just one answer.',
               socratic: 'If you stopped at 15 boxes, how would you know that you were not finished?',
             },
           ],
@@ -1958,25 +1992,34 @@ const CONCEPTS: Concept[] = [
         statement: 'You can divide negative numbers too. The remainder is still 0 or more, so the quotient goes down to the next whole number, not towards zero.',
         workedExample: {
           problem: 'Divide −17 by 5. What are the quotient and the remainder?',
+          picture: {
+            caption: 'The numbers under the line are multiples of 5. −17 is 3 steps up from −20, the multiple just below it.',
+            kind: 'line',
+            from: -25,
+            to: 5,
+            step: 5,
+            marks: [{ at: -20, label: '−20', tone: 2 }, { at: -17, label: '−17' }],
+            jumps: [{ from: -20, to: -17, label: '3' }],
+          },
           subgoals: [
             {
               label: 'Look at the multiples of 5 nearby',
-              detail: '−17 is between −20 and −15.',
+              detail: '−17 is between −20 and −15. These are the multiples of 5 on each side of it. List them if it helps: −25, −20, −15, −10.',
               socratic: 'Which two multiples of 5 is −17 between?',
             },
             {
               label: 'Take the one below',
-              detail: '−20 = 5 × (−4), so the quotient is −4.',
+              detail: '−20 = 5 × (−4), so the quotient is −4. Take the lower of the two. If you took −15, you would have to go down 2 to reach −17, and the remainder would be −2. That is not allowed.',
               socratic: 'The remainder is added on, and it cannot be negative. So which of those two do you have to start from?',
             },
             {
               label: 'Count up to −17',
-              detail: 'From −20 up to −17 is 3, so the remainder is 3.',
+              detail: 'From −20 up to −17 is 3, so the remainder is 3. Count up from the multiple to your number. Going up always gives 0 or more, and it is always less than 5.',
               socratic: 'How far up is it from −20 to −17?',
             },
             {
               label: 'Check',
-              detail: '5 × (−4) + 3 = −20 + 3 = −17.',
+              detail: '5 × (−4) + 3 = −20 + 3 = −17. Always put it back together like this. It finds the common mistake, −17 = 5 × (−3) − 2, where the remainder is negative.',
               socratic: 'How can you check a quotient and a remainder?',
             },
           ],
@@ -1991,25 +2034,33 @@ const CONCEPTS: Concept[] = [
         statement: 'Dividing by 7 can only leave 0, 1, 2, 3, 4, 5 or 6. So every whole number is one of seven kinds. This is how you solve problems about patterns that repeat.',
         workedExample: {
           problem: 'Today is Tuesday. What day will it be in 100 days?',
+          picture: {
+            caption: 'Days from today. Everything in one column has the same remainder when you divide by 7, so it is the same day of the week.',
+            kind: 'grid',
+            rows: ['This week', 'Next week', '14 weeks on'],
+            cols: ['Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon'],
+            on: [[0, 2], [1, 2], [2, 2]],
+            text: [['0', '1', '2', '3', '4', '5', '6'], ['7', '8', '9', '10', '11', '12', '13'], ['98', '99', '100', '101', '102', '103', '104']],
+          },
           subgoals: [
             {
               label: 'Spot the repeat',
-              detail: 'The days repeat every 7, so a whole number of weeks changes nothing.',
+              detail: 'The days repeat every 7, so a whole number of weeks changes nothing. 7 days from today is a Tuesday, and so is 14 days, and so is 70. So you can throw away all the full weeks.',
               socratic: 'How many days is it until the next Tuesday? And the one after that?',
             },
             {
               label: 'Take out the whole weeks',
-              detail: '100 = 7 × 14 + 2. After 14 weeks it is Tuesday again.',
+              detail: '100 = 7 × 14 + 2. After 14 weeks it is Tuesday again. You do not care about the 14. Only the 2 that is left over matters.',
               socratic: 'How many whole weeks are in 100 days, and how many days are left?',
             },
             {
               label: 'Count on the remainder',
-              detail: '2 days after Tuesday is Thursday.',
+              detail: '2 days after Tuesday is Thursday. Counting on 2 days is easy. Counting on 100 is not, and it ends in the same place.',
               socratic: 'Only the days left over matter. Where do they take you?',
             },
             {
               label: 'See the idea',
-              detail: '2, 9, 16 and 100 days from now are all Thursdays, because they all leave 2. Each remainder is one day of the week.',
+              detail: '2, 9, 16 and 100 days from now are all Thursdays, because they all leave 2. Each remainder is one day of the week. The same idea works for anything that goes round: hours on a clock, months, the last digit of a number. Divide by the length of the cycle and keep the remainder.',
               socratic: 'Name some other numbers of days that would also land on a Thursday. What do they share?',
             },
           ],
@@ -2641,25 +2692,31 @@ const CONCEPTS: Concept[] = [
             ['GCD takes', '2', '1', '0'],
             ['LCM takes', '3', '2', '1'],
           ],
+          picture: {
+            caption: 'The prime factors. What is in both circles makes the GCD: 2 × 2 × 3 = 12. Everything in the picture makes the LCM: 5 × 12 × 2 × 3 = 360.',
+            kind: 'sets',
+            names: ['60', '72'],
+            holds: { a: '5', ab: '2 2 3', b: '2 3' },
+          },
           subgoals: [
             {
               label: 'Split both into primes',
-              detail: '60 = 2 × 2 × 3 × 5 and 72 = 2 × 2 × 2 × 3 × 3.',
+              detail: '60 = 2 × 2 × 3 × 5 and 72 = 2 × 2 × 2 × 3 × 3. Keep dividing by small primes until only primes are left. 60 is 2 × 30, 30 is 2 × 15, and 15 is 3 × 5.',
               socratic: 'Which prime numbers multiply to make 60? And 72?',
             },
             {
               label: 'For the GCD, take what they share',
-              detail: 'Both have two 2s and one 3: 2 × 2 × 3 = 12.',
+              detail: 'Both have two 2s and one 3: 2 × 2 × 3 = 12. A number that divides both can only use primes that both of them have. Take as many as they share, and you have the biggest one.',
               socratic: 'Which primes are in both lists, and how many of each?',
             },
             {
               label: 'For the LCM, take enough for both',
-              detail: '72 needs three 2s and two 3s, and 60 needs a 5: 8 × 9 × 5 = 360.',
+              detail: '72 needs three 2s and two 3s, and 60 needs a 5: 8 × 9 × 5 = 360. A multiple of both must have enough of every prime for each number. Use the larger count each time, and nothing more, and you have the smallest one.',
               socratic: 'A multiple of both must contain all of 60 and all of 72. What is the least you can get away with?',
             },
             {
               label: 'Check',
-              detail: '60 / 12 = 5 and 72 / 12 = 6. 360 / 60 = 6 and 360 / 72 = 5.',
+              detail: '60 / 12 = 5 and 72 / 12 = 6. 360 / 60 = 6 and 360 / 72 = 5. The GCD must divide both numbers, and both must divide the LCM. Also, 5 and 6 share no factor, which shows that 12 really is the greatest.',
               socratic: 'Does 12 divide both numbers? Do both divide 360?',
             },
           ],
@@ -2674,25 +2731,33 @@ const CONCEPTS: Concept[] = [
         statement: 'For two numbers, the GCD times the LCM equals the numbers multiplied together. So if you know one, you can find the other.',
         workedExample: {
           problem: 'Two buses leave the station together at noon. One leaves every 24 minutes and the other every 36 minutes. When do they next leave together?',
+          picture: {
+            caption: 'Minutes after noon. The two strips first end a part at the same moment after 72 minutes.',
+            kind: 'bars',
+            rows: [
+              { label: 'First bus', parts: [{ size: 24, label: '24', tone: 1 }, { size: 24, label: '24', tone: 1 }, { size: 24, label: '24', tone: 1 }] },
+              { label: 'Second bus', parts: [{ size: 36, label: '36', tone: 2 }, { size: 36, label: '36', tone: 2 }] },
+            ],
+          },
           subgoals: [
             {
               label: 'See what you need',
-              detail: 'The time has to be a multiple of 24 and of 36, and the first one is the LCM.',
+              detail: 'The time has to be a multiple of 24 and of 36, and the first one is the LCM. The first bus is at the station after 24, 48, 72 … minutes, and the second after 36, 72 … You want the first number in both lists.',
               socratic: 'After how many minutes does the first bus leave again, and again? What must be true of a time when both leave?',
             },
             {
               label: 'Find the GCD, which is easier',
-              detail: '12 divides 24 and 36, and nothing bigger does.',
+              detail: '12 divides 24 and 36, and nothing bigger does. 24 is 2 × 12 and 36 is 3 × 12. Since 2 and 3 share nothing, 12 is the greatest.',
               socratic: 'What is the biggest number that divides both 24 and 36?',
             },
             {
               label: 'Multiply, then divide by it',
-              detail: '24 × 36 = 864, and 864 / 12 = 72.',
+              detail: '24 × 36 = 864, and 864 / 12 = 72. If you just multiply, the shared 12 is in there twice. Dividing by it once leaves the smallest number that works.',
               socratic: 'The GCD times the LCM is 24 × 36. So how do you get the LCM?',
             },
             {
               label: 'Check, and answer the question',
-              detail: '72 is 3 × 24 and 2 × 36. 72 minutes after noon is 1:12 pm.',
+              detail: '72 is 3 × 24 and 2 × 36. 72 minutes after noon is 1:12 pm. The first bus has made 3 trips and the second has made 2. 2 and 3 share no factor, so they were not together any sooner.',
               socratic: 'How many times has each bus left by then? What time is it?',
             },
           ],
@@ -2707,25 +2772,34 @@ const CONCEPTS: Concept[] = [
         statement: 'To add fractions, use the LCM of the bottoms as the new bottom. To simplify a fraction, divide the top and the bottom by their GCD.',
         workedExample: {
           problem: 'You pour 1/6 of a litre of juice and 3/10 of a litre of water into a jug. How much is in the jug?',
+          picture: {
+            caption: 'Each strip is 1 litre. Once both amounts are in thirtieths, you can add them.',
+            kind: 'bars',
+            same: true,
+            rows: [
+              { label: '1/6 and 3/10', parts: [{ size: 5, label: '5/30', tone: 1 }, { size: 9, label: '9/30', tone: 2 }, { size: 16 }] },
+              { label: 'Together', parts: [{ size: 14, label: '14/30 = 7/15', tone: 1 }, { size: 16 }] },
+            ],
+          },
           subgoals: [
             {
               label: 'Find a bottom that suits both',
-              detail: 'The LCM of 6 and 10 is 30.',
+              detail: 'The LCM of 6 and 10 is 30. You can only add pieces of the same size. 30 is the smallest bottom that both sixths and tenths fit into.',
               socratic: 'Which numbers can both 6 and 10 divide? What is the smallest?',
             },
             {
               label: 'Rewrite both fractions',
-              detail: '1/6 = 5/30 and 3/10 = 9/30.',
+              detail: '1/6 = 5/30 and 3/10 = 9/30. 6 goes into 30 five times, so multiply the top and bottom of 1/6 by 5. 10 goes three times, so multiply 3/10 by 3. The amounts do not change.',
               socratic: 'How many thirtieths is 1/6? How many is 3/10?',
             },
             {
               label: 'Add the tops',
-              detail: '5/30 + 9/30 = 14/30.',
+              detail: '5/30 + 9/30 = 14/30. Now everything is in thirtieths, so count them. The bottom stays 30, because the size of a piece has not changed.',
               socratic: 'Now that both are in thirtieths, how many are there altogether?',
             },
             {
               label: 'Simplify',
-              detail: 'The GCD of 14 and 30 is 2: 14/30 = 7/15.',
+              detail: 'The GCD of 14 and 30 is 2: 14/30 = 7/15. 7 and 15 share no factor, so this is as simple as it gets. You could have used 60 as the bottom. It works too, but there is more to simplify.',
               socratic: 'What is the biggest number that divides both 14 and 30?',
             },
           ],
@@ -3709,25 +3783,34 @@ const CONCEPTS: Concept[] = [
         statement: 'Put the fraction in its simplest form and look at the bottom. If its only prime factors are 2 and 5, the decimal stops. If not, it goes on for ever.',
         workedExample: {
           problem: 'Which of these decimals stop: 7/40, 7/56 and 5/12? Write out the ones that do.',
+          picture: {
+            caption: 'The prime factors of each bottom number. A 3 anywhere means the decimal never stops.',
+            kind: 'grid',
+            rows: ['40', '8', '12'],
+            cols: ['', '', '', ''],
+            on: [[2, 2]],
+            blank: [[1, 3], [2, 3]],
+            text: [['2', '2', '2', '5'], ['2', '2', '2'], ['2', '2', '3']],
+          },
           subgoals: [
             {
               label: 'Simplify first',
-              detail: '7/40 and 5/12 are already simple. 7/56 = 1/8.',
+              detail: '7/40 and 5/12 are already simple. 7/56 = 1/8. Do this first. 56 is 7 × 8, and the 7 looks like trouble, but it cancels with the 7 on top.',
               socratic: 'Can any of the three fractions be made simpler?',
             },
             {
               label: 'Split the bottoms into primes',
-              detail: '40 = 2 × 2 × 2 × 5, 8 = 2 × 2 × 2 and 12 = 2 × 2 × 3.',
+              detail: '40 = 2 × 2 × 2 × 5, 8 = 2 × 2 × 2 and 12 = 2 × 2 × 3. Only the bottom matters now. The top can change which digits you get, but not whether they stop.',
               socratic: 'Which prime numbers make up each bottom?',
             },
             {
               label: 'Decide',
-              detail: '40 and 8 have only 2s and 5s, so those two stop. 12 has a 3, so 5/12 never stops.',
+              detail: '40 and 8 have only 2s and 5s, so those two stop. 12 has a 3, so 5/12 never stops. A decimal that stops is a fraction over 10, 100, 1000 and so on. Those are made only of 2s and 5s. No amount of multiplying turns a 3 into one of them.',
               socratic: 'Stopping means you can write it over 10, 100, 1000 and so on. Which primes make those numbers?',
             },
             {
               label: 'Write them out',
-              detail: '7/40 = 175/1000 = 0.175 and 1/8 = 125/1000 = 0.125.',
+              detail: '7/40 = 175/1000 = 0.175 and 1/8 = 125/1000 = 0.125. To get 1000 on the bottom, multiply 40 by 25, so multiply 7 by 25 as well: 175. For 1/8, multiply both by 125.',
               socratic: 'What do you multiply 40 by to get 1000? What does that do to the 7?',
             },
           ],
@@ -3747,25 +3830,39 @@ const CONCEPTS: Concept[] = [
             ['Digit', '4', '2', '8', '5', '7', '1'],
             ['Left over', '2', '6', '4', '5', '1', '3'],
           ],
+          picture: {
+            caption: 'What is left over at each step. After six steps you are back at 3, where you started, so the digits start again.',
+            kind: 'columns',
+            columns: [
+              { label: 'start', value: 3, text: '3', on: true },
+              { label: '1', value: 2, text: '2', on: false },
+              { label: '2', value: 6, text: '6', on: false },
+              { label: '3', value: 4, text: '4', on: false },
+              { label: '4', value: 5, text: '5', on: false },
+              { label: '5', value: 1, text: '1', on: false },
+              { label: '6', value: 3, text: '3', on: true },
+            ],
+            under: 'Step',
+          },
           subgoals: [
             {
               label: 'Divide one digit at a time',
-              detail: '30 / 7 is 4 with 2 left. Put a 0 on the 2: 20 / 7 is 2 with 6 left. Carry on like that.',
+              detail: '30 / 7 is 4 with 2 left. Put a 0 on the 2: 20 / 7 is 2 with 6 left. Carry on like that. This is ordinary long division. Each time, the answer is the next digit, and what is left over goes on to the next step with a 0 after it.',
               socratic: 'How many 7s are in 30, and what is left? What do you divide next?',
             },
             {
               label: 'Watch what is left over',
-              detail: 'The remainders are 2, 6, 4, 5, 1 and then 3. You started with 3.',
+              detail: 'The remainders are 2, 6, 4, 5, 1 and then 3. You started with 3. The next digit depends only on what is left over. So watch the remainders and not the digits.',
               socratic: 'Write down what is left each time. When do you see a number you have had before?',
             },
             {
               label: 'See what happens next',
-              detail: 'With 3 left you divide 30 again, and everything repeats: 0.428571 428571 …',
+              detail: 'With 3 left you divide 30 again, and everything repeats: 0.428571 428571 … Nothing new can happen once you are back at 3. The same remainder gives the same digit and then the same next remainder.',
               socratic: 'You are back where you began. What will the next digits be?',
             },
             {
               label: 'Say why it had to happen',
-              detail: 'Dividing by 7 can only leave 1, 2, 3, 4, 5 or 6 here. So within 6 steps one of them must come back.',
+              detail: 'Dividing by 7 can only leave 1, 2, 3, 4, 5 or 6 here. So within 6 steps one of them must come back. If 0 came up, the division would stop. It does not here, so only six remainders are possible. That means the repeating part of any seventh has at most 6 digits.',
               socratic: 'How many different remainders can there be before one has to come back?',
             },
           ],
@@ -3780,25 +3877,34 @@ const CONCEPTS: Concept[] = [
         statement: 'You can turn a repeating decimal back into a fraction. Make two copies whose repeating parts line up, and subtract.',
         workedExample: {
           problem: 'Write 0.41666…, where only the 6 repeats, as a fraction.',
+          picture: {
+            caption: 'The two copies have the same digits after the point. Subtract, and those digits disappear.',
+            kind: 'grid',
+            rows: ['1000x', '100x', '900x'],
+            cols: ['Whole part', 'After the point'],
+            on: [[2, 0]],
+            blank: [[2, 1]],
+            text: [['416', '.666…'], ['41', '.666…'], ['375']],
+          },
           subgoals: [
             {
               label: 'Give it a name',
-              detail: 'Let x = 0.41666…',
+              detail: 'Let x = 0.41666… Giving it a name lets you do sums with it, even though you cannot write all of its digits.',
               socratic: 'What will you call the number you are looking for?',
             },
             {
               label: 'Make two copies that line up',
-              detail: '100x = 41.666… and 1000x = 416.666… Both have only 6s after the point.',
+              detail: '100x = 41.666… and 1000x = 416.666… Both have only 6s after the point. Multiplying by 10 moves every digit one place. You move it until only repeating digits are left after the point, and then one full repeat more.',
               socratic: 'What can you multiply x by so that nothing but 6s is left after the point? Can you do it in two ways?',
             },
             {
               label: 'Subtract',
-              detail: '1000x − 100x = 416.666… − 41.666…, so 900x = 375.',
+              detail: '1000x − 100x = 416.666… − 41.666…, so 900x = 375. The endless parts are exactly the same, so they cancel, and only whole numbers are left. This is the whole trick.',
               socratic: 'What happens to the 6s when you subtract?',
             },
             {
               label: 'Divide and simplify',
-              detail: 'x = 375/900 = 5/12.',
+              detail: 'x = 375/900 = 5/12. 375 and 900 can both be divided by 75. Check by dividing: 5 / 12 = 0.41666…',
               socratic: 'If 900 of them make 375, what is one?',
             },
           ],
@@ -3956,25 +4062,33 @@ const CONCEPTS: Concept[] = [
         statement: 'Some numbers, such as √7, are not fractions, and their decimals never stop or repeat. You can still find as many digits as you want, just by multiplying.',
         workedExample: {
           problem: 'Find √7 to two digits after the point, without a square root button.',
+          picture: {
+            caption: 'A close look at the line between 2.6 and 2.7. √7 is between 2.64 and 2.65.',
+            kind: 'line',
+            from: 2.6,
+            to: 2.7,
+            step: 0.02,
+            marks: [{ at: 2.64, label: '2.64', tone: 2 }, { at: 2.65, label: '2.65', tone: 2 }, { at: 2.6457513110645907, label: '√7' }],
+          },
           subgoals: [
             {
               label: 'Find the whole number',
-              detail: '2 × 2 = 4 is too small and 3 × 3 = 9 is too big, so √7 is between 2 and 3.',
+              detail: '2 × 2 = 4 is too small and 3 × 3 = 9 is too big, so √7 is between 2 and 3. √7 is the number that gives 7 when you multiply it by itself. A bigger number has a bigger square, so you can trap it between two others.',
               socratic: 'Which whole numbers have squares on either side of 7?',
             },
             {
               label: 'Find the first digit',
-              detail: '2.6 × 2.6 = 6.76 and 2.7 × 2.7 = 7.29, so it starts 2.6.',
+              detail: '2.6 × 2.6 = 6.76 and 2.7 × 2.7 = 7.29, so it starts 2.6. 6.76 is below 7 and 7.29 is above it. So √7 is somewhere between 2.6 and 2.7.',
               socratic: 'Try 2.5, 2.6, 2.7. Where do the squares go past 7?',
             },
             {
               label: 'Find the second digit',
-              detail: '2.64 × 2.64 = 6.9696 and 2.65 × 2.65 = 7.0225, so it starts 2.64.',
+              detail: '2.64 × 2.64 = 6.9696 and 2.65 × 2.65 = 7.0225, so it starts 2.64. Do the same thing again between 2.6 and 2.7. Now you know √7 to within one hundredth.',
               socratic: 'It is between 2.6 and 2.7. What do you try next?',
             },
             {
               label: 'Carry on as long as you like',
-              detail: 'Each new digit takes a few more multiplications. They never end and never repeat.',
+              detail: 'Each new digit takes a few more multiplications. They never end and never repeat. Every decimal that stops or repeats is a fraction, and √7 is not one. But you can get as close to it as you will ever need.',
               socratic: 'How would you find the third digit?',
             },
           ],
@@ -3989,25 +4103,32 @@ const CONCEPTS: Concept[] = [
         statement: 'Between any two different numbers there is always another one. So no number has a "next" number.',
         workedExample: {
           problem: 'Find a number between 2/9 and 3/13. Is there a number between 0.4999…, with the 9s going on for ever, and 0.5?',
+          picture: {
+            caption: 'A very close look. There seemed to be no room, and there is a number halfway. You can look closer for ever.',
+            kind: 'line',
+            from: 51,
+            to: 55,
+            marks: [{ at: 52, label: '2/9 = 52/234', tone: 2 }, { at: 53, label: '53/234' }, { at: 54, label: '54/234 = 3/13', tone: 2 }],
+          },
           subgoals: [
             {
               label: 'Give them the same bottom',
-              detail: '2/9 = 26/117 and 3/13 = 27/117. There seems to be no room.',
+              detail: '2/9 = 26/117 and 3/13 = 27/117. There seems to be no room. Give them the same bottom so that you can compare them: 9 × 13 = 117. The tops are 26 and 27, with no whole number between.',
               socratic: 'How can you compare ninths with thirteenths?',
             },
             {
               label: 'Cut the pieces in half',
-              detail: '26/117 = 52/234 and 27/117 = 54/234. Now 53/234 is between them.',
+              detail: '26/117 = 52/234 and 27/117 = 54/234. Now 53/234 is between them. Multiplying the top and bottom by 2 does not change a fraction, but it makes room. It works for any two fractions.',
               socratic: '26 and 27 are next to each other. What could you do to the fractions to make room?',
             },
             {
               label: 'Do it again',
-              detail: 'You could now find a number between 52/234 and 53/234, and so on for ever.',
+              detail: 'You could now find a number between 52/234 and 53/234, and so on for ever. Each time you find a number, there are two new gaps to look in. So there is never a closest one.',
               socratic: 'Is 53/234 the only number between them?',
             },
             {
               label: 'Look at 0.4999…',
-              detail: 'If x = 0.4999…, then 100x − 10x = 49 − 4 = 45, so x = 45/90 = 1/2. It is 0.5, written another way, so there is nothing between them.',
+              detail: 'If x = 0.4999…, then 100x − 10x = 49 − 4 = 45, so x = 45/90 = 1/2. It is 0.5, written another way, so there is nothing between them. People often feel that 0.4999… must be just under 0.5. But if it were, there would be a number between them, and nobody can name one.',
               socratic: 'What fraction is 0.4999…? Are these really two different numbers?',
             },
           ],
@@ -4022,30 +4143,42 @@ const CONCEPTS: Concept[] = [
         statement: 'Fractions alone leave gaps in the number line. √2 has a place on the line, but no fraction is there. The real numbers are what you get when every gap is filled.',
         workedExample: {
           problem: 'The numbers 1, 1.4, 1.41, 1.414, … close in on √2 from below. Show that 17/12 is above all of them, and that a smaller fraction is too.',
+          picture: {
+            caption: 'The list climbs towards √2 from the left. 17/12 is just past it on the right.',
+            kind: 'line',
+            from: 1.395,
+            to: 1.42,
+            marks: [
+              { at: 1.4, label: '1.4', tone: 2 },
+              { at: 1.41, label: '1.41', tone: 2 },
+              { at: 1.4142135623730951, label: '√2' },
+              { at: 1.4166666666666667, label: '17/12', tone: 0 },
+            ],
+          },
           subgoals: [
             {
               label: 'Use squares to compare',
-              detail: 'Each number in the list has a square less than 2. So any positive number whose square is more than 2 is above them all.',
+              detail: 'Each number in the list has a square less than 2. So any positive number whose square is more than 2 is above them all. If a bigger square always means a bigger number, you can compare squares and never need √2 itself.',
               socratic: 'You cannot write √2 as a fraction. How else could you tell whether a number is above it?',
             },
             {
               label: 'Test 17/12',
-              detail: '(17/12) × (17/12) = 289/144, and 2 is 288/144. It is just above.',
+              detail: '(17/12) × (17/12) = 289/144, and 2 is 288/144. It is just above. 17/12 is a very good guess for √2. Its square is too big by only 1/144.',
               socratic: 'What is the square of 17/12? Is it more than 2?',
             },
             {
               label: 'Test a smaller one',
-              detail: '577/408 is smaller than 17/12. Its square is 332929/166464, and 2 is 332928/166464. It is above √2 as well, by even less.',
+              detail: '577/408 is smaller than 17/12. Its square is 332929/166464, and 2 is 332928/166464. It is above √2 as well, by even less. To check 332928/166464, double 166464. You get exactly 332928, so that fraction is 2.',
               socratic: '577/408 is smaller than 17/12. Is its square still more than 2?',
             },
             {
               label: 'See the gap',
-              detail: 'You can always find a smaller fraction that is still above the list. So no fraction is the lowest one above it.',
+              detail: 'You can always find a smaller fraction that is still above the list. So no fraction is the lowest one above it. So among the fractions, you can go lower and lower for ever and never reach an edge. There is a gap there, exactly where √2 should be.',
               socratic: 'If you can always find a smaller one, can there be a smallest?',
             },
             {
               label: 'Fill it',
-              detail: 'Among the real numbers there is a lowest one: √2. Having no gaps like this is called being complete.',
+              detail: 'Among the real numbers there is a lowest one: √2. Having no gaps like this is called being complete. Put √2 in, and the gap is filled. The same is done for every other gap, and that is what makes the line solid.',
               socratic: 'Which number, not a fraction, sits exactly where the list is heading?',
             },
           ],
@@ -4107,25 +4240,32 @@ const CONCEPTS: Concept[] = [
         statement: 'A ratio says how amounts compare, not how much there is. To share something in a ratio, find out how big one part is.',
         workedExample: {
           problem: 'Two friends share £240 in the ratio 3 : 5. How much does each one get?',
+          picture: {
+            caption: '£240 in 8 equal parts of £30: 3 for one friend and 5 for the other.',
+            kind: 'bars',
+            rows: [
+              { label: '£90 and £150', parts: [{ size: 30, label: '£30', tone: 1 }, { size: 30, label: '£30', tone: 1 }, { size: 30, label: '£30', tone: 1 }, { size: 30, label: '£30', tone: 2 }, { size: 30, label: '£30', tone: 2 }, { size: 30, label: '£30', tone: 2 }, { size: 30, label: '£30', tone: 2 }, { size: 30, label: '£30', tone: 2 }] },
+            ],
+          },
           subgoals: [
             {
               label: 'Count the parts',
-              detail: '3 + 5 = 8 equal parts.',
+              detail: '3 + 5 = 8 equal parts. The ratio tells you how many parts each one gets, and the parts are all the same size. So first count them all.',
               socratic: 'If one gets 3 parts and the other 5, how many parts is the money cut into?',
             },
             {
               label: 'Find one part',
-              detail: '240 / 8 = £30.',
+              detail: '240 / 8 = £30. Share the whole £240 over the 8 parts. Do not divide by 3 or by 5: those are only each friend’s share of the parts.',
               socratic: 'How much is each part worth?',
             },
             {
               label: 'Give them out',
-              detail: '3 × 30 = £90 and 5 × 30 = £150.',
+              detail: '3 × 30 = £90 and 5 × 30 = £150. Now give out the parts: 3 to the first friend and 5 to the second.',
               socratic: 'How many parts does each friend get, and what are they worth?',
             },
             {
               label: 'Check',
-              detail: '90 + 150 = 240, and 90 : 150 is 3 : 5.',
+              detail: '90 + 150 = 240, and 90 : 150 is 3 : 5. Check both things you were told: the total, and the ratio. Divide 90 and 150 by 30 and you get 3 and 5.',
               socratic: 'Do the shares add to the total? Are they still 3 to 5?',
             },
           ],
@@ -4140,25 +4280,33 @@ const CONCEPTS: Concept[] = [
         statement: 'A rate says how much of one thing goes with one of another, such as pounds per kilogram. You can turn it the other way up, but then the better deal may be the higher number.',
         workedExample: {
           problem: 'A 3 kg bag of rice costs £7.50 and a 5 kg bag costs £12.00. Which is better value?',
+          picture: {
+            caption: 'The price of one kilogram, in pence. The lower one is better value.',
+            kind: 'bars',
+            rows: [
+              { label: '3 kg bag', parts: [{ size: 250, label: '250p' }] },
+              { label: '5 kg bag', parts: [{ size: 240, label: '240p', tone: 1 }] },
+            ],
+          },
           subgoals: [
             {
               label: 'Find the price of 1 kg',
-              detail: '7.50 / 3 = £2.50 a kilogram, and 12.00 / 5 = £2.40 a kilogram.',
+              detail: '7.50 / 3 = £2.50 a kilogram, and 12.00 / 5 = £2.40 a kilogram. The bags are different sizes, so you cannot compare their prices as they are. Make both of them one kilogram.',
               socratic: 'How much does one kilogram cost in each bag?',
             },
             {
               label: 'Compare',
-              detail: 'The 5 kg bag is cheaper by 10p a kilogram.',
+              detail: 'The 5 kg bag is cheaper by 10p a kilogram. You are comparing money, so the smaller number is the better one. The bigger bag costs more, but not for each kilogram.',
               socratic: 'You want to pay less for each kilogram. Which bag is that?',
             },
             {
               label: 'Turn it the other way up',
-              detail: '3 / 7.50 = 0.4 kg for each pound, and 5 / 12 is about 0.417 kg for each pound.',
+              detail: '3 / 7.50 = 0.4 kg for each pound, and 5 / 12 is about 0.417 kg for each pound. Now make both of them one pound, and ask how much rice you get. This is the same rate turned the other way up.',
               socratic: 'How much rice do you get for £1 from each bag?',
             },
             {
               label: 'Compare again',
-              detail: 'Now you want the higher number, and it is the 5 kg bag again.',
+              detail: 'Now you want the higher number, and it is the 5 kg bag again. Before you choose the higher or the lower number, say what it counts. Less money is good, and more rice is good.',
               socratic: 'This time, is a bigger number better or worse for you?',
             },
           ],
@@ -4173,25 +4321,36 @@ const CONCEPTS: Concept[] = [
         statement: 'Two amounts are proportional if doubling one always doubles the other. Then zero of one means zero of the other. A fixed charge breaks this.',
         workedExample: {
           problem: '(a) 5 rooms need 8 litres of paint. How much do 15 rooms need? (b) A taxi costs £3 plus £2 a mile, so 5 miles cost £13. Do 15 miles cost three times as much?',
+          picture: {
+            caption: 'The paint line starts at 0, so three times the rooms is three times the paint. The taxi line starts at £3, so the same rule fails.',
+            kind: 'graph',
+            x: [0, 15, 5],
+            y: [0, 40, 10],
+            lines: [
+              { m: 2, c: 3, label: 'Taxi: pounds for each number of miles' },
+              { m: 1.6, c: 0, label: 'Paint: litres for each number of rooms' },
+            ],
+            points: [{ x: 5, y: 13, label: '£13', left: true }, { x: 15, y: 33, label: '£33' }, { x: 15, y: 24, label: '24 litres' }],
+          },
           subgoals: [
             {
               label: 'Find how many times bigger',
-              detail: '15 rooms is 3 times 5 rooms.',
+              detail: '15 rooms is 3 times 5 rooms. Look for how many times bigger it is, not how much is added. 15 is 5 × 3.',
               socratic: 'How many times more rooms are there?',
             },
             {
               label: 'Multiply the paint by the same',
-              detail: '3 × 8 = 24 litres.',
+              detail: '3 × 8 = 24 litres. Each set of 5 rooms needs its own 8 litres. Three sets need three lots.',
               socratic: 'If there are 3 times as many rooms, what happens to the paint?',
             },
             {
               label: 'Test the taxi at zero',
-              detail: '0 rooms need 0 paint, but a 0-mile ride already costs £3. So the fare is not proportional.',
+              detail: '0 rooms need 0 paint, but a 0-mile ride already costs £3. So the fare is not proportional. This is a quick test: put in zero and see if you get zero. If not, "three times as much" will give the wrong answer.',
               socratic: 'What does a ride of no miles cost? Would that happen if the fare were proportional?',
             },
             {
               label: 'Work out the real fare',
-              detail: '3 + 2 × 15 = £33, not 3 × 13 = £39. You pay the £3 only once.',
+              detail: '3 + 2 × 15 = £33, not 3 × 13 = £39. You pay the £3 only once. Tripling £13 would triple the £3 too. Only the part that depends on the miles is tripled: 2 × 5 = 10 becomes 2 × 15 = 30.',
               socratic: 'What does a 15-mile ride cost, from the rule? Why is it less than three times £13?',
             },
           ],
@@ -4269,25 +4428,33 @@ const CONCEPTS: Concept[] = [
         statement: 'Percent means "out of 100". A percentage is always a percentage of something, so ask: of what?',
         workedExample: {
           problem: '60% of class A passed a test, and 60% of class B did too. Class A has 30 pupils and class B has 45. How many passed in each?',
+          picture: {
+            caption: 'The green part is 60% of each strip. Class B is a longer strip, so its 60% is more people.',
+            kind: 'bars',
+            rows: [
+              { label: 'Class A, 30 pupils', parts: [{ size: 18, label: '18', tone: 1 }, { size: 12, label: '12' }] },
+              { label: 'Class B, 45 pupils', parts: [{ size: 27, label: '27', tone: 1 }, { size: 18, label: '18' }] },
+            ],
+          },
           subgoals: [
             {
               label: 'Turn the percentage into a number',
-              detail: '60% is 60/100 = 0.6.',
+              detail: '60% is 60/100 = 0.6. 60 out of 100 and 6 out of 10 are the same share. Writing it as 0.6 makes it easy to multiply.',
               socratic: 'What is 60 out of 100 as a fraction or a decimal?',
             },
             {
               label: 'Multiply by class A',
-              detail: '0.6 × 30 = 18.',
+              detail: '0.6 × 30 = 18. "Of" means multiply here. 60% of 30 is 0.6 times 30. You can check it: 10% is 3, so 60% is 6 × 3 = 18.',
               socratic: '60% of what, for class A?',
             },
             {
               label: 'Multiply by class B',
-              detail: '0.6 × 45 = 27.',
+              detail: '0.6 × 45 = 27. It is the same multiplication with a different number to work on.',
               socratic: 'What is different for class B?',
             },
             {
               label: 'Compare',
-              detail: 'The percentages are equal and the numbers are not, because the classes are different sizes.',
+              detail: 'The percentages are equal and the numbers are not, because the classes are different sizes. So a percentage alone never tells you how many. Whenever you see one, ask what the 100% was.',
               socratic: 'Both classes had 60%. Why did more people pass in class B?',
             },
           ],
@@ -4302,25 +4469,32 @@ const CONCEPTS: Concept[] = [
         statement: 'A percentage rise or fall is one multiplication. Up 20% is × 1.2, and down 20% is × 0.8. To undo it, divide.',
         workedExample: {
           problem: 'A coat costs £84 in a sale, after 20% off. What did it cost before?',
+          picture: {
+            caption: 'The old price in fifths. 20% is one fifth. The £84 is the four that are left, so each fifth is £21.',
+            kind: 'bars',
+            rows: [
+              { label: 'Old price: £105', parts: [{ size: 21, label: '£21', tone: 1 }, { size: 21, label: '£21', tone: 1 }, { size: 21, label: '£21', tone: 1 }, { size: 21, label: '£21', tone: 1 }, { size: 21, label: '20% off' }] },
+            ],
+          },
           subgoals: [
             {
               label: 'Say what the sale did',
-              detail: 'Taking off 20% leaves 80%, so the old price was multiplied by 0.8.',
+              detail: 'Taking off 20% leaves 80%, so the old price was multiplied by 0.8. Think about what is left, not what was taken off. Out of every £100 you still pay £80.',
               socratic: 'If 20% comes off, what percentage of the old price do you pay?',
             },
             {
               label: 'Write it down',
-              detail: 'old price × 0.8 = 84.',
+              detail: 'old price × 0.8 = 84. The £84 is the price after the change, so put it on the right. The price you want is the one before.',
               socratic: 'How do you get from the old price to £84?',
             },
             {
               label: 'Undo it',
-              detail: '84 / 0.8 = £105.',
+              detail: '84 / 0.8 = £105. Multiplying by 0.8 took you from the old price to the new one. Dividing by 0.8 takes you back.',
               socratic: 'What undoes multiplying by 0.8?',
             },
             {
               label: 'Check',
-              detail: '20% of 105 is 21, and 105 − 21 = 84.',
+              detail: '20% of 105 is 21, and 105 − 21 = 84. The mistake to avoid is adding 20% of £84, which gives £100.80. The 20% was taken off the old price, and that was bigger.',
               socratic: 'Take 20% off your answer. Do you get £84?',
             },
           ],
@@ -4335,30 +4509,39 @@ const CONCEPTS: Concept[] = [
         statement: 'When one percentage change follows another, multiply them. A rise of 20% and then a fall of 20% does not take you back to the start.',
         workedExample: {
           problem: 'A share costs £50. It rises by 20% one year and falls by 20% the next. What does it cost now, and what single percentage change is that?',
+          picture: {
+            caption: 'The price at the start and after each change. The fall is bigger than the rise, because it is 20% of a bigger number.',
+            kind: 'columns',
+            columns: [
+              { label: 'Start', value: 50, text: '£50' },
+              { label: 'After + 20%', value: 60, text: '£60' },
+              { label: 'After − 20%', value: 48, text: '£48', on: true },
+            ],
+          },
           subgoals: [
             {
               label: 'Do the rise',
-              detail: '50 × 1.2 = £60.',
+              detail: '50 × 1.2 = £60. Keep the whole £50 and add a fifth of it. 1.2 does both in one step.',
               socratic: 'What is the price after the first year?',
             },
             {
               label: 'Do the fall',
-              detail: '60 × 0.8 = £48.',
+              detail: '60 × 0.8 = £48. The second change works on £60, not on the £50 you started with.',
               socratic: 'What is the 20% a percentage of in the second year?',
             },
             {
               label: 'Multiply the two changes',
-              detail: '1.2 × 0.8 = 0.96. Both years together multiply the price by 0.96.',
+              detail: '1.2 × 0.8 = 0.96. Both years together multiply the price by 0.96. You can multiply these two without knowing the price at all. So it is the same for any share.',
               socratic: 'What one number could you multiply £50 by to do both years at once?',
             },
             {
               label: 'Turn it into a percentage',
-              detail: '0.96 is 4% less than 1, so it fell by 4%.',
+              detail: '0.96 is 4% less than 1, so it fell by 4%. Compare it with 1, which means "no change". 0.96 is a little below, so it is a small fall. On £50, that is £2.',
               socratic: 'If you have 96% left, how much has gone?',
             },
             {
               label: 'See why it did not cancel',
-              detail: 'The rise was 20% of £50, which is £10. The fall was 20% of £60, which is £12.',
+              detail: 'The rise was 20% of £50, which is £10. The fall was 20% of £60, which is £12. The same percentage of a bigger number is a bigger amount. So the fall always wins, and doing them in the other order gives £48 too.',
               socratic: 'How many pounds was the rise? How many was the fall?',
             },
           ],
@@ -4447,25 +4630,34 @@ const CONCEPTS: Concept[] = [
         statement: 'Write a number as something from 1 up to 10, times a power of ten: 52 000 is 5.2 × 10⁴. The power says how many places the digits move.',
         workedExample: {
           problem: 'Write 52 000 and 0.0005 in scientific notation. How many times bigger is the first?',
+          picture: {
+            caption: 'Each step to the right is ten times bigger. The numbers under the line are the powers of ten. From 10⁻⁴ to 10⁴ is 8 steps.',
+            kind: 'line',
+            from: -5,
+            to: 5,
+            step: 1,
+            marks: [{ at: -4, label: '0.0001' }, { at: 0, label: '1', tone: 2 }, { at: 4, label: '10 000' }],
+            jumps: [{ from: -4, to: 4, label: '8 steps of ten' }],
+          },
           subgoals: [
             {
               label: 'Put the point after the first digit',
-              detail: '52 000 becomes 5.2 and 0.0005 becomes 5.',
+              detail: '52 000 becomes 5.2 and 0.0005 becomes 5. You want exactly one digit, and not a 0, in front of the point. That is what makes two such numbers easy to compare.',
               socratic: 'Where must the point go so that the number is at least 1 and less than 10?',
             },
             {
               label: 'Count the places for 52 000',
-              detail: 'From 5.2 to 52 000 the digits move 4 places up: 5.2 × 10⁴.',
+              detail: 'From 5.2 to 52 000 the digits move 4 places up: 5.2 × 10⁴. Each place up is one more multiplication by 10. Check: 5.2 × 10 000 = 52 000.',
               socratic: 'How many times do you multiply 5.2 by ten to get 52 000?',
             },
             {
               label: 'Count the places for 0.0005',
-              detail: 'From 5 to 0.0005 they move 4 places down: 5 × 10⁻⁴.',
+              detail: 'From 5 to 0.0005 they move 4 places down: 5 × 10⁻⁴. A negative power means dividing by 10 that many times. 5 / 10 000 = 0.0005. Count the places, not the zeros you see.',
               socratic: 'How many times do you divide 5 by ten to get 0.0005?',
             },
             {
               label: 'Compare',
-              detail: 'The powers go from −4 to 4, which is 8 steps of ten, and 5.2 / 5 = 1.04. So it is 1.04 × 10⁸ times bigger, about a hundred million.',
+              detail: 'The powers go from −4 to 4, which is 8 steps of ten, and 5.2 / 5 = 1.04. So it is 1.04 × 10⁸ times bigger, about a hundred million. The power does most of the work when you compare. Look at it first, and only then at the front numbers.',
               socratic: 'How many steps of ten is it from −4 up to 4?',
             },
           ],
@@ -4480,25 +4672,34 @@ const CONCEPTS: Concept[] = [
         statement: 'To multiply, multiply the front numbers and add the powers. Then tidy up if the front number is 10 or more.',
         workedExample: {
           problem: 'A factory fills 5 × 10⁴ bottles a day, and each holds 4 × 10³ drops. How many drops is that in a day?',
+          picture: {
+            caption: 'The numbers under the line are powers of ten. Going up 4 and then 3 lands on 7. The front number, 20, takes you one more step, to 8.',
+            kind: 'line',
+            from: 0,
+            to: 9,
+            step: 1,
+            marks: [{ at: 0, tone: 2 }, { at: 4 }, { at: 7 }, { at: 8 }],
+            jumps: [{ from: 0, to: 4, label: '× 10⁴' }, { from: 4, to: 7, label: '× 10³' }, { from: 7, to: 8, label: '× 10' }],
+          },
           subgoals: [
             {
               label: 'Put the front numbers together',
-              detail: '5 × 4 = 20.',
+              detail: '5 × 4 = 20. You can multiply in any order, so put the two front numbers together and the two powers together.',
               socratic: 'You can multiply in any order. What do the two front numbers give?',
             },
             {
               label: 'Put the tens together',
-              detail: '10⁴ × 10³ is four tens and then three more multiplied together, which is 10⁷.',
+              detail: '10⁴ × 10³ is four tens and then three more multiplied together, which is 10⁷. You are counting tens: 4 of them, and then 3 more. That is why the powers are added and not multiplied.',
               socratic: 'How many tens are multiplied together in 10⁴ × 10³?',
             },
             {
               label: 'Tidy up',
-              detail: '20 × 10⁷ has a front number that is too big. 20 = 2 × 10, so it is 2 × 10⁸.',
+              detail: '20 × 10⁷ has a front number that is too big. 20 = 2 × 10, so it is 2 × 10⁸. The front number has to be less than 10. Taking a ten out of 20 leaves 2, and that ten adds 1 to the power.',
               socratic: 'Is 20 less than 10? How can you make it so without changing the value?',
             },
             {
               label: 'Check with a rough size',
-              detail: '50 000 × 4000 = 200 000 000, which has 8 zeros after the 2.',
+              detail: '50 000 × 4000 = 200 000 000, which has 8 zeros after the 2. Writing it out is a good check when the numbers are small enough. 50 000 is 5 × 10⁴, and 4000 is 4 × 10³.',
               socratic: 'Write both as ordinary numbers. Do you get the same?',
             },
           ],
@@ -4513,25 +4714,32 @@ const CONCEPTS: Concept[] = [
         statement: 'To add, first write both numbers with the same power of ten. Then you can add the front numbers.',
         workedExample: {
           problem: 'One lake holds 7 × 10⁵ cubic metres of water and another holds 4 × 10⁴. How much do they hold together?',
+          picture: {
+            caption: 'In hundred-thousands of cubic metres. The second lake is less than half of one of them.',
+            kind: 'bars',
+            rows: [
+              { label: 'First lake, then the second', parts: [{ size: 1, label: '1', tone: 1 }, { size: 1, label: '1', tone: 1 }, { size: 1, label: '1', tone: 1 }, { size: 1, label: '1', tone: 1 }, { size: 1, label: '1', tone: 1 }, { size: 1, label: '1', tone: 1 }, { size: 1, label: '1', tone: 1 }, { size: 0.4, label: '0.4', tone: 2 }] },
+            ],
+          },
           subgoals: [
             {
               label: 'See what each front number counts',
-              detail: 'The 7 counts hundred-thousands and the 4 counts ten-thousands.',
+              detail: 'The 7 counts hundred-thousands and the 4 counts ten-thousands. It is like adding pounds and pence: you cannot add 7 and 4 until they count the same thing.',
               socratic: 'What is one unit of the 7 worth? And one unit of the 4?',
             },
             {
               label: 'Use the same power',
-              detail: '4 × 10⁴ = 0.4 × 10⁵.',
+              detail: '4 × 10⁴ = 0.4 × 10⁵. Keep the bigger power and change the smaller number. Ten ten-thousands make one hundred-thousand, so 4 of them are 0.4 of one.',
               socratic: 'How many hundred-thousands is 4 ten-thousands?',
             },
             {
               label: 'Add',
-              detail: '7 + 0.4 = 7.4, so 7.4 × 10⁵.',
+              detail: '7 + 0.4 = 7.4, so 7.4 × 10⁵. Both now count hundred-thousands, so you can just add them. The power does not change, because you have only counted more of the same thing.',
               socratic: 'Now both count hundred-thousands. How many are there?',
             },
             {
               label: 'Check',
-              detail: '700 000 + 40 000 = 740 000.',
+              detail: '700 000 + 40 000 = 740 000. If you had added 7 and 4 to get 11, you would be saying that both lakes were the same kind of size. The second one is much smaller.',
               socratic: 'What do you get with ordinary numbers?',
             },
           ],

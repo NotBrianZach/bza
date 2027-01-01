@@ -782,25 +782,33 @@ const CONCEPTS: Concept[] = [
         statement: 'To solve an equation, undo what was done to x, starting with the last thing. Do the same to both sides each time.',
         workedExample: {
           problem: 'Three cinema tickets, with £7 off, cost £11 altogether. How much is one ticket? Solve 3x − 7 = 11.',
+          picture: {
+            caption: 'Both strips are the same length. Three tickets are worth the £11 you paid and the £7 you were let off: £18.',
+            kind: 'bars',
+            rows: [
+              { label: 'Three tickets', parts: [{ size: 6, label: 'x', tone: 1 }, { size: 6, label: 'x', tone: 1 }, { size: 6, label: 'x', tone: 1 }] },
+              { label: 'What they are worth', parts: [{ size: 11, label: '£11 paid' }, { size: 7, label: '£7 off', tone: 2 }] },
+            ],
+          },
           subgoals: [
             {
               label: 'See what was done to x',
-              detail: 'x was multiplied by 3, and then 7 was taken away.',
+              detail: 'x was multiplied by 3, and then 7 was taken away. Read 3x − 7 as a list of things done to x, in order. To get x back, you undo that list.',
               socratic: 'Start with the price of one ticket. What happened to it, in order?',
             },
             {
               label: 'Undo the last thing first',
-              detail: 'Add 7 to both sides: 3x = 18.',
+              detail: 'Add 7 to both sides: 3x = 18. The − 7 was done last, so it comes off first, like shoes before socks. Adding 7 on the left undoes it. Adding it on the right as well keeps the two sides equal.',
               socratic: 'The last thing was taking away 7. What undoes that?',
             },
             {
               label: 'Undo the first thing',
-              detail: 'Divide both sides by 3: x = 6.',
+              detail: 'Divide both sides by 3: x = 6. 3x means 3 times x, so divide to undo it. Three tickets cost £18, so one costs £6.',
               socratic: 'Three tickets cost £18. What is one?',
             },
             {
               label: 'Put it back',
-              detail: '3 × 6 − 7 = 18 − 7 = 11. It works.',
+              detail: '3 × 6 − 7 = 18 − 7 = 11. It works. Put your answer into the equation you started with, not a later line. Then you check every step at once.',
               socratic: 'How can you be sure that 6 is right?',
             },
           ],
@@ -816,25 +824,33 @@ const CONCEPTS: Concept[] = [
         statement: 'If x is on both sides, first take the smaller amount of x away from both sides. Then carry on as before.',
         workedExample: {
           problem: 'Gym A costs £4 to join and £5 a visit. Gym B costs £19 to join and £2 a visit. After how many visits have you paid the same? Solve 5x + 4 = 2x + 19.',
+          picture: {
+            caption: 'What you have paid at each gym. Gym A starts lower and climbs faster. They meet after 5 visits.',
+            kind: 'graph',
+            x: [0, 8, 1],
+            y: [0, 45, 10],
+            lines: [{ m: 5, c: 4, label: 'Gym A: 5x + 4' }, { m: 2, c: 19, label: 'Gym B: 2x + 19' }],
+            points: [{ x: 5, y: 29, label: '5 visits, £29' }],
+          },
           subgoals: [
             {
               label: 'Get x on one side',
-              detail: 'Take 2x from both sides: 3x + 4 = 19.',
+              detail: 'Take 2x from both sides: 3x + 4 = 19. You cannot undo anything while x is on both sides. Taking away the smaller amount, 2x, leaves a positive number of x.',
               socratic: 'Both sides have at least two lots of x. What happens if you take those away?',
             },
             {
               label: 'Undo the 4',
-              detail: 'Take 4 from both sides: 3x = 15.',
+              detail: 'Take 4 from both sides: 3x = 15. Now it looks like the simpler kind of equation. The 4 was added last, so take it off first.',
               socratic: 'What was the last thing done to 3x?',
             },
             {
               label: 'Undo the 3',
-              detail: 'x = 5.',
+              detail: 'x = 5. 3x = 15, so divide both sides by 3. Each visit to gym A costs £3 more than at gym B, and it takes 5 visits to use up the £15 you saved on joining.',
               socratic: 'Three lots of x make 15. What is one?',
             },
             {
               label: 'Put it back into both sides',
-              detail: '5 × 5 + 4 = 29 and 2 × 5 + 19 = 29.',
+              detail: '5 × 5 + 4 = 29 and 2 × 5 + 19 = 29. Work out each side separately. If they come out different, a step went wrong, and you know before anyone else does.',
               socratic: 'What does each gym cost after that many visits?',
             },
           ],
@@ -853,22 +869,22 @@ const CONCEPTS: Concept[] = [
           subgoals: [
             {
               label: 'Clear the bottoms',
-              detail: 'Multiply both sides by x − 2: x = 2.',
+              detail: 'Multiply both sides by x − 2: x = 2. On the left, x/(x − 2) times x − 2 is x. On the right, 2/(x − 2) times x − 2 is 2. The bottoms are gone, which is why you do this.',
               socratic: 'What could you multiply by to get rid of x − 2 on both sides?',
             },
             {
               label: 'Test it',
-              detail: 'If x is 2, then x − 2 is 0, and you cannot divide by 0. So 2 does not work.',
+              detail: 'If x is 2, then x − 2 is 0, and you cannot divide by 0. So 2 does not work. Go back to the equation you started with. With x = 2, both sides say "something divided by 0", and that is not a number.',
               socratic: 'Put 2 back into the first equation. What is x − 2?',
             },
             {
               label: 'Draw the conclusion',
-              detail: '2 was the only possibility, so there is no answer.',
+              detail: '2 was the only possibility, so there is no answer. The steps showed that if there is an answer, it has to be 2. They never promised that 2 works.',
               socratic: 'If the only number you found does not work, what does that tell you?',
             },
             {
               label: 'See where it came from',
-              detail: 'When x is 2, you multiplied both sides by 0. That makes any two things equal, so it proves nothing.',
+              detail: 'When x is 2, you multiplied both sides by 0. That makes any two things equal, so it proves nothing. 0 × 5 = 0 × 8 is true, but 5 is not 8. So be careful whenever you multiply both sides by something that could be 0.',
               socratic: 'What were you really multiplying by when x is 2?',
             },
           ],
@@ -928,30 +944,38 @@ const CONCEPTS: Concept[] = [
         statement: 'With two unknowns you need two equations. Add or subtract them so that one letter disappears, find the other letter, and then go back for the first.',
         workedExample: {
           problem: '2 coffees and 3 cakes cost £18. 4 coffees and 1 cake cost £16. What does each cost?',
+          picture: {
+            caption: 'Each line is every pair of prices that fits one bill. Only the point where they cross fits both.',
+            kind: 'graph',
+            x: [0, 8, 1],
+            y: [0, 10, 2],
+            lines: [{ m: -0.6666666666666666, c: 6, label: '2x + 3y = 18' }, { m: -4, c: 16, label: '4x + y = 16' }],
+            points: [{ x: 3, y: 4, label: 'x = 3, y = 4' }],
+          },
           subgoals: [
             {
               label: 'Write it with letters',
-              detail: '2x + 3y = 18 and 4x + y = 16, where x is a coffee and y is a cake.',
+              detail: '2x + 3y = 18 and 4x + y = 16, where x is a coffee and y is a cake. Say what each letter stands for before you start. Here x and y are prices, in pounds, and each bill gives one equation.',
               socratic: 'If a coffee is x pounds and a cake is y pounds, what do the two bills say?',
             },
             {
               label: 'Make one letter match',
-              detail: 'Double the first: 4x + 6y = 36. Now both have 4x.',
+              detail: 'Double the first: 4x + 6y = 36. Now both have 4x. You may multiply a whole equation by any number except 0. Twice the order costs twice as much. You do it so that the coffees match.',
               socratic: 'How could you get the same number of coffees in both bills?',
             },
             {
               label: 'Subtract',
-              detail: '(4x + 6y) − (4x + y) = 36 − 16, so 5y = 20 and y = 4.',
+              detail: '(4x + 6y) − (4x + y) = 36 − 16, so 5y = 20 and y = 4. Both orders now have 4 coffees. So the difference in price, £20, comes only from the 5 extra cakes.',
               socratic: 'The two bills now have the same coffees. So what explains the difference in price?',
             },
             {
               label: 'Go back for the other',
-              detail: '4x + 4 = 16, so 4x = 12 and x = 3.',
+              detail: '4x + 4 = 16, so 4x = 12 and x = 3. Once you know one price, either equation gives you the other. Use the easier one.',
               socratic: 'You know what a cake costs. Which bill tells you the price of a coffee?',
             },
             {
               label: 'Check in the other equation',
-              detail: '2 × 3 + 3 × 4 = 6 + 12 = 18.',
+              detail: '2 × 3 + 3 × 4 = 6 + 12 = 18. You used the second equation to find x, so test the first. An answer has to fit both.',
               socratic: 'Which equation have you not used for checking yet?',
             },
           ],
@@ -967,25 +991,33 @@ const CONCEPTS: Concept[] = [
         statement: 'If one equation tells you what y is, put that in place of y in the other one. Then only x is left.',
         workedExample: {
           problem: 'Ali is 4 years older than twice Beth’s age. Their ages add to 40. How old are they?',
+          picture: {
+            caption: 'The two facts as lines. They cross where Beth is 12 and Ali is 28.',
+            kind: 'graph',
+            x: [0, 24, 4],
+            y: [0, 40, 10],
+            lines: [{ m: 2, c: 4, label: 'Ali is twice Beth plus 4: y = 2x + 4' }, { m: -1, c: 40, label: 'The ages add to 40: x + y = 40' }],
+            points: [{ x: 12, y: 28, label: 'x = 12, y = 28' }],
+          },
           subgoals: [
             {
               label: 'Write it with letters',
-              detail: 'If Beth is x and Ali is y, then y = 2x + 4 and x + y = 40.',
+              detail: 'If Beth is x and Ali is y, then y = 2x + 4 and x + y = 40. Use x for the age you know least about, and describe the other with it. "4 years older than twice" means double it, and then add 4.',
               socratic: 'Call Beth’s age x and Ali’s y. What do the two sentences say?',
             },
             {
               label: 'Put one into the other',
-              detail: 'In x + y = 40, write 2x + 4 in place of y: x + 2x + 4 = 40.',
+              detail: 'In x + y = 40, write 2x + 4 in place of y: x + 2x + 4 = 40. y and 2x + 4 are the same number. So you can always write one where you see the other. Now there is only one letter.',
               socratic: 'You know that y is the same as 2x + 4. Where can you use that?',
             },
             {
               label: 'Solve for x',
-              detail: '3x + 4 = 40, so 3x = 36 and x = 12.',
+              detail: '3x + 4 = 40, so 3x = 36 and x = 12. x + 2x is 3x. From here it is an ordinary equation in one letter.',
               socratic: 'How many lots of x are there now?',
             },
             {
               label: 'Go back for y',
-              detail: 'y = 2 × 12 + 4 = 28. Check: 12 + 28 = 40.',
+              detail: 'y = 2 × 12 + 4 = 28. Check: 12 + 28 = 40. You were asked for both ages, so do not stop at x. Then check with the fact you have not just used: the ages add to 40.',
               socratic: 'Beth is 12. How old is Ali?',
             },
           ],
@@ -1001,30 +1033,40 @@ const CONCEPTS: Concept[] = [
         statement: 'Sometimes both letters disappear. If what is left is false, such as 14 = 11, there is no answer. If it is true, such as 14 = 14, there are endless answers.',
         workedExample: {
           problem: 'Start with 2x + 3y = 7. What happens if the second equation is (a) 4x + 6y = 11, or (b) 4x + 6y = 14?',
+          picture: {
+            caption: 'Case (a): the lines are parallel and never meet. In case (b) the second line would lie exactly on the first.',
+            kind: 'graph',
+            x: [0, 4, 1],
+            y: [0, 3, 1],
+            lines: [
+              { m: -0.6666666666666666, c: 2.3333333333333335, label: '2x + 3y = 7' },
+              { m: -0.6666666666666666, c: 1.8333333333333333, label: '4x + 6y = 11' },
+            ],
+          },
           subgoals: [
             {
               label: 'Double the first equation',
-              detail: '4x + 6y = 14.',
+              detail: '4x + 6y = 14. Try to make the left sides match, as you would to remove a letter. Here both letters match at once.',
               socratic: 'How can you make the left sides match?',
             },
             {
               label: 'Compare with (a)',
-              detail: '4x + 6y cannot be 14 and 11 at the same time. No pair of numbers works.',
+              detail: '4x + 6y cannot be 14 and 11 at the same time. No pair of numbers works. If you subtract the two equations, you get 0 = 3. That is never true, whatever x and y are. So no x and y can fit both.',
               socratic: 'The left sides are the same. What does that say about the right sides?',
             },
             {
               label: 'Compare with (b)',
-              detail: 'This is the same equation again. It tells you nothing new, so every pair that fits the first one fits both.',
+              detail: 'This is the same equation again. It tells you nothing new, so every pair that fits the first one fits both. If you subtract them, you get 0 = 0. That is true, but it tells you nothing. Two equations that say the same thing are really only one.',
               socratic: 'What does the second equation tell you that the first did not?',
             },
             {
               label: 'Find some of the pairs',
-              detail: 'Choose y, and x follows. y = 1 gives x = 2, and y = 3 gives x = −1.',
+              detail: 'Choose y, and x follows. y = 1 gives x = 2, and y = 3 gives x = −1. Put y = 1 in: 2x + 3 = 7, so x = 2. Any other y works in the same way, so there is no end to the list.',
               socratic: 'If y is 1, what must x be? And if y is 3?',
             },
             {
               label: 'Picture it',
-              detail: 'Each equation is a straight line. In (a) the lines never meet, and in (b) they are the same line.',
+              detail: 'Each equation is a straight line. In (a) the lines never meet, and in (b) they are the same line. A pair that fits an equation is a point on its line. So a pair that fits both is a point where the lines meet.',
               socratic: 'If you drew both lines, what would you see in each case?',
             },
           ],

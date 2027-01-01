@@ -38,6 +38,8 @@ try {
   }))
   ok('the lesson has its table and what to watch for', opened)
   await p.evaluate(() => document.querySelector('details table')?.scrollIntoView({ block: 'center' })); await shot('lesson')
+  ok('and its pictures, each with words for a screen reader', await p.evaluate(() => { const all = [...document.querySelectorAll('details figure svg')]; return all.length >= 3 && all.every(s => s.getAttribute('aria-label') && s.getBoundingClientRect().height > 30) }))
+  await p.evaluate(() => document.querySelector('details figure')?.scrollIntoView({ block: 'center' })); await shot('picture')
   await p.setViewport({ width: 390, height: 844 }); await sleep(600)
   ok('it fits a phone', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); await shot('lesson-390')
 } catch (e) { ok('ran to the end', false, e.stack) } finally { await b.close() }

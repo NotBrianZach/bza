@@ -14,6 +14,7 @@ import { outline } from '@/lib/outline'
 import OutlineTree from '@/components/views/OutlineTree'
 import ViewSwitch, { useView } from '@/components/views/ViewSwitch'
 import ConceptReadings from '@/components/knowledge/ConceptReadings'
+import LessonPicture from './LessonPicture'
 import LessonTable from './LessonTable'
 
 /**
@@ -913,9 +914,10 @@ export default function ConceptGraph({
                         <summary className='cursor-pointer text-[10px] text-gray-500 hover:text-gray-300'>
                           worked example
                         </summary>
-                        <div className='mt-1 space-y-1 text-[10px] leading-snug'>
+                        <div className='mt-1 space-y-1 text-[10px] leading-snug text-gray-200'>
                           <p className='text-gray-300'>{kp.workedExample.problem}</p>
                           <LessonTable rows={kp.workedExample.table} />
+                          <LessonPicture picture={kp.workedExample.picture} />
                           {/* Subgoal labels shown, not flattened into prose.
                               The labelling IS the pedagogy here — the point of
                               a worked example in this engine is that the steps
