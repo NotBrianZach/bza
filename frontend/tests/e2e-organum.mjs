@@ -29,9 +29,9 @@ try {
   const click = (sel, text) => f.evaluate((s, t) => { const x = [...document.querySelectorAll(s)].find(e => !t || e.textContent.includes(t)); x?.click(); return !!x }, sel, text)
   await click('#demos')
   ok('Copper Current can be chosen', await click('#list button', 'Copper Current'))
-  const loaded = await until(() => f.evaluate(() => session >= 0 && !changing && tracks.every(Boolean)), 40000)
-  ok('all seven tracks are ready', !!loaded)
-  ok('and none is silent', await f.evaluate(() => tracks.every(t => t[0].some(v => Math.abs(v) > 0.001))))
+  const loaded = await until(() => f.evaluate(() => session >= 0 && !changing && total() >= 7), 40000)
+  ok('its tracks are ready', !!loaded)
+  ok('and none is silent', await f.evaluate(() => events.every((e, k) => !e.length || tracks[k]?.[0].some(v => Math.abs(v) > 0.001))))
   if (!await f.evaluate(() => running)) await click('#loop')
   const loud = await f.evaluate(async () => {
     const a = ac.createAnalyser(); master.connect(a)
@@ -41,6 +41,21 @@ try {
   })
   ok('it can be heard', loud > 0.005 && loud < 1.5, loud)
   await shot('playing')
+
+  // Every demo, one after another: each part with notes in it has to make a sound.
+  const demos = await f.evaluate(async () => {
+    const got = []
+    for (let id = 0; id < catalog.length; id++) {
+      if (id !== session) await loadPiece(id)
+      got.push({ name: titleOf(session), right: session === id, parts: events.filter(e => e.length).length, silent: events.flatMap((e, k) => e.length && !tracks[k]?.[0].some(v => Math.abs(v) > 0.001) ? [data[k][0]] : []), peak: tracks.reduce((m, t) => t ? t[0].reduce((a, v) => Math.max(a, Math.abs(v)), m) : m, 0) })
+    }
+    await loadPiece(0); return got
+  })
+  ok('all six demos load with every part sounding', demos.length === 6 && demos.every(d => d.right && d.parts >= 3 && !d.silent.length && d.peak < 1.5), demos)
+  // Each instrument alone, rendered as one note.
+  const heard = await f.evaluate(() => data.map((d, k) => [d[0], NoteModel.knobs.length === data.length && !!NoteModel.defaults && k < data.length]))
+  ok('there are thirteen instruments', heard.length === 13 && heard.every(h => h[1]), heard)
+  if (!await f.evaluate(() => running)) await click('#loop')
 
   await click('#rollBtn')
   ok('the piano roll opens', !!await until(() => f.evaluate(() => document.getElementById('studio').open && document.querySelectorAll('.note').length > 0)))
@@ -90,7 +105,7 @@ try {
     return await until(() => f.evaluate(() => !document.getElementById('arrival').open && running && { session, name: titleOf(session), notes: events.map(r => r.length), sound: tracks.some(t => t?.[0].some(v => Math.abs(v) > .001)) }), 40000)
   }
   const got = link && await open(link)
-  ok('the link opens the song, and it plays', got?.session === 3 && got.notes[0] === 2 && got.sound, got)
+  ok('the link opens the song, and it plays', got?.session > 5 && got.notes[0] === 2 && got.sound, got)
   ok('and leaves your own loop alone', await f.evaluate(() => !!home?.tracks[0]))
   const demo = await open(p.url().split('#')[0] + '#demo=odd-hours')
   ok('a demo has a link of its own', demo?.name === 'Odd Hours' && demo.session === 2, demo)

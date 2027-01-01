@@ -418,38 +418,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'decide-from-the-structure-whether-counts-multiply-or-add',
-        statement:
-          'Produce the number of ways a sequence of choices can be made, and so treat a count '
-          + 'as something built from the structure of the choices rather than read off a list. '
-          + 'Produce the count for one case of a split in which the product rule holds, having '
-          + 'identified that it fails across the whole problem — the test being whether the '
-          + 'number of options for a later choice is the same whichever earlier option was '
-          + 'taken, not whether the choices feel independent. Produce the total from the cases, '
-          + 'and so use addition only where nothing belongs to two cases at once.',
+        statement: 'Decide whether to multiply or add, and count the results of several choices.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'count-ordered-and-unordered-selections-and-know-which-divides',
-        statement:
-          'Produce the number of ORDERED selections of r objects from n as a descending product '
-          + 'of r factors, and so read it as the product rule applied to a pool that shrinks by '
-          + 'one. Produce the number of UNORDERED selections by dividing that product by the '
-          + 'orderings of a single selection, and so decide, from what the problem calls two '
-          + 'different outcomes, which of the two counts is being asked for. Produce the same '
-          + 'unordered count by choosing which objects are left OUT, and so read the symmetry of '
-          + 'the binomial coefficient as two descriptions of one choice.',
+        statement: 'Count the ways to pick things when order matters, and when it does not.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'repair-an-overlapping-count-and-audit-one-element-through-it',
-        statement:
-          'Produce the size of an overlap of two conditions when each condition is a '
-          + 'divisibility, and so identify what the pairwise terms of the correction are '
-          + 'counting. Produce the number of times a single element is counted by the whole '
-          + 'alternating expression, and so settle why the triple overlap is ADDED rather than '
-          + 'subtracted — the answer being the justification and not merely consistent with it. '
-          + 'Produce the size of a union of three overlapping sets, and so distinguish a '
-          + 'correction derived by auditing an element from a formula recalled by its shape.',
+        statement: 'Count how many are in at least one of several overlapping groups.',
         taskKinds: ['evaluate'],
       },
     ],
@@ -457,394 +436,111 @@ const CONCEPTS: Concept[] = [
       {
         id: 'multiply-choices-that-and-together-and-add-cases-that-do-not-overlap',
         conceptId: 'counting-principles',
-        statement:
-          'A count is built from the structure of the choices that make the thing being counted, '
-          + 'and two rules cover it. If the thing is made by one choice AND then another, the '
-          + 'counts MULTIPLY. If the thing is of one kind OR another and nothing is of both '
-          + 'kinds, the counts ADD. The product rule\'s condition is the one that gets dropped, '
-          + 'and it is narrower than "the choices are unrelated": the NUMBER of options for the '
-          + 'second choice has to be the same whichever option was taken first. The SET of '
-          + 'options is allowed to change and usually does — once a first digit is used, the '
-          + 'nine digits still available are a different nine depending on which it was — and '
-          + 'the rule only needs the count to hold still. When it does not hold still the rule '
-          + 'is not merely inaccurate, it is inapplicable, and the repair is to SPLIT the problem '
-          + 'into cases inside which it does hold and then add those. That is why the two rules '
-          + 'are one topic: the sum rule is what you reach for when the product rule has just '
-          + 'failed, and the cases have to be chosen so that nothing is in two of them and '
-          + 'nothing is left out of all of them.',
         position: 1,
-        /*
-         * No `automaticityTarget`. Multiplying three small numbers would time
-         * beautifully, which is the trap: the skill here is deciding WHICH rule
-         * applies and noticing when the product rule's condition has failed, and
-         * a speed reward trains the multiplication a learner can already do.
-         */
+        statement: 'If you make one choice and then another, multiply the numbers of options. If you pick from one list or another, and nothing is on both, add.',
         workedExample: {
-          problem:
-            'Count the three-digit numbers — 100 to 999 — whose three digits are all different. '
-            + 'Then count how many of those are EVEN. Do the second one by trying the product '
-            + 'rule first and saying exactly where it breaks, rather than by splitting into '
-            + 'cases from the start.',
+          problem: 'A café sells 4 sandwiches, 3 drinks and 2 cakes. (a) A meal deal is one sandwich and one drink. How many meal deals are there? (b) A snack is one drink or one cake. How many snacks are there? (c) A lunch is one sandwich and one snack. How many lunches are there?',
           subgoals: [
             {
-              label: 'Count position by position, and check the count does not depend on the choice',
-              detail:
-                'Three choices, made left to right. The first digit cannot be 0, so there are 9 '
-                + 'options. The second may be anything except the first digit: 10 digits less the '
-                + '1 used, so 9 options. The third may be anything except the two used: 8 '
-                + 'options. The product rule applies because at each step the NUMBER of options '
-                + 'is the same whichever earlier digits were chosen — if the first digit was 7 '
-                + 'the second may be any of {0,1,2,3,4,5,6,8,9} and if it was 3 the second may be '
-                + 'any of {0,1,2,4,5,6,7,8,9}, two different sets of the same size 9. So '
-                + '9 × 9 × 8 = 648.',
-              socratic:
-                'You are choosing three digits in order and the second one must avoid the first. '
-                + 'Pick two different values for the first digit and write out what the second '
-                + 'digit may be in each case. What is different about those two lists, and what '
-                + 'is the same — and which of those two things does multiplying require?',
+              label: 'A sandwich and a drink: multiply',
+              detail: 'Each of the 4 sandwiches can go with any of the 3 drinks. That is 3 + 3 + 3 + 3, or 4 × 3 = 12 meal deals.',
+              socratic: 'Pick one sandwich. How many meal deals can you make with it? And how many sandwiches could you have started with?',
             },
             {
-              label: 'Try the product rule on the even count and get a definite number',
-              detail:
-                'Being even is a condition on the LAST digit, so count that one first: it must be '
-                + 'one of 0, 2, 4, 6, 8, which is 5 options. Then the first digit avoids 0 and '
-                + 'avoids the last digit, which looks like 10 − 2 = 8 options, and the middle '
-                + 'digit avoids the other two, which looks like 8. That gives 5 × 8 × 8 = 320. '
-                + 'The number is worth producing rather than skipping, because the next subgoal '
-                + 'is about why it is wrong, and a wrong count you have not computed is easy to '
-                + 'believe you would never have made.',
-              socratic:
-                'The last digit carries the condition, so count it first. How many options does '
-                + 'it have, and then how many do you get for the first digit if you say it must '
-                + 'avoid 0 and avoid the last digit?',
+              label: 'A drink or a cake: add',
+              detail: 'You take one thing from the two lists together, so there are 3 + 2 = 5 snacks.',
+              socratic: 'If you may take only one item, a drink or a cake, how many items are you choosing from?',
             },
             {
-              label: 'Find the choice whose option count moved, which is where the rule breaks',
-              detail:
-                'Test the condition instead of assuming it. If the last digit is 2, the first '
-                + 'digit must avoid 0 and avoid 2, leaving {1,3,4,5,6,7,8,9}: 8 options. If the '
-                + 'last digit is 0, the first digit must avoid 0 and avoid 0 — the same digit '
-                + 'twice — leaving {1,...,9}: 9 options. The count MOVED, from 8 to 9, so the '
-                + 'product rule does not apply to this problem as posed. Notice what went wrong: '
-                + 'the exclusions overlapped in one case and not the others, and the single '
-                + 'number 8 cannot describe both.',
-              socratic:
-                'Work out how many first digits are available when the last digit is 2, and then '
-                + 'when the last digit is 0. Why are those two answers different, and what does '
-                + 'that tell you about the 8 you used a moment ago?',
+              label: 'Check that nothing is on both lists',
+              detail: 'No item is both a drink and a cake, so nothing has been counted twice. If something were on both lists, 3 + 2 would be too many.',
+              socratic: 'When would 3 + 2 give too many snacks?',
             },
             {
-              label: 'Split on exactly the thing that moved, so each case has one option count',
-              detail:
-                'The split has to be on whether the last digit is 0, because that is the only '
-                + 'thing the first digit\'s count depended on. Case A, last digit 0: the first '
-                + 'digit is any of 1 to 9, so 9 options, and the middle digit avoids the first '
-                + 'and avoids 0, so 8. That is 9 × 8 = 72. Case B, last digit one of 2, 4, 6, 8: '
-                + '4 options for it, the first digit avoids 0 and the last digit — two different '
-                + 'digits — so 8 options, and the middle avoids both of those, so 8. That is '
-                + '4 × 8 × 8 = 256. Inside each case every option count holds still, so the '
-                + 'product rule applies to each.',
-              socratic:
-                'You have found that the first digit\'s count is 9 in one situation and 8 in the '
-                + 'others. What should the two cases be, and how do you check that the product '
-                + 'rule is safe inside each one before you use it?',
-            },
-            {
-              label: 'Add the cases, having checked nothing is in both and nothing is outside',
-              detail:
-                '72 + 256 = 328. The addition is licensed because a number\'s last digit is '
-                + 'either 0 or one of 2, 4, 6, 8 and never both, so no number was counted in both '
-                + 'cases; and every even three-digit number with distinct digits ends in one of '
-                + 'those five digits, so none was left out of both. Compare with the product '
-                + 'rule\'s 320: the gap is 8, and it is accounted for exactly — Case A really has '
-                + '9 × 8 = 72 and the product rule had allowed it 8 × 8 = 64. The error was one '
-                + 'option in one case, which is the size of mistake that does not announce '
-                + 'itself.',
-              socratic:
-                'You have 72 and 256. Before adding them, what two things do you have to be sure '
-                + 'of about the cases? And once you have the total, what is its difference from '
-                + 'the 320 the product rule gave, and which case does that difference come from?',
+              label: 'Put the two together',
+              detail: 'A lunch is a sandwich and a snack, so multiply: 4 × 5 = 20.',
+              socratic: 'A lunch is a sandwich and then a snack. You know how many of each there are. What do you do with the two numbers?',
             },
           ],
-          answer:
-            'Three-digit numbers with all digits different: 9 × 9 × 8 = 648. Even ones: the '
-            + 'product rule does not apply, because the first digit has 9 options when the last '
-            + 'digit is 0 and 8 options when it is 2, 4, 6 or 8 — so the single count the rule '
-            + 'needs does not exist. Splitting on exactly that: last digit 0 gives 9 × 8 = 72, '
-            + 'and last digit in {2, 4, 6, 8} gives 4 × 8 × 8 = 256. The cases are disjoint and '
-            + 'cover everything, so the total is 72 + 256 = 328. The product rule\'s 320 is short '
-            + 'by 8, which is exactly Case A\'s 72 against the 64 it had been allowed.',
+          answer: '12 meal deals, 5 snacks and 20 lunches.',
         },
+        watchOut: 'The number of options can change as you go. How many two-digit numbers have two different digits? The first digit cannot be 0, so it has 9 options. The second can be 0 but cannot repeat the first, so it also has 9. That makes 9 × 9 = 81.',
       },
       {
         id: 'ordered-selections-are-a-descending-product-and-unordered-ones-divide-by-the-orderings',
         conceptId: 'counting-principles',
-        statement:
-          'When you select r objects from n, everything depends on whether two selections that '
-          + 'take the SAME objects in a different order are one outcome or two. If order is '
-          + 'information, it is the product rule with a shrinking pool: n choices, then n − 1, '
-          + 'then n − 2, down to n − r + 1 — a DESCENDING PRODUCT of r factors. If order is not '
-          + 'information, that same product has counted each selection once for every way of '
-          + 'arranging the r objects it chose, and there are r! such ways, so divide by r!. The '
-          + 'division is the only new idea in this point; the multiplication is the previous '
-          + 'point. And the division is exact rather than approximately right because the '
-          + 'overcount is the SAME for every selection — every group of r objects has exactly r! '
-          + 'orderings, not "about" r! — which is the condition, and a count whose groups were '
-          + 'overcounted by differing amounts could not be repaired by one division at all. The '
-          + 'unordered count is written C(n, r) and is the BINOMIAL COEFFICIENT: it is the entry '
-          + '`binomial-theorem` reaches by adding adjacent entries of the row above, and this is '
-          + 'where the reason that entry counts subsets lives.',
         position: 2,
+        statement: 'When order matters, multiply a shrinking number of options, such as 6 × 5 × 4. When order does not matter, divide that by the number of ways to shuffle the things you picked.',
         workedExample: {
-          problem:
-            'A club has 9 members. Count the ways to fill three distinct offices — president, '
-            + 'secretary, treasurer — with three different members. Then count the ways to choose '
-            + 'a committee of 3 members with no offices. Then check the second answer twice: '
-            + 'against row 9 of Pascal\'s triangle, and by counting which members are left OUT '
-            + 'instead of which are in.',
+          problem: 'Six runners are in a race. (a) In how many ways can gold, silver and bronze be won? (b) The first three all go through to the final. How many different groups of three could go through?',
           subgoals: [
             {
-              label: 'Count the offices with the pool shrinking, which is the product rule again',
-              detail:
-                'Three choices in order: 9 members for president, then 8 remaining for '
-                + 'secretary, then 7 for treasurer. The option count holds still at each step '
-                + 'whoever was picked earlier — after any president there are exactly 8 people '
-                + 'left — so the product rule applies: 9 × 8 × 7 = 504. Order is information '
-                + 'here, and that is a fact about the PROBLEM rather than about the arithmetic: '
-                + 'Ann as president with Bob as secretary is a different outcome from Bob as '
-                + 'president with Ann as secretary, because the two of them hold different jobs.',
-              socratic:
-                'You are filling three different offices from 9 people. How many options does '
-                + 'each office have in turn, and what makes "Ann president, Bob secretary" a '
-                + 'different outcome from "Bob president, Ann secretary"?',
+              label: 'Give out the medals one at a time',
+              detail: 'Any of 6 can win gold. That leaves 5 for silver and 4 for bronze: 6 × 5 × 4 = 120.',
+              socratic: 'How many runners could win gold? Once that is settled, how many are left for silver?',
             },
             {
-              label: 'Ask whether order is information, which is the only question that matters',
-              detail:
-                'For the committee it is not. A committee of Ann, Bob and Cleo is the same '
-                + 'committee however it was written down or in whatever sequence the three were '
-                + 'picked — there is no job to tell them apart. So the 504 is not the answer: it '
-                + 'is an answer to a different question, and the two questions differ in nothing '
-                + 'except whether the selected objects carry labels. This is the whole content of '
-                + 'the point, and it is a reading of the problem rather than a step of '
-                + 'calculation.',
-              socratic:
-                'A committee of Ann, Bob and Cleo has been chosen. Did the order they were picked '
-                + 'in change anything about the committee — and how does your answer change which '
-                + 'of the two counts you want?',
+              label: 'Ask whether order still matters',
+              detail: 'For the final it does not. Ana, Ben, Cal is the same group as Cal, Ana, Ben, but the list of 120 has both.',
+              socratic: 'Swap the gold and bronze winners. Is it a different medal result? Is it a different group going to the final?',
             },
             {
-              label: 'Count how many times one committee was counted, and check it is the same for all',
-              detail:
-                'Take the committee {Ann, Bob, Cleo} and ask how many of the 504 office-fillings '
-                + 'used exactly those three people. That is the number of ways to arrange three '
-                + 'particular people in three particular offices: 3 × 2 × 1 = 3! = 6. Now the '
-                + 'part the division depends on: this 6 is the same for EVERY committee of three. '
-                + 'Any three people can be put in the three offices in 6 ways — the count never '
-                + 'mentioned which three they were. So the 504 is 6 copies of each committee, '
-                + 'uniformly.',
-              socratic:
-                'How many of the 504 office-fillings use exactly Ann, Bob and Cleo? Now answer '
-                + 'the same question for three different members — and why does it matter that '
-                + 'the two answers agree?',
+              label: 'Count how often each group is repeated',
+              detail: 'Three people can be put in order in 3 × 2 × 1 = 6 ways, so every group appears 6 times in the 120.',
+              socratic: 'Take one group: Ana, Ben and Cal. In how many different orders do those same three appear in the medal list?',
             },
             {
-              label: 'Divide, because every committee was overcounted by the same factor',
-              detail:
-                '504 ÷ 6 = 84. The division is exact and that is a consequence rather than a '
-                + 'convenience: if different committees had been counted different numbers of '
-                + 'times there would be no single number to divide by, and the repair would have '
-                + 'to be a case split like the one in the first point. The condition "the '
-                + 'overcount is the same for every selection" is doing the same job here that '
-                + '"the option count is the same whichever was chosen first" did there — both are '
-                + 'the hypothesis a one-line rule needs, and both are worth checking rather than '
-                + 'assuming.',
-              socratic:
-                'The 504 counts each committee 6 times and you want each counted once. What do '
-                + 'you do to 504 — and what would have gone wrong if some committees had been '
-                + 'counted 6 times and others 4?',
+              label: 'Divide',
+              detail: '120 / 6 = 20 groups. This is called "6 choose 3" and written C(6, 3).',
+              socratic: 'If the list has 120 entries and every group is in it 6 times, how many groups are there?',
             },
             {
-              label: 'Check against the Pascal row, which is where the two concepts meet',
-              detail:
-                'Row 9 of the triangle, built by `binomial-theorem` from adding adjacent entries '
-                + 'of row 8, reads 1, 9, 36, 84, 126, 126, 84, 36, 9, 1. Counting from the start '
-                + 'at 0, entry 3 is 84 — the answer. So the binomial coefficient is not merely '
-                + 'equal to a committee count by coincidence: C(9, 3) IS the number of 3-member '
-                + 'subsets of a 9-member set, and that is the counting argument the other concept '
-                + 'said was missing from it. One more check in the same place: the whole row sums '
-                + 'to 1 + 9 + 36 + 84 + 126 + 126 + 84 + 36 + 9 + 1 = 512 = 2⁹, which is the '
-                + 'number of subsets `sets` gets from each of the 9 members being independently '
-                + 'in or out. Counting the subsets by size and adding, or ignoring size '
-                + 'altogether, reach the same number.',
-              socratic:
-                'Row 9 of Pascal\'s triangle is 1, 9, 36, 84, 126, 126, 84, 36, 9, 1. Find your '
-                + '84 in it, and then add the whole row up. Where have you seen that total '
-                + 'before, and what were the 9 things being decided when you did?',
-            },
-            {
-              label: 'Count the members left out instead, and read the symmetry off the answer',
-              detail:
-                'Choosing 3 members to be on the committee is the same act as choosing 6 members '
-                + 'NOT to be — each choice determines the other, so the two counts must agree. '
-                + 'Counting the 6 left out directly: 9 × 8 × 7 × 6 × 5 × 4 = 60480 ordered '
-                + 'selections, divided by 6! = 720 orderings of each group of six, is '
-                + '60480 ÷ 720 = 84. The same 84, which is the symmetry C(9, 3) = C(9, 6) that '
-                + 'makes row 9 read the same forwards and backwards. The agreement is not a '
-                + 'coincidence to be remembered but the two halves of one decision, and it is '
-                + 'also the cheaper route in practice: C(9, 6) through the longer product is six '
-                + 'factors where C(9, 3) is three, so the symmetry is worth using in the '
-                + 'direction that shortens the work.',
-              socratic:
-                'Every committee of 3 leaves exactly 6 members off it. Why does that mean the '
-                + 'number of committees of 3 and the number of ways to pick 6 to exclude have to '
-                + 'be equal — and which of the two descending products would you rather compute?',
+              label: 'Use the shortcut for big groups',
+              detail: 'Choosing who goes also chooses who stays. So choosing 4 of the 6 is the same count as choosing 2 to leave out: (6 × 5) / 2 = 15.',
+              socratic: 'Suppose 4 of the 6 went through. Would it be easier to count the ones who go, or the ones who stay?',
             },
           ],
-          answer:
-            'Offices: 9 × 8 × 7 = 504, because order is information when the three posts are '
-            + 'different. Committee: each committee of 3 accounts for 3! = 6 of those 504, the '
-            + 'same 6 for every committee, so 504 ÷ 6 = 84. Checks: row 9 of Pascal\'s triangle '
-            + 'is 1, 9, 36, 84, 126, 126, 84, 36, 9, 1 and its entry 3 is 84, so C(9, 3) is the '
-            + 'number of 3-member subsets of a 9-member set; the row sums to 512 = 2⁹, agreeing '
-            + 'with each member being independently in or out. Counting the 6 excluded instead '
-            + 'gives 9 × 8 × 7 × 6 × 5 × 4 = 60480 divided by 6! = 720, which is 84 again — the '
-            + 'symmetry C(9, 3) = C(9, 6), because naming who is in names who is out.',
+          answer: '120 ways to win the medals, and 20 groups for the final.',
         },
+        watchOut: 'Ask yourself: if I swap two of the things I picked, is that a different result? For medals, yes. For a team, no.',
       },
       {
         id: 'three-overlapping-sets-need-the-triple-added-back-after-the-pairs-remove-it-entirely',
         conceptId: 'counting-principles',
-        statement:
-          'The sum rule needs the cases to be disjoint, and when they are not, adding the sizes '
-          + 'counts the shared elements more than once. With TWO sets the repair is one '
-          + 'subtraction, which `sets` establishes. With THREE the first repair overshoots, and '
-          + 'that is the whole content of this point. Add |A| + |B| + |C| and an element in '
-          + 'exactly two of the sets has been counted twice, while an element in all three has '
-          + 'been counted three times. Subtract the three pairwise overlaps: the element in '
-          + 'exactly two sits in exactly ONE of those overlaps, so it loses one count and is now '
-          + 'right; the element in all three sits in ALL THREE overlaps, so it loses three counts '
-          + 'and is now counted zero times. It is in the union and it has been counted out of it. '
-          + 'So the triple overlap goes back, once: |A ∪ B ∪ C| = |A| + |B| + |C| − |A ∩ B| − '
-          + '|A ∩ C| − |B ∩ C| + |A ∩ B ∩ C|. The way to read that expression is as an AUDIT of '
-          + 'one element at a time. There are only three kinds of element in the union — in '
-          + 'exactly one set, in exactly two, in all three — and the expression is correct '
-          + 'exactly because each kind ends up counted once. Recalled as a pattern of '
-          + 'alternating signs it is a formula to get wrong; derived by auditing the three kinds '
-          + 'it is a thing you can rebuild.',
         position: 3,
+        statement: 'If groups overlap, adding their sizes counts some people twice, so subtract the overlaps. With three groups, then add back anyone who is in all three.',
         workedExample: {
-          problem:
-            'Of the whole numbers from 1 to 60, how many are divisible by 2, by 3 or by 5 — at '
-            + 'least one of the three? Build the answer by adding the three counts, repairing it, '
-            + 'and auditing one number of each kind through the arithmetic. Then check the total '
-            + 'a second way by counting what is left out.',
+          problem: 'In a class, 12 pupils play football, 10 play tennis and 8 swim. 4 do football and tennis, 3 do football and swimming, 2 do tennis and swimming. 1 of them does all three. How many pupils do at least one of these?',
           subgoals: [
             {
-              label: 'Count each condition on its own, and notice the sum is already impossible',
-              detail:
-                'Among 1 to 60 there are 60 ÷ 2 = 30 multiples of 2, 60 ÷ 3 = 20 multiples of 3, '
-                + 'and 60 ÷ 5 = 12 multiples of 5 — each division exact because 60 is a multiple '
-                + 'of all three. Adding: 30 + 20 + 12 = 62. There are only 60 numbers in the '
-                + 'range, so 62 is not merely suspect, it is impossible, and the sum rule has '
-                + 'been used where its hypothesis fails: 6 is divisible by 2 and by 3, so it '
-                + 'belongs to two of the three cases.',
-              socratic:
-                'Count the multiples of 2, of 3 and of 5 up to 60 and add the three counts. '
-                + 'Compare your total with how many numbers there are altogether. What does that '
-                + 'comparison prove on its own, before you know anything about the right answer?',
+              label: 'Add the three groups',
+              detail: '12 + 10 + 8 = 30. This counts someone who does two of them twice.',
+              socratic: 'Leo plays football and tennis. How many times is he counted in 12 + 10 + 8?',
             },
             {
-              label: 'Subtract the pairwise overlaps, each of which is a divisibility too',
-              detail:
-                'A number divisible by both 2 and 3 is divisible by 6 — by the lcm, not the '
-                + 'product in general, though here 2 and 3 are coprime so they agree. So the '
-                + 'overlaps are the multiples of 6, of 10 and of 15: 60 ÷ 6 = 10, 60 ÷ 10 = 6, '
-                + '60 ÷ 15 = 4, totalling 20. That gives 62 − 20 = 42. This is the two-set repair '
-                + 'applied three times, and the question the next subgoal asks is whether '
-                + 'applying it three times was the right thing to do.',
-              socratic:
-                'A number divisible by both 2 and 3 — what single condition is that? Once you '
-                + 'have written all three pairwise conditions the same way and counted each up '
-                + 'to 60, what comes off your 62?',
+              label: 'Subtract the pairs',
+              detail: 'Take off each overlap once: 4 + 3 + 2 = 9, and 30 − 9 = 21.',
+              socratic: 'To count Leo once and not twice, what has to come off?',
             },
             {
-              label: 'Audit a number in all three sets, and find it has been counted out entirely',
-              detail:
-                'Follow 30. It is divisible by 2, 3 and 5, so the three singles counted it three '
-                + 'times. It is also divisible by 6, by 10 AND by 15, so all three pairwise '
-                + 'subtractions removed it: three times counted, three times removed, net ZERO. '
-                + 'And 30 is certainly in the union — it is divisible by 2. So 42 is wrong, and '
-                + 'wrong in a specific and findable way rather than approximately: every number '
-                + 'divisible by all three has been counted zero times.',
-              socratic:
-                'Track the number 30 through what you have done. How many of the three single '
-                + 'counts included it, how many of the three subtractions removed it, and so how '
-                + 'many times is it counted in your 42? Is it in the union?',
+              label: 'Look at the pupil who does all three',
+              detail: 'That pupil was added 3 times and is in all three overlaps, so they were taken off 3 times. Right now they are not counted at all.',
+              socratic: 'One pupil does all three. They were added three times. How many of the three overlaps are they in, and so how many times were they taken off?',
             },
             {
-              label: 'Add the triple overlap back exactly once, and say why once is right',
-              detail:
-                'The numbers divisible by 2, 3 and 5 are the multiples of 30: 60 ÷ 30 = 2 of '
-                + 'them, namely 30 and 60. Adding them back gives 42 + 2 = 44. Once is right '
-                + 'because each such number is currently counted 0 times and needs to be counted '
-                + '1 time, so each needs exactly one more — and the count of such numbers is '
-                + 'exactly the size of the triple overlap. The sign alternates not as a pattern '
-                + 'to remember but because each round of repair is applied to what the previous '
-                + 'round left.',
-              socratic:
-                'The numbers divisible by all three are counted 0 times and should be counted '
-                + 'once. How many such numbers are there up to 60, and so what exactly do you add '
-                + 'to 42?',
+              label: 'Add them back',
+              detail: '21 + 1 = 22.',
+              socratic: 'That pupil is now counted zero times. How do you put it right?',
             },
             {
-              label: 'Audit the other two kinds, which is what makes the answer an argument',
-              detail:
-                'Two kinds are left and both must come out at 1. Take 4: divisible by 2 only, so '
-                + 'counted once by the singles, removed by none of the pairwise terms — it is not '
-                + 'a multiple of 6, 10 or 15 — and not in the triple. Net 1. Take 6: divisible by '
-                + '2 and 3 and not 5, so counted twice by the singles, removed once as a multiple '
-                + 'of 6 and not by the other two, and not in the triple. Net 2 − 1 = 1. With the '
-                + 'all-three case at 3 − 3 + 1 = 1, every element of the union is counted exactly '
-                + 'once, so 44 is proved rather than computed. Notice that this audit never used '
-                + 'the number 60: the three kinds are the only kinds there are, so the argument '
-                + 'holds for any three sets.',
-              socratic:
-                'Work out the net count for 4, which is in one set, and for 6, which is in two. '
-                + 'With 30 already done, how many kinds of element in the union are left to '
-                + 'check — and once all of them come out at 1, what have you established?',
-            },
-            {
-              label: 'Check the total by counting what was left out instead',
-              detail:
-                'If 44 of the 60 are divisible by at least one of 2, 3, 5, then 60 − 44 = 16 are '
-                + 'divisible by none. Count those directly to check: in any block of 30 '
-                + 'consecutive numbers the ones sharing no factor with 30 are 1, 7, 11, 13, 17, '
-                + '19, 23, 29 — eight of them — and 60 is two such blocks, so 16. The two routes '
-                + 'agree. This is a genuine second computation rather than the first one '
-                + 'rearranged, which is what makes it worth doing: it never adds or subtracts an '
-                + 'overlap, so an error in the alternating expression could not have survived '
-                + 'into it.',
-              socratic:
-                'Your answer says 44 numbers are divisible by at least one of 2, 3, 5. How many '
-                + 'are divisible by none? Now count those directly by listing which of the first '
-                + '30 qualify — and why is that a real check rather than the same sum written '
-                + 'differently?',
+              label: 'Check with each kind of pupil',
+              detail: 'Football only 6, tennis only 5, swimming only 4, exactly two of them 3 + 2 + 1, all three 1. That adds to 22.',
+              socratic: 'Split the pupils into kinds that do not overlap, such as football only. What do the kinds add to?',
             },
           ],
-          answer:
-            'Singles: 30 multiples of 2, 20 of 3, 12 of 5, adding to 62 — impossible among 60 '
-            + 'numbers, so the cases overlap. Pairs: 10 multiples of 6, 6 of 10, 4 of 15, so '
-            + '62 − 20 = 42. But 30 is divisible by all three, counted 3 times by the singles and '
-            + 'removed 3 times by the pairs, so it is counted 0 times and 42 is wrong. The '
-            + 'multiples of 30 up to 60 are 30 and 60, so add 2: the answer is '
-            + '30 + 20 + 12 − 10 − 6 − 4 + 2 = 44. The audit completes it — 4 is in one set and '
-            + 'nets 1, 6 is in two and nets 2 − 1 = 1, 30 is in three and nets 3 − 3 + 1 = 1 — so '
-            + 'every element of the union is counted exactly once. Checking the other way, '
-            + '60 − 44 = 16 should be divisible by none, and the numbers coprime to 30 in each '
-            + 'block of 30 are 1, 7, 11, 13, 17, 19, 23, 29, which is 8 per block and 16 across '
-            + 'two blocks. The two routes agree.',
+          answer: '22 pupils.',
         },
+        watchOut: '"4 do football and tennis" includes the one who does all three. If it said "only football and tennis", you would have to work with different numbers.',
       },
     ],
   },

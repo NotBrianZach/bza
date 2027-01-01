@@ -14,6 +14,7 @@ import { outline } from '@/lib/outline'
 import OutlineTree from '@/components/views/OutlineTree'
 import ViewSwitch, { useView } from '@/components/views/ViewSwitch'
 import ConceptReadings from '@/components/knowledge/ConceptReadings'
+import LessonTable from './LessonTable'
 
 /**
  * The concept graph, drawn as a graph.
@@ -914,6 +915,7 @@ export default function ConceptGraph({
                         </summary>
                         <div className='mt-1 space-y-1 text-[10px] leading-snug'>
                           <p className='text-gray-300'>{kp.workedExample.problem}</p>
+                          <LessonTable rows={kp.workedExample.table} />
                           {/* Subgoal labels shown, not flattened into prose.
                               The labelling IS the pedagogy here — the point of
                               a worked example in this engine is that the steps
@@ -929,6 +931,7 @@ export default function ConceptGraph({
                           <p className='text-emerald-200/80'>
                             <span className='text-gray-500'>answer: </span>{kp.workedExample.answer}
                           </p>
+                          {kp.watchOut && <p className='text-amber-200'><strong className='font-medium'>Watch out.</strong> {kp.watchOut}</p>}
                         </div>
                       </details>
                     </li>

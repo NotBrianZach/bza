@@ -38,7 +38,9 @@ export interface PracticeTaskView {
   knowledgePointId: string
   kind: string
   prompt: string
+  /** Empty for a word problem. */
   given: string
+  hint?: string | null
   form: NamedForm | null
   variables: { name: string; assumptions?: Record<string, boolean> }[]
   /** `evaluate` only: the inputs to substitute. Null on every other kind. */
@@ -255,9 +257,9 @@ export default function PracticePanel({
         {/* Shown, not stated: `forDisplay` turns the authored `*` into the
             middle dot the prose above already uses. The string the verifier
             parses is untouched — see lib/concepts/notation.ts. */}
-        <pre className='mt-3 overflow-x-auto rounded bg-gray-950 px-3 py-2 font-mono text-sm text-emerald-300'>
+        {task.given && <pre className='mt-3 overflow-x-auto rounded bg-gray-950 px-3 py-2 font-mono text-sm text-emerald-300'>
           {forDisplay(task.given)}
-        </pre>
+        </pre>}
 
         {task.domainConditions.length > 0 && (
           <p className='mt-2 text-[11px] text-gray-500'>
@@ -275,12 +277,12 @@ export default function PracticePanel({
             at {Object.entries(task.at).map(([name, value]) => `${name} = ${value}`).join(', ')}
           </p>
         )}
-        <p className='mt-1 text-[11px] text-gray-600'>
+        {task.variables.length > 0 && <p className='mt-1 text-[11px] text-gray-600'>
           Variables: {task.variables.map(v => {
             const flags = Object.entries(v.assumptions ?? {}).filter(([, on]) => on).map(([k]) => k)
             return flags.length > 0 ? `${v.name} (${flags.join(', ')})` : v.name
           }).join(', ')}
-        </p>
+        </p>}
 
         <label className='mt-3 block'>
           <span className='sr-only'>Your answer</span>
@@ -289,7 +291,7 @@ export default function PracticePanel({
             onChange={e => setAnswer(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') submit() }}
             disabled={busy}
-            placeholder={task.at && Object.keys(task.at).length > 0 ? 'One value, e.g. 3/4' : 'Type your answer, e.g. 1/(x + 3) + 2/(x - 5)'}
+            placeholder={!task.given ? 'A number, e.g. 12 or 3/4' : task.at && Object.keys(task.at).length > 0 ? 'One value, e.g. 3/4' : 'Type your answer, e.g. 1/(x + 3) + 2/(x - 5)'}
             className='w-full rounded border border-gray-700 bg-gray-950 px-3 py-2 font-mono text-sm text-gray-100 placeholder:text-gray-600 focus:border-emerald-700 focus:outline-none disabled:opacity-60'
           />
         </label>
@@ -337,7 +339,8 @@ export default function PracticePanel({
             {task.form === 'factored' && <>Find the pair that multiplies to a·c and adds to b.</>}
             {task.form === 'expanded' && <>Every term of the first bracket against every term of the second.</>}
             {task.form === 'single_fraction' && <>Find a denominator both divide, then add the numerators only.</>}
-            {task.kind === 'evaluate' && (
+            {task.hint}
+            {task.kind === 'evaluate' && !task.hint && (
               <>Substitute each stated input and compute exactly. A fraction is a fine answer —
               <code> 2/3</code> and <code>0.666…</code> are not the same, and only the exact one
               is right.</>

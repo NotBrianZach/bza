@@ -6,6 +6,7 @@ import {
   allPrerequisitesOf, candidates, conceptById, dependentsOf, encompassedBy, interferenceReason,
   interferesWith, ontologyProblems, prerequisitesOf, promotionRate, teachingOrder,
 } from '@/lib/concepts/registry'
+import LessonTable from './LessonTable'
 import type { ConceptOntology } from '@/lib/concepts/types'
 
 /**
@@ -272,6 +273,7 @@ export default function ConceptBrowser({
                         </summary>
                         <div className='mt-2 space-y-1.5 text-xs'>
                           <p className='font-medium text-gray-300'>{point.workedExample.problem}</p>
+                          <LessonTable rows={point.workedExample.table} />
                           <ol className='space-y-1'>
                             {point.workedExample.subgoals.map((s, i) => (
                               <li key={i}>
@@ -283,6 +285,7 @@ export default function ConceptBrowser({
                           <p className='text-gray-200'>
                             <span className='text-gray-500'>Answer: </span>{point.workedExample.answer}
                           </p>
+                          {point.watchOut && <p className='text-amber-200'><strong className='font-medium'>Watch out.</strong> {point.watchOut}</p>}
                         </div>
                       </details>
                     ))}

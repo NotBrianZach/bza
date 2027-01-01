@@ -719,7 +719,7 @@ export async function ruleEvaluate(
     const value = exactValue(target)
     return value === null || showExact(value) !== renderExpr(target)
   })()
-  if (!task.acceptsUnevaluated && worthDoing && renderExpr(answerTree) === renderExpr(target)) {
+  if (!task.acceptsUnevaluated && !task.wordProblem && worthDoing && renderExpr(answerTree) === renderExpr(target)) {
     const where = names.map(n => `${n} = ${at[n]}`).join(', ')
     return {
       status: 'ruled',
@@ -816,7 +816,7 @@ export async function ruleEvaluate(
           // 9 m/s^2 describes neither what was compared nor why it passed.
           method: wantUnit
             ? `dimensions agree, then exact comparison in SI at ${where}`
-            : `exact rational comparison at ${where}`,
+            : task.wordProblem ? 'exact comparison with the answer' : `exact rational comparison at ${where}`,
           conditions: authored,
         },
       }
@@ -828,7 +828,7 @@ export async function ruleEvaluate(
         ruling: 'incorrect',
         method: wantUnit
           ? `exact comparison in SI at ${where}`
-          : `exact rational comparison at ${where}`,
+          : task.wordProblem ? 'exact comparison with the answer' : `exact rational comparison at ${where}`,
         brokeAt: {
           step: 2,
           /*
@@ -841,6 +841,7 @@ export async function ruleEvaluate(
           detail: wantUnit
             ? `the value at ${where} is ${showExact(expected)} ${task.unit}, and this is `
               + `${showExact(answered)}${split?.unitText ? ` ${split.unitText}` : ''}`
+            : task.wordProblem ? `the answer is ${showExact(expected)}, and yours is ${showExact(answered)}`
             : `the value at ${where} is ${showExact(expected)}, and this is ${showExact(answered)}`,
         },
         conditions: authored,

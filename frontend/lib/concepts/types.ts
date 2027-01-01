@@ -202,6 +202,8 @@ export interface WorkedExample {
     socratic?: string
   }[]
   answer: string
+  /** Figures the example works from. The first row and the first column are headings. */
+  table?: string[][]
 }
 
 export interface KnowledgePoint {
@@ -211,6 +213,8 @@ export interface KnowledgePoint {
   statement: string
   /** Required. See the note on WorkedExample. */
   workedExample: WorkedExample
+  /** The mistake people make here, and how to see that it is one. */
+  watchOut?: string
   /** Dual coding — a figure, when one exists. Absent is honest; a placeholder is not. */
   visualRef?: string
   /** Order within the concept. */
@@ -454,6 +458,14 @@ export interface PracticeTask {
    * author's rather than their own.
    */
   confirmsAStatedValue?: boolean
+  /**
+   * The prompt says everything, and finding the set-up is the exercise.
+   *
+   * `given` and `at` are then the author's own working. The checker uses them,
+   * but they are not sent with the task, and an answer left as a sum
+   * (`5/8 * 4/7`) is right, because nobody handed that sum over.
+   */
+  wordProblem?: true
   /** The expression to start from, in the restricted infix `parseExpression` accepts. */
   given: string
   /** `transform_to_form` only: the form the answer must be in. */

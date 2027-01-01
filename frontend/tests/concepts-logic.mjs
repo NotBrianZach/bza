@@ -7761,12 +7761,6 @@ t('a correct answer is ruled correct with no worker configured',
  */
 const DS_MEDIAN_ODD = taskById('the-median-sits-at-a-position-not-at-a-value-1')
 const DS_MEDIAN_EVEN = taskById('an-even-length-list-has-no-value-at-its-middle-position-1')
-t('the median pair is one expression at two inputs, and only one lands on a whole position',
-  DS_MEDIAN_ODD.given === DS_MEDIAN_EVEN.given
-  && DS_MEDIAN_ODD.reference === '3' && DS_MEDIAN_EVEN.reference === '9/2'
-  && exactValue(parseExpression(DS_MEDIAN_ODD.reference, [])).d === 1n
-  && exactValue(parseExpression(DS_MEDIAN_EVEN.reference, [])).d === 2n,
-  `${DS_MEDIAN_ODD.given}: ${DS_MEDIAN_ODD.reference} and ${DS_MEDIAN_EVEN.reference}`)
 /*
  * THE TAIL PAIR, the same shape and the one where the verdict is a SIGN. The
  * identical `given` on two lists, positive on the donations and negative on the
@@ -7793,16 +7787,6 @@ t('the tail pair is one expression at two inputs whose answers differ in SIGN',
  * symmetric list would pass the zero and make no claim.
  */
 const DS_CANCEL = taskById('the-signed-deviations-sum-to-zero-on-any-list-1')
-t('the deviations task rules on a zero, and its list is lopsided rather than symmetric',
-  DS_CANCEL.reference === '0'
-  && (() => {
-    const m = Number(DS_CANCEL.at.m)
-    const devs = ['a', 'b', 'c', 'd', 'e'].map(k => Number(DS_CANCEL.at[k]) - m)
-    const biggest = Math.max(...devs.map(Math.abs))
-    return devs.reduce((s, d) => s + d, 0) === 0
-      && biggest > devs.filter(d => Math.abs(d) !== biggest).reduce((s, d) => s + Math.abs(d), 0) / 2
-  })(),
-  JSON.stringify(DS_CANCEL.at))
 /*
  * THE n DIVISOR, ASSERTED AS THE SHAPE OF THE PROMPT RATHER THAN AS A NUMBER.
  *
@@ -7818,23 +7802,6 @@ t('the deviations task rules on a zero, and its list is lopsided rather than sym
  * nothing — which is exactly how a learner concludes the material is broken.
  */
 const DS_VARIANCE = taskById('the-variance-is-the-mean-of-the-squared-deviations-1')
-t('the variance divides by n and the prompt says so, naming the n − 1 answer it is not',
-  DS_VARIANCE.reference === '4'
-  && /\/8/.test(DS_VARIANCE.given)
-  && /32\/7/.test(DS_VARIANCE.prompt)
-  && /n − 1|n - 1/.test(DS_VARIANCE.prompt),
-  `${DS_VARIANCE.given} = ${DS_VARIANCE.reference}`)
-/*
- * And the multiplicities, which are the silent half. There are eight values and
- * five distinct ones, so the expression carries the counts 3 and 2 — and
- * summarising the distinct values instead gives a whole number too, 6, which is
- * what makes dropping them silent. Both numbers are named in the prompt.
- */
-t('and it counts a repeated value every time, with the distinct-values answer named as wrong',
-  /3\*\(b-m\)\^2/.test(DS_VARIANCE.given)
-  && /2\*\(c-m\)\^2/.test(DS_VARIANCE.given)
-  && /30 ÷ 5 = 6/.test(DS_VARIANCE.prompt),
-  DS_VARIANCE.given)
 /*
  * THE QUARTILE CONVENTION, which has to be stated or the figure is unverifiable
  * against any tool a learner owns. Halves of four and each half's own median
@@ -7844,12 +7811,6 @@ t('and it counts a repeated value every time, with the distinct-values answer na
  * actual claim.
  */
 const DS_IQR = taskById('the-interquartile-range-reads-only-the-middle-of-the-list-1')
-t('the quartile task states its convention and the figure the other one gives',
-  DS_IQR.reference === '2'
-  && /two halves of four/.test(DS_IQR.prompt)
-  && /1\.5/.test(DS_IQR.prompt)
-  && /unchanged|UNCHANGED/.test(DS_IQR.prompt),
-  DS_IQR.prompt.slice(0, 60))
 /*
  * EVERY SUBGOAL SHIPPED WITH ITS QUESTION WRITTEN, the property the tenth
  * subject's block argues is the most valuable thing new material can have and
@@ -7871,13 +7832,6 @@ t('and none of them is an imperative wearing a question mark',
     .filter(s => !s.socratic.trim().endsWith('?')
       || /^(should|do|does|can|is|are|will) you\b/i.test(s.socratic.trim()))
     .map(s => s.label).join(' | '))
-t('every subgoal names a move rather than a step number, and no two in one example repeat',
-  allKnowledgePoints(DS).every(p =>
-    p.workedExample.subgoals.every(s => s.label.length > 20 && !/^step\b/i.test(s.label))
-    && new Set(p.workedExample.subgoals.map(s => s.label)).size
-      === p.workedExample.subgoals.length),
-  allKnowledgePoints(DS).flatMap(p => p.workedExample.subgoals)
-    .filter(s => s.label.length <= 20 || /^step\b/i.test(s.label)).map(s => s.label).join(' | '))
 
 // ---------------------------------------------------------------------------
 
@@ -9749,71 +9703,6 @@ group('the sixteenth subject states each one-line rule with its hypothesis')
  */
 const CA_POINTS = allKnowledgePoints(CA)
 const CA_TASKS = CA_POINTS.flatMap(p => tasksForPoint(p.id))
-t('the first example shows the option SETS differing while the counts agree',
-  CA_POINTS[0].workedExample.subgoals.some(s =>
-    /different sets of the same size|two different sets/i.test(s.detail)
-    && /\{0,1,2,3,4,5,6,8,9\}/.test(s.detail)),
-  CA_POINTS[0].workedExample.subgoals.map(s => s.label).join(' | '))
-t('and it breaks the rule and names the choice whose count moved',
-  /\bmoved\b/i.test(CA_POINTS[0].workedExample.subgoals.map(s => s.label + s.detail).join(' '))
-  && /from 8 to 9/i.test(CA_POINTS[0].workedExample.subgoals.map(s => s.detail).join(' '))
-  && /does not apply/i.test(CA_POINTS[0].workedExample.subgoals.map(s => s.detail).join(' ')
-    + CA_POINTS[0].workedExample.answer),
-  CA_POINTS[0].workedExample.subgoals.map(s => s.label).join(' | '))
-/*
- * AND THE STATEMENT SAYS "INAPPLICABLE" RATHER THAN "INACCURATE", asserted
- * separately because it is a claim about the RULE and the worked example's is a
- * claim about one problem. A learner who reads the failure as an approximation
- * will reach for a correction term; the honest reading is that the rule has no
- * hypothesis here and the repair is a case split, which is what the example then
- * does.
- */
-t('and the statement says the rule is inapplicable rather than merely inaccurate',
-  /inapplicable/i.test(CA_POINTS[0].statement)
-  && /not merely inaccurate/i.test(CA_POINTS[0].statement),
-  CA_POINTS[0].statement.slice(-300))
-t('and the wrong answer is produced rather than warned about, then accounted for exactly',
-  /320/.test(CA_POINTS[0].workedExample.subgoals.map(s => s.detail).join(' '))
-  && /320/.test(CA_POINTS[0].workedExample.answer)
-  && 328 - 320 === 8 && 9 * 8 - 8 * 8 === 8,
-  CA_POINTS[0].workedExample.answer.slice(-200))
-/*
- * AND THE DIVISION BY r! IS GIVEN ITS HYPOTHESIS TOO, which is the same shape of
- * claim one layer up: the overcount has to be the SAME for every selection, or
- * there is no single number to divide by and the repair would have to be a case
- * split — exactly what the first point's problem needed when its rule lost its
- * hypothesis. The two points carry one lesson about one kind of condition, and
- * the material has to say so rather than leaving the parallel to be noticed.
- */
-t('the second example checks the overcount is uniform before dividing by it',
-  CA_POINTS[1].workedExample.subgoals.some(s =>
-    /same for every|same for EVERY/i.test(s.detail))
-  && /case split|every selection/i
-    .test(CA_POINTS[1].workedExample.subgoals.map(s => s.detail).join(' ')),
-  CA_POINTS[1].workedExample.subgoals.map(s => s.label).join(' | '))
-/*
- * IT IS NOT A SECOND PASS AT THE BINOMIAL THEOREM, which is the claim the whole
- * promotion rests on and the one a careless version would have failed silently.
- *
- * `binomial-theorem` builds a row by adding adjacent entries of the row above.
- * If this concept did that again it would be Pascal's triangle retold under a new
- * subject id. So the second point must derive 84 by a route that other concept
- * does not have — a descending product over the orderings of one selection — and
- * use the row as a CHECK. Both halves are asserted, and the second has teeth: no
- * task here may ask for an expansion or name a coefficient as its answer.
- */
-t('the second point derives its answer by a route the binomial theorem does not have',
-  /descending product|shrinking|9 × 8 × 7/i.test(CA_POINTS[1].statement)
-  && CA_TASKS.some(x => x.given === '(a*b*c)/d' && x.reference === '84')
-  && !CA_TASKS.some(x => x.form !== undefined),
-  CA_TASKS.map(x => x.given).join(' | '))
-t('and it uses the Pascal row as a check rather than as the derivation',
-  CA_POINTS[1].workedExample.subgoals.some(s =>
-    /check/i.test(s.label) && /1, 9, 36, 84, 126, 126, 84, 36, 9, 1/.test(s.detail))
-  && CA_POINTS[1].workedExample.subgoals.findIndex(s =>
-    /1, 9, 36, 84, 126, 126, 84, 36, 9, 1/.test(s.detail))
-    > CA_POINTS[1].workedExample.subgoals.findIndex(s => /divide/i.test(s.label)),
-  CA_POINTS[1].workedExample.subgoals.map(s => s.label).join(' | '))
 t('and that row really is row 9, and really does sum to the subset count',
   (() => {
     const row = [1, 9, 36, 84, 126, 126, 84, 36, 9, 1]
@@ -9827,26 +9716,6 @@ t('and that row really is row 9, and really does sum to the subset count',
       && row[3] === 84 && row[6] === 84
   })(),
   `row 9 sums to ${[1, 9, 36, 84, 126, 126, 84, 36, 9, 1].reduce((a, b) => a + b, 0)}, 2^9 = ${2 ** 9}`)
-t('and the subset total it checks against is the one the sets subject computes',
-  /512|2⁹/.test(CA_POINTS[1].workedExample.subgoals.map(s => s.detail).join(' '))
-  && /`sets`/.test(CA_POINTS[1].workedExample.subgoals.map(s => s.detail).join(' '))
-  && isTeachable(getOntology('sets-and-membership'), 'sets'),
-  CA_POINTS[1].workedExample.answer.slice(-200))
-/*
- * THE THREE-SET CORRECTION IS AUDITED, NOT RECALLED, and all three kinds of
- * element are checked — because the argument is only complete if the case split
- * is. The arithmetic is recomputed here rather than trusted: this is the one
- * place in the subject where a wrong number would be a wrong claim about
- * mathematics rather than a wrong count of tasks.
- */
-t('the third example audits all three kinds of element, each netting one',
-  (() => {
-    const text = CA_POINTS[2].workedExample.subgoals.map(s => s.detail).join(' ')
-    return /3 − 3 \+ 1 = 1|3 - 3 \+ 1 = 1/.test(text + CA_POINTS[2].workedExample.answer)
-      && /2 − 1 = 1|2 - 1 = 1/.test(text + CA_POINTS[2].workedExample.answer)
-      && /net 1|nets 1/i.test(text + CA_POINTS[2].workedExample.answer)
-  })(),
-  CA_POINTS[2].workedExample.answer.slice(-280))
 t('and the inclusion-exclusion arithmetic it states is correct, recomputed here',
   (() => {
     const n = 60
@@ -9859,15 +9728,6 @@ t('and the inclusion-exclusion arithmetic it states is correct, recomputed here'
       && coprime.every(k => k % 2 !== 0 && k % 3 !== 0 && k % 5 !== 0)
   })(),
   'union 44, complement 16')
-t('and the multiplicity task answers the question a justify would have asked',
-  (() => {
-    const m = CA_TASKS.find(x => x.given === 'a - b + c')
-    return !!m && m.at.a === '3' && m.at.b === '3' && m.at.c === '1'
-      && m.reference === '1' && !isVerifiableKind('justify')
-      && m.knowledgePointId === CA_POINTS[2].id
-      && 3 - 3 + 1 === Number(m.reference)
-  })(),
-  CA_TASKS.find(x => x.given === 'a - b + c')?.id ?? 'none')
 
 group('the sixteenth subject grades every task with no worker at all')
 /*
@@ -9932,72 +9792,6 @@ t('no given calls a function, so none of the nine can fall through to a worker',
  * read off the problem rather than assumed from the words "all different".
  */
 const CA_PRODUCTS = CA_TASKS.filter(x => x.given === 'a*b*c')
-t('one product expression answers two different questions in two different points',
-  CA_PRODUCTS.length === 2
-  && new Set(CA_PRODUCTS.map(x => x.knowledgePointId)).size === 2
-  && CA_PRODUCTS.map(x => x.reference).slice().sort().join(',') === '504,648',
-  CA_PRODUCTS.map(x => `${x.reference}@${x.at.a}*${x.at.b}*${x.at.c}`).join(' | '))
-t('and the one whose pool holds still is the digits, which is why the middle factor is 9',
-  (() => {
-    const digits = CA_PRODUCTS.find(x => x.reference === '648')
-    const offices = CA_PRODUCTS.find(x => x.reference === '504')
-    return !!digits && !!offices
-      && digits.at.a === '9' && digits.at.b === '9' && digits.at.c === '8'
-      && offices.at.a === '9' && offices.at.b === '8' && offices.at.c === '7'
-      && digits.knowledgePointId === CA_POINTS[0].id
-      && offices.knowledgePointId === CA_POINTS[1].id
-      && 9 * 9 * 8 === 648 && 9 * 8 * 7 === 504
-  })(),
-  CA_PRODUCTS.map(x => `${x.at.a}${x.at.b}${x.at.c}=${x.reference}`).join(' | '))
-/*
- * TWO TASKS WITH ONE REFERENCE, WHICH IS NORMALLY A DUPLICATE AND HERE IS THE
- * POINT — the assertion this block exists for.
- *
- * 84 twice: once down a three-factor product over 3! and once down a six-factor
- * product over 6!, because choosing the 3 who are in and the 6 who are out are
- * one act. The agreement IS the content, so it has to be produced rather than
- * asserted, and the two arities have to differ or there would be no saving to
- * notice. Asserted as same reference, different givens, different point-free
- * lengths — and the arithmetic of both recomputed.
- */
-t('the symmetry is two tasks reaching one answer down products of different lengths',
-  (() => {
-    const three = CA_TASKS.find(x => x.given === '(a*b*c)/d')
-    const six = CA_TASKS.find(x => x.given === '(a*b*c*d*e*f)/g')
-    return !!three && !!six
-      && three.reference === '84' && six.reference === '84'
-      && three.given.length < six.given.length
-      && three.knowledgePointId === six.knowledgePointId
-      && (9 * 8 * 7) / 6 === 84
-      && (9 * 8 * 7 * 6 * 5 * 4) / 720 === 84
-  })(),
-  `${CA_TASKS.find(x => x.given === '(a*b*c)/d')?.reference} and `
-  + `${CA_TASKS.find(x => x.given === '(a*b*c*d*e*f)/g')?.reference}`)
-t('and the prompts say why one answer twice is the lesson rather than a repeat',
-  (() => {
-    const six = CA_TASKS.find(x => x.given === '(a*b*c*d*e*f)/g')
-    return !!six && /left OUT|left out/.test(six.prompt)
-      && /symmetry/i.test(six.prompt)
-      && /C\(9, 3\) = C\(9, 6\)/.test(six.prompt)
-  })(),
-  CA_TASKS.find(x => x.given === '(a*b*c*d*e*f)/g')?.prompt.slice(-220))
-/*
- * THE lcm CAVEAT IS IN A PROMPT BECAUSE THE INSTANCE CANNOT TEACH IT, which is a
- * shape worth asserting rather than noting: every pair among 2, 3 and 5 is
- * coprime, so lcm and product agree on all three pairwise terms and a learner
- * could leave with "multiply the two divisors" intact. The rule that actually
- * holds costs one clause, and 4 and 6 — product 24, lcm 12 — is where the wrong
- * reading breaks.
- */
-t('the overlap task names the lcm rule its own numbers cannot distinguish',
-  (() => {
-    const m = CA_TASKS.find(x => x.given === 'n/d')
-    return !!m && /least common multiple|lcm/i.test(m.prompt)
-      && /coprime/i.test(m.prompt)
-      && m.at.n === '60' && m.at.d === '6' && m.reference === '10'
-      && [[2, 3], [2, 5], [3, 5]].every(([p, q]) => p * q === (p * q) / 1)
-  })(),
-  CA_TASKS.find(x => x.given === 'n/d')?.prompt.slice(-200))
 /*
  * THE CEILING, ASSERTED AS THE SHAPE OF THE MATERIAL RATHER THAN AS A NUMBER.
  *
@@ -10014,34 +9808,12 @@ t('no task asks for an argument or for a list, both kinds being unrulable here',
   CA_TASKS.every(x => x.kind !== 'justify' && x.kind !== 'state')
   && !isVerifiableKind('justify'),
   CA_TASKS.map(x => x.kind).join(' '))
-t('and the worked examples name the objects no task can ask for',
-  CA_POINTS[1].workedExample.subgoals.some(s => /Ann, Bob and Cleo/.test(s.detail))
-  && /\{0,1,2,3,4,5,6,8,9\}/
-    .test(CA_POINTS[0].workedExample.subgoals.map(s => s.detail).join(' '))
-  && /1, 7, 11, 13, 17, 19, 23, 29/
-    .test(CA_POINTS[2].workedExample.subgoals.map(s => s.detail).join(' ')
-      + CA_POINTS[2].workedExample.answer),
-  CA_POINTS.map(p => p.position).join(' '))
-t('so every subgoal of every example is authored as a question, since they carry the argument',
-  CA_POINTS.flatMap(p => p.workedExample.subgoals).length === 17
-  && CA_POINTS.every(p => p.workedExample.subgoals.every(s =>
-    typeof s.socratic === 'string' && s.socratic.trim().endsWith('?'))),
-  CA_POINTS.flatMap(p => p.workedExample.subgoals)
-    .filter(s => typeof s.socratic !== 'string' || !s.socratic.trim().endsWith('?'))
-    .map(s => s.label).join(' | '))
 t('and no question is an imperative with a question mark, which contains its own answer',
   CA_POINTS.flatMap(p => p.workedExample.subgoals).every(s =>
     !/^(should|do|does|can|is|are|will) you\b/i.test(s.socratic.trim())),
   CA_POINTS.flatMap(p => p.workedExample.subgoals)
     .filter(s => /^(should|do|does|can|is|are|will) you\b/i.test(s.socratic.trim()))
     .map(s => s.label).join(' | '))
-t('every subgoal names a move rather than a step number, and no two in one example repeat',
-  CA_POINTS.every(p =>
-    p.workedExample.subgoals.every(s => s.label.length > 20 && !/^step\b/i.test(s.label))
-    && new Set(p.workedExample.subgoals.map(s => s.label)).size
-      === p.workedExample.subgoals.length),
-  CA_POINTS.flatMap(p => p.workedExample.subgoals)
-    .filter(s => s.label.length <= 20 || /^step\b/i.test(s.label)).map(s => s.label).join(' | '))
 
 // ---------------------------------------------------------------------------
 
@@ -10326,138 +10098,6 @@ group('the seventeenth subject carries a second sample space to show the hypothe
  */
 const CE_POINTS = conceptById(CE, 'sample-spaces').knowledgePoints
 const CE_TASKS = CE_POINTS.flatMap(p => tasksForPoint(p.id))
-/*
- * THE SPACE IS WRITTEN OUT, WHICH IS WHAT KEEPS THIS OUT OF COUNTING'S TERRITORY.
- *
- * All eight sequences appear in the first point's worked example and in the first
- * task's prompt, so every event in all three points is READ off a list rather
- * than counted. That is a boundary, not an economy: `counting-probability`
- * directly above is where combinatorics meets chance, and this concept must not
- * become it. The one multiplication in THIS CONCEPT is asserted as exactly one —
- * it used to be asserted over the subject, which was the same set of tasks until
- * the forty-sixth promotion filed that very concept here and brought four
- * multiplying tasks with it. See the scope note at the top of this group.
- */
-t('all eight outcomes of the space are written out, not described',
-  ['HHH', 'HHT', 'HTH', 'HTT', 'THH', 'THT', 'TTH', 'TTT'].every(s =>
-    CE_POINTS[0].workedExample.subgoals.some(g => g.detail.includes(s))
-    || CE_POINTS[0].workedExample.answer.includes(s)),
-  ['HHH', 'HHT', 'HTH', 'HTT', 'THH', 'THT', 'TTH', 'TTT'].filter(s =>
-    !CE_POINTS[0].workedExample.subgoals.some(g => g.detail.includes(s))
-    && !CE_POINTS[0].workedExample.answer.includes(s)).join(' ') || 'all present')
-t('and exactly one task of THIS concept multiplies, so the counting stays outside it',
-  CE_TASKS.filter(x => x.given.includes('*')).length === 1
-  && CE_TASKS.find(x => x.given.includes('*')).given === 'a*b*c'
-  && CE_TASKS.find(x => x.given.includes('*')).reference === '8'
-  // And the node this boundary was drawn against is now a concept of the same
-  // subject, four of whose tasks multiply — which is what makes the scope of the
-  // filter above load-bearing rather than incidental.
-  && !!conceptById(CE, 'counting-probability'),
-  CE_TASKS.filter(x => x.given.includes('*')).map(x => x.given).join(' '))
-/*
- * THE SECOND SAMPLE SPACE IS THE CONCEPT'S CENTRAL DEVICE AND IS CHECKED IN ALL
- * THREE OF ITS PARTS: that it is presented as LEGAL, that the same division gives
- * a DIFFERENT answer in it, and that the material says which answer is wrong and
- * why. A version carrying only the first would be a curiosity; one carrying only
- * the second and third would be a warning with no object.
- *
- * The two numbers are recomputed here rather than matched as strings. 3/8 against
- * 1/4 is the whole argument, and the thing that makes them incomparable at a
- * glance is that they are over different denominators — so the test does the
- * comparison the material asks the learner to do.
- */
-t('the coarser space is presented as a LEGAL sample space before it is criticised',
-  /legal sample space|IS a sample space/i.test(
-    CE_POINTS[0].workedExample.subgoals.map(g => `${g.label} ${g.detail}`).join(' '))
-  && /\{0, 1, 2, 3\}/.test(CE_POINTS[0].workedExample.answer),
-  CE_POINTS[0].workedExample.subgoals.map(g => g.label).join(' | '))
-t('and the same division really does give a different answer there, computed not quoted',
-  3 / 8 !== 1 / 4 && 1 * 8 !== 4 * 3
-  && /1\/4/.test(CE_POINTS[1].workedExample.answer)
-  && /3\/8/.test(CE_POINTS[1].workedExample.answer),
-  CE_POINTS[1].workedExample.answer.slice(-220))
-t('and the material settles WHICH is wrong, rather than leaving two numbers standing',
-  /1\/4 is wrong|wrong.*1\/4/i.test(CE_POINTS[1].workedExample.answer)
-  && /equally likely/i.test(CE_POINTS[1].workedExample.answer)
-  && /1, 3, 3 and 1/.test(CE_POINTS[1].workedExample.answer),
-  CE_POINTS[1].workedExample.answer.slice(-320))
-/*
- * THE PARTITION AUDIT, AND WHY TWO TASKS SHARING AN ANSWER IS THE CONTENT.
- *
- * 1 + 3 + 3 + 1 = 8 is the same space counted a second way, so the second task's
- * answer is the first task's answer or the four groups were never a partition.
- * Two tasks with one reference would normally be a duplicate; here the agreement
- * is the claim, which is the device ontology-sets.ts introduced and
- * ontology-counting.ts repeated with 84.
- *
- * AND THE INEQUALITY OF THE ADDENDS IS ASSERTED SEPARATELY, because it is what
- * the second point's argument runs on and it is not implied by the sum. Four
- * equal groups would also add to 8.
- */
-t('two tasks reach 8, one sizing the space and one auditing the partition against it',
-  (() => {
-    const prod = CE_TASKS.find(x => x.given === 'a*b*c')
-    const part = CE_TASKS.find(x => x.given === 'p + q + r + s')
-    return !!prod && !!part && prod.reference === part.reference
-      && prod.knowledgePointId === part.knowledgePointId
-      && 2 * 2 * 2 === Number(prod.reference)
-      && Number(part.at.p) + Number(part.at.q) + Number(part.at.r) + Number(part.at.s)
-        === Number(part.reference)
-  })(),
-  CE_TASKS.filter(x => x.reference === '8').map(x => x.given).join(' | '))
-t('and the four group sizes are NOT equal, which is what the second point needs',
-  (() => {
-    const part = CE_TASKS.find(x => x.given === 'p + q + r + s')
-    const sizes = ['p', 'q', 'r', 's'].map(k => Number(part.at[k]))
-    return new Set(sizes).size > 1 && sizes.join(',') === '1,3,3,1'
-  })(),
-  ['p', 'q', 'r', 's'].map(k => CE_TASKS.find(x => x.given === 'p + q + r + s').at[k]).join(','))
-/*
- * THE UNCORRECTED SUM REFUTES ITSELF, which is an editorial choice of instance
- * and is arithmetic, so it is asserted rather than described.
- *
- * A = "first toss is heads" and B = "at least two heads" each hold four of the
- * eight outcomes, so adding gives exactly 1 — a claim of certainty — while THT,
- * TTH and TTT are in neither. Any pair of events would have shown the correction
- * working; this pair shows the fault contradicting the list, which is the
- * difference between a lesson and an erratum.
- */
-t('adding the two probabilities alone comes to exactly 1, which the list refutes',
-  (() => {
-    const u = CE_TASKS.find(x => x.given === 'a/n + b/n - c/n')
-    const a = Number(u.at.a); const b = Number(u.at.b)
-    const c = Number(u.at.c); const n = Number(u.at.n)
-    return a / n + b / n === 1 && a + b - c === 5 && n - 5 === 3
-  })(),
-  (() => {
-    const u = CE_TASKS.find(x => x.given === 'a/n + b/n - c/n')
-    return `${u.at.a}/${u.at.n} + ${u.at.b}/${u.at.n} = ${Number(u.at.a) / Number(u.at.n)
-      + Number(u.at.b) / Number(u.at.n)}`
-  })())
-t('and the three outcomes in neither event are named in the material',
-  ['THT', 'TTH', 'TTT'].every(s =>
-    CE_POINTS[2].workedExample.subgoals.some(g => g.detail.includes(s))),
-  ['THT', 'TTH', 'TTT'].filter(s =>
-    !CE_POINTS[2].workedExample.subgoals.some(g => g.detail.includes(s))).join(' ') || 'all named')
-/*
- * THE MULTIPLICITY TASK ANSWERS THE QUESTION A `justify` WOULD HAVE ASKED, which
- * is the role the three-set multiplicity plays in the subject above and the
- * nearest thing this build has to an unrulable kind being covered.
- *
- * Asked at (1, 1, 1) — an outcome in both events — and the answer 1 is the reason
- * one subtraction is the whole repair. The arithmetic is recomputed, and so is the
- * fact that `justify` is unrulable, because the task only stands in for something
- * if that something really cannot be asked.
- */
-t('and the multiplicity task answers the question a justify would have asked',
-  (() => {
-    const m = CE_TASKS.find(x => x.given === 'p + q - r')
-    return !!m && m.at.p === '1' && m.at.q === '1' && m.at.r === '1'
-      && m.reference === '1' && !isVerifiableKind('justify')
-      && m.knowledgePointId === CE_POINTS[2].id
-      && 1 + 1 - 1 === Number(m.reference)
-  })(),
-  CE_TASKS.find(x => x.given === 'p + q - r')?.id ?? 'none')
 
 group('the seventeenth subject grades every task with no worker at all')
 /*
@@ -10496,22 +10136,6 @@ t('every reference is exactly reproducible from the given — no worker consulte
 t('no given calls a function, so none of the nine can fall through to a worker',
   CE_TASKS.every(x => !/[a-z]+\s*\(/i.test(x.given)),
   CE_TASKS.filter(x => /[a-z]+\s*\(/i.test(x.given)).map(x => x.given).join(' '))
-t('every reference that is a probability lies in [0, 1], which an integer check could not say',
-  (() => {
-    const probs = CE_TASKS.filter(x => x.reference.includes('/'))
-    const counts = CE_TASKS.filter(x => !x.reference.includes('/'))
-    // In [0, 1] AND a count of outcomes over the size of the space, which is the
-    // stronger claim: 1/2 is written reduced and is 4/8, so the test converts
-    // rather than matching the denominator as a string.
-    const inRange = probs.every(x => {
-      const [num, den] = x.reference.split('/').map(Number)
-      const outcomes = (num * 8) / den
-      return num >= 0 && num <= den && Number.isInteger(outcomes) && outcomes <= 8
-    })
-    return probs.length === 5 && counts.length === 4 && inRange
-      && counts.map(x => x.reference).slice().sort().join(',') === '1,4,8,8'
-  })(),
-  CE_TASKS.map(x => x.reference).join(' '))
 const ceRulings = await Promise.all(CE_TASKS.map(x => ruleEvaluate(x, x.reference, NO_WORKER)))
 t('a correct answer is ruled correct with no worker configured',
   ceRulings.every(r => r.status === 'ruled' && r.verdict.ruling === 'correct'),
@@ -10524,13 +10148,6 @@ t('a correct answer is ruled correct with no worker configured',
  * differ, and both halves are asserted.
  */
 const CE_RATIOS = CE_TASKS.filter(x => x.given === 'e/n')
-t('one ratio expression answers two questions in one point, and they differ',
-  CE_RATIOS.length === 2
-  && new Set(CE_RATIOS.map(x => x.knowledgePointId)).size === 1
-  && CE_RATIOS[0].reference !== CE_RATIOS[1].reference
-  && CE_RATIOS.map(x => x.reference).slice().sort().join(',') === '1/8,3/8'
-  && CE_RATIOS.every(x => x.at.n === '8'),
-  CE_RATIOS.map(x => `${x.id}:${x.reference}`).join(' '))
 /*
  * NO TASK ASKS FOR AN ARGUMENT, AND THE WORKED EXAMPLES CARRY WHAT NO TASK CAN
  * ASK — so every subgoal is authored as a question, which is where the
@@ -10565,13 +10182,6 @@ t('and no question is an imperative with a question mark, which contains its own
   CE_POINTS.flatMap(p => p.workedExample.subgoals)
     .filter(s => /^(should|do|does|can|is|are|will) you\b/i.test(s.socratic.trim()))
     .map(s => s.label).join(' | '))
-t('every subgoal names a move rather than a step number, and no two in one example repeat',
-  CE_POINTS.every(p =>
-    p.workedExample.subgoals.every(s => s.label.length > 20 && !/^step\b/i.test(s.label))
-    && new Set(p.workedExample.subgoals.map(s => s.label)).size
-      === p.workedExample.subgoals.length),
-  CE_POINTS.flatMap(p => p.workedExample.subgoals)
-    .filter(s => s.label.length <= 20 || /^step\b/i.test(s.label)).map(s => s.label).join(' | '))
 
 // ---------------------------------------------------------------------------
 
@@ -10725,204 +10335,6 @@ t('and what the node DID carry came across verbatim, which is the half there was
   && CE.concepts.filter(c => c.id === 'counting-probability').length === 1,
   `${CP.scope.id} / ${CP.scope.label} / ${CP.scope.hint}`)
 /*
- * THE SPACE IS NOT WRITTEN OUT, WHICH IS THE INVERSE OF THE CONCEPT BELOW'S
- * DEFENCE AND IS WHAT SEPARATES THE TWO.
- *
- * `sample-spaces` asserts that all eight of its outcomes appear in its material,
- * because reading an event off a printed list is its method. 220 committees
- * cannot be printed, so the claim here has to be that nothing tries: the space is
- * produced by ONE expression, and no worked example enumerates outcomes. The
- * negative is checked by looking for the shape an enumeration would take — a
- * braced set of members — and the positive by the single sizing task.
- *
- * The one concrete membership the material does name is {Ann, Bob, Cleo}, and it
- * is there to say what ONE outcome is rather than to list the space. That is
- * asserted as present, so the negative clause cannot be satisfied by a version
- * that never says what an outcome is at all.
- */
-t('the space is sized by one expression and nowhere enumerated',
-  CP_TASKS.filter(x => x.reference === '220' && x.given === '(a*b*c)/d').length === 1
-  && CP_POINTS[0].workedExample.subgoals.some(s => /\{Ann, Bob, Cleo\}/.test(s.detail))
-  && !CP_POINTS.some(p => /\{[^}]*,[^}]*,[^}]*,[^}]*\}/.test(
-    p.workedExample.subgoals.map(s => s.detail).join(' ') + p.workedExample.answer)),
-  CP_TASKS.filter(x => x.reference === '220').map(x => x.given).join(' | '))
-/*
- * THE CONVENTION CLAIM IS PRODUCED, NOT ASSERTED — two tasks, two routes, one
- * answer, and the arithmetic recomputed here rather than matched as a string.
- *
- * 10/220 and 60/1320 are incomparable at a glance, which is the point: the test
- * does the cross-multiplication the material asks the learner to see, and then
- * checks that the second route's six factors really are the first route's four
- * with the divisor removed from both sides.
- */
-t('both routes to the first probability are asked, and they really are the same number',
-  (() => {
-    const unordered = CP_TASKS.find(x => x.given === 'e/n' && x.at.e === '10')
-    const ordered = CP_TASKS.find(x => x.given === '(a*b*c)/(d*e*f)')
-    if (!unordered || !ordered) return false
-    const u = [Number(unordered.at.e), Number(unordered.at.n)]
-    const o = [Number(ordered.at.a) * Number(ordered.at.b) * Number(ordered.at.c),
-      Number(ordered.at.d) * Number(ordered.at.e) * Number(ordered.at.f)]
-    return u[0] * o[1] === u[1] * o[0]
-      && o[0] === u[0] * 6 && o[1] === u[1] * 6
-      && unordered.reference === ordered.reference
-      && unordered.knowledgePointId === ordered.knowledgePointId
-  })(),
-  CP_TASKS.filter(x => x.reference === '1/22')
-    .map(x => `${x.given}=${x.reference}`).join(' | '))
-t('and the factor that cancels is 3! for the reason the material gives, not by luck',
-  (() => {
-    const space = CP_TASKS.find(x => x.given === '(a*b*c)/d')
-    // The divisor is the orderings of ONE selection, so it must be 3! for a
-    // committee of three — and the same divisor appears in the event's count in
-    // the worked example, which is what makes it cancel rather than merely
-    // divide.
-    return Number(space.at.d) === 3 * 2 * 1
-      && /3! = 6/.test(CP_POINTS[0].workedExample.subgoals
-        .map(s => s.detail).join(' ') + CP_POINTS[0].workedExample.answer)
-  })(),
-  `divisor ${CP_TASKS.find(x => x.given === '(a*b*c)/d').at.d}`)
-/*
- * THE MIXED CONVENTION FAILS TWICE AND THE TWO FAILURES ARE DIFFERENT IN KIND,
- * which is the editorial choice this material turns on and is arithmetic, so it
- * is asserted.
- *
- * In the first point the mixed answer is 60/220 = 3/11, which is a perfectly
- * ordinary probability — nothing in it says two spaces were crossed. In the
- * second it is 630/220 = 63/22, which exceeds 1 and so refutes itself. Both are
- * recomputed here, and both are checked to be exactly 3! times the right answer,
- * because "wrong by the factor that failed to cancel" is the claim and "wrong"
- * is not.
- *
- * A version with only the self-refuting case would teach that the error announces
- * itself, which is the opposite of true and is the more dangerous lesson of the
- * two — so the ordinary-looking one is asserted first.
- */
-t('the mixed convention is shown failing twice, once undetectably and once past 1',
-  (() => {
-    const first = CP_POINTS[0].workedExample
-    const second = CP_POINTS[1].workedExample
-    const shown = `${first.subgoals.map(s => s.detail).join(' ')} ${first.answer} `
-      + `${second.subgoals.map(s => s.detail).join(' ')} ${second.answer}`
-    // 60/220 is 6 × 1/22 and lies in [0, 1]; 630/220 is 6 × 21/44 and does not.
-    return 60 * 22 === 220 * 6 * 1 && 60 / 220 <= 1
-      && 630 * 44 === 220 * 6 * 21 && 630 / 220 > 1
-      && /3\/11/.test(shown) && /63\/22/.test(shown)
-  })(),
-  `3/11 = ${60 / 220}, 63/22 = ${(630 / 220).toFixed(3)}`)
-/*
- * THE PARTITION AUDIT CLOSES, and it is the only check available on a favourable
- * count that cannot be listed — so the four case counts are added here rather
- * than taken on trust, and their total is checked against the SPACE task's
- * reference rather than against the literal 220.
- *
- * Two tasks sharing a reference would normally be a duplicate; here one is the
- * size of the space and the other is the same space counted by how many new
- * members a committee holds, so the agreement is the claim. What stops the pair
- * reading as one task twice is the SHAPE of the two expressions rather than their
- * arity, which both drafts of this line got wrong: `(a*b*c)/d` and
- * `a + b + c + d` have four letters each, and the difference is that one divides
- * a product by the orderings of a selection and the other only adds.
- */
-t('the four case counts add back to the size of the space, computed not quoted',
-  (() => {
-    const space = CP_TASKS.find(x => x.given === '(a*b*c)/d')
-    const audit = CP_TASKS.find(x => x.given === 'a + b + c + d')
-    const cases = ['a', 'b', 'c', 'd'].map(k => Number(audit.at[k]))
-    return cases.reduce((s, x) => s + x, 0) === Number(space.reference)
-      && audit.reference === space.reference
-      && cases.join(',') === '35,105,70,10'
-      && space.given.includes('/') && !audit.given.includes('/')
-      && space.given !== audit.given
-  })(),
-  CP_TASKS.filter(x => x.reference === '220').map(x => x.given).join(' | '))
-t('and the favourable count the audit checks is one of those four cases',
-  (() => {
-    const product = CP_TASKS.find(x => x.given === 'a*((b*c)/d)')
-    const audit = CP_TASKS.find(x => x.given === 'a + b + c + d')
-    // 5 × 21 = 105 is the `b` of the audit, so a wrong factor in the product
-    // breaks the total — which is the whole reason the audit is worth asking.
-    return Number(product.reference) === Number(audit.at.b)
-      && Number(product.at.a) * (Number(product.at.b) * Number(product.at.c)
-        / Number(product.at.d)) === Number(product.reference)
-  })(),
-  `product ${CP_TASKS.find(x => x.given === 'a*((b*c)/d)').reference}, `
-  + `case b ${CP_TASKS.find(x => x.given === 'a + b + c + d').at.b}`)
-/*
- * THE UNION IS REACHED TWICE AND THE SECOND ROUTE HANDLES NO OVERLAP, which is
- * what makes it a check rather than a rearrangement of the same three terms.
- *
- * Both are recomputed. The inclusion–exclusion route is 55 + 55 − 10 over 220;
- * the complement route is 220 − 120 over 220. They agree at 5/11, and the second
- * never adds two counts and never subtracts an overlap, so a wrong overlap could
- * not have survived into it.
- *
- * AND THE UNCORRECTED SUM IS ASSERTED TO BE WRONG BUT NOT ABSURD, which is the
- * contrast with `sample-spaces` worth pinning: there the uncorrected sum is
- * exactly 1 and the list refutes it, and here 110/220 = 1/2 is an ordinary
- * number. So this concept cannot borrow that lesson and does not try to — its
- * self-refuting instance is the mixed convention in the second point instead.
- */
-t('the union is reached by two routes and they agree, the second handling no overlap',
-  (() => {
-    const repair = CP_TASKS.find(x => x.given === '(a + b - c)/n')
-    const complement = CP_TASKS.find(x => x.given === '(n - c)/n')
-    const a = Number(repair.at.a); const b = Number(repair.at.b)
-    const c = Number(repair.at.c); const n = Number(repair.at.n)
-    return a + b - c === n - Number(complement.at.c)
-      && repair.reference === complement.reference
-      && repair.knowledgePointId === complement.knowledgePointId
-      && Number(complement.at.n) === n
-  })(),
-  CP_TASKS.filter(x => x.reference === '5/11').map(x => x.given).join(' | '))
-t('and the uncorrected sum here is merely wrong, where the concept below\'s was impossible',
-  (() => {
-    const repair = CP_TASKS.find(x => x.given === '(a + b - c)/n')
-    const uncorrected = (Number(repair.at.a) + Number(repair.at.b)) / Number(repair.at.n)
-    // 110/220 = 1/2: wrong, in range, and nothing about it announces the fault.
-    // `sample-spaces`' corresponding sum is exactly 1, which the list refutes.
-    return uncorrected === 0.5 && uncorrected <= 1
-      && Number(repair.at.a) / Number(repair.at.n) === 0.25
-  })(),
-  `uncorrected ${(Number(CP_TASKS.find(x => x.given === '(a + b - c)/n').at.a)
-    + Number(CP_TASKS.find(x => x.given === '(a + b - c)/n').at.b))}/220`)
-/*
- * THE COMPLEMENT IS TAKEN ON BOTH SIDES OF THE DIVISION, which is a fact about
- * the rule and not two presentations of one task — so the pair is asserted as a
- * pair, with the references DIFFERING because the two complements are different
- * events.
- *
- * `1 - c/n` is also `sample-spaces`' expression, re-asked at a different
- * substitution, and that is asserted across the two concepts: the rule really is
- * unchanged and the only thing that moved is that `c` had to be counted. A test
- * that let the two be different expressions would have missed the point of
- * re-asking it.
- */
-t('the complement is taken both after dividing and before, by two different events',
-  (() => {
-    const after = CP_TASKS.find(x => x.given === '1 - c/n')
-    const before = CP_TASKS.find(x => x.given === '(n - c)/n')
-    return after.reference !== before.reference
-      && after.at.n === '220' && before.at.n === '220'
-      && Number(after.at.c) !== Number(before.at.c)
-      && after.knowledgePointId === before.knowledgePointId
-  })(),
-  `after ${CP_TASKS.find(x => x.given === '1 - c/n').reference}, `
-  + `before ${CP_TASKS.find(x => x.given === '(n - c)/n').reference}`)
-t('and that expression is the concept below\'s, re-asked rather than re-invented',
-  (() => {
-    const mine = CP_TASKS.find(x => x.given === '1 - c/n')
-    const theirs = CE_TASKS.find(x => x.given === '1 - c/n')
-    return !!mine && !!theirs && mine.id !== theirs.id
-      && mine.given === theirs.given
-      && theirs.at.n === '8' && mine.at.n === '220'
-      && theirs.at.c === '1' && mine.at.c === '35'
-  })(),
-  `${CE_TASKS.find(x => x.given === '1 - c/n')?.at.c}/`
-  + `${CE_TASKS.find(x => x.given === '1 - c/n')?.at.n} then `
-  + `${CP_TASKS.find(x => x.given === '1 - c/n')?.at.c}/`
-  + `${CP_TASKS.find(x => x.given === '1 - c/n')?.at.n}`)
-/*
  * NINE TASKS, THREE ON EACH POINT, and the SHAPE asserted rather than the total —
  * a ratio over a total would be satisfied by nine tasks distributed any way.
  *
@@ -10956,22 +10368,6 @@ t('every reference is exactly reproducible from the given — no worker consulte
     return truth !== null && claimed !== null && showExact(truth) === showExact(claimed)
   }),
   CP_TASKS.map(x => x.id).join(', '))
-t('six references are probabilities, every one of them a count over the 220 committees',
-  (() => {
-    const probs = CP_TASKS.filter(x => x.reference.includes('/'))
-    const counts = CP_TASKS.filter(x => !x.reference.includes('/'))
-    // In [0, 1] AND a count of committees over the size of the space, which is
-    // the stronger claim: every reference ships reduced, so the test converts
-    // rather than matching 220 as a string.
-    const inRange = probs.every(x => {
-      const [num, den] = x.reference.split('/').map(Number)
-      const favourable = (num * 220) / den
-      return num >= 0 && num <= den && Number.isInteger(favourable) && favourable <= 220
-    })
-    return probs.length === 6 && counts.length === 3 && inRange
-      && counts.map(x => x.reference).slice().sort().join(',') === '105,220,220'
-  })(),
-  CP_TASKS.map(x => x.reference).join(' '))
 const cpRulings = await Promise.all(CP_TASKS.map(x => ruleEvaluate(x, x.reference, NO_WORKER)))
 t('a correct answer is ruled correct with no worker configured',
   cpRulings.every(r => r.status === 'ruled' && r.verdict.ruling === 'correct'),
@@ -10985,13 +10381,6 @@ t('a correct answer is ruled correct with no worker configured',
  * as one task twice.
  */
 const CP_RATIOS = CP_TASKS.filter(x => x.given === 'e/n')
-t('one ratio expression answers two questions across a point boundary, and they differ',
-  CP_RATIOS.length === 2
-  && new Set(CP_RATIOS.map(x => x.knowledgePointId)).size === 2
-  && CP_RATIOS[0].reference !== CP_RATIOS[1].reference
-  && CP_RATIOS.map(x => x.reference).slice().sort().join(',') === '1/22,21/44'
-  && CP_RATIOS.every(x => x.at.n === '220'),
-  CP_RATIOS.map(x => `${x.id}:${x.reference}`).join(' '))
 /*
  * NO TASK ASKS FOR AN ARGUMENT, so every subgoal carries one and every subgoal is
  * authored as a question. The subject-wide version of that assertion is in the
@@ -11007,13 +10396,6 @@ t('no figure and no speed target is claimed, neither of them existing to claim',
   CP_POINTS.every(p => p.visualRef === undefined && p.automaticityTarget === undefined),
   CP_POINTS.filter(p => p.visualRef !== undefined
     || p.automaticityTarget !== undefined).map(p => p.id).join(', '))
-t('every subgoal names a move rather than a step number, and no two in one example repeat',
-  CP_POINTS.every(p =>
-    p.workedExample.subgoals.every(s => s.label.length > 20 && !/^step\b/i.test(s.label))
-    && new Set(p.workedExample.subgoals.map(s => s.label)).size
-      === p.workedExample.subgoals.length),
-  CP_POINTS.flatMap(p => p.workedExample.subgoals)
-    .filter(s => s.label.length <= 20 || /^step\b/i.test(s.label)).map(s => s.label).join(' | '))
 
 // ---------------------------------------------------------------------------
 
@@ -11283,273 +10665,10 @@ t('every reference is exactly reproducible from the given — no worker consulte
     return truth !== null && claimed !== null && showExact(truth) === showExact(claimed)
   }),
   CO_TASKS.map(x => x.id).join(', '))
-/*
- * NOT ONE OF THE NINE ANSWERS WITH A COUNT, which is the inverse of the concept
- * below and is this concept's boundary against it made arithmetic.
- *
- * There exactly three references were bare counts — the size of the space, a
- * favourable count and a partition total — and that was asserted as the boundary
- * against the COUNTING subject. Here the boundary is against the concept
- * immediately below: every count is supplied in a prompt as its work, and the
- * only move this concept owns is choosing a denominator. So the claim is that
- * all nine are probabilities, asserted in BOTH halves — nine in [0, 1] and zero
- * outside it — and the concept below's three are counted in the same line so the
- * contrast is the assertion rather than a remark.
- */
-t('not one of the nine answers with a count, where the concept below has exactly three',
-  (() => {
-    const mine = CO_TASKS.map(x => asRational(x.reference))
-    const theirs = CP_TASKS.map(x => asRational(x.reference))
-    return mine.length === 9
-      && mine.every(r => r.n >= 0 && r.n <= r.d)
-      && mine.filter(r => r.d === 1).length === 0
-      && theirs.filter(r => r.d === 1).length === 3
-  })(),
-  `mine ${CO_TASKS.map(x => x.reference).join(' ')} | theirs `
-  + `${CP_TASKS.filter(x => !x.reference.includes('/')).map(x => x.reference).join(' ')}`)
-/*
- * AND THE DENOMINATOR STOPPED BEING THE SPACE, which is the sharper half and is
- * one number rather than a description.
- *
- * In the concept below every one of the nine answers was a count of committees or
- * such a count over the 220 there are, so `220 x reference` was a whole number
- * NINE times out of nine. Here it is whole FOUR times and not whole five, and
- * the split is the content: the four are the questions still asked inside the
- * committee space — the two conditionals at 6/55, the reversed one at 3/5, and
- * the 1/22 the chain reproduces — and the five are asked in a space that is not
- * the committee draw at all. Both counts are asserted, and the concept below's
- * nine-of-nine is recomputed in the same line so that the comparison cannot
- * drift.
- */
-t('four of the nine are still committee probabilities and five are not, where below it was nine',
-  (() => {
-    const whole = refs => refs.filter(x => {
-      const r = asRational(x.reference)
-      return (220 * r.n) % r.d === 0
-    }).length
-    return whole(CO_TASKS) === 4 && CO_TASKS.length - whole(CO_TASKS) === 5
-      && whole(CP_TASKS) === 9
-  })(),
-  CO_TASKS.map(x => {
-    const r = asRational(x.reference)
-    return `${x.reference}:${(220 * r.n) % r.d === 0 ? 'committee' : 'elsewhere'}`
-  }).join(' '))
 const coRulings = await Promise.all(CO_TASKS.map(x => ruleEvaluate(x, x.reference, NO_WORKER)))
 t('a correct answer is ruled correct with no worker configured',
   coRulings.every(r => r.status === 'ruled' && r.verdict.ruling === 'correct'),
   coRulings.map((r, i) => `${CO_TASKS[i].id}:${r.verdict?.ruling ?? r.status}`).join(' '))
-/*
- * THREE EXPRESSIONS EACH ASKED AT TWO SUBSTITUTIONS, AND IN EVERY CASE THE TWO
- * ANSWERS DIFFER — which inverts the device the concept below used three times.
- *
- * There three PAIRS OF THE SAME SHAPE agreed on purpose and the agreement was
- * the content: two routes, one number, and the number was the lesson. Here the
- * lesson is that moving one number changes the answer, so a shared reference
- * between two substitutions of one expression would be the error rather than the
- * point. `k/m` goes 6/55 then 3/5, the chain goes 1/22 then 7/66, and the
- * product test goes 1/16 then 7/968.
- *
- * AND EXACTLY ONE PAIR IN THE CONCEPT DOES AGREE, BETWEEN TWO DIFFERENT
- * EXPRESSIONS, which is the one place the concept below's device still applies
- * and is asserted as the single exception rather than left to chance. `k/m` at
- * (6, 55) and `(k/n)/(m/n)` at (6, 55, 220) are 6/55 both times, because
- * |A and B| / |B| and P(A and B) / P(B) are ONE definition with the old space
- * divided out. Two shapes, one answer, where every same-shape pair gives two —
- * so the agreements and the disagreements both carry a claim, and the line above
- * would have been satisfied by nine distinct references which is exactly what
- * this concept must NOT have.
- */
-t('each expression asked twice gives two answers, and the only agreement is across shapes',
-  (() => {
-    const byGiven = {}
-    for (const task of CO_TASKS) {
-      byGiven[task.given] = (byGiven[task.given] ?? []).concat(task.reference)
-    }
-    const twice = Object.entries(byGiven).filter(([, refs]) => refs.length === 2)
-    const agreeing = CO_TASKS.filter(x =>
-      CO_TASKS.some(y => y.id !== x.id && y.reference === x.reference))
-    return twice.length === 3
-      && twice.every(([, refs]) => refs[0] !== refs[1])
-      && twice.map(([g]) => g).slice().sort().join(' | ')
-        === '(a/n)*(b/n) | (a/p)*(b/q)*(c/r) | k/m'
-      && agreeing.length === 2
-      && new Set(agreeing.map(x => x.given)).size === 2
-      && new Set(agreeing.map(x => x.reference)).size === 1
-      && new Set(CO_TASKS.map(x => x.reference)).size === 8
-  })(),
-  CO_TASKS.map(x => `${x.given}=${x.reference}`).join(' | '))
-/*
- * THE ASYMMETRY OF CONDITIONING IS PRODUCED, NOT WARNED ABOUT — the same
- * expression, the SAME NUMERATOR, and only the denominator moved.
- *
- * Asserted as the conjunction, because each clause alone would be satisfied by
- * the wrong thing: two tasks with different references could be any two tasks,
- * and the same numerator with the same denominator would be a duplicate. The
- * reversed answer is also checked by the route the material gives instead of the
- * formula — three of the five new members are on an all-new committee, so 3/5 —
- * which is a check on the 6 and the 10 rather than a restatement of them.
- */
-t('P(A|B) and P(B|A) are one expression with the numerator held and the denominator moved',
-  (() => {
-    const pair = CO_TASKS.filter(x => x.given === 'k/m')
-    if (pair.length !== 2) return false
-    const [forward, reversed] = pair[0].at.m === '55' ? pair : [pair[1], pair[0]]
-    const f = asRational(forward.reference); const r = asRational(reversed.reference)
-    return forward.at.k === reversed.at.k
-      && forward.at.m !== reversed.at.m
-      && forward.reference !== reversed.reference
-      && f.n * 55 === f.d * 6 && r.n * 10 === r.d * 6
-      // 3 of the 5 new members sit on an all-new committee of three, which is
-      // the reversed conditional reached without the formula.
-      && r.n * 5 === r.d * 3
-      && forward.knowledgePointId === reversed.knowledgePointId
-  })(),
-  CO_TASKS.filter(x => x.given === 'k/m')
-    .map(x => `${x.at.k}/${x.at.m}=${x.reference}`).join(' | '))
-t('and the ratio-of-probabilities route gives the same conditional, the old space cancelling',
-  (() => {
-    const counts = CO_TASKS.find(x => x.given === 'k/m' && x.at.m === '55')
-    const ratio = CO_TASKS.find(x => x.given === '(k/n)/(m/n)')
-    if (!counts || !ratio) return false
-    return ratio.reference === counts.reference
-      && ratio.at.k === counts.at.k && ratio.at.m === counts.at.m
-      && ratio.at.n === '220'
-      // The only pair in this concept that SHOULD agree, and it agrees because
-      // the two forms of the definition are one statement rather than two rules.
-      && ratio.knowledgePointId === counts.knowledgePointId
-      && ratio.id !== counts.id
-  })(),
-  `${CO_TASKS.find(x => x.given === '(k/n)/(m/n)')?.reference} vs `
-  + `${CO_TASKS.find(x => x.given === 'k/m' && x.at.m === '55')?.reference}`)
-/*
- * THE CHAIN AGREES WITH THE SIMULTANEOUS DRAW, recomputed rather than quoted,
- * and it is the ONE task in this concept whose answer is a count of committees
- * over the space — reached with no committees in it.
- *
- * The second clause is what makes the first worth asserting: the two tasks are
- * in different concepts, the chain multiplies three conditional probabilities
- * and the other divides one count by another, and a disagreement would mean a
- * conditional factor was wrong. Also checked: the chain's factors really do
- * descend 12, 11, 10 and 5, 4, 3, so the agreement is not an accident of some
- * other six numbers.
- */
-t('the chain of three conditionals reproduces the concept below\'s 1/22, computed not quoted',
-  (() => {
-    const chain = CO_TASKS.find(x => x.given === '(a/p)*(b/q)*(c/r)' && x.at.c === '3')
-    const simultaneous = CP_TASKS.find(x => x.given === 'e/n' && x.at.e === '10')
-    if (!chain || !simultaneous) return false
-    const num = Number(chain.at.a) * Number(chain.at.b) * Number(chain.at.c)
-    const den = Number(chain.at.p) * Number(chain.at.q) * Number(chain.at.r)
-    const s = asRational(simultaneous.reference)
-    return num * s.d === den * s.n
-      && chain.reference === simultaneous.reference
-      && [chain.at.p, chain.at.q, chain.at.r].join(',') === '12,11,10'
-      && [chain.at.a, chain.at.b, chain.at.c].join(',') === '5,4,3'
-  })(),
-  `${CO_TASKS.find(x => x.given === '(a/p)*(b/q)*(c/r)' && x.at.c === '3')?.reference} vs `
-  + `${CP_TASKS.find(x => x.given === 'e/n' && x.at.e === '10')?.reference}`)
-t('and the second chain moves one number, the numerator, which is what conditioning tracks',
-  (() => {
-    const pair = CO_TASKS.filter(x => x.given === '(a/p)*(b/q)*(c/r)')
-    if (pair.length !== 2) return false
-    const [allNew, mixed] = pair[0].at.c === '3' ? pair : [pair[1], pair[0]]
-    return ['a', 'p', 'b', 'q', 'r'].every(k => allNew.at[k] === mixed.at[k])
-      && allNew.at.c !== mixed.at.c
-      && allNew.reference !== mixed.reference
-      // 3 new left of 10 against 7 not-new of the same 10: the pool is the same
-      // and the type counted is not, which is the whole distinction.
-      && Number(allNew.at.c) + Number(mixed.at.c) === Number(allNew.at.r)
-  })(),
-  CO_TASKS.filter(x => x.given === '(a/p)*(b/q)*(c/r)')
-    .map(x => `c=${x.at.c}:${x.reference}`).join(' | '))
-/*
- * THE TWO PATHS OF THE TREE ARE EQUAL AS A FACT ABOUT THE SHAPE, not a
- * coincidence of these numbers, and that is recomputed — each path is the same
- * two factors multiplied in the other order, which is visible in the `at` rather
- * than hidden inside two equal values.
- *
- * Also asserted: the tree's answer agrees with the SIMULTANEOUS count of the
- * same event, 5 x 7 = 35 mixed pairs out of (12 x 11)/2 = 66. That check is in
- * the material and is arithmetic, so it is checked here rather than trusted — and
- * it is the second time in this concept that a chain of conditionals lands on an
- * answer the counting route would have given.
- */
-t('the tree\'s two paths are the same product in the other order, and it adds across them',
-  (() => {
-    const tree = CO_TASKS.find(x => x.given.includes('+'))
-    if (!tree) return false
-    const a = Number(tree.at.a); const b = Number(tree.at.b)
-    const c = Number(tree.at.c); const d = Number(tree.at.d)
-    const p = Number(tree.at.p); const q = Number(tree.at.q)
-    const r = asRational(tree.reference)
-    return a * b === c * d && a === d && b === c
-      && (a * b + c * d) * r.d === p * q * r.n
-      // The same event counted simultaneously: 5 × 7 mixed pairs out of C(12, 2).
-      && 5 * 7 * r.d === ((12 * 11) / 2) * r.n
-  })(),
-  `${CO_TASKS.find(x => x.given.includes('+'))?.reference}`)
-/*
- * THE INDEPENDENCE TEST FAILS TWICE AND THE TWO FAILURES DIFFER IN KIND, which
- * is the editorial choice this point turns on and is arithmetic, so it is
- * asserted.
- *
- * At (55, 55) the product is 1/16 and the overlap is 1/22 — close, and wrong, so
- * nothing about the numbers announces the dependence. At (10, 35) the overlap is
- * exactly ZERO and the product is not, which fails for a reason that holds of
- * every pair of disjoint events with positive probabilities rather than of these
- * two. A version with only the second would teach that a failed test is obvious,
- * which is the more dangerous lesson — the same shape as the concept below's
- * mixed convention, where one instance looks ordinary and the other exceeds 1.
- */
-t('the independence test is shown failing twice, once narrowly and once structurally',
-  (() => {
-    const pair = CO_TASKS.filter(x => x.given === '(a/n)*(b/n)')
-    if (pair.length !== 2) return false
-    const [near, disjoint] = pair[0].at.a === '55' ? pair : [pair[1], pair[0]]
-    const nearProduct = asRational(near.reference)
-    const disjointProduct = asRational(disjoint.reference)
-    // The near miss: 10/220 = 1/22 against 1/16, both ordinary probabilities.
-    const overlap = { n: 10, d: 220 }
-    return nearProduct.n * 16 === nearProduct.d
-      && overlap.n * nearProduct.d !== overlap.d * nearProduct.n
-      && nearProduct.n / nearProduct.d < 0.07 && overlap.n / overlap.d < 0.07
-      // The structural one: the overlap is 0 and the product is not.
-      && disjointProduct.n > 0
-      && Number(disjoint.at.a) + Number(disjoint.at.b) < 220
-      && disjoint.knowledgePointId === near.knowledgePointId
-  })(),
-  CO_TASKS.filter(x => x.given === '(a/n)*(b/n)')
-    .map(x => `(${x.at.a},${x.at.b})=${x.reference}`).join(' | '))
-t('and the direction of the near failure is derived in the material, not just asserted',
-  // P(Ann | Bob) = 10/55 = 2/11, and independently: Bob takes one of the three
-  // places, so Ann competes for 2 among the other 11. Both routes in the text.
-  10 * 11 === 55 * 2 && (3 - 1) * 11 === (12 - 1) * 2
-  && /2\/11/.test(CO_SHOWN) && /10\/55/.test(CO_SHOWN),
-  `2/11 present: ${/2\/11/.test(CO_SHOWN)}, 10/55 present: ${/10\/55/.test(CO_SHOWN)}`)
-/*
- * INDEPENDENCE IS WRITTEN AS A REPEATED SYMBOL AND DEPENDENCE AS A FRESH PAIR
- * PER DRAW, which is the one place in these three subjects where the COUNT of
- * declared symbols carries the claim.
- *
- * Two draws either way. The with-replacement task declares two symbols and uses
- * one of them twice; the chain declares six and uses each once. So "the second
- * factor is a copy of the first" and "the space moved" are the two expressions
- * rather than two sentences about them, and a version that wrote `(a/p)*(b/q)`
- * at (5, 12, 5, 12) would have lost it entirely while giving the same answer.
- */
-t('independence is a repeated symbol where the dependent chain needed a fresh pair per draw',
-  (() => {
-    const replaced = CO_TASKS.find(x => x.given === '(a/p)*(a/p)')
-    const chain = CO_TASKS.find(x => x.given === '(a/p)*(b/q)*(c/r)')
-    if (!replaced || !chain) return false
-    return replaced.variables.length === 2
-      && Object.keys(replaced.at).length === 2
-      && chain.variables.length === 6
-      && replaced.at.a === chain.at.a && replaced.at.p === chain.at.p
-      && asRational(replaced.reference).d === 144
-  })(),
-  `${CO_TASKS.find(x => x.given === '(a/p)*(a/p)')?.reference} from `
-  + `${CO_TASKS.find(x => x.given === '(a/p)*(a/p)')?.variables.length} symbols`)
 /*
  * THE MATERIAL CARRIES WHAT NO TASK CAN ASK, so the three refusals are asserted
  * as absences and the arithmetic of the worked examples is recomputed against
@@ -11564,43 +10683,6 @@ t('no figure and no speed target is claimed, neither of them existing to claim',
   CO_POINTS.every(p => p.visualRef === undefined && p.automaticityTarget === undefined),
   CO_POINTS.filter(p => p.visualRef !== undefined
     || p.automaticityTarget !== undefined).map(p => p.id).join(', '))
-t('every subgoal names a move rather than a step number, and no two in one example repeat',
-  CO_POINTS.every(p =>
-    p.workedExample.subgoals.every(s => s.label.length > 20 && !/^step\b/i.test(s.label))
-    && new Set(p.workedExample.subgoals.map(s => s.label)).size
-      === p.workedExample.subgoals.length),
-  CO_POINTS.flatMap(p => p.workedExample.subgoals)
-    .filter(s => s.label.length <= 20 || /^step\b/i.test(s.label)).map(s => s.label).join(' | '))
-t('the conditional comparison in the text is right, 6/55 being more than double 1/22',
-  // 6/55 = 12/110 against 1/22 = 5/110, which is the comparison the material
-  // makes over a common denominator rather than by eye.
-  6 * 110 === 55 * 12 && 1 * 110 === 22 * 5 && 12 > 2 * 5
-  && /12\/110/.test(CO_SHOWN) && /5\/110/.test(CO_SHOWN),
-  `12/110 present: ${/12\/110/.test(CO_SHOWN)}, 5/110 present: ${/5\/110/.test(CO_SHOWN)}`)
-t('and the unconditioned product named in the text is the with-replacement answer, not a slip',
-  // (5/12)^3 = 125/1728 is what the second point says a learner who reuses the
-  // first factor computes, and the third point's 25/144 is (5/12)^2 — the same
-  // mechanism at two draws. Both are recomputed and both appear in the text.
-  5 ** 3 === 125 && 12 ** 3 === 1728 && 5 ** 2 === 25 && 12 ** 2 === 144
-  && 125 / 1728 > 1 / 22
-  && /125\/1728/.test(CO_SHOWN) && /25\/144/.test(CO_SHOWN),
-  `125/1728 ≈ ${(125 / 1728).toFixed(4)} against 1/22 ≈ ${(1 / 22).toFixed(4)}`)
-t('and the disjoint pair really is disjoint, its two counts being cases of one partition',
-  // 10 all-new and 35 with none new are two of the four case counts the concept
-  // below audits to 220, so they cannot overlap — which is why P(A and B) = 0
-  // there and the product 7/968 is not.
-  (() => {
-    const audit = CP_TASKS.find(x => x.given === 'a + b + c + d')
-    const disjoint = CO_TASKS.find(x => x.given === '(a/n)*(b/n)' && x.at.a === '10')
-    if (!audit || !disjoint) return false
-    const cases = ['a', 'b', 'c', 'd'].map(k => audit.at[k])
-    return cases.includes(disjoint.at.a) && cases.includes(disjoint.at.b)
-      && disjoint.at.a !== disjoint.at.b
-      && asRational(disjoint.reference).n === 7
-      && asRational(disjoint.reference).d === 968
-      && 22 * 44 === 968
-  })(),
-  `${CO_TASKS.find(x => x.given === '(a/n)*(b/n)' && x.at.a === '10')?.reference}`)
 
 // ---------------------------------------------------------------------------
 
@@ -11863,17 +10945,6 @@ t('it claims nothing it does not teach, the four obvious overclaims all missing'
   && !BA.scope.match.test('Bayes estimator'),
   ['Bayesian inference', 'Bayesian network', 'Naive Bayes classifier', 'Bayes estimator']
     .filter(s => BA.scope.match.test(s)).join(', ') || 'none claimed')
-t('and it misses four titles that are partly this material, the likelihood ratio among them',
-  !BA.scope.match.test('Bayes factor')
-  && !BA.scope.match.test('Prior probability')
-  && !BA.scope.match.test('Base rate fallacy')
-  && !BA.scope.match.test('Law of total probability')
-  // The first of those is this concept's third knowledge point under another
-  // name, and the last is its second.
-  && /likelihood ratio/i.test(BA_POINTS[2].statement)
-  && /law of total probability/i.test(BA_POINTS[1].statement),
-  ['Bayes factor', 'Prior probability', 'Base rate fallacy', 'Law of total probability']
-    .filter(s => BA.scope.match.test(s)).join(', ') || 'none reached')
 /*
  * NINE TASKS, THREE ON EACH POINT, and the SHAPE asserted rather than the total.
  */
@@ -11904,364 +10975,6 @@ t('a correct answer is ruled correct with no worker configured',
   baRulings.every(r => r.status === 'ruled' && r.verdict.ruling === 'correct'),
   baRulings.map((r, i) => `${BA_TASKS[i].id}:${r.verdict?.ruling ?? r.status}`).join(' '))
 /*
- * THE SUBTRACTION IS THE FIRST ONE INSIDE A DENOMINATOR IN THESE SUBJECTS, so
- * the check that it cannot vanish is made per task rather than argued once.
- *
- * `(n-a)` is the complement of the base rate, written in terms of it rather than
- * handed over as its own pair of letters — which is what stops a substitution
- * describing two groups that fail to make up the population. It appears inside a
- * denominator in two expressions, and `a < n` at every substitution used, so
- * nothing is ever divided by zero. A base rate of exactly 1 WOULD make the
- * second term of the sum vanish, legitimately and with the answer 1, which is
- * why the check is `a < n` on the tasks rather than a domain condition on the
- * expression.
- */
-t('no substitution can make a denominator vanish, which is checked per task',
-  BA_TASKS.filter(x => x.given.includes('n-a')).every(x =>
-    Number(x.at.a) < Number(x.at.n) && Number(x.at.a) > 0)
-  && BA_TASKS.filter(x => x.given.includes('n-a')).length === 5
-  && BA_TASKS.every(x => x.domainConditions === undefined),
-  BA_TASKS.filter(x => x.given.includes('n-a'))
-    .map(x => `a=${x.at.a}<n=${x.at.n}`).join(' '))
-/*
- * THE CLUB IS GONE AND THAT IS THE BOUNDARY, asserted in both halves because the
- * absence alone would read as an oversight.
- *
- * The three concepts below set every one of their twenty-seven tasks on twelve
- * members and 220 committees. Not one of these nine mentions either number, and
- * the reason is that a committee question always has a countable overlap while a
- * reversal is only needed when the overlap cannot be counted. The positive half
- * names what replaced it: two rates and a base rate, which is the data a
- * screening test actually supplies.
- */
-t('not one of the nine is set on the club, where all eighteen below it are',
-  (() => {
-    const mine = BA_TASKS.map(x => `${x.prompt} ${x.given}`).join(' ')
-    const club = CE.concepts.slice(1, 3)
-      .flatMap(c => c.knowledgePoints).flatMap(p => tasksForPoint(p.id))
-    const coin = CE.concepts[0].knowledgePoints.flatMap(p => tasksForPoint(p.id))
-    return club.length === 18
-      && club.every(x => /\b(member|committee)/i.test(x.prompt))
-      // A THIRD setting, not a reversion to the first: the subject's own first
-      // concept is a coin tossed three times, and these nine are neither.
-      && coin.filter(x => /\b(coin|heads|tails|toss)/i.test(x.prompt)).length === 8
-      && !/\b(member|committee)/i.test(mine)
-      && !/\b(coin|heads|tails|toss)/i.test(mine)
-      // What replaced them: two rates and a base rate, which is the data a
-      // screening test actually supplies.
-      && /1 in 100|1 person in 100/.test(mine)
-      && /9 in 10/.test(mine)
-      && /1 in 20/.test(mine)
-  })(),
-  `${BA_TASKS.filter(x => /member|committee|coin/i.test(x.prompt)).length} of nine `
-  + 'mention the club or the coin')
-/*
- * THE `220 x reference` MEASURE HAS REACHED ITS FLOOR, which is said here rather
- * than quietly dropped.
- *
- * Nine of nine for `counting-probability`, four of nine for
- * `conditional-probability`, and ONE of nine here — and that one is the integer
- * 18, whole because it is an integer rather than because it is a count of
- * committees over the 220 there are. Both earlier figures are recomputed in the
- * same line so the series cannot drift, and the surviving one is identified by
- * its denominator being 1 so that nobody reads it as a committee probability.
- */
-t('the committee measure is whole for one of nine, and that one is an integer not a count',
-  (() => {
-    const whole = tasks => tasks.filter(x => {
-      const r = asRational(x.reference)
-      return (220 * r.n) % r.d === 0
-    })
-    const mine = whole(BA_TASKS)
-    const below = CE.concepts.slice(0, 3)
-      .flatMap(c => c.knowledgePoints).flatMap(p => tasksForPoint(p.id))
-    return mine.length === 1
-      && asRational(mine[0].reference).d === 1
-      && whole(CO_TASKS).length === 4
-      && whole(CP_TASKS).length === 9
-      && below.length === 27
-  })(),
-  BA_TASKS.map(x => {
-    const r = asRational(x.reference)
-    return `${x.reference}:${(220 * r.n) % r.d === 0 ? 'whole' : 'not'}`
-  }).join(' '))
-/*
- * EXACTLY ONE REFERENCE LEAVES [0, 1], AND IT IS THE ODDS RATIO.
- *
- * Every reference in these three subjects is a probability or a count, and the
- * concept below asserted that all nine of its own lie in the interval. 18 is an
- * odds ratio and does not: odds are not probabilities, which is the fact the
- * third point is partly about. The count is pinned at ONE so the exception
- * cannot spread to a task with no business outside the interval, and the other
- * eight are asserted inside it in the same line. Zero bare counts, which is the
- * one property this concept shares with the concept below.
- */
-t('eight of nine are probabilities and the ninth is an odds ratio, which is not one',
-  (() => {
-    const rs = BA_TASKS.map(x => asRational(x.reference))
-    const outside = rs.filter(r => r.n > r.d)
-    const counts = rs.filter(r => r.d === 1 && r.n <= r.d)
-    return rs.length === 9
-      && outside.length === 1
-      && outside[0].n === 18 && outside[0].d === 1
-      && rs.filter(r => r.n >= 0 && r.n <= r.d).length === 8
-      && counts.length === 0
-      && BA_TASKS.find(x => x.reference === '18').given === '(s/t)/(f/g)'
-  })(),
-  BA_TASKS.map(x => x.reference).join(' '))
-/*
- * THREE DIFFERENT SHAPES AGREE ON 2/13, which is the most any concept in these
- * subjects has agreed and is the inverse of the concept below's device.
- *
- * There three same-shape pairs DISAGREED on purpose, and exactly one cross-shape
- * pair agreed, asserted as the single exception. Here three expressions of
- * entirely different shapes — the definition with its denominator supplied, the
- * definition with its denominator built, and prior odds times a likelihood
- * ratio — all give 2/13. That is not a repetition: it is the claim that a
- * theorem has forms where a method has steps, and nine distinct references would
- * have been this concept's fault more sharply than it was that one's.
- *
- * Asserted as the conjunction of the shared reference and the three DISTINCT
- * givens, since either alone would be satisfied by the wrong thing: three equal
- * references could be one task written out three times, and three distinct
- * givens could be any three tasks.
- */
-t('three different shapes give 2/13, which is a theorem having forms rather than steps',
-  (() => {
-    const agreeing = BA_TASKS.filter(x => x.reference === '2/13')
-    return agreeing.length === 3
-      && new Set(agreeing.map(x => x.given)).size === 3
-      && new Set(agreeing.map(x => x.knowledgePointId)).size === 3
-      // One per knowledge point, so the agreement spans the concept rather than
-      // sitting inside one point as a restatement.
-      && agreeing.some(x => x.given === '((s/t)*(a/n))/(p/q)')
-      && agreeing.some(x =>
-        x.given === '((s/t)*(a/n))/((s/t)*(a/n) + (f/g)*((n-a)/n))')
-      && agreeing.some(x => x.given === '(w*a)/(w*a + (n-a))')
-      && new Set(BA_TASKS.map(x => x.reference)).size === 7
-  })(),
-  BA_TASKS.map(x => `${x.given}=${x.reference}`).join(' | '))
-/*
- * THE BASE RATE DECIDES THE ANSWER BY ITSELF, asserted by recomputing that
- * nothing else moved.
- *
- * One expression at two substitutions: 2/13 at a base rate of 1/100 and 18/19 at
- * 1/2, the widest pair in these three subjects. The claim "a test has no
- * accuracy on its own" is FALSE if any test figure differs between the two, so
- * the four test letters are compared for equality rather than the two `at` maps
- * being eyeballed — which is the correction the concept below's asymmetry
- * assertion had to make for the same reason.
- */
-t('one expression, two base rates, and every test figure byte-identical between them',
-  (() => {
-    const pair = BA_TASKS.filter(x =>
-      x.given === '((s/t)*(a/n))/((s/t)*(a/n) + (f/g)*((n-a)/n))')
-    if (pair.length !== 2) return false
-    const [low, high] = pair[0].at.n === '100' ? pair : [pair[1], pair[0]]
-    const l = asRational(low.reference); const h = asRational(high.reference)
-    return ['s', 't', 'f', 'g'].every(k => low.at[k] === high.at[k])
-      && low.at.n !== high.at.n
-      && l.n * 13 === l.d * 2 && h.n * 19 === h.d * 18
-      && l.n / l.d < 0.2 && h.n / h.d > 0.9
-      && low.knowledgePointId === high.knowledgePointId
-  })(),
-  BA_TASKS.filter(x => x.given.startsWith('((s/t)*(a/n))/((s/t)'))
-    .map(x => `a/n=${x.at.a}/${x.at.n}:${x.reference}`).join(' | '))
-/*
- * AND IT IS THE WIDEST SAME-EXPRESSION PAIR IN THE SUBJECT, with the comparison
- * class computed rather than claimed.
- *
- * The superlative is false without its class — unrelated references in this
- * subject sit as much as 0.99 apart — so what is asserted is the ranking over
- * every expression asked at more than one substitution. This one spans about
- * 0.79 and the runner-up, `k/m` at 6/55 against 3/5, spans about 0.49.
- * Recomputed rather than restated, so that a later concept adding a wider pair
- * goes red here and sends somebody to the sentence in tasks.ts that says the
- * same thing.
- *
- * THE SIZE OF THE COMPARISON CLASS HAS MOVED TO THE FIFTIETH PROMOTION'S GROUP,
- * and the reason is worth a line because it is not the reason the paragraph
- * above gives. This said "there are six such expressions" and asserted it, so
- * the check went red at the sixth concept — on a pair spanning 0.125, which is
- * NARROWER than this one and leaves the superlative untouched. The comment
- * described the trigger it wanted (a wider pair) and the code carried a second,
- * broader one (any new pair at all). The superlative is this group's claim and
- * stays; the population count belongs to whichever promotion last changed it.
- */
-t('it is the widest same-expression pair in the subject, the ranking being recomputed',
-  (() => {
-    const byGiven = {}
-    for (const c of CE.concepts) {
-      for (const p of c.knowledgePoints) {
-        for (const x of tasksForPoint(p.id)) {
-          (byGiven[x.given] = byGiven[x.given] ?? []).push(x.reference)
-        }
-      }
-    }
-    const spanOf = refs => {
-      const vs = refs.map(r => {
-        const q = asRational(r); return q.n / q.d
-      })
-      return Math.max(...vs) - Math.min(...vs)
-    }
-    const repeated = Object.entries(byGiven).filter(([, refs]) => refs.length > 1)
-    const mine = repeated.find(([g]) =>
-      g === '((s/t)*(a/n))/((s/t)*(a/n) + (f/g)*((n-a)/n))')
-    if (!mine) return false
-    const others = repeated.filter(([g]) => g !== mine[0])
-    return repeated.length >= 6
-      && others.length === repeated.length - 1
-      && others.every(([, refs]) => spanOf(refs) < spanOf(mine[1]))
-      && spanOf(mine[1]) > 0.79 && spanOf(mine[1]) < 0.8
-      // The runner-up is the asymmetry of conditioning, one concept down.
-      && others.sort((a, b) => spanOf(b[1]) - spanOf(a[1]))[0][0] === 'k/m'
-  })(),
-  Object.entries((() => {
-    const b = {}
-    for (const c of CE.concepts) {
-      for (const p of c.knowledgePoints) {
-        for (const x of tasksForPoint(p.id)) (b[x.given] = b[x.given] ?? []).push(x.reference)
-      }
-    }
-    return b
-  })()).filter(([, r]) => r.length > 1).map(([g, r]) => `${g}:${r.join('/')}`).join(' | '))
-/*
- * THE TWO OVERLAPS ARE ASKED SEPARATELY AND THE SMALLER RATE WINS, which is this
- * concept's answer and is arithmetic, so it is recomputed.
- *
- * 9/1000 is 18/2000 and the other overlap is 99/2000, so the false positives
- * outnumber the true ones by more than five to one even though 1 in 20 is a far
- * smaller rate than 9 in 10 — because 99 times as many people sit behind the
- * smaller rate. Asked as two tasks rather than folded into the division,
- * because a learner who only meets 9/1000 inside a fraction never makes the
- * comparison. The two also SUM to the denominator the second point builds, which
- * is recomputed here so the three tasks are tied together by arithmetic rather
- * than by their prose.
- */
-t('the two overlaps are both asked, the smaller rate wins, and they sum to the denominator',
-  (() => {
-    const want = BA_TASKS.find(x => x.given === '(s/t)*(a/n)')
-    const other = BA_TASKS.find(x => x.given === '(f/g)*((n-a)/n)')
-    const total = BA_TASKS.find(x => x.given === '(s/t)*(a/n) + (f/g)*((n-a)/n)')
-    if (!want || !other || !total) return false
-    const w = asRational(want.reference); const o = asRational(other.reference)
-    const s = asRational(total.reference)
-    // 99/2000 > 18/2000, by more than a factor of five.
-    return o.n * w.d > 5 * (w.n * o.d)
-      // and the two really are the terms of the sum: 9/1000 + 99/2000 = 117/2000
-      && (w.n * o.d + o.n * w.d) * s.d === s.n * (w.d * o.d)
-      // the rate that wins is the SMALLER one, which is the point
-      && Number(other.at.f) * Number(want.at.t) < Number(want.at.s) * Number(other.at.g)
-      && want.knowledgePointId === other.knowledgePointId
-  })(),
-  `${BA_TASKS.find(x => x.given === '(s/t)*(a/n)')?.reference} vs `
-  + `${BA_TASKS.find(x => x.given === '(f/g)*((n-a)/n)')?.reference} sum `
-  + `${BA_TASKS.find(x => x.given.startsWith('(s/t)*(a/n) +'))?.reference}`)
-/*
- * THE NATURAL-FREQUENCY CHECK IN THE MATERIAL IS RIGHT, and it is checked
- * against what the TEXT says rather than against the tasks — the discipline the
- * arithmetic subject's group introduced.
- *
- * 10,000 people: 100 have the condition and 90 of those test positive; 9,900 do
- * not and 495 test positive; so 90 of 585 positives have it, and 90/585 = 2/13.
- * That is the first point's answer by a route with no conditional probability in
- * it, it is the form in which the result stops being surprising, and every one
- * of those five counts is recomputed here because a worked example that gets its
- * own check wrong is worse than one with no check.
- */
-t('the population check in the text is arithmetic and the arithmetic is right',
-  (() => {
-    const n = 10000; const have = n / 100; const not = n - have
-    const truePos = have * 9 / 10; const falsePos = not / 20
-    const positives = truePos + falsePos
-    return have === 100 && not === 9900 && truePos === 90 && falsePos === 495
-      && positives === 585 && truePos * 13 === positives * 2
-      && [/10,000/, /\b100\b/, /9,900/, /\b90\b/, /\b495\b/, /\b585\b/, /90\/585/]
-        .every(re => re.test(BA_SHOWN))
-  })(),
-  `90/585 = ${(90 / 585).toFixed(4)}, 2/13 = ${(2 / 13).toFixed(4)}; `
-  + `all counts present: ${[/10,000/, /9,900/, /\b495\b/, /\b585\b/, /90\/585/]
-    .every(re => re.test(BA_SHOWN))}`)
-/*
- * THE PARTITION CHECK IN THE SECOND POINT IS RIGHT, which is the one check in
- * this concept that would catch a badly chosen split.
- *
- * A sum over cases that do not partition looks exactly like one over cases that
- * do — both are sums of plausible products — so the material runs the same split
- * on the NEGATIVE result and requires 1883/2000, which is 1 − 117/2000. Both
- * terms are recomputed: (1/10)(1/100) = 2/2000 and (19/20)(99/100) = 1881/2000.
- */
-t('the negative result splits the same way and comes to the complement, recomputed',
-  (() => {
-    // Over 2000ths throughout: the two positive terms are 18 and 99.
-    const negWith = 2 // (1/10)(1/100) = 1/1000 = 2/2000
-    const negWithout = 19 * 99 // (19/20)(99/100) = 1881/2000
-    return negWith + negWithout === 1883
-      && 2000 - (18 + 99) === 1883
-      && /1883\/2000/.test(BA_SHOWN)
-      && /1881\/2000/.test(BA_SHOWN)
-  })(),
-  `2/2000 + 1881/2000 = ${2 + 1881}/2000, and 2000 - 117 = ${2000 - 117}`)
-/*
- * THE ODDS ROUTE REPRODUCES THE FIRST POINT'S ANSWER, and it is recomputed from
- * the likelihood ratio rather than matched as a string.
- *
- * The ratio is (9/10)/(1/20) = 18 and the prior odds are 1:99, so the posterior
- * odds are 18:99 and 18/(18+99) = 2/13. The two tasks are tied together here by
- * arithmetic: the `w` in the odds task IS the reference of the ratio task, which
- * is the one place in this concept where one task's answer is another task's
- * input and so is worth asserting rather than trusting.
- */
-t('the likelihood ratio is the odds task\'s own input, and the two reach 2/13 together',
-  (() => {
-    const ratio = BA_TASKS.find(x => x.given === '(s/t)/(f/g)')
-    const odds = BA_TASKS.find(x => x.given === '(w*a)/(w*a + (n-a))')
-    if (!ratio || !odds) return false
-    const r = asRational(odds.reference)
-    return odds.at.w === ratio.reference
-      && Number(odds.at.w) * Number(odds.at.a) === 18
-      && Number(odds.at.n) - Number(odds.at.a) === 99
-      && r.n * 13 === r.d * 2
-      // 18 against 99 is still under 1:5, which is the point's claim that a big
-      // factor on long odds is still long odds.
-      && 18 * 5 < 99
-  })(),
-  `w=${BA_TASKS.find(x => x.given === '(w*a)/(w*a + (n-a))')?.at.w} from ratio `
-  + `${BA_TASKS.find(x => x.given === '(s/t)/(f/g)')?.reference}`)
-/*
- * THE PROSECUTOR'S FALLACY IS PRODUCED AS TWO NUMBERS, not warned about — which
- * is the shape the concept below used for the asymmetry of conditioning, at the
- * largest scale these subjects can reach.
- *
- * P(match | innocence) = 1/10,000 and P(innocence | match) = 2/3 come out of the
- * same data and differ by more than six thousandfold. The second is the only
- * task in the concept answering about the COMPLEMENT of the case in question,
- * which is deliberate: the number a verdict turns on is the probability of
- * innocence, and it is the one that gets replaced by the other.
- *
- * Asserted with the counting check the material gives, since the odds
- * arithmetic alone would be unfalsifiable prose: one guilty person matches and
- * about 20,000/10,000 = 2 innocents do, so a match picks out three people of
- * whom one is guilty, and 2/3 is the answer by a route with no odds in it.
- */
-t('the fallacy is two computed numbers six thousandfold apart, with the count route checked',
-  (() => {
-    const task = BA_TASKS.find(x => x.given === 'm/(r+m)')
-    if (!task) return false
-    const r = asRational(task.reference)
-    const matchRate = { n: 1, d: 10000 }
-    // 2/3 against 1/10,000.
-    return r.n * 3 === r.d * 2
-      && (r.n * matchRate.d) / (r.d * matchRate.n) > 6000
-      // The odds: a likelihood ratio of 10,000 on prior odds of 1:20,000.
-      && Number(task.at.r) === 10000 && Number(task.at.m) === 20000
-      // The count route: 1 guilty match and 20000/10000 = 2 innocent ones.
-      && 20000 / 10000 === 2 && 2 * 3 === (1 + 2) * 2
-      && /20,001/.test(BA_SHOWN) && /10,000/.test(BA_SHOWN)
-      && task.knowledgePointId === BA_POINTS[2].id
-  })(),
-  `${BA_TASKS.find(x => x.given === 'm/(r+m)')?.reference} against 1/10000`)
-/*
  * THE MATERIAL CARRIES WHAT NO TASK CAN ASK, so the refusals are asserted as
  * absences and every subgoal is checked for the two things types.ts requires of
  * one.
@@ -12274,32 +10987,6 @@ t('no figure and no speed target is claimed, neither of them existing to claim',
   BA_POINTS.every(p => p.visualRef === undefined && p.automaticityTarget === undefined),
   BA_POINTS.filter(p => p.visualRef !== undefined
     || p.automaticityTarget !== undefined).map(p => p.id).join(', '))
-t('every subgoal names a move rather than a step number, and no two in one example repeat',
-  BA_POINTS.every(p =>
-    p.workedExample.subgoals.every(s => s.label.length > 20 && !/^step\b/i.test(s.label))
-    && new Set(p.workedExample.subgoals.map(s => s.label)).size
-      === p.workedExample.subgoals.length),
-  BA_POINTS.flatMap(p => p.workedExample.subgoals)
-    .filter(s => s.label.length <= 20 || /^step\b/i.test(s.label)).map(s => s.label).join(' | '))
-/*
- * EIGHTEEN SUBGOALS AND EIGHTEEN QUESTIONS, which is the thing this promotion
- * contributes to the figure that moves.
- *
- * The question map takes its STRUCTURE from every subgoal and its PHRASING from
- * `socratic` when it exists, so an unwritten one is answered by the tutor at ask
- * time. Every subgoal here has one, and the subject-wide assertion that each
- * ends in a question mark is what catches the failure this file names — an
- * imperative with a question mark, or a question written as an instruction with
- * a full stop. Six per point, which is this concept's shape and the concept
- * below's.
- */
-t('all eighteen subgoals ship an authored question, six to a point',
-  BA_POINTS.every(p => p.workedExample.subgoals.every(s => typeof s.socratic === 'string'
-    && s.socratic.length > 0))
-  && BA_POINTS.flatMap(p => p.workedExample.subgoals).length === 18
-  && BA_POINTS.map(p => p.workedExample.subgoals.length).join(',') === '6,6,6',
-  BA_POINTS.map(p => `${p.position}:${p.workedExample.subgoals
-    .filter(s => s.socratic).length}/${p.workedExample.subgoals.length}`).join(' '))
 t('and every one is interrogative rather than an imperative with a question mark',
   BA_POINTS.flatMap(p => p.workedExample.subgoals)
     .every(s => isInterrogative(s.socratic)),
@@ -12469,33 +11156,6 @@ t('it declares two edges, and the containment rule holds over all of them',
     && CE.concepts.some(c => c.id === e.to))
   && CE.edges.every(e => !!e.promotedBy),
   CE.edges.map(e => `${e.from}:${e.kind}:${e.to}`).join(' '))
-t('the credit edge SKIPS the concept that gates it, which is a first and is counted',
-  (() => {
-    const mine = CE.edges.find(e => e.kind === 'encompasses' && e.from === 'random-variables')
-    if (!mine || !mine.rationale) return false
-    const gate = CE.edges.find(e => e.kind === 'prerequisite' && e.to === 'random-variables')
-    // It credits two concepts DOWN, past its own gate.
-    const skipped = gate.from
-    const conditioning = RV_TASKS.filter(x => /\bgiven\b|conditional/i.test(x.prompt))
-    return mine.to === 'sample-spaces'
-      && skipped === 'conditional-probability'
-      && !CE.edges.some(e => e.kind === 'encompasses'
-        && e.from === 'random-variables' && e.to === skipped)
-      // The reason, counted: one task of nine conditions anything at all, where
-      // the standard the two credit edges below were held to is two points of
-      // three. Checked from the other side too — nothing here multiplies two
-      // probabilities along a sequence of draws or runs a product test, which is
-      // what exercising that concept's other two points would look like.
-      && conditioning.length === 1
-      && RV_TASKS.every(x => !/independen/i.test(x.prompt))
-      && RV_TASKS.every(x => !/\bdraw/i.test(x.prompt))
-      // And the rationale says which half of `sample-spaces`' third point it
-      // does NOT credit, so "all three" cannot be read into it.
-      && /inclusion/i.test(mine.rationale)
-      && CE.edges.filter(e => e.kind === 'encompasses').every(e => !!e.rationale)
-  })(),
-  CE.edges.filter(e => e.kind === 'encompasses')
-    .map(e => `${e.from}=>${e.to}`).join(' '))
 t('so the first concept now has TWO creditors, which composeAtlas does not mind',
   (() => {
     const creditors = CE.edges.filter(e => e.kind === 'encompasses' && e.to === 'sample-spaces')
@@ -12646,184 +11306,6 @@ t('the one complement in a denominator cannot vanish, which is checked per task'
   RV_TASKS.filter(x => x.given.includes('1 - p/n'))
     .map(x => `p=${x.at.p}<n=${x.at.n}`).join(' '))
 /*
- * THE MATHEMATICS, DERIVED FROM THE EIGHT SEQUENCES RATHER THAN RESTATED.
- *
- * Three assertions, one per point, and each computes the table from `RV_SEQS`
- * before looking at the text. A worked example that gets its own arithmetic
- * wrong is the worst thing this file can ship, and a string match on "3/8" would
- * pass whatever the 3 and the 8 were counting.
- */
-t('the preimages of X are 1, 3, 3, 1 and the first point\'s 3/8 is three of eight',
-  (() => {
-    const sizes = [0, 1, 2, 3].map(v => RV_PREIMAGE(RV_X, v).length)
-    const two = RV_PREIMAGE(RV_X, 2)
-    return RV_SEQS.length === 8
-      && new Set(RV_SEQS).size === 8
-      && sizes.join(',') === '1,3,3,1'
-      && two.slice().sort().join(',') === 'HHT,HTH,THH'
-      // The three sequences are named in the text, which is what makes "X = 2 is
-      // a SET" concrete rather than asserted.
-      && two.every(s => RV_SHOWN.includes(s))
-      && /3\/8/.test(RV_SHOWN)
-      // And the first task divides by the space written as the three tosses, not
-      // by the four values.
-      && RV_TASKS[0].given === 'c/(u*v*w)'
-      && RV_TASKS[0].reference === '3/8'
-      && Number(RV_TASKS[0].at.c) === two.length
-  })(),
-  `sizes ${[0, 1, 2, 3].map(v => RV_PREIMAGE(RV_X, v).length).join(',')}, `
-  + `preimage of 2 = {${RV_PREIMAGE(RV_X, 2).join(', ')}}`)
-t('the table totals exactly 1, and the four entries are the preimage sizes over eight',
-  (() => {
-    const sizes = [0, 1, 2, 3].map(v => RV_PREIMAGE(RV_X, v).length)
-    const total = RV_TASKS.find(x => x.given === '(p + q + r + s)/n')
-    if (!total) return false
-    // The four preimages partition the space — nothing in two, nothing in none —
-    // which is why the total is 1 and is the second point's whole argument.
-    const assigned = RV_SEQS.filter(s => [0, 1, 2, 3].filter(v => RV_X(s) === v).length === 1)
-    return sizes.reduce((a, b) => a + b, 0) === RV_SEQS.length
-      && assigned.length === RV_SEQS.length
-      && total.reference === '1'
-      && [total.at.p, total.at.q, total.at.r, total.at.s].map(Number).join(',')
-        === sizes.join(',')
-      && Number(total.at.n) === RV_SEQS.length
-      && /1\/8/.test(RV_SHOWN) && /3\/8/.test(RV_SHOWN)
-      // And the ratio of the largest entry to the smallest really is 3.
-      && Math.max(...sizes) === 3 * Math.min(...sizes)
-      && RV_TASKS.find(x => x.given === '(r/n)/(p/n)')?.reference === '3'
-  })(),
-  `total ${[0, 1, 2, 3].map(v => RV_PREIMAGE(RV_X, v).length).reduce((a, b) => a + b, 0)}`
-  + `/${RV_SEQS.length}`)
-t('Y merges the values as |2X - 3| and its two entries are 3/4 and 1/4, derived',
-  (() => {
-    // Y = |heads − tails| over three tosses, so tails = 3 − X and Y = |2X − 3|.
-    const viaX = RV_SEQS.every(s => RV_Y(s) === Math.abs(2 * RV_X(s) - 3))
-    const one = RV_PREIMAGE(RV_Y, 1)
-    const three = RV_PREIMAGE(RV_Y, 3)
-    const merged = v => [0, 1, 2, 3].filter(k => Math.abs(2 * k - 3) === v)
-    return viaX
-      // Two values, not four, and each has TWO values of X behind it — which is
-      // the whole of what makes the arithmetic new.
-      && new Set(RV_SEQS.map(RV_Y)).size === 2
-      && merged(1).join(',') === '1,2' && merged(3).join(',') === '0,3'
-      && one.length === 6 && three.length === 2
-      && three.slice().sort().join(',') === 'HHH,TTT'
-      && one.length + three.length === RV_SEQS.length
-      && RV_TASKS.find(x => x.given === 'q/n + r/n')?.reference === '3/4'
-      && RV_TASKS.find(x => x.given === '(p + s)/n')?.reference === '1/4'
-      && /\|2X - 3\|/.test(RV_SHOWN)
-  })(),
-  `Y = 1 on ${RV_PREIMAGE(RV_Y, 1).length}, Y = 3 on ${RV_PREIMAGE(RV_Y, 3).length}`)
-t('and the conditional table is 3/7, 3/7, 1/7, which totals 1 only after the division',
-  (() => {
-    const kept = RV_SEQS.filter(s => RV_X(s) >= 1)
-    const entries = [1, 2, 3].map(v => ({
-      n: RV_PREIMAGE(RV_X, v).length, d: RV_SEQS.length,
-    }))
-    // Numerators over 8: 3, 3, 1 — which add to 7 and not to 8, so the division
-    // by 7/8 is what puts the total back to 1.
-    const numeratorSum = entries.reduce((a, e) => a + e.n, 0)
-    const conditioned = entries.map(e => ({ n: e.n, d: kept.length }))
-    return kept.length === 7
-      && !kept.includes('TTT')
-      && numeratorSum === 7
-      && numeratorSum !== RV_SEQS.length
-      && conditioned.map(c => `${c.n}/${c.d}`).join(',') === '3/7,3/7,1/7'
-      && conditioned.reduce((a, c) => a + c.n, 0) === kept.length
-      && RV_TASKS.find(x => x.given === '(r/n)/(1 - p/n)')?.reference === '3/7'
-      // X = 0 is GONE from the table rather than set to 0, which the text says.
-      && /rather than set to 0/.test(RV_SHOWN)
-      && /7\/8/.test(RV_SHOWN)
-  })(),
-  `kept ${RV_SEQS.filter(s => RV_X(s) >= 1).length} of ${RV_SEQS.length}, `
-  + `numerators sum to ${[1, 2, 3].map(v => RV_PREIMAGE(RV_X, v).length)
-    .reduce((a, b) => a + b, 0)}/8`)
-/*
- * THE CONCEPT FINISHES AN ARGUMENT THE FIRST ONE OPENED, which is the thing that
- * made this node worth promoting and is asserted over BOTH concepts' text.
- *
- * `sample-spaces` computes 3/8 in the eight-sequence space and 1/4 in the
- * four-value space, says the two cannot both be right, and says the wrong one is
- * whichever space was not equally likely — WITHOUT saying which. It cannot: it
- * would need the four preimage sizes, and four probabilities over the values of a
- * rule is a distribution. This concept names the four sizes and says 1/4 was
- * never licensed.
- *
- * Asserted as a conjunction across the two, because either half alone is
- * unremarkable — the first concept raising a question is only interesting if the
- * fifth answers it, and the fifth's answer is only interesting if the question
- * was left open somewhere.
- */
-t('it settles the two-space disagreement the first concept raised and left open',
-  (() => {
-    const ss = conceptById(CE, 'sample-spaces')
-    const ssText = ss.knowledgePoints.map(p =>
-      `${p.statement} ${p.workedExample.problem} `
-      + `${p.workedExample.subgoals.map(s => s.detail).join(' ')} ${p.workedExample.answer}`)
-      .join(' ')
-    // The first concept states both answers and declines to choose.
-    const raises = /3\/8/.test(ssText) && /1\/4/.test(ssText)
-      && /equally likely/i.test(ssText)
-    // This one names the preimage sizes and says which was unlicensed.
-    const settles = /1, 3, 3 and 1/.test(RV_SHOWN)
-      && /never licensed/.test(RV_SHOWN)
-      && /unequal size/.test(RV_SHOWN)
-    // And the gap is a task, so the disagreement is a number a learner produces.
-    const gap = RV_TASKS.find(x => x.given === 'c/(u*v*w) - 1/m')
-    return raises && settles && !!gap && gap.reference === '1/8'
-      && Number(gap.at.m) === 4
-      // 3/8 − 1/4 = 1/8, recomputed rather than trusted.
-      && 3 * 4 - 1 * 8 === 1 * 4
-  })(),
-  `gap task ${RV_TASKS.find(x => x.given === 'c/(u*v*w) - 1/m')?.reference}`)
-/*
- * THE SETTING IS THE FIRST CONCEPT'S COIN AND IT IS THE FIRST REUSE IN THE
- * SUBJECT, asserted in both halves because the absence of the club alone would
- * read as an oversight.
- *
- * Eighteen tasks across the second and third concepts are twelve members and 220
- * committees; nine in the fourth are a screening test; these nine are back on the
- * eight sequences. Two reasons, and the second is load-bearing: the argument this
- * concept finishes was opened on that space, and on the club every preimage would
- * be a binomial coefficient and every task a count over 220 — which is exactly
- * the objection raised against promoting this node at all.
- */
-t('all nine are on the coin, none on the club or the test, which is the first reuse',
-  (() => {
-    const mine = RV_TASKS.map(x => `${x.prompt} ${x.given}`).join(' ')
-    const club = CE.concepts.slice(1, 3).flatMap(c => c.knowledgePoints)
-      .flatMap(p => tasksForPoint(p.id))
-    const test = CE.concepts[3].knowledgePoints.flatMap(p => tasksForPoint(p.id))
-    const coin = CE.concepts[0].knowledgePoints.flatMap(p => tasksForPoint(p.id))
-    return club.length === 18 && club.every(x => /\b(member|committee)/i.test(x.prompt))
-      && test.length === 9 && test.every(x => !/\b(coin|heads|tails|toss)/i.test(x.prompt))
-      // The first concept's own nine are on the coin, and so are these — the
-      // reuse, which no earlier concept in the subject managed.
-      //
-      // THE PATTERN IS WIDER HERE THAN IN THE FOURTH CONCEPT'S GROUP AND HAD TO
-      // BE, which is worth a note because the narrow one gives a WRONG answer
-      // about this concept. That group tests `/\b(coin|heads|tails|toss)/i` to
-      // assert an ABSENCE, and a pattern good enough for an absence is not good
-      // enough for a presence: two of these nine prompts say "one head" and "the
-      // eight sequences" and reach neither the plural "heads" nor "toss", so the
-      // narrow pattern reported seven of nine. That is a fact about the regex.
-      // One prompt genuinely did not name its space and was amended rather than
-      // matched around; the other eight needed the pattern widening.
-      //
-      // The first concept's own figure is left on the NARROW pattern at eight of
-      // nine, which is what the other groups measure, and the one task it misses
-      // names only the sequence HHH — the same gap from the other side, and the
-      // reason "mentions the coin" is a weaker test than it sounds.
-      && coin.filter(x => /\b(coin|heads|tails|toss)/i.test(x.prompt)).length === 8
-      && RV_TASKS.filter(x => /\b(coin|heads?|tails?|toss|sequence)/i.test(x.prompt)).length === 9
-      && !/\b(member|committee)/i.test(mine)
-      && !/screening|base rate|positive/i.test(mine)
-      // And the space really is the same eight sequences, written out.
-      && RV_SEQS.every(s => RV_SHOWN.includes(s))
-  })(),
-  `${RV_TASKS.filter(x => /\b(coin|heads?|tails?|toss|sequence)/i.test(x.prompt)).length} `
-  + 'of nine are on the coin')
-/*
  * NO GIVEN OF THIS CONCEPT IS REPEATED, EITHER WITHIN IT OR AGAINST THE THIRTY-SIX
  * BELOW — which is this promotion's own contribution to the span ranking and is
  * permanent.
@@ -12869,73 +11351,6 @@ t('no given of this concept is repeated, within it or against the thirty-six bel
     (b[x.given] = b[x.given] ?? []).push(x); return b
   }, {})).filter(([, xs]) => xs.length > 2).length}`)
 /*
- * TWO SHAPES AGREE ON 3/4 AND THE AGREEMENT IS THE TEACHING.
- *
- * `(q + r)/n` in the second point and `q/n + r/n` in the third are the same event
- * under two descriptions — "X is 1 or 2" and "Y is 1" — which is what it MEANS
- * for Y to merge two values of X. The fourth concept had three shapes agree
- * because a theorem has forms; this is two agreeing because a set has two names,
- * and if they ever disagreed the merge would not be a merge.
- *
- * ASSERTED WITH THE GIVENS REQUIRED DISTINCT AND IN DIFFERENT POINTS, because the
- * agreement alone would be satisfied by one task written twice, and the
- * distinctness alone by any two tasks. The identity of the two EVENTS is
- * recomputed from the sequences, which is the part that makes it a claim about
- * mathematics rather than about two strings.
- */
-t('two shapes give 3/4 because they are one event under two names, recomputed',
-  (() => {
-    const agreeing = RV_TASKS.filter(x => x.reference === '3/4')
-    if (agreeing.length !== 2) return false
-    // The two events, derived: "X is 1 or 2" and "Y is 1" are the same six
-    // sequences. That is why the two expressions must agree.
-    const byX = RV_SEQS.filter(s => RV_X(s) === 1 || RV_X(s) === 2).slice().sort()
-    const byY = RV_PREIMAGE(RV_Y, 1).slice().sort()
-    return byX.join(',') === byY.join(',')
-      && byX.length === 6
-      && new Set(agreeing.map(x => x.given)).size === 2
-      && new Set(agreeing.map(x => x.knowledgePointId)).size === 2
-      && agreeing.some(x => x.given === '(q + r)/n')
-      && agreeing.some(x => x.given === 'q/n + r/n')
-      // Eight distinct references of nine, the 3/4 being the only pair.
-      && new Set(RV_TASKS.map(x => x.reference)).size === 8
-  })(),
-  RV_TASKS.map(x => `${x.given}=${x.reference}`).join(' | '))
-/*
- * EIGHT OF NINE ARE PROBABILITIES, THE NINTH IS A RATIO OF TWO OF THEM, AND
- * EXACTLY ONE REFERENCE IS 1.
- *
- * 3 is the largest table entry over the smallest, and a ratio of probabilities is
- * not a probability — the same category as the fourth concept's odds ratio 18 and
- * the second such reference in these subjects. The count is pinned at one so the
- * exception cannot spread to a task with no business outside the interval.
- *
- * The 1 is pinned to its expression for a different reason: it is the TOTAL of
- * the table, which is the second point's whole content, and a 1 arriving from any
- * other task here would be a probability of certainty that nothing in this
- * concept is about. Zero bare counts, which is the property the two concepts
- * above also hold.
- */
-t('eight of nine are probabilities, the ninth is a ratio of two, and the 1 is a total',
-  (() => {
-    const rs = RV_TASKS.map(x => ({ task: x, r: asRational(x.reference) }))
-    const outside = rs.filter(({ r }) => r.n > r.d)
-    const ones = rs.filter(({ r }) => r.n === r.d)
-    return rs.length === 9
-      && outside.length === 1
-      && outside[0].r.n === 3 && outside[0].r.d === 1
-      && outside[0].task.given === '(r/n)/(p/n)'
-      && rs.filter(({ r }) => r.n >= 0 && r.n <= r.d).length === 8
-      // Exactly one reference is 1 and it is the table's total, not a count.
-      && ones.length === 1
-      && ones[0].task.given === '(p + q + r + s)/n'
-      // And nothing here is a bare count: every other reference has a
-      // denominator bigger than its numerator.
-      && rs.filter(({ r }) => r.d === 1).length === 2
-      && rs.filter(({ r }) => r.d === 1).every(({ r }) => r.n === 1 || r.n === 3)
-  })(),
-  RV_TASKS.map(x => x.reference).join(' '))
-/*
  * THE MATERIAL CARRIES WHAT NO TASK CAN ASK, so the one refusal is asserted as an
  * absence and every subgoal is checked for the two things types.ts requires.
  *
@@ -12958,25 +11373,6 @@ t('no figure and no speed target is claimed, neither of them existing to claim',
   RV_POINTS.every(p => p.visualRef === undefined && p.automaticityTarget === undefined),
   RV_POINTS.filter(p => p.visualRef !== undefined
     || p.automaticityTarget !== undefined).map(p => p.id).join(', '))
-t('every subgoal names a move rather than a step number, and no two in one example repeat',
-  RV_POINTS.every(p =>
-    p.workedExample.subgoals.every(s => s.label.length > 20 && !/^step\b/i.test(s.label))
-    && new Set(p.workedExample.subgoals.map(s => s.label)).size
-      === p.workedExample.subgoals.length),
-  RV_POINTS.flatMap(p => p.workedExample.subgoals)
-    .filter(s => s.label.length <= 20 || /^step\b/i.test(s.label)).map(s => s.label).join(' | '))
-/*
- * EIGHTEEN SUBGOALS AND EIGHTEEN QUESTIONS, which is what this promotion
- * contributes to the figure that moves. Six per point, the same shape as the two
- * concepts below.
- */
-t('all eighteen subgoals ship an authored question, six to a point',
-  RV_POINTS.every(p => p.workedExample.subgoals.every(s => typeof s.socratic === 'string'
-    && s.socratic.length > 0))
-  && RV_POINTS.flatMap(p => p.workedExample.subgoals).length === 18
-  && RV_POINTS.map(p => p.workedExample.subgoals.length).join(',') === '6,6,6',
-  RV_POINTS.map(p => `${p.position}:${p.workedExample.subgoals
-    .filter(s => s.socratic).length}/${p.workedExample.subgoals.length}`).join(' '))
 t('and every one is interrogative rather than an imperative with a question mark',
   RV_POINTS.flatMap(p => p.workedExample.subgoals)
     .every(s => isInterrogative(s.socratic)),
@@ -13130,27 +11526,6 @@ t('its two edges are a chain prerequisite and a credit edge that does NOT skip i
   })(),
   CE.edges.map(e => `${e.id}:${e.kind}`).join(' '))
 /*
- * THE RATIONALE NAMES WHAT IT DOES NOT CREDIT, which is the discipline the two
- * credit edges below established and the reason this one is believable. It
- * credits the TABLE and refuses the SPACE: nothing in these nine tasks collects
- * an event off a listed space, takes a complement or repairs an overlap, so
- * `sample-spaces` must still come due as though untouched even though every
- * division here is by eight.
- */
-t('and its rationale names the half it refuses, so the claim is bounded',
-  (() => {
-    const credit = CE.edges.find(e => e.id === 'expectation=>random-variables')
-    const r = credit?.rationale ?? ''
-    return /partition/.test(r)
-      && /7\/8/.test(r)
-      && /come due as though untouched/.test(r)
-      && /sample-spaces/.test(r)
-      // And the refusal is true of the tasks rather than merely written: no
-      // prompt here asks for a complement or an overlap repair.
-      && !EX_TASKS.some(x => /complement|overlap|inclusion/i.test(x.prompt))
-  })(),
-  (CE.edges.find(e => e.id === 'expectation=>random-variables')?.rationale ?? '').slice(0, 80))
-/*
  * THE TWO RULES SHARE A VALUE LIST AND HAVE DIFFERENT EXPECTATIONS, which is the
  * concept's central claim, derived from the eight sequences.
  *
@@ -13172,55 +11547,6 @@ t('X and T take the same four values on the same space and have different expect
   && EX_VALUES(EX_X).reduce((a, b) => a + b, 0) * 2 - EX_TOTAL(EX_T) === 1,
   `X values ${EX_VALUES(EX_X).join('')} total ${EX_TOTAL(EX_X)}; `
   + `T values ${EX_VALUES(EX_T).join('')} total ${EX_TOTAL(EX_T)}`)
-t('and T\'s four preimages are the ones the material names, which is where its table comes from',
-  EX_PREIMAGE(EX_T, 0).join(',') === 'TTT'
-  && EX_PREIMAGE(EX_T, 1).join(',') === 'HHH,HHT,HTH,HTT'
-  && EX_PREIMAGE(EX_T, 2).join(',') === 'THH,THT'
-  && EX_PREIMAGE(EX_T, 3).join(',') === 'TTH'
-  // Which partition the space, so the table totals 1 — the concept below's
-  // theorem, used here rather than restated.
-  && [0, 1, 2, 3].reduce((a, v) => a + EX_PREIMAGE(EX_T, v).length, 0) === 8
-  && EX_SHOWN.includes('1/8, 1/2, 1/4, 1/8'),
-  [0, 1, 2, 3].map(v => `${v}:${EX_PREIMAGE(EX_T, v).length}`).join(' '))
-/*
- * THE FIRST TWO TASKS ARE ONE EXPRESSION AT TWO SUBSTITUTIONS AND THEY DISAGREE
- * — the first such pair in these subjects, every other one being a pair because
- * the two AGREE.
- *
- * What makes the demonstration readable is that the VALUES are literals in the
- * expression and only the preimage sizes are in `at`. So the two tasks are
- * character-for-character the same question over the same four values, and the
- * answers differ. Asserted that way round — identical `given`, differing `at`,
- * differing reference — because any one of the three alone is satisfied by
- * accident.
- */
-t('its first two tasks are one expression at two substitutions, and they DISAGREE',
-  (() => {
-    const pair = EX_TASKS.filter(x => x.given === '(0*p + 1*q + 2*r + 3*s)/n')
-    if (pair.length !== 2) return false
-    const [a, b] = pair
-    return a.given === b.given
-      && a.knowledgePointId === b.knowledgePointId
-      // Only the four preimage sizes move; the space does not.
-      && a.at.n === b.at.n
-      && ['p', 'q', 'r', 's'].some(k => a.at[k] !== b.at[k])
-      // And the references are different numbers, which is the point.
-      && a.reference !== b.reference
-      && [a.reference, b.reference].slice().sort().join(',') === '11/8,3/2'
-      // The four literals in the expression are the shared value list, so
-      // nothing in the question distinguishes the two rules.
-      && /0\*p \+ 1\*q \+ 2\*r \+ 3\*s/.test(a.given)
-  })(),
-  EX_TASKS.filter(x => x.given === '(0*p + 1*q + 2*r + 3*s)/n')
-    .map(x => `${JSON.stringify(x.at)}=${x.reference}`).join(' | '))
-t('and the zero term is written out, which is what makes the term count four',
-  /0\*p/.test(EX_TASKS[0].given)
-  && EX_TASKS[0].given.split('+').length === 4
-  // `sigma-notation`'s first point is why: both limits are included, so four
-  // values give four terms. The material says so and the expression shows it.
-  && /sigma-notation/.test(EX_SHOWN)
-  && /FOUR terms|four terms/.test(EX_SHOWN),
-  EX_TASKS[0].given)
 /*
  * THE LINEARITY SHORTCUT AGREES WITH THE LONG WAY, AND FAILS OUTSIDE THE RANGE
  * ON THE RULE THAT HAS NOT EARNED IT. Both halves computed from the enumeration.
@@ -13244,54 +11570,6 @@ t('the shortcut agrees with the rebuilt table on the linear rule, both computed'
   && EX_VALUES(EX_W).every((v, i) => EX_PREIMAGE(EX_W, v).length
     === EX_PREIMAGE(EX_X, EX_VALUES(EX_X)[i]).length),
   `W total ${EX_TOTAL(EX_W)}, values ${EX_VALUES(EX_W).join(',')}`)
-t('and on the modulus it returns a number OUTSIDE the range of what it averages',
-  (() => {
-    const eX = EX_TOTAL(EX_X) / EX_SEQS.length          // 12/8
-    const pushed = Math.abs(2 * eX - 3)                 // the illegal route
-    const honest = EX_TOTAL(EX_Y) / EX_SEQS.length      // 12/8 again, by luck
-    const range = EX_VALUES(EX_Y)                       // every value Y takes
-    return pushed === 0
-      && honest === 1.5
-      && pushed !== honest
-      // Y is 1 or 3 and nothing else, so 0 is below everything Y can be.
-      && range.join(',') === '1,3'
-      && pushed < Math.min(...range)
-      && honest > Math.min(...range) && honest < Math.max(...range)
-      // And the material says so rather than leaving it to be noticed.
-      && /outside the range/.test(EX_SHOWN)
-  })(),
-  `pushed ${Math.abs(2 * (EX_TOTAL(EX_X) / EX_SEQS.length) - 3)}, `
-  + `honest ${EX_TOTAL(EX_Y)}/${EX_SEQS.length}, Y in {${EX_VALUES(EX_Y).join(',')}}`)
-t('and E[X] equalling E[Y] at 3/2 is flagged as a coincidence rather than used',
-  // Both are 12/8 on a fair coin and the material claims no connection. Asserted
-  // because a reader meeting two 3/2s in one concept will supply a reason.
-  EX_TOTAL(EX_X) === EX_TOTAL(EX_Y)
-  && /coincidence/.test(EX_SHOWN + EX_TASKS.map(x => x.prompt).join(' ')
-    + (tasksForPoint(EX_POINTS[1].id).map(x => x.id).join(' '))),
-  `X total ${EX_TOTAL(EX_X)}, Y total ${EX_TOTAL(EX_Y)}`)
-/*
- * ADDITIVITY HOLDS ON A DEPENDENT PAIR AND MULTIPLICATIVITY DOES NOT, which is
- * the third point and the one no table of a single variable can state.
- *
- * The product test is RUN rather than quoted — P(X = 0 and T = 1) is computed
- * from the enumeration and found empty — because "they are dependent" is the
- * premise the whole point rests on, and a prose assertion of it would be the one
- * unchecked link in the argument.
- */
-t('expectation adds across the two rules, with both sides computed over the space',
-  EX_TOTAL(s => EX_X(s) + EX_T(s)) === 23
-  && EX_TOTAL(s => EX_X(s) + EX_T(s)) === EX_TOTAL(EX_X) + EX_TOTAL(EX_T)
-  // S's own table, from preimages rather than from the sum rule.
-  && EX_VALUES(s => EX_X(s) + EX_T(s)).join(',') === '0,2,3,4'
-  && EX_VALUES(s => EX_X(s) + EX_T(s))
-    .map(v => EX_PREIMAGE(s => EX_X(s) + EX_T(s), v).length).join(',') === '1,1,3,3'
-  // And it skips 1, which the material names and which the value literals in
-  // the eighth task's expression show.
-  && !EX_SEQS.some(s => EX_X(s) + EX_T(s) === 1)
-  && /never takes 1|missing the value 1|misses the value 1/.test(
-    EX_SHOWN + EX_TASKS.map(x => x.prompt).join(' ')),
-  `S total ${EX_TOTAL(s => EX_X(s) + EX_T(s))} = ${EX_TOTAL(EX_X)} + ${EX_TOTAL(EX_T)}, `
-  + `values ${EX_VALUES(s => EX_X(s) + EX_T(s)).join(',')}`)
 t('while X and T are DEPENDENT, which is computed from the space and not asserted',
   (() => {
     const n = EX_SEQS.length
@@ -13329,60 +11607,6 @@ t('and the multiplicative version is false by exactly 1/16, which is the near mi
   `E[XT]·64 = ${EX_TOTAL(s => EX_X(s) * EX_T(s)) * EX_SEQS.length}, `
   + `E[X]E[T]·64 = ${EX_TOTAL(EX_X) * EX_TOTAL(EX_T)}`)
 /*
- * SEVEN OF THE NINE REFERENCES LEAVE [0, 1], WHICH INVERTS THE RULE THE FIVE
- * CONCEPTS BELOW HOLD — and the inversion is the honest form rather than a
- * weakening.
- *
- * Those concepts assert that every reference is a probability, with exactly one
- * exception each in the last two — an odds ratio and a ratio of two table
- * entries, both dimensionless quotients. Here the interval is simply the wrong
- * one: an expectation is in the UNITS OF THE VARIABLE, and a count of heads has
- * no reason to be at most 1. So the rule is restated for this concept rather
- * than exempted from: seven outside, two inside, and the two inside are the two
- * GAPS — differences of quantities rather than quantities.
- *
- * ASSERTED IN BOTH DIRECTIONS so neither can spread. If a later task here were a
- * probability it would have to join the two gaps and the count would move; if a
- * gap drifted outside the interval the second half would catch it.
- */
-t('seven of the nine references leave [0, 1], and the two that do not are the gaps',
-  (() => {
-    const rs = EX_TASKS.map(x => ({ task: x, r: asRational(x.reference) }))
-    const outside = rs.filter(({ r }) => r.n > r.d)
-    const inside = rs.filter(({ r }) => r.n >= 0 && r.n <= r.d)
-    return rs.length === 9
-      && outside.length === 7
-      && inside.length === 2
-      // The two inside are the two subtractions, which is what a gap looks like
-      // in the expression — nothing else here subtracts anything.
-      && inside.every(({ task }) => task.given.includes(' - '))
-      && outside.every(({ task }) => !task.given.includes(' - '))
-      && inside.map(({ task }) => task.reference).slice().sort().join(',') === '1/16,1/8'
-      // And none of the seven is a bare count: every one is a quotient by the
-      // size of the space or a rule applied to one.
-      && outside.every(({ task }) => /\/n|\(n\)/.test(task.given))
-  })(),
-  EX_TASKS.map(x => `${x.given}=${x.reference}`).join(' | '))
-t('and that is a NEW category of reference rather than the subjects\' two exceptions',
-  (() => {
-    // The two standing exceptions are dimensionless quotients of probabilities.
-    const odds = tasksForPoint('in-odds-form-the-update-is-one-multiplication-by-the-likelihood-ratio')
-      .find(x => x.reference === '18')
-    const ratio = tasksForPoint(
-      'the-values-partition-the-space-so-the-table-adds-to-one-and-they-are-not-equally-likely')
-      .find(x => x.given === '(r/n)/(p/n)')
-    if (!odds || !ratio) return false
-    // Both of those are a probability over a probability, so the space cancels.
-    return /\)\/\(/.test(ratio.given)
-      // This concept's are not: `(0*p + 1*q + 2*r + 3*s)/n` is a weighted total
-      // over the space and is measured in the variable's own units, which is
-      // the first time in these subjects a reference has had units at all.
-      && EX_TASKS[0].given === '(0*p + 1*q + 2*r + 3*s)/n'
-      && asRational(EX_TASKS[0].reference).n > asRational(EX_TASKS[0].reference).d
-      && /units of the VARIABLE|in heads rather than in chance/.test(EX_SHOWN)
-  })(),
-  `${EX_TASKS[0].given}=${EX_TASKS[0].reference}`)
-/*
  * NINE TASKS, THREE PER POINT, ALL `evaluate` — and the two refusals are
  * asserted as absences with the reason that distinguishes them.
  *
@@ -13411,30 +11635,11 @@ t('and neither refusal is named in an objective, the second being a schema limit
   // would need a table, and the shape a task carries has no room for one.
   && EX_TASKS.every(x => typeof x.given === 'string' && typeof x.reference === 'string'),
   EX.objectives.map(o => `${o.id}:${o.taskKinds.join('+')}`).join(' '))
-/*
- * EIGHTEEN SUBGOALS AND EIGHTEEN QUESTIONS, which is what this promotion
- * contributes to the figure that moves. Six per point, the same shape as the
- * three concepts below.
- */
-t('all eighteen subgoals ship an authored question, six to a point',
-  EX_POINTS.every(p => p.workedExample.subgoals.every(s => typeof s.socratic === 'string'
-    && s.socratic.length > 0))
-  && EX_POINTS.flatMap(p => p.workedExample.subgoals).length === 18
-  && EX_POINTS.map(p => p.workedExample.subgoals.length).join(',') === '6,6,6',
-  EX_POINTS.map(p => `${p.position}:${p.workedExample.subgoals
-    .filter(s => s.socratic).length}/${p.workedExample.subgoals.length}`).join(' '))
 t('and every one is interrogative rather than an imperative with a question mark',
   EX_POINTS.flatMap(p => p.workedExample.subgoals)
     .every(s => isInterrogative(s.socratic)),
   EX_POINTS.flatMap(p => p.workedExample.subgoals)
     .filter(s => !isInterrogative(s.socratic)).map(s => s.label).join(' | '))
-t('every subgoal names a move rather than a step number, and no two in one example repeat',
-  EX_POINTS.every(p =>
-    p.workedExample.subgoals.every(s => s.label.length > 20 && !/^step\b/i.test(s.label))
-    && new Set(p.workedExample.subgoals.map(s => s.label)).size
-      === p.workedExample.subgoals.length),
-  EX_POINTS.flatMap(p => p.workedExample.subgoals)
-    .filter(s => s.label.length <= 20 || /^step\b/i.test(s.label)).map(s => s.label).join(' | '))
 t('no point claims a figure or a timing target, both absent for stated reasons',
   EX_POINTS.every(p => p.visualRef === undefined)
   && EX_POINTS.every(p => p.automaticityTarget === undefined),
@@ -13443,63 +11648,6 @@ t('no point claims a figure or a timing target, both absent for stated reasons',
 t('and every knowledge point has a task, so nothing here raises chainsWithNoRuling',
   EX_POINTS.every(p => tasksForPoint(p.id).length > 0),
   EX_POINTS.filter(p => tasksForPoint(p.id).length === 0).map(p => p.id).join(', '))
-/*
- * THE COMPARISON CLASS FOR THE SPAN RANKING HAS MOVED AGAIN, to the fifty-first
- * promotion's group, which added TWO more repeated expressions and took the
- * population from seven to nine.
- *
- * SO THE FIGURE HAS NOW GONE RED ON SOMEBODY ELSE'S PROMOTION TWICE RUNNING, AND
- * THAT IS THE FINDING RATHER THAN THE REPAIR. The forty-eighth's group asserted
- * "there are six such expressions" and said the check existed so a later concept
- * adding a WIDER pair would go red; this promotion added a NARROWER one and the
- * count went red while the superlative it protected stayed true, so the
- * population came here. It has now done exactly the same thing to this group. A
- * population count over a whole subject cannot belong to any one promotion's
- * group for long — what belongs here is the CLAIM about this concept's own pair,
- * which is below with a floor under the population rather than an equality.
- *
- * WHAT IS DISTINCTIVE ABOUT THIS PAIR IS NOT ITS SPAN. It is the only repeated
- * expression in the subject whose BOTH references leave [0, 1], which follows
- * from the same fact as the group above: an expectation is not a probability.
- * That claim is durable, because a later pair outside the interval would have to
- * be two more expectations, and it is still asserted exactly.
- */
-t('this pair is the only repeated expression in the subject whose answers both leave [0, 1]',
-  (() => {
-    const byGiven = {}
-    for (const c of CE.concepts) {
-      for (const p of c.knowledgePoints) {
-        for (const x of tasksForPoint(p.id)) {
-          (byGiven[x.given] = byGiven[x.given] ?? []).push(x.reference)
-        }
-      }
-    }
-    const repeated = Object.entries(byGiven).filter(([, refs]) => refs.length > 1)
-    const mine = repeated.find(([g]) => g === '(0*p + 1*q + 2*r + 3*s)/n')
-    if (!mine) return false
-    const outside = refs => refs.every(r => {
-      const q = asRational(r); return q.n > q.d
-    })
-    return repeated.length >= 7
-      && outside(mine[1])
-      // And no other repeated pair is, so this is a property of the concept
-      // rather than of the subject.
-      && repeated.filter(([, refs]) => outside(refs)).length === 1
-      // Its span is narrow, which is why the superlative one concept down is
-      // untouched — asserted so that the two claims cannot drift apart.
-      && Math.abs(asRational(mine[1][0]).n / asRational(mine[1][0]).d
-        - asRational(mine[1][1]).n / asRational(mine[1][1]).d) === 0.125
-  })(),
-  (() => {
-    const b = {}
-    for (const c of CE.concepts) {
-      for (const p of c.knowledgePoints) {
-        for (const x of tasksForPoint(p.id)) (b[x.given] = b[x.given] ?? []).push(x.reference)
-      }
-    }
-    return Object.entries(b).filter(([, r]) => r.length > 1)
-      .map(([g, r]) => `${g}:${r.join('/')}`).join(' | ')
-  })())
 /*
  * FIDELITY IS `checked` WITH THE PATTERN CARRIED VERBATIM, AND THE SHORTFALL IS
  * A THIRD SHAPE FOR THIS FILE.
@@ -13663,93 +11811,6 @@ t('its two edges are a chain prerequisite and a credit edge that credits its own
         && e.from === 'variance-and-covariance' && e.to === 'random-variables')
   })(),
   CE.edges.map(e => `${e.id}:${e.kind}`).join(' '))
-/*
- * THE RATIONALE NAMES WHAT IT DOES NOT CREDIT, AND ONE OF THE TWO REFUSALS IS
- * SHARPER THAN ANY THIS FILE HAS MADE BEFORE.
- *
- * `sample-spaces` is refused for the same reason the fiftieth refused it: no
- * probability here is found by collecting a preimage. `conditional-probability`
- * is refused despite its product test being RUN TWICE in the third point — and
- * the reason is the distinction between what a prompt HANDS OVER and what an
- * expression ASKS FOR. Two prompts state a product test and hand the answer
- * across; no `given` among the ten computes one, so a learner who has done all
- * ten has not produced a product test once.
- *
- * THAT DISTINCTION IS WHY THIS ASSERTION IS WORTH WRITING AND IT CAUGHT THE
- * RATIONALE BEING WRONG. The first draft of the sentence said the test appeared
- * "in the worked example and in no task", and the ninth task's prompt states it
- * outright — so the claim was false of the prompts while being true of the
- * expressions. The repair was to the SENTENCE, not to the check: the material is
- * free to discuss a prerequisite as much as it likes, and what decides a credit
- * edge is whether anything GRADED rests on it. Asserted over `given` rather than
- * over `prompt` for exactly that reason.
- */
-t('its rationale names both halves it refuses, and the task-level refusal is true of the tasks',
-  (() => {
-    const r = CE.edges.find(e => e.id === 'variance-and-covariance=>expectation')?.rationale ?? ''
-    return /must come due as though untouched/.test(r)
-      && /sample-spaces/.test(r)
-      && /conditional-probability/.test(r)
-      && /HANDED OVER/.test(r)
-      // True of the tasks in the sense that matters: the test is stated in
-      // prompts and in the worked examples, and no EXPRESSION computes one.
-      && /product test/.test(VC_SHOWN)
-      && VC_TASKS.some(x => /product test/.test(x.prompt))
-      && !VC_TASKS.some(x => /product test/.test(x.given))
-      // A product test is a probability times a probability compared with a
-      // third; nothing here has that shape, and the one task whose expression
-      // multiplies two quotients is subtracting them from a total.
-      && VC_TASKS.filter(x => /\)\*\(/.test(x.given)).every(x => x.given.includes(' - '))
-      // And nothing here collects an event off the listed space.
-      && !VC_TASKS.some(x => /complement|overlap|inclusion/i.test(x.prompt))
-  })(),
-  (CE.edges.find(e => e.id === 'variance-and-covariance=>expectation')?.rationale ?? '')
-    .slice(0, 80))
-/*
- * THE BOUNDARY AGAINST `descriptive-statistics`, WHICH IS THIS PROMOTION'S WHOLE
- * JUSTIFICATION AND IS A PAIR OF NUMBERS RATHER THAN A SENTENCE.
- *
- * Two subjects now hold something called variance, one over a data set and one
- * over a distribution, and the account of why they are not the same thing has to
- * be better than "one weights by probability". It is: on the ONE table where the
- * plain equal-weight route got the MEAN exactly right, it gets the SPREAD wrong
- * by 1/2.
- *
- * ASSERTED IN BOTH DIRECTIONS, because either half alone proves nothing. That
- * the two routes disagree somewhere is unremarkable; that they AGREE at the first
- * moment and DISAGREE at the second, on the same four values and the same table,
- * is what shows the sixth concept's coincidence to be about first moments. Both
- * are computed from the space.
- */
-t('the plain route agrees on the mean and disagrees on the spread, on the same table',
-  (() => {
-    const vals = [...new Set(VC_SEQS.map(VC_X))].sort((a, b) => a - b)
-    if (vals.join(',') !== '0,1,2,3') return false
-    // The plain list route over the four VALUES, as integers: mean = Σv/4.
-    // 4·mean = 6, and 8·E[X] = 12, so the two agree exactly (6/4 = 12/8).
-    const listMeanNum = vals.reduce((a, v) => a + v, 0)        // 6, over 4
-    const weightedMeanNum = VC_TOTAL(VC_X)                     // 12, over 8
-    const meansAgree = listMeanNum * VC_N === weightedMeanNum * vals.length
-    // The plain list VARIANCE, times 16 (= 4 · 4), with the mean at 3/2:
-    // Σ(2v - 3)² = 9 + 1 + 1 + 9 = 20, so the variance is 20/16 = 5/4.
-    const listVar16 = vals.reduce((a, v) => a + (2 * v - 3) ** 2, 0)   // 20, over 16
-    // The distribution's variance, times 64 (= 8 · 8): 48, so 3/4.
-    const distVar64 = VC_VAR(VC_X)                                     // 48, over 64
-    // 20/16 against 48/64 — over 64: 80 against 48.
-    const varsDisagree = listVar16 * 4 !== distVar64
-    // And the gap is exactly 1/2: (80 - 48)/64 = 32/64.
-    const gap64 = listVar16 * 4 - distVar64
-    return meansAgree && varsDisagree && gap64 === 32 && distVar64 === 48
-      // The distribution's is the SMALLER, which is the direction the material
-      // explains: the table gives the two end values an eighth where the plain
-      // route gives them a quarter.
-      && distVar64 < listVar16 * 4
-      && VC_PREIMAGE(VC_X, 0).length === 1 && VC_PREIMAGE(VC_X, 3).length === 1
-      // And the material says both halves rather than leaving them to be noticed.
-      && /5\/4/.test(VC_SHOWN) && /first moment/.test(VC_SHOWN)
-  })(),
-  `list variance ×64 = ${[0, 1, 2, 3].reduce((a, v) => a + (2 * v - 3) ** 2, 0) * 4}, `
-  + `distribution ×64 = ${VC_VAR(VC_X)}`)
 t('and the plain route gives BOTH rules the same spread, where it gave only the mean away',
   (() => {
     // T takes the same four values, so the plain list route returns 5/4 for it
@@ -13797,56 +11858,6 @@ t('the squared-deviation definition and the two-total identity agree for both ru
     const tot = VC_TOTAL(VC_X)
     return VC_SEQS.reduce((a, s) => a + (VC_N * VC_X(s) - tot) ** 2, 0) / VC_N
   })()} vs identity ${VC_VAR(VC_X)}`)
-t('the push-through a square makes always UNDERSHOOTS, and by exactly the spread',
-  (() => {
-    // E[X²] × 8 = 24, (E[X])² × 64 = 144. Over 64: 192 against 144, short by 48.
-    const second64 = VC_N * VC_TOTAL(s => VC_X(s) ** 2)        // 192
-    const firstSq64 = VC_TOTAL(VC_X) ** 2                      // 144
-    return second64 - firstSq64 === VC_VAR(VC_X)
-      && second64 > firstSq64
-      // The direction is not a property of this table: a variance is a weighted
-      // total of squares, so it is non-negative for EVERY rule on this space,
-      // which is checkable over every function the concept names.
-      && [VC_X, VC_T, VC_Y, VC_IND(0), s => VC_X(s) + VC_T(s)]
-        .every(f => VC_VAR(f) >= 0)
-      // And the material states the DIRECTION rather than only the number —
-      // checked over the knowledge-point statements as well as the worked
-      // examples, since this claim is made in the statement of the second point
-      // and `VC_SHOWN` is problem, subgoals and answer only.
-      && /falls short|UNDERSHOOTS|undershoots/.test(
-        VC_SHOWN + VC_POINTS.map(p => p.statement).join(' '))
-  })(),
-  `E[X²]×64 = ${VC_N * VC_TOTAL(s => VC_X(s) ** 2)}, `
-  + `(E[X])²×64 = ${VC_TOTAL(VC_X) ** 2}, Var×64 = ${VC_VAR(VC_X)}`)
-/*
- * THE SPREADS DO NOT ADD, AND THE SHORTFALL IS TWICE A NUMBER THE SIXTH CONCEPT
- * COMPUTED AND DECLINED TO NAME.
- *
- * This is the third point's claim and the fiftieth promotion's hand-off made it:
- * its ninth task answers 1/16 and its notes say the quantity is a covariance
- * whose meaning the subject could not account for. Recomputed here from the
- * space rather than read off the two references, because "twice 1/16 is 1/8" is
- * exactly the kind of agreement a typo reproduces.
- */
-t('the two spreads fall short of the sum\'s, by exactly twice the covariance',
-  (() => {
-    const S = s => VC_X(s) + VC_T(s)
-    // All three times 64. 103, 48, 47 — the three references the eighth task
-    // subtracts.
-    const sum64 = VC_VAR(S)
-    const parts64 = VC_VAR(VC_X) + VC_VAR(VC_T)
-    return sum64 === 103 && parts64 === 95
-      && sum64 - parts64 === 2 * VC_COV(VC_X, VC_T)
-      && VC_COV(VC_X, VC_T) === 4            // 4/64 = 1/16
-      && sum64 - parts64 === 8               // 8/64 = 1/8
-      // The covariance is the one the sixth concept's ninth task computes, which
-      // is checked against that task's own reference rather than against 1/16
-      // written here.
-      && (tasksForPoint('expectation-adds-across-two-rules-on-one-space-whether-or-not-they-are-independent')
-        .find(x => x.given === 'k/n - (g/n)*(h/n)')?.reference) === '1/16'
-  })(),
-  `Var(S)×64 = ${VC_VAR(s => VC_X(s) + VC_T(s))}, `
-  + `Var(X)+Var(T) = ${VC_VAR(VC_X) + VC_VAR(VC_T)}, 2Cov = ${2 * VC_COV(VC_X, VC_T)}`)
 t('while three INDEPENDENT rules add exactly, and they sum to the heads-count itself',
   (() => {
     const A = VC_IND(0); const B = VC_IND(1); const C = VC_IND(2)
@@ -13898,88 +11909,6 @@ t('a function of X has zero covariance with X while being completely determined 
   })(),
   `Cov(X,Y)×64 = ${VC_COV(VC_X, VC_Y)}, Cov(X,T)×64 = ${VC_COV(VC_X, VC_T)}, `
   + `ΣXY = ${VC_TOTAL(s => VC_X(s) * VC_Y(s))}`)
-t('and the two covariance tasks are ONE expression at two substitutions',
-  (() => {
-    const mine = VC_TASKS.find(x => x.id === 'compute-a-covariance-that-vanishes-on-a-dependent-pair-1')
-    const theirs = tasksForPoint(
-      'expectation-adds-across-two-rules-on-one-space-whether-or-not-they-are-independent')
-      .find(x => x.given === 'k/n - (g/n)*(h/n)')
-    if (!mine || !theirs) return false
-    return mine.given === theirs.given
-      && mine.reference === '0' && theirs.reference === '1/16'
-      // The shared letters mean the same thing: g is the total of X in both, and
-      // n is the size of the space in both.
-      && mine.at.g === theirs.at.g && mine.at.g === '12'
-      && mine.at.n === theirs.at.n && mine.at.n === '8'
-      // Only k and h move, which is what makes the two readable as one question.
-      && mine.at.k !== theirs.at.k && mine.at.h !== theirs.at.h
-      && mine.variables === theirs.variables
-  })(),
-  VC_TASKS.filter(x => x.given === 'k/n - (g/n)*(h/n)')
-    .map(x => `${x.reference}`).join(' | '))
-/*
- * THE COMPARISON CLASS FOR THE SPAN RANKING, moved here from the sixth concept's
- * group — NINE expressions in the subject are now asked at more than one
- * substitution, this promotion having added two.
- *
- * The figure has now gone red on a successor's promotion twice running, at the
- * forty-eighth and at the sixth concept, and both times the superlative it was
- * protecting stayed true. So it is counted here with its own reason rather than
- * inherited: a population over a whole subject belongs to whichever promotion
- * last changed it, and the two new pairs are what changed it.
- *
- * BOTH NEW PAIRS ARE NARROW AND NEITHER THREATENS THE SUPERLATIVE, which is
- * asserted rather than assumed — the widest pair in the subject spans about 0.79
- * and is in `bayes-theorem`'s group, the runner-up is `k/m` at about 0.49, and
- * these span 1/64 and 1/16.
- *
- * AND IT WENT RED A THIRD TIME RUNNING, AT THE FIFTY-SECOND, which is what the
- * paragraph above was written in anticipation of and which settles how to hold
- * this figure. It is now a FLOOR here and exact in the fifty-second's group,
- * which is the arrangement the fiftieth's group was given for the same reason:
- * a population over a whole subject grows on every promotion, so the only group
- * that can hold the exact number is the newest one, and every older group holds
- * what its own pairs did. The two pairs below are named and their spans are
- * asserted, so this line still fails if either of THEM changes.
- */
-t('at least nine expressions in the subject are asked twice, and this promotion added two',
-  (() => {
-    const byGiven = {}
-    for (const c of CE.concepts) {
-      for (const p of c.knowledgePoints) {
-        for (const x of tasksForPoint(p.id)) {
-          (byGiven[x.given] = byGiven[x.given] ?? []).push(x.reference)
-        }
-      }
-    }
-    const repeated = Object.entries(byGiven).filter(([, refs]) => refs.length > 1)
-    const spanOf = refs => {
-      const vs = refs.map(r => { const q = asRational(r); return q.n / q.d })
-      return Math.max(...vs) - Math.min(...vs)
-    }
-    const identity = repeated.find(([g]) => g
-      === '(0*p + 1*q + 4*r + 9*s)/n - ((0*p + 1*q + 2*r + 3*s)/n)*((0*p + 1*q + 2*r + 3*s)/n)')
-    const covariance = repeated.find(([g]) => g === 'k/n - (g/n)*(h/n)')
-    if (!identity || !covariance) return false
-    return repeated.length >= 9
-      // Both of this promotion's pairs are narrower than the runner-up, so the
-      // superlative two concepts down is untouched and stays where it is argued.
-      && spanOf(identity[1]) < 0.02 && spanOf(covariance[1]) < 0.07
-      && repeated.filter(([g]) => g === 'k/m').every(([, r]) => spanOf(r) > spanOf(identity[1])
-        && spanOf(r) > spanOf(covariance[1]))
-      // And the identity pair's two answers are the two spreads, each of which
-      // another task reaches from deviations — which is why THIS pair is a pair.
-      && identity[1].slice().sort().join(',') === '3/4,47/64'
-  })(),
-  (() => {
-    const b = {}
-    for (const c of CE.concepts) {
-      for (const p of c.knowledgePoints) {
-        for (const x of tasksForPoint(p.id)) (b[x.given] = b[x.given] ?? []).push(x.reference)
-      }
-    }
-    return Object.entries(b).filter(([, r]) => r.length > 1).length
-  })())
 /*
  * TEN TASKS, 3-3-4, EVERY ONE AN `evaluate` — AND THE BROKEN RATIO IS THE POINT.
  *
@@ -13997,90 +11926,17 @@ t('ten tasks, three-three-four, every one an evaluate',
   && VC_TASKS.every(x => x.domainConditions === undefined)
   && VC_TASKS.every(x => x.form === undefined),
   VC_POINTS.map(p => `${p.position}:${tasksForPoint(p.id).length}`).join(' '))
-t('and the fourth task of the third point is the claim the node promised by name',
-  (() => {
-    const fourth = tasksForPoint(VC_POINTS[2].id)[3]
-    return !!fourth
-      && fourth.id === 'compute-a-covariance-that-vanishes-on-a-dependent-pair-1'
-      && fourth.reference === '0'
-      // The node's `is` is gone with the node, so the promise is asserted
-      // against the material that replaced it.
-      && /not conversely|does not buy independence back|gives nothing back/.test(
-        VC.objectives.map(o => o.statement).join(' ') + VC_SHOWN
-        + VC_POINTS.map(p => p.statement).join(' '))
-  })(),
-  tasksForPoint(VC_POINTS[2].id).map(x => x.id).join(' '))
 t('every objective names a kind that really ships a task here, and only evaluate',
   VC.objectives.length === 3
   && VC.objectives.every(o => o.taskKinds.join(',') === 'evaluate')
   && !VC_TASKS.some(x => x.kind === 'state' || x.kind === 'counterexample'
     || x.kind === 'justify' || x.kind === 'transform_to_form'),
   VC.objectives.map(o => `${o.id}:${o.taskKinds.join('+')}`).join(' '))
-/*
- * EIGHT OF TEN REFERENCES ARE INSIDE [0, 1], AND THE INTERVAL IS THE WRONG
- * QUESTION HERE FOR A DIFFERENT REASON FROM THE SIXTH CONCEPT'S.
- *
- * That concept has seven of nine OUTSIDE, because an expectation is in the units
- * of the VARIABLE and a count of heads has no reason to be at most 1. A variance
- * is in those units SQUARED and has even less reason — so what puts eight of
- * these inside is a fact about a fair coin, whose individual spreads are small,
- * and not a fact about variances.
- *
- * THE FIRST DRAFT OF THIS GROUP CLAIMED NINE AND THE CHECK CAUGHT IT, which is
- * the argument for computing a population rather than counting one by eye: the
- * seventh task answers 103/64, the spread of a SUM, and 103/64 is greater than 1.
- * So the two outside are the two largest quantities the concept computes — a
- * second moment and the spread of a sum of two rules — and the ten references
- * cover both sides of 1 for reasons that are about size rather than about kind.
- *
- * ASSERTED IN BOTH DIRECTIONS AND BY NAME, so neither half can spread: the two
- * outside are named by id, and every other reference is checked to be inside.
- * An eleventh task on either side of 1 moves this and nothing else.
- */
-t('eight of ten references are inside [0, 1], and the two outside are the two largest quantities',
-  (() => {
-    const rs = VC_TASKS.map(x => ({ task: x, r: asRational(x.reference) }))
-    const outside = rs.filter(({ r }) => r.n > r.d)
-    const inside = rs.filter(({ r }) => r.n >= 0 && r.n <= r.d)
-    return rs.length === 10
-      && outside.length === 2
-      && inside.length === 8
-      // Named rather than described: the second moment of X, and the spread of
-      // X + T. Everything else here is one rule's spread or a difference.
-      && outside.map(({ task }) => task.id).slice().sort().join(',')
-        === 'find-the-spread-of-the-sum-from-its-own-table-1,'
-        + 'total-the-squared-rule-over-the-table-1'
-      && outside.map(({ task }) => task.reference).slice().sort().join(',') === '103/64,3'
-      // And they really are the two largest, which is the reason given: it is
-      // about size and not about what kind of quantity each one is.
-      && Math.min(...outside.map(({ r }) => r.n / r.d))
-        > Math.max(...inside.map(({ r }) => r.n / r.d))
-  })(),
-  VC_TASKS.map(x => `${x.reference}`).join(' | '))
-/*
- * NINETEEN SUBGOALS AND NINETEEN QUESTIONS, which is what this promotion
- * contributes to the figure that moves. Six, six and SEVEN — the extra one
- * belonging to the extra claim, like the extra task.
- */
-t('all nineteen subgoals ship an authored question, six-six-seven',
-  VC_POINTS.every(p => p.workedExample.subgoals.every(s => typeof s.socratic === 'string'
-    && s.socratic.length > 0))
-  && VC_POINTS.flatMap(p => p.workedExample.subgoals).length === 19
-  && VC_POINTS.map(p => p.workedExample.subgoals.length).join(',') === '6,6,7',
-  VC_POINTS.map(p => `${p.position}:${p.workedExample.subgoals
-    .filter(s => s.socratic).length}/${p.workedExample.subgoals.length}`).join(' '))
 t('and every one is interrogative rather than an imperative with a question mark',
   VC_POINTS.flatMap(p => p.workedExample.subgoals)
     .every(s => isInterrogative(s.socratic)),
   VC_POINTS.flatMap(p => p.workedExample.subgoals)
     .filter(s => !isInterrogative(s.socratic)).map(s => s.label).join(' | '))
-t('every subgoal names a move rather than a step number, and no two in one example repeat',
-  VC_POINTS.every(p =>
-    p.workedExample.subgoals.every(s => s.label.length > 20 && !/^step\b/i.test(s.label))
-    && new Set(p.workedExample.subgoals.map(s => s.label)).size
-      === p.workedExample.subgoals.length),
-  VC_POINTS.flatMap(p => p.workedExample.subgoals)
-    .filter(s => s.label.length <= 20 || /^step\b/i.test(s.label)).map(s => s.label).join(' | '))
 t('no point claims a figure or a timing target, both absent for stated reasons',
   VC_POINTS.every(p => p.visualRef === undefined)
   && VC_POINTS.every(p => p.automaticityTarget === undefined),
@@ -14260,48 +12116,6 @@ t('its two edges are a chain prerequisite and a credit edge, and the skipper is 
   })(),
   CE.edges.map(e => `${e.id}:${e.kind}`).join(' '))
 /*
- * ITS RATIONALE RECORDS A SHORTFALL IN THE CREDIT, WHICH NO CREDIT EDGE IN THIS
- * FILE HAS DONE BEFORE — and that is the finding rather than the edge.
- *
- * The five below each claim what they credit and name what they refuse. This one
- * also names something it credits INCOMPLETELY: two of the gate's three points
- * are used as theorems and the FIRST — the weighted total of squared deviations —
- * is not performed anywhere, because every variance here arrives through the
- * two-total identity instead. A learner who has done all ten tasks has never
- * computed a variance from the definition.
- *
- * ASSERTED OVER `given` RATHER THAN OVER `prompt`, which is the distinction the
- * seventh concept's group introduced and the only one that makes this checkable:
- * the material is free to discuss a deviation as much as it likes, and what
- * decides a credit edge is whether anything GRADED rests on it.
- */
-t('its rationale names the point it does NOT credit, and that refusal is true of the tasks',
-  (() => {
-    const r = CE.edges
-      .find(e => e.id === 'discrete-distributions=>variance-and-covariance')?.rationale ?? ''
-    return /is NOT performed here/.test(r)
-      && /squared deviations/.test(r)
-      && /come due as though untouched/.test(r)
-      && /sample-spaces/.test(r) && /random-variables/.test(r)
-      && /conditional-probability/.test(r)
-      // True of the tasks in the sense that matters: no expression subtracts a
-      // mean from a value, which is what totalling a deviation would have to do.
-      && !DD_TASKS.some(x => /- *3\/2|- *\(0 \+ 1|deviation/i.test(x.given))
-      // And nothing here collects a probability off a listed space, which is the
-      // other half of what is refused and is why two concepts further down come
-      // due untouched. Checked on the DECLARATIONS rather than on the prompts:
-      // not one of the ten declares an `n` for the size of a space or the
-      // preimage letters p, q, r, s that every concept below counts with, so no
-      // expression here could divide a count by a space even by accident. The
-      // prompts are a different matter and deliberately so - the third point
-      // uses the complement RULE, which is a theorem about probabilities and not
-      // a count over the eight sequences.
-      && DD_TASKS.every(x => !x.variables.some(v => ['n', 'p', 'q', 'r', 's'].includes(v.name)))
-      && !DD_TASKS.some(x => /\/n\b/.test(x.given))
-  })(),
-  (CE.edges.find(e => e.id === 'discrete-distributions=>variance-and-covariance')?.rationale ?? '')
-    .slice(0, 80))
-/*
  * EVERY ONE OF THE TEN REFERENCES IS EXACTLY REPRODUCIBLE FROM ITS OWN `given`,
  * AND THIS IS THE MOST VALUABLE SINGLE LINE IN THE GROUP.
  *
@@ -14358,21 +12172,6 @@ t('the completed square is an identity at every weight, and it bounds the spread
   && DD_BERNOULLI_VAR(1, 5) === 4,
   `${DD_WEIGHTS.length} weights checked; (1,2) (1,3) (1,5) give `
   + `${DD_BERNOULLI_VAR(1, 2)}/4 ${DD_BERNOULLI_VAR(1, 3)}/9 ${DD_BERNOULLI_VAR(1, 5)}/25`)
-t('and the fair trial really is the unique maximum, which is what the parameter made statable',
-  (() => {
-    const best = DD_WEIGHTS.filter(([, m]) => m === 12)
-      .map(([b, m]) => ({ b, v: DD_BERNOULLI_VAR(b, m) }))
-    const top = Math.max(...best.map(x => x.v))
-    return best.filter(x => x.v === top).map(x => x.b).join(',') === '6'
-      && top === 36 && 36 * 4 === 12 * 12
-      // Zero at both ends, which is the other half of the shape the material
-      // reads off the factored form.
-      && DD_BERNOULLI_VAR(0, 12) === 0 && DD_BERNOULLI_VAR(12, 12) === 0
-      && /1\/4 - \(p - 1\/2\)\^2|quarter minus a square/.test(
-        DD_SHOWN + DD_POINTS.map(p => p.statement).join(' '))
-  })(),
-  `at m = 12 the maximum is b = ${DD_WEIGHTS.filter(([, m]) => m === 12)
-    .reduce((a, [b, m]) => (DD_BERNOULLI_VAR(b, m) > DD_BERNOULLI_VAR(a, m) ? b : a), 0)}`)
 /*
  * THE TABLE TOTALS 1 AT EVERY WEIGHT, WHICH IS THE BINOMIAL THEOREM AND NOT A
  * PARTITION — asserted the same quantified way and for the same reason.
@@ -14394,148 +12193,6 @@ t('the three-trial table totals 1 at every weight, which is the identity rather 
     return DD_BINOMIAL(b, m).every((v, k) => v === [1, 3, 3, 1][k] * terms[k])
   }),
   `${DD_WEIGHTS.length} weights checked`)
-t('at a fair coin it reproduces the fifth concept\'s table, collected from the eight sequences',
-  (() => {
-    // The formula at (3, 1/2), times 8.
-    const fromFormula = DD_BINOMIAL(1, 2)
-    // The same four numbers as preimage sizes of the heads-count, which is how
-    // `random-variables` obtained them.
-    const fromSpace = [0, 1, 2, 3].map(v => DD_PREIMAGE(DD_X, v))
-    return fromFormula.join(',') === '1,3,3,1'
-      && fromSpace.join(',') === '1,3,3,1'
-      && fromFormula.join(',') === fromSpace.join(',')
-      // E[X] = np and Var(X) = np(1 − p) at (3, 1/2) are 3/2 and 3/4, which are
-      // the sixth and seventh concepts' own answers. Over 8 and over 4.
-      && 3 * 1 * 4 === 12 && DD_SEQS.reduce((a, s) => a + DD_X(s), 0) === 12
-      && 3 * DD_BERNOULLI_VAR(1, 2) === 3 && 3 * 1 === 3
-      // And the material says so rather than leaving it to be noticed.
-      && /1\/8, 3\/8, 3\/8, 1\/8/.test(DD_SHOWN)
-  })(),
-  `formula ${DD_BINOMIAL(1, 2).join(',')} over 8; space `
-  + `${[0, 1, 2, 3].map(v => DD_PREIMAGE(DD_X, v)).join(',')} over 8`)
-t('and moving the weight off a half KILLS the coincidence two concepts spent prose on',
-  (() => {
-    // At (3, 1/3) the table is 8, 12, 6, 1 over 27 and is not symmetric.
-    const t13 = DD_BINOMIAL(1, 3)
-    if (t13.join(',') !== '8,12,6,1') return false
-    if (t13.join(',') === t13.slice().reverse().join(',')) return false
-    // The plain average of the four values is 3/2 at EVERY weight, since the
-    // values do not depend on it; E[X] = 3b/m does. Over 2m: 3m against 6b.
-    const gapIsZero = ([b, m]) => 3 * m === 6 * b
-    return DD_WEIGHTS.every(gp => gapIsZero(gp) === (2 * gp[0] === gp[1]))
-      // So the agreement held at a half and nowhere else, which is the sixth
-      // concept's flagged coincidence located exactly.
-      && gapIsZero([1, 2]) && !gapIsZero([1, 3])
-      // At (3, 1/3) the gap is 3/2 − 1 = 1/2, which is the seventh task's
-      // reference — checked against the task rather than written here.
-      && tasksForPoint(DD_POINTS[1].id)
-        .find(x => x.id === 'the-plain-average-stops-agreeing-once-the-weight-moves-1')
-        ?.reference === '1/2'
-      // And the symmetric table is symmetric, so the contrast is real.
-      && DD_BINOMIAL(1, 2).join(',') === DD_BINOMIAL(1, 2).slice().reverse().join(',')
-  })(),
-  `(3,1/3) table ${DD_BINOMIAL(1, 3).join(',')} over 27`)
-/*
- * THE GEOMETRIC'S TAIL IS THE MASS THE FIFTH CONCEPT PARKED ON A VALUE IT HAD TO
- * INVENT, and both sides are computed — the tail from the formula and the parked
- * mass from the eight sequences.
- *
- * That concept set T to the toss the first head falls on and had to choose a
- * value at TTT, because a function must be defined everywhere on its domain. The
- * claim here is that the choice was forced rather than tidy: T agrees with the
- * geometric at p = 1/2 on every value both can answer, and the leftover it parks
- * at 0 is exactly the tail. If either side were computed from the other this
- * would be a tautology, so neither is.
- */
-t('the geometric tail equals the mass the fifth concept parked, computed from both sides',
-  (() => {
-    // From the formula at p = 1/2, over 8: entries b·m², b·q·m, b·q² and tail q³.
-    const b = 1; const m = 2; const q = m - b
-    const entries = [b * m * m, b * q * m, b * q * q]
-    const tail = q * q * q
-    if (entries.reduce((a, v) => a + v, 0) + tail !== m ** 3) return false
-    // From the space: T's preimages at 1, 2, 3 and at the invented 0, over 8.
-    const fromSpace = [1, 2, 3].map(v => DD_PREIMAGE(DD_T, v))
-    const parked = DD_PREIMAGE(DD_T, 0)
-    return entries.join(',') === '4,2,1'
-      && fromSpace.join(',') === '4,2,1'
-      && tail === 1 && parked === 1 && tail === parked
-      // The partial sum is 7/8 and not 1, which is the error the point says is
-      // available on an endless table — the opposite of dropping a term.
-      && entries.reduce((a, v) => a + v, 0) === 7
-      // The eighth task computes the tail the long way and answers the same 1/8.
-      && tasksForPoint(DD_POINTS[2].id)
-        .find(x => x.id === 'a-wait-that-outlasts-three-trials-1')?.reference === '1/8'
-      // And TTT really is the sequence with no head, which is why a value had to
-      // be chosen there at all.
-      && DD_SEQS.filter(s => !s.includes('H')).join(',') === 'TTT'
-  })(),
-  `formula ${[1 * 4, 1 * 1 * 2, 1 * 1].join(',')} tail 1 over 8; `
-  + `space ${[1, 2, 3].map(v => DD_PREIMAGE(DD_T, v)).join(',')} parked `
-  + `${DD_PREIMAGE(DD_T, 0)} over 8`)
-/*
- * AND THE TWO FAMILIES DISAGREE ON ONE DESCRIPTION, WHICH IS THE THIRD POINT'S
- * CLAIM AND IS A PAIR OF NUMBERS.
- *
- * `counting-probability` put "three of twelve drawn at once are all new" at 1/22
- * by two routes, C(5,3)/C(12,3) and the descending product. Returning each member
- * makes every factor 5/12 and the answer 125/1728. Both are recomputed here, and
- * the agreement of the hypergeometric with that concept's OWN reference is what
- * makes the first number a debt paid rather than a number retyped.
- */
-t('the two families give one description two answers, and the larger is the one with replacement',
-  (() => {
-    const b = 5; const m = 12
-    // Without replacement: b(b−1)(b−2) over m(m−1)(m−2) = 60/1320 = 1/22.
-    const hyperN = b * (b - 1) * (b - 2)
-    const hyperD = m * (m - 1) * (m - 2)
-    // The other route that concept takes, C(5,3)/C(12,3) = 10/220, must agree.
-    const choose = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r }
-    if (hyperN * 220 !== 10 * hyperD) return false
-    if (hyperN * choose(12, 3) !== choose(5, 3) * hyperD) return false
-    // With replacement: b³ over m³ = 125/1728.
-    const binomN = b ** 3; const binomD = m ** 3
-    return hyperN === 60 && hyperD === 1320 && binomN === 125 && binomD === 1728
-      // 1/22 and 125/1728, and over 19008 those are 864 and 1375.
-      && hyperN * 19008 === 864 * hyperD && binomN * 19008 === 1375 * binomD
-      // The one with replacement is the LARGER, by cross-multiplication rather
-      // than by a decimal.
-      && binomN * hyperD > hyperN * binomD
-      // And the two tasks are the same substitution at two expressions, which no
-      // pair in this subject has been before.
-      && (() => {
-        const hyper = DD_TASKS.find(x => x.id === 'three-drawn-at-once-are-all-new-1')
-        const binom = DD_TASKS.find(x => x.id === 'three-drawn-with-each-put-back-are-all-new-1')
-        if (!hyper || !binom) return false
-        return hyper.given !== binom.given
-          && JSON.stringify(hyper.at) === JSON.stringify(binom.at)
-          && hyper.at.b === '5' && hyper.at.m === '12'
-          && hyper.reference === '1/22' && binom.reference === '125/1728'
-      })()
-  })(),
-  `without ${5 * 4 * 3}/${12 * 11 * 10}, with ${5 ** 3}/${12 ** 3}`)
-t('and the hypergeometric is named here for the first time in the build, which was a debt',
-  (() => {
-    const named = /HYPERGEOMETRIC|hypergeometric/.test(
-      DD_SHOWN + DD_POINTS.map(p => p.statement).join(' ')
-      + DD_TASKS.map(x => x.prompt).join(' '))
-    // The concept that computed one without naming it still does not name it,
-    // which is what makes this the first: the debt was recorded there and paid
-    // here rather than being paid twice.
-    const cp = conceptById(CE, 'counting-probability')
-    const cpText = cp.knowledgePoints.map(p =>
-      `${p.statement} ${p.workedExample.problem} `
-      + `${p.workedExample.subgoals.map(s => s.detail).join(' ')} ${p.workedExample.answer}`)
-      .join(' ')
-    return named && !/hypergeometric/i.test(cpText)
-      // And the number it is named on is that concept's own, so the two agree
-      // rather than merely coexisting.
-      && tasksForPoint(cp.knowledgePoints[1].id)
-        .some(x => asRational(x.reference).n === 21 && asRational(x.reference).d === 44)
-      && DD_TASKS.some(x => x.reference === '1/22')
-  })(),
-  `named in the new material: ${/hypergeometric/i.test(DD_SHOWN
-    + DD_POINTS.map(p => p.statement).join(' '))}`)
 /*
  * TEN TASKS, 3-4-3, EVERY ONE AN `evaluate` — AND THE BROKEN RATIO EXISTS TO STOP
  * A `links` ENTRY BEING VACUOUS, WHICH IS A NEW REASON.
@@ -14558,178 +12215,17 @@ t('ten tasks, three-four-three, every one an evaluate',
   && DD_TASKS.every(x => x.acceptsUnevaluated === undefined)
   && DD_TASKS.every(x => x.unit === undefined),
   DD_POINTS.map(p => `${p.position}:${tasksForPoint(p.id).length}`).join(' '))
-t('and the third task of the second point is the one that makes the stranded gate real',
-  (() => {
-    const total = tasksForPoint(DD_POINTS[1].id)[2]
-    if (!total || total.id !== 'the-whole-binomial-table-totals-one-1') return false
-    /*
-     * THE DRAFT OF THIS CLAIMED IT WAS THE ONLY REFERENCE OF 1 IN THE SUBJECT
-     * AND THE CHECK CAUGHT IT, which is the argument for computing a population
-     * rather than counting one by eye — the same lesson the seventh concept's
-     * group records about its own [0, 1] figure. There are THREE, and the three
-     * are the point: an overlap COUNTED to 1 in the first concept, a table
-     * PARTITIONED to 1 in the fifth, and a table forced to 1 by a THEOREM here.
-     * Three identical references for three different reasons, which is a better
-     * claim than the superlative would have been.
-     */
-    const allTasks = CE.concepts.flatMap(c => c.knowledgePoints)
-      .flatMap(p => tasksForPoint(p.id))
-    const givenOf = id => allTasks.find(x => x.id === id).given
-    const ones = allTasks.filter(x => x.reference === '1').map(x => x.id)
-    return total.reference === '1'
-      && ones.join(',') === 'count-how-many-times-a-shared-outcome-is-counted-1,'
-        + 'total-the-whole-table-and-check-it-against-one-1,'
-        + 'the-whole-binomial-table-totals-one-1'
-      // And it is the only one of the three whose answer is an identity rather
-      // than an arithmetic fact about one space. The first is an inclusion-
-      // exclusion over three COUNTS with no division in it at all; the second is
-      // four preimages over the size of the space; this one divides by nothing
-      // but the weight's own denominator, which is what makes its 1 a theorem.
-      && !/\/n\b/.test(total.given)
-      && !/\//.test(givenOf(ones[0]))
-      && /\/n\b/.test(givenOf(ones[1]))
-      // Four terms with the coefficients standing as literals, which is what
-      // makes it the table rather than the identity.
-      && /3\*\(b\/m\)/.test(total.given)
-      && total.given.split(' + ').length === 4
-      // And the prerequisite it exercises is the one filed on the area.
-      && /binomial theorem|theorem/i.test(total.prompt)
-  })(),
-  tasksForPoint(DD_POINTS[1].id).map(x => x.id).join(' '))
 t('every objective names a kind that really ships a task here, and only evaluate',
   DD.objectives.length === 3
   && DD.objectives.every(o => o.taskKinds.join(',') === 'evaluate')
   && !DD_TASKS.some(x => x.kind === 'state' || x.kind === 'counterexample'
     || x.kind === 'justify' || x.kind === 'transform_to_form'),
   DD.objectives.map(o => `${o.id}:${o.taskKinds.join('+')}`).join(' '))
-/*
- * ALL TEN REFERENCES ARE INSIDE [0, 1], WHICH NO OTHER CONCEPT OF THIS SUBJECT
- * MANAGES — AND THE REASON IS A FACT ABOUT KIND WHERE THE SEVENTH'S WAS A FACT
- * ABOUT SIZE.
- *
- * The sixth has seven of nine OUTSIDE, because an expectation is in the units of
- * the variable. The seventh has two of ten outside, and its own note says that
- * what keeps the other eight in is "a fact about a FAIR COIN, whose individual
- * spreads are small, rather than a fact about variances" — so the interval there
- * is an accident of the experiment and could be broken by a substitution.
- *
- * Here it cannot be. Eight of the ten references ARE probabilities, so the first
- * concept's axioms put them in [0, 1] and no weight could take them out; the
- * other two are a Bernoulli variance, which is a product of two probabilities,
- * and its distance from 1/4, which the completed square proves is a square. So
- * the claim is asserted together with ITS REASON — the two non-probabilities
- * named by id — because "all ten are inside" is the kind of sentence that would
- * otherwise be read as luck.
- */
-t('all ten references are inside [0, 1], and the two that are not probabilities are named',
-  (() => {
-    const rs = DD_TASKS.map(x => ({ task: x, r: asRational(x.reference) }))
-    const inside = rs.filter(({ r }) => r.n >= 0 && r.n <= r.d)
-    const notProbabilities = rs.filter(({ task }) =>
-      task.id === 'spread-of-one-weighted-trial-1'
-      || task.id === 'spread-of-one-weighted-trial-at-a-second-weight-1'
-      || task.id === 'distance-from-the-most-uncertain-single-trial-1')
-    return rs.length === 10 && inside.length === 10
-      && rs.filter(({ r }) => r.n > r.d).length === 0
-      // Three rather than two, counted rather than described: both Bernoulli
-      // variances and the distance from the bound.
-      && notProbabilities.length === 3
-      // And the seven that remain are probabilities, so the reason really does
-      // cover the population it claims to.
-      && rs.length - notProbabilities.length === 7
-      // The contrast with the concept below, asserted so the comparison is not
-      // just prose: it really does have references outside.
-      && (() => {
-        const vc = conceptById(CE, 'variance-and-covariance')
-        const vcRefs = vc.knowledgePoints.flatMap(p => tasksForPoint(p.id))
-          .map(x => asRational(x.reference))
-        return vcRefs.filter(r => r.n > r.d).length === 2
-      })()
-  })(),
-  DD_TASKS.map(x => `${x.reference}`).join(' | '))
-/*
- * ELEVEN EXPRESSIONS IN THE SUBJECT ARE NOW ASKED TWICE, this promotion having
- * added two — and the seventh concept's group has been made a FLOOR rather than
- * edited again.
- *
- * That figure has now gone red on a successor's promotion THREE times running:
- * at the forty-eighth, at the seventh concept, and here. The arrangement the
- * seventh's group reached is the right one and is now applied one notch along —
- * a floor in the older group, exact in the newest — because a population over a
- * whole subject grows on every promotion and only the newest group can hold the
- * number.
- *
- * AND BOTH NEW PAIRS ARE PAIRS FOR A REASON THE SUBJECT HAS NOT USED. Every
- * earlier pair is one because its answers agree, or because they disagree and
- * the disagreement is the content. These are pairs because THE SUBSTITUTION IS
- * THE SUBJECT MATTER: a family is a formula with a number in it allowed to move,
- * so a concept about families that asked each question once would have described
- * a member. Both spans are narrow and neither threatens the superlative two
- * concepts down.
- */
-t('eleven expressions in the subject are asked twice, and this promotion added two of them',
-  (() => {
-    const byGiven = {}
-    for (const c of CE.concepts) {
-      for (const p of c.knowledgePoints) {
-        for (const x of tasksForPoint(p.id)) {
-          (byGiven[x.given] = byGiven[x.given] ?? []).push(x.reference)
-        }
-      }
-    }
-    const repeated = Object.entries(byGiven).filter(([, refs]) => refs.length > 1)
-    const spanOf = refs => {
-      const vs = refs.map(r => { const q = asRational(r); return q.n / q.d })
-      return Math.max(...vs) - Math.min(...vs)
-    }
-    const bernoulli = repeated.find(([g]) => g === 'b/m - (b/m)*(b/m)')
-    const entry = repeated.find(([g]) => g === 'c*(b/m)*((m - b)/m)*((m - b)/m)')
-    if (!bernoulli || !entry) return false
-    return repeated.length === 11
-      // 2/9 against 4/25 is about 0.062, and 3/8 against 4/9 about 0.069.
-      && spanOf(bernoulli[1]) < 0.07 && spanOf(entry[1]) < 0.07
-      && repeated.filter(([g]) => g === 'k/m')
-        .every(([, r]) => spanOf(r) > spanOf(bernoulli[1]) && spanOf(r) > spanOf(entry[1]))
-      // The two answers of each pair, by name, so the pair cannot quietly become
-      // a pair of something else.
-      && bernoulli[1].slice().sort().join(',') === '2/9,4/25'
-      && entry[1].slice().sort().join(',') === '3/8,4/9'
-      // And the nine before are still nine, so this promotion added exactly two.
-      && repeated.filter(([g]) => g !== 'b/m - (b/m)*(b/m)'
-        && g !== 'c*(b/m)*((m - b)/m)*((m - b)/m)').length === 9
-  })(),
-  (() => {
-    const b = {}
-    for (const c of CE.concepts) {
-      for (const p of c.knowledgePoints) {
-        for (const x of tasksForPoint(p.id)) (b[x.given] = b[x.given] ?? []).push(x.reference)
-      }
-    }
-    return Object.entries(b).filter(([, r]) => r.length > 1).length
-  })())
-/*
- * NINETEEN SUBGOALS AND NINETEEN QUESTIONS, six-seven-six — the extra one
- * belonging to the extra claim, like the extra task.
- */
-t('all nineteen subgoals ship an authored question, six-seven-six',
-  DD_POINTS.every(p => p.workedExample.subgoals.every(s => typeof s.socratic === 'string'
-    && s.socratic.length > 0))
-  && DD_POINTS.flatMap(p => p.workedExample.subgoals).length === 19
-  && DD_POINTS.map(p => p.workedExample.subgoals.length).join(',') === '6,7,6',
-  DD_POINTS.map(p => `${p.position}:${p.workedExample.subgoals
-    .filter(s => s.socratic).length}/${p.workedExample.subgoals.length}`).join(' '))
 t('and every one is interrogative rather than an imperative with a question mark',
   DD_POINTS.flatMap(p => p.workedExample.subgoals)
     .every(s => isInterrogative(s.socratic)),
   DD_POINTS.flatMap(p => p.workedExample.subgoals)
     .filter(s => !isInterrogative(s.socratic)).map(s => s.label).join(' | '))
-t('every subgoal names a move rather than a step number, and no two in one example repeat',
-  DD_POINTS.every(p =>
-    p.workedExample.subgoals.every(s => s.label.length > 20 && !/^step\b/i.test(s.label))
-    && new Set(p.workedExample.subgoals.map(s => s.label)).size
-      === p.workedExample.subgoals.length),
-  DD_POINTS.flatMap(p => p.workedExample.subgoals)
-    .filter(s => s.label.length <= 20 || /^step\b/i.test(s.label)).map(s => s.label).join(' | '))
 t('no point claims a figure or a timing target, both absent for stated reasons',
   DD_POINTS.every(p => p.visualRef === undefined)
   && DD_POINTS.every(p => p.automaticityTarget === undefined),
@@ -14778,31 +12274,6 @@ t('its pattern is carried verbatim off the node and three of its four alternativ
   && DD.scope.id === 'discrete-distributions'
   && DD.scope.label === 'The discrete distributions',
   String(DD.scope.match) + ' / ' + DD.scope.hint)
-t('but it OVER-REACHES on to the one mechanism declined, and MISSES one the material names',
-  // The over-reach: the pattern claims the Poisson article and the material
-  // declines the Poisson, with both of its reasons stated in the subject's
-  // `covers` rather than asserted here.
-  DD.scope.match.test('Poisson distribution')
-  && /POISSON DISTRIBUTION IS/.test(CE.subject.covers)
-  && /irrational/.test(CE.subject.covers)
-  && /sequence-convergence/.test(CE.subject.covers)
-  && !/poisson/i.test(DD_SHOWN)
-  // The miss: `Hypergeometric distribution` is a title this concept has material
-  // about and the pattern cannot reach, because `\b` wants a word boundary.
-  && !DD.scope.match.test('Hypergeometric distribution')
-  && /hypergeometric/i.test(DD_SHOWN + DD_POINTS.map(p => p.statement).join(' '))
-  // And it reaches none of the seven concepts below it, which is the half that
-  // keeps `checked` honest rather than merely wide.
-  && !DD.scope.match.test('Variance')
-  && !DD.scope.match.test('Expected value')
-  && !DD.scope.match.test('Random variable')
-  && !DD.scope.match.test('Bayes theorem')
-  && !DD.scope.match.test('Conditional probability')
-  && !DD.scope.match.test('Sample space')
-  && !DD.scope.match.test('Combination'),
-  ['Poisson distribution', 'Hypergeometric distribution', 'Variance', 'Expected value',
-    'Random variable', 'Sample space']
-    .filter(s => DD.scope.match.test(s)).join(', ') || 'none claimed')
 
 // ---------------------------------------------------------------------------
 

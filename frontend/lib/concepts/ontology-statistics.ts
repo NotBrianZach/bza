@@ -312,31 +312,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'produce-both-centres-and-say-which-question-each-answers',
-        statement:
-          'Given a list of numbers in full, produce its mean as the total shared out by the '
-          + 'count, and produce the position the median sits at as (n + 1)/2 — including for an '
-          + 'even-length list, where that position falls between two values and the median is '
-          + 'therefore not one of the numbers in the list. Say which of the two a stated question '
-          + 'is asking for, on the grounds of whether it is about the total or about a typical '
-          + 'member.',
+        statement: 'Find the mean and the median, and choose the one that answers the question.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'measure-spread-about-the-mean-and-show-the-signed-distances-cannot',
-        statement:
-          'Given a list and its mean, produce the total of the signed deviations and recognise '
-          + 'that it is zero for reasons that have nothing to do with this list — then produce '
-          + 'the variance as the mean of the SQUARED deviations, counting a repeated value once '
-          + 'per occurrence and dividing by n, and the standard deviation as its root.',
+        statement: 'Measure how spread out a list of numbers is.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'read-the-tail-off-a-sign-and-produce-a-spread-it-cannot-move',
-        statement:
-          'Given an ordered list, produce the difference between its mean and its median and '
-          + 'read the SIGN of that one number as which side the long tail is on. Then produce an '
-          + 'interquartile range from the two halves\' medians, and say why replacing the largest '
-          + 'value changes the range and leaves this number alone.',
+        statement: 'Tell when a few unusual values are pulling the mean, and use a measure of spread that they hardly affect.',
         taskKinds: ['evaluate'],
       },
     ],
@@ -344,360 +330,121 @@ const CONCEPTS: Concept[] = [
       {
         id: 'the-mean-keeps-the-total-and-the-median-keeps-the-position',
         conceptId: 'descriptive-statistics',
-        statement:
-          'A list of numbers has two centres and they answer two different questions, so neither '
-          + 'is the right one in general. The MEAN is the total divided by how many there are: it '
-          + 'is the number that could replace every value in the list and leave the TOTAL '
-          + 'unchanged, which is why "how much per person" always wants it. The MEDIAN is the '
-          + 'value at position (n + 1)/2 of the ORDERED list: it is the number that leaves as '
-          + 'many values below it as above, which is why "what did a typical one give" always '
-          + 'wants it. On a symmetric list the two agree and the choice never comes up. On a list '
-          + 'with one very large value they come apart as far as you like, and the mean is the '
-          + 'one that moves — because the total moves and the count does not. The median is a '
-          + 'POSITION rather than a quantity, and the clearest sign of that is an even-length '
-          + 'list: (n + 1)/2 is then a half, there is no value sitting at that position, and the '
-          + 'median is taken as the mean of the two it falls between — so it need not be one of '
-          + 'the numbers in the list at all.',
         position: 1,
-        /*
-         * No `automaticityTarget`. Adding five numbers and dividing is the whole
-         * arithmetic and would time beautifully, which is exactly the trap: this
-         * point is about WHICH of the two centres a question wants, and a speed
-         * reward trains computing whichever is quicker. That is the error the
-         * point exists to stop, which is the case types.ts names when it says
-         * the field should usually be absent.
-         */
+        statement: 'The mean shares the total out equally. The median is the middle value once the list is in order.',
         workedExample: {
-          problem:
-            'Five members of a club gave, in pounds: 200, 15, 5, 20, 10. Find the mean donation '
-            + 'and the median donation, and say which of the two answers "how much did the club '
-            + 'raise per member" and which answers "what did a typical member give". Then find '
-            + 'the median of the eight-value list 5, 4, 4, 9, 2, 7, 4, 5.',
+          problem: 'Five friends pay these phone bills each month: £12, £15, £10, £14, £99. (a) Find the mean and the median. (b) Which one says what a typical friend pays? (c) A sixth friend pays £18. What is the median now?',
           subgoals: [
             {
-              label: 'Total the list and share it out by the count — the mean',
-              detail:
-                '200 + 15 + 5 + 20 + 10 = 250, and 250 ÷ 5 = 50. So the mean is £50. Read it '
-                + 'backwards and it is the claim worth having: if all five had given £50 the club '
-                + 'would still hold £250, because the mean is defined as the number that '
-                + 'preserves the total. Note that no addition needs the list in order — the mean '
-                + 'is a function of the multiset and shuffling the five changes nothing.',
-              socratic:
-                'You have five donations and one total. If every member had given the same '
-                + 'amount and the club had ended up with exactly the same money, what would that '
-                + 'amount have been?',
+              label: 'Find the mean',
+              detail: 'Add them and divide by how many: 150 / 5 = £30.',
+              socratic: 'If all five paid the same and the total did not change, what would each pay?',
             },
             {
-              label: 'Order the list and count to the middle — the median',
-              detail:
-                'Ordering is not optional here and it is the one step the mean did not need: '
-                + '5, 10, 15, 20, 200. There are five values, so the middle position is '
-                + '(5 + 1)/2 = 3, and the third of those is 15. So the median is £15. Four of '
-                + 'the five donations are below the mean of £50 and the fifth is four times it, '
-                + 'which is the whole shape of this list in one sentence.',
-              socratic:
-                'The mean needed no particular arrangement of the five numbers. Before you can '
-                + 'say which one is in the middle, what has to be true of the list — and is it '
-                + 'true of the list as it was handed to you?',
+              label: 'Put the list in order',
+              detail: '10, 12, 14, 15, 99.',
+              socratic: 'Before you can find the middle value, what do you have to do to the list?',
             },
             {
-              label: 'Check what each of the two preserves, which is what makes them different claims',
-              detail:
-                'Replace all five donations by the mean and the club still has 5 × 50 = £250, '
-                + 'the real total. Replace all five by the median and it has 5 × 15 = £75, which '
-                + 'is £175 short. So the median does NOT preserve the total and was never trying '
-                + 'to: what it preserves is the count on each side — two donations below £15 and '
-                + 'two above, which is still true however far the £200 moves.',
-              socratic:
-                'Swap every donation for the mean and the club\'s money is unchanged. Swap every '
-                + 'donation for the median and it is not. Which of the two numbers was built to '
-                + 'survive that swap, and what is the other one keeping instead?',
+              label: 'Find the median',
+              detail: 'The third of the five is in the middle: £14.',
+              socratic: 'Which place in a list of five has as many before it as after it?',
             },
             {
-              label: 'Answer the two stated questions from what each centre preserves',
-              detail:
-                '"How much did the club raise per member" is a question about the total, so it '
-                + 'is the mean: £50, and that figure is correct and useful — it is £250 of real '
-                + 'money divided by five real members. "What did a typical member give" is a '
-                + 'question about a member, so it is the median: £15, and four of the five gave '
-                + 'within £10 of it. Neither number is a distortion of the list. Reporting the '
-                + 'mean as what a typical member gave would be, and that is the error — not the '
-                + 'mean itself.',
-              socratic:
-                'Both £50 and £15 are honest answers about this list. What would you have to '
-                + 'have asked for £50 to be the answer, and what would you have to have asked '
-                + 'for £15 to be?',
+              label: 'Choose between them',
+              detail: 'Four of the five pay £15 or less, so £14 is typical. The £99 pulls the mean up to £30. But if you want to know the total bill, use the mean: 5 × 30 = 150.',
+              socratic: 'Which friend pays about £30? Then what has happened to the mean?',
             },
             {
-              label: 'Take an even-length list, where the position lands between two values',
-              detail:
-                'Ordered, 5, 4, 4, 9, 2, 7, 4, 5 is 2, 4, 4, 4, 5, 5, 7, 9. There are eight '
-                + 'values, so the middle position is (8 + 1)/2 = 4.5 — and no value sits at '
-                + 'position 4.5. The median is taken as the mean of the two it falls between, '
-                + 'the 4th and the 5th: (4 + 5)/2 = 4.5. That the position and the median are '
-                + 'both 4.5 here is a coincidence of these particular numbers and is worth not '
-                + 'learning: in 2, 4, 4, 4, 6, 6, 7, 9 the position is still 4.5 and the median '
-                + 'is (4 + 6)/2 = 5.',
-              socratic:
-                'Eight values, so the middle position works out at four and a half. There is no '
-                + 'four-and-a-halfth number in the list — so what do the two numbers it sits '
-                + 'between have to do with each other before one of them can be the answer?',
+              label: 'Deal with an even number',
+              detail: 'In order: 10, 12, 14, 15, 18, 99. Two values share the middle, so go halfway between them: (14 + 15) / 2 = £14.50.',
+              socratic: 'With six values there is no single middle one. What could you use?',
             },
           ],
-          answer:
-            'The mean donation is £50 and the median donation is £15. The mean is the total '
-            + '250 shared out by the count 5, and it is the number that preserves the total: five '
-            + 'donations of £50 still make £250. The median is the value at position '
-            + '(5 + 1)/2 = 3 of the ordered list 5, 10, 15, 20, 200, and it preserves the count '
-            + 'on each side rather than the total — five donations of £15 make only £75. So "how '
-            + 'much per member" is the mean, £50, and "what did a typical member give" is the '
-            + 'median, £15, and both are honest answers to their own question. The eight-value '
-            + 'list has no middle value: position (8 + 1)/2 = 4.5 falls between the 4th and 5th '
-            + 'of 2, 4, 4, 4, 5, 5, 7, 9, so its median is (4 + 5)/2 = 4.5 — a number that is '
-            + 'not in the list.',
+          answer: '(a) Mean £30, median £14. (b) The median. (c) £14.50.',
         },
+        watchOut: 'Put the list in order before you look for the median. The third number in the list as it was given is £10, which is the lowest bill.',
       },
       {
         id: 'the-signed-deviations-cancel-which-is-why-the-squares-are-there',
         conceptId: 'descriptive-statistics',
-        statement:
-          'Spread is how far the values sit from the centre, and the obvious way to measure it '
-          + 'does not work. Average the signed distances from the mean and the answer is EXACTLY '
-          + 'zero — for every list, whatever its shape, however lopsided. That is not a property '
-          + 'of well-behaved data: Σ(xᵢ − x̄) = Σxᵢ − n·x̄, and n·x̄ IS Σxᵢ by the definition of '
-          + 'the mean, so the difference is zero by construction. A measure that returns zero for '
-          + 'every input measures nothing. The repair is to remove the signs before averaging, and '
-          + 'the one this subject uses is squaring: the VARIANCE is the mean of the squared '
-          + 'deviations, and the STANDARD DEVIATION is its square root — which is the step that '
-          + 'matters for reading the answer, because squaring a length gives an area and the root '
-          + 'is what puts the number back in the units of the data. Two things go wrong in the '
-          + 'arithmetic and both are silent. A value occurring three times contributes three '
-          + 'times, so summarising the DISTINCT values gives a different and wrong answer. And the '
-          + 'divisor is n, the count of the list — this is the variance of the list itself, where '
-          + 'the n − 1 a calculator\'s `s` uses corrects a bias in estimating a population nobody '
-          + 'has seen, which is a different question and is not this one.',
         position: 2,
-        /*
-         * No `automaticityTarget`. The arithmetic is eight subtractions, eight
-         * squares and a division, which would time well — and the two errors
-         * this point exists to stop are both produced by working fast: dropping
-         * the multiplicity of a repeated value, and dividing by the count of
-         * DISTINCT values. A speed reward trains the shortcut that causes both.
-         */
+        statement: 'The standard deviation says roughly how far values are from the mean. Square the distances, average them, then take the square root.',
         workedExample: {
-          problem:
-            'Find the variance and the standard deviation of 2, 4, 4, 4, 5, 5, 7, 9. Before '
-            + 'that, check on the lopsided list 5, 10, 15, 20, 200 — whose mean is 50 — what the '
-            + 'signed deviations from the mean add up to.',
+          problem: 'You wait 7, 9, 10, 11 and 13 minutes for five buses. What are the variance and the standard deviation of these waits?',
+          table: [
+            ['Wait', '7', '9', '10', '11', '13'],
+            ['Distance from 10', '−3', '−1', '0', '1', '3'],
+            ['Squared', '9', '1', '0', '1', '9'],
+          ],
           subgoals: [
             {
-              label: 'Try the signed distances on the worst-behaved list available',
-              detail:
-                'The donations 5, 10, 15, 20, 200 have mean 50, so the deviations are −45, −40, '
-                + '−35, −30 and +150. The four negatives total −150, the single positive is '
-                + '+150, and the sum is 0. This is the list in the file least likely to cancel by '
-                + 'accident — nothing about it is symmetric, and one value does all the '
-                + 'balancing — so a total of zero here is not luck.',
-              socratic:
-                'These five deviations are −45, −40, −35, −30 and +150. Four of them pull one '
-                + 'way and one pulls the other, and the list is nothing like symmetric. What do '
-                + 'they come to, and does the answer look like an accident of these numbers?',
+              label: 'Find the mean',
+              detail: '50 / 5 = 10 minutes.',
+              socratic: 'What is the average wait?',
             },
             {
-              label: 'See why it had to be zero, which is what rules the method out',
-              detail:
-                'Σ(xᵢ − x̄) = Σxᵢ − n·x̄. The mean is Σxᵢ / n, so n·x̄ = Σxᵢ, and the difference '
-                + 'is zero. No assumption about the list was used. So the signed deviations sum '
-                + 'to zero for every list there is, the average of them is zero too, and a '
-                + 'measure of spread that is zero for every input is not a measure of spread. '
-                + 'This is the one fact in the point that is proved rather than computed, and it '
-                + 'is why everything after it squares first.',
-              socratic:
-                'You have the deviations summing to zero on one list. Write the sum as Σxᵢ '
-                + 'minus n lots of the mean — what is n lots of the mean, in terms of the '
-                + 'numbers you started with?',
+              label: 'Find each distance from it',
+              detail: '−3, −1, 0, 1, 3.',
+              socratic: 'How far is each wait from 10 minutes? Is it above or below?',
             },
             {
-              label: 'Square the deviations, keeping every repeat',
-              detail:
-                'The eight values 2, 4, 4, 4, 5, 5, 7, 9 total 40, so the mean is 40 ÷ 8 = 5. '
-                + 'The deviations are −3, −1, −1, −1, 0, 0, 2, 4 and their squares are 9, 1, 1, '
-                + '1, 0, 0, 4, 16, which total 32. The 4 appears three times and contributes 1 '
-                + 'three times; the 5 appears twice and contributes 0 twice. Summarising the five '
-                + 'DISTINCT values instead — 2, 4, 5, 7, 9 against the same mean — gives '
-                + '9 + 1 + 0 + 4 + 16 = 30 over 5, which is 6 rather than 4. Both are tidy '
-                + 'numbers and only one is the variance of this list.',
-              socratic:
-                'There are eight values here but only five different ones. How many terms should '
-                + 'your total of squares have — and what is the list you would be describing if '
-                + 'it had five?',
+              label: 'See why you cannot just average them',
+              detail: 'They add up to 0. They always do, for any list, because the mean is the balance point.',
+              socratic: 'What do those five distances add up to? Would that happen with another list?',
             },
             {
-              label: 'Divide by n, and say which n',
-              detail:
-                '32 ÷ 8 = 4, so the variance is 4. The divisor is the count of the list, because '
-                + 'the variance is a MEAN — of the squares — and a mean divides by how many there '
-                + 'are. A calculator\'s `s` button divides by 7 and returns 32/7 ≈ 4.571, and '
-                + 'that is not a different arithmetic but a different question: n − 1 corrects a '
-                + 'bias in estimating the variance of a population this list was drawn from, and '
-                + 'nothing here is estimating anything. The list is the whole of what is being '
-                + 'described.',
-              socratic:
-                'You have eight squared deviations totalling 32 and you want their mean. What do '
-                + 'you divide by — and if a calculator hands you 4.571 instead of 4, which of '
-                + 'you has answered a different question?',
+              label: 'Square them and average',
+              detail: '9 + 1 + 0 + 1 + 9 = 20, and 20 / 5 = 4. This is the variance.',
+              socratic: 'How can you stop the distances below the mean cancelling the ones above it?',
             },
             {
-              label: 'Take the root, which is the step that restores the units',
-              detail:
-                '√4 = 2, so the standard deviation is 2. This is the number worth quoting: the '
-                + 'values are in some unit, the squared deviations are in that unit squared, and '
-                + 'the variance 4 is therefore not comparable with any value in the list. The '
-                + 'standard deviation 2 is, and it reads correctly against the data — most of the '
-                + 'eight values sit within 2 of the mean of 5. Whether squaring was the right way '
-                + 'to remove the signs in the first place is a fair question and is not settled '
-                + 'here: averaging the absolute deviations is not zero either and is a perfectly '
-                + 'good measure. What the squares buy shows up when independent quantities are '
-                + 'added together, and that is `variance-and-covariance`, which nobody has '
-                + 'written.',
-              socratic:
-                'The variance of this list is 4 and no value in the list is anywhere near 4 of '
-                + 'the mean in any meaningful sense. What happened to the units when you squared '
-                + 'the deviations, and what undoes it?',
+              label: 'Take the square root',
+              detail: 'The root of 4 is 2, so the standard deviation is 2 minutes.',
+              socratic: 'The variance is in square minutes. How do you get back to minutes?',
             },
           ],
-          answer:
-            'The variance is 4 and the standard deviation is 2. The signed deviations are a dead '
-            + 'end first: on 5, 10, 15, 20, 200 with mean 50 they are −45, −40, −35, −30, +150 '
-            + 'and sum to 0, and they had to — Σ(xᵢ − x̄) = Σxᵢ − n·x̄ and n·x̄ is Σxᵢ, so the '
-            + 'total is zero for every list and measures nothing. Squaring first: 2, 4, 4, 4, 5, '
-            + '5, 7, 9 totals 40 so the mean is 5, the deviations are −3, −1, −1, −1, 0, 0, 2, 4, '
-            + 'and their squares total 9 + 1 + 1 + 1 + 0 + 0 + 4 + 16 = 32 — eight terms, because '
-            + 'the repeated 4 contributes three times. The variance is 32 ÷ 8 = 4, dividing by '
-            + 'the count of the list rather than by 7, since this describes the list and does not '
-            + 'estimate a population. The standard deviation is √4 = 2, and the root is what puts '
-            + 'the figure back in the units of the data.',
+          answer: 'The variance is 4 and the standard deviation is 2 minutes.',
         },
+        watchOut: 'Some books and calculators divide by one less than the number of values. That is for when your list is a sample and you want to estimate the spread of a larger group. Here the five waits are the whole list, so divide by 5.',
       },
       {
         id: 'the-sign-of-the-gap-names-the-tail-and-the-quartiles-ignore-it',
         conceptId: 'descriptive-statistics',
-        statement:
-          'The shape of a list is normally read off a histogram, and one part of it needs no '
-          + 'drawing at all. Subtract the median from the mean: the SIGN of that one number says '
-          + 'which side the long tail is on. Positive means the tail runs to the high values and '
-          + 'has dragged the mean up past the middle, because the mean responds to how far an '
-          + 'extreme value is and the median only to which side of it that value falls. Negative '
-          + 'means the tail runs to the low values. A non-zero gap therefore proves a tail; a zero '
-          + 'gap does NOT prove symmetry, since two tails can cancel. The same asymmetry gives a '
-          + 'spread the tail cannot move. Split the ordered list into two halves, take each '
-          + 'half\'s median — those are the QUARTILES — and subtract: the INTERQUARTILE RANGE '
-          + 'between them is read off the middle of the list and never off its ends. So replacing '
-          + 'the largest value with something enormous changes the RANGE by exactly as much as '
-          + 'that value moved, and changes the interquartile range by nothing. Conventions for '
-          + 'interpolating a quartile differ and so therefore does the figure; the robustness does '
-          + 'not, because every convention reads order statistics from the middle.',
         position: 3,
-        /*
-         * No `automaticityTarget`. Each of the three computations here is one
-         * subtraction, and what the point is about is reading a SIGN and
-         * noticing which inputs a formula does not contain — neither of which a
-         * stopwatch can observe. Timing the subtraction would reward getting to
-         * a number before asking which question it answered.
-         */
+        statement: 'If the mean is well above the median, a few large values are pulling it up. The interquartile range measures the spread of the middle half, so those values hardly affect it.',
         workedExample: {
-          problem:
-            'Two ordered lists. The donations 5, 10, 15, 20, 200 in pounds, and five marks out '
-            + 'of 20: 5, 16, 17, 18, 19. For each, subtract the median from the mean and say '
-            + 'which side its tail is on. Then take 2, 4, 4, 4, 5, 5, 7, 9, find its range and '
-            + 'its interquartile range, replace the 9 by 90, and find both again.',
+          problem: 'Eight houses on a street sold for these prices, in thousands of pounds: 150, 160, 170, 180, 190, 200, 210, 900. (a) Compare the mean and the median. (b) Find the range and the interquartile range. (c) What changes if the last house sold for 9000?',
           subgoals: [
             {
-              label: 'Take the gap on the donations and read its sign, not its size',
-              detail:
-                'The mean is 250 ÷ 5 = 50 and the median is the third value, 15, so the gap is '
-                + '50 − 15 = +35. Positive, so the tail is on the HIGH side — and the list says '
-                + 'so: 200 sits far above the other four and nothing sits far below them. The '
-                + 'mechanism is worth stating. Push the 200 up to 400 and the mean goes to £90 '
-                + 'while the median stays at £15, because the mean reads how far the value went '
-                + 'and the median reads only that it stayed on the same side.',
-              socratic:
-                'The mean of these donations is £50 and the median is £15. Before you decide '
-                + 'what 35 means — which of the two numbers would move if the largest donation '
-                + 'were doubled, and which would not?',
+              label: 'Find the mean and the median',
+              detail: 'The mean is 2160 / 8 = 270. The median is halfway between 180 and 190: 185.',
+              socratic: 'What is the average price? What is the middle one?',
             },
             {
-              label: 'Take the same gap on the marks, where it comes out the other way',
-              detail:
-                'The marks total 5 + 16 + 17 + 18 + 19 = 75, so the mean is 15, and the median '
-                + 'is the third value, 17. The gap is 15 − 17 = −2. Negative, so the tail is on '
-                + 'the LOW side: one mark of 5 among four in the high teens. Same expression, '
-                + 'same five slots, opposite sign — and the sign is the entire reading. Its size '
-                + 'is not comparable between the two lists at all, since one is in pounds and '
-                + 'the other in marks.',
-              socratic:
-                'This time the gap comes out negative. One mark is a long way from the others — '
-                + 'which direction is it from them, and which of the two centres did it drag '
-                + 'with it?',
+              label: 'Read the gap',
+              detail: 'The mean is 85 above the median, so the unusual values are on the high side. Seven of the eight houses cost less than the mean.',
+              socratic: 'The mean is higher than all but one of the prices. What is pulling it up?',
             },
             {
-              label: 'Measure the eight-value list both ways before disturbing it',
-              detail:
-                'The range is 9 − 2 = 7. For the quartiles, split 2, 4, 4, 4, 5, 5, 7, 9 into '
-                + 'two halves of four: the lower half 2, 4, 4, 4 has median (4 + 4)/2 = 4, and '
-                + 'the upper half 5, 5, 7, 9 has median (5 + 7)/2 = 6. So Q₁ = 4, Q₃ = 6, and '
-                + 'the interquartile range is 6 − 4 = 2. The convention matters and is stated: '
-                + 'interpolating between order statistics instead, as a spreadsheet does, gives '
-                + 'Q₃ = 5.5 and an interquartile range of 1.5 on these same eight numbers.',
-              socratic:
-                'You have eight numbers in order. The range used two of them — which two? And '
-                + 'if you now cut the list into halves and find each half\'s middle, which of '
-                + 'the eight do those two answers depend on?',
+              label: 'Find the range',
+              detail: '900 − 150 = 750. This uses only the two end values.',
+              socratic: 'How far is it from the cheapest to the dearest? Does that describe the street well?',
             },
             {
-              label: 'Replace the largest value and recompute both',
-              detail:
-                'The list becomes 2, 4, 4, 4, 5, 5, 7, 90. The range is 90 − 2 = 88, up by '
-                + 'exactly the 81 the value moved. The lower half is still 2, 4, 4, 4 and the '
-                + 'upper half is now 5, 5, 7, 90 — whose median is still (5 + 7)/2 = 6, because '
-                + 'the median of four numbers is the mean of the middle TWO and 90 is not one of '
-                + 'them. So Q₁ = 4, Q₃ = 6 and the interquartile range is still 2. Under the '
-                + 'interpolating convention it is still 1.5. The number differs between the two '
-                + 'conventions and the fact that it did not move does not.',
-              socratic:
-                'The 9 has become 90 and one of your two spreads has changed enormously while '
-                + 'the other has not changed at all. Look at which of the eight numbers each one '
-                + 'actually used — is there anything surprising left in that?',
+              label: 'Find the quartiles',
+              detail: 'Split the list in half. The middle of the lower four is (160 + 170) / 2 = 165. The middle of the upper four is (200 + 210) / 2 = 205. The interquartile range is 205 − 165 = 40.',
+              socratic: 'Cut the list into a lower half and an upper half. What is the middle of each?',
             },
             {
-              label: 'Say what each of the three numbers is now for',
-              detail:
-                'The sign of the mean-minus-median gap says there is a tail and which side it is '
-                + 'on. The range says how far apart the two most extreme values are, which is a '
-                + 'fact about exactly two members of the list and about nothing else in it. The '
-                + 'interquartile range says how spread the middle half is, and survives anything '
-                + 'done to the ends. None of the three replaces another, and the pair that is '
-                + 'genuinely a choice is the range against the interquartile range: if what you '
-                + 'want to know is how bad the worst case is, the robust one is the wrong answer.',
-              socratic:
-                'You now have three numbers describing the same eight values: a signed gap, a '
-                + 'range, and an interquartile range. Name a question each one is the right '
-                + 'answer to — and is there one of them you would NOT want if you were asking '
-                + 'about the worst case?',
+              label: 'Change the last price',
+              detail: 'The mean jumps to 1282.5 and the range to 8850. The median is still 185 and the interquartile range is still 40.',
+              socratic: 'If the dearest house cost ten times as much, which of your four answers would change?',
             },
           ],
-          answer:
-            'The donations give 50 − 15 = +35, so their tail is on the high side; the marks give '
-            + '15 − 17 = −2, so theirs is on the low side. The sign is the reading and the size '
-            + 'is not comparable across two lists in different units. For 2, 4, 4, 4, 5, 5, 7, 9 '
-            + 'the range is 9 − 2 = 7, and splitting into halves of four gives Q₁ = (4 + 4)/2 = 4 '
-            + 'and Q₃ = (5 + 7)/2 = 6, so the interquartile range is 2. Replacing the 9 by 90 '
-            + 'takes the range to 90 − 2 = 88 — up by the 81 the value moved — and leaves the '
-            + 'interquartile range at 2, because the upper half\'s median is the mean of its '
-            + 'middle two and 90 is not one of them. An interpolating convention gives 1.5 '
-            + 'instead of 2 both before and after: the figure depends on the convention and the '
-            + 'immunity does not.',
+          answer: '(a) Mean 270, median 185: one very high price pulls the mean up. (b) Range 750, interquartile range 40. (c) The mean and the range change. The median and the interquartile range do not.',
         },
+        watchOut: 'There is more than one way to find quartiles, so a calculator or spreadsheet may give a slightly different answer. Here you split the list in half and take the median of each half.',
       },
     ],
   },

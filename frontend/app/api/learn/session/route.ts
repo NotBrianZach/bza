@@ -4,7 +4,7 @@ import { RATIONAL_EXPRESSIONS } from '@/lib/concepts/ontology'
 import { parseTaskId } from '@/lib/concepts/generators'
 import { composeAtlas } from '@/lib/concepts/atlas'
 import { getOntology, ONTOLOGIES } from '@/lib/concepts/ontology'
-import { conceptById } from '@/lib/concepts/registry'
+import { conceptById, knowledgePointById } from '@/lib/concepts/registry'
 import { assemble, summarise } from '@/lib/concepts/scheduling'
 import { liveClaims, loadJourney, loadStrengths, pendingReviewCount } from '@/lib/concepts/store'
 import { frontier, openingDoors, traversalProgress } from '@/lib/concepts/traversal'
@@ -173,14 +173,16 @@ export async function GET(req: NextRequest) {
       knowledgePointId: t.knowledgePointId,
       kind: t.kind,
       prompt: t.prompt,
-      given: t.given,
+      // Not for a word problem: its set-up is what the learner has to find.
+      given: t.wordProblem ? '' : t.given,
       form: t.form ?? null,
-      variables: t.variables,
+      variables: t.wordProblem ? [] : t.variables,
+      hint: t.wordProblem ? knowledgePointById(ONTOLOGY, t.knowledgePointId)?.statement ?? null : null,
       // `evaluate` only, and the learner cannot answer without it — the prompt
       // names the inputs in prose but the panel shows them next to the
       // expression, because reading an input out of a sentence is not the skill
       // being practised.
-      at: t.at ?? null,
+      at: t.wordProblem ? null : t.at ?? null,
       domainConditions: t.domainConditions ?? [],
       /**
        * Whether this instance was generated rather than authored.

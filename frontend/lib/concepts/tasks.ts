@@ -1014,74 +1014,8 @@ const WHOLE_DIGITS = [
   { name: 'd0', assumptions: { integer: true } },
 ]
 
-/**
- * How many values are in the list, on its own. The narrowest declaration in the
- * file and the one whose assumptions do the most work.
- *
- * `integer` AND `positive`, for the reason `SEQUENCE_INDEX` gives and more
- * sharply: a COUNT of things is not a real number, and the two tasks using this
- * are precisely about the arithmetic of (n + 1)/2 landing on a whole position
- * for an odd n and between two positions for an even one. A symbol declared
- * `real` would make "n is odd or n is even" a statement about an arbitrary
- * number, which is not a case split at all.
- *
- * Inert for the local rulings — both tasks substitute a numeral and evaluate to
- * a rational either way — and declared because types.ts is explicit that
- * assumptions are stated rather than inferred.
- */
-const SAMPLE_COUNT: VariableDeclaration[] = [
-  { name: 'n', assumptions: { integer: true, positive: true } },
-]
 
-/**
- * Five values of a list, plus how many of them there are.
- *
- * `n` is the count and carries `integer`/`positive` like every count in this
- * file; the five values are plain `real`. That is deliberately wider than the
- * whole pounds the prompts use: a list of measurements is not a list of
- * integers, and the mean of five whole numbers is normally not whole. The
- * donations happen to divide exactly because a worked example that ends in
- * 11.3 would be teaching long division.
- *
- * The count is a symbol rather than the literal 5, and that is the content: the
- * mean divides by HOW MANY THERE ARE, and a learner who reads a hard-coded 5 as
- * part of the formula has learned the wrong thing. There is no symbol here for
- * the total, because a task handed the total would have skipped the only
- * summation in the point.
- */
-const SAMPLE_FIVE_AND_COUNT: VariableDeclaration[] = [
-  { name: 'a', assumptions: { real: true } },
-  { name: 'b', assumptions: { real: true } },
-  { name: 'c', assumptions: { real: true } },
-  { name: 'd', assumptions: { real: true } },
-  { name: 'e', assumptions: { real: true } },
-  { name: 'n', assumptions: { integer: true, positive: true } },
-]
 
-/**
- * Five values of a list, plus the mean as a sixth symbol.
- *
- * A separate list from `SAMPLE_FIVE_AND_COUNT` rather than that one with `n`
- * renamed, because `m` is a different KIND of thing: the count is a whole
- * number of items and the mean is a value in the same units as the data, so the
- * two cannot share assumptions. `m` is `real` and must be — the mean of a list
- * of integers is not an integer, and the deviations task leans on `m` being
- * exactly the mean rather than near it.
- *
- * The mean is HANDED to both tasks rather than computed inside them. That is a
- * deliberate narrowing of what they score: point 1 already rules the mean, and
- * these two are about what happens to the deviations once you have it. A
- * `given` that recomputed the mean five times over would make a slip in the
- * division look like a failure to understand why the deviations cancel.
- */
-const SAMPLE_FIVE_AND_MEAN: VariableDeclaration[] = [
-  { name: 'a', assumptions: { real: true } },
-  { name: 'b', assumptions: { real: true } },
-  { name: 'c', assumptions: { real: true } },
-  { name: 'd', assumptions: { real: true } },
-  { name: 'e', assumptions: { real: true } },
-  { name: 'm', assumptions: { real: true } },
-]
 
 /**
  * How many letters a truth table is over. Used once, for 2ⁿ.
@@ -2536,1408 +2470,57 @@ const A_BASE_A_REDUCED_EXPONENT_AND_A_MODULUS: VariableDeclaration[] = [
   { name: 'k', assumptions: { integer: true } },
 ]
 
-/**
- * The option counts of a sequence of choices, one letter per choice.
- *
- * `a*b*c` IS the product rule, which is why the list is three plain integers and
- * not a declaration of n and r. The closed form would need a factorial and
- * `exactValue` in numerals.ts has no case for a function call — see the header of
- * ontology-counting.ts, which also corrects ontology.ts's reason for the same
- * absence — so a descending product is the only encoding available. It is also
- * the better one: a learner who writes 9 × 8 × 7 has performed the rule, where
- * one who writes a quotient of factorials has substituted into a formula.
- *
- * `integer` and NOT `positive`, which looks like the tighter and therefore better
- * declaration and would foreclose the lesson. An option count of 0 is the case
- * where a choice cannot be made at all, and the first knowledge point's whole
- * subject is that these counts are the thing to check rather than assume. A list
- * that could not express a zero would be asserting the hypothesis it is there to
- * test.
- *
- * Shared across a point boundary deliberately, and the substitutions differ. In
- * the first point `a*b*c` counts three-digit numbers with distinct digits at
- * (9, 9, 8); in the second it counts three distinct offices filled from nine
- * members at (9, 8, 7). Two differently-named lists would have implied those were
- * two rules, and they are one rule applied to a pool that holds still and a pool
- * that shrinks — which is the distinction the two points are built to separate.
- */
-const OPTION_COUNTS: VariableDeclaration[] = [
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'c', assumptions: { integer: true } },
-]
 
-/**
- * A case's option counts and the option count of the case that came first.
- *
- * `p + q*r*s` is the sum rule closing over the product rule: `p` is a case
- * already counted and `q*r*s` is the other case counted the same way. Four
- * letters rather than reusing `OPTION_COUNTS` twice because the shapes differ —
- * one case of this split needs two factors and the other needs three, which is
- * the asymmetry that forced the split in the first place and would be hidden by a
- * symmetric declaration.
- */
-const TWO_CASES_OF_A_SPLIT: VariableDeclaration[] = [
-  { name: 'p', assumptions: { integer: true } },
-  { name: 'q', assumptions: { integer: true } },
-  { name: 'r', assumptions: { integer: true } },
-  { name: 's', assumptions: { integer: true } },
-]
 
-/**
- * A descending product and the orderings of one selection it counted.
- *
- * `(a*b*c)/d` is the unordered selection count: the ordered product over the
- * number of ways to arrange the objects one selection chose. `d` is `r!` and is
- * written as a number by the asker for the reason above — there is no factorial
- * to call — which is why it is a declared variable and not a literal: the task
- * that asks for C(9, 6) substitutes 720 into the same letter that takes 6 for
- * C(9, 3), and one list makes those the same question at two sizes.
- *
- * The division is exact at every substitution these tasks use, and that is a
- * property of the mathematics rather than of the numbers chosen: a descending
- * product of r factors from n is always divisible by r!, because the quotient
- * counts something. No `domainConditions` is needed and none would help — `d` is
- * never zero, since 0! = 1.
- */
-const ORDERED_PRODUCT_AND_ORDERINGS: VariableDeclaration[] = [
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'c', assumptions: { integer: true } },
-  { name: 'd', assumptions: { integer: true } },
-]
 
-/**
- * A longer descending product and the orderings of one selection.
- *
- * Six factors and a divisor, for the symmetry task: choosing which 6 of 9 members
- * are left OUT is the same act as choosing which 3 are in, so C(9, 6) must equal
- * C(9, 3). Separate from `ORDERED_PRODUCT_AND_ORDERINGS` because the arity is
- * genuinely different and an expression cannot be written over a list shorter
- * than itself — and the pair of tasks is the point: the two reach 84 down
- * products of different lengths, which is what makes the symmetry a saving rather
- * than a curiosity.
- */
-const SIX_FACTOR_PRODUCT_AND_ORDERINGS: VariableDeclaration[] = [
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'c', assumptions: { integer: true } },
-  { name: 'd', assumptions: { integer: true } },
-  { name: 'e', assumptions: { integer: true } },
-  { name: 'f', assumptions: { integer: true } },
-  { name: 'g', assumptions: { integer: true } },
-]
 
-/**
- * A range and a divisor, for counting multiples.
- *
- * `n/d` counts the multiples of `d` up to `n`, and it is exact ONLY because every
- * substitution here uses an `n` that `d` divides — 60 against 2, 3, 5, 6, 10, 15
- * and 30. That is a choice about the worked example rather than a limit of the
- * encoding: a general count is a floor, `exactValue` has no floor, and a range
- * chosen to make the divisions exact keeps the whole concept worker-free. The
- * prompts say which range and why, so a learner is never shown a division that
- * silently rounded.
- */
-const RANGE_AND_DIVISOR: VariableDeclaration[] = [
-  { name: 'n', assumptions: { integer: true } },
-  { name: 'd', assumptions: { integer: true } },
-]
 
-/**
- * How many times one element is counted by each tier of inclusion–exclusion.
- *
- * `a - b + c` is a MULTIPLICITY and not a size, which is the one thing about this
- * list to get right: the three letters are how many of the singles, the pairwise
- * terms and the triple term include one particular element, and the answer is how
- * many times that element ends up counted. The union is counted by the other list
- * below. Keeping them separate is the same discipline `CASES_AND_REGIONS`
- * applies against `MEMBER_COUNT` — one letter standing for two readings inside
- * one concept is worth two lists.
- */
-const TIER_MULTIPLICITIES: VariableDeclaration[] = [
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'c', assumptions: { integer: true } },
-]
 
-/**
- * Three set sizes, three pairwise overlaps and one triple overlap.
- *
- * `a+b+c-d-e-f+g` is three-set inclusion–exclusion written out, and the seven
- * letters are deliberate where a shorter list would have been possible: the
- * alternating signs are the content, so the expression has to SHOW three
- * additions, three subtractions and one addition rather than hide any of them
- * behind a collected term. A learner who sees `a+b+c-(d+e+f)+g` has been told the
- * pairs come off together, which is true, and not told that each one comes off
- * because of a different pair of conditions.
- *
- * `integer` and not `positive` for the reason the sets lists give: a disjoint
- * triple has `g = 0` and is the degenerate case the general expression has to
- * keep expressible.
- */
-const THREE_SETS_AND_THEIR_OVERLAPS: VariableDeclaration[] = [
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'c', assumptions: { integer: true } },
-  { name: 'd', assumptions: { integer: true } },
-  { name: 'e', assumptions: { integer: true } },
-  { name: 'f', assumptions: { integer: true } },
-  { name: 'g', assumptions: { integer: true } },
-]
 
-/**
- * How many results each step of an experiment can have.
- *
- * `a*b*c` at (2, 2, 2) is the size of the sample space for three coin tosses
- * recorded in order, and this is the ONLY multiplication in
- * `chance-and-events` — which is a boundary rather than a coincidence. The
- * moment an event has to be COUNTED rather than read off a written list, the
- * question has become `counting-probability`'s, and the counting itself is
- * `counting-principles`. So this list exists to size a space small enough to
- * write out in full, and the eight sequences are written out in the point's
- * worked example.
- *
- * Separate from `OPTION_COUNTS`, which holds the same three integer symbols for
- * the product rule itself. The readings differ in what the answer is FOR: there
- * the number is the answer to "how many ways", here it is the length of a list
- * that is then enumerated and subsetted. One letter standing for two readings
- * across two subjects is worth two lists, which is the discipline
- * `CASES_AND_REGIONS` applies against `MEMBER_COUNT`.
- */
-const RESULTS_PER_TRIAL: VariableDeclaration[] = [
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'c', assumptions: { integer: true } },
-]
 
-/**
- * How many outcomes of a finer sample space each outcome of a coarser one stands
- * for.
- *
- * The four letters are the groups of three-toss sequences sharing a number of
- * heads, in order: `p` is 0 heads, `q` is 1, `r` is 2, `s` is 3. Shared by two
- * tasks across no point boundary — both are in the first point — and the reason
- * is that the two questions are one audit:
- *
- *   `r + s`           at (3, 1)        "at least two heads", two cases added
- *   `p + q + r + s`   at (1, 3, 3, 1)  the whole partition, which must come
- *                                      back to the size of the finer space
- *
- * `integer` rather than `positive` because a partition of a space by a recorded
- * quantity may have an empty class — a record nothing produces is still a legal
- * outcome of the coarser space — and the general expression has to keep that
- * expressible even though this instance has none.
- *
- * THE INEQUALITY OF THE FOUR VALUES IS THE CONTENT, not an incidental fact about
- * this experiment. 1, 3, 3 and 1 are what make the coarser space's outcomes
- * unequally likely, which is the whole of the second knowledge point's argument.
- */
-const OUTCOMES_BY_CASE: VariableDeclaration[] = [
-  { name: 'p', assumptions: { integer: true } },
-  { name: 'q', assumptions: { integer: true } },
-  { name: 'r', assumptions: { integer: true } },
-  { name: 's', assumptions: { integer: true } },
-]
 
-/**
- * How many outcomes an event holds, and how many the whole space holds.
- *
- * `e/n` is P(E) when the outcomes are equally likely, and `n` is in the
- * denominator rather than being a plain divisor for a reason this subject is
- * built on: the division is licensed by a property of the SPACE, so the size of
- * the space is the thing being divided by and not a convenient number. `f` is a
- * second event with no outcome in common with the first, so `e/n + f/n` is
- * additivity on disjoint events written out rather than collected into
- * `(e + f)/n` — the sum of two probabilities is what the condition is about, and
- * a single fraction would have hidden it.
- *
- * Three tasks share this list, all in the second point, and `f` is unused by two
- * of them. That is deliberate and it is what the derivation looks like: the first
- * task is one outcome, the second is three, and only the third has a second event
- * to add.
- */
-const EVENT_SIZES_AND_THE_SPACE: VariableDeclaration[] = [
-  { name: 'e', assumptions: { integer: true } },
-  { name: 'f', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * Two event sizes, the size of their overlap, and the size of the space.
- *
- * `a/n + b/n - c/n` is the addition rule for two events that are NOT disjoint,
- * and the three fractions are written separately for the reason
- * `THREE_SETS_AND_THEIR_OVERLAPS` gives about its seven letters: the correction
- * is the content, so the expression has to SHOW a probability being subtracted
- * rather than hide it inside a collected numerator. A learner who sees
- * `(a + b - c)/n` has been told the repair happens to the count; what the
- * condition on additivity actually says is that the two probabilities could not
- * be added in the first place.
- *
- * Separate from `EVENT_SIZES_AND_THE_SPACE` even though both are event sizes over
- * a space, because `f` there is disjoint from `e` by hypothesis and `b` here
- * overlaps `a` by construction. The same three-symbol shape carrying opposite
- * hypotheses is exactly the case where one list would mislead.
- */
-const TWO_EVENTS_THEIR_OVERLAP_AND_THE_SPACE: VariableDeclaration[] = [
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'c', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * How many times each term of the addition rule counts one particular outcome.
- *
- * `p + q - r` is a MULTIPLICITY and not a probability, which is the one thing
- * about this list to get right — the same warning `TIER_MULTIPLICITIES` carries
- * about `a - b + c`, and it matters more here because every other expression in
- * this subject evaluates to a probability. The three letters are whether P(A)
- * counts the outcome, whether P(B) does, and whether subtracting P(A and B)
- * removes it; the answer is how many times it ends up counted, and it has to be
- * 1 for every outcome of the union.
- *
- * Asked at (1, 1, 1) — an outcome in BOTH events — because that is the case the
- * repair exists for, and because the answer 1 is the justification for
- * subtracting exactly once rather than merely consistent with it. The other two
- * cases are in the worked example and are not asked: (1, 0, 0) and (0, 0, 0)
- * come out at 1 and 0 and would be grading nothing.
- */
-const HOW_MANY_TIMES_AN_OUTCOME_IS_COUNTED: VariableDeclaration[] = [
-  { name: 'p', assumptions: { integer: true } },
-  { name: 'q', assumptions: { integer: true } },
-  { name: 'r', assumptions: { integer: true } },
-]
 
-/**
- * How many outcomes an event's COMPLEMENT holds, and how many the space holds.
- *
- * `1 - c/n` is P(not E) and the literal 1 is in the expression rather than being
- * a substituted symbol, which is the point of a list of its own: the 1 is
- * P(of the whole space) and is a condition rather than a quantity of this
- * problem. A symbol there would have implied it could be something else.
- *
- * `c` is the complement's size and not the event's, which is the saving: the
- * expression is worth using precisely when `c` is small and `n - c` is not, so
- * asking for the complement's size is asking for the cheap half.
- */
-const THE_COMPLEMENT_AND_THE_SPACE: VariableDeclaration[] = [
-  { name: 'c', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * A descending product and the orderings of one selection, used for the size of
- * a SAMPLE SPACE and for the size of an EVENT alike.
- *
- * `(a*b*c)/d` at (12, 11, 10, 6) is the 220 committees of three from twelve
- * members, and at (5, 4, 3, 6) it is the 10 made only of new members. One list
- * for both, which is the opposite of the discipline `RESULTS_PER_TRIAL` applies
- * against `OPTION_COUNTS` — and deliberately, because here the sameness is the
- * concept's content. `counting-probability`'s first claim is that one convention
- * has to serve both counts, so a space counted one way and an event counted
- * another would be two readings of this list and exactly the error the point
- * exists to drill. Giving them separate lists would have said they were
- * different kinds of number.
- *
- * Separate from `ORDERED_PRODUCT_AND_ORDERINGS`, which holds the same four
- * integer symbols for `counting-and-arrangements`. There the quotient is the
- * ANSWER to "how many ways"; here it is one side of a ratio and nothing is
- * finished until it has been divided by the other. One letter standing for two
- * readings across two subjects is worth two lists.
- */
-const SELECTION_COUNT_FACTORS: VariableDeclaration[] = [
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'c', assumptions: { integer: true } },
-  { name: 'd', assumptions: { integer: true } },
-]
 
-/**
- * A favourable count and the size of the space, both of them COUNTED.
- *
- * `e/n` is P(E) over equally likely outcomes, the same expression and the same
- * reading `EVENT_SIZES_AND_THE_SPACE` carries for `sample-spaces` — and a
- * separate list because of what the learner has in hand when the task is asked.
- * There both numbers are printed in the prompt, read off a list of eight; here
- * `e` and `n` are numbers the two previous tasks produced, so the ratio is the
- * last step of a counting argument rather than the only step of anything. That
- * list also declares an `f` for a second disjoint event, which this concept never
- * adds: every union below is repaired before it is divided.
- *
- * Two tasks share this list, across a point boundary, at (10, 220) and
- * (105, 220) — the device `OPTION_COUNTS` uses for `a*b*c`. `n` is 220 in both
- * and in every probability in the concept, because the space is counted once.
- */
-const A_COUNTED_EVENT_AND_A_COUNTED_SPACE: VariableDeclaration[] = [
-  { name: 'e', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * Two ordered counts, the event's and the space's, as six separate factors.
- *
- * `(a*b*c)/(d*e*f)` at (5, 4, 3, 12, 11, 10) is 60/1320, which is the same 1/22
- * as the unordered 10/220 — and that agreement is the first knowledge point's
- * whole claim. Six letters rather than two, because the content is that the
- * orderings divide out: a learner handed `p/q` at (60, 1320) would be dividing
- * two numbers somebody else produced, where this expression shows both products
- * descending from their own pools and lets the common factor of 3! be found
- * rather than asserted.
- *
- * No divisor for the orderings anywhere in it, which is the point: this is the
- * ratio with the division by 6 omitted from BOTH counts, and the answer being
- * unchanged is what says it was free to omit.
- */
-const ORDERED_EVENT_AND_ORDERED_SPACE: VariableDeclaration[] = [
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'c', assumptions: { integer: true } },
-  { name: 'd', assumptions: { integer: true } },
-  { name: 'e', assumptions: { integer: true } },
-  { name: 'f', assumptions: { integer: true } },
-]
 
-/**
- * One selection count per type, multiplied — the first a bare pool, the second a
- * descending product over its orderings.
- *
- * `a*((b*c)/d)` at (5, 7, 6, 2) is 5 × 21 = 105, the committees holding exactly
- * one of five new members and two of seven older ones. The nesting is the
- * structure and is worth the brackets: `a` is C(5, 1), which is just the pool
- * because a descending product of one factor has 1! to divide by, and
- * `(b*c)/d` is C(7, 2) with its own orderings divided out. Written flat as
- * `a*b*c/d` the two factors would have read as one four-factor product, which is
- * what a learner who has not separated the types would write.
- *
- * Both factors are UNORDERED counts, matching the convention the space was
- * counted in. That is the previous point's rule applying to every factor and not
- * just to the total, and it is why this list is separate from
- * `ORDERED_EVENT_AND_ORDERED_SPACE` above rather than a longer version of it.
- */
-const ONE_SELECTION_COUNT_PER_TYPE: VariableDeclaration[] = [
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'c', assumptions: { integer: true } },
-  { name: 'd', assumptions: { integer: true } },
-]
 
-/**
- * How many selections fall in each case of a partition of the space.
- *
- * `a + b + c + d` at (35, 105, 70, 10) is the committees holding 0, 1, 2 and 3
- * new members, and the four letters are those cases in that order. The answer
- * must come back to the size of the space or the cases were not a partition,
- * which is the only check available when the event is too large to list — a
- * single wrong factor in any one case shows up in the total immediately.
- *
- * Separate from `OUTCOMES_BY_CASE`, which holds four integer symbols for the
- * same shape of audit in `sample-spaces`. There each letter is how many outcomes
- * of a FINER space one outcome of a coarser one stands for, and the inequality of
- * the four values is the content because it is what makes the coarser space's
- * outcomes unequally likely. Here all four are counts in ONE space and their
- * inequality means nothing at all: 35, 105, 70 and 10 are four cases of a
- * partition and the 220 equally likely committees underneath them are untouched.
- * Two readings, two lists.
- *
- * `integer` rather than `positive` because a case of such a partition can be
- * empty — with fewer than three older members "0 new" would count nothing — and
- * the general expression has to keep that expressible even though this instance
- * has no empty case.
- */
-const CASE_COUNTS_OF_A_PARTITION: VariableDeclaration[] = [
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'c', assumptions: { integer: true } },
-  { name: 'd', assumptions: { integer: true } },
-]
 
-/**
- * The size of a COUNTED complement and the size of the space, with the
- * complement taken on either side of the division.
- *
- * Two tasks share this list and the pair is the content: `1 - c/n` at (35, 220)
- * takes the complement AFTER dividing, and `(n - c)/n` at (120, 220) takes it
- * BEFORE. Those are the same number by construction, which is what says the
- * saving was entirely in the counting — so the two expressions together are a
- * fact about the rule rather than two presentations of one task, and their
- * references differ because the two complements are different events.
- *
- * Separate from `THE_COMPLEMENT_AND_THE_SPACE`, which holds the same two integer
- * symbols for `1 - c/n` in `sample-spaces`. The reading there is identical and
- * the difference is where `c` comes from: 1, read off a printed list of eight
- * outcomes, against C(7, 3) = 35 and C(10, 3) = 120, which have to be counted.
- * That list also exists to say the literal 1 is P(of the whole space) rather than
- * a quantity of its problem, and that is true here too — but only one of the two
- * expressions below contains it, which is itself the thing being taught.
- */
-const A_COMPLEMENT_COUNT_AND_THE_SPACE: VariableDeclaration[] = [
-  { name: 'c', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * Two selection counts, the size of their overlap, and the size of the space.
- *
- * `(a + b - c)/n` is inclusion–exclusion repaired on the COUNTS and then divided
- * once, at (55, 55, 10, 220).
- *
- * COLLECTED OVER ONE DENOMINATOR, AND `TWO_EVENTS_THEIR_OVERLAP_AND_THE_SPACE`
- * REFUSES EXACTLY THAT for the same four quantities — its `a/n + b/n - c/n`
- * writes three separate probabilities because `sample-spaces`' lesson is that the
- * two probabilities could not be ADDED in the first place, and a collected
- * numerator would have hidden it. Here the lesson is the opposite one. The repair
- * belongs to `counting-principles` and happens before any probability exists, so
- * the expression has to show one division at the end and not three. The two
- * expressions are the boundary between the two concepts written in a
- * denominator, which is why they are two lists rather than one.
- */
-const OVERLAPPING_COUNTS_AND_THE_SPACE: VariableDeclaration[] = [
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'c', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * The size of an OVERLAP and the size of a CONDITION — the two counts a
- * conditional probability divides, neither of which is the whole space.
- *
- * `k/m` at (6, 55) is P(all three new given Ann is on the committee): 6 of the
- * 55 committees containing Ann hold three new members.
- *
- * THE LETTERS ARE DIFFERENT FROM `A_COUNTED_EVENT_AND_A_COUNTED_SPACE`'s AND
- * THAT IS THE WHOLE REASON THIS LIST EXISTS. There `n` is the size of the sample
- * space and is 220 in every task of the concept; here `m` is the size of the
- * CONDITION and is never 220 in any of them. Reusing `e/n` would have said the
- * denominator was the same kind of number, which is exactly the claim
- * `conditional-probability` exists to deny — the formula P(E) = |E| / |S| is
- * unchanged and the set S counts has moved. One expression, two readings, two
- * lists, as `sample-spaces` and `counting-probability` already needed for `e/n`
- * itself.
- *
- * Two tasks share this list, at (6, 55) and (6, 10), and the pair is the
- * asymmetry of conditioning written as a substitution: P(A given B) and
- * P(B given A), the same expression, the SAME NUMERATOR, and nothing like the
- * same answer. Two expressions would have let the difference look like a
- * difference of method. One expression with the denominator moved says what
- * actually happens, and the references differ so the pair cannot read as a
- * duplicate.
- */
-const AN_OVERLAP_AND_A_CONDITION: VariableDeclaration[] = [
-  { name: 'k', assumptions: { integer: true } },
-  { name: 'm', assumptions: { integer: true } },
-]
 
-/**
- * The same two counts with the size of the ORIGINAL space as well, so that the
- * conditional can be asked as a ratio of two ordinary probabilities.
- *
- * `(k/n)/(m/n)` at (6, 55, 220) is (6/220)/(55/220) = 6/55 — the same answer as
- * `k/m` at (6, 55), and the agreement is the point. P(A given B) =
- * |A and B| / |B| and P(A given B) = P(A and B) / P(B) are ONE definition with
- * `n` cancelled, not two rules, and a learner who computes both has watched the
- * cancellation rather than been told about it.
- *
- * The nested division is deliberate and `p/q` at (3/110, 1/4) would not do: the
- * content is that the SAME `n` appears in both halves, and two pre-divided
- * fractions would hide where it went. This is the device
- * `ORDERED_EVENT_AND_ORDERED_SPACE` uses for the orderings that cancel in the
- * concept below, with the common factor being a space rather than a factorial.
- */
-const AN_OVERLAP_A_CONDITION_AND_THE_OLD_SPACE: VariableDeclaration[] = [
-  { name: 'k', assumptions: { integer: true } },
-  { name: 'm', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * A pool and a count drawn from it, repeated once per draw — the factors of a
- * chain of conditional probabilities.
- *
- * `(a/p)*(b/q)*(c/r)` at (5, 12, 4, 11, 3, 10) is P(all three drawn are new)
- * when the three are drawn one at a time and kept out, and it is 1/22 — the same
- * answer the concept below got by counting 10 committees out of 220 with no
- * multiplication at all.
- *
- * ONE PAIR OF LETTERS PER DRAW, WHICH IS THE KNOWLEDGE POINT. Each factor has
- * its OWN denominator because each draw leaves a smaller pool, and the error
- * this point exists to prevent is reusing the first factor — so the expression
- * has to make the denominators separately substitutable. `(a*b*c)/(d*e*f)` at
- * the same six numbers has the same value and would teach the opposite thing:
- * it is one ratio of two products, which is how the concept below counts an
- * ORDERED space, where this is three probabilities multiplied. Same six
- * integers, two different claims, and the brackets are where the difference
- * lives. That pair of expressions is this concept's boundary against the one
- * below it written in a bracket, the way `(a + b - c)/n` against
- * `a/n + b/n - c/n` was the boundary one layer down.
- *
- * Two tasks share this list, both in the second point, at (5, 12, 4, 11, 3, 10)
- * and (5, 12, 4, 11, 7, 10). The first two factors are IDENTICAL and only the
- * third moves, from 3/10 to 7/10 — a run of three new members against new, new,
- * older. That is the pair that says the conditioning tracks WHICH type was
- * removed and not merely that something was: both numerators and both
- * denominators fall by one in the first case, while in the second the
- * denominator falls and the numerator is a count of the other type entirely. The
- * references differ, 1/22 against 7/66.
- */
-const A_POOL_AND_A_DRAW_PER_STEP: VariableDeclaration[] = [
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'p', assumptions: { integer: true } },
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'q', assumptions: { integer: true } },
-  { name: 'c', assumptions: { integer: true } },
-  { name: 'r', assumptions: { integer: true } },
-]
 
-/**
- * Two pools and TWO draws from each, because the event happens along either of
- * two paths through the same two draws.
- *
- * `(a/p)*(b/q) + (c/p)*(d/q)` at (5, 12, 7, 11, 7, 5) is P(exactly one of the
- * first two drawn is new) = (5/12) x (7/11) + (7/12) x (5/11) = 35/66. The two
- * products share their denominators `p` and `q` — the pool sizes do not depend
- * on which type came out first — and swap their numerators, which is the whole
- * shape of a two-path tree.
- *
- * SEPARATE FROM `A_POOL_AND_A_DRAW_PER_STEP` BECAUSE THE PLUS IS THE CONTENT.
- * That list is one factor per draw and nothing but multiplication; this one
- * multiplies ALONG each path and adds ACROSS the two, which is this concept's
- * rule and `sample-spaces`' addition rule doing different jobs in one
- * expression. A learner who cannot say which operation goes where has the one
- * misunderstanding this task exists to catch, and a shared list would have
- * suggested the two expressions were lengths of the same thing.
- *
- * The two paths are equal here — both 35/132 — and that is a FACT about this
- * shape rather than a coincidence of these numbers: each path is 5 x 7 over
- * 12 x 11 with the factors taken in the other order. The substitution puts
- * (c, d) = (7, 5) against (a, b) = (5, 7) so the swap is visible in the `at`
- * rather than hidden in equal values.
- */
-const TWO_PATHS_THROUGH_TWO_DRAWS: VariableDeclaration[] = [
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'p', assumptions: { integer: true } },
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'q', assumptions: { integer: true } },
-  { name: 'c', assumptions: { integer: true } },
-  { name: 'd', assumptions: { integer: true } },
-]
 
-/**
- * One pool and one count, drawn from twice — the only list in these three
- * subjects whose expression uses a letter TWICE, and the repetition is the
- * claim.
- *
- * `(a/p)*(a/p)` at (5, 12) is P(both drawn are new) when the first is put back
- * before the second is drawn: 25/144. Independence is the case where the
- * conditional factor equals the unconditional one, so the second factor is a
- * COPY of the first — and writing it as a copy is the difference from
- * `A_POOL_AND_A_DRAW_PER_STEP`, where a fresh pair of letters per draw says the
- * space moved. Two letters against six, for two draws either way, and the count
- * of letters is the thing being taught.
- *
- * `a` and `p` are not reused with a second meaning anywhere in the expression,
- * so this is one substitution and not two: `at` carries a single value for each.
- * That is also why the list is two entries rather than four with equal values —
- * four would have asserted that there were two draws to describe, when the
- * mechanism's whole claim is that there is only one description.
- */
-const ONE_POOL_DRAWN_TWICE: VariableDeclaration[] = [
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'p', assumptions: { integer: true } },
-]
 
-/**
- * Two event counts and the size of the space, multiplied as two probabilities —
- * the right-hand side of the independence test.
- *
- * `(a/n)*(b/n)` at (55, 55, 220) is P(Ann on it) x P(Bob on it) = 1/16, which is
- * to be compared with the 10/220 = 1/22 those two events actually share: not
- * equal, so not independent. At (10, 35, 220) it is P(all three new) x P(no
- * member new) = 7/968, to be compared with ZERO, because no committee is in both
- * — which is how two events that cannot happen together fail this test rather
- * than passing it trivially.
- *
- * SEPARATE FROM `OVERLAPPING_COUNTS_AND_THE_SPACE`, which holds the same shape
- * of quantities for `(a + b - c)/n` in the concept below, and the difference is
- * the operation rather than the numbers: 55, 55 and 10 are the counts of two
- * events and their overlap in both lists, and there they are repaired and
- * divided once to give a union while here two of them are divided and
- * multiplied to test independence. The same three counts answer a question about
- * ADDING and a question about MULTIPLYING, and the two questions have nothing to
- * do with each other — which is the confusion the third point's last subgoal is
- * about, so the lists are kept apart to stop the expressions reading as
- * variants.
- */
-const TWO_EVENT_COUNTS_AND_THE_SPACE: VariableDeclaration[] = [
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * A RATE UNDER A CONDITION AND THE RATE AT WHICH THE CONDITION OCCURS — the two
- * figures a reversal is built from, and the first list in these subjects whose
- * letters are RATES rather than counts.
- *
- * `(s/t)*(a/n)` at (9, 10, 1, 100) is P(condition and positive) = 9/1000: 1 in
- * 100 has the condition, 9 in 10 of those test positive, so the overlap is the
- * product. The concept below's `A_POOL_AND_A_DRAW_PER_STEP` is the same
- * multiplication rule with a pool shrinking behind it; here nothing is drawn
- * from anything, which is why the letters are a rate `s/t` and a base rate
- * `a/n` rather than a count over a pool.
- *
- * THE OVERLAP IS THE WHOLE REASON THIS EXPRESSION EXISTS AS A TASK OF ITS OWN.
- * `bayes-theorem` cannot count an overlap — that is its boundary against the
- * concept below, which counts every one of its six — so the overlap has to be
- * BUILT from the conditional that was given, and a learner who cannot produce
- * 9/1000 has nothing to put on top of the division. Asking for it separately is
- * also what makes the next task's comparison legible: 9/1000 is 18/2000, and
- * the other overlap is 99/2000.
- */
-const A_RATE_UNDER_THE_CONDITION_AND_A_BASE_RATE: VariableDeclaration[] = [
-  { name: 's', assumptions: { integer: true } },
-  { name: 't', assumptions: { integer: true } },
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * A RATE UNDER THE COMPLEMENT AND THE SAME BASE RATE, with the complement
- * written as `(n-a)/n` rather than handed over as a second fraction.
- *
- * `(f/g)*((n-a)/n)` at (1, 20, 100, 1) is P(no condition and positive) =
- * (1/20) x (99/100) = 99/2000, the overlap belonging to the case the question
- * was NOT about and the one the answer actually turns on.
- *
- * SEPARATE FROM THE LIST ABOVE THOUGH THE SHAPE IS NEARLY THE SAME, and the
- * difference is `(n-a)/n`. Handing over 99 and 100 as their own letters would
- * have let the two groups look like two independent pieces of data; writing the
- * complement in terms of the base rate says that there is ONE base rate and the
- * second group is whatever is left, which is the fact the next point's
- * partition check rests on. `f` and `g` are a different pair of letters from
- * `s` and `t` for the reason `AN_OVERLAP_AND_A_CONDITION` is a different list
- * from `A_COUNTED_EVENT_AND_A_COUNTED_SPACE`: a false-positive rate and a
- * sensitivity are not the same kind of number, and reusing the letters would
- * say they were.
- */
-const A_RATE_UNDER_THE_COMPLEMENT_AND_THE_BASE_RATE: VariableDeclaration[] = [
-  { name: 'f', assumptions: { integer: true } },
-  { name: 'g', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-  { name: 'a', assumptions: { integer: true } },
-]
 
-/**
- * The same two figures with the probability of the EVIDENCE supplied, so that
- * the reversal can be asked before the denominator has been built.
- *
- * `((s/t)*(a/n))/(p/q)` at (9, 10, 1, 100, 117, 2000) is
- * (9/1000)/(117/2000) = 2/13 — the theorem with its hard part given away.
- *
- * THE DENOMINATOR IS A GIFT HERE AND IS EARNED IN THE SECOND POINT, which is
- * the same division of labour `AN_OVERLAP_A_CONDITION_AND_THE_OLD_SPACE` makes
- * in the concept below: ask the division first with the counts supplied, then
- * ask where the counts came from. A learner who met the full
- * numerator-inside-the-denominator expression first would be rearranging
- * something with four products in it before having once reversed a conditional.
- *
- * `p/q` rather than a single letter, because 117/2000 is a probability and
- * every probability in these subjects is written as a ratio of two declared
- * integers — a lone `p` at 117/2000 would need a non-integer substitution, and
- * `at` carries exact numerals.
- */
-const THE_REVERSAL_WITH_ITS_TOTAL_SUPPLIED: VariableDeclaration[] = [
-  { name: 's', assumptions: { integer: true } },
-  { name: 't', assumptions: { integer: true } },
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-  { name: 'p', assumptions: { integer: true } },
-  { name: 'q', assumptions: { integer: true } },
-]
 
-/**
- * BOTH BRANCHES OF THE SPLIT IN ONE LIST — two rates and one base rate, which is
- * everything the law of total probability needs and everything the theorem needs.
- *
- * Two expressions share it, which is deliberate and is the point of the list.
- * `(s/t)*(a/n) + (f/g)*((n-a)/n)` at (9, 10, 1, 20, 1, 100) is P(positive) =
- * 117/2000, the denominator built; and
- * `((s/t)*(a/n))/((s/t)*(a/n) + (f/g)*((n-a)/n))` at the same six numbers is
- * 2/13, the whole theorem. The second expression CONTAINS the first, so a
- * learner who has produced 117/2000 has produced the denominator of the next
- * task — and the six substitutions being identical is what says so.
- *
- * THE SAME EXPRESSION IS THEN ASKED AT A DIFFERENT BASE RATE AND NOWHERE ELSE,
- * at (9, 10, 1, 20, 1, 2), giving 18/19 instead of 2/13. Every test figure is
- * held and only `a` and `n` move, so the pair is "a test has no accuracy on its
- * own" written as a substitution. That is this concept's version of the device
- * the concept below used on `k/m`: one expression, two substitutions, two
- * answers, and the difference between them is the claim.
- *
- * SIX LETTERS AND NOT EIGHT. The complement is `(n-a)/n` rather than its own
- * pair, so the expression cannot be substituted into a state where the two
- * groups fail to make up the population — which is the hypothesis the addition
- * rule needs and the one thing a reader has to take on trust in every other
- * presentation of this formula.
- */
-const BOTH_BRANCHES_OF_THE_SPLIT: VariableDeclaration[] = [
-  { name: 's', assumptions: { integer: true } },
-  { name: 't', assumptions: { integer: true } },
-  { name: 'f', assumptions: { integer: true } },
-  { name: 'g', assumptions: { integer: true } },
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * TWO RATES AND NO BASE RATE AT ALL — the likelihood ratio, which is the only
- * expression in these three subjects that deliberately omits the population.
- *
- * `(s/t)/(f/g)` at (9, 10, 1, 20) is (9/10)/(1/20) = 18: a positive result is
- * 18 times as likely from somebody with the condition as from somebody without.
- *
- * THE ABSENT LETTERS ARE THE CONTENT. `a` and `n` are in every other list in
- * this concept and are not here, because the whole claim of the odds form is
- * that the evidence contributes one number and the population contributes
- * another and the two are multiplied rather than mixed. A list carrying the
- * base rate would have let the ratio look like a step in a longer calculation
- * instead of a quantity in its own right.
- *
- * AND ITS ANSWER IS NOT A PROBABILITY, which is the first time in this subject.
- * 18 is greater than 1 and is meant to be; an odds ratio does not live in
- * [0, 1], and `tests/concepts-logic.mjs` asserts that exactly one of this
- * concept's nine references lies outside that interval so that the exception
- * cannot spread quietly.
- */
-const TWO_RATES_TO_COMPARE: VariableDeclaration[] = [
-  { name: 's', assumptions: { integer: true } },
-  { name: 't', assumptions: { integer: true } },
-  { name: 'f', assumptions: { integer: true } },
-  { name: 'g', assumptions: { integer: true } },
-]
 
-/**
- * A LIKELIHOOD RATIO AND A BASE RATE, with the odds-to-probability conversion
- * folded into the expression.
- *
- * `(w*a)/(w*a + (n-a))` at (18, 1, 100) is 18/(18 + 99) = 18/117 = 2/13 — the
- * screening answer reached a THIRD way, with no total probability computed
- * anywhere. Prior odds of `a` to `n-a`, the first term multiplied by the ratio
- * `w`, and `x/(x+y)` turning odds back into a probability.
- *
- * THE MULTIPLICATION IS VISIBLE AND THAT IS WHY THE CONVERSION IS INSIDE THE
- * EXPRESSION RATHER THAN IN THE PROMPT. The claim of the point is that the
- * prior is a FACTOR: `w*a` against `n-a` is 18 against 99, and a reader can see
- * that an eighteenfold multiplier has not got 1:99 anywhere near even. Asking
- * for the odds and then separately for the probability would have hidden that
- * behind two small answers.
- *
- * THE SAME REFERENCE AS TWO EARLIER TASKS, 2/13, AND THE AGREEMENT IS THE
- * CONTENT — the one place this concept reuses the concept below's device of two
- * routes to one number. Three expressions of entirely different shapes give
- * 2/13: the definition with the denominator supplied, the definition with the
- * denominator built, and the odds form. Three forms of one statement, which is
- * what the theorem is.
- */
-const A_LIKELIHOOD_RATIO_AND_PRIOR_ODDS: VariableDeclaration[] = [
-  { name: 'w', assumptions: { integer: true } },
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * POSTERIOR ODDS AS TWO BARE NUMBERS, converted to the probability of the
- * SECOND of them.
- *
- * `m/(r+m)` at (10000, 20000) is 20000/30000 = 2/3: with a likelihood ratio of
- * 10,000 against prior odds of 1:20,000, the posterior odds are 10,000:20,000
- * and the probability of INNOCENCE given a match is 2/3.
- *
- * THE ANSWER IS THE COMPLEMENTARY CASE AND THAT IS THE WHOLE TASK. Every other
- * task in this concept answers about the condition; this one answers about its
- * complement, because the number the prosecutor's fallacy misreports is the
- * probability of innocence. 2/3 against the 1/10,000 quoted in the prompt is a
- * factor of more than six thousand, and both numbers are conditionals on the
- * same data with the arguments swapped — the confusion
- * `conditional-probability` declares against this concept, at the largest scale
- * the subject can produce.
- *
- * TWO LETTERS AND NO RATES, because at this point the two multiplications have
- * been done. The task is deliberately the LAST of the nine: it is the only one
- * whose numbers were produced by reasoning carried out in the prompt, and that
- * is defensible only once the reader has done the odds-form arithmetic
- * themselves in the task before it.
- */
-const POSTERIOR_ODDS_OF_THE_TWO_CASES: VariableDeclaration[] = [
-  { name: 'r', assumptions: { integer: true } },
-  { name: 'm', assumptions: { integer: true } },
-]
 
-/**
- * A PREIMAGE SIZE OVER THE SPACE WRITTEN AS THE THREE TOSSES — the fifth
- * concept of `chance-and-events`, and the first list in these subjects whose
- * whole job is to make a DENOMINATOR unmistakable.
- *
- * `c/(u*v*w)` at (3, 2, 2, 2) is P(X = 2) = 3/8, where X is the number of heads
- * in three tosses: three sequences in the preimage of 2, over the eight
- * sequences the equal-likelihood hypothesis is about.
- *
- * `u*v*w` RATHER THAN A LETTER AT 8, AND THAT IS THE POINT OF THE LIST. The
- * error this concept exists to prevent is dividing by 4 — the number of VALUES
- * X takes — instead of by 8, and `sample-spaces` reports both answers without
- * settling which is right. A lone `n = 8` would be a number the learner has to
- * trust; the product says which space produced it, one factor per toss. It is
- * the first concept's `a*b*c` at (2, 2, 2) with different letters, and the
- * repetition is deliberate: the space has not changed between the two concepts,
- * only what is being asked about it.
- *
- * Different letters all the same, for the reason `A_RATE_UNDER_THE_COMPLEMENT`
- * uses `f` and `g`: `a`, `b` and `c` are three choices being multiplied into a
- * count over there, and here the product is a space being divided BY, so
- * reusing them would say the two were the same kind of number.
- */
-const A_PREIMAGE_OVER_THE_SPACE_AS_THREE_TOSSES: VariableDeclaration[] = [
-  { name: 'c', assumptions: { integer: true } },
-  { name: 'u', assumptions: { integer: true } },
-  { name: 'v', assumptions: { integer: true } },
-  { name: 'w', assumptions: { integer: true } },
-]
 
-/**
- * THE SAME PREIMAGE AGAINST THE WRONG SPACE, so that the disagreement
- * `sample-spaces` left open is a number rather than a remark.
- *
- * `c/(u*v*w) - 1/m` at (3, 2, 2, 2, 4) is 3/8 - 1/4 = 1/8: the answer reached
- * in the space of sequences minus the answer reached by treating the four
- * VALUES as equally likely.
- *
- * `1/m` WITH `m` AT 4 IS THE WRONG ANSWER AND IT IS WRITTEN AS SUCH ON PURPOSE.
- * No task in these subjects has a wrong answer for its reference and this one
- * does not either — what is asked for is the GAP, which is a true fact about
- * two spaces, and the prompt says which of the two is licensed before asking
- * for it. Asking "which is right" is not a kind the build can rule; asking how
- * far apart they are is, and a learner who produces 1/8 has had to compute
- * both.
- *
- * `m` RATHER THAN A SECOND PRODUCT, because the four is not a product of
- * anything. It is the number of values of a rule, which is exactly why dividing
- * by it is unlicensed — there is no "one factor per toss" story to tell about
- * it, and writing it as a bare letter is the honest shape.
- */
-const THE_TWO_SPACES_SIDE_BY_SIDE: VariableDeclaration[] = [
-  { name: 'c', assumptions: { integer: true } },
-  { name: 'u', assumptions: { integer: true } },
-  { name: 'v', assumptions: { integer: true } },
-  { name: 'w', assumptions: { integer: true } },
-  { name: 'm', assumptions: { integer: true } },
-]
 
-/**
- * A PREIMAGE THAT IS ITSELF A PRODUCT, for a SECOND rule on the same eight
- * sequences.
- *
- * `(v*w)/(u*v*w)` at (2, 2, 2) is 4/8 = 1/2 — P(T = 1), where T is the toss the
- * first head appeared on: fixing the first toss to heads leaves the other two
- * free, so the preimage is 2 x 2 of the 2 x 2 x 2.
- *
- * THE NUMERATOR SHARES ITS LETTERS WITH THE DENOMINATOR AND THAT IS THE
- * TEACHING. Every other task in this concept has a preimage SIZE on top, counted
- * by collecting sequences. Here the preimage is "whatever the last two tosses
- * do", so its size is literally two of the three factors of the space, and the
- * expression cancels to 1/2 by itself. A learner who sees `(v*w)/(u*v*w)` has
- * the reason the answer is a half in front of them rather than in the prose:
- * one toss was pinned and two were not.
- *
- * THREE LETTERS, NOT FOUR, so the substitution cannot describe a numerator that
- * is not a sub-product of the space. Handing the 4 over as its own letter would
- * allow `at` to claim a preimage bigger than the space it sits in.
- */
-const A_SUB_PRODUCT_OF_THE_SAME_SPACE: VariableDeclaration[] = [
-  { name: 'u', assumptions: { integer: true } },
-  { name: 'v', assumptions: { integer: true } },
-  { name: 'w', assumptions: { integer: true } },
-]
 
-/**
- * THE FOUR PREIMAGE SIZES AND THE SPACE — the whole table in one substitution,
- * which is what makes the total assertable rather than describable.
- *
- * `(p + q + r + s)/n` at (1, 3, 3, 1, 8) is 8/8 = 1: the four preimages of the
- * heads-count, added and divided once.
- *
- * THE SUM IS INSIDE THE DIVISION AND NOT OUTSIDE IT, which is the one decision
- * in this list. `sample-spaces` asks `p + q + r + s` at the same four numbers
- * and gets 8, a COUNT, and that task is the partition checked on the sequences.
- * This one is the partition checked as a PROBABILITY, and the difference is the
- * whole of what the fifth concept adds: four counts adding to the size of the
- * space is bookkeeping, and four probabilities adding to exactly 1 is the
- * statement that the values of a function partition its domain. Same five
- * numbers, two different claims, and the division is where they part.
- *
- * SO THE REFERENCE IS 1 AND IT IS A PROBABILITY. It is the first reference in
- * these subjects to be exactly 1 for a reason rather than by arithmetic
- * accident, and tests/concepts-logic.mjs asserts that it is this expression
- * that produces it — a 1 arriving from anywhere else here would be a
- * probability of certainty, which nothing in this concept is about.
- */
-const THE_FOUR_PREIMAGES_AND_THE_SPACE: VariableDeclaration[] = [
-  { name: 'p', assumptions: { integer: true } },
-  { name: 'q', assumptions: { integer: true } },
-  { name: 'r', assumptions: { integer: true } },
-  { name: 's', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * TWO PREIMAGE SIZES AND THE SPACE, added before the division.
- *
- * `(q + r)/n` at (3, 3, 8) is 6/8 = 3/4 — P(X = 1 or X = 2), two entries of the
- * table taken together.
- *
- * NO CORRECTION TERM, AND ITS ABSENCE IS THE CLAIM. `sample-spaces` asks
- * `a/n + b/n - c/n` because two events in general share outcomes, and this
- * expression has no third term at all: two values of one rule cannot share a
- * sequence, since the rule gives each sequence one number. So the subtraction is
- * not computed and found to be zero — there is nothing to subtract, and the
- * shape of the expression says so before any arithmetic is done.
- *
- * TWO LETTERS FOR THE TWO ENTRIES RATHER THAN ONE DOUBLED, because the two
- * preimages are both of size 3 by coincidence and a single `2*q` would make the
- * coincidence look structural. The table is 1, 3, 3, 1 and the symmetry is a
- * fact about a fair coin, not about merging.
- */
-const TWO_ENTRIES_TAKEN_TOGETHER: VariableDeclaration[] = [
-  { name: 'q', assumptions: { integer: true } },
-  { name: 'r', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * THE LARGEST ENTRY OVER THE SMALLEST, which is a ratio of two probabilities
- * and so is not a probability.
- *
- * `(r/n)/(p/n)` at (3, 1, 8) is (3/8)/(1/8) = 3: a middle value of the
- * heads-count is three times as likely as an end one.
- *
- * THE SPACE APPEARS TWICE AND CANCELS, AND THAT IS WHY IT IS WRITTEN TWICE.
- * `r/p` would give the same 3 and would be a ratio of two COUNTS; what is
- * wanted is the ratio of two PROBABILITIES, which is the thing the four-outcome
- * space got wrong. Writing both denominators and letting them cancel is the
- * demonstration that the comparison does not depend on the size of the space —
- * the same shape `conditional-probability` uses in `(k/n)/(m/n)` and for the
- * same reason, that a quotient of probabilities is a different object from the
- * quotient of the counts behind them.
- *
- * ITS REFERENCE LEAVES [0, 1] AND IT IS THE ONLY ONE HERE THAT DOES. 3 is the
- * second such reference in these subjects, after `bayes-theorem`'s odds ratio
- * 18, and it is the same category: a ratio of probabilities. The count is pinned
- * at one in tests/concepts-logic.mjs so the exception cannot spread to a task
- * that has no business outside the interval.
- */
-const THE_LARGEST_ENTRY_OVER_THE_SMALLEST: VariableDeclaration[] = [
-  { name: 'r', assumptions: { integer: true } },
-  { name: 'p', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * TWO TABLE ENTRIES ADDED AS PROBABILITIES — the merge, with the division done
- * twice and the sum taken after.
- *
- * `q/n + r/n` at (3, 3, 8) is 3/8 + 3/8 = 3/4 — P(Y = 1), where Y is the margin
- * |heads - tails|: X = 1 and X = 2 are both sent to 1, so their entries add.
- *
- * IT GIVES THE SAME ANSWER AS `(q + r)/n` IN THE POINT ABOVE AND THE AGREEMENT
- * IS THE TEACHING. Those two are the same event under two descriptions — "X is
- * 1 or 2" and "Y is 1" — which is what it MEANS for Y to merge two values of X,
- * so the two expressions must agree or the merge was not a merge. They are kept
- * as two shapes rather than one asked twice because the ROUTES differ: this one
- * adds probabilities already in hand, which is the only arithmetic the third
- * point does, and the one above adds counts and divides once.
- *
- * SO THIS EXPRESSION DELIBERATELY NEVER TOUCHES THE EIGHT SEQUENCES. That is
- * what building the table bought, and it is why the third point can be done on
- * the table alone — a learner who goes back to the sequences here has not got
- * the point, and would arrive at 3/4 anyway, which is why the agreement is
- * asserted rather than hoped for.
- */
-const TWO_ENTRIES_MERGED_AS_PROBABILITIES: VariableDeclaration[] = [
-  { name: 'q', assumptions: { integer: true } },
-  { name: 'r', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * THE TWO END ENTRIES MERGED ON THEIR COUNTS, with one division at the end.
- *
- * `(p + s)/n` at (1, 1, 8) is 2/8 = 1/4 — P(Y = 3), the other value of the
- * margin: X = 0 and X = 3 are both sent to 3, and TTT and HHH are the two
- * sequences behind it.
- *
- * THE OTHER ROUTE, ON PURPOSE, so that the third point shows both and says they
- * must agree. `q/n + r/n` divides twice and adds; this adds and divides once.
- * They agree because dividing a sum by 8 and summing the quotients are the same
- * operation, which is the one piece of `fraction-arithmetic` the merge needs and
- * the reason no learner has to be told that merging is safe.
- *
- * SAME SHAPE AS `TWO_ENTRIES_TAKEN_TOGETHER` AND A DIFFERENT PAIR OF LETTERS,
- * which is not redundancy. `q` and `r` are the two MIDDLE entries and `p` and
- * `s` the two ENDS, and the tasks that use them answer about different values
- * of Y — so a shared list would let a substitution claim that the ends and the
- * middles were the same two numbers, which is the one thing the table says they
- * are not.
- */
-const THE_TWO_END_ENTRIES_MERGED_ON_COUNTS: VariableDeclaration[] = [
-  { name: 'p', assumptions: { integer: true } },
-  { name: 's', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * ONE ENTRY OVER A COMPLEMENT — conditioning, which is the other way a table
- * gets rebuilt and the only one that needs a division.
- *
- * `(r/n)/(1 - p/n)` at (3, 1, 8) is (3/8)/(7/8) = 3/7 —
- * P(X = 2 given X is at least 1), once TTT has been ruled out.
- *
- * THE DENOMINATOR IS A COMPLEMENT RATHER THAN A SUPPLIED TOTAL, and that is the
- * whole reason this expression is shaped as it is. `1 - c/n` is
- * `sample-spaces`' third point, asked there at the same two numbers and
- * answering 7/8 on its own; here it sits UNDERNEATH an entry, which is the first
- * time in these subjects a complement has been divided by. A learner who
- * produces 3/7 has used the complement rule as a step rather than as an answer,
- * and has seen that the three surviving entries — 3/7, 3/7, 1/7 — add to 1 only
- * because of that division, their numerators adding to 7/8.
- *
- * IT CANNOT VANISH, WHICH IS CHECKED ON THE TASK AND NOT DECLARED AS A DOMAIN
- * CONDITION. `1 - p/n` is zero exactly when p = n, and at the one substitution
- * used p = 1 and n = 8. The expression itself is fine and only a substitution
- * could break it, and what it would break is not arithmetic: conditioning on an
- * event of probability 0 is undefined rather than merely awkward, because there
- * is no space left to replace the old one with.
- */
-const AN_ENTRY_OVER_A_COMPLEMENT: VariableDeclaration[] = [
-  { name: 'r', assumptions: { integer: true } },
-  { name: 'p', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * FOUR PREIMAGE SIZES AND THE SPACE — the same five numbers the table-total
- * expression takes, and the list five of this concept's nine tasks share.
- *
- * SHARED DELIBERATELY ACROSS FIVE TASKS, which is the opposite decision from
- * `TWO_ENTRIES_TAKEN_TOGETHER` and `TWO_ENTRIES_MERGED_AS_PROBABILITIES` above,
- * and the reason is that the letters mean ONE thing here and two things there.
- * `q` and `r` are the middle entries and `p` and `s` the ends, so a shared list
- * would have let a substitution claim the ends and the middles were the same two
- * numbers. In this concept every use of p, q, r, s, n is "the four preimage
- * sizes of some rule, in value order, over the size of the space" — for X, for
- * T, for the relabelled W and for the sum S — and what differs between the five
- * tasks is which RULE the sizes belong to and which VALUES weight them. Both of
- * those live in the expression, where they can be read, rather than in a
- * declaration, where they could not.
- *
- * SO THE DECLARATION IS WHAT MAKES THE CONCEPT'S CLAIM ASSERTABLE. The first two
- * tasks are the same expression at two substitutions, which no other pair in
- * these subjects is for this reason: the values 0, 1, 2, 3 are written into the
- * expression as literals, so two tasks differing ONLY in `at` prove that the
- * answer is not a function of the value list. Had the values been letters too,
- * the two substitutions would have differed in nine places and the
- * demonstration would have been invisible.
- */
-const A_TABLE_AND_THE_SPACE_IT_CAME_FROM: VariableDeclaration[] = [
-  { name: 'p', assumptions: { integer: true } },
-  { name: 'q', assumptions: { integer: true } },
-  { name: 'r', assumptions: { integer: true } },
-  { name: 's', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * THE WEIGHTED TOTAL WITH THE UNWEIGHTED ONE SUBTRACTED, so that "the weights
- * are doing work" is a number rather than a remark.
- *
- * `(0 + 1 + 2 + 3)/m - (0*p + 1*q + 2*r + 3*s)/n` at (1, 4, 2, 1, 8, 4) is
- * 12/8 - 11/8 = 1/8: how far the plain average of T's four values overshoots
- * E[T].
- *
- * THE SAME SHAPE AS `THE_TWO_SPACES_SIDE_BY_SIDE` AND THE SAME JUSTIFICATION.
- * `1/m` with `m` at 4 is a wrong answer there and the plain average is a wrong
- * route here, and in neither case is the reference the wrong number: what is
- * asked for is the GAP, which is a true fact about two computations, and the
- * prompt settles which of the two is licensed before asking for it. "Which
- * method is right" is a `state` task and unrulable; "how far apart are they" is
- * an `evaluate` that cannot be answered without doing both.
- *
- * IT IS ASKED ON T AND NOT ON X, WHICH IS THE WHOLE REASON THE TASK EXISTS. On
- * X the two routes agree at 3/2, because that table is symmetric, so the same
- * expression at X's substitution would have reference 0 — a true statement that
- * teaches the opposite of the point. The numerator `0 + 1 + 2 + 3` is left
- * unevaluated rather than written as 6 so that the two halves can be seen to be
- * reading the same four values.
- */
-const A_PLAIN_AVERAGE_AGAINST_THE_WEIGHTED_ONE: VariableDeclaration[] = [
-  { name: 'p', assumptions: { integer: true } },
-  { name: 'q', assumptions: { integer: true } },
-  { name: 'r', assumptions: { integer: true } },
-  { name: 's', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-  { name: 'm', assumptions: { integer: true } },
-]
 
-/**
- * A LINEAR RULE WRAPPED AROUND A WHOLE TABLE — the push-through, with the table
- * appearing exactly once and the rule acting on it from outside.
- *
- * `a*((0*p + 1*q + 2*r + 3*s)/n) + b` at (2, 1, 1, 3, 3, 1, 8) is
- * 2(12/8) + 1 = 4.
- *
- * THE NESTING IS THE CLAIM AND IT IS WHY THIS IS NOT WRITTEN AS `a*e + b`. An
- * expression taking E[X] as a single letter would have been shorter and would
- * have asserted nothing: the content of the rule is that a and b reach the
- * answer WITHOUT reaching the four probabilities, and only a shape with the
- * table inside the brackets and the rule outside them says so. A learner looking
- * at `a*e + b` cannot see what was skipped.
- *
- * `a` AND `b` ARE SEPARATE LETTERS RATHER THAN THE LITERALS 2 AND 1, which is
- * the reverse of the decision about the values. The values are fixed by the
- * experiment — X counts heads, so 0, 1, 2, 3 are not parameters — while a and b
- * are what makes the rule LINEAR, and they are the two things the theorem is
- * quantified over. Writing them as letters is the difference between asking for
- * one number and asking for an instance of a rule.
- */
-const A_LINEAR_RULE_OUTSIDE_A_WHOLE_TABLE: VariableDeclaration[] = [
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'p', assumptions: { integer: true } },
-  { name: 'q', assumptions: { integer: true } },
-  { name: 'r', assumptions: { integer: true } },
-  { name: 's', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * TWO TOTALS OVER ONE SPACE, ADDED, WITH ONE DIVISION AT THE END — additivity in
- * the form that shows WHY it holds.
- *
- * `(g + h)/n` at (12, 11, 8) is 23/8: g is the total of X across the eight
- * sequences and h is the total of T across the same eight, and E[X + T] is their
- * sum over the space.
- *
- * THE TOTALS ARRIVE AS COUNTS AND THAT IS THE POINT, not a simplification.
- * Writing the two weighted sums out would have given the same 23/8 by a route
- * that hides the argument: the reason the two expectations add is that summing
- * X + T over the eight sequences adds the same numbers in a different order, so
- * 23 = 12 + 11 before any division happens. `(g + h)/n` is that sentence, and
- * the single `n` underneath both is the step `fraction-arithmetic` supplies —
- * dividing one total by 8 is the same as dividing two and adding.
- *
- * IT IS ALSO WHY NO INDEPENDENCE TEST APPEARS ANYWHERE IN THE EXPRESSION. There
- * is nothing in `(g + h)/n` that could carry one, which is the honest shape for
- * a fact that does not need one — and the task that DOES run the product test
- * is in the concept below, where independence is a product of probabilities
- * rather than a condition on this sum.
- */
-const TWO_TOTALS_OVER_ONE_SPACE: VariableDeclaration[] = [
-  { name: 'g', assumptions: { integer: true } },
-  { name: 'h', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * THE TOTAL OF A PRODUCT AGAINST THE PRODUCT OF TWO TOTALS — the near miss, and
- * the one place this concept's arithmetic is a subtraction rather than a total.
- *
- * `k/n - (g/n)*(h/n)` at (17, 12, 11, 8) is 17/8 - (12/8)(11/8) = 34/16 - 33/16
- * = 1/16.
- *
- * THE SAME THREE LETTERS AS `TWO_TOTALS_OVER_ONE_SPACE` PLUS ONE, DELIBERATELY,
- * because g and h mean exactly what they mean there — the totals of X and of T
- * over the eight sequences — and the pair of tasks is the comparison. Additivity
- * is `(g + h)/n` and is exact; the multiplicative version is this, and is not.
- * A different letter set would have made two unrelated-looking tasks out of one
- * fact.
- *
- * THE REFERENCE IS 1/16 AND IT IS A GAP, like the two above and for the third
- * distinct reason in this subject. The first gap is between two SPACES, the
- * second between two METHODS on one table, and this is between two sides of an
- * identity that does not hold. What makes it worth asking is its SIZE: 34/16
- * against 33/16 would pass any rounded comparison, so a learner who has computed
- * 1/16 knows the identity is false in a way that eyeballing two decimals cannot
- * establish.
- *
- * AND IT IS A COVARIANCE, WHICH THE FIFTY-FIRST PROMOTION NAMED AND THIS
- * DECLARATION IS NOW SHARED WITH. This expression is E[XY] - E[X]E[Y] exactly.
- * When it was written, `variance-and-covariance` was a node of `probability` and
- * the material deliberately did not name the number, because naming it would
- * promise an account of what it MEANS and the subject had independence only as a
- * test. That concept is now the seventh of `chance-and-events`, its third point
- * gives the number its job — twice it is the amount by which Var(X + T) exceeds
- * Var(X) + Var(T) — and the tenth task of that concept is THIS EXPRESSION AT A
- * SECOND SUBSTITUTION, where it comes out 0 on a pair one of whose members is a
- * function of the other. So the paragraph above stands as written and the
- * boundary it describes has been crossed on purpose rather than eroded; see the
- * `── variance-and-covariance ──` block for why the second substitution is the
- * sharper half of the pair.
- */
-const A_PRODUCT_TOTAL_AGAINST_A_PRODUCT_OF_TOTALS: VariableDeclaration[] = [
-  { name: 'k', assumptions: { integer: true } },
-  { name: 'g', assumptions: { integer: true } },
-  { name: 'h', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * THREE SPREADS OVER A COMMON DENOMINATOR, SUBTRACTED — the shortfall that stops
- * variances adding, asked as a difference of numbers already in hand.
- *
- * `(u - v - w)/d` at (103, 48, 47, 64) is (103 - 48 - 47)/64 = 8/64 = 1/8: u is
- * Var(X + T), v is Var(X) and w is Var(T), each over sixty-fourths.
- *
- * THE NUMERATORS ARRIVE AS INTEGERS AND THAT IS THE POINT, which is the same
- * decision as `TWO_TOTALS_OVER_ONE_SPACE` one concept down and for the same
- * reason. The three variances are computed by three other tasks, so rebuilding
- * them inside this expression would ask those questions a second time and bury
- * the one this task is for. What is being asked is whether the three numbers are
- * CONSISTENT with the spreads adding, and over a common denominator of 64 that is
- * a single subtraction: 103 against 95.
- *
- * THE REFERENCE IS A GAP, like the two in the concept below and for a fourth
- * distinct reason. There the gaps are between two spaces, between two methods on
- * one table, and between two sides of a false identity. This one is between two
- * sides of a TRUE identity with a term left out — Var(X + T) really does equal
- * Var(X) + Var(T) + 2Cov(X, T), and 1/8 is what the omitted term was worth. So a
- * learner who produces it has not found an error; they have measured a quantity
- * the concept below computed as 1/16 and left unnamed, and doubled it.
- */
-const THREE_SPREADS_OVER_A_COMMON_DENOMINATOR: VariableDeclaration[] = [
-  { name: 'u', assumptions: { integer: true } },
-  { name: 'v', assumptions: { integer: true } },
-  { name: 'w', assumptions: { integer: true } },
-  { name: 'd', assumptions: { integer: true } },
-]
 
-/**
- * ONE INDICATOR'S SPREAD, TAKEN j TIMES — additivity under independence, in the
- * form that shows what independence bought.
- *
- * `j*(a/n - (a/n)*(a/n))` at (3, 4, 8) is 3(1/2 - 1/4) = 3/4: a is how many of
- * the n sequences put the indicator at 1, and j is how many independent copies
- * are being added.
- *
- * THE INNER BRACKET IS THE TWO-TOTAL IDENTITY AT A VARIABLE THAT IS ITS OWN
- * SQUARE, which is why it is written as `a/n - (a/n)*(a/n)` and not as a single
- * number. A indicator takes only 0 and 1, so A² IS A, so E[A²] = E[A] = a/n and
- * the identity collapses to p - p². Writing 1/4 directly would have asked
- * nothing; writing the subtraction says WHERE the 1/4 comes from, and a reader
- * can see that the same shape that gave 3 - 9/4 for the heads-count gives this.
- *
- * `j` IS A LETTER AND `3` IS NOT THE POINT. What the task asserts is that
- * independent spreads add, so the multiplier is the thing being quantified over —
- * the same reasoning that makes `a` and `b` letters in
- * `A_LINEAR_RULE_OUTSIDE_A_WHOLE_TABLE` while the values 0, 1, 2, 3 stay
- * literals. And the answer is 3/4, which is the heads-count's variance computed
- * in the first point from four deviations and in the second from two totals: a
- * third route to one number, and the only one of the three that never mentions
- * the table.
- */
-const ONE_INDICATOR_SPREAD_TAKEN_SEVERAL_TIMES: VariableDeclaration[] = [
-  { name: 'j', assumptions: { integer: true } },
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'n', assumptions: { integer: true } },
-]
 
-/**
- * A WEIGHT AS A RATIO OF TWO INTEGERS — the first parameter in this subject that
- * is meant to MOVE, and the reason it is two letters rather than one.
- *
- * `b/m - (b/m)*(b/m)` at (1, 3) is 1/3 - 1/9 = 2/9: the spread of a single trial
- * whose success probability is b/m. At (1, 5) the same expression is 4/25, and at
- * (1, 2) it would be the 1/4 `ONE_INDICATOR_SPREAD_TAKEN_SEVERAL_TIMES` carries
- * inside its bracket.
- *
- * IT IS THAT DECLARATION'S INNER BRACKET WITH THE COUNT REMOVED AND THE WEIGHT
- * FREED, which is the whole relationship between the two concepts. There the
- * weight is `a/n` — how many of the n sequences put the indicator at 1 — so it
- * is a FACT ABOUT A SPACE and cannot be anything but 4/8. Here it is b/m, a
- * parameter of the experiment, and the two tasks that share this declaration
- * differ only in what it is set to. A reader can see that the arithmetic did not
- * change and the status of the number did.
- *
- * TWO LETTERS AND NOT ONE, BECAUSE `exactValue` SETTLES RATIONALS AND THE
- * SUBSTITUTION IS A STRING. A single `p` set to `1/3` would also work, and it
- * would hide the thing the pair of tasks is for: with b and m separate, moving
- * the parameter is visibly moving ONE of the two inputs, and `(m - b)/m` is the
- * complement written in the same terms rather than as a second decimal.
- */
-const A_WEIGHT_AS_A_RATIO_OF_INTEGERS: VariableDeclaration[] = [
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'm', assumptions: { integer: true } },
-]
 
-/**
- * A COUNT OF EQUALLY PRICED RUNS AND THE WEIGHT THEY ARE PRICED AT — the
- * binomial entry, with the two subjects' contributions kept in separate letters.
- *
- * `c*(b/m)*((m - b)/m)*((m - b)/m)` at (3, 1, 2) is 3(1/2)(1/2)(1/2) = 3/8, which
- * is P(X = 1) on the three tosses every concept of this subject since the fourth
- * is set on. At (3, 1, 3) it is 3(1/3)(2/3)(2/3) = 4/9.
- *
- * `c` IS A LETTER AND THE THREE FACTORS ARE NOT, which is the same decision
- * `A_LINEAR_RULE_OUTSIDE_A_WHOLE_TABLE` makes about a and b. The coefficient is
- * `counting-principles`' work and arrives from outside, so it is the input; the
- * SHAPE of the product — one weight per success and one complement per failure —
- * is what the entry IS, so it is written out. Three factors rather than a power,
- * because at n = 3 the exponents are 1 and 2 and spelling them out lets a reader
- * count the trials.
- *
- * THE PAIR DISAGREES AND THE DISAGREEMENT IS THE CONTENT, which is the shape the
- * seventh concept's first pair established. 3/8 against 4/9 says that moving the
- * weight DOWN raises the chance of exactly one success, which is not obvious and
- * is not a rounding: 27/72 against 32/72.
- */
-const A_COUNT_OF_RUNS_AND_THE_WEIGHT_THEY_COST: VariableDeclaration[] = [
-  { name: 'c', assumptions: { integer: true } },
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'm', assumptions: { integer: true } },
-]
 
-/**
- * A PLAIN AVERAGE AGAINST A MEAN BUILT FROM TWO PARAMETERS — the sixth concept's
- * comparison asked again at a weight that is not a half.
- *
- * `(0 + 1 + 2 + 3)/v - j*(b/m)` at (4, 3, 1, 3) is 3/2 - 1 = 1/2.
- *
- * IT IS `A_PLAIN_AVERAGE_AGAINST_THE_WEIGHTED_ONE` WITH THE TABLE REPLACED BY A
- * FORMULA, and that substitution is the point. There the right-hand term is
- * `(0*p + 1*q + 2*r + 3*s)/n` — four preimage sizes over the size of the space,
- * so the expectation can only be computed by reading a table. Here it is
- * `j*(b/m)`, which is np, so the same number comes out of two parameters with no
- * table consulted at all. The LEFT-hand term is unchanged, which is what makes
- * the two tasks comparable: the same four values, averaged the same wrong way.
- *
- * AND THE REFERENCE IS 1/2 WHERE THE SAME COMPARISON ON X WOULD BE 0, which is
- * the whole of why this task exists. `A_PLAIN_AVERAGE_AGAINST_THE_WEIGHTED_ONE`
- * had to be asked on T because on X the two routes agree and the reference would
- * be a true 0 that teaches the opposite of its point. This asks it on X — on the
- * heads-count itself — and gets 1/2, because the weight has moved off a half.
- * So the coincidence that had to be explained away in two earlier concepts is
- * DESTROYED here by moving a parameter rather than by changing the rule.
- *
- * `v` IS 4 BECAUSE THE LIST HAS FOUR ENTRIES and `j` is 3 because there are three
- * trials, and they are separate letters because they are separate facts that
- * happen to be close together. Writing one letter for both would make the task
- * pass unchanged if a four-trial binomial were ever substituted.
- */
-const A_PLAIN_AVERAGE_AGAINST_A_PARAMETERISED_MEAN: VariableDeclaration[] = [
-  { name: 'v', assumptions: { integer: true } },
-  { name: 'j', assumptions: { integer: true } },
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'm', assumptions: { integer: true } },
-]
 
 /**
  * A right-hand side, the gcd of the two coefficients, and a quotient.
@@ -4260,6 +2843,9 @@ const SQUARINGS_AND_POWERS_TO_COMBINE: VariableDeclaration[] = [
   { name: 's', assumptions: { integer: true } },
   { name: 't', assumptions: { integer: true } },
 ]
+
+/** The letters of a word problem's set-up. The learner never sees them, so they need no story. */
+const letters = (names: string): VariableDeclaration[] => [...names].map(name => ({ name }))
 
 export const TASKS: PracticeTask[] = [
   /*
@@ -13665,281 +12251,101 @@ export const TASKS: PracticeTask[] = [
     reference: '4',
     at: { a: '4', b: '1', c: '7', d: '3' },
   },
-
-  // ── data-summaries, fourteenth promotion: descriptive-statistics ────────
-  //
-  // Eight tasks — three on the first point, two on the second, three on the
-  // third — every one `evaluate`, every one settled by exact rational
-  // arithmetic with no worker. The sixth subject in the build to hold that
-  // contract, and the first whose material is a function of a LIST rather than
-  // of one or two numbers.
-  //
-  // NOT TWO PER POINT, AND THE SHAPE IS THE CONTENT RATHER THAN A DISTRIBUTION.
-  // The first point makes one claim about the mean and TWO about the median —
-  // that it is a position, and that an even-length list has no value at that
-  // position — and the second of those is not a special case of the first, it is
-  // the fact that makes the median a position at all. The third point likewise
-  // claims a sign and claims a robustness, and the sign claim is a PAIR: one
-  // expression at two inputs whose answers differ in sign, which is the only
-  // way an asymmetry gets scored rather than described. The middle point gets
-  // two because it makes exactly two claims: the signed deviations cancel, and
-  // the squares of them do not.
-  //
-  // NO `transform_to_form` ANYWHERE, which is a fact about the subject. A
-  // `NamedForm` is a claim about the SHAPE of an expression and nothing here
-  // asks for a shape — every question is "which number does this list give".
-  // The one answer that could have been a surd is the standard deviation, and
-  // the eight-value sample was chosen so its variance is 4 and its root exactly
-  // 2, because the step being taught is that the root restores the UNITS and a
-  // radicand would have made it about radicals instead.
-  //
-  // THREE SAMPLES, REUSED ACROSS THE POINTS ON PURPOSE. The five donations
-  // 5, 10, 15, 20, 200 are the lopsided one: mean 50, median 15, and four of
-  // the five below the mean. The eight values 2, 4, 4, 4, 5, 5, 7, 9 are the
-  // arithmetic one: total 40, mean 5, squared deviations 32, variance 4,
-  // standard deviation 2, and an even length so the median position is 4.5.
-  // The five marks 5, 16, 17, 18, 19 exist for ONE job — a mean-minus-median
-  // gap that is negative — since every other list in the file is right-tailed
-  // and a pair of positive examples would not have shown that the sign is the
-  // reading.
-  //
-  // THE DIVISOR IS n AND THE PROMPTS SAY SO. `the-variance-is-the-mean-of-the-
-  // squared-deviations-1` divides by 8, not by 7, so a learner checking against
-  // a calculator's `s` button gets 32/7 ≈ 4.571 and a contradiction. The prompt
-  // names both numbers and says which question each answers, because that
-  // disagreement is the subject's own boundary — n − 1 estimates a population
-  // nobody has seen — and a silent 4 would read as an arithmetic error.
-  //
-  // NO FIGURE IS DESCRIBED AND NONE IS NEEDED, which is the opposite of the
-  // constraint `plane-geometry` and `solid-measure` work under. There is no
-  // sides-and-angles hazard here because there is no figure at all: a histogram
-  // and a box plot are where a list's shape is normally read, reading a shape
-  // off a drawing is the judgement this build has declined to grade five times,
-  // and the third point teaches the part of the shape that is a SIGN.
   {
     id: 'the-mean-is-the-total-shared-out-by-the-count-1',
     knowledgePointId: 'the-mean-keeps-the-total-and-the-median-keeps-the-position',
     kind: 'evaluate',
-    prompt:
-      'Five club members gave, in pounds: 200, 15, 5, 20, 10. Evaluate (a+b+c+d+e)/n at '
-      + 'a = 5, b = 10, c = 15, d = 20, e = 200, n = 5 to get the mean donation. The divisor is '
-      + 'a SYMBOL rather than a 5 on purpose: the mean divides by how many values there are, and '
-      + 'reading the 5 as part of the formula is the error that makes a six-value list go wrong. '
-      + 'Read your answer backwards to check it means something — if all five had given that '
-      + 'amount, the club would hold exactly the money it actually holds. Compare it with '
-      + 'the-median-sits-at-a-position-not-at-a-value-1, which asks for the other centre of the '
-      + 'same list; choosing between the two is what this point teaches and neither task shows '
-      + 'it alone.',
-    given: '(a+b+c+d+e)/n',
-    variables: SAMPLE_FIVE_AND_COUNT,
-    // 5 + 10 + 15 + 20 + 200 = 250, and 250 ÷ 5 = 50. The list is handed to the
-    // learner unordered in the prompt's sentence and ordered in the inputs,
-    // which is free here and is the point of the next task: the mean does not
-    // care and the median cannot be computed until it does.
-    //
-    // The donations divide exactly because a worked example ending in 11.3
-    // would be teaching long division. `SAMPLE_FIVE_AND_COUNT` still declares
-    // the five values `real` — a list of measurements is not a list of
-    // integers, and the whole numbers here are a convenience of the figures.
-    reference: '50',
-    at: { a: '5', b: '10', c: '15', d: '20', e: '200', n: '5' },
+    wordProblem: true,
+    prompt: 'You scored 7, 9, 6 and 8 in four tests. What must you score in the fifth for your mean to be 8?',
+    given: 'n*m - (a + b + c + d)',
+    at: { n: '5', m: '8', a: '7', b: '9', c: '6', d: '8' },
+    variables: letters('nmabcd'),
+    reference: '10',
+    debrief: 'A mean of 8 over five tests needs a total of 40. You have 30, so you need 10.',
   },
   {
     id: 'the-median-sits-at-a-position-not-at-a-value-1',
     knowledgePointId: 'the-mean-keeps-the-total-and-the-median-keeps-the-position',
     kind: 'evaluate',
-    prompt:
-      'The same five donations, now in order: 5, 10, 15, 20, 200. Evaluate (n+1)/2 at n = 5 to '
-      + 'get the POSITION the median sits at — not the median itself, which is the value you '
-      + 'then read off at that position. The distinction is the whole point: the median is a '
-      + 'rank, so it is unmoved by how far the 200 is from everything else, where the mean in '
-      + 'the task above is not. Having got the position, the median of this list is £15, and the '
-      + 'mean is £50.',
-    given: '(n+1)/2',
-    variables: SAMPLE_COUNT,
-    // (5 + 1)/2 = 3, so the third of 5, 10, 15, 20, 200, which is 15. The task
-    // asks for the POSITION and not the value, deliberately: a task whose
-    // answer were 15 would be ruled correct by a learner who picked the middle
-    // of the list by eye, and the thing worth scoring is that there is a
-    // formula for which slot to look in.
-    reference: '3',
-    at: { n: '5' },
+    wordProblem: true,
+    prompt: '101 people stand in a line from shortest to tallest. Counting from the shortest, which place is the person with the median height in?',
+    given: '(n + 1)/2',
+    at: { n: '101' },
+    variables: letters('n'),
+    reference: '51',
+    debrief: 'The 51st person has 50 people on each side. (101 + 1) / 2 = 51.',
   },
   {
     id: 'an-even-length-list-has-no-value-at-its-middle-position-1',
     knowledgePointId: 'the-mean-keeps-the-total-and-the-median-keeps-the-position',
     kind: 'evaluate',
-    prompt:
-      'Now eight values: 2, 4, 4, 4, 5, 5, 7, 9. Evaluate (n+1)/2 at n = 8. The same expression '
-      + 'as the task above at a different input, and the answer is a HALF — there is no value at '
-      + 'position four and a half, which is why an even-length list\'s median is taken as the '
-      + 'mean of the two values it falls between, here (4 + 5)/2 = 4.5, and need not be one of '
-      + 'the numbers in the list at all. That the position and the median are both 4.5 on this '
-      + 'list is a coincidence of these particular numbers and is worth not learning: in '
-      + '2, 4, 4, 4, 6, 6, 7, 9 the position is still four and a half and the median is 5.',
-    given: '(n+1)/2',
-    variables: SAMPLE_COUNT,
-    // (8 + 1)/2 = 9/2. One expression at two inputs where the two answers
-    // differ in KIND rather than in size — a whole position means a value of
-    // the list IS the median, a half position means it is a number computed
-    // from two of them — which is the shape `geometric-proof` established for
-    // scoring an asymmetry and the only way the even case gets ruled at all.
-    //
-    // `9/2` rather than `4.5`, and either is accepted: `exactValue` reads a
-    // decimal as the fraction it literally is, so a learner answering 4.5 and
-    // one answering 9/2 get the same ruling.
-    reference: '9/2',
-    at: { n: '8' },
+    wordProblem: true,
+    prompt: 'What is the median of 4, 9, 1, 12, 7, 5?',
+    given: '(a + b)/2',
+    at: { a: '5', b: '7' },
+    variables: letters('ab'),
+    reference: '6',
+    debrief: 'In order: 1, 4, 5, 7, 9, 12. The middle two are 5 and 7, and halfway between them is 6. If you got 13/2, you used the list without putting it in order.',
   },
   {
     id: 'the-signed-deviations-sum-to-zero-on-any-list-1',
     knowledgePointId: 'the-signed-deviations-cancel-which-is-why-the-squares-are-there',
     kind: 'evaluate',
-    prompt:
-      'The donations 5, 10, 15, 20, 200 have mean 50. Evaluate '
-      + '(a-m)+(b-m)+(c-m)+(d-m)+(e-m) at a = 5, b = 10, c = 15, d = 20, e = 200, m = 50 to get '
-      + 'the total of the signed distances from the mean. This is the obvious way to measure '
-      + 'spread and the answer is what rules it out — and this is the least symmetric list in '
-      + 'the subject, with four values pulling one way and one pulling the other, so the answer '
-      + 'is not an accident of nice data. Why it had to come out that way: the sum is '
-      + 'Σx − n·m, and n·m IS Σx by the definition of the mean.',
-    given: '(a-m)+(b-m)+(c-m)+(d-m)+(e-m)',
-    variables: SAMPLE_FIVE_AND_MEAN,
-    // −45 − 40 − 35 − 30 + 150 = 0. The four negatives total −150 against the
-    // single +150, so the cancellation is one value balancing four rather than
-    // a symmetry — which is why this task uses the lopsided donations and the
-    // variance task below uses the eight-value sample.
-    //
-    // A reference of 0 and that is the ruling, in the same way the two
-    // converse-of-Pythagoras tasks in `pythagoras` are rulings on a sign:
-    // zero here means the method measures nothing, and a learner who answers
-    // 150 has added the magnitudes and lost the point.
-    reference: '0',
-    at: { a: '5', b: '10', c: '15', d: '20', e: '200', m: '50' },
+    wordProblem: true,
+    prompt: 'A list has five numbers. Two of them are 6 and 2 above the mean. Two others are 5 and 4 below it. How far above the mean is the fifth?',
+    given: 'c + d - a - b',
+    at: { a: '6', b: '2', c: '5', d: '4' },
+    variables: letters('abcd'),
+    reference: '1',
+    debrief: 'The distances must add up to 0. So far they come to 6 + 2 − 5 − 4 = −1, so the last is 1 above.',
   },
   {
     id: 'the-variance-is-the-mean-of-the-squared-deviations-1',
     knowledgePointId: 'the-signed-deviations-cancel-which-is-why-the-squares-are-there',
     kind: 'evaluate',
-    prompt:
-      'The eight values 2, 4, 4, 4, 5, 5, 7, 9 total 40, so their mean is 5. Evaluate '
-      + '((a-m)^2 + 3*(b-m)^2 + 2*(c-m)^2 + (d-m)^2 + (e-m)^2)/8 at a = 2, b = 4, c = 5, d = 7, '
-      + 'e = 9, m = 5 to get the variance. Two things in the expression are the content. The '
-      + 'multipliers 3 and 2 are how many times the values 4 and 5 OCCUR: there are eight terms '
-      + 'in the total and only five different values, and summarising the five distinct values '
-      + 'instead gives 30 ÷ 5 = 6 rather than 4 — a tidy number that describes a different '
-      + 'list. And the divisor is 8, the count of the list, because a variance is a MEAN of the '
-      + 'squares. A calculator\'s `s` button divides by 7 and returns 32/7, about 4.571; that is '
-      + 'not a different arithmetic but a different question, since dividing by n − 1 corrects a '
-      + 'bias in estimating a population nobody has seen and nothing here estimates anything. '
-      + 'The standard deviation is the square root of your answer.',
-    given: '((a-m)^2 + 3*(b-m)^2 + 2*(c-m)^2 + (d-m)^2 + (e-m)^2)/8',
-    variables: SAMPLE_FIVE_AND_MEAN,
-    // (2−5)² = 9; 3 × (4−5)² = 3; 2 × (5−5)² = 0; (7−5)² = 4; (9−5)² = 16.
-    // Total 32, and 32 ÷ 8 = 4, so the standard deviation is √4 = 2 exactly —
-    // which is why this sample and not another: a variance that is not a
-    // perfect square would make the last step of the worked example a surd and
-    // the point is that the root restores the units.
-    //
-    // 6 is the named wrong answer and it is exact rather than a slip: it is
-    // (9 + 1 + 0 + 4 + 16)/5, the variance of the five DISTINCT values against
-    // the same mean 5. Both numbers are whole, which is what makes dropping
-    // the multiplicities silent.
-    //
-    // 32/7 is the second named wrong answer and is not wrong about anything
-    // except which question was asked. Naming it in the prompt is deliberate:
-    // a learner who checks against a spreadsheet gets it, and an unexplained 4
-    // would read as an error in this file.
-    reference: '4',
-    at: { a: '2', b: '4', c: '5', d: '7', e: '9', m: '5' },
+    wordProblem: true,
+    prompt: 'What is the variance of the list 2, 6, 7, 9? Treat it as the whole list, not a sample.',
+    given: '((a-m)^2 + (b-m)^2 + (c-m)^2 + (d-m)^2)/n',
+    at: { a: '2', b: '6', c: '7', d: '9', m: '6', n: '4' },
+    variables: letters('abcdmn'),
+    reference: '13/2',
+    debrief: 'The mean is 24 / 4 = 6. The distances are −4, 0, 1 and 3, and their squares are 16, 0, 1 and 9. 26 / 4 = 13/2. If you got 26/3, you divided by 3.',
   },
   {
     id: 'a-positive-gap-puts-the-tail-on-the-high-side-1',
     knowledgePointId: 'the-sign-of-the-gap-names-the-tail-and-the-quartiles-ignore-it',
     kind: 'evaluate',
-    prompt:
-      'The donations in order: 5, 10, 15, 20, 200. Evaluate (a+b+c+d+e)/5 - c at a = 5, b = 10, '
-      + 'c = 15, d = 20, e = 200 to get the mean minus the median. The expression names the '
-      + 'median as c because c is the THIRD of five ordered slots, which is where '
-      + '(n + 1)/2 put it. What matters is the SIGN of your answer and not its size: positive '
-      + 'means the long tail runs to the high values and has dragged the mean up past the '
-      + 'middle. Read this against and-a-negative-gap-puts-it-on-the-low-side-1, which is the '
-      + 'identical expression on a different list and comes out the other way — one of the two '
-      + 'alone would look like a fact about this subtraction rather than about the list.',
-    given: '(a+b+c+d+e)/5 - c',
-    variables: REAL_ABCDE,
-    // 250/5 − 15 = 50 − 15 = 35. Positive, so the tail is high — which the
-    // list confirms: 200 sits far above the other four and nothing sits far
-    // below them.
-    //
-    // The 5 is a literal here where `the-mean-is-the-total-shared-out-by-the-
-    // count-1` makes it a symbol, and the difference is not an inconsistency.
-    // That task is about dividing by the count; this expression is specifically
-    // "an ordered list of FIVE", in which the middle slot is the third — so the
-    // count is fixed by the shape of the expression and a symbol would have
-    // claimed the `- c` works for any n.
-    reference: '35',
-    at: { a: '5', b: '10', c: '15', d: '20', e: '200' },
+    wordProblem: true,
+    prompt: 'Five people earn £20, £22, £23, £25 and £60 an hour. How many pounds is the mean above the median?',
+    given: '(a + b + c + d + e)/5 - c',
+    at: { a: '20', b: '22', c: '23', d: '25', e: '60' },
+    variables: letters('abcde'),
+    reference: '7',
+    debrief: 'The mean is 150 / 5 = 30 and the median is 23, so 7. One high wage pulls the mean up.',
   },
   {
     id: 'and-a-negative-gap-puts-it-on-the-low-side-1',
     knowledgePointId: 'the-sign-of-the-gap-names-the-tail-and-the-quartiles-ignore-it',
     kind: 'evaluate',
-    prompt:
-      'Five marks out of 20, in order: 5, 16, 17, 18, 19. Evaluate the same '
-      + '(a+b+c+d+e)/5 - c at a = 5, b = 16, c = 17, d = 18, e = 19. Same expression, same five '
-      + 'slots, and the answer has the opposite sign — negative, so this list\'s long tail runs '
-      + 'to the LOW values, which is the single mark of 5 among four in the high teens. Its SIZE '
-      + 'is not comparable with the 35 the donations gave: one list is in pounds and the other '
-      + 'in marks, and the gap carries the units of the data. The sign is the whole reading.',
-    given: '(a+b+c+d+e)/5 - c',
-    variables: REAL_ABCDE,
-    // 5 + 16 + 17 + 18 + 19 = 75, so 75/5 − 17 = 15 − 17 = −2. Negative, so
-    // the tail is low.
-    //
-    // One expression at two inputs whose verdicts differ in KIND — tail high
-    // against tail low — rather than in magnitude, which is the shape
-    // `geometric-proof` settled for scoring an asymmetry and the reason these
-    // are two tasks rather than one. The marks exist in this file for this job
-    // alone: every other list here is right-tailed.
-    //
-    // A mark out of 20 and nothing about the figures is impossible, which is
-    // worth noting only because the geometry subjects cannot say it: there is
-    // no figure here, so there is no sides-and-angles hazard to avoid.
-    reference: '-2',
-    at: { a: '5', b: '16', c: '17', d: '18', e: '19' },
+    wordProblem: true,
+    prompt: 'Five marks out of 10 are 1, 8, 8, 9 and 9. What is the mean minus the median?',
+    given: '(a + b + c + d + e)/5 - c',
+    at: { a: '1', b: '8', c: '8', d: '9', e: '9' },
+    variables: letters('abcde'),
+    reference: '-1',
+    debrief: 'The mean is 35 / 5 = 7 and the median is 8, so −1. The negative sign says that the unusual value is on the low side.',
   },
   {
     id: 'the-interquartile-range-reads-only-the-middle-of-the-list-1',
     knowledgePointId: 'the-sign-of-the-gap-names-the-tail-and-the-quartiles-ignore-it',
     kind: 'evaluate',
-    prompt:
-      'Split 2, 4, 4, 4, 5, 5, 7, 9 into two halves of four and take each half\'s median: the '
-      + 'lower half is 2, 4, 4, 4 and the upper half is 5, 5, 7, 9. Evaluate '
-      + '(c+d)/2 - (a+b)/2 at a = 4, b = 4, c = 5, d = 7 to get the interquartile range — a and '
-      + 'b are the lower half\'s middle two and c and d the upper half\'s. Now replace the 9 by '
-      + '90. The range goes from 9 − 2 = 7 to 90 − 2 = 88, up by exactly the 81 the value moved; '
-      + 'all four of the inputs above are UNCHANGED, because the median of four numbers is the '
-      + 'mean of its middle two and 90 is not one of them. Conventions for interpolating a '
-      + 'quartile differ and a spreadsheet gives 1.5 here rather than your answer; what does not '
-      + 'depend on the convention is that replacing the largest value leaves it alone.',
-    given: '(c+d)/2 - (a+b)/2',
-    variables: REAL_ABCD,
-    // Q₁ = (4 + 4)/2 = 4, Q₃ = (5 + 7)/2 = 6, so the interquartile range is 2.
-    // After 9 → 90 the upper half is 5, 5, 7, 90 and its median is still
-    // (5 + 7)/2 = 6, so the four inputs and the answer are both unchanged —
-    // which is the claim, and asserting it as "the inputs do not move" is
-    // stronger than computing the same number twice.
-    //
-    // The convention is Tukey's: halves of four, each half's own median. Linear
-    // interpolation between order statistics — `QUARTILE.INC` — puts Q₃ at
-    // position 6.25 and gives 5.5, hence 1.5 rather than 2. Both are named in
-    // the prompt because a convention nobody states is how a learner concludes
-    // their arithmetic is broken, and under BOTH of them the figure survives
-    // the swap: the robustness is a property of which order statistics a
-    // quartile reads and the value is a property of the convention.
-    reference: '2',
-    at: { a: '4', b: '4', c: '5', d: '7' },
+    wordProblem: true,
+    prompt: 'What is the interquartile range of 3, 5, 6, 8, 9, 11, 14, 30? Split the list into a lower and an upper half, and use the median of each.',
+    given: '(c + d)/2 - (a + b)/2',
+    at: { a: '5', b: '6', c: '11', d: '14' },
+    variables: letters('abcd'),
+    reference: '7',
+    debrief: 'The lower half 3, 5, 6, 8 has median 5.5. The upper half 9, 11, 14, 30 has median 12.5. 12.5 − 5.5 = 7. The 30 makes no difference.',
   },
 
   // ── statements-and-connectives, thirty-fifth promotion: propositional-logic
@@ -15663,3417 +14069,1001 @@ export const TASKS: PracticeTask[] = [
     reference: '60',
     at: { a: '360', x: '-15', b: '84', y: '65' },
   },
-  // ── counting-and-arrangements, forty-fourth promotion: counting-principles
-  //
-  // Nine tasks, three on each point, all nine `evaluate` and every one settled
-  // by exact INTEGER arithmetic with no worker. Not merely rational: every
-  // reference below is a whole number, because every one of them counts
-  // something, and a count that came out as a fraction would be a wrong answer
-  // rather than an unusual one. That is a stronger property than the subjects
-  // either side of it hold and it is worth stating, because it is also the
-  // check: if an expression here produced 83.5, the expression is wrong.
-  //
-  // THE ENCODING IS THE DESCENDING PRODUCT, AND NOT BECAUSE A FACTORIAL WOULD
-  // HAVE BEEN NICER. `exactValue` in numerals.ts switches on integer, rational,
-  // decimal, negate, add, multiply, subtract, divide, power, sqrt and abs, with
-  // no case for a function call, so `factorial(9)/factorial(6)` parses — expr.ts
-  // does list `factorial` in `ALLOWED_FUNCTIONS` — and then returns null, which
-  // drops the task to a worker this subject must not need. ontology.ts says the
-  // same conclusion with a reason that has since stopped being true, and
-  // ontology-counting.ts's header carries the correction:
-  //
-  //     a*b*c             an ordered count, the pool shrinking per factor
-  //     p + q*r*s         two cases of a split, added
-  //     (a*b*c)/d         an unordered count: the ordered one over its orderings
-  //     n/d               the multiples of d up to n
-  //     a-b+c             a net MULTIPLICITY, not a size
-  //     a+b+c-d-e-f+g     a union of three, written with every sign showing
-  //
-  // ONE EXPRESSION IS ASKED AT TWO SUBSTITUTIONS ACROSS A POINT BOUNDARY, which
-  // is the device ontology-sets.ts used and the reason the shared list has one
-  // name. `a*b*c` is asked at (9, 9, 8) in the first point, where the pool holds
-  // still at nine because the first digit was the only one barred from being
-  // zero, and at (9, 8, 7) in the second, where the pool shrinks because a
-  // person cannot hold two offices. Same rule, two pools, two answers — 648 and
-  // 504 — so the pair cannot read as one task duplicated.
-  //
-  // THE SECOND POINT'S THIRD TASK REACHES THE SAME ANSWER AS ITS SECOND, AND
-  // THAT IS THE TASK. 84 twice, once down a three-factor product over 3! and
-  // once down a six-factor product over 6!, because choosing the 3 who are in
-  // and the 6 who are out are one act. Two tasks with the same reference would
-  // normally be a duplicate; here the agreement is the content, which is why the
-  // prompts name each other and why the arities are different lists.
-  //
-  // THE MULTIPLICITY TASK IS THE ONE CARRYING THE CONCEPT'S HARDEST CLAIM, and
-  // it is the substitute for a `justify` this build cannot rule. Asked at
-  // (3, 3, 1): an element of all three sets is counted by three singles,
-  // removed by three pairwise terms, restored by one triple term, and the answer
-  // 1 IS the argument for why the last sign is positive. Asked that way rather
-  // than as `a - b` at (3, 3) — which answers 0 and is the symptom — because the
-  // task should produce the repair and not the fault.
-  //
-  // NO `transform_to_form`, NO `counterexample`, NO `justify`, and no
-  // `domainConditions` on any of the nine. The reasons are in
-  // ontology-counting.ts's header; the one worth repeating here is that the
-  // division in `(a*b*c)/d` needs no stated condition because a descending
-  // product of r factors is always divisible by r!, the quotient being a count
-  // of something, and `d` is never zero since 0! = 1.
   {
     id: 'multiply-the-option-counts-when-they-hold-still-1',
     knowledgePointId: 'multiply-choices-that-and-together-and-add-cases-that-do-not-overlap',
     kind: 'evaluate',
-    prompt:
-      'Count the three-digit numbers from 100 to 999 whose three digits are all different. Take '
-      + 'the choices left to right: the first digit cannot be 0, so it has 9 options; the second '
-      + 'may be any digit except the first, so 9; the third any except the two used, so 8. The '
-      + 'product rule applies because the NUMBER of options at each step is the same whichever '
-      + 'digits came earlier — after a first digit of 7 the second may be any of '
-      + '{0,1,2,3,4,5,6,8,9}, and after a 3 any of {0,1,2,4,5,6,7,8,9}: different sets, both of '
-      + 'size 9. That is the condition, and it is weaker than "the choices are unrelated". '
-      + 'Evaluate a*b*c at a = 9, b = 9, c = 8.',
-    given: 'a*b*c',
-    variables: OPTION_COUNTS,
-    // 9 × 9 × 8 = 648.
-    //
-    // THE MIDDLE FACTOR IS 9 AND NOT 8, which is the whole reason this instance
-    // was chosen. A learner who reads "all different" as "subtract one each
-    // time" writes 9 × 8 × 7 and gets 504 — the second point's answer, by
-    // coincidence of the same three digits — and the error is that the first
-    // digit's restriction was being barred from 0, not being used up. Ten digits
-    // less one used is nine, and the pool only starts shrinking below nine at
-    // the third choice.
-    reference: '648',
-    at: { a: '9', b: '9', c: '8' },
+    wordProblem: true,
+    prompt: 'A lock has three dials. The first shows a letter from A to F. The other two each show a digit from 0 to 9. How many different codes are there?',
+    given: 'a*b*b',
+    at: { a: '6', b: '10' },
+    variables: letters('ab'),
+    reference: '600',
+    debrief: 'One choice and then another, so multiply: 6 × 10 × 10 = 600. Adding gives 26, which is how many marks are on the dials, not how many codes there are.',
   },
   {
     id: 'count-one-case-in-which-the-product-rule-holds-1',
     knowledgePointId: 'multiply-choices-that-and-together-and-add-cases-that-do-not-overlap',
     kind: 'evaluate',
-    prompt:
-      'Now count only the EVEN ones. The product rule does not apply to this as posed: if the '
-      + 'last digit is 2 the first digit must avoid 0 and 2 and has 8 options, but if the last '
-      + 'digit is 0 the first must avoid 0 and 0 — the same digit twice — and has 9. The option '
-      + 'count moved, so there is no single number to multiply by and the rule is inapplicable '
-      + 'rather than inaccurate. Split on exactly the thing that moved and take the first case: '
-      + 'last digit 0, first digit any of 1 to 9, middle digit anything except the first and 0. '
-      + 'Evaluate a*b at a = 9, b = 8.',
-    given: 'a*b',
-    variables: OPTION_COUNTS,
-    // 9 × 8 = 72, the last-digit-zero case.
-    //
-    // `a*b` OVER `OPTION_COUNTS`, WHICH DECLARES THREE LETTERS AND USES TWO.
-    // That is deliberate and it is what the split looks like: this case has two
-    // free choices because the third was pinned to 0 by the case itself, and the
-    // other case has three. An expression naming all three letters would have
-    // had to invent a factor of 1 for a choice that was never made.
-    reference: '72',
-    at: { a: '9', b: '8' },
+    wordProblem: true,
+    prompt: 'You make a three-digit number from the digits 1, 2, 3, 4 and 5, using no digit twice. The number must be even. How many can you make?',
+    given: 'a*b*c',
+    at: { a: '2', b: '4', c: '3' },
+    variables: letters('abc'),
+    reference: '24',
+    debrief: 'Start with the choice that has a rule on it. The last digit must be 2 or 4, so 2 options. That leaves 4 digits for the first place and 3 for the middle: 2 × 4 × 3 = 24. If you got 60, that counts the odd numbers too.',
   },
   {
     id: 'add-the-cases-once-nothing-is-in-two-of-them-1',
     knowledgePointId: 'multiply-choices-that-and-together-and-add-cases-that-do-not-overlap',
     kind: 'evaluate',
-    prompt:
-      'Finish the even count. The first case gave 72. The second is last digit one of 2, 4, 6, '
-      + '8 — 4 options — with the first digit avoiding 0 and the last digit, which are two '
-      + 'different digits, so 8 options, and the middle avoiding those two, so 8. Add the cases: '
-      + 'a number\'s last digit is either 0 or one of 2, 4, 6, 8 and never both, so nothing was '
-      + 'counted twice, and every even three-digit number with distinct digits ends in one of '
-      + 'those five, so nothing was left out. Evaluate p + q*r*s at p = 72, q = 4, r = 8, s = 8. '
-      + 'Compare your answer with the 5 × 8 × 8 = 320 the product rule offered: the gap is the '
-      + 'one case where 9 options had been counted as 8.',
-    given: 'p + q*r*s',
-    variables: TWO_CASES_OF_A_SPLIT,
-    // 72 + 4 × 8 × 8 = 72 + 256 = 328.
-    //
-    // THE COMPARISON IN THE PROMPT IS EXACT AND IS WHY THIS TASK ASKS FOR THE
-    // TOTAL RATHER THAN FOR THE SECOND CASE. 328 − 320 = 8, and the whole of
-    // that 8 is Case A: it really has 9 × 8 = 72 where the product rule had
-    // allowed it 8 × 8 = 64. A learner who has produced both numbers can locate
-    // the entire discrepancy in one case, which is a stronger lesson than "the
-    // product rule was wrong" — the error was one option in one case, and that
-    // is the size of mistake that does not announce itself.
-    reference: '328',
-    at: { p: '72', q: '4', r: '8', s: '8' },
+    wordProblem: true,
+    prompt: 'A password is either 2 letters, or 1 letter followed by 2 digits. There are 26 letters and 10 digits, and repeats are allowed. How many passwords are there?',
+    given: 'a*a + a*b*b',
+    at: { a: '26', b: '10' },
+    variables: letters('ab'),
+    reference: '3276',
+    debrief: 'Two kinds, and no password is both, so count each and add: 26 × 26 = 676 and 26 × 10 × 10 = 2600, which makes 3276.',
   },
   {
     id: 'count-an-ordered-selection-as-a-descending-product-1',
-    knowledgePointId:
-      'ordered-selections-are-a-descending-product-and-unordered-ones-divide-by-the-orderings',
+    knowledgePointId: 'ordered-selections-are-a-descending-product-and-unordered-ones-divide-by-the-orderings',
     kind: 'evaluate',
-    prompt:
-      'A club of 9 members fills three distinct offices — president, secretary, treasurer — with '
-      + 'three different people. Order is information here, and that is a fact about the problem '
-      + 'rather than about the arithmetic: Ann as president with Bob as secretary is a different '
-      + 'outcome from Bob as president with Ann as secretary, because the two hold different '
-      + 'jobs. Three choices with the pool shrinking by one each time, and the option count holds '
-      + 'still at each step whoever was picked before — after any president there are exactly 8 '
-      + 'people left. Evaluate a*b*c at a = 9, b = 8, c = 7.',
+    wordProblem: true,
+    prompt: 'Ten people enter a photo competition. There is a first, a second and a third prize, and nobody can win two. In how many ways can the prizes be won?',
     given: 'a*b*c',
-    variables: OPTION_COUNTS,
-    // 9 × 8 × 7 = 504.
-    //
-    // THE SAME EXPRESSION AS THE FIRST POINT'S FIRST TASK, AT A DIFFERENT
-    // SUBSTITUTION, and the contrast is the reason both exist. There the pool
-    // held still at nine because only the first digit was barred from being
-    // zero; here it shrinks because a person cannot hold two offices. One rule,
-    // and whether the pool shrinks is read off the problem rather than assumed
-    // from the words "all different".
-    reference: '504',
-    at: { a: '9', b: '8', c: '7' },
+    at: { a: '10', b: '9', c: '8' },
+    variables: letters('abc'),
+    reference: '720',
+    debrief: 'Swapping first and second prize changes the result, so order matters: 10 × 9 × 8 = 720. If you got 120, you divided by the 6 orders, which would be right for three equal prizes.',
   },
   {
     id: 'divide-by-the-orderings-of-one-selection-1',
-    knowledgePointId:
-      'ordered-selections-are-a-descending-product-and-unordered-ones-divide-by-the-orderings',
+    knowledgePointId: 'ordered-selections-are-a-descending-product-and-unordered-ones-divide-by-the-orderings',
     kind: 'evaluate',
-    prompt:
-      'The same club now chooses a committee of 3 with no offices. Order is NOT information: the '
-      + 'committee of Ann, Bob and Cleo is the same committee however it was written or in '
-      + 'whatever sequence they were picked. So the 504 above is an answer to a different '
-      + 'question. Ask how many of those 504 office-fillings used exactly Ann, Bob and Cleo — it '
-      + 'is the number of ways to put three particular people in three particular offices, '
-      + '3 × 2 × 1 = 6 — and then notice that this 6 is the same for EVERY committee of three, '
-      + 'since the count never mentioned which three. Evaluate (a*b*c)/d at a = 9, b = 8, c = 7, '
-      + 'd = 6.',
+    wordProblem: true,
+    prompt: 'A pizza place has 8 toppings. You pick 3 different ones. How many different pizzas can you make?',
     given: '(a*b*c)/d',
-    variables: ORDERED_PRODUCT_AND_ORDERINGS,
-    // 504 ÷ 6 = 84.
-    //
-    // THE UNIFORMITY OF THE OVERCOUNT IS THE HYPOTHESIS AND THE PROMPT STATES IT
-    // RATHER THAN USING IT. If different committees had been reached different
-    // numbers of times there would be no single divisor and the repair would
-    // have to be a case split, which is exactly what the first point's problem
-    // needed when ITS one-line rule lost its hypothesis. The two points carry
-    // the same lesson about the same kind of condition, and this is the sentence
-    // that joins them.
-    reference: '84',
-    at: { a: '9', b: '8', c: '7', d: '6' },
+    at: { a: '8', b: '7', c: '6', d: '6' },
+    variables: letters('abcd'),
+    reference: '56',
+    debrief: 'Ham, olives, corn is the same pizza as corn, ham, olives. So take 8 × 7 × 6 = 336 and divide by the 6 orders: 56.',
   },
   {
     id: 'count-the-ones-left-out-and-get-the-same-answer-1',
-    knowledgePointId:
-      'ordered-selections-are-a-descending-product-and-unordered-ones-divide-by-the-orderings',
+    knowledgePointId: 'ordered-selections-are-a-descending-product-and-unordered-ones-divide-by-the-orderings',
     kind: 'evaluate',
-    prompt:
-      'Count the same committees a second way, by choosing which 6 members are left OUT instead '
-      + 'of which 3 are in. Each choice determines the other, so the two counts must agree. '
-      + 'Ordered, that is 9 × 8 × 7 × 6 × 5 × 4 = 60480 selections of six in order, and every '
-      + 'group of six was reached once per ordering of those six, which is 6! = 720. Evaluate '
-      + '(a*b*c*d*e*f)/g at a = 9, b = 8, c = 7, d = 6, e = 5, f = 4, g = 720. Your answer is '
-      + 'the symmetry C(9, 3) = C(9, 6), which is why row 9 of Pascal\'s triangle reads the same '
-      + 'forwards and backwards — and it is six factors where the previous task needed three, so '
-      + 'the symmetry is worth using in whichever direction is shorter.',
-    given: '(a*b*c*d*e*f)/g',
-    variables: SIX_FACTOR_PRODUCT_AND_ORDERINGS,
-    // 60480 ÷ 720 = 84, the same answer as the task above.
-    //
-    // TWO TASKS WITH ONE REFERENCE, WHICH IS NORMALLY A DUPLICATE AND HERE IS
-    // THE POINT. The pair is the argument that naming who is in names who is
-    // out, so the agreement has to be produced rather than asserted — a learner
-    // told that C(9, 3) = C(9, 6) has been handed an identity, and one who
-    // computes 84 down a three-factor product and again down a six-factor one
-    // has watched two descriptions of a single decision land on one number.
-    // Asked at 9 and not at a smaller n so that the two arities differ visibly:
-    // at n = 4, r = 2 the two products would be the same length and the saving
-    // would not exist.
-    reference: '84',
-    at: { a: '9', b: '8', c: '7', d: '6', e: '5', f: '4', g: '720' },
+    wordProblem: true,
+    prompt: 'Twelve friends want to travel, and the minibus holds 10. In how many ways can you choose who goes in the minibus?',
+    given: '(a*b)/c',
+    at: { a: '12', b: '11', c: '2' },
+    variables: letters('abc'),
+    reference: '66',
+    debrief: 'Choose the 2 who stay behind: (12 × 11) / 2 = 66. Counting the 10 who go gives the same number with far more work.',
   },
   {
     id: 'a-pairwise-overlap-is-a-divisibility-too-1',
-    knowledgePointId:
-      'three-overlapping-sets-need-the-triple-added-back-after-the-pairs-remove-it-entirely',
+    knowledgePointId: 'three-overlapping-sets-need-the-triple-added-back-after-the-pairs-remove-it-entirely',
     kind: 'evaluate',
-    prompt:
-      'Among the whole numbers 1 to 60, count those divisible by both 2 and 3. A number divisible '
-      + 'by both is divisible by their least common multiple, which is 6 — the lcm and not the '
-      + 'product in general, though 2 and 3 are coprime so the two agree here. So the overlap of '
-      + 'two divisibility conditions is itself one divisibility condition, which is what the '
-      + 'pairwise terms of the correction are counting. Evaluate n/d at n = 60, d = 6. The '
-      + 'division is exact because 60 is a multiple of 6; the range was chosen so that every '
-      + 'count in this point comes out whole.',
+    wordProblem: true,
+    prompt: 'How many of the whole numbers from 1 to 120 are multiples of 4 and also multiples of 6?',
     given: 'n/d',
-    variables: RANGE_AND_DIVISOR,
-    // 60 ÷ 6 = 10.
-    //
-    // THE lcm CAVEAT IS IN THE PROMPT BECAUSE THIS INSTANCE CANNOT TEACH IT.
-    // Every pair among 2, 3 and 5 is coprime, so lcm and product agree on all
-    // three pairwise terms and a learner could leave with "multiply the two
-    // divisors" intact. Naming the rule that actually holds costs one clause and
-    // is the difference between an instance that happens to work and one a
-    // learner can carry to 4 and 6, where the product is 24 and the lcm is 12.
+    at: { n: '120', d: '12' },
+    variables: letters('nd'),
     reference: '10',
-    at: { n: '60', d: '6' },
+    debrief: 'A multiple of both 4 and 6 is a multiple of 12, so 120 / 12 = 10. If you got 5, you used 24, but 12 and 36 are multiples of both and 24 does not divide them.',
   },
   {
     id: 'the-net-multiplicity-of-an-element-in-all-three-1',
-    knowledgePointId:
-      'three-overlapping-sets-need-the-triple-added-back-after-the-pairs-remove-it-entirely',
+    knowledgePointId: 'three-overlapping-sets-need-the-triple-added-back-after-the-pairs-remove-it-entirely',
     kind: 'evaluate',
-    prompt:
-      'Follow the number 30 through the correction. It is divisible by 2, by 3 and by 5, so all '
-      + 'three single counts included it: 3. It is also divisible by 6, by 10 AND by 15, so all '
-      + 'three pairwise subtractions removed it: 3. After those two tiers it is counted zero '
-      + 'times, and it is certainly in the union. It is divisible by 30, so the triple term '
-      + 'restores it once: 1. Evaluate a - b + c at a = 3, b = 3, c = 1. Your answer is how many '
-      + 'times 30 ends up counted, and since it must be counted once, that answer IS the reason '
-      + 'the last sign is a plus — not evidence consistent with it.',
-    given: 'a - b + c',
-    variables: TIER_MULTIPLICITIES,
-    // 3 − 3 + 1 = 1.
-    //
-    // THE ANSWER IS AN ARGUMENT, WHICH IS THIS BUILD'S NEAREST AVAILABLE THING
-    // TO A `justify`. The ask "say why the triple overlap is added back exactly
-    // once" has no kind that can rule it, so the question is rephrased until its
-    // ANSWER is the justification: a multiplicity of 1 is what the union
-    // requires, and an element reaching 1 only because of the final term is the
-    // whole case for that term existing.
-    //
-    // ASKED AT (3, 3, 1) RATHER THAN `a - b` AT (3, 3). The second answers 0,
-    // which is the fault rather than the repair, and a task whose reference is
-    // the broken intermediate teaches the shape of the error with nothing
-    // attached to fix it. The audit of the other two kinds — net 1 for an element
-    // in one set, net 2 − 1 = 1 for an element in two — is in the worked example,
-    // where all three kinds sit together and the completeness of the case split
-    // is visible.
-    reference: '1',
-    at: { a: '3', b: '3', c: '1' },
+    wordProblem: true,
+    prompt: 'Three groups overlap. You add their sizes, then subtract the three overlaps between pairs. Someone is in all three groups. How many times have they been counted so far?',
+    given: 'a - b',
+    at: { a: '3', b: '3' },
+    variables: letters('ab'),
+    reference: '0',
+    debrief: 'Added 3 times and taken off 3 times, so not counted at all. That is why the last step adds back everyone who is in all three.',
   },
   {
     id: 'inclusion-exclusion-over-three-sets-1',
-    knowledgePointId:
-      'three-overlapping-sets-need-the-triple-added-back-after-the-pairs-remove-it-entirely',
+    knowledgePointId: 'three-overlapping-sets-need-the-triple-added-back-after-the-pairs-remove-it-entirely',
     kind: 'evaluate',
-    prompt:
-      'Count the whole numbers from 1 to 60 divisible by at least one of 2, 3, 5. The singles are '
-      + '60/2 = 30, 60/3 = 20, 60/5 = 12, which add to 62 — impossible among 60 numbers, so the '
-      + 'cases overlap and the sum rule does not apply. The pairs are the multiples of 6, 10 and '
-      + '15: 10, 6 and 4. The triple is the multiples of 30: 2, namely 30 and 60. Evaluate '
-      + 'a+b+c-d-e-f+g at a = 30, b = 20, c = 12, d = 10, e = 6, f = 4, g = 2. Check it the other '
-      + 'way round: your answer taken from 60 should be the count divisible by NONE of the three, '
-      + 'and the numbers coprime to 30 in each block of thirty are 1, 7, 11, 13, 17, 19, 23, 29 '
-      + '— eight of them, so sixteen across two blocks.',
-    given: 'a+b+c-d-e-f+g',
-    variables: THREE_SETS_AND_THEIR_OVERLAPS,
-    // 30 + 20 + 12 − 10 − 6 − 4 + 2 = 62 − 20 + 2 = 44.
-    //
-    // THE SECOND CHECK IN THE PROMPT IS A GENUINELY INDEPENDENT COMPUTATION,
-    // which is why it is given rather than left to the worked example. 60 − 44 =
-    // 16, and counting the numbers coprime to 30 directly gives 8 per block of
-    // thirty and 16 across two. That route never adds or subtracts an overlap,
-    // so an error in the alternating expression could not have survived into it
-    // — unlike a check that rearranges the same seven terms, which would confirm
-    // arithmetic and nothing else.
-    //
-    // THE RANGE IS 60 BECAUSE IT IS THE lcm OF 2, 3 AND 5 DOUBLED, so all seven
-    // divisions are exact and `exactValue` needs no floor it does not have. Two
-    // blocks rather than one so that the triple overlap has 2 members instead of
-    // 1: a triple term of 1 would be true and would read as a special case, and
-    // the term has to look like a count.
-    reference: '44',
-    at: { a: '30', b: '20', c: '12', d: '10', e: '6', f: '4', g: '2' },
+    wordProblem: true,
+    prompt: 'Of 40 people, 20 speak French, 15 speak Spanish and 10 speak German. 6 speak French and Spanish, 5 speak French and German, 4 speak Spanish and German, and 2 speak all three. How many speak none of the three?',
+    given: 'n - (a + b + c - d - e - f + g)',
+    at: { n: '40', a: '20', b: '15', c: '10', d: '6', e: '5', f: '4', g: '2' },
+    variables: letters('nabcdefg'),
+    reference: '8',
+    debrief: 'At least one: 20 + 15 + 10 − 6 − 5 − 4 + 2 = 32. So 40 − 32 = 8 speak none. If you got 10, you left out the last step of adding back the 2 who speak all three.',
   },
-  // ── chance-and-events, forty-fifth promotion: sample-spaces
-  //
-  // Nine tasks, three on each point, all nine `evaluate` and every one settled
-  // by exact arithmetic with no worker. The subject above holds the same
-  // property and says why: a subject whose prerequisites are a set and a
-  // fraction sits low enough that a worker outage must not wall it off.
-  //
-  // THE DIFFERENCE FROM THE SUBJECT ABOVE IS THAT THESE ARE NOT ALL INTEGERS,
-  // and the check that replaces its "every reference is a whole number" is
-  // tighter rather than looser. FIVE of the nine are probabilities and so are
-  // rational — 1/8, 3/8, 1/2, 5/8, 7/8 — and every one of them lies in [0, 1]
-  // AND is a count of outcomes over the size of the space: each is k/8 with k a
-  // whole number, and 1/2 is 4/8 with the fraction reduced. A reference outside
-  // [0, 1], or one that is not k/8, is an authoring fault in the same way 83.5
-  // would have been one there. The four integers are the size of the space, a
-  // subset size, the partition total and the multiplicity — exactly the set of
-  // answers that are NOT probabilities.
-  //
-  //     a*b*c             two results per toss, three tosses — the space's size
-  //     r + s             two cases of a partition, added
-  //     p + q + r + s     the whole partition, which must return the space's size
-  //     e/n               a count of outcomes over the size of the space
-  //     e/n + f/n         two DISJOINT events, their probabilities added
-  //     a/n + b/n - c/n   two OVERLAPPING events, the overlap taken off once
-  //     p + q - r         how many times one outcome is counted — a MULTIPLICITY
-  //     1 - c/n           a complement, from the whole space having probability 1
-  //
-  // TWO TASKS SHARE THE REFERENCE 8 AND THE AGREEMENT IS THE CONTENT, which is
-  // the device ontology-sets.ts used and ontology-counting.ts repeated. 2 × 2 ×
-  // 2 is the size of the space; 1 + 3 + 3 + 1 is the same space counted by how
-  // many heads came up. A partition that did not add back to the whole would not
-  // be a partition, so the second answer is the first answer or the audit has
-  // failed. The two expressions are different lists with different arities, so
-  // the pair cannot read as one task duplicated.
-  //
-  // ONE EXPRESSION IS ASKED AT TWO SUBSTITUTIONS INSIDE ONE POINT. `e/n` is
-  // asked at (1, 8) and at (3, 8) — a one-outcome event and a three-outcome one
-  // — because the derivation runs through the first to reach the second: eight
-  // equal probabilities adding to 1 give 1/8, and the event is three of those
-  // added. Two tasks rather than one so that the learner produces the 1/8 the
-  // formula is built out of.
-  //
-  // THE MULTIPLICITY TASK CARRIES THE CONCEPT'S HARDEST CLAIM and is the
-  // substitute for a `justify` this build cannot rule, the same role the
-  // three-set multiplicity plays in the subject above. Asked at (1, 1, 1): an
-  // outcome in both events is counted once by P(A), once by P(B) and removed
-  // once by subtracting P(A and B), and the answer 1 IS the argument for why one
-  // subtraction is the whole repair. Its reference is an integer sitting in a
-  // run of probabilities, and the prompt says so, because `1` is also the value
-  // of the uncorrected sum in this very worked example — the near-collision is
-  // numerical only and the two are a count of times and a probability.
-  //
-  // NO `transform_to_form`, NO `counterexample`, NO `justify`, and no
-  // `domainConditions` on any of the nine. The reasons are in
-  // ontology-chance.ts's header; the one worth repeating is that every
-  // denominator is the size of the sample space, which is 8 in every task and
-  // never a declared variable that could be zero. And no task asks for lowest
-  // terms: `maxDenominatorDegree` bounds a DEGREE rather than a denominator, so
-  // `4/8` cannot be refused in favour of `1/2`, and `exactValue` rules both
-  // correct — which is the right ruling for an `evaluate`.
   {
     id: 'size-the-space-by-what-each-step-can-do-1',
-    knowledgePointId:
-      'an-outcome-is-a-complete-result-and-an-event-is-a-subset-of-the-listed-space',
+    knowledgePointId: 'an-outcome-is-a-complete-result-and-an-event-is-a-subset-of-the-listed-space',
     kind: 'evaluate',
-    prompt:
-      'A coin is tossed three times and the result of each toss is written down in order, so one '
-      + 'outcome is a sequence of three letters and HHT, HTH and THH are three different '
-      + 'outcomes. The sample space is {HHH, HHT, HTH, HTT, THH, THT, TTH, TTT}. How many '
-      + 'outcomes is that? Each toss contributes one letter with two possible values, and the '
-      + 'three contributions are independent of each other, so the number of three-letter '
-      + 'sequences is the product. Evaluate a*b*c at a = 2, b = 2, c = 2.',
-    given: 'a*b*c',
-    variables: RESULTS_PER_TRIAL,
-    // 2 × 2 × 2 = 8.
-    //
-    // THE ONLY MULTIPLICATION IN THIS CONCEPT, and the boundary is the reason.
-    // Counting is `counting-principles`, an authored subject; combinatorics
-    // meeting chance is `counting-probability`, directly above this concept and
-    // authored into this same subject by the forty-sixth promotion. So the space
-    // is sized once, here, and it is small enough that the prompt can print all
-    // eight of its outcomes — every event in all three points is then READ off
-    // that list rather than counted.
-    //
-    // "IN THE SUBJECT" IS WHAT THIS COMMENT USED TO SAY, and the two readings
-    // were the same nine tasks until that promotion arrived with four that
-    // multiply. The claim was always about the concept; the subject-wide wording
-    // was a filter that happened to agree with it, and tests/concepts-logic.mjs
-    // had to be narrowed for the same reason.
-    reference: '8',
-    at: { a: '2', b: '2', c: '2' },
+    wordProblem: true,
+    prompt: 'You roll a die and then toss two coins. You write down the number and what each coin shows. How many different results are there?',
+    given: 'a*b*b',
+    at: { a: '6', b: '2' },
+    variables: letters('ab'),
+    reference: '24',
+    debrief: '6 numbers, and 2 results for each coin: 6 × 2 × 2 = 24.',
   },
   {
     id: 'count-an-event-by-adding-the-cases-it-covers-1',
-    knowledgePointId:
-      'an-outcome-is-a-complete-result-and-an-event-is-a-subset-of-the-listed-space',
+    knowledgePointId: 'an-outcome-is-a-complete-result-and-an-event-is-a-subset-of-the-listed-space',
     kind: 'evaluate',
-    prompt:
-      'Group the eight sequences by how many heads they show: 0 heads is TTT alone, 1 head is '
-      + 'HTT, THT and TTH, 2 heads is HHT, HTH and THH, and 3 heads is HHH alone — so the four '
-      + 'groups hold 1, 3, 3 and 1 of the sequences. The event "at least two heads" is a subset '
-      + 'of the eight, and it is exactly the sequences in the last two groups. No sequence is in '
-      + 'both of those groups, since a sequence has one number of heads, so the sizes add. '
-      + 'Evaluate r + s at r = 3, s = 1.',
+    wordProblem: true,
+    prompt: 'You toss four coins and write down each one. How many of the results have at least three heads?',
     given: 'r + s',
-    variables: OUTCOMES_BY_CASE,
-    // 3 + 1 = 4: {HHT, HTH, THH} together with {HHH}.
-    //
-    // `r + s` OVER A LIST OF FOUR LETTERS, TWO OF THEM UNUSED, and that is what
-    // a subset of a partition looks like. The four letters are the four groups
-    // in order of how many heads, so `r` and `s` are "two heads" and "three
-    // heads" in both tasks that use this list — an expression naming only two
-    // letters would have lost which two groups they were.
-    //
-    // ADDING AND NOT COUNTING, which is the point rather than an economy. The
-    // four sequences could be read straight off the printed list; adding the two
-    // group sizes is the sum rule applied to parts of a partition, and it is the
-    // move the next task audits over all four groups.
-    reference: '4',
-    at: { r: '3', s: '1' },
+    at: { r: '4', s: '1' },
+    variables: letters('rs'),
+    reference: '5',
+    debrief: 'Exactly three heads: the one tail can be on any of the 4 coins, so 4 results. All heads: 1 more. "At least three" includes four, so 5.',
   },
   {
     id: 'audit-a-coarser-space-against-the-finer-one-1',
-    knowledgePointId:
-      'an-outcome-is-a-complete-result-and-an-event-is-a-subset-of-the-listed-space',
+    knowledgePointId: 'an-outcome-is-a-complete-result-and-an-event-is-a-subset-of-the-listed-space',
     kind: 'evaluate',
-    prompt:
-      'Recording only how many heads came up gives a DIFFERENT sample space for the same '
-      + 'experiment: {0, 1, 2, 3}. It is a legal one — a run has exactly one number of heads, so '
-      + 'no two records can both happen and one of them must — with four outcomes where the other '
-      + 'had eight. Audit it against the finer space by adding up how many sequences each record '
-      + 'stands for: 1 for the record 0, 3 for 1, 3 for 2, and 1 for 3. Evaluate p + q + r + s at '
-      + 'p = 1, q = 3, r = 3, s = 1. Your answer has to come back to the size of the finer space, '
-      + 'or the four groups were not a partition of it — and notice that the four numbers you '
-      + 'added are not equal.',
-    given: 'p + q + r + s',
-    variables: OUTCOMES_BY_CASE,
-    // 1 + 3 + 3 + 1 = 8, which is the first task's answer.
-    //
-    // THE SHARED REFERENCE IS THE CONTENT. Two tasks in one point answering 8 is
-    // normally a duplicate; here the first answer is the size of the space and
-    // the second is the same space counted a second way, so the agreement is
-    // what makes the four groups a partition rather than a list of guesses.
-    //
-    // AND THE INEQUALITY OF THE ADDENDS IS WHAT THE NEXT POINT NEEDS. 1, 3, 3
-    // and 1 are why the coarser space's four outcomes are not equally likely,
-    // which is the entire reason dividing by 4 there gives a wrong answer. A
-    // learner who has produced this 8 has produced the evidence before the
-    // claim.
-    reference: '8',
-    at: { p: '1', q: '3', r: '3', s: '1' },
+    wordProblem: true,
+    prompt: 'You roll a red die and a blue die. How many of the 36 results have a total of 4 or less?',
+    given: 'p + q + r',
+    at: { p: '1', q: '2', r: '3' },
+    variables: letters('pqr'),
+    reference: '6',
+    debrief: 'A total of 2 happens 1 way, 3 happens 2 ways (1 and 2, or 2 and 1), and 4 happens 3 ways. That is 6. If you got 4, you counted 1 and 2 as the same result as 2 and 1.',
   },
   {
     id: 'pin-one-outcomes-probability-from-the-whole-space-1',
-    knowledgePointId:
-      'equal-likelihood-is-a-property-of-the-space-and-is-what-licenses-dividing',
+    knowledgePointId: 'equal-likelihood-is-a-property-of-the-space-and-is-what-licenses-dividing',
     kind: 'evaluate',
-    prompt:
-      'The coin is fair, which says no toss favours heads over tails and the tosses do not '
-      + 'influence one another — so no one of the eight sequences is favoured over another, and '
-      + 'the eight one-outcome events all have the same probability. Two conditions pin that '
-      + 'number. The whole sample space has probability 1, and events with no outcome in common '
-      + 'have probabilities that ADD. The eight one-outcome events are pairwise disjoint and '
-      + 'together they are the whole space, so eight equal numbers add to 1. The probability of '
-      + 'one sequence is therefore a one-outcome event over the size of the space: evaluate e/n '
-      + 'at e = 1, n = 8.',
-    given: 'e/n',
-    variables: EVENT_SIZES_AND_THE_SPACE,
-    // 1/8.
-    //
-    // THE DERIVATION IS THE CONTENT AND THE ARITHMETIC IS ALMOST NOTHING, which
-    // is deliberate and is why this task exists separately from the next one. A
-    // learner who produces 1/8 having read the prompt has followed 8p = 1 to its
-    // conclusion; the value of `n` is where the 8 came from, and `exactValue`
-    // will accept 1/8 as the substituted form because the rendering and the
-    // value coincide — the same situation `complete-odd-b-h-1` is in with `b/2`
-    // at b = 3, and for the same honest reason: there is no further step.
-    reference: '1/8',
-    at: { e: '1', n: '8' },
+    wordProblem: true,
+    prompt: 'You toss a fair coin four times. What is the chance of getting heads, tails, tails, heads, in exactly that order?',
+    given: '1/(a*a*a*a)',
+    at: { a: '2' },
+    variables: letters('a'),
+    reference: '1/16',
+    debrief: 'There are 2 × 2 × 2 × 2 = 16 equally likely results and you want one of them: 1/16. Four heads in a row has the same chance.',
   },
   {
     id: 'add-the-outcomes-of-one-event-in-a-single-division-1',
-    knowledgePointId:
-      'equal-likelihood-is-a-property-of-the-space-and-is-what-licenses-dividing',
+    knowledgePointId: 'equal-likelihood-is-a-property-of-the-space-and-is-what-licenses-dividing',
     kind: 'evaluate',
-    prompt:
-      'The event "exactly two heads" is the subset {HHT, HTH, THH} of the eight sequences. Those '
-      + 'are three one-outcome events with no outcome in common, so their probabilities add: 1/8 '
-      + '+ 1/8 + 1/8. Doing that addition in one step is dividing the count of outcomes in the '
-      + 'event by the count in the space, which is all the formula P(E) = |E| / |S| is. Evaluate '
-      + 'e/n at e = 3, n = 8. Keep in mind what licensed it: the eight outcomes being equally '
-      + 'likely is a fact about the SPACE, and the same division in the four-record space of the '
-      + 'previous point would give 1/4 for this same event.',
-    given: 'e/n',
-    variables: EVENT_SIZES_AND_THE_SPACE,
-    // 3/8.
-    //
-    // THE SAME EXPRESSION AS THE PREVIOUS TASK AT A DIFFERENT SUBSTITUTION, and
-    // the pair is the derivation rather than a repetition: one outcome, then
-    // three of them added. 3/8 is also the number the next point's wrong answer
-    // of 1/4 is measured against — over a common denominator 2/8 against 3/8 —
-    // so this is the task whose answer the concept's central argument turns on.
-    reference: '3/8',
-    at: { e: '3', n: '8' },
+    wordProblem: true,
+    prompt: 'You roll two fair dice. What is the chance that both show the same number?',
+    given: 'a/(b*b)',
+    at: { a: '6', b: '6' },
+    variables: letters('ab'),
+    reference: '1/6',
+    debrief: 'There are 6 matching results, 1 and 1 up to 6 and 6, out of 36. 6/36 = 1/6.',
   },
   {
     id: 'add-two-events-with-no-outcome-in-common-1',
-    knowledgePointId:
-      'equal-likelihood-is-a-property-of-the-space-and-is-what-licenses-dividing',
+    knowledgePointId: 'equal-likelihood-is-a-property-of-the-space-and-is-what-licenses-dividing',
     kind: 'evaluate',
-    prompt:
-      '"At least two heads" is "exactly two heads" or "exactly three heads", and no sequence is '
-      + 'both — {HHT, HTH, THH} and {HHH} share no outcome. So the second condition applies '
-      + 'directly and the two probabilities add, with no correction of any kind. Evaluate e/n + '
-      + 'f/n at e = 3, f = 1, n = 8. Write the answer as a single number rather than leaving the '
-      + 'sum unadded, and check it against counting the union directly: the union holds four of '
-      + 'the eight sequences.',
-    given: 'e/n + f/n',
-    variables: EVENT_SIZES_AND_THE_SPACE,
-    // 3/8 + 1/8 = 4/8 = 1/2.
-    //
-    // WRITTEN AS TWO FRACTIONS RATHER THAN `(e + f)/n`, because the sum of two
-    // PROBABILITIES is what the condition on additivity is about. Collecting the
-    // numerator would have shown a count being added, which is true and is the
-    // previous point's move, and would have hidden the one being learned here.
-    //
-    // THE EVENT IS THE ONE THE THIRD POINT CALLS B, so this answer of 1/2 is
-    // P(B) there. That is the only quantity shared across the two points and it
-    // is shared on purpose: the third point's whole difficulty is that its two
-    // events overlap, and it opens with one whose probability was computed here
-    // by the rule that no longer applies.
-    reference: '1/2',
-    at: { e: '3', f: '1', n: '8' },
+    wordProblem: true,
+    prompt: 'A bag holds 5 red, 4 blue and 3 green counters. You take one without looking. What is the chance that it is red or green?',
+    given: 'a/n + b/n',
+    at: { a: '5', b: '3', n: '12' },
+    variables: letters('abn'),
+    reference: '2/3',
+    debrief: 'There are 12 counters, and no counter is both colours: 5/12 + 3/12 = 8/12 = 2/3. If you answered 2/3 because you wanted 2 colours out of 3, that was luck: the colours are not equally likely.',
   },
   {
     id: 'repair-a-union-whose-events-overlap-1',
-    knowledgePointId:
-      'a-complement-subtracts-from-one-and-an-overlap-is-subtracted-exactly-once',
+    knowledgePointId: 'a-complement-subtracts-from-one-and-an-overlap-is-subtracted-exactly-once',
     kind: 'evaluate',
-    prompt:
-      'Let A be "the first toss is heads" — {HHH, HHT, HTH, HTT}, four outcomes — and B be "at '
-      + 'least two heads" — {HHH, HHT, HTH, THH}, also four. They OVERLAP in {HHH, HHT, HTH}, '
-      + 'three outcomes, so adding P(A) and P(B) is not licensed: that gives 1/2 + 1/2 = 1, which '
-      + 'claims the union is certain when THT, TTH and TTT are in neither event. Each of the '
-      + 'three shared outcomes was counted twice, so one copy of the overlap comes off. Evaluate '
-      + 'a/n + b/n - c/n at a = 4, b = 4, c = 3, n = 8, and compare it with listing the union: '
-      + '{HHH, HHT, HTH, HTT, THH} is five of the eight.',
+    wordProblem: true,
+    prompt: 'You take one card from a full pack of 52. What is the chance that it is a heart or a king?',
     given: 'a/n + b/n - c/n',
-    variables: TWO_EVENTS_THEIR_OVERLAP_AND_THE_SPACE,
-    // 4/8 + 4/8 − 3/8 = 5/8, which is the listed union's 5 outcomes over 8.
-    //
-    // THE UNCORRECTED SUM IS EXACTLY 1 AND THAT IS WHY THIS PAIR OF EVENTS WAS
-    // CHOSEN. A sum that is merely too large invites "the rule gives a slightly
-    // different number"; a sum of 1 claims certainty, and three of the eight
-    // sequences are visibly outside the union. The fault refutes itself against
-    // the list, which is a stronger lesson than the correction agreeing with it.
-    //
-    // THE CHECK IN THE PROMPT IS INDEPENDENT. Listing the union and counting five
-    // never adds or subtracts an overlap, so an error in the alternating
-    // expression could not survive into it — unlike a check that rearranges the
-    // same three terms, which would confirm arithmetic and nothing else.
-    reference: '5/8',
-    at: { a: '4', b: '4', c: '3', n: '8' },
+    at: { a: '13', b: '4', c: '1', n: '52' },
+    variables: letters('abcn'),
+    reference: '4/13',
+    debrief: '13 hearts and 4 kings, but the king of hearts is in both: 13 + 4 − 1 = 16, and 16/52 = 4/13. If you got 17/52, you counted that king twice.',
   },
   {
     id: 'count-how-many-times-a-shared-outcome-is-counted-1',
-    knowledgePointId:
-      'a-complement-subtracts-from-one-and-an-overlap-is-subtracted-exactly-once',
+    knowledgePointId: 'a-complement-subtracts-from-one-and-an-overlap-is-subtracted-exactly-once',
     kind: 'evaluate',
-    prompt:
-      'Why exactly one subtraction, rather than a number to be remembered? Follow a single '
-      + 'outcome through the three terms. HHH is in A, so P(A) counts it once. It is in B, so '
-      + 'P(B) counts it once as well. It is in the overlap, so subtracting P(A and B) removes it '
-      + 'once. Evaluate p + q - r at p = 1, q = 1, r = 1. Your answer is a NUMBER OF TIMES and '
-      + 'not a probability, and it is the reason the rule is right: the union needs each of its '
-      + 'outcomes counted once, and a second subtraction would take this one to zero.',
-    given: 'p + q - r',
-    variables: HOW_MANY_TIMES_AN_OUTCOME_IS_COUNTED,
-    // 1 + 1 − 1 = 1, the net multiplicity of an outcome lying in both events.
-    //
-    // THE ANSWER IS THE JUSTIFICATION AND NOT MERELY CONSISTENT WITH IT, which is
-    // the role `tier-multiplicity` plays in the subject above and the nearest
-    // thing this build has to a `justify`. Asked at (1, 1, 1) because that is the
-    // case the repair exists for; (1, 0, 0) and (0, 0, 0) are in the worked
-    // example and would grade nothing.
-    //
-    // AN INTEGER REFERENCE IN A RUN OF PROBABILITIES, AND IT COLLIDES
-    // NUMERICALLY WITH THE FAULT IN THE PREVIOUS TASK'S PROMPT — the uncorrected
-    // sum there is also 1. The collision is numerical only: that 1 is a
-    // probability claiming certainty and this one is a count of times, and the
-    // prompt names the difference rather than relying on the reader to see it.
-    reference: '1',
-    at: { p: '1', q: '1', r: '1' },
+    wordProblem: true,
+    prompt: 'Of 30 people, 18 drink tea, 15 drink coffee and 4 drink neither. How many drink both?',
+    given: 'a + b - (n - c)',
+    at: { a: '18', b: '15', n: '30', c: '4' },
+    variables: letters('abnc'),
+    reference: '7',
+    debrief: '26 people drink at least one of them, but 18 + 15 = 33. The extra 7 were counted twice, so 7 drink both.',
   },
   {
     id: 'take-a-complement-when-the-event-is-nearly-everything-1',
-    knowledgePointId:
-      'a-complement-subtracts-from-one-and-an-overlap-is-subtracted-exactly-once',
+    knowledgePointId: 'a-complement-subtracts-from-one-and-an-overlap-is-subtracted-exactly-once',
     kind: 'evaluate',
-    prompt:
-      '"At least one head" holds for every one of the eight sequences except TTT, so listing its '
-      + 'seven outcomes is work for nothing. Its complement — "no heads at all" — is the single '
-      + 'outcome {TTT}. The two events have no outcome in common and together they are the whole '
-      + 'space, so their probabilities add to 1, which is the same two conditions as the previous '
-      + 'point used in the direction that saves effort. Evaluate 1 - c/n at c = 1, n = 8, where c '
-      + 'is the size of the COMPLEMENT.',
-    given: '1 - c/n',
-    variables: THE_COMPLEMENT_AND_THE_SPACE,
-    // 1 − 1/8 = 7/8.
-    //
-    // THE LITERAL 1 IS P(OF THE WHOLE SPACE) AND IS NOT A SUBSTITUTED SYMBOL,
-    // which is what `THE_COMPLEMENT_AND_THE_SPACE` exists to say: it is a
-    // condition rather than a quantity of this problem, and a symbol there would
-    // have implied it could be something else.
-    //
-    // `c` IS THE COMPLEMENT'S SIZE RATHER THAN THE EVENT'S, which is the saving
-    // itself. The expression is worth reaching for precisely when `c` is small
-    // and `n - c` is not, so the task asks for the cheap half — and the saving
-    // grows with the space, where an event of 99 outcomes out of 100 is one
-    // subtraction away from an event of one.
-    reference: '7/8',
-    at: { c: '1', n: '8' },
+    wordProblem: true,
+    prompt: 'You roll a fair die three times. What is the chance of at least one six?',
+    given: '1 - (a/b)*(a/b)*(a/b)',
+    at: { a: '5', b: '6' },
+    variables: letters('ab'),
+    reference: '91/216',
+    debrief: 'No six in three rolls: 5/6 × 5/6 × 5/6 = 125/216. So at least one six is 1 − 125/216 = 91/216. If you got 1/2, you added 1/6 three times, which counts rolls with two sixes twice.',
   },
-  // ── chance-and-events, forty-sixth promotion: counting-probability
-  //
-  // Nine tasks, three on each point, all nine `evaluate` and every one settled
-  // by exact arithmetic with no worker. Both neighbouring subjects hold that
-  // property and the reason is the same: a subject whose prerequisites are a
-  // list and a count sits low enough that a worker outage must not wall it off.
-  //
-  // THE REFERENCE CHECK IS THE CONCEPT ABOVE'S WITH A DIFFERENT DENOMINATOR, and
-  // it is tighter than the integer check `counting-and-arrangements` could use.
-  // SIX of the nine are probabilities and every one is k/220 in lowest terms with
-  // k a whole number between 0 and 220 — 1/22 is 10/220, 21/44 is 105/220, 37/44
-  // is 185/220, 5/11 is 100/220 — because every probability here is a count of
-  // favourable committees over the 220 committees that exist. The THREE that are
-  // not probabilities are the size of the space, one favourable count and the
-  // partition total, which is exactly the set of answers that count something,
-  // and it is the assertable form of this concept's boundary against the counting
-  // subject: a fourth count-only task would mean a count was being asked for its
-  // own sake.
-  //
-  //     (a*b*c)/d           an unordered count: the ordered one over its orderings
-  //     e/n                 a favourable count over the size of the space
-  //     (a*b*c)/(d*e*f)     the same probability with BOTH counts left ordered
-  //     a*((b*c)/d)         one selection count per type, multiplied
-  //     a + b + c + d       four cases of a partition, which must return the space
-  //     1 - c/n             a complement taken AFTER dividing
-  //     (a + b - c)/n       an overlap repaired on the COUNTS, divided once
-  //     (n - c)/n           the same union by its complement, repaired BEFORE dividing
-  //
-  // THREE PAIRS AGREE ON PURPOSE, which is three more than usual and is why each
-  // is commented where it sits rather than once here. A reference appearing twice
-  // is normally a duplicate; each of these is the content of its point, and no
-  // pair is two tasks of the same shape — 1/22 by an unordered route and an
-  // ordered one, 220 as a space size and as a partition total, 5/11 by
-  // inclusion–exclusion and by a complement that handles no overlap at all.
-  //
-  // NO `transform_to_form`, NO `counterexample`, NO `justify`, and no
-  // `domainConditions` on any of the nine. The reasons are in ontology-chance.ts;
-  // the one worth repeating is that no denominator is ever a declared variable
-  // that could be zero — it is the 220 of the space, or 2 or 6 orderings. And no
-  // task asks for lowest terms: `maxDenominatorDegree` bounds a DEGREE rather
-  // than a denominator, so `105/220` cannot be refused in favour of `21/44`, and
-  // `exactValue` rules both correct, which is the right ruling for an `evaluate`.
   {
     id: 'size-the-space-of-committees-by-one-selection-count-1',
     knowledgePointId: 'one-convention-has-to-serve-both-counts-because-the-orderings-cancel',
     kind: 'evaluate',
-    prompt:
-      'A club has 12 members and three of them are drawn by lot to form a committee — all three '
-      + 'at once, so nobody is drawn twice and the order they come out in is not recorded. One '
-      + 'outcome is therefore a SET of three members: {Ann, Bob, Cleo} is one outcome and not '
-      + 'six. How many outcomes are there? This is `counting-principles` and not new work: in '
-      + 'order there are 12 × 11 × 10 ways to draw three members, every committee was reached '
-      + 'once for each of its 3! = 6 orderings, and that 6 is the same for every committee. '
-      + 'Evaluate (a*b*c)/d at a = 12, b = 11, c = 10, d = 6.',
-    given: '(a*b*c)/d',
-    variables: SELECTION_COUNT_FACTORS,
-    // (12 × 11 × 10)/6 = 1320/6 = 220.
-    //
-    // THE SPACE IS COUNTED ONCE AND EVERY PROBABILITY IN THE CONCEPT DIVIDES BY
-    // THIS NUMBER, which is the opposite of the concept above, where the space was
-    // small enough to print and the first task's job was to confirm the length of a
-    // list the prompt had already shown. Here the list cannot be shown, and that is
-    // the whole reason this concept exists — 220 is cheap to compute and would take
-    // a page to write out.
-    //
-    // 220 IS ALSO THE PARTITION TOTAL IN THE SECOND POINT, where `a + b + c + d`
-    // at (35, 105, 70, 10) must come back to it. The agreement is that audit's
-    // content. What keeps the pair from reading as one task duplicated is the
-    // SHAPE and not the arity — both expressions take four letters, and one
-    // divides a product by the orderings of a selection where the other only
-    // adds.
-    reference: '220',
-    at: { a: '12', b: '11', c: '10', d: '6' },
+    wordProblem: true,
+    prompt: 'You choose 4 of your 9 holiday photos to frame. How many different sets of 4 can you choose?',
+    given: '(a*b*c*d)/e',
+    at: { a: '9', b: '8', c: '7', d: '6', e: '24' },
+    variables: letters('abcde'),
+    reference: '126',
+    debrief: 'A set has no order, so take 9 × 8 × 7 × 6 = 3024 and divide by the 4 × 3 × 2 × 1 = 24 orders: 126.',
   },
   {
     id: 'divide-a-counted-event-by-a-counted-space-1',
     knowledgePointId: 'one-convention-has-to-serve-both-counts-because-the-orderings-cancel',
     kind: 'evaluate',
-    prompt:
-      'Five of the 12 members joined this year. The event "all three drawn are new members" '
-      + 'holds exactly the committees made up from those 5, and it is counted the SAME way the '
-      + 'space was: 5 × 4 × 3 = 60 in order, each such committee reached 6 times, so 60/6 = 10 '
-      + 'of them. Drawing by lot makes the 220 committees equally likely, which is a claim about '
-      + 'the space and is what licenses dividing at all. Evaluate e/n at e = 10, n = 220.',
-    given: 'e/n',
-    variables: A_COUNTED_EVENT_AND_A_COUNTED_SPACE,
-    // 10/220 = 1/22.
-    //
-    // P(E) = |E| / |S| UNCHANGED, WITH BOTH INPUTS PRODUCED RATHER THAN READ.
-    // That is the only thing this point adds to the concept above, and it is why
-    // the prompt restates the equal-likelihood hypothesis rather than citing it:
-    // the formula still carries a condition that nothing in its notation shows,
-    // and a bigger space does not make the condition weaker.
-    //
-    // THE ANSWER IS THE NEXT TASK'S ANSWER, by a different route, and that pair is
-    // the point's claim rather than a repetition.
-    reference: '1/22',
-    at: { e: '10', n: '220' },
+    wordProblem: true,
+    prompt: 'A class has 6 left-handed pupils and 14 right-handed pupils. Two are picked at random. What is the chance that both are left-handed?',
+    given: '(a*b)/(c*d)',
+    at: { a: '6', b: '5', c: '20', d: '19' },
+    variables: letters('abcd'),
+    reference: '3/38',
+    debrief: 'Pairs: (20 × 19) / 2 = 190. Left-handed pairs: (6 × 5) / 2 = 15. 15/190 = 3/38. If you got 9/100, you allowed the same pupil to be picked twice.',
   },
   {
     id: 'reach-the-same-probability-with-both-counts-ordered-1',
     knowledgePointId: 'one-convention-has-to-serve-both-counts-because-the-orderings-cancel',
     kind: 'evaluate',
-    prompt:
-      'Now do the same probability without ever dividing out an ordering. The space is the '
-      + '12 × 11 × 10 ordered draws and the event is the 5 × 4 × 3 ordered draws of three new '
-      + 'members, so the probability is one of those over the other. Evaluate (a*b*c)/(d*e*f) at '
-      + 'a = 5, b = 4, c = 3, d = 12, e = 11, f = 10. You should get the previous task\'s '
-      + 'answer — and before simplifying, look for the factor the numerator and the denominator '
-      + 'have in common and say where it came from.',
-    given: '(a*b*c)/(d*e*f)',
-    variables: ORDERED_EVENT_AND_ORDERED_SPACE,
-    // 60/1320 = 1/22, the same as 10/220.
-    //
-    // TWO TASKS WITH ONE REFERENCE, WHICH IS NORMALLY A DUPLICATE AND HERE IS THE
-    // POINT'S WHOLE CLAIM. The 3! = 6 orderings of one committee divide BOTH
-    // counts — the same 6 in each, because every committee of three has exactly
-    // six orderings — and a common factor in a ratio cancels. So the convention is
-    // free, and a learner who has computed 1/22 twice has watched it be free
-    // rather than been told.
-    //
-    // SIX FACTORS AND NO DIVISOR, which is what makes the cancellation findable.
-    // Asked as `p/q` at (60, 1320) it would be one division of two numbers
-    // somebody else produced, and the shared factor would be a fact about 60 and
-    // 1320 rather than about orderings.
-    //
-    // THIS IS ALSO THE SUBSTITUTE FOR A `justify` THAT CANNOT BE RULED. The ask is
-    // "say why the orderings divide out", and the answer to that is an argument;
-    // what is rulable is the pair of numbers it predicts, so the agreement is set
-    // as the task and the argument is in the worked example.
-    reference: '1/22',
-    at: { a: '5', b: '4', c: '3', d: '12', e: '11', f: '10' },
+    wordProblem: true,
+    prompt: 'Five songs, one of them called A, one B and one C, are played in random order. What is the chance that the first three are A, B, C, in that order?',
+    given: '1/(a*b*c)',
+    at: { a: '5', b: '4', c: '3' },
+    variables: letters('abc'),
+    reference: '1/60',
+    debrief: 'The question names an order, so count with order: 5 × 4 × 3 = 60 ways to fill the first three places, and one is right. If you got 1/10, that is the chance that A, B and C come first in any order.',
   },
   {
     id: 'multiply-one-selection-count-per-type-1',
     knowledgePointId: 'the-favourable-count-is-a-product-of-one-selection-count-per-type',
     kind: 'evaluate',
-    prompt:
-      'Same club: 12 members, 5 new and 7 who joined earlier, three drawn by lot. Count the '
-      + 'committees holding exactly ONE new member. The phrase describes the whole committee — '
-      + 'one of the 5 new AND two of the 7 older, since there are three places — so the count is '
-      + 'a product of one selection count per type: 5 ways to pick the new member, and (7 × 6)/2 '
-      + '= 21 ways to pick two older ones. The product rule is licensed because the 21 is the '
-      + 'same whichever new member was picked; the two types are drawn from different people, so '
-      + 'the second choice never sees the first. Evaluate a*((b*c)/d) at a = 5, b = 7, c = 6, '
-      + 'd = 2.',
-    given: 'a*((b*c)/d)',
-    variables: ONE_SELECTION_COUNT_PER_TYPE,
-    // 5 × ((7 × 6)/2) = 5 × 21 = 105.
-    //
-    // THE BRACKETS ARE THE STRUCTURE. `a` is C(5, 1), which is the bare pool
-    // because a descending product of one factor has 1! to divide by, and
-    // `(b*c)/d` is C(7, 2) with its own orderings taken out. Written flat as
-    // `a*b*c/d` the same value arrives as one four-factor product, which is what a
-    // learner who has not separated the types writes — and the separation is the
-    // knowledge point.
-    //
-    // THE CONDITION IS IN THE PROMPT RATHER THAN USED SILENTLY, because this is
-    // the instance where it holds for a reason stronger than the rule needs: the
-    // SET of older members never changes either, where the rule would be satisfied
-    // by the count holding still while the set moved. That distinction is
-    // `counting-principles`' first point and the prompt names it so this task
-    // cannot read as a formula being filled in.
-    reference: '105',
-    at: { a: '5', b: '7', c: '6', d: '2' },
+    wordProblem: true,
+    prompt: 'A team of 4 is picked from 5 nurses and 6 doctors. How many different teams have exactly 2 nurses and 2 doctors?',
+    given: '((a*b)/2)*((c*d)/2)',
+    at: { a: '5', b: '4', c: '6', d: '5' },
+    variables: letters('abcd'),
+    reference: '150',
+    debrief: 'Nurses: (5 × 4) / 2 = 10. Doctors: (6 × 5) / 2 = 15. Two nurses and two doctors, so multiply: 150. If you got 25, you added.',
   },
   {
     id: 'divide-the-two-type-count-by-the-space-1',
     knowledgePointId: 'the-favourable-count-is-a-product-of-one-selection-count-per-type',
     kind: 'evaluate',
-    prompt:
-      '105 of the committees hold exactly one new member, and there are 220 committees '
-      + 'altogether. Both counts are unordered and the draw is by lot, so the division is '
-      + 'licensed by the same hypothesis as before. Evaluate e/n at e = 105, n = 220. Notice '
-      + 'what this point did and did not touch: the 220 was counted once, in the point above, '
-      + 'and every probability in this concept divides by it.',
-    given: 'e/n',
-    variables: A_COUNTED_EVENT_AND_A_COUNTED_SPACE,
-    // 105/220 = 21/44, a little under a half.
-    //
-    // THE SAME EXPRESSION AS THE FIRST POINT'S SECOND TASK AT A DIFFERENT
-    // SUBSTITUTION, which is the device `OPTION_COUNTS` uses across a point
-    // boundary in the counting subject. There the pair contrasts a pool that holds
-    // still with one that shrinks; here it contrasts a numerator read off one
-    // selection count with one built from two, and the denominator is identical
-    // because the space is the same space. The references differ, so the pair
-    // cannot read as one task twice.
-    //
-    // THIS IS ONE VALUE OF A HYPERGEOMETRIC PROBABILITY AND IS NOT CALLED ONE. A
-    // distribution is a function of how many new members you ask for;
-    // `discrete-distributions` is five nodes up this area and needs
-    // `random-variables` first, because what it is about is the function rather
-    // than any of its values.
-    reference: '21/44',
-    at: { e: '105', n: '220' },
+    wordProblem: true,
+    prompt: 'A team of 4 is picked at random from 5 nurses and 6 doctors. What is the chance that it has exactly 2 nurses and 2 doctors?',
+    given: '(((a*b)/2)*((c*d)/2))/((m*n*o*p)/24)',
+    at: { a: '5', b: '4', c: '6', d: '5', m: '11', n: '10', o: '9', p: '8' },
+    variables: letters('abcdmnop'),
+    reference: '5/11',
+    debrief: '150 teams have two of each. There are (11 × 10 × 9 × 8) / 24 = 330 teams altogether. 150/330 = 5/11.',
   },
   {
     id: 'audit-the-four-cases-against-the-size-of-the-space-1',
     knowledgePointId: 'the-favourable-count-is-a-product-of-one-selection-count-per-type',
     kind: 'evaluate',
-    prompt:
-      'A committee holds 0, 1, 2 or 3 new members and exactly one of those, so the four cases '
-      + 'are a partition of the 220. Count each the same way: no new members is (7 × 6 × 5)/6 = '
-      + '35; one is the 105 above; two is (5 × 4)/2 = 10 pairs of new members times 7 older, so '
-      + '70; three is (5 × 4 × 3)/6 = 10. Evaluate a + b + c + d at a = 35, b = 105, c = 70, '
-      + 'd = 10. Your answer has to come back to the size of the space, or the four cases were '
-      + 'not a partition of it — and this is the only check available when an event is too large '
-      + 'to list.',
-    given: 'a + b + c + d',
-    variables: CASE_COUNTS_OF_A_PARTITION,
-    // 35 + 105 + 70 + 10 = 220, which is the first point's first answer.
-    //
-    // THE SHARED REFERENCE IS THE CONTENT, the device ontology-sets.ts introduced
-    // and both neighbouring subjects reused with 8 and with 84. The first answer
-    // is the size of the space and this one is the same space counted by how many
-    // new members a committee holds, so the agreement is what makes the four
-    // numbers a partition rather than four separately plausible counts. A single
-    // wrong factor in any one case breaks the total and nothing else would have
-    // caught it.
-    //
-    // THE INEQUALITY OF THE FOUR ADDENDS MEANS NOTHING HERE, which is worth saying
-    // because in `sample-spaces` the corresponding 1, 3, 3, 1 was the whole
-    // argument: there the four numbers were the sizes of the OUTCOMES of a coarser
-    // space, so their inequality made that space unequally likely. These four are
-    // counts of equally likely committees in one space, and 35 ≠ 105 says only
-    // that one case is commoner than another.
-    reference: '220',
-    at: { a: '35', b: '105', c: '70', d: '10' },
+    wordProblem: true,
+    prompt: 'A drawer holds 4 black socks and 3 white socks. You take 2 at random. What is the chance that they match?',
+    given: '(a + b)/n',
+    at: { a: '6', b: '3', n: '21' },
+    variables: letters('abn'),
+    reference: '3/7',
+    debrief: 'Both black: (4 × 3) / 2 = 6 pairs. Both white: (3 × 2) / 2 = 3 pairs. A pair cannot be both, so add: 9 of the 21 pairs, which is 3/7.',
   },
   {
     id: 'take-the-complement-of-a-counted-event-after-dividing-1',
     knowledgePointId: 'a-complement-or-an-overlap-is-repaired-on-the-counts-then-divided-once',
     kind: 'evaluate',
-    prompt:
-      'Find the probability that the committee includes at least one new member. Counting that '
-      + 'directly means adding three of the four cases; its complement is "no new members at '
-      + 'all", which is one count — a committee drawn from the 7 older members alone, '
-      + '(7 × 6 × 5)/6 = 35, the same 35 the audit above produced. The event and its complement '
-      + 'share no outcome and together are the whole space, so their probabilities add to 1. '
-      + 'Evaluate 1 - c/n at c = 35, n = 220, where c is the size of the COMPLEMENT.',
-    given: '1 - c/n',
-    variables: A_COMPLEMENT_COUNT_AND_THE_SPACE,
-    // 1 − 35/220 = 1 − 7/44 = 37/44.
-    //
-    // THE CONCEPT ABOVE'S EXPRESSION RE-ASKED, DELIBERATELY. `1 - c/n` is also
-    // `take-a-complement-when-the-event-is-nearly-everything-1`, at (1, 8) there
-    // and (35, 220) here, and re-asking it is the honest move rather than a lazy
-    // one: the rule really is unchanged and the only thing that moved is where the
-    // complement's size came from. There it was the single outcome TTT, read off a
-    // printed list of eight. Here it is C(7, 3) and had to be counted, which is
-    // this whole concept in one substitution.
-    //
-    // THE SAVING IS IN THE COUNTING AND NOT IN THE DIVISION, which the next task
-    // but one makes explicit by taking the same kind of complement BEFORE
-    // dividing. One count instead of three is the whole of it.
-    reference: '37/44',
-    at: { c: '35', n: '220' },
+    wordProblem: true,
+    prompt: 'A box of 12 eggs has 2 cracked ones. You take 3 at random. What is the chance that at least one is cracked?',
+    given: '1 - (a*b*c)/(d*e*f)',
+    at: { a: '10', b: '9', c: '8', d: '12', e: '11', f: '10' },
+    variables: letters('abcdef'),
+    reference: '5/11',
+    debrief: 'None cracked: 10 × 9 × 8 = 720 out of 12 × 11 × 10 = 1320, which is 6/11. So at least one is 1 − 6/11 = 5/11.',
   },
   {
     id: 'repair-an-overlapping-count-then-divide-once-1',
     knowledgePointId: 'a-complement-or-an-overlap-is-repaired-on-the-counts-then-divided-once',
     kind: 'evaluate',
-    prompt:
-      'Let A be "Ann is on the committee" and B be "Bob is on the committee", for two particular '
-      + 'members. Fixing Ann in one place and choosing the other two from the remaining 11 gives '
-      + '|A| = (11 × 10)/2 = 55, and |B| = 55 the same way. They OVERLAP: fixing both and '
-      + 'choosing one more from the other 10 gives 10 committees holding each of them. Adding '
-      + '55 + 55 would count those 10 twice, once as a committee with Ann and once as a '
-      + 'committee with Bob, so one copy of the overlap comes off — and then there is exactly '
-      + 'one division, at the end. Evaluate (a + b - c)/n at a = 55, b = 55, c = 10, n = 220.',
+    wordProblem: true,
+    prompt: 'Two people are picked at random from a group of 10 that includes Mia and Tom. What is the chance that Mia or Tom is picked, or both?',
     given: '(a + b - c)/n',
-    variables: OVERLAPPING_COUNTS_AND_THE_SPACE,
-    // (55 + 55 − 10)/220 = 100/220 = 5/11.
-    //
-    // COLLECTED OVER ONE DENOMINATOR, AND THE CONCEPT ABOVE REFUSES EXACTLY THAT.
-    // Its `a/n + b/n - c/n` shows three separate probabilities because its lesson
-    // is that the two probabilities could not be ADDED in the first place. Here the
-    // lesson is the opposite: inclusion–exclusion is `counting-principles`' repair
-    // to the COUNTS and it is finished before any probability exists, so the
-    // expression has to show one division rather than three. The two forms are the
-    // two concepts' boundary written in a denominator.
-    //
-    // 55/220 = 1/4 IS A CHECK THE PROMPT LEAVES AVAILABLE. Three seats among twelve
-    // members is exactly a quarter, so a learner who miscounts |A| has a cheap way
-    // to notice. Not asked as its own task, because the answer would be the
-    // division the first point already drilled.
-    reference: '5/11',
-    at: { a: '55', b: '55', c: '10', n: '220' },
+    at: { a: '9', b: '9', c: '1', n: '45' },
+    variables: letters('abcn'),
+    reference: '17/45',
+    debrief: 'There are 45 pairs. Mia is in 9 and Tom is in 9, but the pair of Mia and Tom is in both: 9 + 9 − 1 = 17. If you got 2/5, you counted that pair twice.',
   },
   {
     id: 'reach-the-same-union-by-the-count-that-handles-no-overlap-1',
     knowledgePointId: 'a-complement-or-an-overlap-is-repaired-on-the-counts-then-divided-once',
     kind: 'evaluate',
-    prompt:
-      'Check that answer by a route that never handles an overlap. A committee is in neither A '
-      + 'nor B exactly when it excludes both Ann and Bob, so it is drawn from the other 10 '
-      + 'members: (10 × 9 × 8)/6 = 120 of them. Take that from the space and divide. Evaluate '
-      + '(n - c)/n at c = 120, n = 220. You should get the previous task\'s answer — and notice '
-      + 'that this time the complement was subtracted BEFORE the division rather than after, '
-      + 'which is the same thing because dividing is the last step either way.',
-    given: '(n - c)/n',
-    variables: A_COMPLEMENT_COUNT_AND_THE_SPACE,
-    // (220 − 120)/220 = 100/220 = 5/11, the same as the task above.
-    //
-    // A GENUINELY INDEPENDENT CHECK, which is why it is a task rather than a line
-    // in the prompt above. It adds nothing and subtracts no overlap, so a wrong
-    // overlap in the alternating expression could not have survived into it —
-    // unlike a check that rearranges the same three terms, which would confirm
-    // arithmetic and nothing else. The concept above makes the same point about
-    // listing a union, with the check inside a prompt because its space was small
-    // enough to list; here the check is a second counting argument and so is worth
-    // doing.
-    //
-    // IT ALSO PAIRS WITH `1 - c/n` TWO TASKS BACK, same list and same quantities,
-    // complement taken on the other side of the division. Together they say that
-    // may be done either way, which is a fact rather than a presentation choice.
-    reference: '5/11',
-    at: { c: '120', n: '220' },
+    wordProblem: true,
+    prompt: 'Twenty raffle tickets are sold and 3 of them are drawn at random to win. You hold 2 tickets. What is the chance that you win at least one prize?',
+    given: '1 - (a*b)/(c*d)',
+    at: { a: '17', b: '16', c: '20', d: '19' },
+    variables: letters('abcd'),
+    reference: '27/95',
+    debrief: '17 tickets lose. The chance that both of yours are losers is (17 × 16) / (20 × 19) = 68/95. So you win something with chance 1 − 68/95 = 27/95.',
   },
-
-  // ── chance-and-events, forty-seventh promotion: conditional-probability
-  //
-  // Nine tasks, three on each point, all nine `evaluate` and every one settled
-  // by exact arithmetic with no worker — the property both concepts below hold
-  // and for the same reason, which is that a subject sitting this low must not
-  // be walled off by a worker outage.
-  //
-  // THE REFERENCE CHECK IS THE CONCEPT BELOW'S WITH THE DENOMINATOR TAKEN AWAY,
-  // AND THAT IS THIS CONCEPT'S BOUNDARY MADE ARITHMETIC. There every one of the
-  // nine answers was a count of committees or a count of committees over the
-  // 220 there are, so `220 x reference` was a whole number for all six
-  // probabilities and the other three were counts. Here:
-  //
-  //  - NOT ONE of the nine is a count. All nine references lie in [0, 1], where
-  //    the concept below had exactly three outside it. Nothing in this concept
-  //    asks how many of something there are, because every count it uses is
-  //    supplied in the prompt as the concept below's work. A tenth task
-  //    answering with a count would mean a count was being asked for its own
-  //    sake, in a concept whose only move is choosing a denominator.
-  //  - FOUR of the nine have `220 x reference` whole and FIVE do not, and the
-  //    split is not arbitrary: the four are the ones still asked inside the
-  //    220-committee space — 6/55, 6/55, 3/5 and the 1/22 the chain reproduces —
-  //    and the five are asked in a space that is not the committee draw at all:
-  //    an ordered run of three (1320), a pair (66), a draw WITH replacement
-  //    (144), and two products of probabilities which are not event counts over
-  //    anything (16, 968). That is "conditioning replaces the space" as a
-  //    property of the answers.
-  //
-  //     k/m                 the overlap over the CONDITION, not over the space
-  //     (k/n)/(m/n)         the same conditional as a ratio of two probabilities
-  //     (a/p)*(b/q)*(c/r)   one conditional factor per draw, each over what is left
-  //     (a/p)*(b/q) + (c/p)*(d/q)   two paths: multiply along, add across
-  //     (a/n)*(b/n)         the independence test's right-hand side
-  //     (a/p)*(a/p)         the same factor twice, which is what independence looks like
-  //
-  // THREE PAIRS SHARE AN EXPRESSION AT TWO SUBSTITUTIONS and no pair shares a
-  // reference, which is the opposite of the concept below — there three pairs
-  // AGREED on purpose and the agreement was the content. Here the content is
-  // that moving one number changes the answer: `k/m` at (6, 55) and (6, 10) is
-  // the asymmetry of conditioning, `(a/p)*(b/q)*(c/r)` at a third factor of
-  // 3/10 and 7/10 is the conditioning tracking WHICH type left, and `(a/n)*(b/n)`
-  // at (55, 55) and (10, 35) is the independence test failing in two different
-  // ways. Each is commented where it sits.
-  //
-  // NO `transform_to_form`, NO `counterexample`, NO `justify`, and no
-  // `domainConditions` on any of the nine, for the reasons ontology-chance.ts
-  // gives twice already. The one worth repeating here is that no denominator is
-  // a declared variable that could be zero: every one is a pool size, an event
-  // count given in the prompt, or the size of the space.
   {
     id: 'divide-the-overlap-by-the-condition-1',
     knowledgePointId: 'conditioning-replaces-the-space-so-the-denominator-is-the-condition',
     kind: 'evaluate',
-    prompt:
-      'The club again: 12 members, 5 of them new, three drawn by lot, so the 220 possible '
-      + 'committees are equally likely. Ann is one of the 5 new members, and you are TOLD that '
-      + 'she is on the committee. That rules out every committee without her and says nothing '
-      + 'to separate the ones left, so the space to work in is the (11 × 10)/2 = 55 committees '
-      + 'containing Ann, still equally likely among themselves. Of those, the all-new ones are '
-      + 'the ones whose other two members come from the remaining 4 new members: (4 × 3)/2 = 6. '
-      + 'Evaluate k/m at k = 6, m = 55, where k is the OVERLAP and m is the CONDITION.',
+    wordProblem: true,
+    prompt: 'In a class of 25, 15 play a sport, 10 play an instrument and 6 do both. You meet someone from the class who plays an instrument. What is the chance that they also play a sport?',
     given: 'k/m',
-    variables: AN_OVERLAP_AND_A_CONDITION,
-    // 6/55.
-    //
-    // THE DENOMINATOR IS NOT 220 AND THAT IS THE WHOLE TASK. `e/n` in the concept
-    // below divides by the size of the space in every single one of its
-    // probabilities; the first thing this concept does is divide by something
-    // else. The letters were changed for that reason — see
-    // `AN_OVERLAP_AND_A_CONDITION` — because reusing `e/n` would have said the
-    // two denominators were the same kind of number.
-    //
-    // 6/55 AGAINST THE UNCONDITIONAL 1/22 is the comparison the prompt sets up
-    // and the worked example makes: 12/110 against 5/110, so the information
-    // more than doubled the probability. Not asked as its own task, because the
-    // unconditional 1/22 is the concept below's second task already.
-    reference: '6/55',
-    at: { k: '6', m: '55' },
+    at: { k: '6', m: '10' },
+    variables: letters('km'),
+    reference: '3/5',
+    debrief: 'You know they play an instrument, so it is one of 10 people, and 6 of those play a sport: 6/10 = 3/5. If you got 2/5, you started from the 15 who play a sport.',
   },
   {
     id: 'reach-the-conditional-as-a-ratio-of-two-probabilities-1',
     knowledgePointId: 'conditioning-replaces-the-space-so-the-denominator-is-the-condition',
     kind: 'evaluate',
-    prompt:
-      'Now get that same conditional probability without ever restricting the space. Stay in '
-      + 'the 220 committees: the probability of "all three new AND Ann on it" is 6/220, and the '
-      + 'probability of "Ann on it" is 55/220. The definition says to divide the first by the '
-      + 'second. Evaluate (k/n)/(m/n) at k = 6, m = 55, n = 220 — and before simplifying, say '
-      + 'which number appears in both halves and what becomes of it.',
+    wordProblem: true,
+    prompt: 'It rains on 40 days in every 100. On 10 days in every 100 it rains and the bus is late. It is raining today. What is the chance that the bus is late?',
     given: '(k/n)/(m/n)',
-    variables: AN_OVERLAP_A_CONDITION_AND_THE_OLD_SPACE,
-    // (6/220)/(55/220) = 6/55, the previous task's answer.
-    //
-    // TWO TASKS, ONE ANSWER, AND HERE THAT IS NOT AN AGREEMENT BETWEEN TWO
-    // METHODS BUT A DEMONSTRATION THAT THERE IS ONLY ONE. |A and B| / |B| and
-    // P(A and B) / P(B) differ by dividing both counts by `n`, and a common
-    // factor in a ratio cancels — so the two ways the definition gets written
-    // are one statement, and a learner who has computed both has watched the old
-    // space leave rather than been told it does.
-    //
-    // THE NESTED DIVISION IS THE POINT AND `p/q` AT (3/110, 1/4) WOULD NOT DO.
-    // The content is that the SAME `n` is in both halves; two pre-divided
-    // fractions would hide where it went. Same device as
-    // `(a*b*c)/(d*e*f)` in the concept below, where what cancels is a factorial
-    // instead of a space.
-    //
-    // AND THIS IS THE FORM THAT OUTLIVES THE SUBJECT. It never mentions
-    // counting, so it still says something when the outcomes are not equally
-    // likely and there is nothing to count — which is why the material gives it
-    // rather than only the counts.
-    reference: '6/55',
-    at: { k: '6', m: '55', n: '220' },
+    at: { k: '10', m: '40', n: '100' },
+    variables: letters('kmn'),
+    reference: '1/4',
+    debrief: 'It is one of the 40 rainy days, and the bus is late on 10 of them: 10/40 = 1/4. If you got 1/10, that is the chance of rain and a late bus before you look outside.',
   },
   {
     id: 'swap-the-condition-and-get-a-different-number-1',
     knowledgePointId: 'conditioning-replaces-the-space-so-the-denominator-is-the-condition',
     kind: 'evaluate',
-    prompt:
-      'Same club, same 6 committees that are both all-new and contain Ann, but ask the question '
-      + 'the other way round: given that all three members are NEW, how likely is it that Ann '
-      + 'is one of them? The condition is now "all three new", which holds (5 × 4 × 3)/6 = 10 '
-      + 'committees. Evaluate k/m at k = 6, m = 10. Check it against the committee rather than '
-      + 'the formula: if all three are new then three of the 5 new members are on it.',
+    wordProblem: true,
+    prompt: 'In a class of 25, 15 play a sport, 10 play an instrument and 6 do both. You meet someone from the class who plays a sport. What is the chance that they also play an instrument?',
     given: 'k/m',
-    variables: AN_OVERLAP_AND_A_CONDITION,
-    // 6/10 = 3/5, and 3 of the 5 new members being on the committee gives 3/5
-    // directly, which is the check the prompt asks for.
-    //
-    // THE SAME EXPRESSION AND THE SAME NUMERATOR AS THE FIRST TASK, WITH ONLY
-    // THE DENOMINATOR MOVED, which is the asymmetry of conditioning made
-    // arithmetic. 3/5 against 6/55 is not a small discrepancy and the two are
-    // not approximations of each other — and the reason is visible in the `at`:
-    // `k` did not change.
-    //
-    // Reading P(A|B) for P(B|A) is the single most consequential confusion in
-    // the subject, and `bayes-theorem` declares an `interferes_with` edge
-    // against this concept saying so. That node is about getting one from the
-    // other through the base rate when the overlap is NOT in hand; this task is
-    // about the two being different numbers when it is, which is the fact the
-    // formula is for.
-    reference: '3/5',
-    at: { k: '6', m: '10' },
+    at: { k: '6', m: '15' },
+    variables: letters('km'),
+    reference: '2/5',
+    debrief: 'This time you start from the 15 who play a sport: 6/15 = 2/5. The same 6 people do both, but the group you start from is different.',
   },
   {
     id: 'multiply-one-conditional-factor-per-draw-1',
     knowledgePointId: 'a-sequence-of-draws-multiplies-one-conditional-factor-per-step',
     kind: 'evaluate',
-    prompt:
-      'The same twelve members, 5 of them new, but now drawn ONE AT A TIME and kept out once '
-      + 'drawn. Find the probability that all three drawn are new, as a product of one factor '
-      + 'per draw. The first factor is unconditional: 5 of 12. After a new member is out, 11 '
-      + 'remain and 4 of them are new; after two are out, 10 remain and 3 are new. Evaluate '
-      + '(a/p)*(b/q)*(c/r) at a = 5, p = 12, b = 4, q = 11, c = 3, r = 10. You should get the '
-      + 'answer the simultaneous draw gave.',
+    wordProblem: true,
+    prompt: 'A drawer has 10 batteries and 4 of them are dead. You take three. What is the chance that all three work?',
     given: '(a/p)*(b/q)*(c/r)',
-    variables: A_POOL_AND_A_DRAW_PER_STEP,
-    // (5/12) × (4/11) × (3/10) = 60/1320 = 1/22.
-    //
-    // THE FIRST TASK IN THE SUBJECT THAT MULTIPLIES TWO PROBABILITIES, and the
-    // two concepts below draw everything simultaneously precisely so that they
-    // never have to. Their every draw is "three members at once, by lot" for
-    // this reason, which is stated in both files as a boundary rather than a
-    // presentation choice.
-    //
-    // 1/22 IS THE CONCEPT BELOW'S ANSWER REACHED WITHOUT COUNTING ANYTHING, and
-    // the agreement is a check rather than a repetition — it is the only task in
-    // this concept whose reference is a count of committees over 220, and it got
-    // there by a route with no committees in it. A disagreement would mean one of
-    // the conditional factors was wrong. The two experiments record different
-    // things, and they agree on this probability because the 3! orderings divide
-    // both of that concept's counts, which is its own first knowledge point
-    // arriving here as an audit.
-    //
-    // SIX LETTERS IN THREE PAIRS RATHER THAN `(a*b*c)/(d*e*f)` AT THE SAME SIX
-    // NUMBERS. That expression has the same value and is in the concept below,
-    // where it is ONE ratio of two ordered counts; this is THREE probabilities
-    // multiplied. Same integers, two different claims, and the brackets carry
-    // the difference — which is the boundary device `(a + b - c)/n` against
-    // `a/n + b/n - c/n` already used one layer down.
-    reference: '1/22',
-    at: { a: '5', p: '12', b: '4', q: '11', c: '3', r: '10' },
+    at: { a: '6', p: '10', b: '5', q: '9', c: '4', r: '8' },
+    variables: letters('apbqcr'),
+    reference: '1/6',
+    debrief: '6 of 10 work, then 5 of the 9 left, then 4 of the 8 left: 6/10 × 5/9 × 4/8 = 120/720 = 1/6. If you got 27/125, you used 6/10 each time, as if you had put them back.',
   },
   {
     id: 'condition-on-which-type-left-not-just-that-one-did-1',
     knowledgePointId: 'a-sequence-of-draws-multiplies-one-conditional-factor-per-step',
     kind: 'evaluate',
-    prompt:
-      'Same three draws, one at a time, kept out. Now find the probability that the first two '
-      + 'drawn are new and the third is NOT — in that order. The first two factors are exactly '
-      + 'the ones you just used, 5/12 and 4/11. For the third, two new members are out, so 10 '
-      + 'remain of whom 3 are new and 7 are not. Evaluate (a/p)*(b/q)*(c/r) at a = 5, p = 12, '
-      + 'b = 4, q = 11, c = 7, r = 10, and notice which of the six numbers you had to change.',
+    wordProblem: true,
+    prompt: 'A bag holds 7 mints and 3 toffees. You eat three sweets, taken at random one after another. What is the chance that you get mint, mint, toffee, in that order?',
     given: '(a/p)*(b/q)*(c/r)',
-    variables: A_POOL_AND_A_DRAW_PER_STEP,
-    // (5/12) × (4/11) × (7/10) = 140/1320 = 7/66.
-    //
-    // THE SAME EXPRESSION AT A SUBSTITUTION THAT MOVES EXACTLY ONE NUMBER, which
-    // is what makes it worth asking next to the task above rather than instead
-    // of it. Both denominators fall 12, 11, 10 either way, because the pool
-    // shrinks whatever type came out; the NUMERATOR is where the conditioning
-    // lives, and here it is a count of the other type entirely. A learner who
-    // has learned "the numbers go down by one each time" gets the first task
-    // right and this one wrong.
-    //
-    // NOT A COMMITTEE PROBABILITY, UNLIKE THE TASK ABOVE. This event is about
-    // the ORDER the members came out in, so it is not an event of the
-    // 220-committee space at all and 220 × 7/66 is not a whole number. That is
-    // the concept's boundary showing up in an answer: the chain can ask
-    // questions the simultaneous draw cannot express, and this is one of them.
-    reference: '7/66',
-    at: { a: '5', p: '12', b: '4', q: '11', c: '7', r: '10' },
+    at: { a: '7', p: '10', b: '6', q: '9', c: '3', r: '8' },
+    variables: letters('apbqcr'),
+    reference: '7/40',
+    debrief: '7/10, then 6/9 because a mint has gone, then 3/8 because all 3 toffees are still there: 126/720 = 7/40.',
   },
   {
     id: 'multiply-along-two-paths-and-add-across-them-1',
     knowledgePointId: 'a-sequence-of-draws-multiplies-one-conditional-factor-per-step',
     kind: 'evaluate',
-    prompt:
-      'Two members are now drawn one at a time and kept out. Find the probability that exactly '
-      + 'one of the two is new. That happens two ways and no draw can be both: new then older, '
-      + 'which is (5/12) × (7/11), or older then new, which is (7/12) × (5/11). The two paths '
-      + 'are disjoint events, so their probabilities ADD while each path multiplies. Evaluate '
-      + '(a/p)*(b/q) + (c/p)*(d/q) at a = 5, p = 12, b = 7, q = 11, c = 7, d = 5.',
-    given: '(a/p)*(b/q) + (c/p)*(d/q)',
-    variables: TWO_PATHS_THROUGH_TWO_DRAWS,
-    // 35/132 + 35/132 = 70/132 = 35/66.
-    //
-    // THE PLUS IS THIS CONCEPT'S RULE AND `sample-spaces`' RULE IN ONE
-    // EXPRESSION, which is why it is a task and not a line in a prompt.
-    // Multiplication runs ALONG a path and addition runs ACROSS paths, and a
-    // learner who cannot say which goes where has the one misunderstanding this
-    // point exists to catch. The addition is licensed by the paths being
-    // disjoint, which is additivity from two concepts down and not a new rule.
-    //
-    // THE TWO PATHS ARE EQUAL AS A FACT ABOUT THE SHAPE, not a coincidence of
-    // these numbers: each is 5 × 7 over 12 × 11 with the factors taken in the
-    // other order. The substitution puts (c, d) = (7, 5) against (a, b) = (5, 7)
-    // so the swap is visible in the `at` rather than hidden inside two equal
-    // values — and it is why the same event can be counted as 2 × 5 × 7 = 70
-    // ordered draws out of 12 × 11 = 132.
-    //
-    // CHECKED THE SIMULTANEOUS WAY TOO: 5 × 7 = 35 of the (12 × 11)/2 = 66 pairs
-    // hold one of each. Not asked as its own task, since that division is the
-    // concept below's `e/n` and belongs to it.
-    reference: '35/66',
-    at: { a: '5', p: '12', b: '7', q: '11', c: '7', d: '5' },
+    wordProblem: true,
+    prompt: 'A drawer has 10 batteries and 4 of them are dead. You take two. What is the chance that exactly one of them works?',
+    given: '(a/p)*(b/q) + (b/p)*(a/q)',
+    at: { a: '6', b: '4', p: '10', q: '9' },
+    variables: letters('abpq'),
+    reference: '8/15',
+    debrief: 'The dead one can come first or second. 6/10 × 4/9 = 24/90, and 4/10 × 6/9 = 24/90. Together 48/90 = 8/15. If you got 4/15, you counted one order only.',
   },
   {
     id: 'run-the-independence-test-on-two-events-that-fail-it-1',
     knowledgePointId: 'independence-is-a-product-test-that-has-to-be-computed',
     kind: 'evaluate',
-    prompt:
-      'Back to the 220 committees drawn by lot. Let A be "Ann is on the committee" and B be '
-      + '"Bob is on the committee", and recall the counts: 55 committees hold Ann, 55 hold Bob, '
-      + 'and 10 hold both. A and B are independent exactly when P(A and B) = P(A) × P(B), so '
-      + 'work out the right-hand side. Evaluate (a/n)*(b/n) at a = 55, b = 55, n = 220. Then '
-      + 'compare it with P(A and B) = 10/220 = 1/22 and say what the comparison settles.',
-    given: '(a/n)*(b/n)',
-    variables: TWO_EVENT_COUNTS_AND_THE_SPACE,
-    // (55/220) × (55/220) = (1/4) × (1/4) = 1/16 = 0.0625, against
-    // P(A and B) = 1/22 ≈ 0.0455. Not equal, so not independent.
-    //
-    // THE TEST IS THE TASK AND THE VERDICT IS IN THE PROMPT, which is the honest
-    // shape here: "are these independent" is a claim and `evaluate` cannot rule
-    // a claim, while P(A) × P(B) is a number. So the rulable half is asked and
-    // the comparison is set up for the learner to make — the same move the
-    // concept below uses for its partition audit, where the total is the task
-    // and "so they partition the space" is the prompt's.
-    //
-    // 55, 55 AND 10 ARE THE CONCEPT BELOW'S UNION COUNTS, REUSED FOR A QUESTION
-    // THAT HAS NOTHING TO DO WITH UNIONS. There they were repaired and divided
-    // once to give 5/11; here two of them are divided and multiplied to give
-    // 1/16. The same three counts answer a question about ADDING and a question
-    // about MULTIPLYING, which is why the variable lists are kept apart.
-    //
-    // THE DEPENDENCE IS NEGATIVE AND THE MECHANISM IS PLAIN: the committee has
-    // three places and Bob occupies one, so P(A given B) = 10/55 = 2/11, which
-    // is two places among the other eleven members. That conditional is in the
-    // worked example rather than in a task, because `k/m` at (10, 55) would have
-    // been a third substitution of an expression already asked twice and the
-    // direction of a dependence is not what this point is for.
-    reference: '1/16',
-    at: { a: '55', b: '55', n: '220' },
+    wordProblem: true,
+    prompt: 'A café had 60 customers. 24 of them had coffee and 20 had cake. If having coffee and having cake were independent, how many customers would you expect to have had both?',
+    given: 'n*(a/n)*(b/n)',
+    at: { n: '60', a: '24', b: '20' },
+    variables: letters('nab'),
+    reference: '8',
+    debrief: '24/60 had coffee and 20/60 had cake. Independent means multiply: 2/5 × 1/3 = 2/15 of the customers, which is 8 of 60. If far more than 8 had both, people who have coffee are more likely to have cake.',
   },
   {
     id: 'put-the-member-back-and-watch-the-factors-become-equal-1',
     knowledgePointId: 'independence-is-a-product-test-that-has-to-be-computed',
     kind: 'evaluate',
-    prompt:
-      'A different mechanism on the same twelve members, 5 of them new. Two are drawn one at a '
-      + 'time, but the first is PUT BACK before the second is drawn. So when the second draw '
-      + 'happens the pool is the same 12 with the same 5 new, whatever the first draw was: '
-      + 'P(second is new given the first was) = 5/12, which is exactly P(second is new). The '
-      + 'test passes, so the probability that both are new is one factor times a copy of '
-      + 'itself. Evaluate (a/p)*(a/p) at a = 5, p = 12.',
+    wordProblem: true,
+    prompt: 'A bag holds 2 red and 6 blue balls. You take one, put it back, mix them up, and take one again. What is the chance that both are red?',
     given: '(a/p)*(a/p)',
-    variables: ONE_POOL_DRAWN_TWICE,
-    // (5/12) × (5/12) = 25/144.
-    //
-    // THE REPEATED LETTER IS THE KNOWLEDGE POINT. Two draws, and the expression
-    // uses TWO letters where the chain two tasks back needed six — because
-    // independence is exactly the case where the second factor is a copy of the
-    // first, and a fresh pair of letters per draw is what says the space moved.
-    // The count of symbols carries the claim, which is why this has its own
-    // variable list rather than a substitution of `A_POOL_AND_A_DRAW_PER_STEP`.
-    //
-    // AND IT IS THE SAME TWELVE PEOPLE AS THE DEPENDENT CASE. 4/11 = 48/132
-    // against 5/12 = 55/132 is the without-replacement version failing the test,
-    // and it is in the worked example because the rulable content here is the
-    // product that the passing test licenses. One sentence of the description —
-    // whether the member goes back — decides which experiment this is, so
-    // independence is a fact about the MECHANISM and never about the objects.
-    reference: '25/144',
-    at: { a: '5', p: '12' },
+    at: { a: '2', p: '8' },
+    variables: letters('ap'),
+    reference: '1/16',
+    debrief: 'You put the first one back, so the second is not affected: 1/4 × 1/4 = 1/16. If you got 1/28, you left the first ball out.',
   },
   {
     id: 'test-two-events-that-cannot-both-happen-1',
     knowledgePointId: 'independence-is-a-product-test-that-has-to-be-computed',
     kind: 'evaluate',
-    prompt:
-      'The 220 committees again. Let A be "all three members are new", which holds 10 of them, '
-      + 'and B be "no member is new", which holds 35. No committee is in both, so P(A and B) is '
-      + '0. Work out the other side of the test: evaluate (a/n)*(b/n) at a = 10, b = 35, '
-      + 'n = 220. Then say whether two events that cannot both happen are independent, and what '
-      + 'knowing that one of them happened tells you about the other.',
-    given: '(a/n)*(b/n)',
-    variables: TWO_EVENT_COUNTS_AND_THE_SPACE,
-    // (10/220) × (35/220) = (1/22) × (7/44) = 7/968 ≈ 0.0072, against
-    // P(A and B) = 0. Not equal, so disjoint events are NOT independent.
-    //
-    // THE ANSWER MATTERS BECAUSE IT IS NOT ZERO, which is the only reason a
-    // number this ungainly is worth asking for. Mutually exclusive and
-    // independent are routinely treated as the same idea and they point close to
-    // opposite ways: being told A happened tells you B is IMPOSSIBLE, which is
-    // the most information one event can carry about another. So the test fails
-    // as hard as it can, and it fails for every pair of disjoint events with
-    // positive probabilities rather than for these two in particular.
-    //
-    // THE SAME EXPRESSION AS THE TASK TWO BACK, AT A SUBSTITUTION THAT FAILS THE
-    // TEST DIFFERENTLY. There P(A and B) = 1/22 against a product of 1/16 —
-    // close, and wrong. Here it is 0 against 7/968 — not close, and wrong for a
-    // structural reason. One expression, two ways of failing, which is what
-    // stops the pair reading as one task twice.
-    //
-    // THE CONCEPT BELOW USED DISJOINTNESS AS THE CONDITION FOR ADDING, and this
-    // task is about multiplying. Its 10 and its 35 are two of the four case
-    // counts from its own partition audit, so a learner meets them here having
-    // already added them up to 220 — and adding them was licensed by exactly the
-    // property that makes this test fail.
-    reference: '7/968',
-    at: { a: '10', b: '35', n: '220' },
+    wordProblem: true,
+    prompt: 'You roll a red die and a blue die. The red die shows a 6. What is the chance that the total is 8?',
+    given: 'k/m',
+    at: { k: '1', m: '6' },
+    variables: letters('km'),
+    reference: '1/6',
+    debrief: 'The blue die must show 2, so 1/6. Before you saw the red die the chance of a total of 8 was 5/36. It changed, so "red shows 6" and "the total is 8" are not independent.',
   },
-
-  // ── chance-and-events, forty-eighth promotion: bayes-theorem
-  //
-  // Nine tasks, three on each point, all nine `evaluate` and every one settled
-  // by exact arithmetic with no worker — the property all three concepts below
-  // hold, for the reason they give: a subject sitting this low must not be
-  // walled off by a worker outage.
-  //
-  // THE CLUB IS GONE, AND IT IS THE FIRST CONCEPT IN THE SUBJECT TO DROP IT.
-  // Twenty-seven tasks across the three concepts below are all about twelve
-  // members and 220 committees, deliberately, so that each new idea arrives on
-  // a space the learner already knows. This concept cannot use it and the
-  // reason is its boundary rather than a preference: every committee question
-  // has a countable overlap, and a reversal is only needed when the overlap
-  // CANNOT be counted. A Bayes task set on the club would be a division a
-  // learner could do by counting instead, which teaches that the theorem is
-  // optional. So the setting is a screening test, where the only data are two
-  // rates and a base rate and nothing has been counted at all.
-  //
-  // THE REFERENCE CHECK IS THEREFORE THE CONCEPT BELOW'S WITH THE SPACE GONE
-  // RATHER THAN MOVED. There `220 x reference` was whole four times of nine and
-  // that split carried the claim "conditioning replaces the space". Here it is
-  // whole for exactly ONE of the nine, and the one is the likelihood ratio 18,
-  // which is whole because it is an integer and not because it is a count of
-  // anything. So the figure that separated the two concepts below has gone to
-  // its floor and stops discriminating, which is said here rather than left for
-  // somebody to re-measure: this concept's answers are 2000ths and 13ths, and
-  // the committee draw is not in any of them.
-  //
-  //  - EIGHT of the nine lie in [0, 1] and ONE does not. 18 is an odds ratio
-  //    and odds ratios are not probabilities. That is the first reference in
-  //    these three subjects outside the interval, it is deliberate, and
-  //    tests/concepts-logic.mjs asserts the count is exactly one so that the
-  //    exception cannot spread quietly to a task that has no business being
-  //    outside it.
-  //  - NOT ONE of the nine is a count, which is the one property this concept
-  //    shares with the concept below. Every count in the material — 100, 9,900,
-  //    90, 495, 585 — is in a worked example as a CHECK on an answer the tasks
-  //    reach by dividing probabilities, so no task asks for one.
-  //
-  //     (s/t)*(a/n)                      an overlap built from a rate and a base rate
-  //     (f/g)*((n-a)/n)                  the other overlap, which decides the answer
-  //     ((s/t)*(a/n))/(p/q)              the reversal with its denominator supplied
-  //     (s/t)*(a/n) + (f/g)*((n-a)/n)    the denominator built: one term per case
-  //     ((s/t)*(a/n))/(same sum)         the whole theorem, numerator inside denominator
-  //     (s/t)/(f/g)                      the likelihood ratio, with no population in it
-  //     (w*a)/(w*a + (n-a))              prior odds times the ratio, converted back
-  //     m/(r+m)                          posterior odds read as the COMPLEMENTARY case
-  //
-  // ONE EXPRESSION IS ASKED TWICE AND THE TWO ANSWERS DIFFER, where the concept
-  // below had three such pairs. The whole theorem at a base rate of 1/100 gives
-  // 2/13 and at 1/2 gives 18/19, with both test figures held — "a test has no
-  // accuracy on its own" as a substitution. One pair rather than three because
-  // this concept has one quantity to move and the concept below had three.
-  //
-  // AND THREE DIFFERENT EXPRESSIONS AGREE ON 2/13, WHICH IS THE MOST ANY
-  // CONCEPT IN THESE SUBJECTS HAS AGREED. The concept below had exactly one
-  // agreeing pair across two shapes and asserted it as the single exception.
-  // Here the definition with the denominator given, the definition with the
-  // denominator built, and the odds form all produce 2/13 — because they are
-  // three forms of ONE statement, which is what a theorem is as opposed to a
-  // method. Nine distinct references would have been this concept's fault, more
-  // sharply than it was that one's.
-  //
-  // NO `transform_to_form`, NO `counterexample`, NO `justify`, and no
-  // `domainConditions` on any of the nine, for the reasons ontology-chance.ts
-  // gives three times already. The one addition this concept makes: `(n-a)` is
-  // the first SUBTRACTION inside a denominator in these subjects, and it cannot
-  // be zero at any substitution used, because `a < n` in all of them — checked
-  // per task rather than argued, since a base rate of 1 would make the second
-  // term vanish legitimately but would make nothing undefined.
   {
     id: 'build-the-overlap-from-the-conditional-you-were-given-1',
     knowledgePointId: 'reversing-a-conditional-is-the-definition-written-twice-and-divided',
     kind: 'evaluate',
-    prompt:
-      'A condition occurs in 1 person in 100. A screening test is positive for 9 in 10 of the '
-      + 'people who have it. Nobody has been counted and there is no overlap to look up, so the '
-      + 'probability of having the condition AND testing positive has to be built from those two '
-      + 'figures — which is the multiplication rule from the concept below, the definition of a '
-      + 'conditional probability multiplied through by its condition. Evaluate (s/t)*(a/n) at '
-      + 's = 9, t = 10, a = 1, n = 100, where s/t is the rate among people who have it and a/n '
-      + 'is the rate at which they occur.',
+    wordProblem: true,
+    prompt: '1 in every 50 phones a factory makes is faulty. A check spots 4 in 5 of the faulty ones. What is the chance that a phone picked at random is faulty and gets spotted?',
     given: '(s/t)*(a/n)',
-    variables: A_RATE_UNDER_THE_CONDITION_AND_A_BASE_RATE,
-    // (9/10) × (1/100) = 9/1000.
-    //
-    // THE FIRST TASK IN THE SUBJECT WITH NO COUNT ANYWHERE IN IT, which is this
-    // concept's boundary in its opening line. The three concepts below all begin
-    // from a space somebody could in principle write out; this one begins from
-    // two rates and a base rate, and that is exactly the situation in which a
-    // reversal is the only route.
-    //
-    // 9/1000 IS 18/2000 AND THE NEXT TASK IS 99/2000, which is why the overlap
-    // is asked for on its own rather than folded into the division. The answer
-    // to the concept is that comparison, and a learner who only ever sees
-    // 9/1000 inside a fraction never makes it.
-    reference: '9/1000',
-    at: { s: '9', t: '10', a: '1', n: '100' },
+    at: { s: '4', t: '5', a: '1', n: '50' },
+    variables: letters('stan'),
+    reference: '2/125',
+    debrief: 'It has to be faulty, 1/50, and then be spotted, 4/5: 1/50 × 4/5 = 4/250 = 2/125. In 250 phones, 5 are faulty and 4 of them are spotted.',
   },
   {
     id: 'build-the-overlap-of-the-case-you-were-not-asked-about-1',
     knowledgePointId: 'reversing-a-conditional-is-the-definition-written-twice-and-divided',
     kind: 'evaluate',
-    prompt:
-      'The same test is positive for 1 in 20 of the people who do NOT have the condition. Since '
-      + '1 person in 100 has it, 99 in 100 do not — so the probability of not having the '
-      + 'condition and testing positive anyway is that rate times that group. Evaluate '
-      + '(f/g)*((n-a)/n) at f = 1, g = 20, n = 100, a = 1. Then put your answer beside the '
-      + '9/1000 from the task before over a common denominator, and say which group supplies '
-      + 'most of the positive results.',
+    wordProblem: true,
+    prompt: '1 in every 50 phones a factory makes is faulty. A check wrongly flags 1 in 10 of the good ones. What is the chance that a phone picked at random is good and gets flagged?',
     given: '(f/g)*((n-a)/n)',
-    variables: A_RATE_UNDER_THE_COMPLEMENT_AND_THE_BASE_RATE,
-    // (1/20) × (99/100) = 99/2000, against the previous task's 9/1000 = 18/2000.
-    //
-    // THIS IS THE TASK THAT ANSWERS THE CONCEPT, and the prompt asks for the
-    // comparison because the arithmetic alone does not force anybody to make
-    // it. 99/2000 against 18/2000: the false positives outnumber the true ones
-    // by more than five to one, even though 1 in 20 is a far smaller rate than
-    // 9 in 10, because 99 times as many people sit behind the smaller rate.
-    // A learner who has made that comparison will not report 9/10 again.
-    //
-    // `(n-a)/n` RATHER THAN A SECOND PAIR OF LETTERS, so that the substitution
-    // cannot describe two groups that fail to make up the population. The
-    // partition is the hypothesis the next point's addition needs, and building
-    // it into the expression is cheaper than asserting it in prose.
-    reference: '99/2000',
-    at: { f: '1', g: '20', n: '100', a: '1' },
+    at: { f: '1', g: '10', n: '50', a: '1' },
+    variables: letters('fgna'),
+    reference: '49/500',
+    debrief: '49 in 50 are good, and 1 in 10 of those is flagged: 49/50 × 1/10 = 49/500. If you got 1/10, that is the chance for a phone you already know is good.',
   },
   {
     id: 'reverse-the-conditional-with-the-denominator-supplied-1',
     knowledgePointId: 'reversing-a-conditional-is-the-definition-written-twice-and-divided',
     kind: 'evaluate',
-    prompt:
-      'A positive result arrives by exactly two routes, and you have both: 18/2000 from people '
-      + 'with the condition and 99/2000 from people without, so the probability of a positive '
-      + 'result at all is 117/2000. Now reverse the conditional — somebody has tested positive, '
-      + 'how likely is it they have the condition? Evaluate ((s/t)*(a/n))/(p/q) at s = 9, '
-      + 't = 10, a = 1, n = 100, p = 117, q = 2000, and compare the answer with the 9/10 the '
-      + 'test\'s own figure would have offered.',
+    wordProblem: true,
+    prompt: '1 in every 50 phones is faulty, and a check flags 4 in 5 of the faulty ones. Altogether the check flags 57 in every 500 phones. One phone is flagged. What is the chance that it is faulty?',
     given: '((s/t)*(a/n))/(p/q)',
-    variables: THE_REVERSAL_WITH_ITS_TOTAL_SUPPLIED,
-    // (9/1000)/(117/2000) = 18/117 = 2/13 ≈ 0.154.
-    //
-    // THE DENOMINATOR IS GIVEN AWAY HERE ON PURPOSE and is earned in the second
-    // point, which is the division of labour the concept below used for
-    // `(k/n)/(m/n)`: perform the reversal first, then ask where the total came
-    // from. The full expression with the numerator repeated inside the
-    // denominator is four products long, and meeting it before ever having
-    // reversed a conditional would make this a rearrangement exercise.
-    //
-    // 2/13 AGAINST 9/10 IS THE ERROR THE CONCEPT EXISTS FOR, and the prompt asks
-    // for the comparison rather than the material asserting it. 9/10 is a true
-    // statement about a question nobody asked; what the positive result did do
-    // is raise the probability from 1/100 to 2/13, more than fifteenfold, so the
-    // test is informative and the result is still far from a diagnosis.
-    //
-    // THE SAME 2/13 IS REACHED BY TWO OTHER EXPRESSIONS IN THIS CONCEPT and the
-    // agreement is the content — see the block above. It is also checked in the
-    // worked example by counting 10,000 people, where 90 true positives against
-    // 495 false ones give 90/585 = 2/13 with no conditional probability written
-    // down anywhere.
-    reference: '2/13',
-    at: { s: '9', t: '10', a: '1', n: '100', p: '117', q: '2000' },
+    at: { s: '4', t: '5', a: '1', n: '50', p: '57', q: '500' },
+    variables: letters('stanpq'),
+    reference: '8/57',
+    debrief: 'In 500 phones 10 are faulty and 8 of those are flagged. 57 are flagged altogether, so the chance is 8/57. Most of the flagged phones are fine.',
   },
   {
     id: 'build-the-denominator-as-a-sum-over-the-cases-1',
     knowledgePointId: 'the-denominator-is-a-sum-over-the-cases-so-the-base-rate-enters-three-times',
     kind: 'evaluate',
-    prompt:
-      'The previous point was handed 117/2000. Earn it. Everybody either has the condition or '
-      + 'does not, the two cases have no overlap and together they are everybody, so '
-      + '`sample-spaces`\' addition rule applies with no correction term and each case '
-      + 'contributes a rate times the size of its group. Evaluate '
-      + '(s/t)*(a/n) + (f/g)*((n-a)/n) at s = 9, t = 10, f = 1, g = 20, a = 1, n = 100.',
-    given: '(s/t)*(a/n) + (f/g)*((n-a)/n)',
-    variables: BOTH_BRANCHES_OF_THE_SPLIT,
-    // (9/10)(1/100) + (1/20)(99/100) = 18/2000 + 99/2000 = 117/2000 = 0.0585.
-    //
-    // THE LAW OF TOTAL PROBABILITY, AND IT IS THE ADDITION RULE AND THE
-    // MULTIPLICATION RULE USED ONCE EACH. Both are concepts below — the first in
-    // `sample-spaces`' third point and the second in `conditional-probability`'s
-    // second — so nothing here is new except the combination, which is why the
-    // prompt names the partition hypothesis instead of assuming it.
-    //
-    // IT IS THE SUM OF THE FIRST POINT'S TWO TASKS, which is the only reason
-    // this task is worth asking after those two: the learner has both terms
-    // already and the new content is that they are ADDED rather than compared.
-    // The worked example checks the split against the complement — the negatives
-    // must come to 1883/2000 and do — because a sum over badly chosen cases
-    // looks exactly like a sum over good ones.
-    reference: '117/2000',
-    at: { s: '9', t: '10', f: '1', g: '20', a: '1', n: '100' },
+    wordProblem: true,
+    prompt: 'Machine A makes 3 in 5 of a factory’s bolts, and 1 in 50 of its bolts is bad. Machine B makes the rest, and 1 in 20 of its bolts is bad. What is the chance that a bolt picked at random is bad?',
+    given: '(a/b)*(c/d) + ((b-a)/b)*(e/f)',
+    at: { a: '3', b: '5', c: '1', d: '50', e: '1', f: '20' },
+    variables: letters('abcdef'),
+    reference: '4/125',
+    debrief: 'In 1000 bolts, A makes 600 and 12 are bad. B makes 400 and 20 are bad. That is 32 in 1000, or 4/125.',
   },
   {
     id: 'assemble-the-whole-theorem-in-one-expression-1',
     knowledgePointId: 'the-denominator-is-a-sum-over-the-cases-so-the-base-rate-enters-three-times',
     kind: 'evaluate',
-    prompt:
-      'Now the whole thing at once, with nothing supplied: the overlap you want on top, and '
-      + 'underneath it the sum of that same overlap and the other one. Evaluate '
-      + '((s/t)*(a/n))/((s/t)*(a/n) + (f/g)*((n-a)/n)) at s = 9, t = 10, f = 1, g = 20, a = 1, '
-      + 'n = 100. Before you simplify, count the places the base rate 1/100 appears — counting '
-      + 'the 99/100 as one of them.',
-    given: '((s/t)*(a/n))/((s/t)*(a/n) + (f/g)*((n-a)/n))',
-    variables: BOTH_BRANCHES_OF_THE_SPLIT,
-    // 18/117 = 2/13, the same answer as the third task by a route that builds
-    // its own denominator.
-    //
-    // THE NUMERATOR IS ONE OF THE TWO TERMS IN THE DENOMINATOR, which is the
-    // structural fact the expression is for and which the prompt's counting
-    // question is about. The base rate appears three times — numerator, first
-    // denominator term, and as the complement in the second — so it cannot be a
-    // correction applied at the end. A quantity above and below a division line
-    // does not scale what the division gives; it sets how the two terms below
-    // compare, and the answer is nothing but that comparison.
-    //
-    // ALSO WHY THE ANSWER CANNOT EXCEED 1 AND IS NEAR 1 ONLY WHEN THE OTHER TERM
-    // IS SMALL, which the next task demonstrates by making it small.
-    reference: '2/13',
-    at: { s: '9', t: '10', f: '1', g: '20', a: '1', n: '100' },
+    wordProblem: true,
+    prompt: 'Machine A makes 3 in 5 of a factory’s bolts, and 1 in 50 of its bolts is bad. Machine B makes the rest, and 1 in 20 of its bolts is bad. You find a bad bolt. What is the chance that machine A made it?',
+    given: '((a/b)*(c/d))/((a/b)*(c/d) + ((b-a)/b)*(e/f))',
+    at: { a: '3', b: '5', c: '1', d: '50', e: '1', f: '20' },
+    variables: letters('abcdef'),
+    reference: '3/8',
+    debrief: 'In 1000 bolts there are 12 bad ones from A and 20 from B: 12/32 = 3/8. A makes more bolts, but fewer of the bad ones.',
   },
   {
     id: 'move-the-base-rate-alone-and-keep-every-test-figure-1',
     knowledgePointId: 'the-denominator-is-a-sum-over-the-cases-so-the-base-rate-enters-three-times',
     kind: 'evaluate',
-    prompt:
-      'The same test — still positive for 9 in 10 who have the condition and 1 in 20 who do '
-      + 'not — is now used on a group in which 1 person in 2 has it. Change nothing but the '
-      + 'base rate. Evaluate ((s/t)*(a/n))/((s/t)*(a/n) + (f/g)*((n-a)/n)) at s = 9, t = 10, '
-      + 'f = 1, g = 20, a = 1, n = 2. Then say what the two answers together mean for the '
-      + 'sentence "this test is 90% accurate".',
+    wordProblem: true,
+    prompt: '1 in 20 people who come to a clinic has an infection. The test is positive for 4 in 5 of those who have it and for 1 in 5 of those who do not. Someone tests positive. What is the chance that they have the infection?',
     given: '((s/t)*(a/n))/((s/t)*(a/n) + (f/g)*((n-a)/n))',
-    variables: BOTH_BRANCHES_OF_THE_SPLIT,
-    // (9/20)/((9/20) + (1/40)) = (9/20)/(19/40) = 18/19 ≈ 0.947, against 2/13 ≈
-    // 0.154 at a base rate of 1/100.
-    //
-    // ONE EXPRESSION, TWO SUBSTITUTIONS, AND ONLY `a` AND `n` MOVED — which is
-    // the concept below's device for `k/m` applied to the one quantity this
-    // concept has to move. Both test figures are identical in the two `at`
-    // maps, so the difference cannot be attributed to the test, and the pair is
-    // the assertion rather than the prose: a test has two rates and no accuracy,
-    // and the probability a positive result carries depends on who was tested.
-    // Screening everybody and testing people who already have symptoms are two
-    // different experiments with one piece of equipment.
-    //
-    // 2/13 AND 18/19 ARE THE WIDEST SAME-EXPRESSION PAIR IN THIS SUBJECT, and
-    // the comparison class is named because the superlative is false without
-    // it: plenty of unrelated pairs of references sit further apart. Of the six
-    // expressions asked at more than one substitution across the four
-    // concepts, this one spans 0.79 and the runner-up is `k/m` at 0.49 — the
-    // asymmetry of conditioning, one layer down. Wider here because a base
-    // rate can be moved freely where an overlap cannot, and
-    // tests/concepts-logic.mjs recomputes the ranking rather than restating it.
-    reference: '18/19',
-    at: { s: '9', t: '10', f: '1', g: '20', a: '1', n: '2' },
+    at: { s: '4', t: '5', a: '1', n: '20', f: '1', g: '5' },
+    variables: letters('stanfg'),
+    reference: '4/23',
+    debrief: 'In 100 people, 5 have it and 4 of those test positive. 95 do not, and 19 of those test positive. 4 / (4 + 19) = 4/23. If you got 4/5, you gave the chance of a positive test for someone who has it.',
   },
   {
     id: 'compute-the-likelihood-ratio-on-its-own-1',
     knowledgePointId: 'in-odds-form-the-update-is-one-multiplication-by-the-likelihood-ratio',
     kind: 'evaluate',
-    prompt:
-      'Write the theorem for the condition and again for its complement, and divide one by the '
-      + 'other: the probability of a positive result is the denominator of both, so it cancels '
-      + 'and no sum over cases is left. What survives from the evidence is a single ratio — how '
-      + 'much likelier a positive is under the condition than without it. Evaluate (s/t)/(f/g) '
-      + 'at s = 9, t = 10, f = 1, g = 20, and say what it means that this answer is bigger '
-      + 'than 1.',
+    wordProblem: true,
+    prompt: 'A kind of tyre mark is found at 4 in 5 of the break-ins done by one gang, and at 1 in 25 of all other break-ins. How many times more likely is the mark if the gang did it?',
     given: '(s/t)/(f/g)',
-    variables: TWO_RATES_TO_COMPARE,
-    // (9/10)/(1/20) = (9/10) × 20 = 18.
-    //
-    // THE ONLY REFERENCE IN THESE THREE SUBJECTS OUTSIDE [0, 1], and it is
-    // deliberate rather than tolerated: an odds ratio is not a probability. The
-    // prompt asks about it so that a learner reading 18 does not take it for a
-    // mistake, and tests/concepts-logic.mjs asserts that exactly one of the nine
-    // is outside the interval so the exception cannot spread.
-    //
-    // NO BASE RATE IN THE EXPRESSION, which is the claim of the whole point. The
-    // evidence contributes one number and the population contributes another and
-    // the two are MULTIPLIED, so neither rate means anything on its own —
-    // 9 in 10 and 1 in 20 could both be different and give the same 18.
-    reference: '18',
-    at: { s: '9', t: '10', f: '1', g: '20' },
+    at: { s: '4', t: '5', f: '1', g: '25' },
+    variables: letters('stfg'),
+    reference: '20',
+    debrief: '4/5 divided by 1/25 is 4/5 × 25 = 20.',
   },
   {
     id: 'multiply-prior-odds-by-the-ratio-and-convert-back-1',
     knowledgePointId: 'in-odds-form-the-update-is-one-multiplication-by-the-likelihood-ratio',
     kind: 'evaluate',
-    prompt:
-      'A base rate of 1 in 100 is prior odds of 1 to 99. Multiply the first of those by the '
-      + 'likelihood ratio 18 and you have the posterior odds; odds of x to y mean a probability '
-      + 'of x/(x+y). Evaluate (w*a)/(w*a + (n-a)) at w = 18, a = 1, n = 100 — and notice that '
-      + 'the probability of a positive result, which the second point had to build, is nowhere '
-      + 'in this calculation.',
-    given: '(w*a)/(w*a + (n-a))',
-    variables: A_LIKELIHOOD_RATIO_AND_PRIOR_ODDS,
-    // 18/(18 + 99) = 18/117 = 2/13, the same answer as the third and fifth
-    // tasks, by a route with no total probability in it at all.
-    //
-    // THE THIRD SHAPE TO GIVE 2/13, and the agreement is the content rather than
-    // a duplicate: the definition with its denominator supplied, the definition
-    // with its denominator built, and the odds form are three forms of ONE
-    // statement. That is what distinguishes a theorem from a method, and it is
-    // the concept below's two-routes-one-number device at the largest scale the
-    // subject has used it.
-    //
-    // THE MULTIPLICATION IS LEFT VISIBLE, which is why the conversion is inside
-    // the expression. `w*a` against `n-a` is 18 against 99: a large multiplier
-    // on long odds is still long odds, because multiplying is not adding. Asking
-    // for the odds and then the probability separately would have hidden the one
-    // comparison the point is about — and it is the form in which the prior is
-    // hardest to drop by accident, since it sits in plain sight as a factor
-    // rather than buried in a denominator.
-    reference: '2/13',
-    at: { w: '18', a: '1', n: '100' },
+    wordProblem: true,
+    prompt: 'Before anyone looks for clues, the odds that a gang did a break-in are 1 to 10. A clue is found that is 20 times as likely if they did it. What is the chance now that they did it?',
+    given: '(w*a)/(w*a + b)',
+    at: { w: '20', a: '1', b: '10' },
+    variables: letters('wab'),
+    reference: '2/3',
+    debrief: 'The odds become 20 to 10, or 2 to 1. That is 2 chances out of 3. If you got 2, you gave the odds and not the chance.',
   },
   {
     id: 'read-the-posterior-odds-as-the-probability-of-innocence-1',
     knowledgePointId: 'in-odds-form-the-update-is-one-multiplication-by-the-likelihood-ratio',
     kind: 'evaluate',
-    prompt:
-      'A trace matches whoever left it, and matches 1 person in 10,000 by chance, so the '
-      + 'likelihood ratio is 10,000. Exactly one of 20,001 equally suspected people left it, so '
-      + 'the prior odds against any particular one of them are 1 to 20,000 — and multiplying '
-      + 'the first term by the ratio gives posterior odds of 10,000 to 20,000. Somebody '
-      + 'matches. Evaluate m/(r+m) at r = 10000, m = 20000 to find the probability that they '
-      + 'are INNOCENT, and compare it with the 1 in 10,000 that gets quoted.',
-    given: 'm/(r+m)',
-    variables: POSTERIOR_ODDS_OF_THE_TWO_CASES,
-    // 20000/30000 = 2/3. Checked by counting: the one guilty person matches, and
-    // about 20000 × 1/10000 = 2 of the innocents match, so a match picks out
-    // about three people of whom one is guilty.
-    //
-    // THE ONLY TASK IN THE CONCEPT ANSWERING ABOUT THE COMPLEMENT, because the
-    // number the prosecutor's fallacy misreports is the probability of
-    // INNOCENCE. P(match given innocence) = 1/10,000 and P(innocence given a
-    // match) = 2/3 come out of the same data, differ by more than six
-    // thousandfold, and the second is what a verdict turns on while the first is
-    // what gets quoted. That is the confusion `conditional-probability` declares
-    // against this concept as the most consequential in the subject, at the
-    // largest scale these subjects can produce — the first point made the same
-    // swap with 9/10 against 2/13.
-    //
-    // AND IT DOES NOT SAY THE MATCH IS WORTHLESS. A likelihood ratio of 10,000
-    // is enormous; it is the prior odds of 1:20,000 that leave the answer where
-    // it is, which is the point's claim about multiplication arriving as a
-    // number rather than as a warning.
-    //
-    // LAST OF THE NINE DELIBERATELY. Its two numbers were produced by reasoning
-    // carried out in the prompt, which is only defensible once the reader has
-    // done the odds-form arithmetic themselves in the task before it.
-    reference: '2/3',
-    at: { r: '10000', m: '20000' },
+    wordProblem: true,
+    prompt: 'After an expert has looked at a painting, the odds that it is real are 3 to 5. What is the chance that it is a fake?',
+    given: 'm/(r + m)',
+    at: { r: '3', m: '5' },
+    variables: letters('rm'),
+    reference: '5/8',
+    debrief: '3 chances of real for 5 of fake is 8 altogether, and 5 of them are fake: 5/8.',
   },
-
-  // ── chance-and-events, forty-ninth promotion: random-variables
-  //
-  // Nine tasks, three on each point, all nine `evaluate` and every one settled
-  // by exact arithmetic with no worker — the property all four concepts below
-  // hold, for the reason they give: a subject sitting this low must not be
-  // walled off by a worker outage.
-  //
-  // THE COIN IS BACK, AND IT IS THE FIRST TIME A CONCEPT IN THIS SUBJECT HAS
-  // REUSED AN EARLIER ONE'S SETTING. Nine tasks on three coin tosses below,
-  // eighteen on twelve club members and 220 committees above those, nine on a
-  // screening test above those, and these nine return to the eight sequences.
-  // That is not nostalgia and it is not a shortage of settings:
-  //
-  //  - THE ARGUMENT THIS CONCEPT FINISHES WAS OPENED ON THAT SPACE.
-  //    `sample-spaces` computes 3/8 for "exactly two heads" among the eight
-  //    sequences and 1/4 in the space that records only the heads count, says
-  //    the two cannot both be right, and declines to say which. Settling it
-  //    needs the four preimage sizes 1, 3, 3, 1, which is this concept's table.
-  //    Settling it anywhere else would be settling a different question.
-  //  - THE CLUB WOULD HAVE MADE THE CONTENT INVISIBLE. On twelve members every
-  //    preimage is a binomial coefficient and every task a count over 220, so
-  //    the work would be `counting-probability`'s with a letter X in front of
-  //    it — which is exactly the objection raised against promoting this node at
-  //    all. Eight sequences printed in full means the preimage can be collected
-  //    by eye, so the only thing a learner can be doing is the move this concept
-  //    is about. The fourth concept dropped the club because its overlaps are
-  //    countable; this one declines it because its preimages are.
-  //
-  // THE `220 x reference` MEASURE IS NOT REVIVED HERE. It ran nine of nine, four
-  // of nine and then one of nine down the three concepts below and the fourth's
-  // note declared it at its floor; these answers are eighths, quarters and
-  // sevenths and the 220 has nothing to do with any of them. Said rather than
-  // left out, so nobody recomputes it and reads the number as meaning something.
-  //
-  //  - EIGHT of the nine lie in [0, 1] and ONE does not. 3 is the ratio of the
-  //    largest table entry to the smallest, and a ratio of probabilities is not
-  //    a probability — the same category as the fourth concept's odds ratio 18,
-  //    and the second such reference in these subjects.
-  //    tests/concepts-logic.mjs asserts the count is exactly one.
-  //  - NOT ONE of the nine is a count, which the two concepts above also manage.
-  //    Every count in the material — the preimage sizes, the four sequences
-  //    behind T = 1, the seven behind X at least 1 — is in a worked example, and
-  //    every task divides.
-  //  - ONE reference is exactly 1 and it is a PROBABILITY. It is the total of
-  //    the table, which is the second point's whole content and the first time a
-  //    reference in these subjects is 1 for a reason rather than by accident.
-  //  - NO GIVEN IS REPEATED, within these nine or against the thirty-six below.
-  //    The subject has six expressions asked at more than one substitution; this
-  //    promotion adds none, deliberately, because the fourth concept's group
-  //    asserts a span ranking over exactly those six and a seventh would have
-  //    made that assertion this promotion's business for no teaching gain.
-  //
-  //     c/(u*v*w)              a preimage over the space, written as the three tosses
-  //     c/(u*v*w) - 1/m        the gap between the licensed space and the unlicensed one
-  //     (v*w)/(u*v*w)          a second rule, whose preimage is a sub-product of the space
-  //     (p + q + r + s)/n      the whole table, totalled and divided once
-  //     (q + r)/n              two entries together, with no correction term to subtract
-  //     (r/n)/(p/n)            the largest entry over the smallest, which is not a probability
-  //     q/n + r/n              the merge, adding probabilities already in hand
-  //     (p + s)/n              the same merge on counts, dividing once
-  //     (r/n)/(1 - p/n)        conditioning, where the rebuild needs a division
-  //
-  // TWO DIFFERENT SHAPES AGREE ON 3/4 AND THE AGREEMENT IS THE TEACHING RATHER
-  // THAN A REPETITION. `(q + r)/n` in the second point and `q/n + r/n` in the
-  // third are the same event under two descriptions — "X is 1 or 2" and "Y is
-  // 1" — which is what it MEANS for Y to merge two values of X. The fourth
-  // concept had three shapes agree because a theorem has forms; this is two
-  // agreeing because a set has two names, and if they disagreed the merge would
-  // not be a merge.
-  //
-  // NO `state` TASK, WHICH IS THE ONE REFUSAL IN THIS SET. "Write down the
-  // random variable" is the natural first question about this concept and
-  // `TaskKind` declares `state` unverifiable, so asking it would produce a chain
-  // that cannot become evidence and would raise `chainsWithNoRuling`. The object
-  // is taught in the worked examples, where telling is honest, and only its
-  // values are graded.
-  //
-  // NO `transform_to_form`, NO `counterexample`, NO `justify`, and no
-  // `domainConditions` on any of the nine, for the reasons ontology-chance.ts
-  // gives four times already. The one addition: `1 - p/n` sits inside a
-  // DENOMINATOR in the ninth task, the first complement to be divided by in
-  // these subjects, and it is zero exactly when p = n — which is false at the
-  // one substitution used and would be conditioning on an impossible event
-  // rather than a division by zero in the ordinary sense.
   {
     id: 'read-a-probability-off-a-preimage-1',
-    knowledgePointId:
-      'a-value-of-the-variable-names-a-set-of-outcomes-so-its-probability-is-that-set-over-the-space',
+    knowledgePointId: 'a-value-of-the-variable-names-a-set-of-outcomes-so-its-probability-is-that-set-over-the-space',
     kind: 'evaluate',
-    prompt:
-      'A fair coin is tossed three times, so the sample space is the eight equally likely '
-      + 'sequences HHH, HHT, HTH, HTT, THH, THT, TTH, TTT. Let X be the number of heads. The '
-      + 'three characters "X = 2" are not a statement about a number: they name the SET of '
-      + 'sequences that X sends to 2, which is HHT, HTH and THH — three of them. A probability '
-      + 'belongs to that set, and it is divided by the space whose outcomes you were told are '
-      + 'equally likely. Evaluate c/(u*v*w) at c = 3, u = 2, v = 2, w = 2, where c is the size '
-      + 'of the set and the product is one factor per toss.',
-    given: 'c/(u*v*w)',
-    variables: A_PREIMAGE_OVER_THE_SPACE_AS_THREE_TOSSES,
-    // 3/(2 × 2 × 2) = 3/8.
-    //
-    // THE FIRST TASK OF THE CONCEPT AND THE DENOMINATOR IS THE WHOLE OF ITS
-    // CONTENT. There are two numbers a learner might divide by here — 8
-    // sequences and 4 values of X — and `sample-spaces` reports both answers
-    // without settling which is licensed. Writing the denominator as 2 × 2 × 2
-    // puts the choice in the expression instead of in the prose: a product with
-    // one factor per toss can only be the space of sequences.
-    //
-    // THE PROMPT NAMES THE THREE SEQUENCES AND THAT IS DELIBERATE. It gives
-    // away the preimage, which is the move the concept is about, and the reason
-    // to give it away in the FIRST task is that an `evaluate` cannot observe
-    // collecting anyway — the collecting is taught in the worked example, where
-    // telling is honest. What the task observes is whether a learner divides by
-    // the space the set came from. The next two tasks stop naming the set.
-    reference: '3/8',
-    at: { c: '3', u: '2', v: '2', w: '2' },
+    wordProblem: true,
+    prompt: 'You roll two fair dice. Let X be the larger of the two numbers, or the number itself if they are the same. What is P(X = 3)?',
+    given: 'c/(u*u)',
+    at: { c: '5', u: '6' },
+    variables: letters('cu'),
+    reference: '5/36',
+    debrief: '3 with 1, 3 with 2, 1 with 3, 2 with 3, and 3 with 3: 5 results of 36.',
   },
   {
     id: 'measure-the-gap-between-the-two-spaces-1',
-    knowledgePointId:
-      'a-value-of-the-variable-names-a-set-of-outcomes-so-its-probability-is-that-set-over-the-space',
+    knowledgePointId: 'a-value-of-the-variable-names-a-set-of-outcomes-so-its-probability-is-that-set-over-the-space',
     kind: 'evaluate',
-    prompt:
-      '`sample-spaces` records that "exactly two heads" comes out at 3/8 in the eight-sequence '
-      + 'space and at 1/4 in the space whose four outcomes are the heads counts 0, 1, 2, 3 — and '
-      + 'says the wrong answer is the one whose outcomes were never equally likely. It is the '
-      + 'second: the four counts have 1, 3, 3 and 1 sequences behind them, and four groups of '
-      + 'unequal size cannot be four equally likely outcomes, so dividing by 4 was never '
-      + 'licensed. Find how far apart the two answers are. Evaluate c/(u*v*w) - 1/m at c = 3, '
-      + 'u = 2, v = 2, w = 2, m = 4.',
-    given: 'c/(u*v*w) - 1/m',
-    variables: THE_TWO_SPACES_SIDE_BY_SIDE,
-    // 3/8 − 1/4 = 3/8 − 2/8 = 1/8.
-    //
-    // THE REFERENCE IS A GAP AND NOT A WRONG ANSWER, which is the distinction
-    // that makes this task askable. No reference in these subjects is a wrong
-    // answer and this one is not either: how far apart two computed numbers are
-    // is a true fact, and the prompt settles which of the two is licensed before
-    // asking for it. "Which is right" would be a `state` task and unrulable;
-    // "how far apart" is an `evaluate` that cannot be answered without having
-    // computed both.
-    //
-    // 1/8 IS ALSO P(X = 0) AND THAT IS A COINCIDENCE. Three tosses of a fair
-    // coin put the gap and the end entry at the same number, and nothing in the
-    // material claims a connection — said here because the next point's table
-    // makes 1/8 familiar and the resemblance is the kind of thing a reader
-    // supplies a reason for.
-    reference: '1/8',
-    at: { c: '3', u: '2', v: '2', w: '2', m: '4' },
+    wordProblem: true,
+    prompt: 'You roll two fair dice. Let X be the difference between them: bigger minus smaller, or 0 if they are the same. How much more likely is X = 1 than X = 0? Subtract one chance from the other.',
+    given: 'a/(u*u) - b/(u*u)',
+    at: { a: '10', b: '6', u: '6' },
+    variables: letters('abu'),
+    reference: '1/9',
+    debrief: 'A difference of 1: five pairs of neighbours in two orders, so 10/36. A difference of 0: six doubles, so 6/36. 10/36 − 6/36 = 4/36 = 1/9.',
   },
   {
     id: 'a-second-rule-on-the-same-eight-sequences-1',
-    knowledgePointId:
-      'a-value-of-the-variable-names-a-set-of-outcomes-so-its-probability-is-that-set-over-the-space',
+    knowledgePointId: 'a-value-of-the-variable-names-a-set-of-outcomes-so-its-probability-is-that-set-over-the-space',
     kind: 'evaluate',
-    prompt:
-      'Keep the same eight sequences and record something else about them: let T be the number '
-      + 'of the toss on which the first head appears, with T = 0 at TTT, since a rule has to '
-      + 'give a value to every outcome or it is not a function on this space at all. T = 1 is '
-      + 'the sequences that begin with H — the first toss is pinned and the other two are free, '
-      + 'so the set is 2 x 2 sequences out of 2 x 2 x 2. Evaluate (v*w)/(u*v*w) at u = 2, '
-      + 'v = 2, w = 2, and say what has changed from the task before and what has not.',
-    given: '(v*w)/(u*v*w)',
-    variables: A_SUB_PRODUCT_OF_THE_SAME_SPACE,
-    // (2 × 2)/(2 × 2 × 2) = 4/8 = 1/2.
-    //
-    // ONE SPACE, TWO RULES, AND THE TASK IS THE SECOND HALF OF THAT CLAIM. The
-    // two tasks above are about X and this one is about T, with not one outcome
-    // different between them. So a random variable is a CHOICE made on top of
-    // the space in the way the space was a choice made about the experiment, and
-    // `sample-spaces`' four-outcome space was never a rival space so much as the
-    // table of one particular rule.
-    //
-    // THE NUMERATOR IS A SUB-PRODUCT OF THE DENOMINATOR AND THE EXPRESSION
-    // CANCELS BY ITSELF, which is why this shape was chosen over `c/(u*v*w)` at
-    // c = 4. The answer is a half because one toss was pinned and two were not,
-    // and `(v*w)/(u*v*w)` says that where a bare 4 would have hidden it.
-    //
-    // T'S VALUE AT TTT IS IN THE PROMPT AND IS NOT NEEDED FOR THE ARITHMETIC,
-    // deliberately. It is where `function-concept` earns the `links` entry this
-    // promotion filed: a function is defined everywhere on its domain, TTT has
-    // no head, and the convention has to be chosen before T is a rule — which a
-    // learner should meet while it costs nothing rather than later when a table
-    // fails to total 1.
+    wordProblem: true,
+    prompt: 'You toss a fair coin three times. Let X be how many times the result changes from one toss to the next, so heads, tails, tails gives X = 1. What is P(X = 1)?',
+    given: 'c/(u*v*w)',
+    at: { c: '4', u: '2', v: '2', w: '2' },
+    variables: letters('cuvw'),
     reference: '1/2',
-    at: { u: '2', v: '2', w: '2' },
+    debrief: 'One change: HHT, HTT, TTH and THH. That is 4 of the 8 results, so 1/2.',
   },
   {
     id: 'total-the-whole-table-and-check-it-against-one-1',
-    knowledgePointId:
-      'the-values-partition-the-space-so-the-table-adds-to-one-and-they-are-not-equally-likely',
+    knowledgePointId: 'the-values-partition-the-space-so-the-table-adds-to-one-and-they-are-not-equally-likely',
     kind: 'evaluate',
-    prompt:
-      'Take the preimage of every value of X, the number of heads in three tosses: 0 comes from '
-      + 'TTT alone, 1 from HTT, THT and TTH, 2 from HHT, HTH and THH, and 3 from HHH alone — '
-      + 'sizes 1, 3, 3 and 1. Those four probabilities together are the DISTRIBUTION of X, and '
-      + 'the first thing to do with a distribution is total it. Evaluate (p + q + r + s)/n at '
-      + 'p = 1, q = 3, r = 3, s = 1, n = 8, and say what a total of 9/8 would have told you '
-      + 'about your four preimages.',
-    given: '(p + q + r + s)/n',
-    variables: THE_FOUR_PREIMAGES_AND_THE_SPACE,
-    // (1 + 3 + 3 + 1)/8 = 8/8 = 1.
-    //
-    // THE SUM IS INSIDE THE DIVISION, WHICH IS WHAT SEPARATES THIS FROM
-    // `sample-spaces`' `p + q + r + s` AT THE SAME FOUR NUMBERS. There the
-    // answer is 8 and the claim is that the four counts make up the space; here
-    // the answer is 1 and the claim is that four PROBABILITIES do. The second
-    // does not follow from the first by arithmetic — it follows from X being a
-    // function, which sends each sequence to exactly one value, so the preimages
-    // have nothing in common and leave nothing out.
-    //
-    // AND THAT IS WHY THE PROMPT ASKS WHAT 9/8 WOULD HAVE MEANT. The total is
-    // not a sanity check with a vague failure mode: it is 1 or the four
-    // preimages are not a partition, and the two ways to miss are putting a
-    // sequence in two of them (too much) or in none (too little). A learner who
-    // can say that has understood why the check is worth making every time.
-    //
-    // THE ONLY REFERENCE IN THE CONCEPT THAT IS AN INTEGER, and it is a
-    // probability rather than a count — the probability of the whole space.
-    // tests/concepts-logic.mjs pins it to this expression so that a 1 arriving
-    // from anywhere else here goes red.
-    reference: '1',
-    at: { p: '1', q: '3', r: '3', s: '1', n: '8' },
+    wordProblem: true,
+    prompt: 'A spinner gives 1, 2, 3 or 4 points. The chances of 1, 2 and 3 points are 1/2, 1/4 and 1/8. What is the chance of 4 points?',
+    given: '1 - p - q - r',
+    at: { p: '1/2', q: '1/4', r: '1/8' },
+    variables: letters('pqr'),
+    reference: '1/8',
+    debrief: 'The four chances add to 1: 1 − 1/2 − 1/4 − 1/8 = 1/8.',
   },
   {
     id: 'add-two-entries-with-nothing-to-subtract-1',
-    knowledgePointId:
-      'the-values-partition-the-space-so-the-table-adds-to-one-and-they-are-not-equally-likely',
+    knowledgePointId: 'the-values-partition-the-space-so-the-table-adds-to-one-and-they-are-not-equally-likely',
     kind: 'evaluate',
-    prompt:
-      'Find the probability that the three tosses give exactly one head or exactly two. '
-      + '`sample-spaces` warns that two events in general need P(A) + P(B) - P(A and B), and the '
-      + 'correction is forced rather than conventional. Decide first what "exactly one head AND '
-      + 'exactly two heads" is as a set of sequences, and then evaluate (q + r)/n at q = 3, '
-      + 'r = 3, n = 8 — an expression with no third term, because there is nothing to subtract '
-      + 'rather than something that happens to come out at zero.',
-    given: '(q + r)/n',
-    variables: TWO_ENTRIES_TAKEN_TOGETHER,
-    // (3 + 3)/8 = 6/8 = 3/4.
-    //
-    // THE ABSENT TERM IS THE CONTENT AND THE SHAPE OF THE EXPRESSION CARRIES IT.
-    // X gives each sequence exactly one number, so no sequence has both one head
-    // and two: the overlap event is EMPTY, which is a stronger statement than a
-    // probability of zero and is the reason the third term does not appear at
-    // all. The prompt asks for the set before the arithmetic for that reason —
-    // a learner who answers "no sequences" has the claim, and one who answers
-    // "probability 0" has only the arithmetic.
-    //
-    // THE SAME 3/4 IS REACHED BY `q/n + r/n` IN THE THIRD POINT AND THE TWO
-    // TASKS ARE NOT DUPLICATES. "X is 1 or 2" and "Y is 1" are one subset of the
-    // eight sequences under two descriptions, so the agreement is forced; what
-    // differs is the route, counts-then-divide here and probabilities-then-add
-    // there. tests/concepts-logic.mjs asserts the agreement and the distinctness
-    // of the two givens together, because either alone would be satisfied by the
-    // wrong thing.
-    //
-    // TWO LETTERS RATHER THAN `2*q`, because the two entries are both 3 by the
-    // coin's symmetry and not by anything structural about merging.
-    reference: '3/4',
-    at: { q: '3', r: '3', n: '8' },
+    wordProblem: true,
+    prompt: 'You roll two fair dice and X is the total. What is the chance that X is 11 or more?',
+    given: 'q/n + r/n',
+    at: { q: '2', r: '1', n: '36' },
+    variables: letters('qrn'),
+    reference: '1/12',
+    debrief: 'A total of 11 happens 2 ways and 12 happens 1 way: 3/36 = 1/12.',
   },
   {
     id: 'the-largest-entry-over-the-smallest-1',
-    knowledgePointId:
-      'the-values-partition-the-space-so-the-table-adds-to-one-and-they-are-not-equally-likely',
+    knowledgePointId: 'the-values-partition-the-space-so-the-table-adds-to-one-and-they-are-not-equally-likely',
     kind: 'evaluate',
-    prompt:
-      'The table of X is 1/8, 3/8, 3/8, 1/8 at 0, 1, 2 and 3 heads. Measure how far from '
-      + 'equally likely those four values are by comparing the largest entry with the smallest. '
-      + 'Evaluate (r/n)/(p/n) at r = 3, p = 1, n = 8. Then say two things about your answer: '
-      + 'what it would have to be for the four values to be equally likely, and why it is not '
-      + 'itself a probability.',
+    wordProblem: true,
+    prompt: 'You roll two fair dice and X is the total. How many times more likely is a total of 7 than a total of 12?',
     given: '(r/n)/(p/n)',
-    variables: THE_LARGEST_ENTRY_OVER_THE_SMALLEST,
-    // (3/8)/(1/8) = 3.
-    //
-    // THE SPACE IS WRITTEN TWICE AND CANCELS, WHICH IS THE POINT OF THE SHAPE.
-    // `r/p` gives the same 3 and is a ratio of two COUNTS; this is a ratio of
-    // two PROBABILITIES, and letting the two 8s cancel is the demonstration that
-    // the comparison does not depend on the size of the space. Same device as
-    // `conditional-probability`'s `(k/n)/(m/n)` and for the same reason.
-    //
-    // 3 IS THE ONE REFERENCE IN THIS CONCEPT OUTSIDE [0, 1], and the prompt
-    // makes the learner say why rather than leaving it as a curiosity: a
-    // quotient of probabilities can exceed 1 where no entry in a table ever can,
-    // so the answer is a comparison and not an answer to "how likely". It is the
-    // second such reference in these subjects after the fourth concept's odds
-    // ratio 18, it belongs to the same category, and the count is pinned at one
-    // in tests/concepts-logic.mjs.
-    //
-    // AND IT IS THE EXACT SIZE OF THE ERROR THE SMALL SPACE WAS MAKING. Equally
-    // likely would put this ratio at 1 and the table at 1/4 four times; it is 3,
-    // and 1/8, 3/8, 3/8, 1/8 is what the eight sequences actually say. The
-    // second task of the point below measures the same disagreement as a
-    // difference; this measures it as a ratio.
-    reference: '3',
-    at: { r: '3', p: '1', n: '8' },
+    at: { r: '6', p: '1', n: '36' },
+    variables: letters('rpn'),
+    reference: '6',
+    debrief: '7 happens 6 ways and 12 happens 1 way, so it is 6 times as likely.',
   },
   {
     id: 'merge-two-entries-by-adding-their-probabilities-1',
-    knowledgePointId:
-      'a-new-rule-over-the-same-outcomes-merges-values-and-the-probabilities-of-what-it-merges-add',
+    knowledgePointId: 'a-new-rule-over-the-same-outcomes-merges-values-and-the-probabilities-of-what-it-merges-add',
     kind: 'evaluate',
-    prompt:
-      'Let Y be the margin by which one side beat the other, |heads - tails|. Tails is 3 - X, '
-      + 'so Y = |2X - 3|, which is 3, 1, 1, 3 as X runs 0, 1, 2, 3 — a function of a random '
-      + 'variable is a random variable, and this one is not one-to-one. X = 1 and X = 2 are both '
-      + 'sent to 1, so the sequences behind "Y = 1" are the union of two preimages that share '
-      + 'nothing, and their probabilities add. Work from the table 1/8, 3/8, 3/8, 1/8 and not '
-      + 'from the sequences: evaluate q/n + r/n at q = 3, r = 3, n = 8.',
-    given: 'q/n + r/n',
-    variables: TWO_ENTRIES_MERGED_AS_PROBABILITIES,
-    // 3/8 + 3/8 = 6/8 = 3/4.
-    //
-    // THE ARITHMETIC IS ON PROBABILITIES ALREADY IN HAND AND THAT IS WHAT IS
-    // NEW. Nothing is counted, no sequence is looked at, and the eight sequences
-    // are never revisited — which is what building the table bought. No question
-    // in the three concepts below can ask for this, because below there is no
-    // table to merge entries of.
-    //
-    // THE PROMPT SAYS "NOT FROM THE SEQUENCES" BECAUSE THE WRONG ROUTE GETS THE
-    // RIGHT ANSWER. Y = 1 is six of the eight sequences and 6/8 is 3/4, so a
-    // learner who goes back and counts arrives at the same number having done
-    // the concept below's work. The instruction is the only thing that
-    // distinguishes them, which is a limit of what an `evaluate` can observe and
-    // is said here rather than hidden.
-    //
-    // IT AGREES WITH `(q + r)/n` IN THE POINT ABOVE, NECESSARILY, since "X is 1
-    // or 2" and "Y is 1" are one event under two descriptions. If the two ever
-    // disagreed the merge would not be a merge, so the agreement is asserted.
-    reference: '3/4',
-    at: { q: '3', r: '3', n: '8' },
+    wordProblem: true,
+    prompt: 'X is −2, 0, 2 or 3, with chances 1/5, 1/10, 2/5 and 3/10. What is the chance that X squared is 4?',
+    given: 'p + q',
+    at: { p: '1/5', q: '2/5' },
+    variables: letters('pq'),
+    reference: '3/5',
+    debrief: 'Both −2 and 2 have a square of 4: 1/5 + 2/5 = 3/5.',
   },
   {
     id: 'merge-the-other-pair-on-their-counts-1',
-    knowledgePointId:
-      'a-new-rule-over-the-same-outcomes-merges-values-and-the-probabilities-of-what-it-merges-add',
+    knowledgePointId: 'a-new-rule-over-the-same-outcomes-merges-values-and-the-probabilities-of-what-it-merges-add',
     kind: 'evaluate',
-    prompt:
-      'The margin Y takes only two values, and the other one is 3: X = 0 and X = 3 are both sent '
-      + 'to it, which is TTT and HHH — two of the eight sequences of three coin tosses. Get '
-      + 'P(Y = 3) the other way round from the task before — '
-      + 'add the two preimage SIZES and divide once, rather than dividing twice and adding. '
-      + 'Evaluate (p + s)/n at p = 1, s = 1, n = 8. Then check the table of Y against 1, and say '
-      + 'whether merging values could ever have broken that total.',
-    given: '(p + s)/n',
-    variables: THE_TWO_END_ENTRIES_MERGED_ON_COUNTS,
-    // (1 + 1)/8 = 2/8 = 1/4, and 3/4 + 1/4 = 1.
-    //
-    // THE OTHER ROUTE, ON PURPOSE, so that the point shows both and says they
-    // must agree. Dividing a sum by 8 and summing the quotients are the same
-    // operation — one line of `fraction-arithmetic` — which is why no learner
-    // has to be told that merging is safe and why the two tasks of this point
-    // are not a repetition.
-    //
-    // THE TOTAL QUESTION IN THE PROMPT HAS A STRUCTURAL ANSWER AND NOT AN
-    // ARITHMETIC ONE. 3/4 + 1/4 = 1, and it could not have come out otherwise:
-    // every sequence still goes to exactly one value of Y, so the preimages of Y
-    // are a COARSER partition of the same eight sequences, and a coarser
-    // partition is still a partition. That is the contrast the ninth task is
-    // for — merging keeps every outcome, conditioning does not.
-    //
-    // DIFFERENT LETTERS FROM THE TASK ABOVE, `p` and `s` for the two ENDS of the
-    // table against `q` and `r` for the two MIDDLES. A shared list would let a
-    // substitution claim the ends and the middles were the same two numbers,
-    // which is the one thing the table says they are not.
-    reference: '1/4',
-    at: { p: '1', s: '1', n: '8' },
+    wordProblem: true,
+    prompt: 'You roll a fair die. You win £5 for a 6, £2 for a 4 or a 5, and nothing for anything else. What is the chance that you win something?',
+    given: 'p/n + q/n',
+    at: { p: '1', q: '2', n: '6' },
+    variables: letters('pqn'),
+    reference: '1/2',
+    debrief: '£5 has chance 1/6 and £2 has chance 2/6. Together 3/6 = 1/2.',
   },
   {
     id: 'rebuild-the-table-by-ruling-an-outcome-out-1',
-    knowledgePointId:
-      'a-new-rule-over-the-same-outcomes-merges-values-and-the-probabilities-of-what-it-merges-add',
+    knowledgePointId: 'a-new-rule-over-the-same-outcomes-merges-values-and-the-probabilities-of-what-it-merges-add',
     kind: 'evaluate',
-    prompt:
-      'Now rebuild the table the other way, by ruling an outcome out instead of merging values. '
-      + 'Given that at least one head came up, TTT is gone and seven sequences remain, so the '
-      + 'condition has probability 1 - 1/8 = 7/8 and `conditional-probability` replaces the '
-      + 'space with it. Evaluate (r/n)/(1 - p/n) at r = 3, p = 1, n = 8 to get '
-      + 'P(X = 2 given at least one head). Then note that the three surviving entries are 3/7, '
-      + '3/7 and 1/7 while their numerators 3/8, 3/8 and 1/8 add to 7/8, and say what the '
-      + 'division was for and why the merging in the two tasks before needed nothing like it.',
+    wordProblem: true,
+    prompt: 'You toss a fair coin three times and someone tells you there was at least one head. What is the chance that all three were heads?',
     given: '(r/n)/(1 - p/n)',
-    variables: AN_ENTRY_OVER_A_COMPLEMENT,
-    // (3/8)/(1 − 1/8) = (3/8)/(7/8) = 3/7.
-    //
-    // THE LAST TASK OF THE CONCEPT AND THE ONLY ONE THAT CONDITIONS ANYTHING,
-    // which is also why `random-variables` declares no credit edge to
-    // `conditional-probability`: one of nine tasks is not two of three points.
-    // What the gate does buy is this contrast, and the contrast is the point's
-    // answer rather than an extension of it.
-    //
-    // THE DENOMINATOR IS A COMPLEMENT RATHER THAN A SUPPLIED TOTAL, and it is
-    // the first complement in these subjects to be divided BY. `sample-spaces`
-    // asks `1 - c/n` at the same two numbers and answers 7/8 on its own; here
-    // that 7/8 sits underneath an entry, so the complement rule is used as a
-    // step. Giving the total away as `p/q` — the shape `bayes-theorem` uses —
-    // would have removed the only part a learner has to construct.
-    //
-    // THE PROMPT ASKS WHAT THE DIVISION WAS FOR BECAUSE THAT IS THE WHOLE
-    // DISTINCTION. 3/7 + 3/7 + 1/7 = 1 only because of it; the numerators add
-    // to 7/8, not to 1. Merging keeps the total for free because nothing left
-    // the space, and conditioning discards TTT and has to renormalise by the
-    // probability of what it kept. Both rebuild a distribution and that single
-    // fact decides which needs a division.
-    //
-    // IT CANNOT VANISH, CHECKED ON THE TASK. `1 - p/n` is zero exactly when
-    // p = n, and here p = 1 and n = 8. No `domainConditions`, because the
-    // expression is fine and only a substitution could break it — and what it
-    // would break is not arithmetic: conditioning on an event of probability 0
-    // is undefined because there is no space left to replace the old one with.
-    reference: '3/7',
-    at: { r: '3', p: '1', n: '8' },
+    at: { r: '1', p: '1', n: '8' },
+    variables: letters('rpn'),
+    reference: '1/7',
+    debrief: 'No heads at all is ruled out, which leaves 7 of the 8 results, and one of them is HHH: 1/7.',
   },
-  //
-  // ── expectation ─────────────────────────────────────────────────────────
-  //
-  // Nine `evaluate` tasks, three per point, on the same eight sequences the
-  // concept below is set on. The shapes:
-  //
-  //     (0*p + 1*q + 2*r + 3*s)/n      the weighted total, for X
-  //     (0*p + 1*q + 2*r + 3*s)/n      the same expression, for T
-  //     (0 + 1 + 2 + 3)/m - …          the plain average's overshoot on T
-  //     a*((0*p + 1*q + 2*r + 3*s)/n) + b   the linear rule pushed through
-  //     (1*p + 3*q + 5*r + 7*s)/n      the same rule the long way, rebuilt
-  //     (1*(q + r) + 3*(p + s))/n      a merged table, where the push-through fails
-  //     (g + h)/n                      two totals over one space, added
-  //     (0*p + 2*q + 3*r + 4*s)/n      the sum rule's own table
-  //     k/n - (g/n)*(h/n)              the product, which is NOT free
-  //
-  // THE FIRST TWO ARE ONE EXPRESSION AT TWO SUBSTITUTIONS AND THAT IS THE
-  // CONCEPT'S CENTRAL CLAIM, not a repetition. The values 0, 1, 2, 3 are
-  // LITERALS in the expression, so the two tasks differ in nothing a learner can
-  // see except the four preimage sizes — and they answer 3/2 and 11/8. X and T
-  // take the same four values on the same eight sequences, so any method reading
-  // only the value list must give them the same answer, and these two tasks are
-  // the proof that no such method is right. The shared-expression pattern exists
-  // in `plane-geometry` as "the same expression at two inputs, where agreeing is
-  // what makes them a pair"; this is the first place where DISAGREEING is.
-  //
-  // SEVEN OF THE NINE REFERENCES LEAVE [0, 1], WHICH IS A NEW CATEGORY RATHER
-  // THAN A DRIFT. Every reference in the five concepts below is a probability
-  // except two — `bayes-theorem`'s odds ratio 18 and `random-variables`' ratio 3
-  // — and each is pinned at exactly one so the exception cannot spread. Here the
-  // interval is simply not the right one: an expectation is in the UNITS OF THE
-  // VARIABLE, and a count of heads has no reason to be at most 1. The two that
-  // stay inside are the two gaps, 1/8 and 1/16, which are differences of
-  // quantities rather than quantities. So the assertion in
-  // tests/concepts-logic.mjs is inverted for this concept — seven outside and
-  // two in, named — which is the honest form of a rule that was never about [0,
-  // 1] but about not claiming to be a probability.
-  //
-  // NO `state` TASK, and the refusal is sharper here than in the concept below.
-  // "Say why the shortcut fails on the modulus" is the most valuable question
-  // this concept raises and `TaskKind` declares `state` unverifiable, so asking
-  // it would produce a chain that cannot become evidence. The argument is
-  // carried in the worked examples and in the prompts, where telling is honest,
-  // and what gets graded is the two numbers the argument is about: E[Y] = 3/2
-  // against the 0 the prompt hands over.
-  //
-  // NO `counterexample` EITHER, WHICH IS THE ONE WORTH EXPLAINING. `TaskKind`
-  // calls it "machine-rulable when the claim is an identity", and
-  // E[g(X)] = g(E[X]) IS an identity, so "produce a g breaking it" looks
-  // askable. It is not askable HERE: ruling it needs a distribution and a
-  // function as inputs, and `PracticeTask` carries one expression, one
-  // substitution and one reference. The kind would have to take a table. Said
-  // out loud because this is the first concept in these subjects where the
-  // refusal is about the task SCHEMA rather than about the kind being
-  // unverifiable, and the two look identical from the coverage line.
-  //
-  // NO `transform_to_form`, NO `justify`, and no `domainConditions` on any of
-  // the nine, for the reasons ontology-chance.ts gives five times already. The
-  // one thing to check was the product task's denominators: `(g/n)*(h/n)` is
-  // zero-divided only if n is, and n is the size of a sample space.
   {
     id: 'total-the-table-weighted-by-its-own-values-1',
-    knowledgePointId:
-      'the-expectation-weights-each-value-by-its-probability-so-two-rules-sharing-a-value-list-differ',
+    knowledgePointId: 'the-expectation-weights-each-value-by-its-probability-so-two-rules-sharing-a-value-list-differ',
     kind: 'evaluate',
-    prompt:
-      'A fair coin is tossed three times, so the sample space is the eight equally likely '
-      + 'sequences, and X is the number of heads. `random-variables` built its table by '
-      + 'collecting preimages of sizes 1, 3, 3 and 1 at the values 0, 1, 2, 3. Collapse that '
-      + 'table to one number: multiply each value by its own probability and total the lot. '
-      + 'Evaluate (0*p + 1*q + 2*r + 3*s)/n at p = 1, q = 3, r = 3, s = 1, n = 8, where the '
-      + 'literals 0, 1, 2, 3 are the values X takes and p, q, r, s are the preimage sizes behind '
-      + 'them.',
-    given: '(0*p + 1*q + 2*r + 3*s)/n',
-    variables: A_TABLE_AND_THE_SPACE_IT_CAME_FROM,
-    // (0 × 1 + 1 × 3 + 2 × 3 + 3 × 1)/8 = (0 + 3 + 6 + 3)/8 = 12/8 = 3/2.
-    //
-    // THE SAME FIVE NUMBERS AS `(p + q + r + s)/n` IN THE CONCEPT BELOW, AND THE
-    // WEIGHTS ARE THE WHOLE DIFFERENCE. That task answers 1 and is the statement
-    // that the values of a function partition the space; this one answers 3/2
-    // and is the statement that the table has a centre. One division in each,
-    // five identical inputs, and the only change is a coefficient per term — so
-    // a reader can see that expectation adds nothing to the table except an
-    // arithmetic on it.
-    //
-    // THE ZERO TERM IS WRITTEN OUT AND IT MATTERS. `(q + 2*r + 3*s)/n` gives the
-    // same 12/8 and would be the shorter expression, and it would also lose the
-    // thing `sigma-notation`'s first point is for: there are FOUR values and
-    // therefore four terms, upper minus lower plus one, and X = 0 is a value X
-    // takes rather than a row that is not there. Dropping it is the commonest
-    // arithmetic slip available on this table, and an expression that drops it
-    // teaches the slip.
-    //
-    // THE REFERENCE IS OUTSIDE [0, 1] AND IS NOT A RATIO OF PROBABILITIES,
-    // which is the first of its kind in these subjects. 18 and 3 are both
-    // quotients of two probabilities and so are dimensionless; 3/2 is in HEADS.
-    // That is the whole reason the concept opens by saying what kind of number
-    // came out.
-    reference: '3/2',
-    at: { p: '1', q: '3', r: '3', s: '1', n: '8' },
+    wordProblem: true,
+    prompt: 'A die has the faces 1, 1, 1, 2, 2 and 6. What is the expected value of one roll?',
+    given: '(a*1 + b*2 + c*6)/n',
+    at: { a: '3', b: '2', c: '1', n: '6' },
+    variables: letters('abcn'),
+    reference: '13/6',
+    debrief: '1 × 3/6 + 2 × 2/6 + 6 × 1/6 = 13/6, a little over 2. If you got 3, you averaged 1, 2 and 6 as if they were equally likely.',
   },
   {
     id: 'total-the-same-shape-for-a-second-rule-1',
-    knowledgePointId:
-      'the-expectation-weights-each-value-by-its-probability-so-two-rules-sharing-a-value-list-differ',
+    knowledgePointId: 'the-expectation-weights-each-value-by-its-probability-so-two-rules-sharing-a-value-list-differ',
     kind: 'evaluate',
-    prompt:
-      'Keep the same eight sequences and take the other rule `random-variables` put on them: T '
-      + 'is the toss on which the first head appears, with T = 0 at TTT, since a rule has to '
-      + 'give every outcome a value or it is not a function on this space. Its preimages are TTT '
-      + 'alone; the four sequences beginning with H; THH and THT; and TTH alone — so its table is '
-      + '1, 4, 2, 1 over 8 at the values 0, 1, 2, 3. T takes the SAME four values as X. Evaluate '
-      + 'the SAME expression (0*p + 1*q + 2*r + 3*s)/n at p = 1, q = 4, r = 2, s = 1, n = 8, and '
-      + 'compare your answer with the task before.',
+    wordProblem: true,
+    prompt: 'A shop sells 0, 1, 2 or 3 bikes in a day, with chances 1/10, 4/10, 3/10 and 2/10. How many bikes does it sell in a day, on average?',
     given: '(0*p + 1*q + 2*r + 3*s)/n',
-    variables: A_TABLE_AND_THE_SPACE_IT_CAME_FROM,
-    // (0 × 1 + 1 × 4 + 2 × 2 + 3 × 1)/8 = (0 + 4 + 4 + 3)/8 = 11/8.
-    //
-    // ONE EXPRESSION, TWO SUBSTITUTIONS, TWO ANSWERS — AND THE DISAGREEMENT IS
-    // THE TEACHING. Every other shared-expression pair in these subjects is a
-    // pair because the two AGREE: the rhombus area twice, the two routes to
-    // P(Y = 1), the three forms of one theorem. This is the first pair that
-    // exists because the answers differ, and what the difference establishes is
-    // a negative — the expectation is not a function of the value list, because
-    // here is one list with two expectations.
-    //
-    // THE VALUES BEING LITERALS IS WHAT MAKES THAT READABLE. 0, 1, 2 and 3 are
-    // in the expression and not in `at`, so the two tasks are character-for-
-    // character the same question and differ only in four preimage sizes. Had
-    // the values been letters, the two substitutions would have differed in nine
-    // places and a reader would have no reason to think the value lists were
-    // the same at all.
-    //
-    // AND IT IS A REAL SECOND VARIABLE RATHER THAN A FUNCTION OF THE FIRST,
-    // which the third point needs and which nothing in the concept below
-    // supplies. Y there is |2X - 3| and so carries no information X does not;
-    // T is chosen on the space independently, and the ninth task multiplies the
-    // two together.
-    reference: '11/8',
-    at: { p: '1', q: '4', r: '2', s: '1', n: '8' },
+    at: { p: '1', q: '4', r: '3', s: '2', n: '10' },
+    variables: letters('pqrsn'),
+    reference: '8/5',
+    debrief: '0 + 4/10 + 6/10 + 6/10 = 16/10 = 8/5, or 1.6 bikes a day.',
   },
   {
     id: 'measure-what-ignoring-the-weights-costs-1',
-    knowledgePointId:
-      'the-expectation-weights-each-value-by-its-probability-so-two-rules-sharing-a-value-list-differ',
+    knowledgePointId: 'the-expectation-weights-each-value-by-its-probability-so-two-rules-sharing-a-value-list-differ',
     kind: 'evaluate',
-    prompt:
-      'A learner who ignores the table and averages the four values gets (0 + 1 + 2 + 3)/4 = '
-      + '3/2, which is the right answer for X — by a route that is wrong, since X\'s table is '
-      + 'symmetric and the pull towards the middle cancels. On T it is simply wrong: T has the '
-      + 'same four values and the table 1, 4, 2, 1 over 8, so the weighted answer is 11/8. Find '
-      + 'how far the plain average overshoots. Evaluate '
-      + '(0 + 1 + 2 + 3)/m - (0*p + 1*q + 2*r + 3*s)/n at m = 4, p = 1, q = 4, r = 2, s = 1, '
-      + 'n = 8.',
-    given: '(0 + 1 + 2 + 3)/m - (0*p + 1*q + 2*r + 3*s)/n',
-    variables: A_PLAIN_AVERAGE_AGAINST_THE_WEIGHTED_ONE,
-    // 6/4 − 11/8 = 12/8 − 11/8 = 1/8.
-    //
-    // THE REFERENCE IS A GAP AND NOT A WRONG ANSWER, which is the same shape and
-    // the same defence as `c/(u*v*w) - 1/m` in the concept below: how far apart
-    // two computations are is a true fact, the prompt settles which one is
-    // licensed before asking, and a learner who produces 1/8 has had to do both.
-    // "Which route is right" would be a `state` task and unrulable.
-    //
-    // ASKED ON T BECAUSE ON X IT WOULD BE ZERO, which is the one decision in
-    // this task. The same expression at X's substitution is a true statement
-    // with reference 0, and it would teach that the weights do not matter — the
-    // exact error the point exists to close. The table that makes the two routes
-    // agree is the one the concept is introduced on, so the gap has to be asked
-    // somewhere else or not at all.
-    //
-    // 1/8 IS ALSO THE GAP IN THE CONCEPT BELOW AND THAT IS A COINCIDENCE. There
-    // it is 3/8 − 1/4, the distance between two SPACES; here it is the distance
-    // between two METHODS on one table. Said because three tosses of a fair coin
-    // put a great many of these quantities at an eighth, and the resemblance is
-    // the kind of thing a reader supplies a reason for.
-    reference: '1/8',
-    at: { m: '4', p: '1', q: '4', r: '2', s: '1', n: '8' },
+    wordProblem: true,
+    prompt: 'A raffle ticket costs £1. Of the 200 tickets, one wins £50 and two win £20 each. How many pounds do you lose per ticket, on average?',
+    given: 'c - (a*1 + b*2)/n',
+    at: { c: '1', a: '50', b: '20', n: '200' },
+    variables: letters('cabn'),
+    reference: '11/20',
+    debrief: 'The average win is (50 + 20 + 20) / 200 = 9/20, or 45p. You pay £1, so you lose 11/20 of a pound, or 55p.',
   },
   {
     id: 'push-a-linear-rule-through-the-expectation-1',
-    knowledgePointId:
-      'a-linear-rule-can-be-pushed-through-the-expectation-and-the-total-of-one-is-what-licenses-it',
+    knowledgePointId: 'a-linear-rule-can-be-pushed-through-the-expectation-and-the-total-of-one-is-what-licenses-it',
     kind: 'evaluate',
-    prompt:
-      'Same three tosses, same X with preimages 1, 3, 3, 1 over 8 at the values 0, 1, 2, 3. Let '
-      + 'W = 2X + 1. The rule E[aX + b] = aE[X] + b says you can reach E[W] without rebuilding '
-      + 'W\'s table at all: total X\'s table once, then multiply by a and add b. Evaluate '
-      + 'a*((0*p + 1*q + 2*r + 3*s)/n) + b at a = 2, b = 1, p = 1, q = 3, r = 3, s = 1, n = 8, '
-      + 'and note how many of W\'s own probabilities you used.',
-    given: 'a*((0*p + 1*q + 2*r + 3*s)/n) + b',
-    variables: A_LINEAR_RULE_OUTSIDE_A_WHOLE_TABLE,
-    // 2 × (12/8) + 1 = 3 + 1 = 4.
-    //
-    // THE TABLE IS INSIDE THE BRACKETS AND THE RULE IS OUTSIDE THEM, which is
-    // the whole content of the expression. `a*e + b` at e = 3/2 gives the same 4
-    // and asserts nothing: what the theorem says is that a and b reach the
-    // answer without reaching the four probabilities, and only a shape with the
-    // table nested inside shows what was skipped. The nesting is also why this
-    // task and the one after it have different expressions for the same number.
-    //
-    // `a` AND `b` ARE LETTERS WHERE THE VALUES ARE LITERALS, which is the
-    // reverse of the first three tasks and is deliberate. 0, 1, 2, 3 are fixed
-    // by the experiment — X counts heads — while a and b are what makes a rule
-    // LINEAR and are the two things the theorem is quantified over. A learner
-    // substituting them is instantiating a rule rather than evaluating a
-    // number.
-    //
-    // THE REFERENCE IS A WHOLE NUMBER AND THAT IS WORTH ONE LINE. 4 is the only
-    // integer reference in this concept, and it is an expectation rather than a
-    // count — W takes 1, 3, 5, 7 and averages to exactly 4, which is again not a
-    // value W takes. An integer here is not the bare count the three concepts
-    // below each assert they have none of.
-    reference: '4',
-    at: { a: '2', b: '1', p: '1', q: '3', r: '3', s: '1', n: '8' },
+    wordProblem: true,
+    prompt: 'A plumber charges £40 plus £30 an hour. A job takes 5/2 hours on average. What is the average charge, in pounds?',
+    given: 'b + a*m',
+    at: { b: '40', a: '30', m: '5/2' },
+    variables: letters('bam'),
+    reference: '115',
+    debrief: '40 + 30 × 5/2 = 40 + 75 = 115.',
   },
   {
     id: 'rebuild-the-relabelled-table-and-total-it-1',
-    knowledgePointId:
-      'a-linear-rule-can-be-pushed-through-the-expectation-and-the-total-of-one-is-what-licenses-it',
+    knowledgePointId: 'a-linear-rule-can-be-pushed-through-the-expectation-and-the-total-of-one-is-what-licenses-it',
     kind: 'evaluate',
-    prompt:
-      'Now do the same thing the long way, so that the shortcut is checked rather than trusted. '
-      + 'W = 2X + 1 is one-to-one, so nothing merges: W takes 1, 3, 5, 7 where X took 0, 1, 2, 3 '
-      + 'and carries the same preimages 1, 3, 3, 1 over 8 — the relabelling case '
-      + '`random-variables` said has no arithmetic in it. Total W\'s own table: evaluate '
-      + '(1*p + 3*q + 5*r + 7*s)/n at p = 1, q = 3, r = 3, s = 1, n = 8.',
-    given: '(1*p + 3*q + 5*r + 7*s)/n',
-    variables: A_TABLE_AND_THE_SPACE_IT_CAME_FROM,
-    // (1 × 1 + 3 × 3 + 5 × 3 + 7 × 1)/8 = (1 + 9 + 15 + 7)/8 = 32/8 = 4.
-    //
-    // IT AGREES WITH THE TASK BEFORE AND THE AGREEMENT IS WHAT MAKES THE RULE A
-    // THEOREM. Two expressions, one answer: a*(table) + b and the relabelled
-    // table totalled in full. This is the subject's established
-    // two-routes-agreeing shape — `(q + r)/n` against `q/n + r/n` in the concept
-    // below — used here on a claim rather than on a set, and if they disagreed
-    // the shortcut would be false rather than the merge not being a merge.
-    //
-    // THE SAME FOUR PREIMAGE SIZES AS X, UNCHANGED, which is the structural fact
-    // the one-to-one case contributes. The substitution is identical to the
-    // first task's and only the four literal values have moved, 0, 1, 2, 3 to 1,
-    // 3, 5, 7 — so a reader can see that a linear rule relocates the values and
-    // leaves the probabilities exactly where they were. That is also why this
-    // task cannot stand in for a merge: nothing was added.
-    //
-    // 32/8 RATHER THAN 4 IS WHAT A LEARNER WILL WRITE, and either is correct.
-    // The reference is 4 and `ruleEvaluate` settles equivalence, so the eighths
-    // are not required — worth noting because the denominator 8 surviving in the
-    // intermediate arithmetic is the sign the table was totalled rather than the
-    // shortcut re-run.
-    reference: '4',
-    at: { p: '1', q: '3', r: '3', s: '1', n: '8' },
+    wordProblem: true,
+    prompt: 'X is 1, 2 or 4, with chances 1/2, 1/4 and 1/4. What is the expected value of 3X − 1?',
+    given: 'a*(1*p + 2*q + 4*r)/n - b',
+    at: { a: '3', p: '2', q: '1', r: '1', n: '4', b: '1' },
+    variables: letters('apqrnb'),
+    reference: '5',
+    debrief: 'E[X] = 1/2 + 1/2 + 1 = 2, so 3 × 2 − 1 = 5. The new values 2, 5 and 11 average to 5 as well.',
   },
   {
     id: 'total-a-merged-table-where-the-shortcut-fails-1',
-    knowledgePointId:
-      'a-linear-rule-can-be-pushed-through-the-expectation-and-the-total-of-one-is-what-licenses-it',
+    knowledgePointId: 'a-linear-rule-can-be-pushed-through-the-expectation-and-the-total-of-one-is-what-licenses-it',
     kind: 'evaluate',
-    prompt:
-      'Now a rule that is NOT of the form aX + b. Let Y = |2X - 3| be the margin between heads '
-      + 'and tails, which is 3, 1, 1, 3 as X runs 0 to 3 — so Y takes 1 and 3 only, and merges '
-      + 'the two middle preimages under 1 and the two end ones under 3. Pushing the expectation '
-      + 'through anyway gives |2(3/2) - 3| = 0, which is not even a value Y takes. Do it '
-      + 'honestly: evaluate (1*(q + r) + 3*(p + s))/n at p = 1, q = 3, r = 3, s = 1, n = 8, '
-      + 'where the bracketed sums are the merged preimages and 1 and 3 are the values of Y.',
-    given: '(1*(q + r) + 3*(p + s))/n',
-    variables: A_TABLE_AND_THE_SPACE_IT_CAME_FROM,
-    // (1 × (3 + 3) + 3 × (1 + 1))/8 = (6 + 6)/8 = 12/8 = 3/2.
-    //
-    // THE MERGE IS IN THE BRACKETS, WHICH IS WHAT DISTINGUISHES THIS FROM THE
-    // TASK ABOVE. There a one-to-one rule moved four values and left four
-    // probabilities; here a two-to-one rule leaves two, and the expression
-    // groups `q + r` and `p + s` to say which preimages were unioned — exactly
-    // the pairing `random-variables`' third point computes as 3/4 and 1/4.
-    // Writing Y's table as two bare letters would have hidden the fact that
-    // these are X's four numbers rearranged.
-    //
-    // THE REFERENCE EQUALS THE FIRST TASK'S AND THAT IS A COINCIDENCE WORTH
-    // NAMING, because it is the one place in this concept where a repeated
-    // answer is not an agreement. E[X] = 3/2 and E[Y] = 3/2, on a fair coin,
-    // for no reason the material uses — X and Y are different rules with
-    // different tables and different units of nothing in common. The prompt
-    // deliberately quotes the shortcut's 0 rather than E[X]'s 3/2 so that a
-    // learner is not invited to read the equality as the point.
-    //
-    // THE ILLEGAL ANSWER IS IN THE PROMPT AND IS NOT THE REFERENCE, for the
-    // reason the gap task gives: a wrong number is never a reference here. What
-    // makes handing it over safe is that it refutes itself — Y is 1 or 3 on
-    // every sequence, so 0 is outside the range of the quantity being averaged,
-    // and a learner can see the shortcut has failed before computing 3/2.
-    reference: '3/2',
-    at: { p: '1', q: '3', r: '3', s: '1', n: '8' },
+    wordProblem: true,
+    prompt: 'X is −1, 0 or 3, with chances 1/2, 1/4 and 1/4. What is the expected value of X squared?',
+    given: '(1*p + 0*q + 9*r)/n',
+    at: { p: '2', q: '1', r: '1', n: '4' },
+    variables: letters('pqrn'),
+    reference: '11/4',
+    debrief: 'The squares are 1, 0 and 9: 1/2 + 0 + 9/4 = 11/4. If you got 1/16, you squared the average of X, which is 1/4.',
   },
   {
     id: 'add-two-totals-over-one-space-1',
-    knowledgePointId:
-      'expectation-adds-across-two-rules-on-one-space-whether-or-not-they-are-independent',
+    knowledgePointId: 'expectation-adds-across-two-rules-on-one-space-whether-or-not-they-are-independent',
     kind: 'evaluate',
-    prompt:
-      'Put the two rules side by side on the same eight sequences: X the heads-count and T the '
-      + 'toss the first head falls on. Across the eight sequences X totals 12 and T totals 11 — '
-      + 'which is where E[X] = 12/8 and E[T] = 11/8 came from. Now S = X + T, and totalling '
-      + 'X + T over the eight sequences adds the same numbers in a different order, so its total '
-      + 'is 12 + 11 before anything is divided. Evaluate (g + h)/n at g = 12, h = 11, n = 8, and '
-      + 'note that this predicts E[S] without S having been worked out on a single sequence.',
-    given: '(g + h)/n',
-    variables: TWO_TOTALS_OVER_ONE_SPACE,
-    // (12 + 11)/8 = 23/8.
-    //
-    // THE TOTALS ARRIVE AS COUNTS AND THE DIVISION HAPPENS ONCE, which is the
-    // argument rather than a tidier arrangement of it. Two nested weighted sums
-    // would give the same 23/8 and would hide the reason: expectations add
-    // because a sum over the eight sequences can be reordered, so 23 = 12 + 11
-    // holds before any probability is involved, and dividing one total by 8 is
-    // the same as dividing two and adding.
-    //
-    // NOTHING IN THE EXPRESSION COULD CARRY AN INDEPENDENCE CONDITION, and that
-    // is the honest shape for a fact that does not need one. X and T are
-    // dependent — the next point's prompt runs the product test and gets 0
-    // against 1/16 — and `(g + h)/n` is indifferent to it. A shape with the two
-    // tables in it would at least have had somewhere for a condition to go.
-    //
-    // IT IS THE FIRST TASK IN THESE SUBJECTS WITH TWO VARIABLES SIDE BY SIDE
-    // rather than one rule or a function of one. `random-variables` has Y built
-    // FROM X, which carries no information X does not; here T is a second choice
-    // on the space, which is why no table above could have stated this and why
-    // the concept needed a second rule at all.
-    reference: '23/8',
-    at: { g: '12', h: '11', n: '8' },
+    wordProblem: true,
+    prompt: 'A café sells 12 coffees and 5 cakes an hour, on average. A coffee is £3 and a cake is £4. How many pounds does it take in an hour, on average?',
+    given: 'a*b + c*d',
+    at: { a: '12', b: '3', c: '5', d: '4' },
+    variables: letters('abcd'),
+    reference: '56',
+    debrief: '12 × 3 + 5 × 4 = 36 + 20 = 56. It does not matter whether people who buy coffee are more likely to buy cake.',
   },
   {
     id: 'total-the-sum-rules-own-table-1',
-    knowledgePointId:
-      'expectation-adds-across-two-rules-on-one-space-whether-or-not-they-are-independent',
+    knowledgePointId: 'expectation-adds-across-two-rules-on-one-space-whether-or-not-they-are-independent',
     kind: 'evaluate',
-    prompt:
-      'Check that prediction against S\'s own table. Working X + T out sequence by sequence gives '
-      + '4, 3, 3, 2, 4, 3, 4, 0 across HHH, HHT, HTH, HTT, THH, THT, TTH, TTT — so S takes 0 '
-      + 'once, 2 once, 3 three times and 4 three times, and never takes 1 at all. Total it: '
-      + 'evaluate (0*p + 2*q + 3*r + 4*s)/n at p = 1, q = 1, r = 3, s = 3, n = 8, where the '
-      + 'literals are the values S takes and p, q, r, s are the preimages behind them.',
-    given: '(0*p + 2*q + 3*r + 4*s)/n',
-    variables: A_TABLE_AND_THE_SPACE_IT_CAME_FROM,
-    // (0 × 1 + 2 × 1 + 3 × 3 + 4 × 3)/8 = (0 + 2 + 9 + 12)/8 = 23/8.
-    //
-    // IT MEETS THE TASK BEFORE, WHICH IS THE WHOLE OF WHY BOTH ARE ASKED. The
-    // prediction came from two totals and three letters; this comes from four
-    // preimages collected off the eight sequences. Two routes, one answer, and
-    // the agreement is what turns additivity from an assertion into something a
-    // learner has checked — the same discipline as the two routes to P(Y = 1) in
-    // the concept below.
-    //
-    // THE VALUE LITERALS ARE 0, 2, 3, 4 AND THE GAP IS VISIBLE IN THE
-    // EXPRESSION. S skips 1 entirely, which the shape says without a word of
-    // prose: a weighted total over four values that are not consecutive. S = 1
-    // would need no heads with a first head on toss one, or one head with no
-    // head anywhere, and both are empty. Worth having in the expression because
-    // every other table in these subjects runs over consecutive values and a
-    // reader would otherwise assume it is forced.
-    //
-    // THE FOUR PREIMAGES ARE 1, 1, 3, 3 AND NOT A PERMUTATION OF X'S 1, 3, 3, 1,
-    // which is checked rather than eyeballed: they add to 8 as any partition of
-    // this space must, but the sum rule's table is genuinely its own and is not
-    // X's reordered. tests/concepts-logic.mjs derives it from the eight
-    // sequences rather than reading it off this comment.
-    reference: '23/8',
-    at: { p: '1', q: '1', r: '3', s: '3', n: '8' },
+    wordProblem: true,
+    prompt: 'You are dealt 5 cards from a full pack of 52. On average, how many of them are hearts?',
+    given: 'n*(a/b)',
+    at: { n: '5', a: '13', b: '52' },
+    variables: letters('nab'),
+    reference: '5/4',
+    debrief: 'Each card is a heart with chance 1/4, and there are 5 cards: 5 × 1/4 = 5/4. The cards affect each other, but adding averages still works.',
   },
   {
     id: 'compare-the-product-total-with-the-product-of-totals-1',
-    knowledgePointId:
-      'expectation-adds-across-two-rules-on-one-space-whether-or-not-they-are-independent',
+    knowledgePointId: 'expectation-adds-across-two-rules-on-one-space-whether-or-not-they-are-independent',
     kind: 'evaluate',
-    prompt:
-      'Adding turned out to be free, so ask whether multiplying is. Across the eight sequences '
-      + 'XT is 3, 2, 2, 1, 4, 2, 3, 0, which totals 17, so E[XT] = 17/8. Against that, '
-      + 'E[X]E[T] = (12/8)(11/8). Find the difference, and remember that X and T are NOT '
-      + 'independent: P(X = 0) = 1/8 and P(T = 1) = 1/2 multiply to 1/16 while '
-      + 'P(X = 0 and T = 1) = 0, since a sequence with no heads cannot have its first head on '
-      + 'toss one. Evaluate k/n - (g/n)*(h/n) at k = 17, g = 12, h = 11, n = 8.',
-    given: 'k/n - (g/n)*(h/n)',
-    variables: A_PRODUCT_TOTAL_AGAINST_A_PRODUCT_OF_TOTALS,
-    // 17/8 − (12/8)(11/8) = 17/8 − 132/64 = 34/16 − 33/16 = 1/16.
-    //
-    // `g`, `h` AND `n` MEAN WHAT THEY MEAN IN THE TASK TWO ABOVE, deliberately,
-    // because the pair of tasks IS the comparison. Additivity is `(g + h)/n` and
-    // comes out exactly; the multiplicative version is this and does not. Giving
-    // this task its own letters would have made two unrelated-looking questions
-    // out of one fact, and the fact is the asymmetry.
-    //
-    // THE SIZE OF THE MISS IS WHY THE TASK IS WORTH SETTING. 34/16 against
-    // 33/16: an eyeballed or rounded comparison of 2.125 and 2.0625 passes, so a
-    // learner who has computed 1/16 knows the identity is false in a way that
-    // looking at two decimals cannot establish. A blow-up would have taught
-    // less.
-    //
-    // IT IS A COVARIANCE AND THIS CONCEPT'S MATERIAL STILL DOES NOT SAY SO.
-    // E[XY] − E[X]E[Y] is exactly the quantity `variance-and-covariance` is
-    // about, and that was a node of `probability` when this task was written:
-    // naming the number here would have promised an account of what it MEANS,
-    // and this concept has independence as a product test and nothing more.
-    //
-    // THE FIFTY-FIRST PROMOTION AUTHORED THAT CONCEPT AND THE BOUNDARY IS WHY
-    // THIS COMMENT IS UNCHANGED RATHER THAN DELETED. The account now exists one
-    // concept up, where 1/16 doubled is the amount by which Var(X + T) exceeds
-    // Var(X) + Var(T) — so the number acquired a job without this task acquiring
-    // a word. Its tenth task is this same `given` at a second substitution, and
-    // the pair is the comparison: 1/16 on a dependent pair here against 0 on a
-    // pair one of whose members is a FUNCTION of the other there. Both prompts
-    // hand the dependence over rather than computing it, and in both places the
-    // product test belongs to `conditional-probability`.
-    //
-    // THE DEPENDENCE IS IN THE PROMPT AND IS NOT COMPUTED BY THE TASK, which is
-    // the same decision as the illegal shortcut two tasks up. The product test
-    // is `conditional-probability`'s and is asked there; what this task observes
-    // is the consequence — that the identity needing independence fails on a
-    // pair that lacks it, while the one needing nothing held.
-    reference: '1/16',
-    at: { k: '17', g: '12', h: '11', n: '8' },
+    wordProblem: true,
+    prompt: 'You toss one fair coin. X is 1 for heads and 0 for tails. Y is 0 for heads and 1 for tails. Work out E[X] × E[Y], then take away E[X × Y].',
+    given: '(a/n)*(b/n) - k/n',
+    at: { a: '1', b: '1', k: '0', n: '2' },
+    variables: letters('abkn'),
+    reference: '1/4',
+    debrief: 'E[X] × E[Y] = 1/2 × 1/2 = 1/4. But one of X and Y is always 0, so X × Y is always 0. The difference is 1/4, so here you cannot multiply averages.',
   },
-  // ── variance-and-covariance ─────────────────────────────────────────────
-  //
-  // TEN `evaluate` tasks, three on the first two points and FOUR on the third,
-  // on the same eight sequences every concept of this subject since the fourth
-  // is set on. The shapes:
-  //
-  //     (9*p + 1*q + 1*r + 9*s)/(4*n)            squared deviations, weighted
-  //     (9 + 1 + 1 + 9)/(4*m) - …                what the plain list route costs
-  //     (121*p + 9*q + 25*r + 169*s)/(64*n)      the same, for the second rule
-  //     (0*p + 1*q + 4*r + 9*s)/n                the second total on its own
-  //     (0*p + 1*q + 4*r + 9*s)/n - (…)*(…)      the two-total identity, at X
-  //     (0*p + 1*q + 4*r + 9*s)/n - (…)*(…)      the same, at T
-  //     (0*p + 4*q + 9*r + 16*s)/n - (…)*(…)     the sum's own spread
-  //     (u - v - w)/d                            the shortfall, over sixty-fourths
-  //     j*(a/n - (a/n)*(a/n))                    independent spreads, added
-  //     k/n - (g/n)*(h/n)                        a covariance that VANISHES
-  //
-  // FOUR TASKS ON THE THIRD POINT RATHER THAN THREE, WHICH IS THE FIRST TIME A
-  // CONCEPT IN THIS SUBJECT HAS BROKEN THE THREE-PER-POINT SHAPE. The point
-  // makes three claims and not two: the spreads do not add, independence is what
-  // makes them, and a vanishing joint term does not give independence back. The
-  // node's own `is` promises the third one by name — "independence implying zero
-  // but not conversely" — so dropping it to keep a ratio tidy would have shipped
-  // a concept narrower than the map said it was. Asserted as the per-point counts
-  // 3, 3, 4 in tests/concepts-logic.mjs rather than as a total over a ratio.
-  //
-  // THE FIFTH AND SIXTH ARE ONE EXPRESSION AT TWO SUBSTITUTIONS, AND THEY ARE A
-  // PAIR FOR A THIRD REASON THIS SUBJECT HAS NOT USED. Every shared-expression
-  // pair before the sixth concept was a pair because the two answers AGREE; that
-  // concept's first pair is one because they DISAGREE and the disagreement is the
-  // content. These two disagree — 3/4 and 47/64 — and the point is neither: each
-  // half agrees with a DIFFERENT task, the first and the third, which computed
-  // the same two spreads from deviations instead. So the pair is what makes the
-  // identity a theorem rather than a feature of one table, and a reader can check
-  // that by reading four references rather than by trusting a proof.
-  //
-  // THE TENTH REUSES THE NINTH TASK OF THE CONCEPT BELOW VERBATIM AS ITS `given`,
-  // WHICH IS DELIBERATE AND IS THE CONVERSE DEMONSTRATION IN ITS SHARPEST FORM.
-  // `k/n - (g/n)*(h/n)` is a covariance; there it is 1/16 on a pair that is
-  // dependent, here it is 0 on a pair where one member is a FUNCTION of the other
-  // and so is as dependent as a pair can be. Same expression, two substitutions,
-  // and the one that returns ZERO is the more dependent pair — which is the whole
-  // of why a vanishing covariance proves nothing. Writing a fresh expression for
-  // it would have let a reader believe the two numbers came from two different
-  // measurements.
-  //
-  // EIGHT OF THE TEN REFERENCES ARE INSIDE [0, 1], AND THE INTERVAL IS THE WRONG
-  // QUESTION HERE FOR A DIFFERENT REASON FROM THE CONCEPT BELOW. That concept has
-  // seven of nine OUTSIDE, because an expectation is in the units of the
-  // VARIABLE. A variance is in those units SQUARED and has even less reason to be
-  // at most 1 — so what puts eight of these inside is a fact about a FAIR COIN,
-  // whose individual spreads are small, rather than a fact about variances.
-  //
-  // THE TWO OUTSIDE ARE THE TWO LARGEST QUANTITIES THE CONCEPT COMPUTES: the
-  // fourth task's E[X^2] = 3, a second moment with nothing subtracted from it,
-  // and the seventh task's Var(X + T) = 103/64, the spread of a SUM of two rules.
-  // Everything else is one rule's spread or a difference of two things, and all
-  // eight are below 1. Asserted in tests/concepts-logic.mjs by NAME in both
-  // directions, and the first draft of that assertion said nine and one — the
-  // check caught 103/64, which is the argument for computing a population rather
-  // than counting one by eye.
-  //
-  // NO `state`, NO `justify`, NO `transform_to_form` and NO `counterexample`, for
-  // the reasons ontology-chance.ts gives six times already — and the fourth
-  // refusal is the SAME SCHEMA LIMIT the concept below recorded rather than a
-  // fresh one, which is worth saying because this concept is where the kind looks
-  // most askable of anywhere in the build. "Produce two variables with zero
-  // covariance that are not independent" is a counterexample to a named claim and
-  // the tenth task below IS that object; but ruling a learner's own answer would
-  // need a space and two rules as inputs, where `PracticeTask` carries one
-  // expression, one substitution and one reference. So the best question this
-  // concept raises is asked in a worked example and graded as arithmetic, which
-  // is the honest arrangement and not a gap to be engineered away.
-  //
-  // NO `domainConditions` on any of the ten. The denominators are 4n, 64n, n, d
-  // and n: three are the size of a sample space, one is a literal 4 times it, and
-  // `d` is a common denominator the prompt supplies as 64.
   {
     id: 'total-the-squared-deviations-weighted-by-their-own-probabilities-1',
-    knowledgePointId:
-      'the-spread-is-a-weighted-total-of-squared-deviations-so-the-table-decides-it-and-not-the-value-list',
+    knowledgePointId: 'the-spread-is-a-weighted-total-of-squared-deviations-so-the-table-decides-it-and-not-the-value-list',
     kind: 'evaluate',
-    prompt:
-      'A fair coin is tossed three times, so the sample space is the eight equally likely '
-      + 'sequences, X is the number of heads with preimages 1, 3, 3, 1 at the values 0, 1, 2, 3, '
-      + 'and `expectation` put E[X] at 3/2. The deviations of the four values from 3/2 are '
-      + '-3/2, -1/2, 1/2 and 3/2, so their squares are 9/4, 1/4, 1/4 and 9/4 — four odd squares '
-      + 'over a common 4. Total those squares weighted by their own probabilities, which is the '
-      + 'variance. Evaluate (9*p + 1*q + 1*r + 9*s)/(4*n) at p = 1, q = 3, r = 3, s = 1, n = 8, '
-      + 'where the literals 9, 1, 1, 9 are the squared deviations in quarters and p, q, r, s are '
-      + 'the preimage sizes behind the values they belong to.',
-    given: '(9*p + 1*q + 1*r + 9*s)/(4*n)',
-    variables: A_TABLE_AND_THE_SPACE_IT_CAME_FROM,
-    // (9 × 1 + 1 × 3 + 1 × 3 + 9 × 1)/(4 × 8) = 24/32 = 3/4.
-    //
-    // THE SAME FIVE INPUTS AS THE FIRST TWO TASKS OF THE CONCEPT BELOW, AND THE
-    // COEFFICIENTS ARE THE WHOLE DIFFERENCE — which is the third time this
-    // subject has made that comparison with one substitution. `(p+q+r+s)/n` is
-    // 1 and says the values partition the space; `(0*p + 1*q + 2*r + 3*s)/n` is
-    // 3/2 and says the table has a centre; this is 3/4 and says how far from it
-    // the table sits. One division each, five identical inputs, and a reader can
-    // see that each new question is a change of coefficient and nothing else.
-    //
-    // THE EXTRA 4 UNDERNEATH IS THE SQUARING AND IS NOT A TIDY-UP. The squared
-    // deviations are quarters, so they are carried as integers over a common 4
-    // rather than as 9/4 and 1/4 inside the brackets — which keeps the five
-    // inputs the same shape as every other task on this table, and keeps the
-    // whole calculation in integers until the single division at the end.
-    //
-    // THE ZERO TERM IS GONE, UNLIKE EVERY OTHER TASK ON THIS TABLE, AND THAT IS
-    // NOT THE SAME SLIP. `sigma-notation`'s four-terms-not-three point is why
-    // the concept below writes `0*p` out; here there is no zero coefficient to
-    // write, because the value 0 is 3/2 away from the mean and contributes the
-    // LARGEST square. So the four terms are visibly four, and the term a learner
-    // might drop is the one carrying the most weight.
-    reference: '3/4',
-    at: { p: '1', q: '3', r: '3', s: '1', n: '8' },
+    wordProblem: true,
+    prompt: 'X is 1 with chance 3/4 and 5 with chance 1/4. What is the variance of X?',
+    given: 'p*(a-m)*(a-m) + q*(b-m)*(b-m)',
+    at: { p: '3/4', q: '1/4', a: '1', b: '5', m: '2' },
+    variables: letters('pqabm'),
+    reference: '3',
+    debrief: 'The mean is 3/4 + 5/4 = 2. The squared distances are 1 and 9: 1 × 3/4 + 9 × 1/4 = 3.',
   },
   {
     id: 'measure-what-the-plain-list-route-costs-at-the-second-moment-1',
-    knowledgePointId:
-      'the-spread-is-a-weighted-total-of-squared-deviations-so-the-table-decides-it-and-not-the-value-list',
+    knowledgePointId: 'the-spread-is-a-weighted-total-of-squared-deviations-so-the-table-decides-it-and-not-the-value-list',
     kind: 'evaluate',
-    prompt:
-      'Read 0, 1, 2, 3 as a plain list of four numbers rather than as the values of a rule, the '
-      + 'way `descriptive-statistics` does. Their mean is 6/4 = 3/2, the same centre, so the '
-      + 'squared deviations are the same 9, 1, 1, 9 over 4 — but now each is counted once and '
-      + 'the total is divided by how many there are. That route found the right ANSWER for E[X] '
-      + 'one concept down, because this table is symmetric. Find how far it overshoots the '
-      + 'variance. Evaluate (9 + 1 + 1 + 9)/(4*m) - (9*p + 1*q + 1*r + 9*s)/(4*n) at m = 4, '
-      + 'p = 1, q = 3, r = 3, s = 1, n = 8.',
-    given: '(9 + 1 + 1 + 9)/(4*m) - (9*p + 1*q + 1*r + 9*s)/(4*n)',
-    variables: A_PLAIN_AVERAGE_AGAINST_THE_WEIGHTED_ONE,
-    // 20/16 − 24/32 = 5/4 − 3/4 = 1/2.
-    //
-    // THE SAME SHAPE AS `A_PLAIN_AVERAGE_AGAINST_THE_WEIGHTED_ONE` ONE CONCEPT
-    // DOWN, AT THE SAME SUBSTITUTION, AND THE ANSWER IS WHERE THEY PART. That
-    // task had to be asked on T, because on X the two routes agree and the
-    // reference would have been 0 — "a true statement that teaches the opposite
-    // of the point", as its own note says. This one is asked ON X deliberately
-    // and is NOT zero. Same table, same symmetry, same two routes, and the gap
-    // is 0 at the first moment and 1/2 at the second: that is the whole claim of
-    // this concept's first point, as two references rather than as a sentence.
-    //
-    // SO THE DECISION THE EARLIER TASK EXPLAINS IS REVERSED HERE FOR THE REASON
-    // IT GAVE. It avoided X because a zero there would teach that the weights do
-    // not matter; the zero was a fact about first moments, and asking the same
-    // question at the second moment on the same table is what shows that.
-    //
-    // `m` IS DECLARED AND IS 4 BECAUSE THE LIST HAS FOUR ENTRIES, which is the
-    // divisor `descriptive-statistics` argues about at length — n and not n − 1.
-    // Here the comparison needs it visible: the right-hand term has no divisor
-    // beyond the size of the space, and the contrast between the two halves is
-    // exactly that one of them still has an averaging step to perform.
-    //
-    // THE NUMERATOR `9 + 1 + 1 + 9` IS LEFT UNEVALUATED rather than written as
-    // 20, for the reason the earlier task leaves `0 + 1 + 2 + 3` standing: the
-    // two halves have to be seen to be reading the same four squares.
-    reference: '1/2',
-    at: { m: '4', p: '1', q: '3', r: '3', s: '1', n: '8' },
+    wordProblem: true,
+    prompt: 'X is 0, 2 or 6, with chances 1/2, 1/4 and 1/4. What is the variance of X?',
+    given: 'p*(a-m)*(a-m) + q*(b-m)*(b-m) + r*(c-m)*(c-m)',
+    at: { p: '1/2', q: '1/4', r: '1/4', a: '0', b: '2', c: '6', m: '2' },
+    variables: letters('pqrabcm'),
+    reference: '6',
+    debrief: 'The mean is 0 + 1/2 + 3/2 = 2. The squared distances are 4, 0 and 16: 2 + 0 + 4 = 6.',
   },
   {
     id: 'total-the-squared-deviations-for-the-second-rule-1',
-    knowledgePointId:
-      'the-spread-is-a-weighted-total-of-squared-deviations-so-the-table-decides-it-and-not-the-value-list',
+    knowledgePointId: 'the-spread-is-a-weighted-total-of-squared-deviations-so-the-table-decides-it-and-not-the-value-list',
     kind: 'evaluate',
-    prompt:
-      'Keep the same eight sequences and take T, the toss the first head appears on with T = 0 '
-      + 'at TTT. Its preimages are 1, 4, 2, 1 over 8 at the same values 0, 1, 2, 3, and '
-      + '`expectation` put E[T] at 11/8. So T\'s deviations are -11/8, -3/8, 5/8 and 13/8, and '
-      + 'the squares are 121, 9, 25 and 169 over a common 64. Total them weighted by T\'s own '
-      + 'probabilities. Evaluate (121*p + 9*q + 25*r + 169*s)/(64*n) at p = 1, q = 4, r = 2, '
-      + 's = 1, n = 8, and compare it with what the plain list route gave for X.',
-    given: '(121*p + 9*q + 25*r + 169*s)/(64*n)',
-    variables: A_TABLE_AND_THE_SPACE_IT_CAME_FROM,
-    // (121 × 1 + 9 × 4 + 25 × 2 + 169 × 1)/(64 × 8) = (121 + 36 + 50 + 169)/512
-    // = 376/512 = 47/64.
-    //
-    // NOT THE SAME EXPRESSION AS THE FIRST TASK, AND THE REASON IS THE CONTENT.
-    // The pattern this subject reaches for is one expression at two
-    // substitutions, and it is unavailable here: X and T have DIFFERENT means, so
-    // their squared deviations are different numbers and the coefficients cannot
-    // be shared. That is worth noticing rather than working around — the
-    // coefficients being literals is what made the sixth concept's pair
-    // readable, and the same choice makes this pair impossible. The identity in
-    // the second point is what restores it, which is why the fifth and sixth
-    // tasks ARE one expression twice.
-    //
-    // THE DENOMINATOR IS 64 AND NOT 4 FOR THE SAME REASON THE FIRST TASK'S IS 4:
-    // the deviations are eighths here, so the squares are sixty-fourths. A reader
-    // comparing the two tasks is meant to see that the common denominator is
-    // decided by the mean and not by the rule.
-    //
-    // AND THE REFERENCE IS THE SECOND HALF OF THE POINT'S CLAIM. The plain list
-    // variance of T's values is the same 5/4 it was for X, because T takes the
-    // same four values — so 5/4 is wrong for both rules here, where the plain
-    // AVERAGE was wrong only for T. The two tasks above and this one are the
-    // three references that say so.
-    reference: '47/64',
-    at: { p: '1', q: '4', r: '2', s: '1', n: '8' },
+    wordProblem: true,
+    prompt: 'What is the variance of one roll of a fair die?',
+    given: '2*(a*a + b*b + c*c)/n',
+    at: { a: '5/2', b: '3/2', c: '1/2', n: '6' },
+    variables: letters('abcn'),
+    reference: '35/12',
+    debrief: 'The mean is 3.5, so the distances are 2.5, 1.5 and 0.5, each twice. Squared: 6.25, 2.25 and 0.25. Twice their sum is 17.5, and 17.5 / 6 = 35/12.',
   },
   {
     id: 'total-the-squared-rule-over-the-table-1',
-    knowledgePointId:
-      'the-spread-is-the-second-total-minus-the-square-of-the-first-and-that-gap-measures-a-forbidden-push-through',
+    knowledgePointId: 'the-spread-is-the-second-total-minus-the-square-of-the-first-and-that-gap-measures-a-forbidden-push-through',
     kind: 'evaluate',
-    prompt:
-      'Same three tosses, same X with preimages 1, 3, 3, 1 over 8 at 0, 1, 2, 3. X^2 is a '
-      + 'function of X and so a random variable on the same space; squaring is one-to-one on 0, '
-      + '1, 2, 3, so nothing merges and the probabilities travel unchanged to the values 0, 1, '
-      + '4, 9. Total that table the ordinary way. Evaluate (0*p + 1*q + 4*r + 9*s)/n at p = 1, '
-      + 'q = 3, r = 3, s = 1, n = 8, and then compare your answer with (E[X])^2 = 9/4.',
-    given: '(0*p + 1*q + 4*r + 9*s)/n',
-    variables: A_TABLE_AND_THE_SPACE_IT_CAME_FROM,
-    // (0 × 1 + 1 × 3 + 4 × 3 + 9 × 1)/8 = (0 + 3 + 12 + 9)/8 = 24/8 = 3.
-    //
-    // THE CONCEPT BELOW'S FIRST EXPRESSION WITH THE VALUES SQUARED, which is the
-    // cheapest possible statement of what a second moment is. `(0*p + 1*q + 2*r
-    // + 3*s)/n` is 3/2; this is the same five inputs with 0, 1, 2, 3 replaced by
-    // 0, 1, 4, 9 and it is 3. A reader can see that nothing about the WEIGHTING
-    // changed, which is the half of the comparison the next task needs.
-    //
-    // IT IS ONE OF THE TWO REFERENCES IN THIS CONCEPT OUTSIDE [0, 1], AND THAT IS
-    // THE RULE RATHER THAN AN EXCEPTION. A variance is in the units of the
-    // variable SQUARED, so nothing here has a reason to be at most 1 — what keeps
-    // the other eight inside is that a fair coin's spreads happen to be small.
-    // This one is a second moment with nothing subtracted from it, and a second
-    // moment of a count reaching 3 cannot be small. The other is the seventh
-    // task, the spread of a SUM. Asserted both ways and by name in
-    // tests/concepts-logic.mjs, since a rule true by accident on eight tasks
-    // would otherwise look like a rule.
-    //
-    // THE ZERO TERM IS WRITTEN OUT, for the reason the concept below gives: there
-    // are FOUR values and therefore four terms, and X = 0 is a value X takes
-    // rather than a row that is not there. Here 0 squared is still 0, so dropping
-    // it would give the same 3 — which is exactly the slip an expression that
-    // drops it would teach.
-    reference: '3',
-    at: { p: '1', q: '3', r: '3', s: '1', n: '8' },
+    wordProblem: true,
+    prompt: 'X is 0, 1 or 4, with chances 1/2, 1/4 and 1/4. What is the average of X squared?',
+    given: 'p*a*a + q*b*b + r*c*c',
+    at: { p: '1/2', q: '1/4', r: '1/4', a: '0', b: '1', c: '4' },
+    variables: letters('pqrabc'),
+    reference: '17/4',
+    debrief: 'The squares are 0, 1 and 16: 0 + 1/4 + 4 = 17/4. If you got 25/16, you squared the average instead.',
   },
   {
     id: 'reach-the-spread-from-two-totals-1',
-    knowledgePointId:
-      'the-spread-is-the-second-total-minus-the-square-of-the-first-and-that-gap-measures-a-forbidden-push-through',
+    knowledgePointId: 'the-spread-is-the-second-total-minus-the-square-of-the-first-and-that-gap-measures-a-forbidden-push-through',
     kind: 'evaluate',
-    prompt:
-      'Now put the two totals together. Var(X) = E[X^2] - (E[X])^2 says the spread is the '
-      + 'second total minus the square of the first, with no deviation computed and nothing '
-      + 'subtracted from any value. Both totals read the same five inputs: the squared values '
-      + '0, 1, 4, 9 give one and the values 0, 1, 2, 3 give the other. Evaluate '
-      + '(0*p + 1*q + 4*r + 9*s)/n - ((0*p + 1*q + 2*r + 3*s)/n)*((0*p + 1*q + 2*r + 3*s)/n) '
-      + 'at p = 1, q = 3, r = 3, s = 1, n = 8, and check it against the variance the first '
-      + 'point produced from four squared deviations.',
-    given:
-      '(0*p + 1*q + 4*r + 9*s)/n - ((0*p + 1*q + 2*r + 3*s)/n)*((0*p + 1*q + 2*r + 3*s)/n)',
-    variables: A_TABLE_AND_THE_SPACE_IT_CAME_FROM,
-    // 24/8 − (12/8)(12/8) = 3 − 9/4 = 12/4 − 9/4 = 3/4.
-    //
-    // THE TABLE APPEARS THREE TIMES AND IS NOT ABBREVIATED, which is the same
-    // decision as `A_LINEAR_RULE_OUTSIDE_A_WHOLE_TABLE` one concept down and for
-    // the same reason. An expression taking E[X] as a single letter would be
-    // shorter and would assert nothing: the content is that TWO totals over one
-    // table decide the spread, and only a shape with both totals written out says
-    // which two. A learner looking at `e2 - e*e` cannot see that the second
-    // factor is the first point's answer.
-    //
-    // AND THE SECOND FACTOR IS WRITTEN TWICE RATHER THAN SQUARED, deliberately.
-    // `exactValue` would settle a `^2` perfectly well, so this is not a limit of
-    // the evaluator; it is that the whole concept is about the difference between
-    // squaring a total and totalling squares, and an expression using the same
-    // notation for both would make that difference typographical. Written out,
-    // the left term squares four VALUES and the right term squares one TOTAL, and
-    // nothing has to be said about which is which.
-    //
-    // IT AGREES WITH THE FIRST TASK AND THAT IS THE POINT OF ASKING IT. 3/4 twice
-    // by two routes with no step in common: four subtractions, four squarings and
-    // a weighted total there, two weighted totals and one multiplication here.
-    reference: '3/4',
-    at: { p: '1', q: '3', r: '3', s: '1', n: '8' },
+    wordProblem: true,
+    prompt: 'The average of X is 3, and the average of X squared is 25. What is the variance of X?',
+    given: 's - m*m',
+    at: { s: '25', m: '3' },
+    variables: letters('sm'),
+    reference: '16',
+    debrief: '25 − 3 × 3 = 16. The standard deviation is 4.',
   },
   {
     id: 'reach-the-spread-from-two-totals-for-the-second-rule-1',
-    knowledgePointId:
-      'the-spread-is-the-second-total-minus-the-square-of-the-first-and-that-gap-measures-a-forbidden-push-through',
+    knowledgePointId: 'the-spread-is-the-second-total-minus-the-square-of-the-first-and-that-gap-measures-a-forbidden-push-through',
     kind: 'evaluate',
-    prompt:
-      'Run the SAME expression on T, whose preimages are 1, 4, 2, 1 over 8 at the same values '
-      + '0, 1, 2, 3. Nothing about the expression changes — the values of T are the values of X '
-      + 'and so are their squares, and only the four preimage sizes are different. Evaluate '
-      + '(0*p + 1*q + 4*r + 9*s)/n - ((0*p + 1*q + 2*r + 3*s)/n)*((0*p + 1*q + 2*r + 3*s)/n) '
-      + 'at p = 1, q = 4, r = 2, s = 1, n = 8, and check it against the 47/64 the third task '
-      + 'produced from T\'s squared deviations.',
-    given:
-      '(0*p + 1*q + 4*r + 9*s)/n - ((0*p + 1*q + 2*r + 3*s)/n)*((0*p + 1*q + 2*r + 3*s)/n)',
-    variables: A_TABLE_AND_THE_SPACE_IT_CAME_FROM,
-    // 21/8 − (11/8)(11/8) = 168/64 − 121/64 = 47/64.
-    //
-    // ONE EXPRESSION, TWO SUBSTITUTIONS, AND THE PAIR IS A PAIR FOR A THIRD
-    // REASON. Every shared-expression pair before the sixth concept exists
-    // because the two answers AGREE; that concept's exists because they DISAGREE
-    // and the disagreement is the content. These two disagree too — 3/4 and 47/64
-    // — but the disagreement is not what is being shown. Each half agrees with a
-    // DIFFERENT earlier task on this concept, the first and the third, which
-    // reached the same two numbers from deviations. So four references close two
-    // loops, and the identity is a theorem rather than a feature of X's table.
-    //
-    // AND THE SUBSTITUTION IS WHY THE FIRST POINT COULD NOT HAVE A PAIR. T's
-    // deviations are eighths where X's are halves, so the squared-deviation
-    // expressions cannot share coefficients and the first and third tasks are
-    // necessarily two expressions. This identity reads only the values and the
-    // table, never the mean, so the mean moving costs it nothing — which is a
-    // second thing the short route buys and is the reason to ask it twice.
-    reference: '47/64',
-    at: { p: '1', q: '4', r: '2', s: '1', n: '8' },
+    wordProblem: true,
+    prompt: 'X has variance 5. What is the variance of 3X + 2?',
+    given: 'a*a*v',
+    at: { a: '3', v: '5' },
+    variables: letters('av'),
+    reference: '45',
+    debrief: 'Adding 2 changes nothing. Multiplying by 3 makes every distance 3 times as long and every square 9 times as big: 9 × 5 = 45.',
   },
   {
     id: 'find-the-spread-of-the-sum-from-its-own-table-1',
-    knowledgePointId:
-      'the-spreads-add-exactly-when-the-joint-term-vanishes-and-independence-is-enough-for-that-but-is-not-needed-by-it',
+    knowledgePointId: 'the-spreads-add-exactly-when-the-joint-term-vanishes-and-independence-is-enough-for-that-but-is-not-needed-by-it',
     kind: 'evaluate',
-    prompt:
-      'Let S = X + T on the same eight sequences. `expectation` built S\'s table by evaluating '
-      + 'the sum on each sequence: S takes 0 once, 2 once, 3 three times and 4 three times, '
-      + 'skipping the value 1 entirely, so its preimages are 1, 1, 3, 3 over 8 and E[S] = 23/8. '
-      + 'Use the two-total identity from the point below on S itself — its squared values are 0, '
-      + '4, 9, 16. Evaluate '
-      + '(0*p + 4*q + 9*r + 16*s)/n - ((0*p + 2*q + 3*r + 4*s)/n)*((0*p + 2*q + 3*r + 4*s)/n) '
-      + 'at p = 1, q = 1, r = 3, s = 3, n = 8.',
-    given:
-      '(0*p + 4*q + 9*r + 16*s)/n - ((0*p + 2*q + 3*r + 4*s)/n)*((0*p + 2*q + 3*r + 4*s)/n)',
-    variables: A_TABLE_AND_THE_SPACE_IT_CAME_FROM,
-    // (0 + 4 + 27 + 48)/8 − (23/8)(23/8) = 79/8 − 529/64 = 632/64 − 529/64
-    // = 103/64.
-    //
-    // THE SAME SHAPE AS THE TWO TASKS ABOVE WITH S'S VALUE LIST IN IT, which is
-    // what makes the identity's generality visible: the values 0, 2, 3, 4 and
-    // their squares 0, 4, 9, 16 are different literals in the same frame. A
-    // reader who has done the fifth and sixth tasks has nothing new to learn
-    // here, and that is deliberate — the work of this task is the COMPARISON in
-    // the task after it, and this one is the input to it.
-    //
-    // THE VALUE 1 IS ABSENT FROM THE LITERALS AND THAT IS THE TABLE BEING RIGHT,
-    // not a term dropped. S skips 1 — a sequence cannot have no heads and a first
-    // head on toss one — which the concept below names and which its eighth task
-    // also shows. Four values, four terms, and the gap is in the value list
-    // rather than in the expression.
-    //
-    // 103/64 IS THE SECOND OF THE TWO REFERENCES HERE ABOVE 1, which the fourth
-    // task's comment names as well. It is above 1 for the dull reason — adding
-    // two rules on one space adds their spreads and then some — and that is
-    // exactly why the interval says nothing about this concept: eight of the ten
-    // sit inside it because a fair coin's individual spreads are small, not
-    // because a variance has any business being at most 1.
-    reference: '103/64',
-    at: { p: '1', q: '1', r: '3', s: '3', n: '8' },
+    wordProblem: true,
+    prompt: 'X and Y are independent. X has variance 9 and Y has variance 16. What is the variance of X + Y?',
+    given: 'v + w',
+    at: { v: '9', w: '16' },
+    variables: letters('vw'),
+    reference: '25',
+    debrief: 'Independent, so the variances add: 9 + 16 = 25. The standard deviations do not add: they are 3 and 4, and the total’s is 5, not 7.',
   },
   {
     id: 'measure-the-shortfall-the-two-spreads-leave-1',
-    knowledgePointId:
-      'the-spreads-add-exactly-when-the-joint-term-vanishes-and-independence-is-enough-for-that-but-is-not-needed-by-it',
+    knowledgePointId: 'the-spreads-add-exactly-when-the-joint-term-vanishes-and-independence-is-enough-for-that-but-is-not-needed-by-it',
     kind: 'evaluate',
-    prompt:
-      'You now have three spreads on one space, each over sixty-fourths: Var(X + T) = 103/64 '
-      + 'from the task before, Var(X) = 3/4 = 48/64 from the first point and '
-      + 'Var(T) = 47/64 from the third task. Expectations added across these two rules with '
-      + 'nothing checked first. Find out whether the spreads do. Evaluate (u - v - w)/d at '
-      + 'u = 103, v = 48, w = 47, d = 64, and then recall that `expectation`\'s ninth task '
-      + 'computed E[XT] - E[X]E[T] = 1/16 as the amount by which the MULTIPLICATIVE rule missed '
-      + 'on this same pair.',
+    wordProblem: true,
+    prompt: 'X has variance 4, Y has variance 9, and X + Y has variance 17. What is the covariance of X and Y?',
     given: '(u - v - w)/d',
-    variables: THREE_SPREADS_OVER_A_COMMON_DENOMINATOR,
-    // (103 − 48 − 47)/64 = 8/64 = 1/8, which is twice the 1/16 the concept below
-    // computed and declined to name.
-    //
-    // THE THREE NUMERATORS ARE ANSWERS TO OTHER TASKS AND THAT IS THE DESIGN.
-    // Rebuilding the three variances inside this expression would ask the fifth,
-    // sixth and seventh tasks again and bury the only question this one has:
-    // whether three numbers already in hand are consistent with the spreads
-    // adding. Over a common denominator of 64 that is one subtraction, 103
-    // against 95.
-    //
-    // AND THE REFERENCE IS TWICE A NUMBER FROM THE CONCEPT BELOW, WHICH IS WHY
-    // THE TASK IS WORTH SETTING RATHER THAN STATING. That concept's ninth task
-    // answers 1/16 and its notes say outright that the quantity is a covariance
-    // and that naming it would promise an account the subject did not have. This
-    // is the account, as a reference: 2 × 1/16 = 1/8 is exactly what the two
-    // spreads are short by. A learner who has produced both numbers has closed
-    // the loop themselves, and nothing in either prompt had to assert the
-    // identity for them.
-    //
-    // `d` IS DECLARED RATHER THAN WRITTEN AS 64 so that the expression says what
-    // it is doing: three quantities put over one denominator and subtracted,
-    // which is the step `fraction-arithmetic` supplies and the same step the
-    // concept below leans on for `(g + h)/n`.
-    reference: '1/8',
-    at: { u: '103', v: '48', w: '47', d: '64' },
+    at: { u: '17', v: '4', w: '9', d: '2' },
+    variables: letters('uvwd'),
+    reference: '2',
+    debrief: '17 − 4 − 9 = 4 is twice the covariance, so the covariance is 2. It is positive, so X and Y tend to go up together.',
   },
   {
     id: 'add-the-spreads-of-three-independent-rules-1',
-    knowledgePointId:
-      'the-spreads-add-exactly-when-the-joint-term-vanishes-and-independence-is-enough-for-that-but-is-not-needed-by-it',
+    knowledgePointId: 'the-spreads-add-exactly-when-the-joint-term-vanishes-and-independence-is-enough-for-that-but-is-not-needed-by-it',
     kind: 'evaluate',
-    prompt:
-      'Now take three rules that ARE independent. Let A be 1 if the first toss is heads and 0 if '
-      + 'not, and let B and C say the same of the second and third tosses. A + B + C counts the '
-      + 'heads on every one of the eight sequences, so it IS X. Each takes only 0 and 1, so each '
-      + 'is its own square, so E[A^2] = E[A] and the two-total identity collapses to one '
-      + 'subtraction. A is 1 on 4 of the 8 sequences, and the product test passes on every pair '
-      + '— P(A = 1)P(B = 1) = 1/4 and P(A = 1 and B = 1) is HHH and HHT over eight, also 1/4 — '
-      + 'so every covariance is 0 and the three spreads add. Evaluate j*(a/n - (a/n)*(a/n)) at '
-      + 'j = 3, a = 4, n = 8, and compare it with Var(X) from the first point.',
-    given: 'j*(a/n - (a/n)*(a/n))',
-    variables: ONE_INDICATOR_SPREAD_TAKEN_SEVERAL_TIMES,
-    // 3(4/8 − (4/8)(4/8)) = 3(1/2 − 1/4) = 3(1/4) = 3/4.
-    //
-    // A THIRD ROUTE TO 3/4, AND THE ONLY ONE THAT NEVER LOOKS AT THE TABLE. The
-    // first task totals four squared deviations weighted by four probabilities;
-    // the fifth totals the table twice; this multiplies one indicator's spread by
-    // three. Three references all reading 3/4 with no step shared between the
-    // first and the last, which is what a decomposition claim is worth asserting
-    // as.
-    //
-    // THE INNER BRACKET IS THE POINT BELOW'S IDENTITY AT A VARIABLE EQUAL TO ITS
-    // OWN SQUARE, written out rather than folded to 1/4. `a/n - (a/n)*(a/n)` is
-    // E[A^2] − (E[A])^2 with E[A^2] replaced by E[A], which is legitimate only
-    // because A takes 0 and 1 and nothing else — so the shape carries its own
-    // hypothesis. A bare 1/4 would have asked a learner to multiply by three.
-    //
-    // THE INDEPENDENCE IS IN THE PROMPT AND IS NOT COMPUTED BY THE TASK, the same
-    // decision the concept below makes about the dependence of X and T. The
-    // product test is `conditional-probability`'s and is asked there; what this
-    // task observes is the consequence — that the spreads add exactly where that
-    // test passes, having fallen 1/8 short one task earlier where it failed.
-    //
-    // `j` IS A LETTER BECAUSE THE CLAIM IS QUANTIFIED OVER IT. What is being
-    // asserted is that independent spreads add, so how many are being added is
-    // the parameter; three is this experiment's answer, not the theorem's.
-    reference: '3/4',
-    at: { j: '3', a: '4', n: '8' },
+    wordProblem: true,
+    prompt: 'The variance of one roll of a fair die is 35/12. You roll 12 dice and add them up. What is the variance of the total?',
+    given: 'n*v',
+    at: { n: '12', v: '35/12' },
+    variables: letters('nv'),
+    reference: '35',
+    debrief: 'The dice do not affect each other, so the 12 variances add: 12 × 35/12 = 35.',
   },
   {
     id: 'compute-a-covariance-that-vanishes-on-a-dependent-pair-1',
-    knowledgePointId:
-      'the-spreads-add-exactly-when-the-joint-term-vanishes-and-independence-is-enough-for-that-but-is-not-needed-by-it',
+    knowledgePointId: 'the-spreads-add-exactly-when-the-joint-term-vanishes-and-independence-is-enough-for-that-but-is-not-needed-by-it',
     kind: 'evaluate',
-    prompt:
-      'Independence makes the covariance 0. Ask whether it goes the other way. Take Y = |2X - 3|, '
-      + 'the margin `random-variables` built from X, which is 3, 1, 1, 3 as X runs 0 to 3 — so Y '
-      + 'is DETERMINED by X and there is no stronger dependence than that. '
-      + '`conditional-probability`\'s product test agrees: P(X = 0) = 1/8 and P(Y = 3) = 1/4 '
-      + 'multiply to 1/32, while P(X = 0 and Y = 3) is just P(X = 0) = 1/8, since X = 0 forces '
-      + 'Y = 3. Across the eight sequences XY is 9, 2, 2, 1, 2, 1, 1, 0, which totals 18, X '
-      + 'totals 12, and Y totals 12 since `expectation` put E[Y] at 3/2. Evaluate the SAME '
-      + 'expression that concept\'s ninth task used, k/n - (g/n)*(h/n), at k = 18, g = 12, '
-      + 'h = 12, n = 8.',
-    given: 'k/n - (g/n)*(h/n)',
-    variables: A_PRODUCT_TOTAL_AGAINST_A_PRODUCT_OF_TOTALS,
-    // 18/8 − (12/8)(12/8) = 9/4 − 9/4 = 0.
-    //
-    // THE SAME `given` AS THE NINTH TASK OF THE CONCEPT BELOW, VERBATIM, AND THE
-    // PAIR IS THE CONVERSE IN ITS SHARPEST FORM. There the substitution is
-    // (17, 12, 11, 8) and the answer is 1/16 on a pair that is dependent; here it
-    // is (18, 12, 12, 8) and the answer is 0 on a pair where one member is a
-    // FUNCTION of the other. Same expression, two substitutions, and the one that
-    // returns ZERO is the MORE dependent pair. A fresh expression would have let
-    // a reader believe the two numbers came from two different measurements, and
-    // the whole argument is that they come from one.
-    //
-    // THE LETTERS MEAN WHAT THEY MEAN THERE, which is why the declaration is
-    // shared rather than copied: g is the total of X over the eight sequences and
-    // is 12 in both tasks, n is the size of the space, and only k and h move.
-    // That is also how a reader sees that Y and T are different rules with the
-    // same total — E[Y] and E[X] are both 3/2, which the concept below flags as a
-    // coincidence, and it is the reason h is 12 here and 11 there.
-    //
-    // THE REFERENCE IS 0 AND IS THE ANSWER RATHER THAN A FAILURE TO FIND ONE.
-    // `descriptive-statistics` has the other zero of this kind — the signed
-    // deviations of any list cancel — and the two are worth reading together:
-    // there a zero shows a method measures nothing, and here it shows a method
-    // measures something NARROWER than it is taken to measure. A covariance
-    // detects joint movement that is on average and in a straight line, and Y
-    // follows the DISTANCE of X from 3/2 rather than X, so on a table symmetric
-    // about 3/2 the rises and falls cancel exactly.
-    //
-    // THE DEPENDENCE IS IN THE PROMPT AND IS NOT COMPUTED, as in the task below
-    // and in the one two above. The product test is run in the worked example of
-    // this point and in no task of this concept, which is the fact the credit
-    // edge in ontology-chance.ts turns on: `conditional-probability` comes due as
-    // though untouched.
+    wordProblem: true,
+    prompt: 'X is −1, 0 or 1, each with chance 1/3, and Y is X squared. What is the covariance of X and Y?',
+    given: '(0-1)*1/n + 0*0/n + 1*1/n - ((0-1)/n + 0/n + 1/n)*((1 + 0 + 1)/n)',
+    at: { n: '3' },
+    variables: letters('n'),
     reference: '0',
-    at: { k: '18', g: '12', h: '12', n: '8' },
+    debrief: 'X × Y is −1, 0 or 1, so its average is 0, and the average of X is 0 too. The covariance is 0 − 0 × 2/3 = 0. Yet if you know X, you know Y exactly, so they are not independent.',
   },
-
-  // ── discrete-distributions ──────────────────────────────────────────────
-  //
-  // TEN `evaluate` tasks, three on the first point, FOUR on the second and
-  // three on the third. The shapes:
-  //
-  //     b/m - (b/m)*(b/m)                        one trial's spread, at a weight
-  //     b/m - (b/m)*(b/m)                        the same, at a second weight
-  //     1/4 - (b/m - (b/m)*(b/m))                how far that is below the bound
-  //     c*(b/m)*((m - b)/m)*((m - b)/m)          one binomial entry, at a half
-  //     c*(b/m)*((m - b)/m)*((m - b)/m)          the same, at a third
-  //     q^3 + 3pq^2 + 3p^2q + p^3 written out    the whole table, totalling 1
-  //     (0 + 1 + 2 + 3)/v - j*(b/m)              the dead coincidence, measured
-  //     1 - (p + qp + q^2 p) written out         the wait outlasting three trials
-  //     (b/m)*((b - 1)/(m - 1))*((b - 2)/(m - 2))   drawn at once
-  //     (b/m)*(b/m)*(b/m)                        put back
-  //
-  // FOUR TASKS ON THE SECOND POINT, WHICH IS THE SECOND TIME THIS SUBJECT HAS
-  // BROKEN THREE-PER-POINT AND THE FIRST TIME IT WAS BROKEN TO MAKE A `links`
-  // ENTRY LOAD-BEARING. The seventh concept took a fourth task because its
-  // point made three claims and the map node promised the third by name. This
-  // point makes four: the entry is a count times a price, both parameters move,
-  // the table totals 1 by the binomial theorem, and the agreement two concepts
-  // down was the fair coin. The THIRD of those is the one that would have been
-  // dropped on a tidy ratio — and `binomial-theorem` is this promotion's one
-  // stranded prerequisite, filed as `PROBABILITY.links`' sixth entry, so
-  // dropping it would have left that gate standing over nothing graded. The
-  // fifty-first's credit-edge note is where that test comes from: what decides
-  // whether a prerequisite is real is whether anything GRADED rests on it.
-  // Asserted as the per-point counts 3, 4, 3 rather than as a total over a
-  // ratio.
-  //
-  // THE FIRST TWO AND THE FOURTH AND FIFTH ARE TWO EXPRESSIONS AT TWO
-  // SUBSTITUTIONS EACH, AND THE REASON IS NEW TO THE SUBJECT. Every earlier pair
-  // here is a pair because its two answers agree, or because they disagree and
-  // the disagreement is the content. These two are pairs because THE
-  // SUBSTITUTION IS THE SUBJECT MATTER: a family is what you get when a number
-  // in the formula is allowed to move, so a concept about families has to ask at
-  // least one question twice or it has only described one. 2/9 against 4/25 and
-  // 3/8 against 4/9 are the smallest possible demonstration that the formula
-  // outlives the member.
-  //
-  // AND THE NINTH AND TENTH ARE THE INVERSE SHAPE — ONE SUBSTITUTION, TWO
-  // EXPRESSIONS — WHICH NOTHING IN THIS SUBJECT HAS DONE BEFORE. Both are asked
-  // at b = 5, m = 12: five new members among twelve. The ninth multiplies three
-  // factors with the pool shrinking, giving 1/22, and the tenth multiplies the
-  // same factor three times, giving 125/1728. Same experiment in words, same two
-  // inputs, two different answers — which is the third point's claim stated as
-  // arithmetic rather than as prose, and which no one-expression pair could say.
-  //
-  // THE SIXTH IS THE ONLY TASK IN THE SUBJECT WHOSE REFERENCE IS 1, and that is
-  // not a free mark. `random-variables`' first task is `(p+q+r+s)/n` and also
-  // answers 1, by adding four preimage sizes and dividing by the size of the
-  // space — a fact about ONE table. This one expands (q + p)^3 at a weight that
-  // is not a half, so the four terms are 8/27, 12/27, 6/27 and 1/27 and the
-  // total being 1 is the binomial theorem rather than a partition. A learner who
-  // writes 1 without computing has guessed; the four terms are what the task is,
-  // which is why the coefficients 1, 3, 3, 1 are left standing as literals
-  // exactly as `(9 + 1 + 1 + 9)` is left standing two concepts down.
-  //
-  // ALL TEN REFERENCES ARE INSIDE [0, 1], WHICH NO OTHER CONCEPT OF THIS SUBJECT
-  // MANAGES AND WHICH IS A FACT ABOUT KIND RATHER THAN SIZE. The sixth concept
-  // has seven of nine OUTSIDE, because an expectation is in the units of the
-  // variable; the seventh has two of ten outside, and its own note says what
-  // keeps the other eight in is "a fact about a FAIR COIN, whose individual
-  // spreads are small, rather than a fact about variances". Here the reason is
-  // the opposite kind of reason: eight of the ten references ARE probabilities,
-  // so the first concept's axioms put them in [0, 1] and no substitution could
-  // take them out, and the other two are a Bernoulli variance and a distance
-  // between two of them — p(1 - p) is a product of two probabilities and
-  // 1/4 - p(1 - p) is a square. So this is the first concept in the subject
-  // where the interval is settled by what the quantities ARE.
-  //
-  // NO `state`, NO `justify`, NO `transform_to_form` and NO `counterexample`,
-  // for the reasons ontology-chance.ts gives seven times already — and the
-  // `transform_to_form` refusal is sharper here than anywhere, because
-  // `completed_square` EXISTS as a NamedForm and the first point completes a
-  // square. "Write p - p^2 as a quarter minus a square" would be a real
-  // `transform_to_form` task with a real checker. It is not asked, and the
-  // reason is this subject's contract rather than the schema: every task here is
-  // settled by exact rational arithmetic with no worker, and `ruleTransform`
-  // needs an equivalence check that a CAS supplies. A subject whose
-  // prerequisites are a set and a fraction must not be walled off by an outage,
-  // which is the property the six concepts below are built on. So the completed
-  // square is derived in a worked example and graded through the number it
-  // produces — the third task is 1/36, which is (1/3 - 1/2)^2 — and that is the
-  // honest arrangement rather than a gap to engineer away.
-  //
-  // NO `domainConditions` on any of the ten. The denominators are m, 4, v,
-  // m - 1 and m - 2: three are the stated denominator of a weight, one is the
-  // length of a value list, and the two descending ones are the pool after one
-  // and after two draws, which the prompt fixes at 11 and 10.
   {
     id: 'spread-of-one-weighted-trial-1',
-    knowledgePointId:
-      'one-weighted-trial-is-the-smallest-member-and-the-parameter-is-what-makes-a-bound-statable',
+    knowledgePointId: 'one-weighted-trial-is-the-smallest-member-and-the-parameter-is-what-makes-a-bound-statable',
     kind: 'evaluate',
-    prompt:
-      'A single trial succeeds with probability b/m and fails with probability (m - b)/m. Let A '
-      + 'be 1 on a success and 0 on a failure. E[A] = b/m, and A takes only 0 and 1, so A^2 is '
-      + 'the same rule as A and E[A^2] = b/m as well — which is why '
-      + '`variance-and-covariance`\'s identity collapses to one subtraction here. Find Var(A) '
-      + 'when the trial succeeds one time in three. Evaluate b/m - (b/m)*(b/m) at b = 1, m = 3.',
-    given: 'b/m - (b/m)*(b/m)',
-    variables: A_WEIGHT_AS_A_RATIO_OF_INTEGERS,
-    // 1/3 − (1/3)(1/3) = 3/9 − 1/9 = 2/9. Equivalently (1/3)(2/3).
-    //
-    // THE SEVENTH CONCEPT'S NINTH TASK WITH THE COUNT REMOVED AND THE WEIGHT
-    // FREED. That one is `j*(a/n - (a/n)*(a/n))` at (3, 4, 8) and answers 3/4,
-    // where `a/n` can only be 4/8 because it counts sequences of a fixed space.
-    // This is the same bracket with `b/m` in place of `a/n` and no multiplier,
-    // so the arithmetic is identical and the STATUS of the number is not: there
-    // a weight is a fact about eight sequences, here it is an input.
-    //
-    // THE SUBTRACTION IS LEFT STANDING RATHER THAN WRITTEN AS `(b/m)*((m-b)/m)`,
-    // which is the same decision that declaration makes and for the same
-    // reason. The product is the tidier form and says nothing; the subtraction
-    // is the two-total identity visible, and a reader can see that the reason it
-    // is one subtraction rather than two tables is A^2 = A.
-    reference: '2/9',
-    at: { b: '1', m: '3' },
+    wordProblem: true,
+    prompt: 'A basketball player scores 3 in 4 of her free throws. Count 1 if she scores and 0 if she misses. What is the variance for one throw?',
+    given: 'p*(1 - p)',
+    at: { p: '3/4' },
+    variables: letters('p'),
+    reference: '3/16',
+    debrief: '3/4 × 1/4 = 3/16.',
   },
   {
     id: 'spread-of-one-weighted-trial-at-a-second-weight-1',
-    knowledgePointId:
-      'one-weighted-trial-is-the-smallest-member-and-the-parameter-is-what-makes-a-bound-statable',
+    knowledgePointId: 'one-weighted-trial-is-the-smallest-member-and-the-parameter-is-what-makes-a-bound-statable',
     kind: 'evaluate',
-    prompt:
-      'Same single trial and the same expression, with the weight moved: the trial now succeeds '
-      + 'one time in five. Evaluate b/m - (b/m)*(b/m) at b = 1, m = 5, and say which of this and '
-      + 'the previous answer is the larger and which weight sits further from a half.',
-    given: 'b/m - (b/m)*(b/m)',
-    variables: A_WEIGHT_AS_A_RATIO_OF_INTEGERS,
-    // 1/5 − (1/5)(1/5) = 5/25 − 1/25 = 4/25. Equivalently (1/5)(4/5).
-    //
-    // ONE EXPRESSION AT TWO SUBSTITUTIONS, AND FOR A REASON THE SUBJECT HAS NOT
-    // USED. The earlier pairs here are pairs because their answers agree, or
-    // because they disagree and the disagreement is the content. This pair is
-    // one because the SUBSTITUTION is the subject matter: a family is a formula
-    // with a number in it allowed to move, so a concept about families that
-    // asked every question once would have described a member.
-    //
-    // 4/25 AGAINST 2/9 IS 144 AGAINST 200 OVER 900, both under 1/4's 225, so the
-    // pair is also the evidence the sixth subgoal then turns into a proof. Two
-    // points below 1/4 are consistent with any number of shapes; the completed
-    // square is what settles it, and the third task is where that gets a number.
-    reference: '4/25',
-    at: { b: '1', m: '5' },
+    wordProblem: true,
+    prompt: 'One light bulb in 10 is faulty. Count 1 for a faulty bulb and 0 for a good one. What is the variance for one bulb?',
+    given: 'p*(1 - p)',
+    at: { p: '1/10' },
+    variables: letters('p'),
+    reference: '9/100',
+    debrief: '1/10 × 9/10 = 9/100. This is small, because most bulbs are good and you can usually guess right.',
   },
   {
     id: 'distance-from-the-most-uncertain-single-trial-1',
-    knowledgePointId:
-      'one-weighted-trial-is-the-smallest-member-and-the-parameter-is-what-makes-a-bound-statable',
+    knowledgePointId: 'one-weighted-trial-is-the-smallest-member-and-the-parameter-is-what-makes-a-bound-statable',
     kind: 'evaluate',
-    prompt:
-      'Completing the square turns b/m - (b/m)^2 into 1/4 - (b/m - 1/2)^2, so a single trial\'s '
-      + 'spread can never be more than 1/4 and is 1/4 only for a fair trial. Find how far below '
-      + 'that bound the one-in-three trial sits. Evaluate 1/4 - (b/m - (b/m)*(b/m)) at b = 1, '
-      + 'm = 3, and check your answer against (1/3 - 1/2)^2.',
-    given: '1/4 - (b/m - (b/m)*(b/m))',
-    variables: A_WEIGHT_AS_A_RATIO_OF_INTEGERS,
-    // 1/4 − 2/9 = 9/36 − 8/36 = 1/36. And (1/3 − 1/2)² = (−1/6)² = 1/36, so the
-    // completed square is checked by the answer rather than asserted beside it.
-    //
-    // THE REFERENCE IS A GAP, like four in the two concepts below and for a
-    // fifth distinct reason. Those gaps are between two SPACES, between two
-    // METHODS on one table, between two sides of a FALSE identity, and between
-    // two sides of a TRUE identity with a term left out. This one is between a
-    // member and the MAXIMUM OF ITS FAMILY — a quantity that does not exist
-    // until a parameter does, which is the sharpest available statement of what
-    // this concept adds to the seven below it.
-    //
-    // ASKED AS 1/4 MINUS THE VARIANCE RATHER THAN AS THE SQUARE DIRECTLY, which
-    // is what makes it a check instead of a restatement. `(b/m - 1/2)^2` at
-    // (1, 3) would also answer 1/36 and would have asked nothing: it is the
-    // right-hand side of the identity evaluated at a point. Going round the
-    // other way — compute the variance, subtract it from the bound — produces
-    // the same 1/36 only if the identity holds, so one evaluation verifies it.
-    reference: '1/36',
-    at: { b: '1', m: '3' },
+    wordProblem: true,
+    prompt: 'Something works with chance 1/4. Count 1 if it works and 0 if not. The variance would be largest if the chance were 1/2. How far below that largest value is it?',
+    given: 'm*(1 - m) - p*(1 - p)',
+    at: { m: '1/2', p: '1/4' },
+    variables: letters('mp'),
+    reference: '1/16',
+    debrief: 'At 1/2 it is 1/4. At 1/4 it is 1/4 × 3/4 = 3/16. The difference is 4/16 − 3/16 = 1/16.',
   },
   {
     id: 'one-binomial-entry-at-the-subjects-own-weight-1',
-    knowledgePointId:
-      'counting-several-trials-indexes-the-family-by-two-parameters-and-the-binomial-theorem-forces-the-total',
+    knowledgePointId: 'counting-several-trials-indexes-the-family-by-two-parameters-and-the-binomial-theorem-forces-the-total',
     kind: 'evaluate',
-    prompt:
-      'Three independent trials each succeed with probability b/m, and X counts the successes. '
-      + 'One run with exactly one success costs (b/m) for the success and (m - b)/m for each of '
-      + 'the two failures, and `counting-principles` puts the number of such runs at C(3, 1) = 3 '
-      + '— which is the coefficient c below. Find P(X = 1) for a fair coin. Evaluate '
-      + 'c*(b/m)*((m - b)/m)*((m - b)/m) at c = 3, b = 1, m = 2, and compare it with the entry at '
-      + 'the value 1 in the table `random-variables` built by collecting preimages.',
-    given: 'c*(b/m)*((m - b)/m)*((m - b)/m)',
-    variables: A_COUNT_OF_RUNS_AND_THE_WEIGHT_THEY_COST,
-    // 3 × (1/2) × (1/2) × (1/2) = 3/8, which is the second entry of the table
-    // 1/8, 3/8, 3/8, 1/8 that the fifth concept obtained from the eight
-    // sequences.
-    //
-    // A THIRD ROUTE TO A NUMBER TWO CONCEPTS ALREADY HAVE, which is this
-    // subject's established move and is stronger here than usual. The fifth
-    // concept got 3/8 by listing HHT, HTH and THH and dividing three by eight —
-    // a fact about a written-out space. This gets it from a count and a product
-    // with nothing listed, which is the step that lets the table exist for a
-    // number of trials nobody would write the space of.
-    //
-    // THREE FACTORS RATHER THAN A POWER, so a reader can count the trials. At
-    // n = 3 the exponents are 1 and 2, and `(b/m)*((m-b)/m)^2` would hide which
-    // factor belongs to which trial behind an exponent the prompt would then
-    // have to explain.
-    reference: '3/8',
-    at: { c: '3', b: '1', m: '2' },
+    wordProblem: true,
+    prompt: 'You toss a fair coin 5 times. What is the chance of exactly 2 heads?',
+    given: 'c*(p*p*p*p*p)',
+    at: { c: '10', p: '1/2' },
+    variables: letters('cp'),
+    reference: '5/16',
+    debrief: 'Every order of 5 tosses has chance 1/32. You can choose which 2 are heads in (5 × 4) / 2 = 10 ways: 10/32 = 5/16.',
   },
   {
     id: 'one-binomial-entry-at-a-second-weight-1',
-    knowledgePointId:
-      'counting-several-trials-indexes-the-family-by-two-parameters-and-the-binomial-theorem-forces-the-total',
+    knowledgePointId: 'counting-several-trials-indexes-the-family-by-two-parameters-and-the-binomial-theorem-forces-the-total',
     kind: 'evaluate',
-    prompt:
-      'Same three trials and the same expression, with the weight moved: each trial now succeeds '
-      + 'one time in three. The coefficient does not move — there are still three runs with '
-      + 'exactly one success — so only the prices change. Evaluate '
-      + 'c*(b/m)*((m - b)/m)*((m - b)/m) at c = 3, b = 1, m = 3, and say whether making success '
-      + 'rarer has made exactly one success more likely or less.',
-    given: 'c*(b/m)*((m - b)/m)*((m - b)/m)',
-    variables: A_COUNT_OF_RUNS_AND_THE_WEIGHT_THEY_COST,
-    // 3 × (1/3) × (2/3) × (2/3) = 3 × 4/27 = 12/27 = 4/9.
-    //
-    // THE PAIR DISAGREES AND THE DIRECTION IS WORTH THE TASK: 3/8 is 27/72 and
-    // 4/9 is 32/72, so making success RARER makes exactly one success MORE
-    // likely. That is not obvious and it is not a rounding — a third of the way
-    // up — and it is the kind of thing a formula can be asked and a member
-    // cannot. The coefficient being identical in the two substitutions is what
-    // isolates the effect to the weight.
-    //
-    // AND IT IS WHERE THE SECOND PARAMETER IS SEEN TO BE SEPARATE FROM THE
-    // FIRST. `c` is `counting-principles`' number and `b/m` is the experiment's;
-    // this pair moves the second and holds the first, and the sixth task below
-    // holds the second and moves nothing, so between them the two inputs are
-    // shown to index the family independently.
-    reference: '4/9',
-    at: { c: '3', b: '1', m: '3' },
+    wordProblem: true,
+    prompt: 'Each of three buses is late with chance 1/4, and they do not affect each other. What is the chance that exactly one is late?',
+    given: 'c*p*(1 - p)*(1 - p)',
+    at: { c: '3', p: '1/4' },
+    variables: letters('cp'),
+    reference: '27/64',
+    debrief: 'One particular bus late and the other two on time: 1/4 × 3/4 × 3/4 = 9/64. It can be any of the 3 buses: 27/64.',
   },
   {
     id: 'the-whole-binomial-table-totals-one-1',
-    knowledgePointId:
-      'counting-several-trials-indexes-the-family-by-two-parameters-and-the-binomial-theorem-forces-the-total',
+    knowledgePointId: 'counting-several-trials-indexes-the-family-by-two-parameters-and-the-binomial-theorem-forces-the-total',
     kind: 'evaluate',
-    prompt:
-      'Keep three trials at success probability b/m. The four entries of the table are '
-      + '((m - b)/m)^3, then 3(b/m)((m - b)/m)^2, then 3(b/m)^2((m - b)/m), then (b/m)^3, with '
-      + 'the coefficients 1, 3, 3, 1 coming from C(3, k). Total the whole table at b = 1, m = 3, '
-      + 'where the four entries are eight, twelve, six and one twenty-sevenths. Evaluate '
-      + '((m - b)/m)*((m - b)/m)*((m - b)/m) + 3*(b/m)*((m - b)/m)*((m - b)/m) '
-      + '+ 3*(b/m)*(b/m)*((m - b)/m) + (b/m)*(b/m)*(b/m) at b = 1, m = 3, and name the theorem '
-      + 'that makes the answer the same for every weight.',
-    given:
-      '((m - b)/m)*((m - b)/m)*((m - b)/m) + 3*(b/m)*((m - b)/m)*((m - b)/m) '
-      + '+ 3*(b/m)*(b/m)*((m - b)/m) + (b/m)*(b/m)*(b/m)',
-    variables: A_WEIGHT_AS_A_RATIO_OF_INTEGERS,
-    // 8/27 + 12/27 + 6/27 + 1/27 = 27/27 = 1. The expansion of (q + p)³ with
-    // q = 2/3 and p = 1/3, which `binomial-theorem` says is (q + p)³ = 1³ = 1.
-    //
-    // THE ONLY REFERENCE IN THE SUBJECT THAT IS 1, AND IT IS NOT A FREE MARK.
-    // `random-variables`' first task is `(p+q+r+s)/n` and also answers 1, by
-    // adding four preimage sizes over the size of one space — so there the total
-    // is a PARTITION and here it is a THEOREM. The difference is visible in the
-    // substitution: at a weight that is not a half the four entries are four
-    // different numbers, 8, 12, 6 and 1 over 27, and that they come to 27 is
-    // (q + p)³ with q + p = 1 rather than anything about this table.
-    //
-    // THE COEFFICIENTS ARE LEFT AS LITERALS AND THE FOUR TERMS ARE LEFT
-    // UNCOLLECTED, exactly as `(9 + 1 + 1 + 9)` is two concepts down. Writing
-    // `1` would ask nothing and writing `(((m - b) + b)/m)^3` would ask
-    // something else — the identity rather than the table. What is asked is the
-    // table, so the table is what the expression holds.
-    //
-    // AND IT IS WHAT MAKES THIS PROMOTION'S ONE STRANDED PREREQUISITE
-    // LOAD-BEARING. `binomial-theorem` is `PROBABILITY.links`' sixth entry, and
-    // a gate over nothing graded is the fault the fifty-first's credit-edge
-    // rationale was written to catch. This is the task that stops it being one.
-    reference: '1',
-    at: { b: '1', m: '3' },
+    wordProblem: true,
+    prompt: 'A quiz has 4 questions, each with 3 choices. You guess every one. What is the chance that you get at least one right?',
+    given: '1 - q*q*q*q',
+    at: { q: '2/3' },
+    variables: letters('q'),
+    reference: '65/81',
+    debrief: 'All four wrong: 2/3 × 2/3 × 2/3 × 2/3 = 16/81. So at least one right is 1 − 16/81 = 65/81.',
   },
   {
     id: 'the-plain-average-stops-agreeing-once-the-weight-moves-1',
-    knowledgePointId:
-      'counting-several-trials-indexes-the-family-by-two-parameters-and-the-binomial-theorem-forces-the-total',
+    knowledgePointId: 'counting-several-trials-indexes-the-family-by-two-parameters-and-the-binomial-theorem-forces-the-total',
     kind: 'evaluate',
-    prompt:
-      '`expectation` found the plain average of the four values 0, 1, 2, 3 equal to E[X] at 3/2, '
-      + 'and said the agreement was a fact about a symmetric table rather than about the method. '
-      + 'The values do not depend on the weight, so the plain average is 3/2 at every weight — '
-      + 'but E[X] = np does. Find how far apart the two routes are when three trials each succeed '
-      + 'one time in three. Evaluate (0 + 1 + 2 + 3)/v - j*(b/m) at v = 4, j = 3, b = 1, m = 3.',
-    given: '(0 + 1 + 2 + 3)/v - j*(b/m)',
-    variables: A_PLAIN_AVERAGE_AGAINST_A_PARAMETERISED_MEAN,
-    // 6/4 − 3(1/3) = 3/2 − 1 = 1/2.
-    //
-    // THE SIXTH CONCEPT'S COMPARISON ASKED ON X AT LAST, WHICH THAT CONCEPT
-    // EXPLAINED IT COULD NOT DO. `A_PLAIN_AVERAGE_AGAINST_THE_WEIGHTED_ONE` had
-    // to be asked on T, because on X the two routes agree and the reference
-    // would have been a true 0 — "a true statement that teaches the opposite of
-    // the point", as its own note says. The seventh concept got round that by
-    // asking at the SECOND moment, where the gap is 1/2. This asks the FIRST
-    // moment on X and still gets 1/2, by moving the parameter instead of the
-    // rule or the moment — so the same 1/2 now has three different routes to it
-    // and the coincidence is dead in all three directions.
-    //
-    // `j*(b/m)` AND NOT A TABLE, which is the whole difference from that earlier
-    // task. There the right-hand term is four preimage sizes over the size of
-    // the space, so the expectation cannot be had without reading a table. Here
-    // it is np, two parameters and no table — which is what the second point is
-    // for, and which is why the left-hand term is left identical.
-    //
-    // THE NUMERATOR `0 + 1 + 2 + 3` IS LEFT UNEVALUATED, for the reason the two
-    // concepts below leave theirs standing: the two halves have to be seen to be
-    // reading the same four values, and 6 hides that they are the values of X.
-    reference: '1/2',
-    at: { v: '4', j: '3', b: '1', m: '3' },
+    wordProblem: true,
+    prompt: 'A machine makes 200 parts a day, and each one is bad with chance 3/100. How many bad parts does it make a day, on average?',
+    given: 'n*p',
+    at: { n: '200', p: '3/100' },
+    variables: letters('np'),
+    reference: '6',
+    debrief: 'n × p = 200 × 3/100 = 6.',
   },
   {
     id: 'a-wait-that-outlasts-three-trials-1',
-    knowledgePointId:
-      'waiting-rather-than-counting-is-a-different-mechanism-and-only-the-description-chooses-between-them',
+    knowledgePointId: 'waiting-rather-than-counting-is-a-different-mechanism-and-only-the-description-chooses-between-them',
     kind: 'evaluate',
-    prompt:
-      'Trials succeed independently with probability b/m and X is the trial the first success '
-      + 'falls on, so P(X = 1) = b/m, P(X = 2) = ((m - b)/m)(b/m) and '
-      + 'P(X = 3) = ((m - b)/m)^2(b/m). The table has no end, so total what there is of it and '
-      + 'take a complement: find the chance the wait outlasts three trials on a fair coin. '
-      + 'Evaluate 1 - ((b/m) + ((m - b)/m)*(b/m) + ((m - b)/m)*((m - b)/m)*(b/m)) at b = 1, '
-      + 'm = 2, then check it against ((m - b)/m)^3 and say which entry of `random-variables`\' '
-      + 'second table it is.',
-    given:
-      '1 - ((b/m) + ((m - b)/m)*(b/m) + ((m - b)/m)*((m - b)/m)*(b/m))',
-    variables: A_WEIGHT_AS_A_RATIO_OF_INTEGERS,
-    // 1 − (1/2 + 1/4 + 1/8) = 1 − 7/8 = 1/8. And (1/2)³ = 1/8 by the complement
-    // route, so the two agree — which is what identifies the tail with the mass
-    // `random-variables` parked on the value it invented at TTT.
-    //
-    // ASKED AS 1 MINUS THREE TERMS RATHER THAN AS `((m - b)/m)^3`, WHICH IS THE
-    // HARDER ROUTE ON PURPOSE. The complement is the point of the subgoal and is
-    // one product; writing the task that way would ask for the product and never
-    // show what it replaced. Going the long way round and arriving at the same
-    // 1/8 is what makes "a complement settles a table with no end" a measurement
-    // rather than a remark — and the prompt supplies the short route so a
-    // learner can check their own answer without being told it.
-    //
-    // THREE TERMS AND NOT FOUR, WHICH IS THE OPPOSITE SLIP FROM THE ONE
-    // `sigma-notation` GUARDS AGAINST. Everywhere else in this subject a table
-    // has four entries and the error available is dropping one. Here the table
-    // is endless and the error available is thinking three entries are all of
-    // it: 1/2 + 1/4 + 1/8 is 7/8 and not 1, and the 1/8 missing is the answer.
-    reference: '1/8',
-    at: { b: '1', m: '2' },
+    wordProblem: true,
+    prompt: 'You keep calling a busy phone line. Each call gets through with chance 1/3, whatever happened before. What is the chance that you need more than three calls?',
+    given: 'q*q*q',
+    at: { q: '2/3' },
+    variables: letters('q'),
+    reference: '8/27',
+    debrief: 'The first three calls must all fail: 2/3 × 2/3 × 2/3 = 8/27.',
   },
   {
     id: 'three-drawn-at-once-are-all-new-1',
-    knowledgePointId:
-      'waiting-rather-than-counting-is-a-different-mechanism-and-only-the-description-chooses-between-them',
+    knowledgePointId: 'waiting-rather-than-counting-is-a-different-mechanism-and-only-the-description-chooses-between-them',
     kind: 'evaluate',
-    prompt:
-      '`counting-probability`\'s twelve club members include b = 5 new ones, and three are drawn '
-      + 'at once by lot. `conditional-probability` multiplies one factor per draw with each '
-      + 'denominator counting what is LEFT, so the chance all three are new is '
-      + '(5/12)(4/11)(3/10). That is a HYPERGEOMETRIC probability. Evaluate '
-      + '(b/m)*((b - 1)/(m - 1))*((b - 2)/(m - 2)) at b = 5, m = 12.',
-    given: '(b/m)*((b - 1)/(m - 1))*((b - 2)/(m - 2))',
-    variables: A_WEIGHT_AS_A_RATIO_OF_INTEGERS,
-    // (5/12)(4/11)(3/10) = 60/1320 = 1/22, which is the number
-    // `counting-probability` reaches as C(5,3)/C(12,3) = 10/220 and the subject's
-    // `covers` reaches twice over.
-    //
-    // THE FIRST TASK IN THE BUILD TO NAME THE HYPERGEOMETRIC, and three files
-    // have been deferring to this concept for it by name. The second concept's
-    // boundary note says C(5,1)C(7,2)/C(12,3) "IS a hypergeometric probability"
-    // and that the name is absent because a distribution is a FUNCTION of k
-    // while the material wanted one number; the fifth concept's note repeats it.
-    // The debt is paid by a shape rather than by a label: both numerators and
-    // both denominators DESCEND, which is what "without replacement" looks like
-    // in an expression.
-    //
-    // THE DESCENDING FACTORS ARE WRITTEN OUT AS `(b - 1)/(m - 1)` RATHER THAN
-    // SUBSTITUTED AS 4/11. The pool shrinking is the mechanism, so it has to be
-    // in the expression: a reader comparing this with the task below sees two
-    // products of three factors whose only difference is whether the inputs move
-    // between them, which is the entire content of the third point.
-    reference: '1/22',
-    at: { b: '5', m: '12' },
+    wordProblem: true,
+    prompt: 'A box has 4 good bulbs and 6 dead ones. You take 3 at once. What is the chance that all three are good?',
+    given: '(a/n)*((a-1)/(n-1))*((a-2)/(n-2))',
+    at: { a: '4', n: '10' },
+    variables: letters('an'),
+    reference: '1/30',
+    debrief: 'The chance changes as you take them: 4/10 × 3/9 × 2/8 = 24/720 = 1/30.',
   },
   {
     id: 'three-drawn-with-each-put-back-are-all-new-1',
-    knowledgePointId:
-      'waiting-rather-than-counting-is-a-different-mechanism-and-only-the-description-chooses-between-them',
+    knowledgePointId: 'waiting-rather-than-counting-is-a-different-mechanism-and-only-the-description-chooses-between-them',
     kind: 'evaluate',
-    prompt:
-      'Same twelve members, same five new ones, same question — with one sentence changed: each '
-      + 'member drawn is RETURNED before the next draw. Every factor is then the same and the '
-      + 'three draws are independent, so this is the binomial at three trials and weight 5/12. '
-      + 'Evaluate (b/m)*(b/m)*(b/m) at b = 5, m = 12, and put it beside the previous answer over '
-      + 'a common denominator of 19008.',
-    given: '(b/m)*(b/m)*(b/m)',
-    variables: A_WEIGHT_AS_A_RATIO_OF_INTEGERS,
-    // (5/12)³ = 125/1728. Against 1/22: over 19008 those are 1375 and 864, so
-    // returning the members raises the chance by more than half again.
-    //
-    // ONE SUBSTITUTION AND TWO EXPRESSIONS, WHICH IS THE INVERSE OF THIS
-    // SUBJECT'S FAVOURITE PAIR AND IS NEW. Nine expressions here are asked at
-    // two substitutions, and the point of every one of those pairs is that the
-    // formula outlives the numbers. This pair holds b = 5 and m = 12 fixed and
-    // changes the FORMULA, because what the third point claims is that the
-    // description picks the family: the same two inputs and the same words give
-    // 1/22 or 125/1728 according to one sentence that no step of either
-    // calculation contains.
-    //
-    // AND IT IS THE LARGER, WHICH IS WORTH THE COMPARISON. Returning a new
-    // member keeps five of twelve available where drawing without replacement
-    // leaves four of eleven and then three of ten, so the without-replacement
-    // route falls away faster. 864 against 1375 over 19008 is not a rounding's
-    // worth of difference, which is what makes choosing the wrong mechanism a
-    // clean calculation of the wrong thing rather than a small error.
-    reference: '125/1728',
-    at: { b: '5', m: '12' },
+    wordProblem: true,
+    prompt: 'A box has 4 good bulbs and 6 dead ones. You take one, test it, put it back and mix them up. You do this 3 times. What is the chance that you get a good one every time?',
+    given: '(a/n)*(a/n)*(a/n)',
+    at: { a: '4', n: '10' },
+    variables: letters('an'),
+    reference: '8/125',
+    debrief: 'You put each one back, so the chance stays at 2/5: 2/5 × 2/5 × 2/5 = 8/125. That is almost twice the chance of 1/30 you get without putting them back.',
   },
 
   // ── relations-and-orders, fifty-eighth promotion: relations

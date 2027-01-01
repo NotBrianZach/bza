@@ -81,6 +81,7 @@ async function run() {
 
   const consoleErrors = []
   page.on('pageerror', e => consoleErrors.push(`pageerror: ${e.message}`))
+  page.on('response', r => { if (r.status() >= 500) console.log('  ' + r.status() + ' ' + r.request().method() + ' ' + r.url().slice(0, 200)) })
   page.on('console', m => { if (m.type() === 'error') consoleErrors.push(`console: ${m.text()}`) })
 
   try {

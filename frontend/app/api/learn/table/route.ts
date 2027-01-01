@@ -187,10 +187,10 @@ async function pickWork(userId: string, region: { id: string }, save: number): P
       subjectId,
       kind: task.kind,
       prompt: task.prompt,
-      given: task.given,
+      given: task.wordProblem ? '' : task.given,
       form: task.form ?? null,
-      at: task.at ?? null,
-      variables: task.variables,
+      at: task.wordProblem ? null : task.at ?? null,
+      variables: task.wordProblem ? [] : task.variables,
       domainConditions: task.domainConditions ?? [],
     }
   }

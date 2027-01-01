@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { authedFetch } from '@/lib/authedFetch'
+import LessonTable from '@/components/concepts/LessonTable'
 import type { Curriculum as Plan, Step } from '@/lib/knowledge/curriculum'
 
 const link = 'text-blue-600 hover:underline dark:text-blue-400'
@@ -135,6 +136,7 @@ function Card({ step: s, n, own, goal, here, onOpen }: { step: Step; n: number; 
           <summary className="cursor-pointer">{s.start === 'example' ? 'Read a worked example' : 'Then a worked example'}</summary>
           <div className="mt-1 space-y-1 pl-3">
             <p>{s.example.problem}</p>
+                          <LessonTable rows={s.example.table} />
             <ol className="list-decimal space-y-1 pl-5">
               {s.example.subgoals.map((g, i) => <li key={i}><b className="font-medium">{g.label}</b> {g.detail}</li>)}
             </ol>
