@@ -25,7 +25,7 @@ function school(){
  }
 }
 function transformationGuide(){
- return '<details><summary>How transformations work</summary><p>Read your chosen values from smallest to largest. A transform must produce at least two consecutive terms in the exact order in the Codex. The original cards can be unrelated. The result casts one sequence, even if it is unequipped.</p><p>Spend one cast and one transform. Using indexed values also spends Index. Keep the original suit bonuses and add 4 damage, plus 2 per term removed. The output sets the spell tier and enemy counter. Enemy suit checks use all spent cards. For spell effects, output terms inherit suits left to right from the sorted inputs.</p>'+transforms.map(([sign,title,desc])=>'<p><b>'+sign+' · '+title+'</b><small>'+desc+'</small></p>').join('')+'</details>'
+ return '<details><summary>How transformations work</summary><p>Read your chosen values from smallest to largest. A transform must produce at least two consecutive terms in the exact order in the Codex. The original cards can be unrelated. The result casts one sequence from your complexity or lesson, even if it is unequipped.</p><p>Spend one cast and one transform. Using indexed values also spends Index. Keep the original suit bonuses and add 4 damage, plus 2 per term removed. The output sets the spell tier and enemy counter. Enemy suit checks use all spent cards. For spell effects, output terms inherit suits left to right from the sorted inputs.</p>'+transforms.map(([sign,title,desc])=>'<p><b>'+sign+' · '+title+'</b><small>'+desc+'</small></p>').join('')+'</details>'
 }
 function linkTitle(j){let [a,b]=links[j];return seqs[a][0]+' ↔ '+seqs[b][0]}
 function linkPay(j){
@@ -56,7 +56,7 @@ function weave(all=false){
   return btn('recipe:'+i,'<section><b>'+transforms[op][0]+' '+transforms[op][1]+' → '+seqs[target][0]+'</b>'+(examples?'<small>'+written(input)+'</small>':'')+'<div class="nums">→ '+written(out)+'</div>'+(m.link>=0?'<small class="prize">'+linkTitle(m.link)+'</small>':'')+(m.goal?'<small class="yes">✓ Floor goal</small>':'')+(m.counter?'<small class="yes">✓ Counters '+foes[s.foe][0]+'</small>':'')+'</section><aside>'+amounts(m)+'</aside>','line')
  }).join('')
  let fallback=indexed()&&s.charges&&s.casts?btn('plainweave','Try printed ranks','basic full'):''
- let none=!s.charges?'No transforms left in this battle.':!s.casts?'No casts left this turn.':'No output matches a sequence. Try another selection, change Index or switch to Numbers.'
+ let none=!s.charges?'No transforms left in this battle.':!s.casts?'No casts left this turn.':'No output matches a sequence in this run. Try another selection, change Index or switch to Numbers.'
  popup('Transform','<div class="lessonnav">'+btn('atlas','Link atlas','link')+(examples?'':btn('weaveall','Explore whole hand','link'))+'</div><p>'+intro+'</p>'+transformationGuide()+(content||'<p>'+none+'</p>'+fallback),s.charges+(s.charges===1?' charge':' charges')+' · '+s.casts+(s.casts===1?' cast':' casts')+' left')
 }
 function recipe(idx){

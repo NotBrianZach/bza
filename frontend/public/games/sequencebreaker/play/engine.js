@@ -867,6 +867,8 @@ function castPreview(cards,spec){
  let s=state
  if(!spec)return match(cards)
  if(!s.charges||cards.length<2||!transforms[spec.op]||!opPool().includes(spec.op))return null
+ // The result may be unequipped, but not above this complexity or outside the lesson.
+ if(!inPool(spec.target))return null
  let input=cards.map(c=>c.v).sort((a,b)=>a-b),out=transforms[spec.op][3](input)
  let j=matches(out).get(spec.target)
  if(j==null)return null
