@@ -101,16 +101,19 @@ export interface TurnContext {
  * a near miss", which is exactly what the persona asks for and what the truncated
  * attempts never got to say.
  *
- * ── WHY THE TURN ROUTE DOES NOT USE THIS ──────────────────────────────────
+ * ── THE TURN ROUTE USES IT TOO ────────────────────────────────────────────
  *
- * app/api/connection/turn keeps `effort: 'low'` deliberately and must keep it. Its
- * own measurement found that with reasoning disabled it answered a move with the
- * move itself — the one record `inPlay` forbids — so there the 3.6s is not really
- * 3.6s, because that answer costs a retry. That reasoning is specific to choosing
- * a *reply* against an exclusion set and does not reach the routes here, whose
- * output is a set of search queries, a committed sentence, or a verdict from a
- * closed list. Two different trades, measured separately, and this constant is
- * deliberately not applied to that file.
+ * It kept `effort: 'low'` until 2027-01-01, because without thinking it once
+ * answered a move with the move itself. Eight real turns, three runs each:
+ *
+ *   | setting                     | usable first time | median | slowest |
+ *   |-----------------------------|-------------------|--------|---------|
+ *   | `effort: 'low'`             | 2 / 8 (one run)   | 19.2s  | 34.9s   |
+ *   | `effort: 'low'` + replyRules | 14 / 24          | 15.0s  | 23.4s   |
+ *   | disabled + `replyRules`     | **23 / 24**       | 4.1s   | 9.9s    |
+ *
+ * Thinking took about 2,500 of the 2,800 tokens. `replyRules` is what stops a
+ * repeat: it says last, in plain words, what the reply may not be.
  *
  * ── HOW TO USE IT ─────────────────────────────────────────────────────────
  *
@@ -753,8 +756,13 @@ export function buildUserPrompt(opts: {
   tuning?: Tuning
   /** The medium furthest behind its share, if any is behind by a whole reply. */
   due?: MediumId | null
+  /** The only media a reply may be in. Said again at the end when given. */
+  answerIn?: MediumId[]
+  /** Titles already played on this path, which a reply may not repeat. */
+  onBoard?: string[]
 }): string {
   const {
+    answerIn = [], onBoard = [],
     game, media, relations, world, history, elsewhere, move, previous, parentIndex,
     claimedRelation, spent, switchedFrom, prediction, turnIndex, tuning, due,
     selfReply = false, selfReplyFrom, selfReplyDepth = 0,
@@ -1075,8 +1083,21 @@ export function buildUserPrompt(opts: {
   // Last, which is the whole of why it works. See `restateGame`.
   if (!selfReply) parts.push(restateGame(game))
 
+  if (answerIn.length > 0) parts.push(replyRules(answerIn, onBoard))
+
   parts.push('Respond with the JSON object only.')
   return parts.join('\n\n')
+}
+
+/**
+ * The two rules that get a reply thrown away, which costs the player a second call.
+ *
+ * The medium is in the system prompt's schema too, but that is thousands of words
+ * earlier, and a third of first replies ignored it until it was said here.
+ */
+export function replyRules(answerIn: MediumId[], onBoard: string[]): string {
+  return `YOUR REPLY\nIts medium has to be ${answerIn.map(m => `"${m}"`).join(' or ')}. An answer in anything else is thrown away` +
+    (onBoard.length > 0 ? `, and so is one that is already on the board: ${onBoard.map(t => `"${t}"`).join(', ')}.` : '.')
 }
 
 /**

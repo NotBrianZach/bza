@@ -1091,6 +1091,19 @@ t('it lands in the user prompt, not only the system prompt', (() => {
   return u.includes('lean nautical') && /BEFORE YOU NAME YOUR REPLY/.test(u)
 })())
 
+group('the reply rules are said last, where they are obeyed')
+const RULED = buildUserPrompt({
+  game: GAMES.tag, media: ALL_MEDIA, relations: ALL_RELATIONS, world: {}, history: [],
+  move: off('dz:1'), previous: null, claimedRelation: null, spent: [], turnIndex: 1,
+  answerIn: ['artwork', 'passage'], onBoard: ['The River'],
+})
+t('the media and the titles already played come after everything else',
+  /YOUR REPLY\nIts medium has to be "artwork" or "passage"\.[^\n]*on the board: "The River"\.\n\nRespond with the JSON object only\.$/.test(RULED), RULED.slice(-300))
+t('the turn route sends both, and does not pay for hidden thinking', (() => {
+  const route = readFileSync(new URL('../app/api/connection/turn/route.ts', import.meta.url), 'utf8')
+  return /reasoning: JSON_REASONING,/.test(route) && /\n    answerIn,\n    onBoard: /.test(route) && !/effort:/.test(route)
+})())
+
 group('shares are arithmetic, not a hint')
 // The weighting a real game was set to when it misbehaved: music turned up,
 // the composed media left low, everything else off. Measured outcome before the

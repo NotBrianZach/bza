@@ -9,7 +9,7 @@ import {
   applyWorldDelta, buildRetryPrompt, buildSalvageAccountPrompt, buildSeedPrompt,
   buildSeedSystemPrompt, buildSystemPrompt, buildUserPrompt, describeRejection,
   normalizeInterpretation, normalizeSeed, parseJsonObject, salvageQueries, sessionScope,
-  systemPromptParts, type SystemPrompt,
+  JSON_REASONING, systemPromptParts, type SystemPrompt,
   type ElsewhereContext, type TurnContext,
 } from '@/lib/connection/prompt'
 import {
@@ -127,48 +127,10 @@ const STRICT_OUTPUT_NOTE =
 /**
  * How long the interpreter gets before the turn gives up on it.
  *
- * Sixty seconds, chosen against the thing it must not interrupt rather than as a
- * round number: the slowest legitimate call is a first pass on the widest token
- * budget this engine sends, which is comfortably inside it. Before this there was
- * no deadline at all.
+ * An answer takes about 4 seconds, and the slowest of 24 took 10. Past thirty the
+ * provider has stalled, and waiting longer only makes the player wait longer.
  */
-const INTERPRETER_TIMEOUT_MS = 60_000
-
-/**
- * How much the interpreter is allowed to think before it answers.
- *
- * Measured against the real API rather than reasoned about, because the default
- * turned out to be the single largest cost in the turn. Five samples on the
- * production prompt with a warm cache, `max_tokens: 2800`:
- *
- *   | reasoning        | latency      | output    | of which thinking |
- *   |------------------|--------------|-----------|-------------------|
- *   | default (on)     | 11–35s       | 866–2662  | 591–2047          |
- *   | `effort: low`    | 10–15s       | 636–1086  | 180–674           |
- *   | disabled         | 3.6–8.3s     | 217–529   | 0                 |
- *
- * **Default was spending most of the turn thinking**: one sample wrote 2,047
- * thinking tokens inside a 2,662-token response and came within 138 tokens of
- * the cap. That is not an abstract cost — it is the §21e truncation, arriving
- * from a direction nothing in the route could see. `low` leaves the same budget
- * two to four times the headroom.
- *
- * **Disabled is faster and is not safe here.** On a Radiohead-answering-Millet
- * turn it replied with the move itself — the one record `inPlay` forbids — and
- * its reading described the player as "replaying the same offering". That answer
- * would be rejected downstream and cost a retry, so the 3.6s is not really 3.6s.
- * `low` produced a valid, non-self reply on four turns out of four.
- *
- * So `low`, on the reading that this game does not want private deliberation:
- * the reading *is* the output here, not a conclusion derived from hidden work.
- * One knob, one place, measurements attached — raise it if readings get thin.
- *
- * Kept constant on purpose. Toggling it between turns would invalidate the
- * prompt cache every time, which the measurement also showed: the samples that
- * changed this setting reported `cached=0, write=4229` and the ones that did not
- * reported `cached=4229`.
- */
-const REASONING_EFFORT = 'low'
+const INTERPRETER_TIMEOUT_MS = 30_000
 
 /** One image put in front of the interpreter, with what it is of. */
 type InterpreterImage = { url: string; of: string; medium: MediumId }
@@ -898,10 +860,9 @@ export async function POST(req: NextRequest) {
             { role: 'user', content },
           ],
           max_tokens: maxTokens,
-          // See `REASONING_EFFORT`: measured at two to three times faster than
-          // the default, with the truncation pressure removed and no loss of
-          // reading quality across four sampled turns.
-          reasoning: { effort: REASONING_EFFORT },
+          // No hidden thinking: it used up the budget before the answer. See
+          // `JSON_REASONING`, and `replyRules` for what makes this safe here.
+          reasoning: JSON_REASONING,
           // Makes OpenRouter return what the turn cost, which is the only thing
           // that lets it be billed rather than estimated. lib/apiCost.ts permits
           // no price literals, so dropping this silently demotes every turn to
@@ -973,7 +934,7 @@ export async function POST(req: NextRequest) {
    * has several return paths (an unreachable provider, a non-200, an empty
    * choice) and a `finally` here covers all of them plus a throw. A failed call
    * still spent its wall clock, and the failures are the expensive ones: an
-   * abort is the full 60-second `INTERPRETER_TIMEOUT_MS`.
+   * abort is the whole of `INTERPRETER_TIMEOUT_MS`.
    */
   const callInterpreter = async (
     system: SystemPrompt | string,
@@ -1189,6 +1150,9 @@ export async function POST(req: NextRequest) {
     turnIndex,
     tuning,
     due,
+    answerIn,
+    onBoard: [...new Set([move, previous, ...path.flatMap(t => [t.move_offering, t.reply_offering])]
+      .flatMap(o => o?.title ? [o.title] : []))],
   })
 
 
