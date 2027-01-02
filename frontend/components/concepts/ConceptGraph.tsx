@@ -14,8 +14,7 @@ import { outline } from '@/lib/outline'
 import OutlineTree from '@/components/views/OutlineTree'
 import ViewSwitch, { useView } from '@/components/views/ViewSwitch'
 import ConceptReadings from '@/components/knowledge/ConceptReadings'
-import LessonPicture from './LessonPicture'
-import LessonTable from './LessonTable'
+import LessonExample from './LessonExample'
 
 /**
  * The concept graph, drawn as a graph.
@@ -909,32 +908,12 @@ export default function ConceptGraph({
                   .sort((a, b) => a.position - b.position)
                   .map(kp => (
                     <li key={kp.id} className='rounded border border-gray-800 bg-gray-950/60 px-2 py-1.5'>
-                      <p className='text-[11px] leading-snug text-gray-200'>{kp.statement}</p>
+                      <p className='text-sm text-gray-200'>{kp.statement}</p>
                       <details className='mt-1'>
-                        <summary className='cursor-pointer text-[10px] text-gray-500 hover:text-gray-300'>
+                        <summary className='cursor-pointer text-sm text-gray-400 hover:text-gray-200'>
                           worked example
                         </summary>
-                        <div className='mt-1 space-y-1 text-[10px] leading-snug text-gray-200'>
-                          <p className='text-gray-300'>{kp.workedExample.problem}</p>
-                          <LessonTable rows={kp.workedExample.table} />
-                          <LessonPicture picture={kp.workedExample.picture} />
-                          {/* Subgoal labels shown, not flattened into prose.
-                              The labelling IS the pedagogy here — the point of
-                              a worked example in this engine is that the steps
-                              are named, so a learner can see which step they
-                              lost rather than only that the answer was wrong. */}
-                          <ol className='space-y-0.5 pl-3'>
-                            {kp.workedExample.subgoals.map((s, i) => (
-                              <li key={i} className='text-gray-400'>
-                                <span className='text-gray-500'>{s.label}: </span>{s.detail}
-                              </li>
-                            ))}
-                          </ol>
-                          <p className='text-emerald-200/80'>
-                            <span className='text-gray-500'>answer: </span>{kp.workedExample.answer}
-                          </p>
-                          {kp.watchOut && <p className='text-amber-200'><strong className='font-medium'>Watch out.</strong> {kp.watchOut}</p>}
-                        </div>
+                        <LessonExample point={kp} />
                       </details>
                     </li>
                   ))}

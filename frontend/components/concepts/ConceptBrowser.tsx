@@ -6,8 +6,7 @@ import {
   allPrerequisitesOf, candidates, conceptById, dependentsOf, encompassedBy, interferenceReason,
   interferesWith, ontologyProblems, prerequisitesOf, promotionRate, teachingOrder,
 } from '@/lib/concepts/registry'
-import LessonPicture from './LessonPicture'
-import LessonTable from './LessonTable'
+import LessonExample from './LessonExample'
 import type { ConceptOntology } from '@/lib/concepts/types'
 
 /**
@@ -20,8 +19,9 @@ import type { ConceptOntology } from '@/lib/concepts/types'
  * a useful finding and a much smaller claim than "the concept graph can be
  * imported".
  *
- * Four things are shown that a prettier browser would hide, and each one is here
- * because hiding it is how an ontology rots:
+ * An opened concept shows its lesson first. What only an author needs sits under
+ * "About this lesson". Four things are never left out, because leaving them out
+ * is how an ontology rots:
  *
  *  - Unpromoted candidate edges, listed separately and marked as gating nothing.
  *  - The `guided` fidelity caveat, verbatim, on every concept that carries one.
@@ -185,7 +185,6 @@ export default function ConceptBrowser({
                   <span className='flex flex-wrap items-center gap-2'>
                     {order && <span className='text-xs text-gray-600'>{index + 1}</span>}
                     <span className='text-sm font-medium text-gray-100'>{concept.name}</span>
-                    <Fidelity kind={concept.fidelity} />
                   </span>
                   <span className='mt-1 block text-xs text-gray-500'>
                     {concept.knowledgePoints.length} point{concept.knowledgePoints.length === 1 ? '' : 's'}
@@ -196,102 +195,94 @@ export default function ConceptBrowser({
 
               {isOpen && (
                 <div className='space-y-3 border-t border-gray-800 p-3 text-sm'>
-                  {concept.fidelity === 'guided' && concept.caveat && (
-                    <p className='rounded border-l-2 border-amber-600 bg-amber-950/30 px-3 py-2 text-xs text-amber-200'>
-                      {concept.caveat}
-                    </p>
-                  )}
+                  {[...concept.knowledgePoints].sort((a, b) => a.position - b.position).map((point, i) => (
+                    <details key={point.id} open={i === 0} className='rounded border border-gray-800 bg-gray-950 p-3'>
+                      <summary className='cursor-pointer text-base text-gray-100'>{point.statement}</summary>
+                      <LessonExample point={point} />
+                    </details>
+                  ))}
 
-                  <Row label='Search hint'>
-                    <code className='rounded bg-gray-950 px-1.5 py-0.5 text-xs text-emerald-300'>
-                      {concept.scope.hint}
-                    </code>
-                  </Row>
-                  {concept.scope.match && (
-                    <Row label='Membership pattern'>
-                      <code className='break-all rounded bg-gray-950 px-1.5 py-0.5 text-xs text-emerald-300'>
-                        {String(concept.scope.match)}
-                      </code>
-                    </Row>
-                  )}
+                  {/* How the lesson is wired up. Nobody needs it to learn the idea, so it waits behind a toggle. */}
+                  <details className='text-xs text-gray-400'>
+                    <summary className='cursor-pointer hover:text-gray-200'>About this lesson: goals, connections and how it is checked</summary>
+                    <div className='mt-3 space-y-3'>
+                      {concept.fidelity === 'guided' && concept.caveat && (
+                        <p className='rounded border-l-2 border-amber-600 bg-amber-950/30 px-3 py-2 text-xs text-amber-200'>
+                          {concept.caveat}
+                        </p>
+                      )}
 
-                  {prereqs.length > 0 && (
-                    <Row label='Prerequisites'>
-                      <span className='text-xs text-gray-300'>{prereqs.map(name).join(' · ')}</span>
-                      <span className='mt-0.5 block text-[11px] text-gray-600'>
-                        transitively: {allPrerequisitesOf(ontology, id).map(name).join(' · ') || 'none'}
-                      </span>
-                    </Row>
-                  )}
-                  {unlocks.length > 0 && (
-                    <Row label='Unlocks'>
-                      <span className='text-xs text-gray-300'>{unlocks.map(name).join(' · ')}</span>
-                    </Row>
-                  )}
-                  {exercises.length > 0 && (
-                    <Row label='Exercising this also exercises'>
-                      <span className='text-xs text-gray-300'>{exercises.map(name).join(' · ')}</span>
-                      <span className='mt-0.5 block text-[11px] text-gray-600'>
-                        Credit propagates along these, which is why a prerequisite you just used does
-                        not come due as though untouched.
-                      </span>
-                    </Row>
-                  )}
-                  {clashes.length > 0 && (
-                    <Row label='Never introduced alongside'>
-                      {clashes.map(other => (
-                        <div key={other} className='text-xs text-rose-300'>
-                          {name(other)}
-                          <span className='mt-0.5 block text-[11px] text-gray-500'>
-                            {interferenceReason(ontology, id, other) ?? 'no reason recorded'}
+                      <Row label='How it is checked'><Fidelity kind={concept.fidelity} /></Row>
+                      <Row label='Search hint'>
+                        <code className='rounded bg-gray-950 px-1.5 py-0.5 text-xs text-emerald-300'>
+                          {concept.scope.hint}
+                        </code>
+                      </Row>
+                      {concept.scope.match && (
+                        <Row label='Membership pattern'>
+                          <code className='break-all rounded bg-gray-950 px-1.5 py-0.5 text-xs text-emerald-300'>
+                            {String(concept.scope.match)}
+                          </code>
+                        </Row>
+                      )}
+
+                      {prereqs.length > 0 && (
+                        <Row label='Prerequisites'>
+                          <span className='text-xs text-gray-300'>{prereqs.map(name).join(' · ')}</span>
+                          <span className='mt-0.5 block text-[11px] text-gray-600'>
+                            transitively: {allPrerequisitesOf(ontology, id).map(name).join(' · ') || 'none'}
                           </span>
-                        </div>
-                      ))}
-                    </Row>
-                  )}
+                        </Row>
+                      )}
+                      {unlocks.length > 0 && (
+                        <Row label='Unlocks'>
+                          <span className='text-xs text-gray-300'>{unlocks.map(name).join(' · ')}</span>
+                        </Row>
+                      )}
+                      {exercises.length > 0 && (
+                        <Row label='Exercising this also exercises'>
+                          <span className='text-xs text-gray-300'>{exercises.map(name).join(' · ')}</span>
+                          <span className='mt-0.5 block text-[11px] text-gray-600'>
+                            Credit propagates along these, which is why a prerequisite you just used does
+                            not come due as though untouched.
+                          </span>
+                        </Row>
+                      )}
+                      {clashes.length > 0 && (
+                        <Row label='Never introduced alongside'>
+                          {clashes.map(other => (
+                            <div key={other} className='text-xs text-rose-300'>
+                              {name(other)}
+                              <span className='mt-0.5 block text-[11px] text-gray-500'>
+                                {interferenceReason(ontology, id, other) ?? 'no reason recorded'}
+                              </span>
+                            </div>
+                          ))}
+                        </Row>
+                      )}
 
-                  <Row label='Objectives'>
-                    <ul className='space-y-1'>
-                      {concept.objectives.map(o => (
-                        <li key={o.id} className='text-xs text-gray-300'>
-                          {o.statement}
-                          <span className='ml-1 text-[11px] text-gray-600'>({o.taskKinds.join(', ')})</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </Row>
-
-                  <div className='space-y-2'>
-                    {[...concept.knowledgePoints].sort((a, b) => a.position - b.position).map(point => (
-                      <details key={point.id} className='rounded border border-gray-800 bg-gray-950 p-2'>
-                        <summary className='cursor-pointer text-xs text-gray-200'>
-                          {point.statement}
-                          {point.automaticityTarget && (
-                            <span className='ml-1 text-[11px] text-gray-600'>
-                              · target {Math.round(point.automaticityTarget / 1000)}s
-                            </span>
-                          )}
-                        </summary>
-                        <div className='mt-2 space-y-1.5 text-xs text-gray-200'>
-                          <p className='font-medium text-gray-300'>{point.workedExample.problem}</p>
-                          <LessonTable rows={point.workedExample.table} />
-                          <LessonPicture picture={point.workedExample.picture} />
-                          <ol className='space-y-1'>
-                            {point.workedExample.subgoals.map((s, i) => (
-                              <li key={i}>
-                                <span className='text-emerald-300'>{s.label}</span>
-                                <span className='block text-gray-400'>{s.detail}</span>
-                              </li>
+                      {concept.knowledgePoints.some(p => p.automaticityTarget) && (
+                        <Row label='Answer time to aim for'>
+                          <ul className='space-y-1'>
+                            {concept.knowledgePoints.filter(p => p.automaticityTarget).map(p => (
+                              <li key={p.id} className='text-xs text-gray-300'>{Math.round(p.automaticityTarget! / 1000)} seconds: {p.statement}</li>
                             ))}
-                          </ol>
-                          <p className='text-gray-200'>
-                            <span className='text-gray-500'>Answer: </span>{point.workedExample.answer}
-                          </p>
-                          {point.watchOut && <p className='text-amber-200'><strong className='font-medium'>Watch out.</strong> {point.watchOut}</p>}
-                        </div>
-                      </details>
-                    ))}
-                  </div>
+                          </ul>
+                        </Row>
+                      )}
+
+                      <Row label='Objectives'>
+                        <ul className='space-y-1'>
+                          {concept.objectives.map(o => (
+                            <li key={o.id} className='text-xs text-gray-300'>
+                              {o.statement}
+                              <span className='ml-1 text-[11px] text-gray-600'>({o.taskKinds.join(', ')})</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </Row>
+                    </div>
+                  </details>
                 </div>
               )}
             </li>

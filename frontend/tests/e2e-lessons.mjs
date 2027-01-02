@@ -30,6 +30,15 @@ try {
   ok('a wrong answer is told the right one, and why', await until(() => p.evaluate(() => /the answer is .*, and yours is 123456/.test(document.body.innerText))))
   await shot('ruled')
   await press('Concepts'); await sleep(1500)
+  const first = await until(() => p.evaluate(() => {
+    const row = [...document.querySelectorAll('button')].find(e => /Describing data/.test(e.textContent)); if (!row) return null
+    const li = row.closest('li'); if (!li.querySelector('ol')) { row.click(); return null }
+    const open = li.querySelector('details[open] ol > li')
+    return open && { size: parseFloat(getComputedStyle(open).fontSize), text: li.innerText }
+  }))
+  ok('a lesson opens on its first example, in text of 16px or more', first?.size >= 16, first?.size)
+  ok('  with the search hint and pattern out of sight', first && !/search hint|membership pattern/i.test(first.text))
+  await shot('opened')
   const opened = await until(() => p.evaluate(() => {
     const row = [...document.querySelectorAll('button')].find(e => /Describing data/.test(e.textContent)); if (!row) return false
     if (!document.querySelector('details table')) row.click()
