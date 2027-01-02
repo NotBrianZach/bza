@@ -1102,28 +1102,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'clear-downwards-to-one-unknown',
-        statement:
-          'Carry out the forward pass on three equations in three unknowns — the first equation ' +
-          'removing the first letter from both of the others, then one of what is left removing ' +
-          'the second letter from the other — and produce the value of the single unknown the ' +
-          'bottom row is left holding.',
+        statement: 'Turn three equations in three letters into a staircase, by removing one letter at a time.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'back-substitute-up-the-staircase',
-        statement:
-          'Given the staircase the forward pass leaves, produce the remaining coordinates by ' +
-          'working back up it, each row having exactly one letter in it that is not yet known by ' +
-          'the time you arrive at that row.',
+        statement: 'Work back up the staircase to find all three letters.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'produce-the-leftover-of-an-emptied-row',
-        statement:
-          'When the forward pass takes every letter out of a row at once, produce the number it ' +
-          'leaves on the right — nought when the third equation asked for nothing the first two ' +
-          'had not, anything else when they contradict — and in the first of those two cases ' +
-          'produce a coordinate of one of the solutions by choosing the letter left free.',
+        statement: 'Tell when there is no answer, or when there are endless answers.',
         taskKinds: ['evaluate'],
       },
     ],
@@ -1131,256 +1120,135 @@ const CONCEPTS: Concept[] = [
       {
         id: 'clear-downwards-so-each-row-holds-one-letter-fewer',
         conceptId: 'gaussian-elimination',
-        statement:
-          'With three unknowns there is no single pair of equations to combine: taking a letter ' +
-          'out of one pair leaves it in the third, and combining whichever two look convenient ' +
-          'can put back what the last step removed. What makes this a method rather than a ' +
-          'search is fixing the order. Use the first equation to remove the first letter from ' +
-          'BOTH of the others, then use one of the two that are left to remove the second letter ' +
-          'from the other. Each row then holds one letter fewer than the row above it, and the ' +
-          'bottom row holds exactly one — which is the problem already solved.',
         position: 1,
-        /*
-         * Timed, and at 30 seconds — the longest figure in the subject, past the
-         * 25 the two-equation points carry. The forward pass is three equations
-         * multiplied through and subtracted rather than two, so it is half again
-         * as much arithmetic before the first inverse can be applied, and the
-         * figure is set from what the work actually is rather than rounded to
-         * match its neighbours. Fluency matters here for the reason types.ts
-         * names: a solve this long is only usable as a STEP inside a longer
-         * problem if it does not become the problem.
-         */
-        automaticityTarget: 30_000,
+        statement: 'With three letters, use the first equation to remove x from the other two. Then use the second to remove y from the third. Each row now has one letter fewer than the row above.',
         workedExample: {
-          problem:
-            'Solve x + y + z = 6, x + 2y − z = 2 and 2x − y + z = 3 by clearing downwards, and ' +
-            'read the z off the bottom row.',
+          problem: 'A tea, a bun and an apple cost £6 altogether. A tea and 2 buns cost £2 more than an apple. Two teas and an apple cost £3 more than a bun. With x, y and z for the three prices: x + y + z = 6, x + 2y − z = 2, 2x − y + z = 3. What does an apple cost?',
+          table: [
+            ['Row', 'x', 'y', 'z', 'Total'],
+            ['1', '1', '1', '1', '6'],
+            ['2', '0', '1', '−2', '−4'],
+            ['3', '0', '0', '−7', '−21'],
+          ],
+          picture: {
+            caption: 'The letters left in each row. Every row has one fewer than the row above, like a staircase.',
+            kind: 'grid',
+            rows: ['Row 1', 'Row 2', 'Row 3'],
+            cols: ['x', 'y', 'z'],
+            on: [[0, 0], [0, 1], [0, 2], [1, 1], [1, 2], [2, 2]],
+            blank: [[1, 0], [2, 0], [2, 1]],
+          },
           subgoals: [
             {
-              label: 'Pick the row that will do the clearing, and the letter it will clear',
-              detail:
-                'The first equation carries a single x, so subtracting a multiple of it from ' +
-                'another equation costs no fractions. So x is the letter to go — and it has to ' +
-                'go from BOTH of the other rows. Clearing it from one of them and stopping ' +
-                'leaves two equations still holding three letters between them, which decides ' +
-                'nothing: one equation in two unknowns is satisfied by infinitely many pairs, ' +
-                'and that is the trap the two-equation concept opens with.',
-              socratic:
-                'You have three equations and three letters. If you combine just two of them ' +
-                'and remove x, how many letters and how many equations are you left with — and ' +
-                'is that any nearer an answer than you started?',
+              label: 'Remove x from the second',
+              detail: 'Take the first equation away from the second: (x + 2y − z) − (x + y + z) = 2 − 6, so y − 2z = −4. Both had one x, so it disappears.',
+              socratic: 'How can you get rid of the x in the second equation?',
             },
             {
-              label: 'Subtract multiples of the first row from both of the others',
-              detail:
-                'x + 2y − z = 2 less x + y + z = 6 gives y − 2z = −4. The third row needs twice ' +
-                'the first taken off it rather than once, because its x term is 2x: ' +
-                '2x − y + z = 3 less 2x + 2y + 2z = 12 gives −3y − z = −9. Each subtraction is ' +
-                'a combination of two equations that hold, so every triple satisfying the ' +
-                'originals satisfies it; and each is reversible — add the multiple back and the ' +
-                'original row returns — so no triple has been gained or lost either.',
-              socratic:
-                'The second equation starts with one x and the third with two. What do you have ' +
-                'to multiply the first row by before subtracting it from each of them — and why ' +
-                'are you allowed to subtract one equation from another at all?',
+              label: 'Remove x from the third',
+              detail: 'It has 2x, so take away twice the first: (2x − y + z) − (2x + 2y + 2z) = 3 − 12, so −3y − z = −9. Keep using the first equation, so that no x creeps back in.',
+              socratic: 'How many copies of the first equation do you need?',
             },
             {
-              label: 'Clear the next letter, using one of the two rows that are left on the other',
-              detail:
-                'Two equations in y and z remain: y − 2z = −4 and −3y − z = −9. The first ' +
-                'carries a single y, so three times it is 3y − 6z = −12, and adding that to ' +
-                '−3y − z = −9 removes y and leaves −7z = −21. This step is exactly the ' +
-                'two-equation elimination of `systems-of-linear-equations`, with the two ' +
-                'equations being ones the previous step produced rather than ones that were ' +
-                'handed to you.',
-              socratic:
-                'You are down to two equations in y and z. One of the two is the easier one to ' +
-                'multiply through — which, and what about the way it is written tells you so?',
+              label: 'Remove y from the third',
+              detail: 'Now work only with the last two. Add 3 times y − 2z = −4 to −3y − z = −9: that gives −7z = −21.',
+              socratic: 'Which two rows do you use now?',
             },
             {
-              label: 'Read the bottom row, and name what fixing the order bought',
-              detail:
-                '−7z = −21, so z = 3. The staircase is what made that reachable: the top row ' +
-                'holds x, y and z, the middle row holds y and z, the bottom row holds z alone. ' +
-                'Nothing in any of the three steps depended on these particular numbers, which ' +
-                'is why the same pass works on four equations and on forty, and why it can be ' +
-                'written down as a procedure at all. Hunting for a convenient pair cannot be.',
-              socratic:
-                'Count the letters in each of your three rows, top down. What is the pattern — ' +
-                'and if there had been a fourth equation, how many rows would the pass have ' +
-                'needed before one of them held a single letter?',
+              label: 'Read off z',
+              detail: '−21 / −7 = 3. The bottom row has only one letter, so it tells you that letter straight away.',
+              socratic: 'What does the last row say?',
             },
           ],
-          answer:
-            'z = 3. The three rows end as x + y + z = 6, y − 2z = −4 and −7z = −21 — one letter ' +
-            'fewer at each step down.',
+          answer: 'z = 3, so an apple costs £3.',
         },
+        watchOut: 'Do the same to the total as to the letters. In the second step the 3 becomes 3 − 12 = −9, and it is easy to forget.',
+        automaticityTarget: 30_000,
       },
       {
         id: 'back-substitution-runs-back-up-the-staircase',
         conceptId: 'gaussian-elimination',
-        statement:
-          'The forward pass does not finish the solve; it makes the solve possible. What it ' +
-          'leaves is a staircase in which the bottom row holds one letter, the row above holds ' +
-          'that letter and one more, and so on to the top — so coming back UP it, every row you ' +
-          'arrive at has exactly one letter in it you do not yet know. That is why the order is ' +
-          'forced in both directions, and why no row ever has to be guessed at.',
         position: 2,
-        /*
-         * Timed at the same figure as the two-equation points rather than the
-         * 30 above, and the difference is the work rather than a tidier number.
-         * The upward pass is one substitution and one inverse per row with no
-         * equation multiplied through, so it is the arithmetic of a one-sided
-         * solve done twice — not the arithmetic of the forward pass.
-         */
-        automaticityTarget: 25_000,
+        statement: 'When you have a staircase, start at the bottom. Each row you go up has only one letter that you do not know yet.',
         workedExample: {
-          problem:
-            'The forward pass on x + y + z = 6, x + 2y − z = 2 and 2x − y + z = 3 left the ' +
-            'staircase x + y + z = 6, y − 2z = −4, −7z = −21. Finish the solve, and check the ' +
-            'triple somewhere the working cannot have put it.',
+          problem: 'The staircase is x + y + z = 6, y − 2z = −4, −7z = −21. Find x, y and z.',
+          picture: {
+            caption: 'Working upwards. Each row gives one new letter (green), using the ones you already have (grey).',
+            kind: 'grid',
+            rows: ['Row 3', 'Row 2', 'Row 1'],
+            cols: ['x', 'y', 'z'],
+            on: [[0, 2], [1, 1], [2, 0]],
+            blank: [[0, 0], [0, 1], [1, 0]],
+            text: [['', '', 'z = 3'], ['', 'y = 2', 'z = 3'], ['x = 1', 'y = 2', 'z = 3']],
+          },
           subgoals: [
             {
-              label: 'Solve the bottom row, which has nothing left to wait for',
-              detail:
-                '−7z = −21 is one equation in one unknown, so divide: z = 3. The division is ' +
-                'permitted because −7 is not zero, which is the same condition a one-sided solve ' +
-                'rests on and not a different rule for a longer problem.',
-              socratic:
-                'The bottom row holds one letter. What stands between you and its value, and ' +
-                'what would have to be true of the −7 for that step to be impossible?',
+              label: 'Start at the bottom',
+              detail: '−7z = −21, so z = 3. It is the only row with a single letter, so there is nowhere else to begin.',
+              socratic: 'Which row can you solve straight away?',
             },
             {
-              label: 'Move up one row and put in the letter you now know',
-              detail:
-                'y − 2z = −4 holds two letters and one of them is now a number: y − 2(3) = −4, ' +
-                'so y − 6 = −4 and y = 2. The row above was BUILT to hold exactly one unsolved ' +
-                'letter by the time you reached it, which is what clearing downwards in a fixed ' +
-                'order was for.',
-              socratic:
-                'The row above the bottom has a y and a z in it, and you have a value for one ' +
-                'of those two. What kind of equation does that make the row?',
+              label: 'Go up one row',
+              detail: 'y − 2z = −4. Put in z = 3: y − 6 = −4, so y = 2.',
+              socratic: 'What does the middle row become when z is 3?',
             },
             {
-              label: 'Move up again, where two of the three are known',
-              detail:
-                'x + y + z = 6 holds all three letters and two of them are numbers now: ' +
-                'x + 2 + 3 = 6, so x = 1. The count comes out at every step because each row ' +
-                'down the staircase had lost exactly one letter, so each row up gains exactly ' +
-                'one known.',
-              socratic:
-                'The top row still has three letters in it. How many of them do you have values ' +
-                'for by now, and how many does that leave to find?',
+              label: 'Go up again',
+              detail: 'x + y + z = 6. Put in both: x + 2 + 3 = 6, so x = 1.',
+              socratic: 'What is left in the top row?',
             },
             {
-              label: 'Check in an equation that was not the one a number came out of',
-              detail:
-                'x came out of x + y + z = 6, so putting the triple back into THAT row cannot ' +
-                'fail — it is the equation x was solved from, and it would agree just as ' +
-                'happily with an x computed from a wrong y. What is worth substituting into is ' +
-                'an original equation the pass only consumed on the way down: 2x − y + z at ' +
-                '(1, 2, 3) is 2 − 2 + 3 = 3, which is what the third equation asked for. Every ' +
-                'multiplication and subtraction of the forward pass flows into the bottom row, ' +
-                'so a slip anywhere in it shows up in that one line.',
-              socratic:
-                'Each of your three numbers came out of one particular row. If you put the ' +
-                'triple back into the row it came from, what could you possibly learn — and ' +
-                'which of the three original equations has not been used that way?',
+              label: 'Check in an equation you have not used',
+              detail: 'The third of the equations you started with was 2x − y + z = 3. 2 − 2 + 3 = 3. It works. The rows you have just used would agree even if the staircase were wrong, so test another one.',
+              socratic: 'Which equation is a real test?',
             },
           ],
-          answer:
-            'x = 1, y = 2, z = 3 — the single triple (1, 2, 3), which satisfies 2x − y + z = 3 ' +
-            'as well as the two equations the staircase was built from.',
+          answer: 'x = 1, y = 2, z = 3.',
         },
+        watchOut: 'Put the values in with their signs. In y − 2z, if z is 3 you take away 6.',
+        automaticityTarget: 25_000,
       },
       {
         id: 'a-row-that-empties-reports-instead-of-stalling',
         conceptId: 'gaussian-elimination',
-        statement:
-          'The pass can take every letter out of a row at once, and then the row that was ' +
-          'supposed to hold one unknown holds none. What is left is a sentence with no letter in ' +
-          'it to choose well, and that sentence is the answer: false, and no triple satisfies ' +
-          'all three equations; true, and the third equation asked for nothing the first two had ' +
-          'not, so the solutions are a whole line of triples rather than one. Two numbers decide ' +
-          'between the three outcomes and neither does it alone — how many rows are left holding ' +
-          'a letter says whether there is a single triple, and the leftover of the row that ' +
-          'emptied says which of the other two you are in.',
         position: 3,
-        /*
-         * No `automaticityTarget`, and the contrast with the two points above is
-         * the same one `linear-equations` and `systems-of-linear-equations` each
-         * draw at their own third point. Those are procedures and fluency in
-         * them is the skill. This one asks what a leftover 0 = 3 says about
-         * three planes, and a timing target on that measures typing.
-         */
+        statement: 'Sometimes a whole row disappears. If it leaves something false, such as 0 = 3, there is no answer. If it leaves 0 = 0, there are endless answers.',
         workedExample: {
-          problem:
-            'Run the forward pass on x + y + z = 6, x + 2y − z = 2 and 2x + 3y = 11. Then ' +
-            'change the 11 to 8 and run it again.',
+          problem: 'Start with x + y + z = 6 and x + 2y − z = 2. What happens if the third equation is (a) 2x + 3y = 11, or (b) 2x + 3y = 8?',
+          picture: {
+            caption: 'The first two equations together force 2x + 3y to be 8. A third equation that says 11 disagrees with them, by 3.',
+            kind: 'line',
+            from: 6,
+            to: 12,
+            step: 1,
+            marks: [{ at: 8, label: 'rows 1 and 2 say 8' }, { at: 11, label: '(a) says 11', tone: 2 }],
+            jumps: [{ from: 8, to: 11, label: '3' }],
+          },
           subgoals: [
             {
-              label: 'Clear downwards as usual, and watch the bottom row empty',
-              detail:
-                'The second row less the first gives y − 2z = −4, as before. The third row has ' +
-                'no z at all, and less twice the first — 2x + 3y + 0z = 11 against ' +
-                '2x + 2y + 2z = 12 — it gives y − 2z = −1. The two reduced rows have the SAME ' +
-                'left side, so removing y from one using the other takes the z with it: ' +
-                '(y − 2z) − (y − 2z) is nothing, and −1 − (−4) leaves 3. The bottom row is ' +
-                '0 = 3.',
-              socratic:
-                'Your two reduced rows are y − 2z = −4 and y − 2z = −1. You are about to remove ' +
-                'y from one of them using the other — what happens to the z while you do it?',
+              label: 'Add the first two',
+              detail: '(x + y + z) + (x + 2y − z) = 6 + 2, so 2x + 3y = 8. The z has gone, and the left side is the same as in the third equation.',
+              socratic: 'What do the first two equations say together?',
             },
             {
-              label: 'Read the emptied row as a claim about every triple',
-              detail:
-                '0 = 3 is false, and there is no letter in it left to be chosen well. The left ' +
-                'side is 0 for every triple of numbers whatsoever, so no triple can make it 3 — ' +
-                'which is to say no triple satisfies all three equations at once. Said forwards ' +
-                'instead of backwards: add the first two equations and 2x + 3y is forced to be ' +
-                '8, whatever x, y and z are, and the third insists it is 11.',
-              socratic:
-                'You are left holding 0 = 3, and there is no letter in it to solve for. What ' +
-                'does that sentence tell you about how many triples satisfy all three equations?',
+              label: 'Look at (a)',
+              detail: '2x + 3y would have to be 8 and 11 at once. Take one from the other and you get 0 = 3. That is false for every x, y and z, so there is no answer.',
+              socratic: 'Can 2x + 3y be two different numbers?',
             },
             {
-              label: 'Change one number and run the same pass again',
-              detail:
-                'With 2x + 3y = 8, the third row less twice the first gives y − 2z = −4 — the ' +
-                'very row the second one gave. Subtracting leaves 0 = 0, true for every triple. ' +
-                'The third equation was the sum of the first two all along, so it asked for ' +
-                'nothing new: 2x + 3y = 8 is exactly what x + y + z = 6 and x + 2y − z = 2 ' +
-                'already said together.',
-              socratic:
-                'This time the emptied row reads 0 = 0. Add the first two equations together and ' +
-                'look at what comes out — what does that tell you the third equation was asking ' +
-                'for?',
+              label: 'Look at (b)',
+              detail: 'Now the third equation says 2x + 3y = 8, which you already knew. Take one from the other: 0 = 0. It is true, but it tells you nothing new.',
+              socratic: 'What does the third equation add in case (b)?',
             },
             {
-              label: 'Count the rows that survived, then go and find one of the solutions',
-              detail:
-                'Two rows hold a letter and three letters are in play, so one of the three may ' +
-                'be chosen and the other two follow: take z, the second row gives y = 2z − 4, ' +
-                'and the first gives x = 6 − y − z = 10 − 3z. At z = 1/2 that is y = −3 and ' +
-                'x = 17/2, and all three equations hold — 17/2 − 3 + 1/2 = 6, 17/2 − 6 − 1/2 = 2 ' +
-                'and 2(17/2) + 3(−3) = 8. A different z gives a different triple and there is no ' +
-                'last one. Note what the count on its own did NOT settle: both runs above left ' +
-                'two rows holding a letter, so two is what rules out a single triple, and it is ' +
-                'the leftover — 3 against 0 — that separates no solutions from a line of them.',
-              socratic:
-                'Two of your three rows still hold a letter and there are three letters. How ' +
-                'many of them are you free to choose before the rest are forced — and would a ' +
-                'count of two on its own have told you which of the two runs you were looking ' +
-                'at?',
+              label: 'Find some answers for (b)',
+              detail: 'You really have only two equations for three letters, so you may choose one. If z = 3, then y = 2 and x = 1. If z = 0, then y = −4 and x = 10. Every z gives an answer.',
+              socratic: 'What happens if you just choose z?',
             },
           ],
-          answer:
-            '2x + 3y = 11 is satisfied by no triple at all: the pass empties the bottom row and ' +
-            'leaves 0 = 3, while the first two equations force 2x + 3y to be 8. With the 11 ' +
-            'changed to 8 the leftover is 0 = 0, the third equation is the sum of the first two ' +
-            'and adds no condition, and the solutions are every triple on the line ' +
-            'x = 10 − 3z, y = 2z − 4 — (17/2, −3, 1/2) and (7, −2, 1) among them.',
+          answer: '(a) No answer. (b) Endless answers, one for each value of z.',
         },
+        watchOut: '0 = 0 does not mean that x, y and z are 0, and it does not mean that anything works. The other two equations must still be true.',
       },
     ],
   },
@@ -1429,11 +1297,7 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'substitute-into-the-conic-and-produce-both-coordinates',
-        statement:
-          'Solve a system of a line and a conic by substituting the line\'s expression for one ' +
-          'letter into the other equation, solving the quadratic that is left, and producing ' +
-          'each coordinate of an intersection point — each root paired with the partner the ' +
-          'line gives it rather than with the other root\'s.',
+        statement: 'Find where a line meets a curve, by putting one equation into the other.',
         taskKinds: ['evaluate'],
       },
       {
@@ -1446,19 +1310,12 @@ const CONCEPTS: Concept[] = [
          * says what each of its three signs means so nothing is lost by asking
          * for the number instead.
          */
-        statement:
-          'Produce the discriminant of the quadratic a substitution leaves — the one number ' +
-          'that decides, before any root is found, whether the line cuts the curve at two ' +
-          'points, touches it at one, or misses it entirely.',
+        statement: 'Tell how many times a line meets a curve without solving for the points.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'subtract-two-conics-and-produce-the-coordinates',
-        statement:
-          'Given two conics written in the same squared terms, subtract one equation from the ' +
-          'other to remove both squares at once, solve the linear equation that is left, and ' +
-          'produce a coordinate of an intersection point by putting that value back into one ' +
-          'of the conics.',
+        statement: 'Find where two circles cross, by taking one equation from the other.',
         taskKinds: ['evaluate'],
       },
     ],
@@ -1466,281 +1323,147 @@ const CONCEPTS: Concept[] = [
       {
         id: 'substitution-is-the-only-move-left',
         conceptId: 'nonlinear-systems',
-        statement:
-          'Combining two equations to cancel a letter stops working the moment one of them is ' +
-          'not linear: no multiple of y will cancel a y², because a letter and its square are ' +
-          'not multiples of each other. What still works is substitution — one equation names a ' +
-          'letter, put it in the other — and what is left is one equation in one unknown. It is ' +
-          'a QUADRATIC rather than linear, so it has two roots, and two roots mean two ' +
-          'intersection points rather than one.',
         position: 1,
-        /*
-         * Timed, at 30 seconds. That is the figure `gaussian-elimination`
-         * carries rather than the 25 the two-equation points do, and the reason
-         * is the work and not the position: a substitution, a square expanded,
-         * a quadratic solved, and then TWO back-substitutions, where the
-         * two-equation case has one of each. Fluency matters for the reason
-         * types.ts names — this is the procedure every later intersection
-         * problem performs as a step.
-         */
-        automaticityTarget: 30_000,
+        statement: 'To find where a line meets a curve, put the line’s rule for y into the curve. You get a quadratic equation in x. Each answer for x has its own y.',
         workedExample: {
-          problem: 'Solve y = x + 1 and x² + y² = 25.',
+          problem: 'A radar covers a circle of radius 5 km around the point (0, 0): its edge is x² + y² = 25. A ship sails along the line y = x + 1. Where does it cross the edge?',
+          picture: {
+            caption: 'The ship’s path cuts the edge of the circle at two points.',
+            kind: 'figure',
+            points: { '(3, 4)': [3, 4], '(−4, −3)': [-4, -3], _a: [-7, -6], _b: [6, 7], _o: [0, 0] },
+            lines: [{ from: '_a', to: '_b', label: 'y = x + 1', tone: 2 }],
+            circles: [{ x: 0, y: 0, r: 5 }],
+            dots: ['(3, 4)', '(−4, −3)', '_o'],
+          },
           subgoals: [
             {
-              label: 'Try to eliminate a letter, and find there is nothing to cancel',
-              detail:
-                'Elimination needs the two equations to carry the same letter to the same power, ' +
-                'so that multiplying one through makes a pair of terms destroy each other. ' +
-                'Multiply y = x + 1 by anything and what you have is a multiple of y; the other ' +
-                'equation holds y², and no multiple of y is a multiple of y². So the move the ' +
-                'two-equation concept is built on has nothing to take hold of here, and that is ' +
-                'a fact about the shapes rather than about these numbers.',
-              socratic:
-                'The two-equation method works by multiplying one equation through so that one ' +
-                'letter\'s terms cancel when you add. Try to arrange that for the y here — the ' +
-                'first equation has a y and the second has a y². What would you have to ' +
-                'multiply the first equation by, and what goes wrong when you look for it?',
+              label: 'Put the line into the circle',
+              detail: 'Both rules are true where they meet, so y is x + 1 there. Write x + 1 in place of y: x² + (x + 1)² = 25. Now there is only one letter.',
+              socratic: 'What can you write in place of y?',
             },
             {
-              label: 'Substitute, because one equation already names a letter',
-              detail:
-                'y = x + 1 says that wherever the line holds, y and x + 1 are two names for one ' +
-                'number — so putting x + 1 in for y changes no pair\'s status. The brackets are ' +
-                'not optional: y² is the square of the whole of x + 1, so it is (x + 1)² and ' +
-                'not x + 1². That is the hidden-bracket rule from ' +
-                '`variables-and-expressions`, meeting a power instead of a coefficient. The ' +
-                'system becomes x² + (x + 1)² = 25.',
-              socratic:
-                'The first equation hands you something to use somewhere else. You are about to ' +
-                'put x + 1 where the y² is — what has to be written down that was not needed ' +
-                'while it was still a single letter, and what would x + 1² mean instead?',
+              label: 'Multiply out and tidy',
+              detail: '(x + 1)² = x² + 2x + 1. So 2x² + 2x + 1 = 25, and that is 2x² + 2x − 24 = 0. Divide by 2: x² + x − 12 = 0.',
+              socratic: 'What does the equation look like when everything is on one side?',
             },
             {
-              label: 'Count the unknowns, and solve the quadratic that is left',
-              detail:
-                'Only x occurs now. Expanding, x² + x² + 2x + 1 = 25, so 2x² + 2x − 24 = 0, and ' +
-                'dividing through by 2 gives x² + x − 12 = 0. That factors as ' +
-                '(x + 4)(x − 3) = 0, so x = −4 or x = 3. This is `factoring-quadratics` and ' +
-                '`quadratic-formula` as written — the problem already solved — and the only new ' +
-                'thing is that it has TWO answers where the linear case had one.',
-              socratic:
-                'How many different letters are in x² + (x + 1)² = 25, and what is the highest ' +
-                'power of the one that is left? Expand it and collect it — which problem have ' +
-                'you turned the system into, how many answers does a problem of that kind ' +
-                'have, and how many did the two-equation case have?',
+              label: 'Solve for x',
+              detail: 'You need two numbers that multiply to −12 and add to 1: 4 and −3. So (x + 4)(x − 3) = 0, and x is 3 or −4. Two answers, because the ship goes in and comes out.',
+              socratic: 'Which values of x work?',
             },
             {
-              label: 'Pair each root with its OWN partner, then check where the working cannot have put it',
-              detail:
-                'A solution is a point, so each x needs the y that goes with it, and the line is ' +
-                'what supplies it: at x = 3, y = 3 + 1 = 4; at x = −4, y = −4 + 1 = −3. The ' +
-                'pairing is the part to get right — (3, −3) and (−4, 4) are made of the same ' +
-                'four numbers and satisfy neither equation. The check goes into the circle, ' +
-                'which is the equation the y did NOT come out of: 3² + 4² = 9 + 16 = 25, and ' +
-                '(−4)² + (−3)² = 16 + 9 = 25. Substituting back into the line cannot fail, ' +
-                'because the line is where each y was computed.',
-              socratic:
-                'You have two values of x and the line to get a y from. Work out both points — ' +
-                'and then try deliberately pairing the wrong way round, x = 3 with the other ' +
-                'root\'s y, and see what the circle says about that pair. Which of your two ' +
-                'equations should the finished points be tested in if the test is to be capable ' +
-                'of catching an arithmetic slip, and why can it not be the other one?',
+              label: 'Find the y for each',
+              detail: 'Use the line, because it is easier: 3 + 1 = 4 and −4 + 1 = −3. Keep each x with its own y.',
+              socratic: 'What is y at each of them?',
+            },
+            {
+              label: 'Check in the circle',
+              detail: '3² + 4² = 9 + 16 = 25, and (−4)² + (−3)² = 16 + 9 = 25. You used the line to find y, so the circle is the real test.',
+              socratic: 'How do you check both points?',
             },
           ],
-          answer:
-            'Two points: (3, 4) and (−4, −3). The substitution leaves x² + x − 12 = 0, whose ' +
-            'roots 3 and −4 are the x-coordinates, and y = x + 1 gives each one its own y.',
+          answer: 'At (3, 4) and (−4, −3).',
         },
+        watchOut: '(x + 1)² is not x² + 1. The middle part, 2x, is easy to forget.',
+        automaticityTarget: 30_000,
       },
       {
         id: 'the-discriminant-counts-the-intersections',
         conceptId: 'nonlinear-systems',
-        statement:
-          'How many points two curves meet in is settled before any root is found, by the ' +
-          'discriminant of the quadratic the substitution leaves. Positive and there are two ' +
-          'intersections; nought and the two roots have collapsed into one, which is a line ' +
-          'touching a curve rather than crossing it; negative and there is no real root at all, ' +
-          'so the line misses. The linear case had one deciding number too — but there, no ' +
-          'solutions meant the equations contradicted each other, and here a line is simply ' +
-          'allowed to pass a curve by.',
         position: 2,
-        /*
-         * No `automaticityTarget`, and the contrast with the points either side
-         * is the argument for the field existing — the same contrast the three
-         * concepts above draw at their own third points, which is where the
-         * meaning point usually sits. Here it is the SECOND, because the two
-         * conics are a procedure and belong after it; the timing follows what
-         * is being asked rather than the position in the array. This point asks
-         * what the sign of a number says about a picture, and a timing target
-         * on that measures typing.
-         */
+        statement: 'For ax² + bx + c = 0, look at b² − 4ac. If it is positive, there are two answers. If it is 0, there is one. If it is negative, there are none. So it counts the meeting points for you.',
         workedExample: {
-          problem:
-            'The parabola y = x² meets the line y = 2x + k. Find how many intersection points ' +
-            'there are for k = 0, for k = −1 and for k = −2.',
+          problem: 'How many times does the line y = 2x + k meet the curve y = x², if k is (a) 0, (b) −1, (c) −2?',
+          table: [
+            ['k', '0', '−1', '−2'],
+            ['b² − 4ac', '4', '0', '−4'],
+            ['Meeting points', '2', '1', '0'],
+          ],
+          picture: {
+            caption: 'Three parallel lines and the curve y = x². The top line cuts it twice, the middle one touches it at (1, 1), and the lowest misses it.',
+            kind: 'figure',
+            points: { _a: [-1.3, -2.6], _b: [2.6, 5.2], _c: [-0.8, -2.6], _d: [3.1, 5.2], _e: [-0.3, -2.6], _f: [3.6, 5.2], _g: [0, 0], _h: [2, 4], _i: [1, 1] },
+            lines: [{ from: '_a', to: '_b', tone: 2 }, { from: '_c', to: '_d', tone: 2 }, { from: '_e', to: '_f', tone: 2 }],
+            curve: { a: 1, b: 0, c: 0, from: -2.28, to: 2.28 },
+            dots: ['_g', '_h', '_i'],
+          },
           subgoals: [
             {
-              label: 'Substitute once, keeping k as a number not yet chosen',
-              detail:
-                'Both equations already name y, so either may go into the other: x² = 2x + k, ' +
-                'which rearranges to x² − 2x − k = 0. One quadratic covers all three lines, ' +
-                'with k riding along as a letter standing for a number that has not been ' +
-                'picked. Doing the substitution once instead of three times is the whole reason ' +
-                'the comparison below is possible.',
-              socratic:
-                'Three lines are being asked about and they differ in one number. Substitute ' +
-                'before choosing it: what is the one equation in x that you are left with, and ' +
-                'what is k doing in it?',
+              label: 'Put one into the other',
+              detail: 'Where they meet, x² = 2x + k. Move everything to one side: x² − 2x − k = 0. So a = 1, b = −2 and c = −k.',
+              socratic: 'Which equation do you get for x?',
             },
             {
-              label: 'Compute the discriminant, which is not the roots',
-              detail:
-                'For ax² + bx + c = 0 the discriminant is b² − 4ac. Here a = 1, b = −2 and ' +
-                'c = −k, so it is (−2)² − 4(1)(−k) = 4 + 4k. Note what has NOT been done: no ' +
-                'root has been found, and none is needed. The discriminant is the part of the ' +
-                'formula under the root sign, and it is a number about the quadratic rather ' +
-                'than a solution of it.',
-              socratic:
-                'The quadratic formula has a square root in it, and the thing under that root ' +
-                'is what decides how the formula behaves. Write it out for x² − 2x − k = 0, ' +
-                'taking care over the sign of c. What have you computed — and, just as ' +
-                'importantly, what have you not?',
+              label: 'Work out b² − 4ac',
+              detail: '(−2)² − 4 × 1 × (−k) = 4 + 4k. This is the number under the root sign in the quadratic formula, and that is why it decides.',
+              socratic: 'What is under the root sign?',
             },
             {
-              label: 'Read the three cases off the sign',
-              detail:
-                'At k = 0 the discriminant is 4, which is positive: two roots, x² − 2x = 0 ' +
-                'giving x = 0 and x = 2, so the points are (0, 0) and (2, 4). At k = −1 it is ' +
-                '0: the two roots have collapsed, x² − 2x + 1 = (x − 1)² giving x = 1 alone, so ' +
-                'the only point is (1, 1) and the line touches the parabola there. At k = −2 it ' +
-                'is −4: a negative number has no real square root, so there is no real x at all ' +
-                'and the line and the parabola never meet.',
-              socratic:
-                '4 + 4k at your three values of k gives three numbers, and only their signs ' +
-                'matter. Take them one at a time: what does the formula do when the thing under ' +
-                'the root is positive, what does it do when that thing is nought, and what goes ' +
-                'wrong when it is negative?',
+              label: 'Try each k',
+              detail: 'k = 0 gives 4, k = −1 gives 0, and k = −2 gives −4.',
+              socratic: 'What is it for each of the three lines?',
             },
             {
-              label: 'Compare the deciding number with the linear case\'s, and say what is different',
-              detail:
-                'The two-equation concept also had one number deciding between three outcomes — ' +
-                'ae − bd, zero exactly when both letters cancel together. But there, "no ' +
-                'solutions" only happened when the two equations contradicted each other: two ' +
-                'lines that do not meet are parallel, which is a coincidence of the ' +
-                'coefficients. Here missing is ordinary. A line that passes above a parabola is ' +
-                'not a contradiction and nothing is degenerate about it — so the negative ' +
-                'discriminant is reporting a fact about two shapes, which is why the count is ' +
-                'geometry rather than algebra.',
-              socratic:
-                'In the two-equation case, no solution meant the two equations were ' +
-                'inconsistent — doubling one and subtracting the other left 0 = 3, something ' +
-                'that could never be true. Your k = −2 line also has no solution. Draw the ' +
-                'parabola and that line, or just ask where y = 2x − 2 sits relative to y = x²: ' +
-                'is anything about that pair of equations contradictory, and if not, what is ' +
-                'the negative discriminant telling you about instead?',
+              label: 'Say what each one means',
+              detail: 'A positive number has two roots, one added and one taken away. 0 adds nothing, so both answers are the same. A negative number has no real root, so the line and the curve never meet.',
+              socratic: 'What does the sign tell you?',
+            },
+            {
+              label: 'Picture it',
+              detail: 'The three lines are parallel, and each is lower than the last. The first cuts the curve twice, the second just touches it at x = 1, and the third passes underneath.',
+              socratic: 'What does each line look like next to the curve?',
             },
           ],
-          answer:
-            'Two points for k = 0, one for k = −1, none for k = −2. The substitution leaves ' +
-            'x² − 2x − k = 0 with discriminant 4 + 4k, which is 4, 0 and −4 at those three ' +
-            'values of k.',
+          answer: '(a) Twice. (b) Once. (c) Never.',
         },
+        watchOut: '0 means one meeting point, not none. The line touches the curve there without crossing it.',
       },
       {
         id: 'two-conics-lose-both-squares-at-once',
         conceptId: 'nonlinear-systems',
-        statement:
-          'When neither equation names a letter there is nothing to substitute, and the linear ' +
-          'move comes back one level up. If both equations carry the same squared terms, ' +
-          'subtracting one from the other removes BOTH squares in a single stroke and what is ' +
-          'left is linear. That line is not either curve: it is the line the intersection ' +
-          'points lie on, and solving it then putting the answer back into a curve finishes the ' +
-          'job — with two partners this time, because the thing being put back into is a square.',
         position: 3,
-        /*
-         * Timed at 25 seconds rather than the 30 the first point carries, and
-         * the difference is the arithmetic. There is no quadratic to solve here:
-         * the subtraction is free because the squared terms are already
-         * identical, and what is left is a one-sided linear solve. What it adds
-         * back is the root at the end, which the first point does not have.
-         */
-        automaticityTarget: 25_000,
+        statement: 'To find where two circles cross, take one equation from the other. The squares disappear and a straight line is left. The crossing points are on that line.',
         workedExample: {
-          problem: 'Solve x² + y² = 25 and (x − 6)² + y² = 25.',
+          problem: 'Two phone masts each reach 5 km. One is at (0, 0) and the other is 6 km east, at (6, 0). Where do the edges of their circles cross? The circles are x² + y² = 25 and (x − 6)² + y² = 25.',
+          picture: {
+            caption: 'The two masts are 6 km apart. The circles are the same size, so they cross exactly halfway between the masts.',
+            kind: 'figure',
+            points: { '(3, 4)': [3, 4], '(3, −4)': [3, -4], 'mast 1': [0, 0], 'mast 2': [6, 0] },
+            lines: [{ from: '(3, 4)', to: '(3, −4)', dash: true }],
+            circles: [{ x: 0, y: 0, r: 5, tone: 1 }, { x: 6, y: 0, r: 5, tone: 2 }],
+            dots: ['(3, 4)', '(3, −4)', 'mast 1', 'mast 2'],
+          },
           subgoals: [
             {
-              label: 'Look for a letter to substitute, and find neither equation names one',
-              detail:
-                'The first point\'s move needed an equation already in the form "y = something". ' +
-                'Neither of these is: both carry x and y to the second power, and rearranging ' +
-                'either for y produces a square root, which puts a root into the other equation ' +
-                'instead of removing a letter from it. So the way in is not substitution, and ' +
-                'the first step is to write both equations in the same terms: expanding the ' +
-                'second gives x² − 12x + 36 + y² = 25.',
-              socratic:
-                'The move from the first point needs one equation that already names a letter ' +
-                'outright. Try to get one here by rearranging either equation for y — what ' +
-                'appears, and what would happen if you substituted that into the other ' +
-                'equation?',
+              label: 'Multiply out the second',
+              detail: '(x − 6)² = x² − 12x + 36, so x² − 12x + 36 + y² = 25. Now both equations have the same x² + y².',
+              socratic: 'What does the second circle look like without brackets?',
             },
             {
-              label: 'Subtract, and both squares go together',
-              detail:
-                'Both equations now hold exactly x² and exactly y². Taking the first from the ' +
-                'second removes both at once: (x² − 12x + 36 + y²) − (x² + y²) = 25 − 25 leaves ' +
-                '−12x + 36 = 0. The licence is the two-equation concept\'s own — a combination ' +
-                'of two equations that hold is a condition every pair satisfying both must ' +
-                'satisfy, and the subtraction is invertible, so no pair is gained or lost. ' +
-                'Nothing was multiplied through, because the terms to be killed were already ' +
-                'identical.',
-              socratic:
-                'You have x² + y² = 25 and x² − 12x + 36 + y² = 25. Compare them term by term ' +
-                'and find what the two have in common. Subtract one from the other — how many ' +
-                'of the squared terms survive it, and what is the highest power left in what ' +
-                'you are holding?',
+              label: 'Take one from the other',
+              detail: 'Second minus first: −12x + 36 = 0. Both squares have gone, because they were the same in each.',
+              socratic: 'What is left when the squares cancel?',
             },
             {
-              label: 'Solve the line, then go back to a circle for the other coordinate',
-              detail:
-                '−12x + 36 = 0 is one equation in one unknown, so x = 3. The line decides x ' +
-                'alone and says nothing about y, which is the half still to find: putting x = 3 ' +
-                'into x² + y² = 25 gives 9 + y² = 25, so y² = 16 and y = 4 or y = −4. TWO ' +
-                'values, and both are solutions — the first point\'s back-substitution gave one ' +
-                'y per x because the line handed it over directly, and here it is a square ' +
-                'being undone.',
-              socratic:
-                'The equation you are left with has one letter in it, so finish it. Then you ' +
-                'have an x and no y — put it back into whichever of the two circles you prefer ' +
-                'and solve for y. How many values come out, and why is that different from what ' +
-                'happened at the end of the first point?',
+              label: 'Solve for x',
+              detail: '12x = 36, so x = 3. That makes sense: the circles are the same size, so they cross halfway between the centres.',
+              socratic: 'What does the line say about x?',
             },
             {
-              label: 'Say what the line you solved actually was',
-              detail:
-                'x = 3 is neither circle. Everything the two circles have in common is on it, ' +
-                'and the subtraction threw away everything else — so it is the line through ' +
-                'both intersection points, which is why one linear equation was enough to pin ' +
-                'the x of both. Here it is also the perpendicular bisector of the two centres, ' +
-                '(0, 0) and (6, 0), and that is no accident: the two radii are equal, so ' +
-                'anything on both circles is the same distance from each centre. Checking in ' +
-                'the second circle, which is where neither coordinate was computed: ' +
-                '(3 − 6)² + 4² = 9 + 16 = 25, and (3 − 6)² + (−4)² = 25 as well.',
-              socratic:
-                'You solved x = 3 and got two points out of it. That equation is not one of the ' +
-                'two circles — so what is it? Plot the two points you found: what do they both ' +
-                'satisfy that the subtraction kept, and what was it that got thrown away? Then ' +
-                'look at where the two centres sit and at the two radii — did x = 3 landing ' +
-                'exactly halfway between them have to happen, or is it a coincidence of these ' +
-                'numbers?',
+              label: 'Put it back into a circle',
+              detail: '3² + y² = 25, so y² = 16 and y is 4 or −4. The line alone does not know about y. You need a circle to find it.',
+              socratic: 'How do you find y?',
+            },
+            {
+              label: 'Check in the other circle',
+              detail: '(3 − 6)² + 4² = 9 + 16 = 25. It works for −4 too, because (−4)² is the same.',
+              socratic: 'Are the points on both circles?',
             },
           ],
-          answer:
-            'Two points: (3, 4) and (3, −4). Subtracting the equations removes both squares and ' +
-            'leaves −12x + 36 = 0, so x = 3 for both; putting that into x² + y² = 25 gives ' +
-            'y² = 16, and both roots are solutions.',
+          answer: 'At (3, 4) and (3, −4).',
         },
+        watchOut: 'y² = 16 has two answers, 4 and −4. Two circles can cross in two places.',
+        automaticityTarget: 25_000,
       },
     ],
   },

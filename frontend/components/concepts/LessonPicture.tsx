@@ -186,11 +186,79 @@ function tree(p: Extract<Picture, { kind: 'tree' }>): [number, ReactNode] {
   return [p.branches.reduce((n, b) => n + ends(b), 0) * 34 + 2, out]
 }
 
+/** Triangles, angles, circles and curves, to one scale. */
+function figure(p: Extract<Picture, { kind: 'figure' }>): [number, ReactNode] {
+  const pts = Object.values(p.points), M = 24
+  const bend = p.curve && ticks(p.curve.from, p.curve.to, (p.curve.to - p.curve.from) / 40).map(x => [x, p.curve!.a * x * x + p.curve!.b * x + p.curve!.c])
+  const reach = [...pts, ...(bend ?? []), ...(p.circles ?? []).flatMap(c => [[c.x - c.r, c.y - c.r], [c.x + c.r, c.y + c.r]])]
+  const xs = reach.map(q => q[0]), ys = reach.map(q => q[1])
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys)
+  const scale = Math.min((W - 2 * M - 16) / (x1 - x0), 210 / (y1 - y0))
+  const left = (W - (x1 - x0) * scale) / 2
+  const put = ([x, y]: number[]) => [left + (x - x0) * scale, M + (y1 - y) * scale]
+  const at = (name: string) => put(p.points[name])
+  // Words go on the outside of the shape they belong to, so find the middle of everything joined to a point.
+  const middle = (name: string) => {
+    const group = new Set([name])
+    for (let size = 0; size < group.size;) {
+      size = group.size
+      for (const l of p.lines) if (group.has(l.from) || group.has(l.to)) group.add(l.from).add(l.to)
+    }
+    const all = [...group].map(at)
+    return [0, 1].map(i => all.reduce((n, q) => n + q[i], 0) / all.length)
+  }
+  return [(y1 - y0) * scale + 2 * M, <>
+    {(p.circles ?? []).map((c, i) => {
+      const [cx, cy] = put([c.x, c.y])
+      return <circle key={i} cx={cx} cy={cy} r={c.r * scale} fill="none" strokeWidth={2} className={STROKE[c.tone || 1]} />
+    })}
+    {bend && <path d={'M' + bend.map(q => put(q).join(' ')).join('L')} fill="none" strokeWidth={2} className={STROKE[1]} />}
+    {(p.angles ?? []).map((a, i) => {
+      const [cx, cy] = at(a.corner), [f, t] = [a.from, a.to].map(n => { const [x, y] = at(n); return Math.atan2(y - cy, x - cx) })
+      // The smaller way round from one side to the other.
+      const turn = Math.atan2(Math.sin(t - f), Math.cos(t - f)), on = (angle: number, r: number) => [cx + r * Math.cos(angle), cy + r * Math.sin(angle)]
+      if (!a.label) {
+        const [q1, q2, q3] = [on(f, 10), on(f + turn / 2, 10 * Math.SQRT2), on(t, 10)]
+        return <path key={i} d={`M${q1}L${q2}L${q3}`} fill="none" strokeWidth={1.5} className={AXIS} />
+      }
+      // A narrow angle has room for its words only further out, and a wide one has room close in.
+      const open = Math.abs(turn), half = f + turn / 2, r = open < 0.6 ? 26 : open > 1.9 ? 12 : 18
+      const far = Math.max(r + 13, (11 * Math.abs(Math.sin(half)) + 5 * Math.abs(Math.cos(half)) + 3) / Math.sin(open / 2)), [x, y] = on(half, far)
+      return <g key={i}>
+        <path d={`M${on(f, r)}A${r} ${r} 0 0 ${turn > 0 ? 1 : 0} ${on(t, r)}`} fill="none" strokeWidth={2} className={a.tone ? STROKE[a.tone] : AXIS} />
+        <text x={x} y={y + 4} textAnchor="middle" {...INK}>{a.label}</text>
+      </g>
+    })}
+    {p.lines.map((l, i) => {
+      const [ax, ay] = at(l.from), [bx, by] = at(l.to), [mx, my] = [(ax + bx) / 2, (ay + by) / 2], [gx, gy] = middle(l.from)
+      const long = Math.hypot(bx - ax, by - ay), nx = (by - ay) / long, ny = (ax - bx) / long
+      const out = (mx - gx) * nx + (my - gy) * ny < 0 ? -1 : 1, away = 9 + Math.abs(nx) * wide(l.label ?? '') / 2
+      return <g key={i}>
+        <line x1={ax} y1={ay} x2={bx} y2={by} strokeWidth={2} strokeLinecap="round" strokeDasharray={l.dash ? '5 4' : undefined} className={l.tone ? STROKE[l.tone] : AXIS} />
+        {l.label && <text x={mx + out * nx * away} y={my + out * ny * away + 4} textAnchor="middle" {...INK}>{l.label}</text>}
+      </g>
+    })}
+    {Object.keys(p.points).map(name => {
+      const [x, y] = at(name), dot = p.dots?.includes(name)
+      if (!dot && name.startsWith('_')) return null
+      const [gx, gy] = middle(name), long = Math.hypot(x - gx, y - gy) || 1
+      return <g key={name}>
+        {dot && <circle cx={x} cy={y} r={4} fill="currentColor" />}
+        {name.startsWith('_') ? null : dot
+          ? Math.abs(x - W / 2) < 20
+            ? <text x={x} y={y < M + (y1 - y0) * scale / 2 ? y - 10 : y + 18} textAnchor="middle" {...INK}>{name}</text>
+            : <text x={x + Math.sign(x - W / 2) * 9} y={y + 4} textAnchor={x > W / 2 ? 'start' : 'end'} {...INK}>{name}</text>
+          : <text x={x + (x - gx) / long * 12} y={y + (y - gy) / long * 12 + 4} textAnchor="middle" {...INK} fontWeight={600}>{name}</text>}
+      </g>
+    })}
+  </>]
+}
+
 /** The picture in a worked example, drawn from its numbers. The caption says in words what it shows. */
 export default function LessonPicture({ picture: p }: { picture?: Picture }) {
   if (!p) return null
   const [height, drawing] = p.kind === 'line' ? line(p) : p.kind === 'bars' ? bars(p) : p.kind === 'grid' ? grid(p)
-    : p.kind === 'columns' ? columns(p) : p.kind === 'sets' ? sets(p) : p.kind === 'graph' ? graph(p) : tree(p)
+    : p.kind === 'columns' ? columns(p) : p.kind === 'sets' ? sets(p) : p.kind === 'graph' ? graph(p) : p.kind === 'figure' ? figure(p) : tree(p)
   return (
     <figure className="my-3 max-w-[420px]">
       <svg viewBox={`0 0 ${W} ${height}`} className="block h-auto w-full" role="img" aria-label={p.caption}>{drawing}</svg>

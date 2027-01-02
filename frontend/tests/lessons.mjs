@@ -49,6 +49,10 @@ const far = (a, b) => Math.abs(a - b), left = (n, d) => ((n % d) + d) % d
 const solve = f => range(200).map(i => i - 100).filter(x => Math.abs(f(x)) < 1e-9).join()
 const pair = f => prod(range(40).map(i => i - 10), range(40).map(i => i - 10)).filter(([x, y]) => f(x, y)).flat()
 const big = (a, b) => Math.max(...range(Math.min(a, b) + 1).filter(d => d && a % d === 0 && b % d === 0)), least = (a, b) => range(a * b + 1).find(n => n && n % a === 0 && n % b === 0)
+const divisors = n => range(n + 1).filter(d => d && n % d === 0), square = n => range(99).some(k => k * k === n), splits = n => divisors(n).filter(d => divisors(d).length === 2)
+const rounds = (a, b) => { let n = 0; while (b) { [a, b] = [b, a % b]; n++ } return n }
+const trio = f => prod(...range(3).map(() => range(40).map(i => i - 10))).find(([x, y, z]) => f(x, y, z))
+const third = (a, b) => range(99).filter(c => c + a > b && c + b > a && a + b > c)
 const long = (n, d) => { const seen = [], digits = []; let r = n % d; while (r && !seen.includes(r)) { seen.push(r); digits.push(Math.floor(r * 10 / d)); r = r * 10 % d } const repeat = r ? seen.length - seen.indexOf(r) : 0; return { digits, repeat, at: k => digits[k <= digits.length ? k - 1 : digits.length - repeat + (k - 1 - digits.length) % repeat] } }
 /** 0.(places zeros, then one digit 1 when given) followed by the block for ever, totalled as the geometric series it is. */
 const back = (lead, block) => op['+'](q(lead + '/10'), op['/'](q(block + '/' + 10 ** (block.length + (lead ? 1 : 0))), op['-'](q(1), q('1/' + 10 ** block.length))))
@@ -72,7 +76,17 @@ const X={
 'percent': [[String(120 * 35 / 100), String(range(101).find(n => n * 24 === 1800)), String((80 + 40) / 250 * 100)], [String(range(999).find(n => n * 90 === 18000)), String(range(9999).find(n => n * 105 === 840000)), String(range(101).find(n => 40 * (100 + n) === 4600))], [String(64 * 5 / 4 * 3 / 4), String(100 - 100 / 2 * 8 / 10), String(range(101).find(n => 80 * (100 + n) === 10000))]],
 'scientific-notation': [[String(range(20).map(i => i - 10).find(n => Math.abs(7.2 * 10 ** n - 0.0072) < 1e-9)), '306000', String(60000000 / 30000)], [String(8000000 * 5 / 100), String(String(300000 * 4000000).length - 1), String(150000000 / 300000)], [String(60000000 + 9000000), (50000 - 3000) + '/10000', String(String(9600 + 700).length - 1)]],
 'linear-equations': [[solve(x => 4 * x + 9 - 33), '7/4', solve(x => x / 3 - 2 - 5)], [solve(x => 7 * x - 3 - 4 * x - 18), solve(x => 2 * x + 9 - 6 * x + 11), solve(x => 3 * (x + 4) - 5 * x + 2)], [range(20).filter(x => (2 * x - 6) * (x - 1) === 0 && x !== 3).join(), range(20).filter(x => x * x === 5 * x && x !== 5).join(), solve(x => 10 - 2 * (x + 1))]],
-'systems-of-linear-equations': [[pair((x, y) => x + y === 11 && x - y === 3)[0], pair((x, y) => 2 * x + 3 * y === 12 && 5 * x - y === 13)[1], pair((x, y) => x + y === 10 && 8 * x + 5 * y === 62)[0]].map(String), [pair((x, y) => y === 2 * x - 1 && 3 * x + 2 * y === 12)[0], pair((x, y) => y === x + 3 && 2 * x + y === 18)[1], pair((w, l) => l === w + 3 && 2 * l + 2 * w === 34)[0]].map(String), ['15', String(range(20).find(k => 2 * k - 6 === 0)), op['/'](op['-'](q(7), op['*'](q(3), q(2))), q(2))]]}
+'systems-of-linear-equations': [[pair((x, y) => x + y === 11 && x - y === 3)[0], pair((x, y) => 2 * x + 3 * y === 12 && 5 * x - y === 13)[1], pair((x, y) => x + y === 10 && 8 * x + 5 * y === 62)[0]].map(String), [pair((x, y) => y === 2 * x - 1 && 3 * x + 2 * y === 12)[0], pair((x, y) => y === x + 3 && 2 * x + y === 18)[1], pair((w, l) => l === w + 3 && 2 * l + 2 * w === 34)[0]].map(String), ['15', String(range(20).find(k => 2 * k - 6 === 0)), op['/'](op['-'](q(7), op['*'](q(3), q(2))), q(2))]],
+'prime-factorisation': [[String([2, 5, 5, 7, 7].reduce((a, b) => a * b)), '2310', String(Math.max(...splits(84)))], [1350, 100, 48].map(n => String(divisors(n).length)), [String(Math.max(...divisors(1960).filter(square))), String(range(99).find(n => n && square(60 * n))), String(Math.max(...divisors(150).filter(square)))]],
+'euclidean-algorithm': [[String(big(360, 84)), String(rounds(84, 24)), String(big(221, 143))], [String(range(99).find(y => 84 * y - 1080 === 12)), '1', String(range(99).find(k => 1440 - 84 * k === 12))], [String(Math.min(...prod(range(99), range(99)).map(([x, y]) => Math.abs(360 * x - 84 * y)).filter(Boolean))), String(30 % big(360, 84)), String(range(99).find(y => 84 * y - 360 * 15 === 60))]],
+'roots-and-irrationals': [[String(range(99).find(n => n ** 4 === 4096)), String(range(99).find(n => n * n === 324)), op['/'](q(7), q(4))], [String(range(99).find(n => n * 900 === 2700)), '12*sqrt(7)', String(range(99).find(n => n * n === 8 * 18))], [op['*'](q('99/70'), q('99/70')), String([121, 125, 169].find(n => !square(n))), String(range(21).filter(n => n && square(n)).length)]],
+'gaussian-elimination': [['-3', String(trio((x, y, z) => y - 2 * z === -4 && -3 * y - z === -9 && x === 0)[2]), String(trio((x, y, z) => x + y + z === 10 && x + y - z === 4)[2])], [String(trio((x, y, z) => y - 2 * z === -4 && z === 3)[1]), String(trio((x, y, z) => x + y + z === 6 && y === 2 && z === 3)[0]), String(trio((x, y, z) => x + 2 * y + z === 9 && y - z === 1 && 2 * z === 4)[0])], ['3', (([x, y]) => String(2 * x + 3 * y))(trio((x, y, z) => x + y + z === 6 && x + 2 * y - z === 2)), String(range(40).map(i => i / 2).find(x => x + 2 * (5.5 - x) - 0.5 === 2)).replace('8.5', '17/2')]],
+'nonlinear-systems': [[String(Math.max(...range(20).map(i => i - 10).filter(x => x * x + (x + 1) ** 2 === 25))), String(range(20).map(i => i - 10).find(y => 9 + y * y === 25 && y === 3 + 1)), String(Math.min(...range(20).map(i => i - 10).filter(x => x * x === x + 2)))], [String(4 - 4), String(4 - 8), String(range(40).map(i => -i).find(k => range(40).filter(x => x * x === 6 * x + k).length === 1 && range(400).every(i => (i / 10) ** 2 - 6 * i / 10 - k > -1e-9)))], [pair((x, y) => x * x + y * y === 25 && (x - 6) ** 2 + y * y === 25)[0], Math.max(...pair((x, y) => x * x + y * y === 25 && (x - 6) ** 2 + y * y === 25)), pair((x, y) => x * x + y * y === 25 && (x - 4) ** 2 + y * y === 9)[0]].map(String)],
+'points-lines-angles': [[String(range(181).find(x => 42 + 55 + 38 + x === 180)), String(range(361).find(x => 90 + 73 + 115 + x === 360)), String(range(361).find(x => 8 * x === 360))], [String(range(181).find(x => x + 35 === 180)), '118', String(range(181).find(x => 2 * x + 100 === 360))], [String(range(181).find(x => x + 118 === 180)), String(360 * 2), String(range(181).find(x => x + 3 * x === 180))]],
+'triangle-basics': [[String(range(181).find(x => 47 + 68 + x === 180)), String(180 - range(181).find(x => 50 + 75 + x === 180)), String(4 * range(181).find(x => 9 * x === 180))], [String(range(99).find(x => 7 + 10 + x === 18)), String(Math.max(...third(7, 10))), String(third(7, 10).length)], [String(range(99).find(x => 110 + 2 * x === 180)), String(range(99).find(x => 90 + 28 + x === 180)), String(Math.max(...range(180).filter(x => 180 - x >= 2)))]],
+'congruence': [[String(range(181).find(x => 24 + 115 + x === 180)), '12', String(range(99).find(x => 5 + 6 + x === 18))], [String(range(181).find(x => 73 + 63 + x === 180)), '25/10', '1'], [String(range(181).find(x => 28 + 2 * x === 180)), String(range(181).find(x => 3 * x === 180)), String(range(181).find(x => 40 + 40 + x === 180))]],
+'similarity': [[String(range(99).find(x => x * 6 === 9 * 10)), String(range(99).find(x => x * 3 === 12 * 7)), String(6 + 7.5 + 10.5)], [String(range(181).find(x => 52 + 43 + x === 180)), String(range(99).find(x => x + 35 === 90)), String(range(99).find(x => 2 * x === 14))], [String(range(99).find(x => x * 8 === 14 * 20)), '60/105', '45/2']],
+'pythagoras': [[String(range(99).find(x => x * x + 49 === 625)), String(7 * 7 + 25 * 25), String(range(99).find(x => x * x === 36 + 64))], ['6*sqrt(5)', String(range(99).find(x => x * x === 81 + 144)), String(25 + 25)], [String(81 + 1600 - 1681), String(64 + 1600 - 1681), String(range(99).find(x => x * x === 25 + 144))]]}
 const str = v => Array.isArray(v) ? v.join('/') : v
 
 // ── What must be true of each kind of picture ──────────────────────────────
@@ -94,7 +108,7 @@ const CHECK = {
     for (const r of p.rows) for (const s of r.parts) {
       assert.ok(s.size > 0)
       const n = /^£?(\d+(?:\.\d+)?)(?![\d/,%])/.exec(s.label ?? '')
-      if (n && !/, /.test(s.label)) assert.ok(+n[1] === s.size || p.rows[0].label === '10 games' || p.rows[0].label === 'Any roll', `${s.label} is drawn as ${s.size}`)
+      if (n && !/, | × /.test(s.label)) assert.ok(+n[1] === s.size || p.rows[0].label === '10 games' || p.rows[0].label === 'Any roll', `${s.label} is drawn as ${s.size}`)
     }
   },
   grid: p => {
@@ -113,6 +127,26 @@ const CHECK = {
     for (const q of p.points ?? []) {
       inside(q.x, p.x); inside(q.y, p.y)
       assert.ok(p.lines.some(l => Math.abs(l.m * q.x + l.c - q.y) < 1e-9), `${q.label} is not on a line`)
+    }
+  },
+  // Every angle and length written on the drawing is the one that is drawn.
+  figure: p => {
+    const at = name => { assert.ok(p.points[name], name + ' is not a point'); return p.points[name] }
+    const scales = p.lines.map(l => {
+      const [a, b] = [at(l.from), at(l.to)], n = /^(?:(\d+)√)?(\d+)/.exec(l.label ?? '')
+      return n && Math.hypot(a[0] - b[0], a[1] - b[1]) / (n[1] ? n[1] * Math.sqrt(n[2]) : +n[2])
+    }).filter(Boolean)
+    for (const s of scales) assert.ok(Math.abs(s / scales[0] - 1) < 0.01, 'a side is not the length written on it')
+    for (const a of p.angles ?? []) {
+      const [f, c, t] = [a.from, a.corner, a.to].map(at), turn = q => Math.atan2(q[1] - c[1], q[0] - c[0])
+      const d = Math.abs(turn(f) - turn(t)) * 180 / Math.PI, drawn = Math.min(d, 360 - d)
+      assert.ok(Math.abs(drawn - (a.label ? parseFloat(a.label) : 90)) < 0.6, `${a.label} is drawn as ${drawn}`)
+    }
+    for (const name of p.dots ?? []) {
+      const [x, y] = at(name), said = /^\((−?\d+), (−?\d+)\)$/.exec(name)
+      if (!said) continue
+      assert.deepEqual([x, y], said.slice(1).map(v => +v.replace('−', '-')))
+      for (const c of p.circles) assert.ok(Math.abs(Math.hypot(x - c.x, y - c.y) - c.r) < 1e-9, name)
     }
   },
   tree: p => {
@@ -154,7 +188,14 @@ for (const [id, answers] of Object.entries(X)) {
     await test(`${id} ${i + 1}: an answer counted separately is right, and one more than it is not`, async () => {
       assert.equal(tasks.length, answers[i].length)
       for (const [j, task] of tasks.entries()) {
-        assert.ok(task.wordProblem && task.debrief, task.id)
+        assert.ok(task.debrief, task.id)
+        if (task.kind === 'transform_to_form') {
+          assert.equal((await rule(task, task.reference)).verdict?.ruling, 'correct', task.id)
+          assert.equal((await rule(task, '2*' + answers[i][j])).verdict?.ruling, 'incorrect', task.id)
+          assert.ok(answers[i][j] === task.reference || +answers[i][j] === task.reference.split('*').reduce((a, b) => a * b, 1), task.id)
+          continue
+        }
+        assert.ok(task.wordProblem, task.id)
         const counted = q(str(answers[i][j]))
         const says = async v => (await rule(task, v.join('/'))).verdict?.ruling
         assert.equal(await says(counted), 'correct', `${task.id}: ${counted.join('/')}`)

@@ -1642,25 +1642,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'choose-the-sum-the-figure-makes',
-        statement:
-          'Find a missing angle where several angles meet at a point, having first decided which ' +
-          'total the figure makes them come to — 180° across a straight line, 360° all the way ' +
-          'round — and say which it was.',
+        statement: 'Find a missing angle on a straight line or round a point.',
         taskKinds: ['evaluate', 'justify'],
       },
       {
         id: 'derive-the-vertical-pair',
-        statement:
-          'Get the equality of a vertical pair out of the straight-line sum applied twice, rather ' +
-          'than reading it off the picture, and say which step needs the lines to be straight.',
+        statement: 'Use the fact that opposite angles are equal where two lines cross, and say why.',
         taskKinds: ['evaluate', 'justify'],
       },
       {
         id: 'place-an-angle-among-the-eight',
-        statement:
-          'Given one of the eight angles a transversal makes with a parallel pair, say which of ' +
-          'the other seven equal it and which are its supplement, and which step of the argument ' +
-          'is the one that used the lines being parallel.',
+        statement: 'Find the angles where a line crosses two parallel lines.',
         taskKinds: ['evaluate', 'justify'],
       },
     ],
@@ -1668,233 +1660,137 @@ const CONCEPTS: Concept[] = [
       {
         id: 'two-sums-every-angle-chase-uses',
         conceptId: 'points-lines-angles',
-        statement:
-          'Angles laid side by side from one end of a straight line to the other come to 180°; ' +
-          'angles laid side by side all the way round a point come to 360°. Almost every missing ' +
-          'angle in a figure of straight lines is found by deciding which of those two totals the ' +
-          'figure makes, adding what is known, and subtracting. The deciding is the part that is ' +
-          'about geometry; the subtracting is arithmetic.',
         position: 1,
-        /*
-         * Timed, unlike the two points below it, and the difference is the
-         * judgement types.ts asks for. Taking a known total apart is genuinely
-         * a fluency skill — an angle chase is a dozen of these in a row, and
-         * one that has to be thought about each time stalls before the figure
-         * is finished. The two points below are arguments, and timing an
-         * argument measures typing.
-         */
-        automaticityTarget: 20_000,
+        statement: 'Angles side by side on a straight line add up to 180°. Angles all the way round a point add up to 360°.',
         workedExample: {
-          problem:
-            'Four rays leave a point on a straight line, all on the same side of it, cutting four ' +
-            'angles in a row: 42°, 55°, x° and 38°. Find x. Then say what the angles on the other ' +
-            'side of the line come to, without being told how many there are.',
+          problem: 'A fan is pinned to a straight shelf and opened into four parts: 42°, 55°, an unknown angle, and 38°. Together they fill one side of the shelf. What is the unknown angle?',
+          picture: {
+            caption: 'The four angles fill the straight shelf: 42 + 55 + 45 + 38 = 180.',
+            kind: 'figure',
+            points: { _o: [0, 0], _a: [5, 0], _b: [3.9401, 3.0783], _c: [0.6093, 4.9627], _d: [-3.7157, 3.3457], _e: [-5, 0] },
+            lines: [{ from: '_e', to: '_a' }, { from: '_o', to: '_b' }, { from: '_o', to: '_c' }, { from: '_o', to: '_d' }],
+            angles: [
+              { from: '_e', corner: '_o', to: '_d', label: '42°' },
+              { from: '_d', corner: '_o', to: '_c', label: '55°' },
+              { from: '_c', corner: '_o', to: '_b', label: '45°', tone: 1 },
+              { from: '_b', corner: '_o', to: '_a', label: '38°' },
+            ],
+          },
           subgoals: [
             {
-              label: 'Decide which of the two totals this figure makes',
-              detail:
-                'The four angles start at one end of the line and finish at the other, so together ' +
-                'they fill a half-turn: 180°, not 360°. The 360° would be the right total if the ' +
-                'rays went the whole way round the point. Nothing in the numbers says which — the ' +
-                'figure says, and this is the only step in the problem that is about geometry.',
-              socratic:
-                'These four angles begin at one end of the line and end at the other. How much of ' +
-                'a full turn have you gone round by the time you reach the far end?',
+              label: 'Decide which total to use',
+              detail: 'The angles start at one end of a straight line and finish at the other, so they add up to 180°. If they went all the way round, it would be 360°. Choosing the total is the real work.',
+              socratic: 'Do the angles make a half turn or a full turn?',
             },
             {
-              label: 'Add the angles that have numbers',
-              detail:
-                '42 + 55 + 38 = 135. The unknown sits third in the row and that position does not ' +
-                'matter to the sum: the four angles fill the half-turn in any order, and addition ' +
-                'does not record the order they were met in.',
-              socratic:
-                'Three of the four angles have numbers on them and the unknown is sitting in the ' +
-                'middle of them. Does where it sits change what you are allowed to add?',
+              label: 'Add the ones you know',
+              detail: '42 + 55 + 38 = 135. The order does not matter.',
+              socratic: 'How much of the half turn is used up?',
             },
             {
-              label: 'Subtract to leave the unknown by itself',
-              detail:
-                '42 + 55 + x + 38 = 180, so x = 180 − 135 = 45. The check is that the four now ' +
-                'add to exactly 180: 42 + 55 + 45 + 38 = 180.',
-              socratic:
-                'You know what all four angles come to and what three of them come to. What does ' +
-                'knowing both of those let you do?',
+              label: 'Subtract',
+              detail: '180 − 135 = 45. Whatever is left must be the missing angle, because there are no gaps.',
+              socratic: 'What is left?',
             },
             {
-              label: 'Get the other side from the full turn, not from its angles',
-              detail:
-                'The whole turn at the point is 360°, and the line cuts it into the angles on this ' +
-                'side and the angles on the other. This side is 180°, so the other side is ' +
-                '360 − 180 = 180° — however many rays are over there and whatever their sizes. The ' +
-                'second total is not an extra fact to compute with; it is what makes the first one ' +
-                'true, because a straight line is half of a full turn.',
-              socratic:
-                'You have been told nothing at all about the rays on the far side of the line. ' +
-                'What do you nevertheless know about their angles added together, and what is it ' +
-                'that tells you?',
+              label: 'Check',
+              detail: '42 + 55 + 45 + 38 = 180. And 45° looks about right: half of a right angle.',
+              socratic: 'Do all four make a straight line?',
             },
           ],
-          answer:
-            'x = 45. The angles on the other side of the line come to 180° whatever they are, ' +
-            'because the full turn is 360° and this side has used half of it.',
+          answer: '45°.',
         },
+        watchOut: 'A line that only looks straight is not enough. You need to be told that it is straight before you use 180°.',
+        automaticityTarget: 20_000,
       },
       {
         id: 'vertical-angles-equal-by-subtracting-twice',
         conceptId: 'points-lines-angles',
-        statement:
-          'Two straight lines crossing make four angles, and the two facing each other are equal. ' +
-          'The reason is not that they look it. Each of them is what is left of a straight angle ' +
-          'once the SAME third angle has been taken away, and two numbers got by subtracting one ' +
-          'number from 180 cannot differ.',
         position: 2,
-        /*
-         * No `automaticityTarget`. What is being learned here is an argument,
-         * and a timing target on "say which step needed the lines to be
-         * straight" measures typing — the case types.ts names when it argues
-         * the field should usually be absent.
-         */
+        statement: 'When two straight lines cross, the angles opposite each other are equal. Each one makes 180° with the same angle in between.',
         workedExample: {
-          problem:
-            'Two straight lines cross at a point, and one of the four angles there is 35°. Find ' +
-            'the other three, and say which step of the working needs the lines to be straight.',
+          problem: 'A pair of scissors is open. Its two straight blades cross, and the angle between the points is 35°. What are the other three angles?',
+          picture: {
+            caption: 'Two straight lines cross. The angles opposite each other are equal: 35° and 35°, 145° and 145°.',
+            kind: 'figure',
+            points: { _o: [0, 0], _a: [5, 0], _b: [4.0958, 2.8679], _c: [-5, 0], _d: [-4.0958, -2.8679] },
+            lines: [{ from: '_a', to: '_c' }, { from: '_b', to: '_d' }],
+            angles: [
+              { from: '_a', corner: '_o', to: '_b', label: '35°', tone: 1 },
+              { from: '_b', corner: '_o', to: '_c', label: '145°', tone: 2 },
+              { from: '_c', corner: '_o', to: '_d', label: '35°', tone: 1 },
+              { from: '_d', corner: '_o', to: '_a', label: '145°', tone: 2 },
+            ],
+          },
           subgoals: [
             {
-              label: 'Name the four angles so the argument is about them, not about the picture',
-              detail:
-                'Going round the point in order, call them a = 35°, then b, then c, then d. So a ' +
-                'faces c and b faces d, while the pairs that sit side by side — a with b, b with ' +
-                'c, c with d, d with a — each lie along one of the two lines. Naming them in order ' +
-                'is what makes "faces" and "sits beside" sayable without pointing.',
-              socratic:
-                'Four angles meet where the lines cross and you have been given one of them. Which ' +
-                'of the other three is the one the 35° does not sit beside?',
+              label: 'Find the one next to it',
+              detail: 'It makes a straight line with the 35°, because the blade is straight: 180 − 35 = 145.',
+              socratic: 'What does the angle beside 35° have to be?',
             },
             {
-              label: 'Use the straight-line total on a pair that sits side by side',
-              detail:
-                'a and b together run from one end of the first line to the other, so a + b = 180 ' +
-                'and b = 180 − 35 = 145. The pair a and d does the same along the second line, so ' +
-                'd = 180 − 35 = 145 as well.',
-              socratic:
-                'a and b lie beside each other along one of the two lines. What does that force ' +
-                'about a + b — and which property of the line are you leaning on to say so?',
+              label: 'Find the one opposite',
+              detail: 'It makes a straight line with the 145°, along the other blade: 180 − 145 = 35. It is equal to the first, because you took the same number from 180 both times.',
+              socratic: 'What is next to the 145° on its other side?',
             },
             {
-              label: 'Use it again on the next pair, and watch the 35 come back',
-              detail:
-                'b and c also sit side by side, this time along the second line, so ' +
-                'c = 180 − b = 180 − 145 = 35. That is a again — and not because it was measured: ' +
-                'c = 180 − (180 − a), and the two subtractions undo each other for every a.',
-              socratic:
-                'You got b by taking a away from 180. What happens when you now take b away from ' +
-                '180?',
+              label: 'Find the last one',
+              detail: 'It is opposite the 145°, so it is 145° too.',
+              socratic: 'Which angle is opposite the last one?',
             },
             {
-              label: 'Separate what was used from what was assumed',
-              detail:
-                'One fact was used, twice: angles sitting side by side along a straight line come ' +
-                'to 180°. That needs each of the two lines to be straight and needs nothing else — ' +
-                'no measurement, and nothing about 35 in particular. Since 180 − (180 − a) = a for ' +
-                'every a, the result holds for every crossing, which is what makes it a theorem ' +
-                'rather than something true of this figure.',
-              socratic:
-                'The 35 never mattered to any step of that argument. What does that tell you about ' +
-                'how many crossings the conclusion covers?',
+              label: 'Check the full turn',
+              detail: '35 + 145 + 35 + 145 = 360. So all four fit round the crossing.',
+              socratic: 'What should all four add up to?',
             },
           ],
-          answer:
-            'b = 145°, c = 35°, d = 145°. The step that needs the lines to be straight is the one ' +
-            'that puts a pair of side-by-side angles equal to 180°; it is used twice, and it is ' +
-            'the only geometric fact in the working.',
+          answer: '145°, 35° and 145°.',
         },
+        watchOut: 'Opposite angles are equal only when both lines go straight through the crossing. If one line bends there, they need not be.',
       },
       {
         id: 'a-transversal-across-parallels-has-two-values',
         conceptId: 'points-lines-angles',
-        statement:
-          'A line crossing two parallel lines makes eight angles, and only two different numbers ' +
-          'appear among them. Slide the first crossing along the crossing line until it lands on ' +
-          'the second: because the two lines are parallel, the first lands exactly on the second, ' +
-          'so every angle up there reappears down here. With the four-at-a-crossing facts, that ' +
-          'leaves every one of the eight equal to x or to 180 − x. Corresponding, alternate and ' +
-          'co-interior are three ways of saying which of the two an angle is.',
         position: 3,
-        /*
-         * No `automaticityTarget` either, and for a reason specific to this
-         * point rather than by copying the one above: what has to be learned
-         * is which of the two values an angle takes, and the arithmetic once
-         * that is settled is a single subtraction. Timing it would measure the
-         * subtraction, which point 1 already covers.
-         */
+        statement: 'When a line crosses two parallel lines, it makes the same angles at both. So there are only two sizes of angle in the whole picture, and they add up to 180°.',
         workedExample: {
-          problem:
-            'A line crosses two parallel lines at P and at Q. The angle at P that opens into the ' +
-            'strip between the two parallel lines, on the right of the crossing line, is 118°. ' +
-            'Find the angle at Q that opens into that same strip on that same side.',
+          problem: 'A ladder leans across two level shelves. At the lower shelf, the angle above the shelf on the right of the ladder is 118°. What is the angle below the upper shelf, also on the right?',
+          picture: {
+            caption: 'The ladder crosses both shelves. The 118° appears again at the upper shelf, and the 62° is beside it.',
+            kind: 'figure',
+            points: { _p: [0, 0], _q: [-2.3474, 4.4147], _l1: [-5, 0], _r1: [5, 0], _l2: [-5, 4.4147], _r2: [5, 4.4147], _s: [0.845, -1.5893], _t: [-3.4741, 6.5338] },
+            lines: [{ from: '_l1', to: '_r1' }, { from: '_l2', to: '_r2' }, { from: '_s', to: '_t', tone: 2 }],
+            angles: [
+              { from: '_r1', corner: '_p', to: '_q', label: '118°', tone: 2 },
+              { from: '_r2', corner: '_q', to: '_t', label: '118°', tone: 2 },
+              { from: '_p', corner: '_q', to: '_r2', label: '62°', tone: 1 },
+            ],
+          },
           subgoals: [
             {
-              label: 'Say enough about an angle to have named one of the eight',
-              detail:
-                'Two things are needed, not one. Which crossing — P or Q — picks out four of the ' +
-                'eight. Then, of those four, two open into the strip between the parallel lines ' +
-                'and two open away from it, and the crossing line separates each of those pairs ' +
-                'into a left and a right. "The angle at P" on its own names four different ' +
-                'numbers; "at P, into the strip, on the right" names exactly one, and that is the ' +
-                'one carrying the 118°.',
-              socratic:
-                'There are eight angles in this figure and only one of them is the 118°. Besides ' +
-                'which crossing it is at, what else do you have to pin down before you have ' +
-                'singled one out?',
+              label: 'Slide the lower crossing up',
+              detail: 'The shelves are parallel, so if you slide the lower shelf along the ladder, it lands exactly on the upper one. So every angle below appears again above.',
+              socratic: 'What happens if you slide one shelf onto the other?',
             },
             {
-              label: 'Slide the first crossing down onto the second',
-              detail:
-                'Move the whole figure along the crossing line until P arrives at Q. The crossing ' +
-                'line slides along itself and so is unmoved, and the first parallel line lands on ' +
-                'the second — which is exactly what being parallel means and is the only place in ' +
-                'the argument it is used. Every angle at P therefore lands on an angle at Q of the ' +
-                'same size. That is why eight angles hold only two numbers: without it, the two ' +
-                'crossings have nothing to do with each other and nothing at Q follows from ' +
-                'anything at P.',
-              socratic:
-                'Before any of this, what would you have to know about the two lines for the ' +
-                'angles at Q to have anything at all to do with the angles at P?',
+              label: 'Find the 118° at the top',
+              detail: 'At the upper shelf, the angle above it on the right is also 118°. It is in the same position as the one you started with.',
+              socratic: 'Where does the 118° land?',
             },
             {
-              label: 'Read off which angle at Q the slide actually landed on',
-              detail:
-                'The angle at P opening into the strip opens towards Q. The slide carries it the ' +
-                'full width of the strip, so when it arrives at Q it is opening past the second ' +
-                'line and out the other side. The 118° therefore reappears at Q on the right of ' +
-                'the crossing line and OUTSIDE the strip — which is not the angle the question ' +
-                'asked for. Expecting the answer to be 118° is exactly the error of assuming the ' +
-                'slide lands an angle in the same part of the figure it started in.',
-              socratic:
-                'The slide picks up the angle that opens into the strip and carries it the whole ' +
-                'width of the strip. Once it gets to Q, which side of the second line is it ' +
-                'opening into?',
+              label: 'Go round the corner',
+              detail: 'The angle you want is below the upper shelf, on the right. It makes a straight line with the 118°, along the ladder: 180 − 118 = 62.',
+              socratic: 'How are those two angles at the top related?',
             },
             {
-              label: 'Finish with the straight-line total, on the second line this time',
-              detail:
-                'At Q the second parallel line is straight, and the crossing line cuts the ' +
-                'straight angle on its right-hand side into two pieces: the one inside the strip ' +
-                'and the one outside it. Those two come to 180°, so the one asked for is ' +
-                '180 − 118 = 62°. So the whole figure holds 118 and 62 and no third number, and ' +
-                '118 + 62 = 180 is the co-interior statement itself — derived here rather than ' +
-                'memorised as a fourth fact.',
-              socratic:
-                'You now have 118° at Q outside the strip and you want the one inside it, and the ' +
-                'two sit side by side along a straight line. Which fact from earlier finishes ' +
-                'this?',
+              label: 'Check that it makes sense',
+              detail: 'One of them opens wide and the other is narrow, and the two lean towards each other. If both were 118°, the shelves would not be parallel.',
+              socratic: 'Which of the two should be the smaller?',
             },
           ],
-          answer:
-            '62°. The slide lands the 118° outside the strip, and the angle inside it is the rest ' +
-            'of that straight angle: 180 − 118 = 62. Two interior angles on one side of the ' +
-            'crossing line always come to 180°, so they are equal only when both are 90°.',
+          answer: '62°.',
         },
+        watchOut: 'Angles between the parallel lines on the same side add up to 180°. They are equal only when the crossing line is at a right angle.',
       },
     ],
   },
@@ -1927,26 +1823,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'close-a-triangles-angles',
-        statement:
-          'Find the third angle of a triangle from the other two, carry it out to the exterior '
-          + 'angle at that vertex, and say why the exterior angle is the sum of the two interior '
-          + 'angles it is not beside rather than a fourth fact to be remembered.',
+        statement: 'Find a missing angle in a triangle, inside it or outside it.',
         taskKinds: ['evaluate', 'justify'],
       },
       {
         id: 'decide-whether-three-lengths-close',
-        statement:
-          'Decide whether three given lengths are the sides of a triangle by testing the longest '
-          + 'against the other two added together, give the whole range of third lengths that '
-          + 'work with a given pair, and say why both ends of that range are excluded.',
+        statement: 'Tell whether three lengths can make a triangle.',
         taskKinds: ['evaluate', 'justify'],
       },
       {
         id: 'rule-a-combination-out-against-the-total',
-        statement:
-          'Rule an impossible combination of angles out by what the 180° total leaves rather '
-          + 'than by how it looks, and say why that makes acute, right and obtuse three cases '
-          + 'that cover every triangle and never two at once.',
+        statement: 'Use the 180° total to say which kinds of triangle are possible.',
         taskKinds: ['evaluate', 'justify'],
       },
     ],
@@ -1954,238 +1841,144 @@ const CONCEPTS: Concept[] = [
       {
         id: 'the-angle-sum-is-the-transversal-fact-again',
         conceptId: 'triangle-basics',
-        statement:
-          'The three angles of a triangle come to 180°, and this is the transversal fact rather '
-          + 'than a new one: a line drawn through one vertex parallel to the side opposite it '
-          + 'turns the three angles of the triangle into three angles filling a straight line. '
-          + 'Once that is granted, a third angle is one subtraction — and doing that subtraction '
-          + 'twice gives the exterior angle at a vertex as the sum of the two interior angles it '
-          + 'is not beside.',
         position: 1,
+        statement: 'The three angles of a triangle add up to 180°. If you make one side longer, the angle outside equals the two far angles inside added together.',
         workedExample: {
-          problem:
-            'Two angles of a triangle are 47° and 68°. Find the third. Then find the exterior '
-            + 'angle at that third vertex — the angle between one of its sides and the extension '
-            + 'of the other — and say what it turns out to equal.',
+          problem: 'A sail is a triangle. Two of its angles are 47° and 68°. What is the third? If you extend one side past that third corner, what is the angle outside?',
+          picture: {
+            caption: 'The three angles inside add up to 180°. The angle outside, 115°, is 47° + 68°.',
+            kind: 'figure',
+            points: { _a: [0, 0], _b: [6.6664, 7.1489], _c: [10, 0], _d: [14, 0] },
+            lines: [{ from: '_a', to: '_b' }, { from: '_b', to: '_c' }, { from: '_a', to: '_c' }, { from: '_c', to: '_d', dash: true }],
+            angles: [
+              { from: '_c', corner: '_a', to: '_b', label: '47°' },
+              { from: '_a', corner: '_b', to: '_c', label: '68°' },
+              { from: '_b', corner: '_c', to: '_a', label: '65°', tone: 1 },
+              { from: '_d', corner: '_c', to: '_b', label: '115°', tone: 2 },
+            ],
+          },
           subgoals: [
             {
-              label: 'Reach for the straight-line total rather than a new fact about triangles',
-              detail:
-                'There is no straight line in a triangle, so one has to be put there: take the '
-                + 'line through one vertex running parallel to the side opposite it. The three '
-                + 'angles at that vertex fill a straight line, so they come to 180°. The two '
-                + 'sides meeting at that vertex are each a transversal across a parallel pair — '
-                + 'the new line and the opposite side — so the two outer angles at the vertex '
-                + 'equal the two angles at the far ends of the opposite side. The three angles on '
-                + 'the line are therefore the triangle\'s own three angles with nothing added and '
-                + 'nothing dropped. Every step of that is the previous concept used once.',
-              socratic:
-                'A triangle has no straight line anywhere in it, and the only angle totals you '
-                + 'have are for a straight line and for a full turn. Where could a line be put so '
-                + 'that the three angles of the triangle end up sitting along it?',
+              label: 'See why it is 180°',
+              detail: 'Tear the corners off a paper triangle and put them side by side: they make a straight line. Or draw a line through one corner, parallel to the opposite side. The two far angles appear again there, one on each side.',
+              socratic: 'What do the three corners make when you put them together?',
             },
             {
-              label: 'Add the two you were given, then take them out of the total',
-              detail:
-                '47 + 68 = 115, so the third angle is 180 − 115 = 65. The check is that all '
-                + 'three add back to the total: 47 + 68 + 65 = 180.',
-              socratic:
-                'Two of the three angles have numbers on them, and you now know what all three '
-                + 'come to. What does having both of those let you do?',
+              label: 'Find the third angle',
+              detail: '47 + 68 = 115, and 180 − 115 = 65.',
+              socratic: 'How much is left for the third angle?',
             },
             {
-              label: 'Swing the third angle out to the exterior angle beside it',
-              detail:
-                'Extending one of the sides at that vertex leaves the exterior angle sitting side '
-                + 'by side with the 65° along one straight line, so it is 180 − 65 = 115°. This '
-                + 'step is the first fact of the previous concept, used once; nothing about '
-                + 'triangles is needed for it, and the triangle could be any shape.',
-              socratic:
-                'Extending one side leaves the exterior angle lying beside the 65° along a single '
-                + 'straight line. Which of the facts you already have settles a pair of angles in '
-                + 'that position?',
+              label: 'Find the angle outside',
+              detail: 'The side goes straight on, so the inside and outside angles make a straight line: 180 − 65 = 115.',
+              socratic: 'What do the inside and outside angles make together?',
             },
             {
-              label: 'Watch the two subtractions cancel, and take the general fact that leaves',
-              detail:
-                'The working was 180 − (a + b), and then 180 − that. Those undo each other: '
-                + '180 − (180 − a − b) = a + b for every a and b. So the exterior angle is '
-                + '47 + 68 = 115 directly, and the 65 was never needed — an exterior angle equals '
-                + 'the two interior angles it is NOT beside. Neither 47 nor 68 mattered to that '
-                + 'argument, which is what makes it a statement about every triangle rather than '
-                + 'about this one. It is also the same shape as the vertical pair: one fact '
-                + 'applied twice, undoing itself.',
-              socratic:
-                'You took the two given angles off 180, and then took the result off 180 again. '
-                + 'What did the second subtraction do to the first?',
+              label: 'Notice the 115',
+              detail: 'It is 47 + 68, the other two angles. That always happens, because both are what is left of 180° when you take away the third angle. It saves a step next time.',
+              socratic: 'Where have you seen 115 before?',
             },
           ],
-          answer:
-            'The third angle is 65°. The exterior angle at that vertex is 115°, which is '
-            + '47 + 68 — the two interior angles it is not beside. That holds for every triangle, '
-            + 'because 180 − (180 − a − b) = a + b whatever a and b are.',
+          answer: 'The third angle is 65°, and the one outside is 115°.',
         },
+        watchOut: 'The outside angle equals the two far angles. Do not add the one right beside it.',
       },
       {
         id: 'the-inequality-compares-two-routes',
         conceptId: 'triangle-basics',
-        statement:
-          'Three positive lengths are the sides of a triangle exactly when the longest is '
-          + 'strictly shorter than the other two added together. To get from one end of the '
-          + 'longest side to the other you can go straight along it or go round by way of the '
-          + 'third vertex, and a detour cannot be shorter than the direct route. If the detour is '
-          + 'exactly as long, the third vertex is sitting ON the longest side and the figure is a '
-          + 'flat segment rather than a triangle — which is why the test is strict and not merely '
-          + '"not longer".',
         position: 2,
+        statement: 'Three lengths make a triangle only if the two shorter ones together are longer than the longest. Otherwise they cannot reach.',
         workedExample: {
-          problem:
-            'Are 7, 10 and 18 the sides of a triangle? Then keep the 7 and the 10 and let the '
-            + 'third length be x: give every x that works, and say whether the ends of that range '
-            + 'are included.',
+          problem: 'You have sticks of 7 cm, 10 cm and 18 cm. Do they make a triangle? You keep the 7 and the 10. Which lengths would work for the third?',
+          picture: {
+            caption: 'The 7 cm and 10 cm sticks start at the ends of the 18 cm stick. However far you lower them, they never meet.',
+            kind: 'figure',
+            points: { _a: [0, 0], _b: [18, 0], _c: [6.5778, 2.3941], _d: [8.437, 2.9237] },
+            lines: [
+              { from: '_a', to: '_b', label: '18 cm' },
+              { from: '_a', to: '_c', label: '7 cm', tone: 1 },
+              { from: '_b', to: '_d', label: '10 cm', tone: 2 },
+            ],
+          },
           subgoals: [
             {
-              label: 'Sort the three, so there is one comparison to make instead of three',
-              detail:
-                'In order the lengths are 7, 10, 18. A triangle has to satisfy one of these '
-                + 'conditions per side, so there are three, but only the longest can fail. If '
-                + '7 + 10 beats 18 then 7 + 18 beats 10 and 10 + 18 beats 7 without being looked '
-                + 'at: each of those adds a positive length to something already at least as big '
-                + 'as the side it is up against. So the longest side is the only one worth '
-                + 'checking, and that is the move to keep.',
-              socratic:
-                'Three sides means three of these conditions. If you were allowed to check only '
-                + 'one of them, which side would you check, and what would make that choice safe?',
+              label: 'Lay down the longest',
+              detail: 'Put the 18 cm stick flat. The other two start at its ends and have to meet somewhere above it.',
+              socratic: 'Which stick should you put down first?',
             },
             {
-              label: 'Put the detour against the direct route',
-              detail:
-                'Straight along the longest side is 18. Round by way of the third vertex is '
-                + '7 + 10 = 17. The way round is a whole unit SHORTER than the way straight, and '
-                + 'no path between two points can beat the straight one, so there is nothing for '
-                + 'these three lengths to be the sides of. As a single number, '
-                + '7 + 10 − 18 = −1, and the negative sign is the entire ruling.',
-              socratic:
-                'Walking from one end of the 18 to the other, you can go straight along it, or go '
-                + 'round through the opposite corner — and the way round measures 17. What is '
-                + 'wrong with that?',
+              label: 'See if the others reach',
+              detail: 'Flat out, 7 + 10 = 17 cm. That is less than 18, so they do not even touch. No triangle.',
+              socratic: 'How far can the other two reach?',
             },
             {
-              label: 'Turn the single test into a range by asking which length the unknown is',
-              detail:
-                'Keep 7 and 10 and let the third be x. Two cases, because the unknown may or may '
-                + 'not be the longest. If x is the longest, 7 + 10 > x, so x < 17. If 10 is the '
-                + 'longest, 7 + x > 10, so x > 3. These are not alternatives to choose between: '
-                + 'whichever case x falls in, the other condition is automatic, so what survives '
-                + 'is the x satisfying both — 3 < x < 17.',
-              socratic:
-                'The rule was to test only the longest side, and you no longer know which of the '
-                + 'three is longest. How many cases does that leave you with, and what decides '
-                + 'which one you are in?',
+              label: 'Find the longest third stick',
+              detail: 'With 7 and 10, the third must be less than 17. At exactly 17, the sticks lie flat on it, and there is no triangle.',
+              socratic: 'When is the third stick too long?',
             },
             {
-              label: 'Decide whether the two ends of the range are in or out',
-              detail:
-                'At x = 17 the two short sides come to exactly the long one: 7 + 10 = 17. The '
-                + 'detour equals the direct route, which happens only when the third vertex lies '
-                + 'on the long side, so what is left is a flat segment with no area and no third '
-                + 'angle. At x = 3 the same thing happens with 10 as the long side: 7 + 3 = 10. '
-                + 'Both ends are that flat case, so both are excluded and the range is strict at '
-                + 'each end. Its width is 17 − 3 = 14, which is twice the shorter of the two '
-                + 'given sides — and since the ends are (b − a) and (b + a), that is true of '
-                + 'every pair rather than of this one.',
-              socratic:
-                'At x = 17 the two shorter sides add to exactly the longest. What is left of the '
-                + 'figure when the way round is precisely as long as the way straight?',
+              label: 'Find the shortest',
+              detail: 'Now 10 may be the longest. The third and the 7 together must be more than 10, so the third must be more than 3.',
+              socratic: 'When is it too short?',
+            },
+            {
+              label: 'Put them together',
+              detail: 'It must be more than 3 and less than 17. These are the difference and the sum of the two sticks, and that is true for any pair.',
+              socratic: 'Which lengths are left?',
             },
           ],
-          answer:
-            '7, 10 and 18 are not the sides of a triangle: 7 + 10 = 17, which is less than 18. '
-            + 'With 7 and 10 kept, the third length works exactly when 3 < x < 17, strictly at '
-            + 'both ends, because equality at either end flattens the triangle onto a segment. '
-            + 'The window is 14 wide, which is twice the shorter of the two given sides.',
+          answer: 'No, they do not reach. The third stick must be more than 3 cm and less than 17 cm.',
         },
+        watchOut: 'Test the two shorter sides against the longest one. 7 + 18 is more than 10, but that test proves nothing.',
       },
       {
         id: 'at-most-one-angle-is-not-acute',
         conceptId: 'triangle-basics',
-        statement:
-          'Because the three angles come to 180°, a triangle has at most one angle of 90° or '
-          + 'more: two of them would use up the whole total between them, and a triangle\'s third '
-          + 'angle cannot be 0°. So acute, right and obtuse are three cases that cover every '
-          + 'triangle and cannot overlap — which is what lets every later theorem say "the" right '
-          + 'angle and "the" hypotenuse rather than "a". The side names — equilateral, isosceles, '
-          + 'scalene — are a separate classification, and tying them to the angles is the '
-          + 'base-angle theorem, which is the third knowledge point of `congruence`.',
         position: 3,
+        statement: 'A triangle can have only one angle of 90° or more, because two would already use up the whole 180°. So every triangle has one of three types: all angles sharp, one right angle, or one wide angle.',
         workedExample: {
-          problem:
-            'A triangle has one angle of 110°, and the other two are equal. Find them. Then '
-            + 'decide whether any triangle could have a SECOND angle of 110°, and whether one '
-            + 'could have an angle of exactly 90° alongside the 110°.',
+          problem: 'The roof of a shed is a triangle with an angle of 110° at the top and two equal angles at the bottom. What are they? Could any triangle have two angles of 110°?',
+          picture: {
+            caption: 'The roof. The top takes 110°, and the 70° that is left is shared by two equal angles.',
+            kind: 'figure',
+            points: { _a: [0, 0], _b: [10, 0], _c: [5, 3.501] },
+            lines: [{ from: '_a', to: '_b' }, { from: '_b', to: '_c' }, { from: '_a', to: '_c' }],
+            angles: [
+              { from: '_b', corner: '_a', to: '_c', label: '35°', tone: 1 },
+              { from: '_c', corner: '_b', to: '_a', label: '35°', tone: 1 },
+              { from: '_a', corner: '_c', to: '_b', label: '110°' },
+            ],
+          },
           subgoals: [
             {
-              label: 'Take the angle you were given out of the total before using anything else',
-              detail:
-                '180 − 110 = 70 is what the other two have left to share between them. Doing '
-                + 'this first is what makes the second piece of information usable at all: "the '
-                + 'other two are equal" says how to divide something, and until the 110 is out of '
-                + 'the way there is nothing for it to divide.',
-              socratic:
-                'You were told two things — one angle is 110°, and the other two match each '
-                + 'other. One of those is no use to you until the other has been used. Which way '
-                + 'round is it?',
+              label: 'See what is left',
+              detail: '180 − 110 = 70. The two angles at the bottom have to share that.',
+              socratic: 'How many degrees are left for the bottom?',
             },
             {
-              label: 'Share what is left, using the only other thing you were told',
-              detail:
-                'The two remaining angles come to 70° and are equal, so each is 70 ÷ 2 = 35°. '
-                + 'Check against the total: 110 + 35 + 35 = 180.',
-              socratic:
-                'Seventy degrees is left for two angles, and the only thing you know about them '
-                + 'is that they match each other. What does matching let you do to the 70 that '
-                + 'you could not have done without it?',
+              label: 'Share it equally',
+              detail: '70 / 2 = 35, so each is 35°. You can halve it only because you were told that they are equal.',
+              socratic: 'What is each of two equal angles?',
             },
             {
-              label: 'Test the impossible combinations against the total, not against the picture',
-              detail:
-                'A second angle of 110° would give 110 + 110 = 220, which has passed 180 with a '
-                + 'third angle still to come, so no triangle has two of them. A 90° alongside the '
-                + '110° gives 110 + 90 = 200, and the same arithmetic kills it. Neither refusal '
-                + 'needed a drawing and neither needed the 35 — the total did all of the work, '
-                + 'and the overshoot is what says "impossible" rather than merely "wrong".',
-              socratic:
-                'Suppose a triangle did have a second angle of 110°. What do those two alone '
-                + 'already come to, and how much of the total is left for the third?',
+              label: 'Try a second 110°',
+              detail: '110 + 110 = 220, which is more than 180 before you even add a third angle. So it cannot happen.',
+              socratic: 'What would two of them add up to?',
             },
             {
-              label: 'Generalise the two refusals into the rule the classification rests on',
-              detail:
-                'Neither refusal used 110 or 90 in particular. ANY two angles of 90° or more come '
-                + 'to at least 180°, which is the whole total, leaving at most nothing for the '
-                + 'third — and a triangle whose third angle is 0° has two of its sides lying '
-                + 'along each other, which is the flat case again rather than a triangle. So at '
-                + 'most one angle is 90° or more: at most one right angle, at most one obtuse '
-                + 'angle, and never one of each. That is what makes acute, right and obtuse a '
-                + 'classification rather than three labels two of which might both apply, and it '
-                + 'is why the theorems above this concept can say "the" right angle. It settles '
-                + 'nothing about the sides: equilateral, isosceles and scalene are a second '
-                + 'classification, and the fact that connects the two — equal sides force equal '
-                + 'angles, and the converse — is the base-angle theorem, proved from congruence '
-                + 'and written up as that concept\'s third point.',
-              socratic:
-                'Neither of those refusals used the number 110 or the number 90 for anything. '
-                + 'What does that tell you about how many triangles the conclusion covers — and '
-                + 'what is the smallest pair of angles that would still have broken it?',
+              label: 'Try a right angle as well',
+              detail: '110 + 90 = 200, which is too much too. Even 90 + 90 = 180 leaves nothing for the third. So there can be only one angle of 90° or more.',
+              socratic: 'Could it have a right angle and a 110°?',
+            },
+            {
+              label: 'Name the three types',
+              detail: 'All angles less than 90°: acute. One of exactly 90°: right-angled. One of more than 90°: obtuse. This roof is obtuse.',
+              socratic: 'Which type is the roof?',
             },
           ],
-          answer:
-            'The other two angles are 35° each. No triangle has a second angle of 110°, and none '
-            + 'has a 90° alongside it: either pair already accounts for 180° or more on its own, '
-            + 'with a third angle still to come. In general a triangle has at most one angle of '
-            + '90° or more, so acute, right and obtuse cover every triangle and never two at '
-            + 'once.',
+          answer: '35° each. No triangle can have two angles of 110°.',
         },
+        watchOut: 'The other two angles are always less than 90°, whatever the first is. Do not assume that they are equal unless you are told.',
       },
     ],
   },
@@ -2215,26 +2008,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'read-a-congruence-as-six-equalities',
-        statement:
-          'Read a congruence statement as the six equalities its letter order asserts, produce '
-          + 'the parts of one triangle from the other, and show that reordering the letters makes '
-          + 'a different claim rather than the same one restated.',
+        statement: 'Read which sides and angles match when two triangles are the same.',
         taskKinds: ['evaluate', 'justify'],
       },
       {
         id: 'complete-data-into-a-criterion',
-        statement:
-          'Decide whether given data forces a congruence, name which of SSS, SAS and ASA it is, '
-          + 'complete a side-and-two-angles into ASA with the angle sum, and say why no amount of '
-          + 'angle data on its own can ever be enough.',
+        statement: 'Tell whether the facts you have are enough to show that two triangles are the same.',
         taskKinds: ['evaluate', 'justify'],
       },
       {
         id: 'tie-equal-sides-to-equal-angles',
-        statement:
-          'Get the base angles of an isosceles triangle by matching the triangle with itself '
-          + 'under the swap of its two equal sides, and say which step of that argument replaces '
-          + 'the appeal to how the figure looks.',
+        statement: 'Find the angles of a triangle with two equal sides, and say why two of them are equal.',
         taskKinds: ['evaluate', 'justify'],
       },
     ],
@@ -2242,253 +2026,171 @@ const CONCEPTS: Concept[] = [
       {
         id: 'a-congruence-names-a-correspondence',
         conceptId: 'congruence',
-        statement:
-          'A congruence is a claim about a PAIRING of vertices, not about two shapes. Writing '
-          + '"triangle ABC is congruent to triangle DEF" asserts six equalities at once — three '
-          + 'sides and three angles — and which six is read off the order the letters are written '
-          + 'in: first with first, second with second, third with third. Reorder the letters on '
-          + 'one side and you have not restated the claim, you have made a different one, which '
-          + 'may be false about the very same two triangles.',
         position: 1,
-        /*
-         * No `automaticityTarget`. Matching parts off a correspondence looks
-         * like a drill and is not one — what is being learned is that the
-         * letter order carries the claim, and the error this point exists to
-         * stop is reading the order too fast. Timing it would reward exactly
-         * the haste the material is trying to slow down.
-         */
+        statement: 'Two triangles are congruent if one fits exactly on the other. The order of the letters tells you which corners go together: in ABC and DEF, A goes with D, B with E and C with F.',
         workedExample: {
-          problem:
-            'Triangle ABC is congruent to triangle DEF. In ABC, AB = 8, the angle at A is 24° '
-            + 'and the angle at B is 115°. Say what the congruence tells you about each of the '
-            + 'six parts of DEF. Then say whether "ABC is congruent to EDF" says the same thing '
-            + 'about the same two triangles.',
+          problem: 'Triangle ABC is congruent to triangle DEF. AB = 8 cm, the angle at A is 24° and the angle at B is 115°. What do you know about DEF?',
+          table: [
+            ['ABC', 'A is 24°', 'B is 115°', 'C is 41°', 'AB is 8 cm'],
+            ['DEF', 'D is 24°', 'E is 115°', 'F is 41°', 'DE is 8 cm'],
+          ],
+          picture: {
+            caption: 'DEF is ABC flipped over. The corners still match in order: A with D, B with E, C with F.',
+            kind: 'figure',
+            points: { A: [0, 0], B: [8, 0], C: [10.0961, 4.4951], D: [25, 0], E: [17, 0], F: [14.9039, 4.4951] },
+            lines: [
+              { from: 'A', to: 'B', label: '8 cm', tone: 1 },
+              { from: 'B', to: 'C' },
+              { from: 'C', to: 'A' },
+              { from: 'D', to: 'E', label: '8 cm', tone: 1 },
+              { from: 'E', to: 'F' },
+              { from: 'F', to: 'D' },
+            ],
+            angles: [
+              { from: 'B', corner: 'A', to: 'C', label: '24°' },
+              { from: 'C', corner: 'B', to: 'A', label: '115°' },
+              { from: 'E', corner: 'D', to: 'F', label: '24°' },
+              { from: 'F', corner: 'E', to: 'D', label: '115°' },
+            ],
+          },
           subgoals: [
             {
-              label: 'Read the pairing off the letter order before using a single measurement',
-              detail:
-                'A with D, B with E, C with F — by position in the two names, not by anything '
-                + 'about the triangles and not alphabetically. That pairing is the whole content '
-                + 'of the statement; every equality below is just it being read in one place. '
-                + 'Nothing has been measured yet and nothing needs to be.',
-              socratic:
-                'Before you use any of the numbers, what has writing the second triangle as DEF '
-                + 'rather than as EFD already committed you to?',
+              label: 'Match the corners',
+              detail: 'Read both names from left to right: A and D, B and E, C and F. The names are written in that order on purpose.',
+              socratic: 'Which corner of DEF goes with A?',
             },
             {
-              label: 'Match each side by the PAIR of letters it is named by',
-              detail:
-                'DE is named by the first and second letters of DEF, so it matches the side named '
-                + 'by the first and second of ABC: DE = AB = 8. EF takes the second and third, so '
-                + 'EF = BC, and FD takes the third and first, so FD = CA. Those last two are the '
-                + 'useful ones precisely BECAUSE no length was given for them: the '
-                + 'correspondence still says exactly which side of DEF equals which side of ABC, '
-                + 'without either number being known. A side is not matched by being "the short '
-                + 'one" or "the one on the left" — it is matched by which two vertices it joins.',
-              socratic:
-                'EF is named by the second and third letters of DEF. Which two letters of ABC sit '
-                + 'in those same two positions, and so which side must EF equal?',
+              label: 'Match the sides',
+              detail: 'A side is named by its two corners. AB goes with DE, so DE = 8 cm. In the same way BC = EF and CA = FD, even though you do not know those lengths.',
+              socratic: 'Which side of DEF is 8 cm?',
             },
             {
-              label: 'Take the angle you were not given from the total, not from the correspondence',
-              detail:
-                'The correspondence can only carry across what is already known, and only two of '
-                + 'ABC\'s angles were given. The third comes from the angle sum: '
-                + '180 − 24 − 115 = 41°, so the angle at C is 41° and the correspondence then '
-                + 'makes the angle at F equal to it. So all three angles of DEF are settled: '
-                + 'D = 24°, E = 115°, F = 41°. Note which direction the work went — the angle sum '
-                + 'inside ABC first, the correspondence across to DEF second. Nothing about DEF '
-                + 'was needed to get the 41°.',
-              socratic:
-                'You were given two of ABC\'s three angles, and a correspondence can only hand '
-                + 'across what you already have. Where does the third one have to come from?',
+              label: 'Match the angles',
+              detail: 'D = 24° and E = 115°, the same as A and B.',
+              socratic: 'What are the angles at D and E?',
             },
             {
-              label: 'Change the order on purpose, to see that the order was the claim',
-              detail:
-                '"ABC is congruent to EDF" pairs A with E, B with D, C with F. That demands the '
-                + 'angle at A equal the angle at E — which is 24° = 115°, and false. So the '
-                + 'second statement is not the first one written differently; it is a separate '
-                + 'claim, about the two triangles that genuinely ARE congruent, and it is wrong. '
-                + 'Notice that its first side equality, AB = ED, is 8 = 8 and perfectly true: '
-                + 'checking one matched part and stopping would have accepted the whole thing.',
-              socratic:
-                'Someone writes "ABC is congruent to EDF" about these same two triangles. Which '
-                + 'equalities does that version demand, and are they true?',
+              label: 'Find the last angle',
+              detail: '180 − 24 − 115 = 41, so C and F are both 41°.',
+              socratic: 'What is left for C and F?',
+            },
+            {
+              label: 'See why the order matters',
+              detail: '"ABC is congruent to EDF" would say that A goes with E, so 24° = 115°. That is false. Same triangles, different claim.',
+              socratic: 'What would go wrong with the letters in another order?',
             },
           ],
-          answer:
-            'DE = 8, EF = BC and FD = CA — the last two named exactly even though no length was '
-            + 'given for either — and the angles are D = 24°, E = 115° and F = 41°, the last '
-            + 'because 180 − 24 − 115 = 41. "ABC is congruent to EDF" does NOT say the same '
-            + 'thing: it demands that the angle at A equal the angle at E, that is 24° = 115°, '
-            + 'which is false. The letter order is the claim, so reordering it makes a new one — '
-            + 'here a false one.',
+          answer: 'DE = 8 cm, D = 24°, E = 115° and F = 41°. Also EF = BC and FD = CA.',
         },
+        watchOut: 'Use the order of the letters, not how the picture looks. One triangle may be turned round or flipped.',
       },
       {
         id: 'three-of-the-six-and-aas-is-asa-again',
         conceptId: 'congruence',
-        statement:
-          'A triangle has six measurements and a congruence claims all six match, but you never '
-          + 'have to check six: the right three force the other three. SSS, SAS and ASA are those '
-          + 'triples, and each of them contains a side, which is what AAA cannot do — three '
-          + 'angles carry no length at all, so nothing in them can fix a size. AAS looks like a '
-          + 'fourth criterion and is ASA wearing different clothes: the angle sum turns any two '
-          + 'angles into all three, so a side together with any two angles is a side together '
-          + 'with the two angles at its ends.',
         position: 2,
+        statement: 'You do not need all six facts. Three sides are enough, or two sides and the angle between them, or two angles and a matching side. Three angles are not enough, because they say nothing about size.',
         workedExample: {
-          problem:
-            'In triangle PQR the angle at P is 73°, the angle at Q is 44°, and PQ = 9. In '
-            + 'triangle XYZ the angle at X is 73°, the angle at Z is 63°, and XY = 9. Are they '
-            + 'congruent, and by which criterion?',
+          problem: 'Ana cuts a triangle PQR with angles of 73° at P and 44° at Q, and PQ = 9 cm. Ben cuts XYZ with 73° at X and 63° at Z, and XY = 9 cm. Are the two triangles the same?',
+          picture: {
+            caption: 'Each triangle has 73° and 44° at the ends of a 9 cm side. The sides can meet in only one place.',
+            kind: 'figure',
+            points: { P: [0, 0], Q: [9, 0], R: [2.0515, 6.7101], X: [12, 0], Y: [21, 0], Z: [14.0515, 6.7101] },
+            lines: [
+              { from: 'P', to: 'Q', label: '9 cm', tone: 1 },
+              { from: 'Q', to: 'R' },
+              { from: 'R', to: 'P' },
+              { from: 'X', to: 'Y', label: '9 cm', tone: 1 },
+              { from: 'Y', to: 'Z' },
+              { from: 'Z', to: 'X' },
+            ],
+            angles: [
+              { from: 'Q', corner: 'P', to: 'R', label: '73°' },
+              { from: 'R', corner: 'Q', to: 'P', label: '44°' },
+              { from: 'P', corner: 'R', to: 'Q', label: '63°' },
+              { from: 'Y', corner: 'X', to: 'Z', label: '73°' },
+              { from: 'Z', corner: 'Y', to: 'X', label: '44°' },
+              { from: 'X', corner: 'Z', to: 'Y', label: '63°' },
+            ],
+          },
           subgoals: [
             {
-              label: 'Complete both angle triples before comparing the triangles at all',
-              detail:
-                'Each triangle has had two of its three angles named, so the third is one '
-                + 'subtraction in each: in PQR the angle at R is 180 − 73 − 44 = 63°, and in XYZ '
-                + 'the angle at Y is 180 − 73 − 63 = 44°. Both triangles therefore have the angles '
-                + '73°, 44° and 63°. Doing this first is what makes the two sets of data '
-                + 'comparable — as given, one named the angles at P and Q and the other the angles '
-                + 'at X and Z, and those are not the same positions.',
-              socratic:
-                'Each triangle has had two of its three angles named, and they are not at matching '
-                + 'positions. What can you do to each triangle before you compare them?',
+              label: 'Find the missing angles',
+              detail: 'R = 180 − 73 − 44 = 63, and Y = 180 − 73 − 63 = 44. Two angles always give you the third, so they are as good as three.',
+              socratic: 'What is the third angle in each triangle?',
             },
             {
-              label: 'Fix the correspondence by the angles, then check the side sits in the matching place',
-              detail:
-                'The angles pair the vertices: P with X at 73°, Q with Y at 44°, R with Z at 63°. '
-                + 'Now the sides of 9. PQ joins the 73° and the 44°; XY joins the 73° and the 44° '
-                + 'as well, so under this correspondence PQ and XY are matching sides and the two '
-                + '9s are the same measurement. Had the 9 in XYZ been XZ instead, it would have '
-                + 'joined the 73° and the 63° and been a different side of the triangle — the same '
-                + 'number in the wrong position, which forces nothing.',
-              socratic:
-                'Both triangles have a side of 9. What has to be true about where each 9 sits '
-                + 'before the two can be the same side under your correspondence?',
+              label: 'Match them up',
+              detail: 'P and X are 73°, Q and Y are 44°, R and Z are 63°. So PQR goes with XYZ, in that order.',
+              socratic: 'Which corners go together?',
             },
             {
-              label: 'Name the criterion by the matched triple, and keep a side in it',
-              detail:
-                'What matches is two angles and the side between them: ASA, with the included side '
-                + '9 and the 73° and 44° at its ends. That the 63° and the 44° had to be computed '
-                + 'does not weaken it — a computed value is as known as a given one. And the '
-                + 'triple contains a side, which is the part that pins the size: with the angles '
-                + 'alone, every one of these equalities would still hold for a triangle twice as '
-                + 'big.',
-              socratic:
-                'You have two angles and a side matching in each triangle. Which of the three '
-                + 'criteria is that, and does it matter that one of the angles was computed '
-                + 'rather than given?',
+              label: 'Look at the side',
+              detail: 'PQ and XY are both 9 cm, and both are between the 73° and the 44°. So it is a matching side.',
+              socratic: 'Is the 9 cm side in the same place in both?',
             },
             {
-              label: 'Look back at what the angle sum did, and read off why AAS and AAA differ',
-              detail:
-                'XYZ arrived as a side and two angles, one of which — the 63° at Z — was not at '
-                + 'either end of that side. That is AAS, and one subtraction turned it into ASA. '
-                + 'So AAS is not a fourth criterion to remember; it is ASA plus the angle sum. '
-                + 'The same subtraction is why AAA can never join the list: because the third '
-                + 'angle is forced by the other two, three angles are really only two independent '
-                + 'numbers, and neither of them is a length. A criterion has to pin down size as '
-                + 'well as shape, and no quantity of angle data contains any size.',
-              socratic:
-                'The angle sum let you replace an angle you were not given with one you were. '
-                + 'What does that do to the difference between AAS and ASA — and why can angle '
-                + 'information alone never be enough, however much of it you have?',
+              label: 'Say why that is enough',
+              detail: 'Draw a 9 cm line, with 73° at one end and 44° at the other. The two new sides can meet in only one place. So there is only one such triangle. Books call this rule ASA, for angle, side, angle. The other two are SSS and SAS.',
+              socratic: 'How many triangles can you draw from these facts?',
+            },
+            {
+              label: 'See why angles alone fail',
+              detail: 'If both had only the angles, one could be twice as big as the other. At least one length has to be known.',
+              socratic: 'What if you did not know the 9 cm?',
             },
           ],
-          answer:
-            'Yes. The angle at R is 63° and the angle at Y is 44°, so both triangles have angles '
-            + '73°, 44° and 63°, pairing P with X, Q with Y and R with Z; the side of 9 lies '
-            + 'between the 73° and the 44° in each. So PQR is congruent to XYZ by ASA. AAS is not '
-            + 'a fourth criterion — the angle sum supplies the third angle and turns any '
-            + 'side-and-two-angles into ASA — and AAA is not a criterion at all, because three '
-            + 'angles contain no length and so cannot fix the size.',
+          answer: 'Yes. They have two equal angles and the side between them, so they are congruent.',
         },
+        watchOut: 'Two sides and an angle that is not between them may not be enough. You can sometimes draw two different triangles from them.',
       },
       {
         id: 'base-angles-by-matching-a-triangle-with-itself',
         conceptId: 'congruence',
-        statement:
-          'The side names — equilateral, isosceles, scalene — only do any work once equal sides '
-          + 'are tied to equal angles, and congruence is what ties them. If AB = AC, compare '
-          + 'triangle ABC with triangle ACB: the same triangle, named with two of its vertices '
-          + 'swapped. Under that pairing AB matches AC, AC matches AB, and the angle at A matches '
-          + 'itself — a side, the angle between them, and a side, which is SAS. So the triangle '
-          + 'is congruent to itself read the other way round, and therefore the angle at B equals '
-          + 'the angle at C. One triangle, matched with itself: nothing has to be drawn twice.',
         position: 3,
+        statement: 'If two sides of a triangle are equal, the two angles opposite them are equal too. Fold the triangle down the middle and the two halves match.',
         workedExample: {
-          problem:
-            'In triangle ABC, AB = AC = 13 and the angle at A is 28°. Find the angles at B and '
-            + 'C, and say which step of the argument does the work that "it looks symmetrical" '
-            + 'cannot.',
+          problem: 'A stepladder has two legs of 13 feet that meet at the top at 28°. What angle does each leg make with the floor?',
+          picture: {
+            caption: 'The stepladder. Flip it over and it lands on itself, so the two angles at the floor are equal.',
+            kind: 'figure',
+            points: { B: [0, 0], C: [6.29, 0], A: [3.145, 12.6138] },
+            lines: [{ from: 'A', to: 'B', label: '13 ft', tone: 1 }, { from: 'A', to: 'C', label: '13 ft', tone: 1 }, { from: 'B', to: 'C' }],
+            angles: [
+              { from: 'B', corner: 'A', to: 'C', label: '28°' },
+              { from: 'C', corner: 'B', to: 'A', label: '76°', tone: 1 },
+              { from: 'A', corner: 'C', to: 'B', label: '76°', tone: 1 },
+            ],
+          },
           subgoals: [
             {
-              label: 'Produce a second triangle without drawing one, by swapping the two vertices the equal sides run to',
-              detail:
-                'Congruence compares two triangles and there is only one here, so the second has '
-                + 'to be this one named differently: ACB, which is A with A, B with C and C with '
-                + 'B. The two equal sides both start at A and end at B and at C, so swapping B '
-                + 'and C is exactly the swap that exchanges them. Any other relabelling would '
-                + 'not.',
-              socratic:
-                'Congruence is a claim about two triangles and you have been given one. What '
-                + 'second triangle can you produce without drawing anything?',
+              label: 'Name the corners',
+              detail: 'Call the top A and the feet B and C. Then AB = AC = 13.',
+              socratic: 'Which two sides are equal?',
             },
             {
-              label: 'Check the three matches that pairing demands, and notice they are the SAS triple',
-              detail:
-                'Pairing ABC with ACB demands AB = AC, which is given; AC = AB, which is the same '
-                + 'given fact read the other way; and the angle at A equal to the angle at A, '
-                + 'which needs nothing at all, since A was paired with itself. That is two sides '
-                + 'and the angle between them — SAS — so ABC is congruent to ACB.',
-              socratic:
-                'Under that swap, which side of ABC is being asked to equal which side of ACB — '
-                + 'and what makes the angle at A match without your being told anything about it?',
+              label: 'Compare the triangle with its mirror image',
+              detail: 'Flip it over, so that B and C change places. AB lands on AC, AC lands on AB, and the angle at A stays. That is two sides and the angle between them, so the flipped triangle fits exactly.',
+              socratic: 'What happens when you swap the two feet?',
             },
             {
-              label: 'Read the conclusion about the angles off the correspondence',
-              detail:
-                'The congruence makes all six parts match, and the second letter of each name is '
-                + 'paired: B in ABC with C in ACB. So the angle at B equals the angle at C. This '
-                + 'is the first point used on a correspondence built out of one triangle rather '
-                + 'than two, and it is the step that replaces looking at the figure.',
-              socratic:
-                'The congruence matches all six parts. Which pair of angles does the second '
-                + 'letter of each of the two names put together?',
+              label: 'Read off the angles',
+              detail: 'B landed on C, so the two angles at the floor are equal. This is a reason, and "it looks even" is not.',
+              socratic: 'What does the perfect fit tell you about B and C?',
             },
             {
-              label: 'Finish with the angle sum, then notice which given values were never used',
-              detail:
-                'The two base angles come to 180 − 28 = 152°, and they are equal, so each is '
-                + '152 ÷ 2 = 76°. Check: 28 + 76 + 76 = 180. Now look at what the equality '
-                + 'argument used — only that AB = AC. Neither the 13 nor the 28 appeared in it, '
-                + 'and BC was never given because it was never needed. So equal sides force equal '
-                + 'angles in EVERY isosceles triangle, which is the fact that makes the side '
-                + 'names worth having: the base-angle theorem, got here from congruence as the '
-                + 'triangle concept said it would have to be. Apply it to a second pair of equal '
-                + 'sides and all three angles are equal, which is why an equilateral triangle has '
-                + 'three 60° angles rather than merely three equal ones. The converse — equal '
-                + 'angles force equal sides — is the same self-matching with ASA in place of SAS: '
-                + 'if the angles at B and C are equal then ABC and ACB match by those two angles '
-                + 'and the side BC they both lie along, which forces AB = AC.',
-              socratic:
-                'Neither the 13 nor the 28 was used to show the two angles are equal. What does '
-                + 'that tell you about how many triangles the conclusion covers?',
+              label: 'Share what is left',
+              detail: '180 − 28 = 152, and 152 / 2 = 76.',
+              socratic: 'How many degrees does each one get?',
+            },
+            {
+              label: 'Check',
+              detail: '28 + 76 + 76 = 180. Both are less than 90°, as they must be.',
+              socratic: 'Do the three add up?',
             },
           ],
-          answer:
-            'Both are 76°: the angle sum leaves 180 − 28 = 152° for the two of them, and matching '
-            + 'ABC with ACB under SAS forces them to be equal, so each is 76°. The step that does '
-            + 'the work is that matching — AB = AC and AC = AB with the angle at A shared, so the '
-            + 'triangle is congruent to itself read backwards. Neither the 13 nor the 28 entered '
-            + 'that argument, so equal sides force equal angles in every triangle, and that is '
-            + 'what the names equilateral, isosceles and scalene rest on.',
+          answer: '76° each.',
         },
+        watchOut: 'The equal angles are opposite the equal sides. The angle between the equal sides is the odd one out.',
       },
     ],
   },
@@ -2512,25 +2214,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'read-a-similarity-as-angles-and-one-ratio',
-        statement:
-          'Read a similarity statement as the three angle equalities and the one shared ratio its '
-          + 'letter order asserts, produce a side of either triangle from the other, and show that '
-          + 'reversing the letter order makes a different claim rather than the same one restated.',
+        statement: 'Use two similar shapes to find a missing length.',
         taskKinds: ['evaluate', 'justify'],
       },
       {
         id: 'settle-a-similarity-from-angles-alone',
-        statement:
-          'Settle a similarity from two angles in each triangle, completing both angle triples '
-          + 'with the angle sum first, and say why the same shortage of length information that '
-          + 'stops AAA being a congruence criterion is what makes AA a sufficient one here.',
+        statement: 'Tell whether two triangles are similar from their angles.',
         taskKinds: ['evaluate', 'justify'],
       },
       {
         id: 'move-a-proportion-across-or-down',
-        statement:
-          'Rearrange a proportion between matched sides into a ratio of two sides of one triangle, '
-          + 'and say which of the two ratios survives scaling the figure again and which does not.',
+        statement: 'Compare two sides of the same triangle, and use it to measure things you cannot reach.',
         taskKinds: ['evaluate', 'justify'],
       },
     ],
@@ -2538,264 +2232,154 @@ const CONCEPTS: Concept[] = [
       {
         id: 'a-similarity-loosens-three-of-the-six',
         conceptId: 'similarity',
-        statement:
-          'A similarity is read exactly like a congruence — the letter order pairs the vertices, '
-          + 'first with first, second with second, third with third — and then claims something '
-          + 'weaker about the six parts it pairs. The three angles are still EQUAL. The three '
-          + 'sides are no longer equal but proportional: all three matched pairs share one ratio, '
-          + 'the scale factor, so one pair of known lengths settles it for the other two. '
-          + '"Corresponding parts match" is the sentence that causes the trouble here, because '
-          + 'for sides they correspond without being equal.',
         position: 1,
-        /*
-         * No `automaticityTarget`, for the reason the first congruence point
-         * gives and which applies here with the ratio added: the error this
-         * point exists to stop is reading a letter order too quickly, so
-         * rewarding speed would train the mistake. The arithmetic underneath is
-         * one multiplication.
-         */
+        statement: 'Two triangles are similar if they have the same shape but maybe not the same size. Their angles are equal, and every side of one is the same number of times as long as the matching side of the other.',
         workedExample: {
-          problem:
-            'Triangle ABC is similar to triangle DEF. In ABC, AB = 6 and BC = 9. In DEF, '
-            + 'DE = 10. Say what the similarity settles about the six parts of DEF. Then say '
-            + 'whether "ABC is similar to FED" says the same thing about the same two triangles.',
+          problem: 'A photo shows a triangle ABC with AB = 6 cm and BC = 9 cm. In an enlargement DEF, the side DE is 10 cm. How long is EF?',
+          picture: {
+            caption: 'The same shape at two sizes. Every side on the right is 5/3 times as long as the matching side on the left.',
+            kind: 'figure',
+            points: { A: [0, 0], B: [6, 0], C: [2.9218, 8.4572], D: [9, 0], E: [19, 0], F: [13.8697, 14.0954] },
+            lines: [
+              { from: 'A', to: 'B', label: '6', tone: 1 },
+              { from: 'B', to: 'C', label: '9', tone: 2 },
+              { from: 'C', to: 'A' },
+              { from: 'D', to: 'E', label: '10', tone: 1 },
+              { from: 'E', to: 'F', label: '15', tone: 2 },
+              { from: 'F', to: 'D' },
+            ],
+          },
           subgoals: [
             {
-              label: 'Read the pairing off the letter order, exactly as a congruence is read',
-              detail:
-                'A with D, B with E, C with F — by position in the two names, not by anything '
-                + 'about the triangles. Nothing new has been learned about reading these '
-                + 'statements; what changes is what the pairing goes on to claim, not how the '
-                + 'pairing itself is found. Nothing has been measured yet and nothing needs to be.',
-              socratic:
-                'This statement is read the same way a congruence is. What has writing the second '
-                + 'triangle as DEF rather than as FED already committed you to, before any length '
-                + 'is used?',
+              label: 'Match the sides',
+              detail: 'The letters go in order: A with D, B with E, C with F. So AB goes with DE, and BC goes with EF.',
+              socratic: 'Which sides go together?',
             },
             {
-              label: 'Split the six claims into the three that stayed equalities and the three that became a ratio',
-              detail:
-                'The angles are unchanged from the congruence case: the angle at A equals the '
-                + 'angle at D, B equals E, C equals F. Equal, not scaled — an angle has no size '
-                + 'to stretch. The sides are where the claim weakens: instead of AB = DE, BC = EF '
-                + 'and CA = FD, the statement says AB/DE = BC/EF = CA/FD, one number shared by '
-                + 'all three pairs. So the error to refuse right now is concluding EF = BC = 9 '
-                + 'because the parts correspond. They do correspond; corresponding sides of '
-                + 'similar triangles are proportional, and equal only if the ratio happens to be 1.',
-              socratic:
-                'A congruence would make all six of these parts equal. Which of the six does a '
-                + 'similarity still make equal, and what does it claim about the other three '
-                + 'instead?',
+              label: 'Find how many times bigger',
+              detail: 'DE / AB = 10/6 = 5/3. This number is called the scale factor, and it is the same for every pair of sides.',
+              socratic: 'How many times as long is DE as AB?',
             },
             {
-              label: 'Take the scale factor from the single pair with both lengths known',
-              detail:
-                'Only one matched pair has both its lengths given: AB = 6 and DE = 10. So going '
-                + 'from ABC to DEF the ratio is 10/6 = 5/3, and because the statement says all '
-                + 'three pairs share that number, one pair has settled the lot. Then '
-                + 'EF = BC × 5/3 = 9 × 5/3 = 15. And FD = CA × 5/3, which is the useful line '
-                + 'precisely BECAUSE neither length is known: the correspondence still says '
-                + 'exactly which side of DEF is 5/3 of which side of ABC without either number '
-                + 'being available, the same way a congruence named EF = BC with both unknown.',
-              socratic:
-                'Only one matched pair has both of its lengths known. What can that single pair '
-                + 'tell you about the two pairs where only one length is known?',
+              label: 'Use it on the other side',
+              detail: 'EF = 9 × 5/3 = 15 cm.',
+              socratic: 'What does the same scale factor do to 9?',
             },
             {
-              label: 'Reverse the letter order on purpose, to see that the order was carrying the claim',
-              detail:
-                'FED names the same triangle as DEF — the same three vertices, so the same three '
-                + 'sides, and not one length has changed. "ABC is similar to FED" pairs A with F, '
-                + 'B with E, C with D, which matches AB with FE and BC with ED: that is 6 with 15 '
-                + 'and 9 with 10. A similarity demands those two ratios be the same number, and '
-                + '6/15 = 2/5 while 9/10 = 9/10, so it is false — about the very two triangles '
-                + 'that genuinely are similar. Notice what survived the reversal: B still pairs '
-                + 'with E, so the angle claim at that vertex is as true as it ever was, and '
-                + 'checking one matched part and stopping would have accepted the whole thing.',
-              socratic:
-                'FED is the same triangle as DEF, with the same three sides and the same three '
-                + 'angles. How can "ABC is similar to FED" be false when "ABC is similar to DEF" '
-                + 'is true?',
+              label: 'Notice what did not change',
+              detail: 'The angles are not multiplied. If A is 40° then D is 40°. Enlarging a photo does not bend it.',
+              socratic: 'What happens to the angles?',
+            },
+            {
+              label: 'Check',
+              detail: '10/6 and 15/9 are both 5/3. It was not "add 4", which would give 13 and a different shape.',
+              socratic: 'Do both pairs give the same number?',
             },
           ],
-          answer:
-            'The angles: A = D, B = E and C = F, equal rather than scaled. The sides: the scale '
-            + 'factor is 10/6 = 5/3, so EF = 9 × 5/3 = 15, and FD = 5/3 × CA — named exactly '
-            + 'although neither length was given. EF is 15 and not 9, which is the whole '
-            + 'difference from a congruence. "ABC is similar to FED" does NOT say the same thing: '
-            + 'it pairs AB with FE and BC with ED, so it demands 6/15 = 9/10, that is 2/5 = 9/10, '
-            + 'which is false. The letter order is the claim, so reversing it makes a new one — '
-            + 'here a false one about an unchanged pair of triangles.',
+          answer: '15 cm.',
         },
+        watchOut: 'Multiply, do not add. 6 to 10 is not "4 more", it is 5/3 times as much.',
       },
       {
         id: 'two-angles-settle-it-and-no-length-is-needed',
         conceptId: 'similarity',
-        statement:
-          'Two angles are enough. Equal angles in matched positions force the sides into '
-          + 'proportion, and nobody says AAA because the angle sum makes the third angle free — '
-          + 'two angles already name all three, so AA and AAA are one criterion. This is the exact '
-          + 'place where similarity and congruence come apart: three angles were refused as a '
-          + 'congruence criterion because they contain no length and a congruence has to fix the '
-          + 'size. A similarity does not ask for the size, so the one thing angle data cannot '
-          + 'supply is the one thing it is not being asked for.',
         position: 2,
+        statement: 'If two angles of one triangle equal two angles of another, the triangles are similar. You do not need to know any lengths.',
         workedExample: {
-          problem:
-            'In triangle ABC the angle at A is 52° and the angle at B is 85°. In triangle DEF the '
-            + 'angle at D is 52° and the angle at F is 43°. Are the two triangles similar, under '
-            + 'which correspondence, and what is the scale factor?',
+          problem: 'One triangle has angles of 52° and 85°. Another has angles of 52° and 43°. Are they similar?',
+          picture: {
+            caption: 'With the third angle filled in, both triangles have 52°, 85° and 43°. They are the same shape.',
+            kind: 'figure',
+            points: { _a: [0, 0], _b: [10, 0], _c: [4.2148, 5.3947], _d: [12, 0], _e: [25, 0], _f: [17.4793, 7.0132] },
+            lines: [
+              { from: '_a', to: '_b' },
+              { from: '_b', to: '_c' },
+              { from: '_c', to: '_a' },
+              { from: '_d', to: '_e' },
+              { from: '_e', to: '_f' },
+              { from: '_f', to: '_d' },
+            ],
+            angles: [
+              { from: '_b', corner: '_a', to: '_c', label: '52°' },
+              { from: '_a', corner: '_c', to: '_b', label: '85°' },
+              { from: '_c', corner: '_b', to: '_a', label: '43°', tone: 1 },
+              { from: '_e', corner: '_d', to: '_f', label: '52°' },
+              { from: '_d', corner: '_f', to: '_e', label: '85°', tone: 1 },
+              { from: '_f', corner: '_e', to: '_d', label: '43°' },
+            ],
+          },
           subgoals: [
             {
-              label: 'Complete both angle triples first, because the given angles sit in unmatched positions',
-              detail:
-                'Each triangle has two of its three angles named, and they are not the same two '
-                + 'positions: A and B in one, D and F in the other. So in ABC the angle at C is '
-                + '180 − 52 − 85 = 43°, and in DEF the angle at E is 180 − 52 − 43 = 85°. Both '
-                + 'triangles now carry the angles 52°, 85° and 43°. This is the same subtraction '
-                + 'the congruence concept used to turn AAS into ASA, doing the same job here: '
-                + 'making two sets of data comparable before any comparison is attempted.',
-              socratic:
-                'Each triangle has two of its three angles named, and they are not the same two '
-                + 'positions. What has to happen before the two sets of angles can be compared at '
-                + 'all?',
+              label: 'Find the third angle of each',
+              detail: '180 − 52 − 85 = 43, and 180 − 52 − 43 = 85. The two triangles looked different only because you were told different pairs.',
+              socratic: 'What is missing from each triangle?',
             },
             {
-              label: 'Pair the vertices by equal angle, and check the pairing is forced rather than chosen',
-              detail:
-                'A with D at 52°, B with E at 85°, C with F at 43°. Each of the three values '
-                + 'occurs once in each triangle, so there is exactly one way to pair them and the '
-                + 'correspondence is forced. Worth knowing what would change if two of the angles '
-                + 'were equal: there would then be two valid correspondences, both true, and the '
-                + 'statement would still have to commit to one of them in its letter order — the '
-                + 'first point\'s lesson does not relax just because more than one pairing works.',
-              socratic:
-                'All three angle values occur in both triangles. Which vertex of DEF does each '
-                + 'vertex of ABC have to pair with, and what would be different if two of the '
-                + 'angles had come out equal?',
+              label: 'Compare',
+              detail: 'Both have 52°, 85° and 43°. So they have the same shape.',
+              socratic: 'Are the three angles the same?',
             },
             {
-              label: 'Declare the similarity, and count how many lengths were used',
-              detail:
-                'Equal angles in matched positions is AA, so ABC is similar to DEF. Two angles '
-                + 'rather than three because the third was never independent — the angle sum '
-                + 'produced it in each triangle above, which is why AAA is not a separate '
-                + 'criterion to remember but the same one with a redundant letter. And no side '
-                + 'length appeared anywhere in the argument, because none was given: the '
-                + 'similarity is established with every length in the problem unknown.',
-              socratic:
-                'You have used no side length at all, because none was given. What is it about '
-                + 'what a similarity claims that lets angles on their own settle it?',
+              label: 'Say why that is enough',
+              detail: 'Once the angles are fixed, making one side longer makes the others longer by the same number of times. Otherwise the angles would change.',
+              socratic: 'What happens to the other sides if you stretch one?',
             },
             {
-              label: 'Look for the scale factor and find there is nothing to read it off',
-              detail:
-                'The scale factor is a ratio of matched sides, and not one side of either triangle '
-                + 'was given, so it is entirely unknown — any positive number is consistent with '
-                + 'everything stated. That is not a gap in the problem; it is the content. The '
-                + 'congruence concept refused AAA with the sentence that three angles contain no '
-                + 'length, so nothing in them can fix a size, and a criterion has to pin down '
-                + 'size as well as shape. Every word of that is still true. What changed is the '
-                + 'demand: shape is all a similarity claims, so angle data is not short of '
-                + 'anything it needs. Same deficiency, opposite verdict.',
-              socratic:
-                'The angles fixed the shape but left the scale factor completely unknown. '
-                + 'Congruence refused angle-only data for exactly that reason — so why does the '
-                + 'same gap not sink this criterion too?',
+              label: 'Say what you do not know',
+              detail: 'You have no lengths, so you cannot say how many times bigger one is. Same shape is all you can claim.',
+              socratic: 'What do the angles say about which one is bigger?',
             },
           ],
-          answer:
-            'Yes. The angle at C is 180 − 52 − 85 = 43° and the angle at E is 180 − 52 − 43 = 85°, '
-            + 'so both triangles have the angles 52°, 85° and 43°, pairing A with D, B with E and '
-            + 'C with F. So ABC is similar to DEF by AA — AA rather than AAA because the angle sum '
-            + 'forces the third angle, making the two the same criterion. The scale factor cannot '
-            + 'be found and that is the point: no side of either triangle was given, so it could '
-            + 'be any positive number. Three angles contain no length, which is exactly why AAA '
-            + 'is not a congruence criterion and exactly why AA is a sufficient similarity one.',
+          answer: 'Yes, they are similar. You cannot tell their sizes.',
         },
+        watchOut: 'For shapes with four sides, equal angles are not enough. A square and a long rectangle both have four right angles.',
       },
       {
         id: 'the-same-proportion-read-across-or-down',
         conceptId: 'similarity',
-        statement:
-          'AB/DE = BC/EF compares each triangle with the other. Multiply through and it becomes '
-          + 'AB/BC = DE/EF, which compares each triangle with itself — the same four lengths '
-          + 'regrouped, no new geometry. The two readings are different numbers measuring '
-          + 'different things, and this is the one place in the concept where that matters most: '
-          + 'the across reading is the scale factor, which inverts if you start from the other '
-          + 'triangle, while the down reading is the same for both triangles and survives scaling '
-          + 'either of them again. A ratio of two sides therefore depends only on the angles, and '
-          + 'that single fact is what the whole of right-triangle trigonometry is built on.',
         position: 3,
+        statement: 'In similar triangles, one side divided by another gives the same answer in both. So you can compare sides inside each triangle, and never find the scale factor.',
         workedExample: {
-          problem:
-            'Triangle ABC is similar to triangle DEF, with AB = 8, BC = 14 and DE = 20. Find EF. '
-            + 'Then compare the ratio of the two known sides WITHIN each triangle, and say which '
-            + 'of the two ratios would change if DEF were scaled again.',
+          problem: 'A stick 2 m tall has a shadow 3 m long. At the same time, a tree has a shadow 12 m long. How tall is the tree?',
+          picture: {
+            caption: 'The stick and the tree, each with its shadow. The sunlight (dashed) has the same slope, so the triangles are the same shape.',
+            kind: 'figure',
+            points: { _a: [0, 0], _b: [3, 0], _c: [0, 2], _d: [6, 0], _e: [18, 0], _f: [6, 8] },
+            lines: [
+              { from: '_a', to: '_c', label: '2 m', tone: 1 },
+              { from: '_a', to: '_b', label: '3 m' },
+              { from: '_c', to: '_b', dash: true },
+              { from: '_d', to: '_f', label: '8 m', tone: 1 },
+              { from: '_d', to: '_e', label: '12 m' },
+              { from: '_f', to: '_e', dash: true },
+            ],
+            angles: [{ from: '_b', corner: '_a', to: '_c' }, { from: '_e', corner: '_d', to: '_f' }],
+          },
           subgoals: [
             {
-              label: 'Work across the two triangles first, to get the scale factor and the missing side',
-              detail:
-                'AB and DE are a matched pair with both lengths known, so the scale factor from '
-                + 'ABC to DEF is 20/8 = 5/2, and EF = BC × 5/2 = 14 × 5/2 = 35. Check it against '
-                + 'what a similarity demands of the other pair: AB/DE = 8/20 = 2/5 and '
-                + 'BC/EF = 14/35 = 2/5, the same number, as it has to be.',
-              socratic:
-                'AB and DE are a matched pair with both lengths known. What does that pair give '
-                + 'you, and what does it then make EF?',
+              label: 'See the two triangles',
+              detail: 'The stick, its shadow and the sunlight make a triangle. So do the tree, its shadow and the sunlight. The sun is at the same height in the sky, and both stand upright, so two angles are equal. The triangles are similar.',
+              socratic: 'Why are the two triangles the same shape?',
             },
             {
-              label: 'Regroup the proportion so each side of the equation stays inside one triangle',
-              detail:
-                'Start from AB/DE = BC/EF and multiply both sides by DE/BC. The left becomes '
-                + 'AB/BC and the right becomes DE/EF, so AB/BC = DE/EF. Nothing geometric '
-                + 'happened — it is the same equation with the same four lengths, regrouped. What '
-                + 'changed is what each side of it describes: before, every ratio compared one '
-                + 'triangle with the other; now each ratio stays inside a single triangle.',
-              socratic:
-                'AB/DE = BC/EF compares each triangle with the other. What do you have to do to '
-                + 'the equation to make each side of it compare a triangle with itself?',
+              label: 'Compare two sides of the small one',
+              detail: 'Height / shadow = 2/3. This number belongs to the shape and not to the size.',
+              socratic: 'What fraction of its shadow is the stick?',
             },
             {
-              label: 'Evaluate both of the within-triangle ratios, and compare the result with the scale factor',
-              detail:
-                'AB/BC = 8/14 = 4/7, and DE/EF = 20/35 = 4/7. Equal, which the rearrangement '
-                + 'guaranteed before either was computed. Now put 4/7 beside the 5/2 from the '
-                + 'first subgoal: they are different numbers, and conflating them is the easiest '
-                + 'mistake in this concept. 5/2 compares the two triangles; 4/7 describes the '
-                + 'shape of either one. Both are ratios of two lengths and that is all they have '
-                + 'in common.',
-              socratic:
-                'You now have 8/14 from one triangle and 20/35 from the other. What do they each '
-                + 'come to, and how does that number relate to the 5/2 you found earlier?',
+              label: 'Use it on the big one',
+              detail: 'The tree is also 2/3 of its shadow: 12 × 2/3 = 8 m.',
+              socratic: 'What is two thirds of 12?',
             },
             {
-              label: 'Scale the second triangle again and see which of the two ratios moves',
-              detail:
-                'Multiply every side of DEF by some factor t. The down ratio becomes '
-                + '(20t)/(35t) = 4/7 — the t cancels, top and bottom, so it does not move at all. '
-                + 'The scale factor becomes 5t/2 and moves with every choice of t. So the down '
-                + 'ratio depends only on the triangle\'s shape, which by the point above means '
-                + 'only on its angles, while the scale factor depends on the pair of figures and '
-                + 'even on which of them you start from — 5/2 one way, 2/5 the other. That '
-                + 'invariance is what makes right-triangle ratios worth tabulating: a ratio of '
-                + 'two sides of a right triangle is a function of its acute angle alone, so one '
-                + 'table serves every right triangle with that angle in it, whatever its size.',
-              socratic:
-                'Multiply every side of DEF by some factor t. Which of the two ratios still comes '
-                + 'out the same, and what does that tell you about what it actually depends on?',
+              label: 'Do it the other way',
+              detail: 'The tree’s shadow is 12/3 = 4 times as long, so the tree is 4 × 2 = 8 m. That uses the scale factor, and it agrees. Choose whichever is easier.',
+              socratic: 'What does the scale factor give?',
             },
           ],
-          answer:
-            'EF = 14 × 5/2 = 35. Across the triangles the ratios agree — 8/20 = 14/35 = 2/5 — and '
-            + 'rearranging AB/DE = BC/EF into AB/BC = DE/EF gives 8/14 = 20/35 = 4/7, one number '
-            + 'for both triangles. The two ratios measure different things: 4/7 describes the '
-            + 'shape of either triangle, while the scale factor 5/2 compares the two and inverts '
-            + 'to 2/5 if you start from the other. Scaling DEF by any t leaves 4/7 alone, since '
-            + 'the t cancels, and sends the scale factor to 5t/2. So a ratio of two sides depends '
-            + 'only on the angles, which is why such a ratio can be tabulated against an angle at '
-            + 'all.',
+          answer: '8 m.',
         },
+        watchOut: 'Put the same kind of thing on top both times. Height over shadow for the stick goes with height over shadow for the tree.',
       },
     ],
   },
@@ -2819,26 +2403,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'assign-the-three-slots-before-computing',
-        statement:
-          'Decide which of a right triangle\'s three lengths is the hypotenuse before using the '
-          + 'relation at all, and so choose between adding the two squares and subtracting one '
-          + 'from another; produce the third length from the other two in either direction.',
+        statement: 'Find a missing side of a right-angled triangle.',
         taskKinds: ['evaluate', 'justify'],
       },
       {
         id: 'take-the-root-and-leave-it-exact',
-        statement:
-          'Get a length from its square, giving the positive root only and saying what rules the '
-          + 'other one out, and leave an irrational answer as a reduced surd rather than a '
-          + 'decimal; say which of a rational and an irrational hypotenuse is the ordinary case.',
+        statement: 'Give the length exactly, as a root if it is not a whole number.',
         taskKinds: ['evaluate', 'transform_to_form', 'justify'],
       },
       {
         id: 'test-three-lengths-and-read-the-sign',
-        statement:
-          'Decide from three lengths alone whether the triangle they make has a right angle, '
-          + 'reading the sign of the comparison as acute, right or obtuse, and say what this test '
-          + 'settles that the triangle inequality does not.',
+        statement: 'Tell from three lengths whether a triangle has a right angle.',
         taskKinds: ['evaluate', 'justify'],
       },
     ],
@@ -2846,274 +2421,151 @@ const CONCEPTS: Concept[] = [
       {
         id: 'the-hypotenuse-is-not-one-of-three-equals',
         conceptId: 'pythagoras',
-        statement:
-          'a² + b² = c² is not symmetric in its three letters. c is the hypotenuse — the side '
-          + 'opposite the right angle, and therefore the longest — and its square is the one that '
-          + 'stands alone. So before the relation can be used at all, one of the three lengths has '
-          + 'to be identified as c and the other two as legs. Getting that wrong is not a slip in '
-          + 'the arithmetic: it turns an addition into a subtraction. Finding the hypotenuse adds '
-          + 'the two squares; finding a leg subtracts the known leg\'s square from the '
-          + 'hypotenuse\'s. One identity, rearranged, and which rearrangement you need is settled '
-          + 'entirely by which length is missing.',
         position: 1,
-        /*
-         * No `automaticityTarget`, for the reason the first congruence point
-         * gives and which applies here unchanged: the error this point exists
-         * to stop is assigning the slots too quickly, so rewarding speed would
-         * train the mistake. The arithmetic underneath is two squarings and a
-         * subtraction.
-         */
+        statement: 'In a right-angled triangle, the longest side is opposite the right angle. It is called the hypotenuse. Its square equals the squares of the other two sides added together: a² + b² = c².',
         workedExample: {
-          problem:
-            'A right triangle has a hypotenuse of 25 and one leg of 7. Find the other leg. Then '
-            + 'take the SAME two numbers as the two legs of a different right triangle and find '
-            + 'its hypotenuse. Say why the two answers are not the same number.',
+          problem: '(a) A ladder 25 feet long leans on a wall, with its foot 7 feet from the wall. How high does it reach? (b) A field is 7 m by 24 m. How far is it from corner to corner?',
+          picture: {
+            caption: 'The ladder on the wall. It is opposite the right angle, so it is the longest side.',
+            kind: 'figure',
+            points: { _a: [0, 0], _b: [7, 0], _c: [0, 24] },
+            lines: [
+              { from: '_a', to: '_b', label: '7 ft', tone: 1 },
+              { from: '_a', to: '_c', label: '24 ft', tone: 1 },
+              { from: '_b', to: '_c', label: '25 ft', tone: 2 },
+            ],
+            angles: [{ from: '_b', corner: '_a', to: '_c' }],
+          },
           subgoals: [
             {
-              label: 'Name which length the right angle is opposite, before touching the arithmetic',
-              detail:
-                'The problem calls 25 the hypotenuse, so 25 is the c, and the 7 and the unknown '
-                + 'are the legs. That also fixes a bound worth carrying: the hypotenuse is the '
-                + 'longest side, so the answer must come out below 25. Nothing has been computed '
-                + 'yet, and this is the only step in the problem that is not arithmetic — it '
-                + 'decides which of the three lengths the relation will treat differently from '
-                + 'the other two.',
-              socratic:
-                'The relation a² + b² = c² does not treat its three letters alike. Which of the '
-                + 'lengths you have been given is the one that has to sit alone on its own side '
-                + 'of the equation, and what tells you that?',
+              label: 'Find the right angle',
+              detail: 'In (a) it is where the wall meets the ground. The ladder is opposite it, so the ladder is the longest side, c. Do this first, every time.',
+              socratic: 'Which side is opposite the right angle?',
             },
             {
-              label: 'Rearrange the identity to isolate the unknown, which turns the addition into a subtraction',
-              detail:
-                'With the hypotenuse known and a leg missing, the relation reads 7² + b² = 25². '
-                + 'Taking 7² across gives b² = 25² − 7² = 625 − 49 = 576. The subtraction was not '
-                + 'chosen, it was forced by which side is missing: adding these two squares would '
-                + 'be answering a different question, which is the second half of this problem.',
-              socratic:
-                'You know the hypotenuse and one leg, so the relation reads 7² + b² = 25². What '
-                + 'has to happen to that equation before b² stands on its own?',
+              label: 'Write the rule for (a)',
+              detail: '7² + h² = 25². The 25 stands alone, because it is the longest side.',
+              socratic: 'Where does the 25 go in the rule?',
             },
             {
-              label: 'Take the root, because the relation produced a square and the question asked for a length',
-              detail:
-                '576 is b², not b. So b = √576 = 24, and the three sides are 7, 24 and 25. Check '
-                + 'it against the bound from the first step: 24 is less than 25, as a leg has to '
-                + 'be. A learner who stops at 576 has not answered the question asked, and the '
-                + 'size of the discrepancy is what makes it worth naming — 576 is more than '
-                + 'twenty times the side it describes.',
-              socratic:
-                'You have b² = 576. What remains to be done to it, and what does the result have '
-                + 'to be smaller than?',
+              label: 'Solve it',
+              detail: 'h² = 625 − 49 = 576, and √576 = 24. You subtract, because you are looking for one of the shorter sides.',
+              socratic: 'What is left when you take 49 from 625?',
             },
             {
-              label: 'Give the same two numbers the other roles, and watch the relation change shape',
-              detail:
-                'Now let 7 and 25 both be legs, so the hypotenuse is the unknown and the relation '
-                + 'is used in the adding direction: c² = 7² + 25² = 49 + 625 = 674. Not 576 — and '
-                + 'not a near miss either, since 674 − 576 = 98, which is twice 7². The two '
-                + 'problems were handed the same two numbers and differ only in which of them was '
-                + 'called the hypotenuse, and that single decision moved the answer by more than '
-                + 'the smaller side is long. So assigning the slots is not bookkeeping done '
-                + 'before the real work; it IS the question being asked.',
-              socratic:
-                'The same two numbers, 7 and 25, now name two legs instead of a leg and a '
-                + 'hypotenuse. What does the relation ask you to do with them now, and should the '
-                + 'answer come out larger or smaller than before?',
+              label: 'Do (b)',
+              detail: 'Now you want the longest side: 7² + 24² = 49 + 576 = 625, and √625 = 25. This time you add.',
+              socratic: 'Is the missing side the longest one?',
+            },
+            {
+              label: 'Check that it makes sense',
+              detail: 'The longest side must be longer than each of the others, and shorter than both together: 25 is more than 24 and less than 31.',
+              socratic: 'Is the longest side really the longest?',
             },
           ],
-          answer:
-            'The other leg is √(25² − 7²) = √576 = 24, so the first triangle is 7, 24, 25. With 7 '
-            + 'and 25 as the two legs instead, the hypotenuse is √(7² + 25²) = √674, which is '
-            + 'about 25.96 and does not reduce — 674 = 2 × 337 and 337 is prime. The two answers '
-            + 'differ because the relation is not symmetric in its three letters: the '
-            + 'hypotenuse\'s square is the one that stands alone, so knowing it means subtracting '
-            + 'and not knowing it means adding. Both 576 and 674 are built from 49 and 625; which '
-            + 'operation joins them is settled entirely by which length was called the hypotenuse.',
+          answer: '(a) 24 feet. (b) 25 m.',
         },
+        watchOut: 'You add the squares, not the lengths. 7 + 24 is 31, but the straight path is only 25.',
       },
       {
         id: 'a-length-is-the-positive-root-and-usually-a-surd',
         conceptId: 'pythagoras',
-        statement:
-          'The relation gives c², and a side is c. Two things follow that the arithmetic does not '
-          + 'supply by itself. The equation c² = 674 has two solutions and the triangle has one '
-          + 'side, so only the positive root is a length — and what discards the negative one is '
-          + 'what c MEANS, not anything in the algebra, since squares cannot tell a direction. '
-          + 'And a sum of two squares is hardly ever itself a square, so the exact answer is '
-          + 'normally irrational and is best left as a reduced surd. A decimal is a rounding of '
-          + 'the answer; the surd is the answer.',
         position: 2,
-        /*
-         * Untimed, and the specific risk here is timing the same operation
-         * twice. Reducing a surd is `pull-the-square-out` in
-         * `roots-and-irrationals`, which is itself untimed, and what this point
-         * adds in front of it is one addition. There is no fluency skill here
-         * that the prerequisite does not already own.
-         */
+        statement: 'The rule gives you the square of a length, so you take the square root at the end. Usually it is not a whole number. Leave it as a root if you need it to be exact.',
         workedExample: {
-          problem:
-            'A right triangle has legs 6 and 12. Give its hypotenuse exactly. Then do the same '
-            + 'for legs 9 and 12, and say which of the two answers is the ordinary case.',
+          problem: 'A garden gate is 12 feet wide and 6 feet high. It needs a bar from corner to corner. How long is the bar, exactly? What if it were 12 by 9?',
+          picture: {
+            caption: 'The gate and its bar. The bar is the longest side of a right-angled triangle.',
+            kind: 'figure',
+            points: { _a: [0, 0], _b: [12, 0], _c: [12, 6], _d: [0, 6] },
+            lines: [
+              { from: '_a', to: '_b', label: '12 ft', tone: 1 },
+              { from: '_b', to: '_c', label: '6 ft', tone: 1 },
+              { from: '_c', to: '_d' },
+              { from: '_d', to: '_a' },
+              { from: '_a', to: '_c', label: '6√5 ft', tone: 2 },
+            ],
+            angles: [{ from: '_c', corner: '_b', to: '_a' }],
+          },
           subgoals: [
             {
-              label: 'Add the two squares, and notice what the sum is a measurement of',
-              detail:
-                'Both legs are known and the hypotenuse is not, so this is the adding direction: '
-                + 'c² = 6² + 12² = 36 + 144 = 180. What has been produced is c² and not c, and '
-                + 'the distinction is about to do real work — 180 is a whole number and the side '
-                + 'it describes is not one.',
-              socratic:
-                'Adding the two squares gives 180. What exactly is 180 a measurement of here — is '
-                + 'it the length you were asked for?',
+              label: 'Add the squares',
+              detail: '6² + 12² = 36 + 144 = 180. The bar is the longest side, so you add.',
+              socratic: 'What is the square of the bar’s length?',
             },
             {
-              label: 'Pull every square factor out from under the radical, leaving nothing that could follow',
-              detail:
-                '180 = 36 × 5 and 36 = 6², so √180 = √36 · √5 = 6√5. Nothing further can come '
-                + 'out, because 5 is square-free, and that is what makes 6√5 the exact answer '
-                + 'rather than merely a correct one. This is the prerequisite being used rather '
-                + 'than restated: reducing a surd belongs to roots-and-irrationals, and what this '
-                + 'concept contributed was the 180.',
-              socratic:
-                '180 = 36 × 5. What does that let you take out from under the radical, and how do '
-                + 'you know nothing else can follow it out?',
+              label: 'Take the root',
+              detail: 'The length is √180. It is not a whole number, because 13² = 169 and 14² = 196.',
+              socratic: 'Is 180 a square number?',
             },
             {
-              label: 'Discard the negative root on geometric grounds, since the algebra has no preference',
-              detail:
-                'c² = 180 is satisfied by 6√5 and by −6√5, and nothing in that equation prefers '
-                + 'either — it is a statement about a square, and a square has lost the sign of '
-                + 'what was squared. c is a length, so it is the positive one. The reason is worth '
-                + 'separating from the step: it is the meaning of c that rules the other root out, '
-                + 'not a cancellation or a restriction anywhere in the working.',
-              socratic:
-                'c² = 180 has two solutions and the triangle has one hypotenuse. Which solution '
-                + 'is it, and what rules the other one out — the equation, or something outside it?',
+              label: 'Make it simpler',
+              detail: '180 = 36 × 5, so √180 = 6√5. This is exact. 13.4 is only close, which is fine for cutting the bar and not for more sums.',
+              socratic: 'Which square divides 180?',
             },
             {
-              label: 'Change one leg to get a rational answer, and decide which case is the exception',
-              detail:
-                'With legs 9 and 12: c² = 81 + 144 = 225, and 225 = 15², so c = 15 exactly — '
-                + 'three whole numbers, 9, 12 and 15. That looks like the well-behaved case and it '
-                + 'is the rare one, because it needs the sum of the two squares to be a square, '
-                + 'which is exactly what a Pythagorean triple is. 6 and 12 are the ordinary pair '
-                + 'and 9 and 12 the lucky one. The sharpest version of the ordinary case is the '
-                + '1-by-1 square: its diagonal is √2, the first length anybody proved was not a '
-                + 'ratio of whole numbers, and it is this relation that produces it.',
-              socratic:
-                'Legs 9 and 12 give a whole number and legs 6 and 12 do not. Which of those two '
-                + 'outcomes should you expect from a pair of legs picked at random, and what has '
-                + 'to be true of the two squares for the other one to happen?',
+              label: 'Leave out the minus',
+              detail: '(−6√5)² is 180 too, but a length is never negative. So there is only one answer here.',
+              socratic: 'Could the bar have a negative length?',
+            },
+            {
+              label: 'Try 12 by 9',
+              detail: '81 + 144 = 225, and √225 = 15 exactly. Whole numbers all round are the exception. Most right-angled triangles have at least one root in them.',
+              socratic: 'What does 9 by 12 give?',
             },
           ],
-          answer:
-            'Legs 6 and 12 give c² = 36 + 144 = 180, and √180 = √(36 · 5) = 6√5, which is exact '
-            + 'because 5 is square-free; 13.4164… is not the answer but a rounding of it. Only the '
-            + 'positive root is taken, and the reason is geometric rather than algebraic — '
-            + 'c² = 180 is satisfied by −6√5 just as well, and a side cannot be negative. Legs 9 '
-            + 'and 12 give c² = 225 = 15², so c = 15, a whole number. The second is the '
-            + 'exception: it needs the sum of the two squares to be a square, which is what makes '
-            + '9, 12, 15 a Pythagorean triple. The 1-by-1 square shows the general case is '
-            + 'unavoidable — its diagonal is √2.',
+          answer: '6√5 feet, about 13.4. With 12 by 9 it is exactly 15 feet.',
         },
+        watchOut: 'Take the root at the very end, of the total. √(36 + 144) is not 6 + 12.',
       },
       {
         id: 'the-converse-tests-a-triple-and-the-sign-grades-it',
         conceptId: 'pythagoras',
-        statement:
-          'Read backwards, the relation becomes a test: three lengths make a right triangle '
-          + 'exactly when the two smaller squares add to the largest. So with three numbers and no '
-          + 'figure you can decide whether there is a right angle among them. Two things make this '
-          + 'more than the identity restated. The largest has to be identified first, for the '
-          + 'reason the first point gives, or the test rejects a triangle that passes it. And the '
-          + 'comparison answers more than yes or no: a² + b² − c², with c the largest, is zero for '
-          + 'a right angle, positive when the angle opposite c is acute and negative when it is '
-          + 'obtuse, so one subtraction classifies the triangle. It is a SECOND test on three '
-          + 'lengths, after the triangle inequality — that one decides whether they close into a '
-          + 'triangle at all, this one decides what kind the closing one is.',
         position: 3,
-        /*
-         * Untimed, like the two points above it and for the reason the triangle
-         * inequality is untimed in `triangle-basics`: this is a decision with
-         * an argument behind it, and the arithmetic that carries the decision is
-         * two squarings and a subtraction, which the first point already covers.
-         */
+        statement: 'You can use the rule backwards. If the squares of the two shorter sides add up to the square of the longest, the triangle has a right angle. If not, it does not.',
         workedExample: {
-          problem:
-            'Do the lengths 9, 40 and 41 make a right triangle? Then test 8, 40 and 41 the same '
-            + 'way. Say what the sign of the comparison tells you in each case, and what it would '
-            + 'have cost to test the first triple without sorting it first.',
+          problem: 'A builder marks out a corner with sides of 9 m, 40 m and 41 m. Is the corner square? What if the sides were 8 m, 40 m and 41 m?',
+          picture: {
+            caption: 'The builder’s corner, with sides of 9 m, 40 m and 41 m. 81 + 1600 = 1681, so it is a right angle.',
+            kind: 'figure',
+            points: { _a: [0, 0], _b: [40, 0], _c: [0, 9] },
+            lines: [
+              { from: '_a', to: '_b', label: '40 m', tone: 1 },
+              { from: '_a', to: '_c', label: '9 m', tone: 1 },
+              { from: '_b', to: '_c', label: '41 m', tone: 2 },
+            ],
+            angles: [{ from: '_b', corner: '_a', to: '_c' }],
+          },
           subgoals: [
             {
-              label: 'Sort the three lengths, because the test is about the largest rather than about any of the three',
-              detail:
-                '41 is the largest of 9, 40 and 41, so it is the only candidate for the '
-                + 'hypotenuse: a right angle is opposite the longest side, so if any angle here is '
-                + 'right it is the one opposite 41. That makes 9 and 40 the legs. This is the '
-                + 'first point\'s lesson arriving in the converse, and skipping it is the error '
-                + 'the last part of this problem is about.',
-              socratic:
-                'Before any squaring: which one of 9, 40 and 41 could possibly be the hypotenuse, '
-                + 'and what stops either of the other two from being it?',
+              label: 'Find the longest side',
+              detail: 'It is 41. If there is a right angle, it must be opposite the 41, so this is the only side that can go on its own.',
+              socratic: 'Which side could be the hypotenuse?',
             },
             {
-              label: 'Compare the two smaller squares against the largest, as a difference so the sign stays visible',
-              detail:
-                '9² + 40² = 81 + 1600 = 1681, and 41² = 1681. So a² + b² − c² = 1681 − 1681 = 0. '
-                + 'Zero is the right-angle case exactly, so 9, 40, 41 does make a right triangle — '
-                + 'and it is a Pythagorean triple, since all three lengths are whole numbers. '
-                + 'Writing the comparison as a difference rather than as two sides of an equation '
-                + 'is what makes the next part possible: an equation can only be satisfied or not, '
-                + 'while a difference also has a sign.',
-              socratic:
-                'You have 81 + 1600 on one side and 41² on the other. What is the difference '
-                + 'between them, and what does that particular value say about the angle opposite '
-                + '41?',
+              label: 'Add the other two squares',
+              detail: '9² + 40² = 81 + 1600 = 1681.',
+              socratic: 'What do the two smaller squares add up to?',
             },
             {
-              label: 'Shorten one leg slightly and read the sign, not just the verdict',
-              detail:
-                'For 8, 40, 41: 8² + 40² = 64 + 1600 = 1664, and 1664 − 1681 = −17. Not zero, so '
-                + 'not a right triangle — but the sign says which way it missed. Negative means '
-                + 'the two smaller squares fall short of the largest, which means the angle '
-                + 'opposite 41 has opened past a right angle: obtuse. That is what shortening a '
-                + 'leg while leaving the hypotenuse alone does to that angle. Had the difference '
-                + 'come out positive — 10, 40, 41 gives 1700 − 1681 = +19 — the angle would have '
-                + 'been acute instead. One expression, three verdicts, chosen by its sign.',
-              socratic:
-                'For 8, 40, 41 the difference is −17 rather than 0. You already know the triangle '
-                + 'is not right; what does the difference being negative rather than positive add '
-                + 'to that about the angle opposite 41?',
+              label: 'Compare',
+              detail: '41² = 1681. They are equal, so the corner is exactly square. Builders use this because a tape measure is easier to trust than an eye.',
+              socratic: 'What is 41 squared?',
             },
             {
-              label: 'Separate this test from the one that only asks whether a triangle exists at all',
-              detail:
-                'Both triples close: 9 + 40 = 49 and 8 + 40 = 48, each greater than 41, so the '
-                + 'triangle inequality admits both. It was never going to settle this question — '
-                + 'it asks whether three lengths make a triangle, and both of these do. The '
-                + 'converse asks what kind. Two tests on the same three numbers answering '
-                + 'different questions, and a triple can pass the first and fail the second, as 8, '
-                + '40, 41 does. The cost of skipping the sorting step is now measurable: testing '
-                + 'the genuine right triangle as 9² + 41² against 40² gives 81 + 1681 = 1762 '
-                + 'against 1600, a difference of 162, and the verdict "not a right triangle" about '
-                + 'a triangle that is one. Every digit of that arithmetic is correct.',
-              socratic:
-                'Both 9, 40, 41 and 8, 40, 41 satisfy the triangle inequality, yet only one of '
-                + 'them has a right angle. What is each of the two tests actually deciding?',
+              label: 'Try 8 m',
+              detail: '64 + 1600 = 1664, which is 17 less than 1681. They are not equal, so there is no right angle.',
+              socratic: 'What changes with 8 instead of 9?',
+            },
+            {
+              label: 'Read the sign',
+              detail: 'The longest side is too long for a right angle, so the corner opposite it has opened wider than 90°. If the two squares added up to more than the third, it would be narrower.',
+              socratic: 'Is the corner too wide or too narrow?',
             },
           ],
-          answer:
-            '9, 40, 41 is a right triangle: 41 is the largest, 9² + 40² = 81 + 1600 = 1681 and '
-            + '41² = 1681, so a² + b² − c² = 0. 8, 40, 41 is not: 64 + 1600 = 1664, so the '
-            + 'difference is 1664 − 1681 = −17. The sign carries the rest — negative means the '
-            + 'smaller squares fall short, so the angle opposite 41 is obtuse; positive would have '
-            + 'meant acute, as 10, 40, 41 gives +19. Both triples satisfy the triangle inequality, '
-            + 'since 49 and 48 both exceed 41, and that is the point: that test says a triangle '
-            + 'exists, this one says what kind. Testing 9, 40, 41 without sorting first — '
-            + '9² + 41² = 1762 against 40² = 1600 — gives a difference of 162 and the wrong '
-            + 'verdict, by correct arithmetic on mis-assigned slots.',
+          answer: '9, 40, 41: yes, it is square. 8, 40, 41: no, the corner is a little wider than 90°.',
         },
+        watchOut: 'Put the longest side on its own. 9² + 41² is not 40², but that test tells you nothing.',
       },
     ],
   },

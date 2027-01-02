@@ -2399,15 +2399,12 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'factor-into-primes',
-        statement:
-          'Factor a whole number into primes, and check the result by multiplying it back.',
+        statement: 'Write a whole number as a product of primes, and check it by multiplying back.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'compute-from-the-exponents',
-        statement:
-          'Answer a question about a number from the exponents of its factorisation rather '
-          + 'than by searching: how many divisors it has, and which square divides it.',
+        statement: 'Use the primes of a number to count its divisors and to find the squares that divide it.',
         taskKinds: ['evaluate'],
       },
     ],
@@ -2415,182 +2412,139 @@ const CONCEPTS: Concept[] = [
       {
         id: 'one-factorisation-each',
         conceptId: 'prime-factorisation',
-        statement:
-          'Every whole number above one is a product of primes, and in exactly one way apart '
-          + 'from the order. "Exactly one" is the half that does the work later: it is what '
-          + 'makes a question about a number answerable by looking at its primes, because there '
-          + 'is no second set of primes it might have had instead.',
         position: 1,
+        statement: 'A prime has exactly two divisors, 1 and itself. Every whole number above 1 is a product of primes, and there is only one way to do it, apart from the order.',
         workedExample: {
-          problem: 'Factor 7350 into primes.',
+          problem: 'Write 360 as a product of primes. Does it matter how you start?',
+          picture: {
+            caption: 'Each strip is the same 360, cut by its primes. Start with 2s or start with 5: you always end with three 2s, two 3s and one 5.',
+            kind: 'grid',
+            rows: ['Start with 2', 'Start with 5'],
+            cols: ['', '', '', '', '', ''],
+            on: [],
+            text: [['2', '2', '2', '3', '3', '5'], ['5', '2', '2', '2', '3', '3']],
+          },
           subgoals: [
             {
-              label: 'Divide out the smallest prime that goes in',
-              detail:
-                '7350 is even, so 2 divides it: 7350 = 2 · 3675. What is left is odd, so 2 is '
-                + 'finished with — and it cannot come back, because dividing by other primes '
-                + 'will not make an odd number even again.',
-              socratic:
-                'What is the smallest prime that divides 7350 — and once you have taken it out, '
-                + 'what tells you whether to take it out a second time?',
+              label: 'Divide by the smallest prime',
+              detail: '360 / 2 = 180, 180 / 2 = 90 and 90 / 2 = 45. 45 is odd, so there are no more 2s. Keep going with one prime until it no longer works, and you will not miss any.',
+              socratic: 'Which prime is easiest to try first, and how many times does it work?',
             },
             {
-              label: 'Repeat on what is left, working up the primes',
-              detail:
-                'The digit sum of 3675 is 21, which 3 divides, so 3675 = 3 · 1225. The digit sum '
-                + 'of 1225 is 10, so 3 is finished. 1225 ends in 5, so 1225 = 5 · 245 and '
-                + '245 = 5 · 49 — the 5 goes in twice.',
-              socratic:
-                'You have 3675 left and 2 is done with. There is a test for 3 that needs no '
-                + 'division at all — what is it, and what does it say about this number?',
+              label: 'Move on to the next prime',
+              detail: '45 / 3 = 15 and 15 / 3 = 5. 5 is a prime, so stop. You never need to try 4 or 6, because their 2s and 3s have already gone.',
+              socratic: 'What is the next prime to try on 45?',
             },
             {
-              label: 'Know when the list of candidates runs out',
-              detail:
-                '49 is left, and the next prime to try is 7. It is also the last one worth '
-                + 'trying: if a number has no prime factor at or below its own square root then '
-                + 'it has none at all, since the two factors of any split cannot both exceed the '
-                + 'root. Here 7 · 7 = 49 exactly, so 7 goes in twice and 1 remains.',
-              socratic:
-                'You are down to 49. Which primes do you still have to test — and what makes '
-                + 'that a short list rather than every prime below 49?',
+              label: 'Write it down',
+              detail: '360 = 2 × 2 × 2 × 3 × 3 × 5, or 2³ × 3² × 5. The small number counts how many times a prime appears, which keeps long products short.',
+              socratic: 'How can you write a prime that appears three times?',
             },
             {
-              label: 'Collect the repeats as exponents, then check',
-              detail:
-                'The primes taken out were 2, 3, 5, 5, 7, 7, so 7350 = 2 · 3 · 5² · 7². '
-                + 'Multiplying back is the check and it is not optional: 5² · 7² = 25 · 49 = 1225, '
-                + 'and 1225 · 6 = 7350. A dropped prime shows up here as a product that is too '
-                + 'small, which is the only symptom it has.',
-              socratic:
-                'Your list of primes is 2, 3, 5, 5, 7, 7. What single piece of arithmetic would '
-                + 'catch it if you had dropped one of them along the way?',
+              label: 'Start somewhere else',
+              detail: '360 = 10 × 36. Then 10 = 2 × 5 and 36 = 2 × 2 × 3 × 3. Together that is the same three 2s, two 3s and one 5. The route changes and the primes do not.',
+              socratic: 'What would you get if you started with 10 × 36?',
+            },
+            {
+              label: 'Multiply back',
+              detail: '8 × 9 × 5 = 360. This check is quick, and it catches a prime you lost on the way.',
+              socratic: 'How do you make sure that nothing was lost?',
             },
           ],
-          answer: '7350 = 2 · 3 · 5² · 7²',
+          answer: '360 = 2³ × 3² × 5, however you start.',
         },
+        watchOut: 'Stop only when every number left is a prime. 360 = 8 × 45 is true, but 8 and 45 can both be split further.',
       },
       {
         id: 'the-exponents-count-the-divisors',
         conceptId: 'prime-factorisation',
-        statement:
-          'A divisor is built by choosing how many of each prime to take — none, some, or all '
-          + 'of them — and the choices do not interact. So a number with exponents a, b, c has '
-          + 'exactly (a+1)(b+1)(c+1) divisors. The count is a fact about the exponents and not '
-          + 'about the size of the number: 7350 has 36 divisors and 4096 has 13.',
         position: 2,
+        statement: 'Every divisor of a number is made from some of its primes. To count the divisors, add 1 to each power and multiply.',
         workedExample: {
-          problem: 'How many divisors does 7350 = 2 · 3 · 5² · 7² have?',
+          problem: 'How many divisors does 72 have?',
+          picture: {
+            caption: 'The divisors of 72 = 2³ × 3². Each row takes a different number of 3s, and each column a different number of 2s: 3 rows of 4.',
+            kind: 'grid',
+            rows: ['no 3s', 'one 3', 'two 3s'],
+            cols: ['no 2s', 'one 2', 'two 2s', 'three 2s'],
+            on: [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0], [1, 1], [1, 2], [1, 3], [2, 0], [2, 1], [2, 2], [2, 3]],
+            text: [['1', '2', '4', '8'], ['3', '6', '12', '24'], ['9', '18', '36', '72']],
+          },
           subgoals: [
             {
-              label: 'Say what a divisor is allowed to be built out of',
-              detail:
-                'Because 7350 has only one factorisation, any divisor of it is made of 2s, 3s, '
-                + '5s and 7s and nothing else — an 11 in a divisor would put an 11 into 7350 '
-                + 'too. And it can take no more of each prime than 7350 has. So a divisor IS a '
-                + 'choice of exponent for each of the four.',
-              socratic:
-                'A divisor of 7350 — what is it allowed to be built out of, and what rules 11 '
-                + 'out of that list?',
+              label: 'Find the primes',
+              detail: '72 = 2 × 2 × 2 × 3 × 3 = 2³ × 3². A divisor of 72 can only use these primes, because anything else would not divide it.',
+              socratic: 'What is 72 made of?',
             },
             {
-              label: 'Count the choices one prime at a time',
-              detail:
-                'The 2 can appear 0 times or 1 time: two choices. The 3, the same. The 5 can '
-                + 'appear 0, 1 or 2 times: three choices. The 7, the same. Each count is the '
-                + 'exponent plus one, and the extra one is the option of leaving that prime out '
-                + 'altogether.',
-              socratic:
-                'The 5 appears twice in 7350. How many different numbers of 5s can one of its '
-                + 'divisors contain?',
+              label: 'Choose how many 2s',
+              detail: 'A divisor can have 0, 1, 2 or 3 of the 2s. That is 4 choices, one more than the power, because taking none is a choice too.',
+              socratic: 'How many of the three 2s can a divisor use?',
             },
             {
-              label: 'Multiply, because the choices are independent',
-              detail:
-                'Fixing how many 2s a divisor has constrains nothing about how many 5s it has, '
-                + 'so the counts multiply: 2 · 2 · 3 · 3 = 36. Adding them would answer a '
-                + 'different question — how many ways there are to pick a single one of the '
-                + 'four primes.',
-              socratic:
-                'You have counts of 2, 2, 3 and 3. What is it about these four decisions that '
-                + 'decides whether those numbers get added or multiplied?',
+              label: 'Choose how many 3s',
+              detail: 'It can have 0, 1 or 2 of the 3s, which is 3 choices. This does not depend on how many 2s you took.',
+              socratic: 'And how many of the two 3s?',
             },
             {
-              label: 'Check the two ends of the count',
-              detail:
-                'Taking every exponent 0 gives 1, and taking every exponent as large as it goes '
-                + 'gives 7350 itself. Both really are divisors, so both belong in the 36 — a '
-                + 'formula answering 34 here would have quietly left them out.',
-              socratic:
-                'Which two divisors come from the most extreme choices available, and should '
-                + 'they be inside the count or outside it?',
+              label: 'Multiply the choices',
+              detail: '4 × 3 = 12. Each pair of choices gives a different divisor, because a number can be built from primes in only one way.',
+              socratic: 'How do two separate choices combine?',
+            },
+            {
+              label: 'List them to check',
+              detail: '1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 36, 72. That is 12. For a big number a list takes a long time, and the powers take a moment.',
+              socratic: 'How can you be sure about the 12?',
             },
           ],
-          answer: '36',
+          answer: '72 has 12 divisors.',
         },
+        watchOut: 'Add 1 to each power before you multiply. With 3 × 2 = 6 you forget the divisors that use no 2s or no 3s.',
       },
       {
         id: 'a-square-has-even-exponents',
         conceptId: 'prime-factorisation',
-        statement:
-          'A number is a perfect square exactly when every exponent in its factorisation is '
-          + 'even, because squaring doubles every exponent and — there being only one '
-          + 'factorisation — nothing else can produce an even one. This is the test that says '
-          + 'which part of a number can come out of a square root, and it is what the proof '
-          + 'that √2 is irrational actually turns on.',
         position: 3,
+        statement: 'A square number, such as 36, has an even number of each prime, because it is two equal halves. To find the largest square in a number, take its primes in pairs.',
         workedExample: {
-          problem: 'Is 7350 a square? If not, what is the largest square that divides it?',
+          problem: 'Is 720 a square number? If not, what is the largest square that divides it?',
+          picture: {
+            caption: 'The primes of 720 in pairs. The 5 has no partner, so 720 is not a square. The pairs make 2 × 2 × 3 = 12, and 12² = 144.',
+            kind: 'bars',
+            rows: [
+              { label: '720', parts: [{ size: 2, label: '2 × 2', tone: 1 }, { size: 2, label: '2 × 2', tone: 1 }, { size: 2, label: '3 × 3', tone: 1 }, { size: 1, label: 'one 5' }] },
+            ],
+          },
           subgoals: [
             {
-              label: 'Square something and watch the exponents',
-              detail:
-                '(2 · 3²)² = 2² · 3⁴ — each exponent doubled, and 18² = 324 = 4 · 81 confirms '
-                + 'it. Doubling always lands on an even number, so every exponent of a square '
-                + 'is even. Uniqueness is what turns that into a test rather than a hint: a '
-                + 'number with an odd exponent cannot also have an all-even factorisation, '
-                + 'because it has only the one.',
-              socratic:
-                'Square 2 · 3² and look at what happened to each exponent. What does that let '
-                + 'you rule out about any number with an odd exponent in its factorisation?',
+              label: 'Find the primes',
+              detail: '720 = 2 × 2 × 2 × 2 × 3 × 3 × 5. Everything you need to know about squares is in this list.',
+              socratic: 'What is 720 made of?',
             },
             {
-              label: 'Read the exponents against the test',
-              detail:
-                '7350 = 2 · 3 · 5² · 7² has exponents 1, 1, 2, 2. The 2 and the 3 appear an odd '
-                + 'number of times, so 7350 is not a square. Nothing was square-rooted to '
-                + 'establish that, and the size of 7350 never came into it.',
-              socratic:
-                'Read the exponents of 7350 = 2 · 3 · 5² · 7² against that test. Which of them '
-                + 'fail it — and did you have to work out a square root to find out?',
+              label: 'Put them in pairs',
+              detail: 'Two pairs of 2s, one pair of 3s, and a 5 on its own. In a square, every prime has a partner: 6 × 6 = (2 × 3) × (2 × 3).',
+              socratic: 'Which primes have a partner?',
             },
             {
-              label: 'Split the number at its odd exponents',
-              detail:
-                'Take out one copy of each odd-exponent prime and what is left has all-even '
-                + 'exponents: 7350 / (2 · 3) = 1225 = 5² · 7² = (5 · 7)² = 35². Nothing smaller '
-                + 'than 6 would do, because any square divisor has to leave both the 2 and the 3 '
-                + 'behind in even quantity and there is only one of each to begin with. So 6 is '
-                + 'square-free and 1225 is the largest square dividing 7350.',
-              socratic:
-                'You know the 2 and the 3 are what spoils it. What is the smallest number you '
-                + 'can divide 7350 by to leave a square behind?',
+              label: 'Answer the first question',
+              detail: 'The 5 has no partner, so 720 is not a square. You do not need to try 26 × 26 or 27 × 27.',
+              socratic: 'What does the lonely 5 tell you?',
             },
             {
-              label: 'Read off what the split is worth elsewhere',
-              detail:
-                '√7350 = √(35² · 6) = 35√6, and simplifying any root is this same split. It is '
-                + 'also the whole of why √2 is not a ratio: a/b = √2 would give a² = 2b², where '
-                + 'the exponent of 2 is even on the left and odd on the right, and one number '
-                + 'cannot have two factorisations.',
-              socratic:
-                'You have written 7350 as 35² · 6. What does that let you write √7350 as?',
+              label: 'Keep only the pairs',
+              detail: '2 × 2 × 2 × 2 × 3 × 3 = 144. Leave out the 5 and everything else is paired, so this is the biggest square you can make.',
+              socratic: 'Which part of 720 is a square?',
+            },
+            {
+              label: 'Check',
+              detail: '144 = 12 × 12, and 720 / 144 = 5. What is left over has no pair in it, so no larger square can divide 720.',
+              socratic: 'How do you know that there is nothing bigger?',
             },
           ],
-          answer:
-            '7350 is not a square — the 2 and the 3 have odd exponents. The largest square '
-            + 'dividing it is 1225 = 35², leaving the square-free part 6.',
+          answer: '720 is not a square. The largest square that divides it is 144.',
         },
+        watchOut: 'Look at how many of each prime there are, not at the last digits. 160 ends like 16, and it is not a square.',
       },
     ],
   },
@@ -3006,26 +2960,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'run-the-algorithm-down-to-the-last-nonzero-remainder',
-        statement:
-          'Compute a gcd by repeated division — replacing the pair with the divisor and the '
-          + 'remainder at each step and reading the answer off the last non-zero remainder — '
-          + 'without factorising either number.',
+        statement: 'Find the greatest common divisor of two numbers by dividing again and again.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'unwind-the-divisions-into-an-integer-combination',
-        statement:
-          'Write the gcd as ax + by by rearranging each division to isolate its remainder and '
-          + 'substituting upward, and confirm the two coefficients by multiplying the '
-          + 'combination out.',
+        statement: 'Work backwards to make the greatest common divisor out of the two numbers.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'decide-solvability-by-the-gcd-and-scale-the-combination',
-        statement:
-          'Decide whether ax + by = c can be met in whole numbers by testing whether the gcd '
-          + 'divides c, and when it does, produce a solution by scaling the combination already '
-          + 'found.',
+        statement: 'Decide whether a problem such as 6x + 10y = 14 can be solved in whole numbers, and solve it.',
         taskKinds: ['evaluate'],
       },
     ],
@@ -3033,280 +2978,146 @@ const CONCEPTS: Concept[] = [
       {
         id: 'swapping-in-the-remainder-keeps-every-common-divisor',
         conceptId: 'euclidean-algorithm',
-        statement:
-          'Divide a by b and keep the remainder: a = bq + r. Then the pair (a, b) and the pair '
-          + '(b, r) have exactly the SAME common divisors — not merely the same largest one — '
-          + 'because anything dividing b and r divides bq + r = a, and anything dividing a and b '
-          + 'divides a − bq = r. So replacing the bigger number by the remainder loses nothing, '
-          + 'and it can be done again. The remainders are non-negative and each is smaller than '
-          + 'the one before, so they run out; the last non-zero one is the gcd, because the step '
-          + 'that ends the process divides exactly and a number\'s gcd with 0 is itself.',
         position: 1,
+        statement: 'To find the greatest common divisor (GCD) of two numbers, divide the bigger by the smaller and keep the remainder. Repeat with the smaller number and the remainder. The last remainder that is not 0 is the GCD.',
         workedExample: {
-          problem:
-            'Find gcd(360, 84) by repeated remainder, and check the answer against the one '
-            + 'you get from the prime factors.',
+          problem: 'A floor is 252 cm by 105 cm. What is the biggest square tile that covers it exactly, with no cutting?',
+          table: [
+            ['Divide', '252 by 105', '105 by 42', '42 by 21'],
+            ['Goes in', '2 times', '2 times', '2 times'],
+            ['Left over', '42', '21', '0'],
+          ],
+          picture: {
+            caption: 'The long side is 252. Two lengths of 105 fit and leave 42. Two of those fit in 105 and leave 21. Two of those fit in 42 exactly.',
+            kind: 'bars',
+            rows: [
+              { label: '252', parts: [{ size: 105, label: '105' }, { size: 105, label: '105' }, { size: 42, label: '42', tone: 1 }] },
+              { label: '105', parts: [{ size: 42, label: '42' }, { size: 42, label: '42' }, { size: 21, label: '21', tone: 1 }] },
+              { label: '42', parts: [{ size: 21, label: '21', tone: 1 }, { size: 21, label: '21', tone: 1 }] },
+            ],
+          },
           subgoals: [
             {
-              label: 'Do one division and write down the pair it hands you',
-              detail:
-                '84·4 = 336 and 360 − 336 = 24, so 360 = 84·4 + 24. The algorithm now forgets '
-                + 'the 360 entirely and asks the same question of 84 and 24. Nothing has been '
-                + 'approximated and nothing has been searched for: one division turned a '
-                + 'question about a pair into the same question about a smaller pair.',
-              socratic:
-                'You have divided 360 by 84 and the remainder is 24. Which two numbers do you '
-                + 'now ask the question of, and which of the three numbers in front of you drops '
-                + 'out?',
+              label: 'See what is being asked',
+              detail: 'The side of the tile must divide 252 and 105, and you want the biggest. That is the greatest common divisor.',
+              socratic: 'What must be true of the side of the tile?',
             },
             {
-              label: 'Check that the swap kept every common divisor, in both directions',
-              detail:
-                'Take any d dividing both 84 and 24. Then d divides 84·4 + 24 = 360, so d '
-                + 'divides 360 too. Now take any d dividing both 360 and 84. Then d divides '
-                + '360 − 84·4 = 24. So the two pairs have the SAME set of common divisors, and '
-                + 'the greatest of one set is therefore the greatest of the other. Checking the '
-                + 'sets rather than the maxima is what makes this a step that can be repeated: '
-                + 'an argument about "the largest" alone would have to be re-made each time.',
-              socratic:
-                'Suppose some number divides both 84 and 24. Using 360 = 84·4 + 24, what else '
-                + 'does it have to divide — and does the argument still work if you start from '
-                + 'the 360 and the 84 instead?',
+              label: 'Divide the big number by the small one',
+              detail: '252 = 2 × 105 + 42. A tile that fits 252 and 105 also fits what is left over, 42. So you can forget the 252.',
+              socratic: 'How much of 252 is left after taking out 105s?',
             },
             {
-              label: 'Repeat until a division comes out exact, which it has to',
-              detail:
-                '84 = 24·3 + 12, so the pair becomes (24, 12). Then 24 = 12·2 + 0. The '
-                + 'remainders were 24, then 12, then 0: each one is a remainder on division by '
-                + 'the one before it, so `division-algorithm`\'s window 0 ≤ r < b makes it '
-                + 'non-negative and strictly smaller. A strictly decreasing run of whole numbers '
-                + 'that can never go below 0 cannot continue, so a zero remainder is not luck — '
-                + 'it is the only way this can end.',
-              socratic:
-                'Each remainder is smaller than the one before and none of them is negative. '
-                + 'What does that tell you about how many steps there can be, before you do any '
-                + 'of them?',
+              label: 'Do it again',
+              detail: '105 = 2 × 42 + 21. The same reason works: now only 42 and 21 matter. The numbers get smaller every time, so this has to end.',
+              socratic: 'What do you do with 105 and 42?',
             },
             {
-              label: 'Read off the last NON-ZERO remainder, which is the step most often got wrong',
-              detail:
-                'The last non-zero remainder is 12, so gcd(360, 84) = 12. Not 0, which is the '
-                + 'remainder the process actually finished on. The reason 12 is the answer is the '
-                + 'swap applied one last time: 24 = 12·2 + 0 means the pair (24, 12) has the same '
-                + 'common divisors as the pair (12, 0), and every number divides 0, so the common '
-                + 'divisors of (12, 0) are just the divisors of 12 and the greatest is 12 itself.',
-              socratic:
-                'Your last two remainders were 12 and 0. Which of them is the gcd, and what goes '
-                + 'wrong with the other one if you try to call it the answer?',
+              label: 'Stop at 0',
+              detail: '42 = 2 × 21 + 0. Nothing is left over, so 21 divides 42, and it is the last remainder before the 0.',
+              socratic: 'When do you know that you have finished?',
             },
             {
-              label: 'Check it against the other route, which computes the same number differently',
-              detail:
-                'The other way is to factor both: 360 = 2³ · 3² · 5 and '
-                + '84 = 2² · 3 · 7, take the smaller exponent of each prime, and get '
-                + '2² · 3 = 12. Same answer, and no step is shared — three divisions here, two '
-                + 'factorisations there. The agreement is the check. What it does not show is the '
-                + 'advantage, because these two numbers are easy to factor: the algorithm\'s point '
-                + 'is that three divisions is all it ever takes to get this far, whatever the '
-                + 'numbers are, while factoring gets harder as they grow.',
-              socratic:
-                'The factorisation route and this one both answer 12. Which steps do the two '
-                + 'methods have in common — and if the two numbers had forty digits each, which '
-                + 'of the two could you still finish?',
+              label: 'Check',
+              detail: '252 / 21 = 12 and 105 / 21 = 5. 12 and 5 share no factor, so nothing bigger works. You never had to find any primes.',
+              socratic: 'How can you check that 21 fits both sides?',
             },
           ],
-          answer:
-            '360 = 84·4 + 24, then 84 = 24·3 + 12, then 24 = 12·2 + 0. The last non-zero '
-            + 'remainder is 12, so gcd(360, 84) = 12 — the same answer you get by '
-            + 'taking the smaller exponent of each prime in 2³ · 3² · 5 and 2² · 3 · 7, reached '
-            + 'here without factorising either number.',
+          answer: '21 cm. The floor takes 12 × 5 = 60 of them.',
         },
+        watchOut: 'The answer is the last remainder that is not 0. The 0 only tells you to stop.',
       },
       {
         id: 'the-same-divisions-read-backwards-give-the-gcd-as-a-combination',
         conceptId: 'euclidean-algorithm',
-        statement:
-          'Nothing more has to be computed to write the gcd as ax + by. Each division already '
-          + 'says what its remainder IS — r = a − bq — so starting at the line that produced the '
-          + 'gcd and substituting the line above it, then the one above that, eliminates the '
-          + 'intermediate remainders one at a time and leaves the gcd as a whole-number multiple '
-          + 'of a plus a whole-number multiple of b. The coefficients are not unique, and '
-          + 'whenever the gcd is smaller than both numbers one of them must be negative.',
         position: 2,
+        statement: 'You can always make the GCD by adding and subtracting copies of the two numbers. Write each remainder as a subtraction, and work back from the last one.',
         workedExample: {
-          problem:
-            'Using the three divisions from the point above, write gcd(360, 84) = 12 in the form '
-            + '360x + 84y with x and y whole numbers, and check it.',
+          problem: 'You have a 15-litre bucket and a 6-litre bucket. Their greatest common divisor is 3. How can you measure out exactly 3 litres?',
+          picture: {
+            caption: 'Fill the 15-litre bucket once, and take out 6 litres twice. 3 litres are left.',
+            kind: 'line',
+            from: 0,
+            to: 16,
+            step: 2,
+            marks: [{ at: 0, tone: 2 }, { at: 15, label: '15' }, { at: 9, label: '9' }, { at: 3, label: '3 left' }],
+            jumps: [{ from: 0, to: 15, label: '15 up' }, { from: 15, to: 9, label: '6 down' }, { from: 9, to: 3, label: '6 down' }],
+          },
           subgoals: [
             {
-              label: 'Rearrange each division so its remainder is alone on the left',
-              detail:
-                'From 360 = 84·4 + 24 comes 24 = 360 − 84·4. From 84 = 24·3 + 12 comes '
-                + '12 = 84 − 24·3. The third line, 24 = 12·2 + 0, carries no remainder to '
-                + 'rearrange and is not used — its only job was to say the process had finished. '
-                + 'Two lines for three divisions, and it is always one fewer than the number of '
-                + 'divisions.',
-              socratic:
-                'You did three divisions. Rearranged to put each remainder on the left, how many '
-                + 'usable lines is that — and which division gives you nothing to work with?',
+              label: 'Do the divisions',
+              detail: '15 = 2 × 6 + 3, and 6 = 2 × 3 + 0. So the GCD is 3, as you were told.',
+              socratic: 'What are the steps for 15 and 6?',
             },
             {
-              label: 'Start at the line that produced the gcd, and see what is wrong with it',
-              detail:
-                '12 = 84 − 24·3 is already the gcd written as a combination — but of 84 and 24, '
-                + 'and 24 is not one of the two numbers the question is about. It is an '
-                + 'intermediate remainder, so it has to go. That is the whole of the method: one '
-                + 'unwanted number is present, and the line above says what it is.',
-              socratic:
-                '12 = 84 − 24·3 expresses the gcd using 84 and 24. The question asked for 360 '
-                + 'and 84 — so which number has to be got rid of, and where have you already '
-                + 'written down what it equals?',
+              label: 'Turn the line round',
+              detail: '3 = 15 − 2 × 6. Every remainder is what is left when you take copies of one number from another, so you can always write it like this.',
+              socratic: 'How can you write the 3 on its own?',
             },
             {
-              label: 'Substitute the line above to eliminate the intermediate remainder',
-              detail:
-                'Put 24 = 360 − 84·4 into 12 = 84 − 24·3: '
-                + '12 = 84 − (360 − 84·4)·3 = 84 − 3·360 + 12·84. Now collect the 360s and the '
-                + '84s and stop: 12 = (−3)·360 + 13·84. The 84s collected as 1 + 12 = 13. '
-                + 'Resisting the urge to multiply 3·360 out is the discipline here — the answer '
-                + 'wanted is the pair of coefficients, so the two original numbers have to stay '
-                + 'standing.',
-              socratic:
-                'Replace the 24 in 12 = 84 − 24·3 by what the line above says it is. After '
-                + 'expanding, how many 84s are there altogether, and how many 360s?',
+              label: 'Say what it means',
+              detail: 'Fill the 15 once. Pour it into the 6 twice, emptying the 6 each time. 3 litres are left in the big bucket.',
+              socratic: 'What do you do with the buckets?',
             },
             {
-              label: 'Check by multiplying out, and notice that the signs are forced',
-              detail:
-                '13·84 = 1092 and 3·360 = 1080, and 1092 − 1080 = 12. The check is worth doing '
-                + 'because the commonest error is a dropped minus sign, and that error does not '
-                + 'produce a near miss: 3·360 + 13·84 = 2172. The signs are not an accident '
-                + 'either. 12 is smaller than both 360 and 84, so two non-negative coefficients '
-                + 'could not reach it — any whole multiple of 360 or of 84 that is not zero is '
-                + 'already at least 84. One coefficient has to be negative whenever the gcd is '
-                + 'smaller than both numbers, which is every case except one of them dividing '
-                + 'the other.',
-              socratic:
-                'What does (−3)·360 + 13·84 come to? And then: if both coefficients had to be '
-                + 'zero or more, what is the smallest total they could produce other than zero, '
-                + 'given that the smaller of the two numbers is 84?',
+              label: 'Try one with more steps',
+              detail: 'For 21 and 15: 21 = 15 + 6, so 6 = 21 − 15. And 15 = 2 × 6 + 3, so 3 = 15 − 2 × 6.',
+              socratic: 'What are the two useful lines for 21 and 15?',
             },
             {
-              label: 'Find a second pair, which shows the coefficients were never "the" answer',
-              detail:
-                'Add 84/12 = 7 to x and subtract 360/12 = 30 from y: x = −3 + 7 = 4 and '
-                + 'y = 13 − 30 = −17. Then 4·360 − 17·84 = 1440 − 1428 = 12, the same gcd. What '
-                + 'was added and subtracted is the same quantity — 7·360 = 2520 and 30·84 = 2520 '
-                + '— so the total did not move. There are infinitely many pairs, got by repeating '
-                + 'the swap, which is why a task here asks for the VALUE of a combination rather '
-                + 'than for the coefficients.',
-              socratic:
-                'How much does adding 7 to the x add to the total, and how much does taking 30 '
-                + 'away from the y take off it?',
+              label: 'Put one line into the other',
+              detail: 'Replace the 6: 3 = 15 − 2 × (21 − 15) = 3 × 15 − 2 × 21. Check: 45 − 42 = 3. Keep 15 and 21 as they are, and only count how many of each you have. Writing the GCD like this is called a Bézout identity.',
+              socratic: 'How do you get rid of the 6?',
             },
           ],
-          answer:
-            '12 = (−3)·360 + 13·84, from 12 = 84 − 24·3 with 24 = 360 − 84·4 substituted in; the '
-            + 'check is 1092 − 1080 = 12. The pair is not unique — 12 = 4·360 + (−17)·84 as '
-            + 'well, since 7·360 and 30·84 are both 2520 — and one coefficient has to be '
-            + 'negative, because 12 is smaller than both numbers.',
+          answer: '3 = 15 − 2 × 6: fill the 15-litre bucket once, and pour away 6 litres twice.',
         },
+        watchOut: 'One of the two amounts has to be taken away. 15 and 6 are both more than 3, so you cannot get 3 by only adding.',
       },
       {
         id: 'the-combination-decides-which-equations-have-whole-number-solutions',
         conceptId: 'euclidean-algorithm',
-        statement:
-          'The combination turns "greatest" from a comparison into a divisibility fact. Since '
-          + 'g = ax + by, anything dividing both a and b divides g — so the gcd is not merely '
-          + 'the biggest common divisor, it is the one every common divisor goes into. Read the '
-          + 'other way: g divides a and b, so every value ax + by can take is a multiple of g, '
-          + 'and g itself is reachable, so scaling the combination reaches every multiple of g '
-          + 'and nothing else. Therefore ax + by = c has a whole-number solution exactly when g '
-          + 'divides c. Coprime numbers, where g = 1, are the case in which every integer is '
-          + 'reachable.',
         position: 3,
+        statement: 'With whole numbers x and y, ax + by can only be a multiple of the GCD of a and b. So first check whether the GCD divides the total. If it does, scale up the way you made the GCD.',
         workedExample: {
-          problem:
-            'Show that 2026 and 7 are coprime, and write 1 as a combination of them. Then decide which of '
-            + '360x + 84y = 30 and 360x + 84y = 60 can be solved in whole numbers, and solve the '
-            + 'one that can.',
+          problem: 'A shop sells pens in packs of 6 and packs of 10. Can you buy exactly 15 pens? Can you buy exactly 44?',
+          picture: {
+            caption: '44 pens: four packs of 6 and two packs of 10. Every pack is an even number, so 15 is impossible.',
+            kind: 'bars',
+            rows: [
+              { label: '44 pens', parts: [{ size: 6, label: '6', tone: 1 }, { size: 6, label: '6', tone: 1 }, { size: 6, label: '6', tone: 1 }, { size: 6, label: '6', tone: 1 }, { size: 10, label: '10', tone: 2 }, { size: 10, label: '10', tone: 2 }] },
+            ],
+          },
           subgoals: [
             {
-              label: 'Pick up the algorithm from a division already done',
-              detail:
-                'Dividing 2026 by 7 gives 2026 = 7·289 + 3. That is step one of this algorithm, so the pair is already '
-                + '(7, 3). Continue: 7 = 3·2 + 1, so the pair is (3, 1); then 3 = 1·3 + 0 and it '
-                + 'stops. The last non-zero remainder is 1, so gcd(2026, 7) = 1 and the two are '
-                + 'coprime. Two further divisions, and nothing was factorised — which matters '
-                + 'here, since 2026 = 2 · 1013 and 1013 is prime, so the factorisation route '
-                + 'needs you to know that about a four-digit number first.',
-              socratic:
-                'You already know 2026 = 7·289 + 3 from the concept below. What is the next pair '
-                + 'the algorithm asks about, and how many more divisions does it take to finish?',
+              label: 'Find the GCD',
+              detail: '6 and 10 are both multiples of 2, and 2 is the largest number that divides both.',
+              socratic: 'What divides both pack sizes?',
             },
             {
-              label: 'Unwind the two new lines into a combination',
-              detail:
-                'Rearranged: 1 = 7 − 3·2, and 3 = 2026 − 7·289. Substituting, '
-                + '1 = 7 − (2026 − 7·289)·2 = 7 − 2·2026 + 578·7 = 579·7 − 2·2026. The check is '
-                + '579·7 = 4053 and 2·2026 = 4052, and 4053 − 4052 = 1. So '
-                + '1 = (−2)·2026 + 579·7 — one coefficient negative again, for the same reason as '
-                + 'in the point above.',
-              socratic:
-                'Rearrange 7 = 3·2 + 1 to put the 1 on the left, then replace the 3 by what '
-                + '2026 = 7·289 + 3 says it is. How many 7s do you end up with?',
+              label: 'Test the 15',
+              detail: 'However many packs you buy, the total is a multiple of 2. 15 is not, so it cannot be done. You have ruled out every combination in one step.',
+              socratic: 'What kind of number is every total?',
             },
             {
-              label: 'Turn the combination into a statement about every common divisor',
-              detail:
-                'Suppose d divides both 2026 and 7. Then d divides (−2)·2026 + 579·7, which is 1 '
-                + '— so d is 1 or −1, and those are the only common divisors. The argument used '
-                + 'nothing about these two numbers: any d dividing a and b divides ax + by = g, '
-                + 'so EVERY common divisor divides the gcd. That is a stronger statement than '
-                + '"the gcd is the largest common divisor", and it is the statement the rest of '
-                + 'number theory uses.',
-              socratic:
-                'Some number d divides both 2026 and 7. What does that force d to divide in '
-                + '(−2)·2026 + 579·7 — and what does that leave d able to be?',
+              label: 'Test the 44',
+              detail: '44 is a multiple of 2, so 6x + 10y = 44 has whole-number answers. They might not be sensible ones, because x or y could be negative.',
+              socratic: 'Does 44 pass the same test?',
             },
             {
-              label: 'Settle the unsolvable equation with one division',
-              detail:
-                'Back to 360 and 84, where the gcd is 12 and 12 = (−3)·360 + 13·84. Every value '
-                + '360x + 84y can take is a multiple of 12, because 12 divides both 360 and 84 '
-                + 'and therefore divides any whole-number combination of them. So ask whether 30 '
-                + 'is a multiple of 12: 30 = 12·2 + 6, and the remainder is 6, not 0. It is not. '
-                + 'So 360x + 84y = 30 has no whole-number solution, and the reason is one '
-                + 'division rather than a search that fails to find anything.',
-              socratic:
-                'Every value of 360x + 84y is a multiple of 12. What single division decides '
-                + 'whether 30 is one, and what is the answer?',
+              label: 'Make the GCD',
+              detail: '2 = 2 × 6 − 10. Multiply everything by 22: 44 = 44 × 6 − 22 × 10. That is an answer in whole numbers, but you cannot buy −22 packs.',
+              socratic: 'How do you get from making 2 to making 44?',
             },
             {
-              label: 'Solve the solvable one by scaling, not by starting again',
-              detail:
-                '60 = 12·5, so 60 IS a multiple of 12 and a solution exists. Multiply the whole '
-                + 'combination by 5: 60 = (−15)·360 + 65·84. The check is −5400 + 5460 = 60. '
-                + 'Nothing was re-derived — the coefficients from the previous point were '
-                + 'multiplied by 5 — which is the practical payoff of having the combination at '
-                + 'all. The version of this that uses congruence notation is '
-                + '`linear-congruences`, now authored as the second concept of '
-                + '`congruences-and-residues`, and that is the same test in a different '
-                + 'language: its third point solves 84x ≡ 36 (mod 360) by scaling this very '
-                + 'identity by 3 instead of by 5.',
-              socratic:
-                '60 is 5 twelves. You already have 12 = (−3)·360 + 13·84. What do you do to that '
-                + 'identity to get 60 on the left, and what are the two coefficients then?',
+              label: 'Trade to get rid of the minus',
+              detail: '10 packs of 6 and 6 packs of 10 are both 60 pens. Or trade 5 for 3, which is 30 pens. Do that 8 times: 44 − 40 = 4 packs of 6, and −22 + 24 = 2 packs of 10.',
+              socratic: 'Which trade changes the packs and not the total?',
             },
           ],
-          answer:
-            'gcd(2026, 7) = 1 from 2026 = 7·289 + 3, 7 = 3·2 + 1, 3 = 1·3 + 0, and '
-            + '1 = (−2)·2026 + 579·7 with 4053 − 4052 = 1 as the check — so the only common '
-            + 'divisors of 2026 and 7 are ±1. For 360 and 84 the gcd is 12, so 360x + 84y = 30 '
-            + 'has NO whole-number solution, 30 leaving remainder 6 on division by 12, while '
-            + '360x + 84y = 60 does: scaling 12 = (−3)·360 + 13·84 by 5 gives '
-            + '60 = (−15)·360 + 65·84, and −5400 + 5460 = 60.',
+          answer: '15 pens cannot be done. 44 pens can: four packs of 6 and two packs of 10.',
         },
+        watchOut: 'Passing the test promises whole numbers, but not positive ones. 6x + 10y = 14 works only if one of them is negative.',
       },
     ],
   },
@@ -3438,25 +3249,17 @@ const CONCEPTS: Concept[] = [
     objectives: [
       {
         id: 'read-a-root-off-a-factorisation',
-        statement:
-          'Decide whether a whole number is a perfect nth power and produce its nth root by '
-          + 'dividing each exponent of its factorisation by n, instead of searching for a '
-          + 'number that works.',
+        statement: 'Find square roots, cube roots and higher roots of whole numbers that have them.',
         taskKinds: ['evaluate'],
       },
       {
         id: 'write-a-root-exactly-rather-than-rounded',
-        statement:
-          'Split a root into its largest square factor and its square-free part, so a root '
-          + 'that is not a whole number is written exactly as a multiple of a smaller root '
-          + 'instead of rounded to a decimal.',
+        statement: 'Write a root such as √720 as a whole number times a smaller root.',
         taskKinds: ['evaluate', 'justify'],
       },
       {
         id: 'say-which-roots-are-rational-and-why',
-        statement:
-          'State the exponent argument showing no fraction squares to 2, and use it as a test '
-          + 'to decide whether a given root is rational or irrational.',
+        statement: 'Tell whether a root is a fraction, and say why √2 is not.',
         taskKinds: ['state', 'justify'],
       },
     ],
@@ -3464,193 +3267,143 @@ const CONCEPTS: Concept[] = [
       {
         id: 'a-root-undoes-a-power',
         conceptId: 'roots-and-irrationals',
-        statement:
-          'An nth root asks the question an nth power answers: which number, used as a factor n '
-          + 'times, gives this one. On a factorisation that question is pure bookkeeping — '
-          + 'raising to the nth power MULTIPLIES every exponent by n, so taking the nth root '
-          + 'DIVIDES every exponent by n, and the root is a whole number exactly when every '
-          + 'division comes out even.',
         position: 1,
+        statement: 'A root undoes a power. The square root of 49 is 7, because 7² = 49. The cube root of 125 is 5, because 5³ = 125. In the primes of a number, a cube root takes one from every group of three.',
         workedExample: {
-          problem: 'Is 1728 a perfect cube, and if so what is its cube root?',
+          problem: 'A cube-shaped box holds 1728 small cubes, each 1 cm wide. How wide is the box?',
+          picture: {
+            caption: 'The primes of 1728 in groups of three. Take one from each group: 2 × 2 × 3 = 12.',
+            kind: 'bars',
+            rows: [
+              { label: '1728', parts: [{ size: 3, label: '2 × 2 × 2', tone: 1 }, { size: 3, label: '2 × 2 × 2', tone: 1 }, { size: 3, label: '3 × 3 × 3', tone: 1 }] },
+            ],
+          },
           subgoals: [
             {
-              label: 'Factor first, so the question becomes arithmetic on exponents',
-              detail:
-                '1728 = 2⁶ · 3³. Worth doing before anything else: a cube root is a question '
-                + 'about the exponents, and until they are written down there is nothing to ask '
-                + 'it of. Guessing instead means multiplying candidates out — and the candidates '
-                + 'near the answer are 11³ = 1331 and 13³ = 2197, neither close enough to '
-                + 'suggest the next guess.',
-              socratic:
-                'Before deciding whether 1728 is a cube, what do you need written down about '
-                + 'it — and what would you otherwise be reduced to doing?',
+              label: 'Say what you want',
+              detail: 'You need a number that gives 1728 when you multiply three copies of it: width × width × width. That is the cube root of 1728, written ∛1728.',
+              socratic: 'What has to be multiplied to fill the box?',
             },
             {
-              label: 'Test each exponent for divisibility by the index, not the number for size',
-              detail:
-                'The index is 3, and the exponents are 6 and 3. Both are divisible by 3, so 1728 '
-                + 'IS a perfect cube. This is the square test from `prime-factorisation` with 3 '
-                + 'in place of 2: there, an even exponent everywhere meant a square. The rule is '
-                + 'the same because the reason is — a cube has three equal factors, so every '
-                + 'prime in it appears a multiple of three times.',
-              socratic:
-                '1728 = 2⁶ · 3³ and you are asking about cubes rather than squares. What do you '
-                + 'now need to be true of the 6 and the 3?',
+              label: 'Find the primes',
+              detail: '1728 = 2 × 2 × 2 × 2 × 2 × 2 × 3 × 3 × 3. Six 2s and three 3s. You could guess and test instead, but this tells you whether an exact answer exists.',
+              socratic: 'What is 1728 made of?',
             },
             {
-              label: 'Divide each exponent by the index to build the root',
-              detail:
-                '6 / 3 = 2 and 3 / 3 = 1, so the cube root is 2² · 3¹ = 4 · 3 = 12. The root is '
-                + 'assembled rather than found: nothing was tried and rejected, and the size of '
-                + '1728 played no part in the work.',
-              socratic:
-                'You have 2⁶ · 3³ and an index of 3. What do you do to the 6 and the 3 to get '
-                + 'the exponents of the root itself?',
+              label: 'Make groups of three',
+              detail: 'Two groups of 2s and one group of 3s, with nothing left over. So the cube root is a whole number. For a square root you would make pairs.',
+              socratic: 'How do you share the primes among three equal numbers?',
             },
             {
-              label: 'Check forwards, because the error this makes is an arithmetic slip',
-              detail:
-                '12³ = 12 · 144 = 1728. Worth the one multiplication: the method cannot produce '
-                + 'the wrong KIND of answer once the divisibility test has passed, so the only '
-                + 'failure left is mis-dividing an exponent or mis-multiplying the root back '
-                + 'together, and going forwards catches both.',
-              socratic:
-                'You have 12 as the cube root. What single calculation would disagree with you '
-                + 'if you had divided one of the exponents wrongly?',
+              label: 'Take one from each group',
+              detail: '2 × 2 × 3 = 12. Each of the three copies gets the same primes.',
+              socratic: 'What does each copy get?',
+            },
+            {
+              label: 'Check',
+              detail: '12 × 12 = 144 and 144 × 12 = 1728. Always multiply back, because it is the meaning of a root.',
+              socratic: 'How do you check a cube root?',
             },
           ],
-          answer: '1728 = 2⁶ · 3³ is a perfect cube, and its cube root is 2² · 3 = 12',
+          answer: '12 cm.',
         },
+        watchOut: 'A cube root is not a third of the number. A third of 1728 is 576, and 576 × 576 × 576 is enormous.',
       },
       {
         id: 'pull-the-square-out',
         conceptId: 'roots-and-irrationals',
-        statement:
-          'When the exponents do NOT all divide, the root still splits: √(a · b) = √a · √b lets '
-          + 'the perfect-square part come out from under the radical and leaves the rest behind. '
-          + 'Taking out the LARGEST square factor leaves a square-free number under the sign, '
-          + 'which is what makes the written answer exact and unique rather than merely correct.',
         position: 2,
+        statement: 'You can take a square out of a root: √(144 × 5) = √144 × √5 = 12√5. Take out the largest square you can. The answer is exact, and a decimal is not.',
         workedExample: {
-          problem: 'Write √720 exactly, with nothing left under the radical that need not be there.',
+          problem: 'A square field has an area of 720 square metres. How long is one side, exactly?',
+          picture: {
+            caption: '√720 is 12 lots of √5, and it is a little under 27. 12√5 says exactly where, and no decimal does.',
+            kind: 'line',
+            from: 26,
+            to: 28,
+            step: 0.5,
+            marks: [
+              { at: 26, label: '26² = 676', tone: 2 },
+              { at: 26.832815729997478, label: '√720 = 12√5' },
+              { at: 28, label: '28² = 784', tone: 2 },
+            ],
+          },
           subgoals: [
             {
-              label: 'Factor, and sort the exponents into even and odd',
-              detail:
-                '720 = 2⁴ · 3² · 5¹. The 2 and the 3 have even exponents and the 5 has an odd '
-                + 'one. That sorting is the whole decision: an even exponent is a square already '
-                + 'and can leave, an odd one has one copy too many to pair up and must stay.',
-              socratic:
-                '720 = 2⁴ · 3² · 5. A square needs its factors in pairs. Which of these three '
-                + 'primes cannot be fully paired up?',
+              label: 'Say what you want',
+              detail: 'The side is √720. 26 × 26 = 676 and 27 × 27 = 729, so it is between 26 and 27 and is not a whole number.',
+              socratic: 'What is the side of a square with area 720?',
             },
             {
-              label: 'Take out one copy of each odd-exponent prime, and halve the rest',
-              detail:
-                'The single 5 stays under the sign. Everything else is 2⁴ · 3² = 16 · 9 = 144, '
-                + 'and halving its exponents gives √144 = 2² · 3 = 12. So 144 is the largest '
-                + 'square dividing 720 and 5 is the square-free part. Nothing larger would work: '
-                + 'any square divisor must leave the 5 behind, because there is only one of it.',
-              socratic:
-                'The 5 has to stay. What is the largest square that divides 720, and what does '
-                + 'the single 5 force about it?',
+              label: 'Find the largest square in it',
+              detail: '720 = 144 × 5, and 144 = 12 × 12. To find it, put the primes in pairs: 2 × 2, 2 × 2, 3 × 3, and a 5 left over.',
+              socratic: 'Which square number divides 720?',
             },
             {
-              label: 'Read the two parts off as a product',
-              detail:
-                '√720 = √(144 · 5) = √144 · √5 = 12√5. The split is only legal because the root '
-                + 'of a product is the product of the roots, which is what lets a factor cross '
-                + 'the radical sign at all — and it is why the part that crosses has to be a '
-                + 'perfect square.',
-              socratic:
-                'You have 720 = 144 · 5 with 144 a perfect square. What does that let you write '
-                + '√720 as, and which rule about roots are you using?',
+              label: 'Split the root',
+              detail: '√720 = √144 × √5. This is allowed because squaring both sides gives 720. It works for multiplying, and not for adding.',
+              socratic: 'How can you split the root of a product?',
             },
             {
-              label: 'Check the size, because this is where a decimal would have hidden an error',
-              detail:
-                '26² = 676 and 27² = 729, and 720 sits between them, so √720 is between 26 and '
-                + '27. And 12√5 ≈ 12 · 2.236 = 26.8, which agrees. The check is worth having '
-                + 'because 12√5 is EXACT and 26.8 is not: the decimal is where the next step '
-                + 'would start losing precision, so it belongs in the check and not in the '
-                + 'answer.',
-              socratic:
-                'You have 12√5 and no decimal anywhere in it. What two consecutive whole numbers '
-                + 'could you square to trap 720 between them, and does your answer land inside?',
+              label: 'Take the square out',
+              detail: '√144 is 12, so √720 = 12√5. That means 12 times √5.',
+              socratic: 'What is the root of the square part?',
+            },
+            {
+              label: 'Check',
+              detail: '12² × 5 = 144 × 5 = 720. And nothing more can come out, because 5 has no square in it.',
+              socratic: 'How do you know that you have finished?',
             },
           ],
-          answer: '√720 = 12√5, from 720 = 144 · 5 with 144 = 12² the largest square factor',
+          answer: '12√5 metres, which is about 26.8.',
         },
+        watchOut: '√(a + b) is not √a + √b. √(9 + 16) is √25 = 5, and 3 + 4 is 7.',
       },
       {
         id: 'root-of-a-non-square-is-irrational',
         conceptId: 'roots-and-irrationals',
-        statement:
-          'When the square-free part is not 1, the root is not a fraction AT ALL — not a '
-          + 'fraction nobody has found, but one that cannot exist. The reason is the exponent '
-          + 'bookkeeping again: squaring a fraction doubles every exponent, and a doubled '
-          + 'exponent is even, so no squared fraction can equal a number with an odd one. This '
-          + 'is the first number a reader meets that the fractions cannot reach.',
         position: 3,
+        statement: 'If a whole number is not a square, its root is not a fraction at all. Its decimal never stops and never repeats. Numbers like √2 are called irrational.',
         workedExample: {
-          problem: 'Show that √2 is not a ratio of whole numbers, then use the argument to decide √45.',
+          problem: '99/70 is very close to √2. Could some other fraction be exactly √2?',
+          picture: {
+            caption: 'How many 2s are in each side of a × a = 2 × b × b, if b has one 2 in it and a has two. One side always has an even number and the other an odd number, so they never match.',
+            kind: 'bars',
+            rows: [
+              { label: 'a × a: pairs, so always even', parts: [{ size: 2, label: '2', tone: 1 }, { size: 2, label: '2', tone: 1 }, { size: 2, label: '2', tone: 1 }, { size: 2, label: '2', tone: 1 }] },
+              { label: '2 × b × b: pairs and one more, so always odd', parts: [{ size: 2, label: '2', tone: 2 }, { size: 2, label: '2', tone: 2 }, { size: 2, label: '2' }] },
+            ],
+          },
           subgoals: [
             {
-              label: 'Suppose it is a ratio, and square to clear the root',
-              detail:
-                'Suppose √2 = a/b for whole numbers a and b. Squaring both sides gives '
-                + 'a²/b² = 2, so a² = 2b². The root is now gone and what is left is a statement '
-                + 'about whole numbers — which is the move that makes the question answerable, '
-                + 'because unique factorisation is a fact about whole numbers and says nothing '
-                + 'about radicals.',
-              socratic:
-                'You have assumed √2 = a/b. What can you do to both sides to leave a statement '
-                + 'with no root in it, and why is that worth having?',
+              label: 'Test the close one',
+              detail: '(99/70)² = 9801/4900, and 2 is 9800/4900. It misses by 1/4900. Very close is not equal.',
+              socratic: 'What do you get when you square 99/70?',
             },
             {
-              label: 'Count the 2s on each side',
-              detail:
-                'Let a contain the prime 2 exactly m times and b exactly k times. Then a² '
-                + 'contains it 2m times, and 2b² contains it 2k + 1 times — the doubling from '
-                + 'the square, plus the one 2 standing in front. So the left side has an even '
-                + 'number of 2s and the right side an odd number. Note that no size estimate, '
-                + 'and no "lowest terms" assumption, has been used.',
-              socratic:
-                'In a² = 2b², count how many times the prime 2 divides each side. What is '
-                + 'different about the two counts?',
+              label: 'Suppose a fraction works',
+              detail: 'Say a/b × a/b = 2. Multiply by b × b: a × a = 2 × b × b. Both sides are whole numbers, so they must have the same primes.',
+              socratic: 'What would be true if a/b squared were 2?',
             },
             {
-              label: 'Close it with uniqueness, which is what forbids two answers',
-              detail:
-                'a² and 2b² are the same number, and a number has exactly one factorisation, so '
-                + 'it has one count of 2s — it cannot be both even and odd. The supposition is '
-                + 'therefore impossible, and no whole numbers a and b exist. The conclusion is '
-                + 'not that the fraction is hard to find; it is that 2 is not the square of any '
-                + 'ratio.',
-              socratic:
-                'The same number has been shown to contain an even and an odd number of 2s. '
-                + 'Which fact about factorisations makes that impossible rather than merely '
-                + 'surprising?',
+              label: 'Count the 2s on the left',
+              detail: 'Whatever a is, a × a has each of its primes twice. So the number of 2s in it is even.',
+              socratic: 'How many 2s can a square have?',
             },
             {
-              label: 'Turn the proof into a test and run it',
-              detail:
-                'The argument used nothing about 2 except that its exponent was odd, so it works '
-                + 'on any prime: √N is rational exactly when every exponent of N is even — the '
-                + 'perfect-square test from the first point, now with a converse. 45 = 3² · 5, '
-                + 'and the 5 has exponent 1, so √45 is irrational. The second point still says '
-                + 'how to write it: √45 = 3√5.',
-              socratic:
-                '45 = 3² · 5. The argument above only ever used that an exponent was odd — so '
-                + 'what does it tell you about √45, and which exponent decides it?',
+              label: 'Count the 2s on the right',
+              detail: 'b × b has an even number of 2s as well. The extra 2 in front makes it odd.',
+              socratic: 'What does the extra 2 do to the count?',
+            },
+            {
+              label: 'Put them together',
+              detail: 'An even number of 2s cannot equal an odd number. A number has only one set of primes, so the two sides are never equal, and no fraction works.',
+              socratic: 'Can the two sides have the same number of 2s?',
             },
           ],
-          answer:
-            'No whole a, b satisfy a² = 2b², because the prime 2 would divide one number an even '
-            + 'and an odd number of times — so √2 is irrational. By the same count √45 is too, '
-            + 'and √45 = 3√5.',
+          answer: 'No. Squaring a fraction can never give exactly 2, so √2 is irrational.',
         },
+        watchOut: 'Not every root is irrational. √49 is 7, and √(9/4) is 3/2. Check for a square first.',
       },
     ],
   },
@@ -5029,9 +4782,7 @@ const EDGES: ConceptEdge[] = [
     kind: 'prerequisite',
     promotedBy: 'author:arithmetic-foundations',
     rationale:
-      'The algorithm computes a gcd, so the concept that says what a gcd IS has to come first — '
-      + 'and the first worked example checks its answer by the prime-factor route, which is '
-      + 'unreadable to a learner who has not seen it.',
+      'The algorithm computes a gcd, so the concept that says what a gcd IS has to come first.',
   },
 
   /*

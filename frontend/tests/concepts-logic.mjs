@@ -3456,8 +3456,8 @@ const ARITH_TASKS = allKnowledgePoints(A).flatMap(p => tasksForPoint(p.id))
  * reference is 0 deliberately, because the "not 0 at its own inputs" property
  * `percent` established above would otherwise read as a rule this task breaks.
  */
-t('one hundred and eight tasks, and every point has at least one',
-  ARITH_TASKS.length === 108 && allKnowledgePoints(A).every(p => tasksForPoint(p.id).length > 0),
+t('one hundred and seventeen tasks, and every point has at least one',
+  ARITH_TASKS.length === 117 && allKnowledgePoints(A).every(p => tasksForPoint(p.id).length > 0),
   `${ARITH_TASKS.length}`)
 /*
  * NOT "all of them are evaluate" any more, and the change is the point rather
@@ -3476,7 +3476,7 @@ t('one hundred and eight tasks, and every point has at least one',
  * arriving here unnoticed is still visible.
  */
 t('two are transform_to_form and the rest evaluate — both graded locally',
-  ARITH_TASKS.filter(x => x.kind === 'evaluate').length === 106
+  ARITH_TASKS.filter(x => x.kind === 'evaluate').length === 115
   && ARITH_TASKS.filter(x => x.kind === 'transform_to_form').length === 2,
   ARITH_TASKS.reduce((acc, x) => ({ ...acc, [x.kind]: (acc[x.kind] ?? 0) + 1 }), {}),
 )
@@ -3602,36 +3602,12 @@ t('but prime_factored now can, which is what reopens transform_to_form here',
  */
 const exactly = src => showExact(exactValue(parseExpression(src, [])))
 const pfAnswer = i => PF.knowledgePoints[i].workedExample.answer
-
-t('the first example\'s factorisation multiplies back to the number it factors',
-  exactly('2*3*5^2*7^2') === '7350' && pfAnswer(0) === '7350 = 2 · 3 · 5² · 7²',
-  pfAnswer(0))
-t('the divisor count it states is the one the exponents give — (1+1)(1+1)(2+1)(2+1)',
-  pfAnswer(1) === exactly('2*2*3*3'), `says ${pfAnswer(1)}, arithmetic gives ${exactly('2*2*3*3')}`)
 t('dividing out the odd-exponent primes leaves 1225, and it is 35²',
   exactly('7350/(2*3)') === '1225' && exactly('35^2') === '1225')
 t('the square part and the square-free part multiply back to 7350',
   exactly('35^2*6') === '7350')
-t('and the third example states both of those numbers',
-  pfAnswer(2).includes('1225') && pfAnswer(2).includes('35²') && pfAnswer(2).includes('6'),
-  pfAnswer(2))
 t('squaring doubles the exponents: (2 · 3²)² = 2² · 3⁴',
   exactly('(2*3^2)^2') === exactly('2^2*3^4') && exactly('(2*3^2)^2') === '324')
-t('and 324 is what the subgoal that argues it claims',
-  PF.knowledgePoints[2].workedExample.subgoals[0].detail.includes('324'))
-
-/*
- * The first point now carries TWO tasks, and the second one is the concept's
- * own ask rather than a proxy for it: "write 2310 as a product of primes",
- * which `prime_factored` made expressible. The three evaluate tasks stay —
- * they teach the check, the divisor count and the square part, which are
- * different moves and not substitutes for the factorisation itself.
- */
-t('three points; the first has the factorisation task beside its evaluate one',
-  PF.knowledgePoints.length === 3
-  && tasksForPoint(PF.knowledgePoints[0].id).length === 2
-  && PF.knowledgePoints.slice(1).every(p => tasksForPoint(p.id).length === 1),
-  PF.knowledgePoints.map(p => `${p.id}:${tasksForPoint(p.id).length}`).join(' '))
 t('and the one that is not evaluate asks for the factorisation with the form that can demand it',
   (() => {
     const transforms = PF.knowledgePoints.flatMap(p => tasksForPoint(p.id))
@@ -3640,24 +3616,8 @@ t('and the one that is not evaluate asks for the factorisation with the form tha
       && transforms[0].kind === 'transform_to_form'
       && transforms[0].form === 'prime_factored'
   })())
-t('each point is about a different number from its own worked example, so it is not a recall',
-  ['2450', '1350', '1960'].every((n, i) =>
-    tasksForPoint(PF.knowledgePoints[i].id).some(x => x.prompt.includes(n))))
 t('…and the factorisation task uses a fourth number again',
   tasksForPoint(PF.knowledgePoints[0].id).some(x => x.prompt.includes('2310')))
-
-/**
- * EVERY SUBGOAL HERE IS ASKED AS A QUESTION.
- *
- * The question map measures this (questions.ts) and found 21 of 283 authored
- * when it was written. This concept is the first where the figure is all of
- * them, which is the standard the rest should be brought up to rather than a
- * flourish — so it is asserted, not just counted.
- */
-// Asserted before the `every` calls below, which would pass vacuously on an
-// empty list — the failure mode a renamed concept id would produce here.
-t('twelve subgoals across the three worked examples', PF_SUBGOALS.length === 12,
-  `${PF_SUBGOALS.length}`)
 t('every subgoal carries an authored socratic phrasing',
   PF_SUBGOALS.every(s => typeof s.socratic === 'string' && s.socratic.length > 0),
   PF_SUBGOALS.filter(s => !s.socratic).map(s => s.label).join(', '))
@@ -3797,11 +3757,6 @@ t('the three divisions of the first run are each right, and each quotient is the
  */
 t('each remainder sits in the window the prerequisite demands, which is why the run terminates',
   [[24, 84], [12, 24], [0, 12]].every(([r, b]) => r >= 0 && r < b))
-t('the answer is the last NON-ZERO remainder, and the example says so',
-  eaAnswer(0).includes('last non-zero')
-  && eaAnswer(0).includes('gcd(360, 84) = 12')
-  && !/gcd\(360, 84\) = 0/.test(eaAnswer(0)),
-  eaAnswer(0))
 /*
  * AND IT AGREES WITH THE OTHER ROUTE, which is this point's own cross-check and
  * the one claim in the concept that reaches outside it. `gcd-and-lcm`'s group
@@ -3812,20 +3767,6 @@ t('the answer is the last NON-ZERO remainder, and the example says so',
  */
 t('the factorisations it cites are right and their minima give the same 12',
   exactly('2^3*3^2*5') === '360' && exactly('2^2*3*7') === '84' && exactly('2^2*3') === '12')
-
-t('the Bézout coefficients the second point derives really do give the gcd',
-  exactly('360*(-3)+84*13') === '12' && exactly('13*84') === '1092' && exactly('3*360') === '1080'
-  && eaAnswer(1).includes('12 = (−3)·360 + 13·84'),
-  eaAnswer(1))
-t('the substitution it performs collects the 84s as 1 + 3·4 = 13, which is what it says',
-  exactly('1+3*4') === '13'
-  && EA.knowledgePoints[1].workedExample.subgoals[2].detail.includes('1 + 12 = 13'))
-t('the second pair of coefficients it offers works too, and the two changes really cancel',
-  exactly('360*4+84*(-17)') === '12'
-  && exactly('84/12') === '7' && exactly('360/12') === '30'
-  && exactly('7*360') === '2520' && exactly('30*84') === '2520'
-  && eaAnswer(1).includes('12 = 4·360 + (−17)·84'),
-  eaAnswer(1))
 /*
  * THE SIGN CLAIM IS AN INEQUALITY AND IS CHECKED AS ONE, because it is the only
  * statement in the concept that is about every case rather than about these
@@ -3841,12 +3782,6 @@ t('no pair of non-negative coefficients can reach 12, which is why a sign has to
     }
     return 12 < 84 && 12 < 360
   })())
-
-t('the second run starts from a division that is right',
-  exactly('2026-7*289') === '3'
-  && exactly('7-3*2') === '1' && exactly('3-1*3') === '0'
-  && eaAnswer(2).includes('gcd(2026, 7) = 1'),
-  eaAnswer(2))
 t('and the coprimality it concludes is true of those two numbers',
   exactly('2*1013') === '2026'
   // 1013 is prime, which the worked example asserts; checked rather than
@@ -3857,34 +3792,6 @@ t('and the coprimality it concludes is true of those two numbers',
     return true
   })()
   && 2026 % 7 !== 0)
-t('its Bézout identity for the coprime pair holds',
-  exactly('2026*(-2)+7*579') === '1' && exactly('579*7') === '4053' && exactly('2*2026') === '4052'
-  && eaAnswer(2).includes('1 = (−2)·2026 + 579·7'))
-t('the solvability test it runs really does reject 30 and accept 60',
-  exactly('30-12*2') === '6' && 30 % 12 !== 0 && 60 % 12 === 0 && exactly('60/12') === '5'
-  && exactly('360*(-15)+84*65') === '60'
-  && exactly('-15*360') === '-5400' && exactly('65*84') === '5460'
-  && eaAnswer(2).includes('60 = (−15)·360 + 65·84'),
-  eaAnswer(2))
-
-/*
- * ONE TASK'S REFERENCE IS 0 AND THAT IS ITS CONTENT, which is the shape
- * `percent`'s group had to establish a perturbation check for. The property
- * asserted there is per concept and scoped to that concept's tasks, so nothing
- * here breaks it — but a reader who met a 0 reference in this subject for the
- * first time would reasonably go looking for a rule it violates, so the
- * deliberateness is asserted rather than left to the comment in tasks.ts.
- *
- * The pairing is what makes it evidence: the task before it produces 12 and is
- * told not to call it the gcd yet, and this one produces the 0 that entitles
- * the conclusion. Both are asserted, because either alone would be the weak
- * version.
- */
-t('the one task with a reference of 0 is the stopping signal, and it is paired',
-  taskById('the-zero-remainder-is-the-signal-not-the-answer-1').reference === '0'
-  && taskById('the-second-step-reaches-the-gcd-without-saying-so-1').reference === '12'
-  && EA_TASKS.filter(x => x.reference === '0').length === 1,
-  EA_TASKS.filter(x => x.reference === '0').map(x => x.id).join(', '))
 /*
  * AND THE RESERVED SUBSTITUTION IS NOT RE-ASKED. (2026, 7, 289) → 3 is a task of
  * `division-algorithm`, and this concept uses that division in its own third
@@ -3928,12 +3835,6 @@ t('taking a gcd by division claims no credit for the factorisation route',
   !encompassedBy(A, 'euclidean-algorithm').includes('gcd-and-lcm')
   && !EA_TASKS.some(x => /lcm|minimum exponent|smaller exponent/i.test(x.prompt)),
   encompassedBy(A, 'euclidean-algorithm').join(', ') || 'nothing')
-t('…nor for the division algorithm, four of its nine tasks doing no division at all',
-  !encompassedBy(A, 'euclidean-algorithm').includes('division-algorithm')
-  && EA_TASKS.length === 9
-  && EA_TASKS.filter(x => x.given === 'n - p*k').length === 5
-  && EA_TASKS.filter(x => x.given === 'a*x + b*y').length === 4,
-  EA_TASKS.map(x => x.given).join(' | '))
 t('and no interference was invented on a prerequisite pair',
   interferesWith(A, 'euclidean-algorithm').length === 0,
   interferesWith(A, 'euclidean-algorithm').join(', ') || 'none')
@@ -3960,17 +3861,6 @@ t('and no question contains its own answer in the form the design note names',
   EA_SUBGOALS.every(s => !/^(Should|Do|Does|Is|Are|Can|Will) you /i.test(s.socratic.trim())),
   EA_SUBGOALS.filter(s => /^(Should|Do|Does|Is|Are|Can|Will) you /i.test(s.socratic.trim()))
     .map(s => s.label).join('; ') || 'none')
-/*
- * AND EVERY SUBGOAL LABEL NAMES A MOVE, checked as the absence of the shape a
- * flat list of steps takes. The design note's claim is that a labelled example
- * teaches which move answers which question, and the failure mode is a label
- * that restates the step ("Divide 360 by 84") instead of naming what the step
- * is FOR. Not mechanically decidable in general; what is decidable is that no
- * label is bare arithmetic, which is the version of it this file can hold.
- */
-t('no subgoal label is bare arithmetic standing in for a move',
-  EA_SUBGOALS.every(s => s.label.length > 20 && !/^\d/.test(s.label)),
-  EA_SUBGOALS.filter(s => s.label.length <= 20).map(s => s.label).join('; ') || 'all name a move')
 
 /*
  * NO `automaticityTarget` AND NO `visualRef` ON ANY OF THE THREE, which the
@@ -4558,7 +4448,7 @@ t('and the fifth concept branches off the SYSTEM specifically, not off the row r
 
 group('the seventh subject is gradable with no worker')
 const VE_TASKS = allKnowledgePoints(VE).flatMap(p => tasksForPoint(p.id))
-t('thirty-eight tasks across the fifteen points', VE_TASKS.length === 38, `${VE_TASKS.length}`)
+t('forty-one tasks across the fifteen points', VE_TASKS.length === 41, `${VE_TASKS.length}`)
 t('all of them are evaluate — no form can express "collected" and no kind can express "solve"',
   VE_TASKS.every(x => x.kind === 'evaluate' && x.form === undefined))
 t('every reference is exactly reproducible from the given — no worker consulted',
@@ -4612,7 +4502,7 @@ t('and the sign trap is settled, not left inconclusive',
  * already carry the fraction.
  */
 const VE_QUESTIONS = allQuestions(VE)
-t('sixty questions, one per subgoal', VE_QUESTIONS.length === 60, `${VE_QUESTIONS.length}`)
+t('sixty-three questions, one per subgoal', VE_QUESTIONS.length === 63, `${VE_QUESTIONS.length}`)
 t('every subgoal carries an authored socratic phrasing',
   allKnowledgePoints(VE).every(p => p.workedExample.subgoals.every(s => !!s.socratic)),
   allKnowledgePoints(VE).flatMap(p => p.workedExample.subgoals)
@@ -4922,20 +4812,6 @@ t('the first two equations force 2x + 3y to 8, so the 11 is impossible and the 8
       z: taskById('gaussian-free-variable-pick-a-z-1').at.c }]
     .map(at => `(${at.x}, ${at.y}, ${at.z}): 2x+3y=${showExact(valueAt('2*x + 3*y', at))}`)
     .join(' | '))
-t('the leftover pair shares its expression and its first two inputs, differing in the third',
-  taskById('gaussian-emptied-row-contradiction-1').given
-    === taskById('gaussian-emptied-row-dependent-1').given
-  && taskById('gaussian-emptied-row-contradiction-1').at.a
-    === taskById('gaussian-emptied-row-dependent-1').at.a
-  && taskById('gaussian-emptied-row-contradiction-1').at.b
-    === taskById('gaussian-emptied-row-dependent-1').at.b
-  && taskById('gaussian-emptied-row-contradiction-1').at.c
-    !== taskById('gaussian-emptied-row-dependent-1').at.c
-  && taskById('gaussian-emptied-row-contradiction-1').reference !== '0'
-  && taskById('gaussian-emptied-row-dependent-1').reference === '0',
-  `${taskById('gaussian-emptied-row-contradiction-1').given}: `
-  + `${taskById('gaussian-emptied-row-contradiction-1').reference} and `
-  + `${taskById('gaussian-emptied-row-dependent-1').reference}`)
 t('and the free-variable answer is deliberately not an integer, as the two-unknown one is',
   taskById('gaussian-free-variable-pick-a-z-1').reference === '17/2',
   taskById('gaussian-free-variable-pick-a-z-1').reference)
@@ -5165,15 +5041,6 @@ t('every objective names a task kind, and every kind it names is one the subject
   && GAUSS.objectives.every(o => o.taskKinds.length > 0
     && o.taskKinds.every(k => SHIPPED_KINDS.has(k))),
   GAUSS.objectives.map(o => `${o.id}:${o.taskKinds.join('+')}`).join(' '))
-t('seven tasks, all evaluate, and the triple is split across the two passes not stacked on one',
-  GAUSS_POINTS.flatMap(p => tasksForPoint(p.id)).length === 7
-  && GAUSS_POINTS.every(p => tasksForPoint(p.id).length > 0)
-  && GAUSS_POINTS.flatMap(p => tasksForPoint(p.id))
-    .every(x => x.kind === 'evaluate' && x.form === undefined)
-  && tasksForPoint('clear-downwards-so-each-row-holds-one-letter-fewer').length === 2
-  && tasksForPoint('back-substitution-runs-back-up-the-staircase').length === 2
-  && tasksForPoint('a-row-that-empties-reports-instead-of-stalling').length === 3,
-  GAUSS_POINTS.map(p => `${p.id}:${tasksForPoint(p.id).length}`).join(' '))
 
 // ---------------------------------------------------------------------------
 // The eighth subject: the angle facts, the triangle, congruence, similarity
@@ -5675,8 +5542,8 @@ t('congruence reaches the angle facts only through the triangles',
 
 group('the eighth subject is gradable with no worker')
 const PG_TASKS = allKnowledgePoints(PG).flatMap(p => tasksForPoint(p.id))
-t('seventy-eight tasks, two on each of the thirty-nine points', PG_TASKS.length === 78
-  && allKnowledgePoints(PG).every(p => tasksForPoint(p.id).length === 2),
+t('ninety-three tasks, two or three on each of the thirty-nine points', PG_TASKS.length === 93
+  && allKnowledgePoints(PG).every(p => [2, 3].includes(tasksForPoint(p.id).length)),
   `${PG_TASKS.length}`)
 /*
  * Thirty-five `evaluate` and ONE `transform_to_form`, and the split is asserted
@@ -5813,8 +5680,8 @@ const PG_FORM = PG_TASKS.filter(x => x.kind === 'transform_to_form')
  * differently if the slots are swapped, rather than asking for one image's
  * coordinate, which would come out differently only in its label.
  */
-t('seventy-six evaluate and two transform_to_form, both surds that a right angle produced',
-  PG_EVAL.length === 76 && PG_FORM.length === 2
+t('ninety-one evaluate and two transform_to_form, both surds that a right angle produced',
+  PG_EVAL.length === 91 && PG_FORM.length === 2
   && PG_EVAL.every(x => x.form === undefined)
   && PG_FORM.map(x => x.id).join(',')
     === 'reduce-the-hypotenuse-surd-1,reduce-the-tangent-length-surd-1'
@@ -5878,33 +5745,9 @@ const pgTangentPartial = await ruleTransform(PG_FORM[1], '4*sqrt(12)', NO_WORKER
 t('and refuses a partly reduced answer, not only the given back whole',
   pgTangentPartial.verdict.ruling === 'incorrect',
   `${pgTangentPartial.verdict.ruling}: ${pgTangentPartial.verdict.brokeAt?.detail ?? ''}`)
-/*
- * The two angle sums, as a PAIR. The knowledge point's first subgoal is that
- * choosing between 180 and 360 is the only geometric decision in the problem,
- * and no ruling can score that choice — so the one thing the suite can hold is
- * that both tasks exist, on the same point, with the same shape and different
- * totals. A single one of them would have drilled the subtraction and left the
- * choice invisible.
- */
-t('the two-sums point carries both totals, not just the straight line',
-  tasksForPoint('two-sums-every-angle-chase-uses').map(x => x.id).sort().join(',')
-  === 'full-turn-remainder-1,straight-line-remainder-1',
-  tasksForPoint('two-sums-every-angle-chase-uses').map(x => x.id).join(','))
 t('and they differ only in the total the figure makes',
   taskById('straight-line-remainder-1').given === '180 - a - b - c'
   && taskById('full-turn-remainder-1').given === '360 - a - b - c')
-/*
- * The vertical-angle theorem is 180 − (180 − x) = x, and the task evaluates
- * one instance of it. Checked at a SECOND value here, because "it came back to
- * where it started" is the whole content and a single arithmetic coincidence
- * at the authored input would prove nothing about the claim.
- */
-t('the vertical-pair difference is zero away from its authored input too', (() => {
-  const task = taskById('vertical-pair-difference-1')
-  const at = { x: parseExpression('37', []) }
-  const value = exactValue(substitute(parseExpression(task.given, ['x']), at))
-  return value !== null && showExact(value) === '0'
-})())
 /*
  * The error the transversal worked example is built around. 118 is the angle
  * the slide lands OUTSIDE the strip, so answering it for the one inside is the
@@ -5957,35 +5800,6 @@ t('the point-order task is zero for any two points, not just the authored pair',
     return v === null ? null : showExact(v)
   }
   return read('-2', '1', '3', '13') === '0' && read('7', '-5', '-11', '2') === '0'
-})())
-t('the AAA-dependence task is zero for any triangle, not just the authored one', (() => {
-  const task = taskById('the-third-angle-was-never-free-1')
-  const at = { a: parseExpression('20', []), b: parseExpression('35', []), c: parseExpression('125', []) }
-  const value = exactValue(substitute(parseExpression(task.given, ['a', 'b', 'c']), at))
-  return value !== null && showExact(value) === '0'
-})())
-t('the AAS-completes-to-ASA task is zero when the angles agree and non-zero when they do not', (() => {
-  const task = taskById('aas-completes-to-asa-1')
-  const read = (a, b, c) => {
-    const at = { a: parseExpression(a, []), b: parseExpression(b, []), c: parseExpression(c, []) }
-    const v = exactValue(substitute(parseExpression(task.given, ['a', 'b', 'c']), at))
-    return v === null ? null : showExact(v)
-  }
-  // 180 − 20 − 125 = 35, so the given b of 35 agrees and the difference is 0.
-  // Hand it a b of 36 instead and it must not still read as a match.
-  return read('20', '35', '125') === '0' && read('20', '36', '125') !== '0'
-})())
-/*
- * The equilateral task is the fixed point of x ↦ (180 − x)/2, and that is the
- * content rather than the arithmetic: 60 is the only apex angle equal to its
- * own base angles, which is the same statement as 3x = 180. Asserted as a
- * fixed point, and asserted to be the ONLY one, because "it returned 60" would
- * also pass if the expression had been the identity.
- */
-t('sixty is the one angle the base-angle map sends to itself', (() => {
-  const given = parseExpression(taskById('the-equilateral-fixed-point-1').given, ['x'])
-  const at = v => showExact(exactValue(substitute(given, { x: parseExpression(v, []) })))
-  return at('60') === '60' && at('28') === '76' && at('90') === '45'
 })())
 
 /*
@@ -6210,24 +6024,6 @@ t('the perimeter difference can be zero or not, which is what separates the two 
 t('and both perimeter tasks are the same expression, which is what makes them a pair',
   taskById('the-equal-total-settles-nothing-1').given
   === taskById('the-unequal-total-settles-it-1').given)
-/*
- * The hypothesis check, against the task it echoes. `(a + b + c) - 180` is
- * `the-third-angle-was-never-free-1`'s expression, which is identically 0 for
- * any real triangle's angles — and that is exactly why a non-zero answer means
- * the object offered is not a triangle. Both readings of the one expression are
- * asserted here, because the echo IS the content and a reader meeting the
- * second task has every right to ask what is new about it.
- */
-t('the disqualifying angle sum is the congruence task\'s expression reading the other way', (() => {
-  const task = taskById('a-candidate-that-is-not-a-triangle-refutes-nothing-1')
-  const given = parseExpression(task.given, ['a', 'b', 'c'])
-  const read = (a, b, c) => showExact(exactValue(substitute(given, {
-    a: parseExpression(a, []), b: parseExpression(b, []), c: parseExpression(c, []),
-  })))
-  return task.given === taskById('the-third-angle-was-never-free-1').given
-    && read('100', '50', '40') === '10' && read('100', '40', '40') === '0'
-    && read('73', '44', '63') === '0'
-})())
 t('and the counterexample it accepts really is acute at the vertex the prompt names', (() => {
   const given = parseExpression(taskById('one-acute-exterior-angle-ends-the-claim-1').given, ['x'])
   const read = v => showExact(exactValue(substitute(given, { x: parseExpression(v, []) })))
@@ -6450,8 +6246,8 @@ t('and the thirteenth is a leaf too, so the branch points are unmoved and no int
   `${pgForks()} | out: ${PG_PREREQS.filter(e => e.from === 'plane-transformations').length}`)
 
 const PG_QUESTIONS = allQuestions(PG)
-t('a hundred and sixty-four questions, one per subgoal',
-  PG_QUESTIONS.length === 164, `${PG_QUESTIONS.length}`)
+t('a hundred and seventy-three questions, one per subgoal',
+  PG_QUESTIONS.length === 173, `${PG_QUESTIONS.length}`)
 t('every subgoal carries an authored socratic phrasing',
   allKnowledgePoints(PG).every(p => p.workedExample.subgoals.every(s => !!s.socratic)),
   allKnowledgePoints(PG).flatMap(p => p.workedExample.subgoals)

@@ -928,8 +928,8 @@ const CONCEPTS: Concept[] = [
         position: 2,
         workedExample: {
           problem:
-            'Work modulo 12 on 2026 and 7 — the pair `euclidean-algorithm` runs its second '
-            + 'example on. Reduce each. Then compute 2026 + 7 and 2026 × 7 mod 12 twice, once '
+            'Work modulo 12 on 2026 and 7 — two numbers with no common factor '
+            + 'above 1. Reduce each. Then compute 2026 + 7 and 2026 × 7 mod 12 twice, once '
             + 'from the full numbers and once from the residues, and check the two agree. Redo '
             + 'the product with the negative representative of 2026. Finally give 7¹⁰⁰ mod 12.',
           subgoals: [
@@ -1417,7 +1417,7 @@ const CONCEPTS: Concept[] = [
         position: 2,
         workedExample: {
           problem:
-            'Take 2026 and 7, the pair `euclidean-algorithm`\'s second worked example runs, where '
+            'Take 2026 and 7, where the method of `euclidean-algorithm` gives '
             + 'gcd(2026, 7) = 1 in three divisions. Run those divisions, turn them into a Bézout '
             + 'identity, and read off the reverse multiplier of 7 modulo 2026. Then read the SAME '
             + 'identity modulo 7 and say what it gives — the previous concept ends by asserting '
@@ -1526,9 +1526,8 @@ const CONCEPTS: Concept[] = [
         position: 3,
         workedExample: {
           problem:
-            'Solve 84x ≡ 36 (mod 360). `euclidean-algorithm`\'s first worked example ends on '
-            + 'gcd(360, 84) = 12 with the identity 12 = (−3)·360 + 13·84, and its last subgoal '
-            + 'says the map puts the congruence-notation version of that work here. So use it '
+            'Solve 84x ≡ 36 (mod 360). The exercises of `euclidean-algorithm` find '
+            + 'gcd(360, 84) = 12 and the identity 12 = (−3)·360 + 13·84. So use it '
             + 'rather than starting again. Give the solution as a class, then check it in the '
             + 'original congruence, and finally reach the same answer by scaling the identity '
             + 'instead of inverting anything.',
@@ -2932,8 +2931,8 @@ const CONCEPTS: Concept[] = [
                 + 'so gcd(84, 360) = 12. Notice that the right-hand side has not been used yet, '
                 + 'and that is the shape of the test — the two coefficients fix which right-hand '
                 + 'sides are reachable at all, and c only decides whether it is one of them. '
-                + 'These are `euclidean-algorithm`\'s own numbers: its first worked example runs '
-                + 'this division chain and ends on 12 = (−3)·360 + 13·84.',
+                + 'These are `euclidean-algorithm`\'s own numbers: its exercises use this pair '
+                + 'and reach 12 = (−3)·360 + 13·84.',
               socratic:
                 'Run the Euclidean algorithm on 84 and 360. What gcd do the three divisions '
                 + 'leave, and have you had to look at the 36 yet?',

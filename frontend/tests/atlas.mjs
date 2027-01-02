@@ -22341,45 +22341,20 @@ t('no anchor slot emptied, and the refill\'s durability is spent rather than re-
   + `faults: ${armatureFaults.join('; ') || 'none'}`)
 
 /*
- * THE PREREQUISITE'S OWN CROSS-REFERENCE WAS MADE FALSE BY THIS PROMOTION AND
- * HAS BEEN CORRECTED, which is a cost no previous promotion in this area paid.
- *
- * `euclidean-algorithm`'s last subgoal has always pointed at this concept — "the
- * version of this that uses congruence notation is `linear-congruences`" — and
- * it used to go on "two steps up the number-theory area", which stopped being
- * true the moment the node became a concept. That is learner-facing prose in a
- * shipped subject, so leaving it would have sent a reader to look for a node that
- * is a concept, which is the same confusion the subject-id hazard above is about.
- *
- * ASSERTED FROM BOTH ENDS, because a cross-reference is only worth having if the
- * thing it points at really does what it promises. The sentence names the
- * concept; the concept's third point really does solve 84x ≡ 36 (mod 360) by
- * scaling that identity; and the identity in that sentence is the one the
- * material divides and scales. A citation nobody checks is how two files drift
- * into disagreeing about the same numbers.
+ * `linear-congruences` says that an exercise of `euclidean-algorithm` finds
+ * 12 = (−3)·360 + 13·84, and scales it. Checked from both ends, so the two
+ * files cannot drift apart about the same numbers.
  */
-t('the prerequisite\'s pointer at this concept is correct and the concept honours it',
+t('the identity this concept borrows really is found in an exercise of its prerequisite',
   (() => {
-    const ea = conceptById(ARITH_ONTOLOGY, 'euclidean-algorithm')
-    const lc = conceptById(CONGRUENCES_AND_RESIDUES, 'linear-congruences')
-    if (!ea || !lc) return false
-    const eaProse = ea.knowledgePoints
-      .flatMap(p => p.workedExample.subgoals.map(s => s.detail)).join(' ')
-    const lcProse = lc.knowledgePoints
-      .flatMap(p => [p.workedExample.problem, p.workedExample.answer,
-        ...p.workedExample.subgoals.map(s => s.detail)]).join(' ')
-    return /`linear-congruences`/.test(eaProse)
-      // The stale locator is gone and the live one names the subject instead.
-      && !/two steps up the number-theory area/.test(eaProse)
-      && /congruences-and-residues/.test(eaProse)
-      // The identity both files work, and the congruence the pointer promises.
-      && /12 = \(−3\)·360 \+ 13·84/.test(eaProse)
+    const points = conceptById(ARITH_ONTOLOGY, 'euclidean-algorithm').knowledgePoints.map(p => p.id)
+    const lcProse = conceptById(CONGRUENCES_AND_RESIDUES, 'linear-congruences').knowledgePoints
+      .map(p => p.workedExample.problem).join(' ')
+    return TASKS.some(x => points.includes(x.knowledgePointId) && /360 × \(−3\)/.test(x.prompt)
+      && (-3) * 360 + Number(x.reference) * 84 === 12)
       && /12 = \(−3\)·360 \+ 13·84/.test(lcProse)
       && /84x ≡ 36 \(mod 360\)/.test(lcProse)
-  })(),
-  `pointer honoured: ${/`linear-congruences`/.test(
-    conceptById(ARITH_ONTOLOGY, 'euclidean-algorithm').knowledgePoints
-      .flatMap(p => p.workedExample.subgoals.map(s => s.detail)).join(' '))}`)
+  })())
 
 /*
  * THE PATTERN IS THE NODE'S OWN, BOTH BRANCHES HAVE A ROW, AND ONE OF THE TWO

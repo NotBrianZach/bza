@@ -1222,42 +1222,6 @@ const DIVIDEND_DIVISOR_QUOTIENT: VariableDeclaration[] = [
 ]
 
 
-
-
-/**
- * A pair of numbers and the two coefficients that combine them — the four
- * symbols a Bézout identity is checked from.
- *
- * `a*x + b*y` rather than four separate products, and the interleaved order is
- * the author's statement of which coefficient belongs to which number:
- * `primaryVariable` takes the FIRST declared symbol, so `a` leading is what
- * makes a form check, if one ever applies here, be about the first of the pair.
- *
- * A separate list rather than a reuse of `REAL_ABCD`, which holds the same
- * arity for `a*b + c*d`, and the distinction is the one `DIVISOR_AND_REMAINDER`
- * and `DIVISOR_AND_CASES_CHECKED` draw: that list's comment is about areas of
- * rectangles and its symbols are real, and these four are integers of which two
- * are coefficients that must be allowed to be negative. Sharing it would have
- * made one comment wrong about both users.
- *
- * `integer` throughout and NOTHING `positive`, which is the one assumption worth
- * arguing about and is forced rather than cautious here. Whenever the gcd is
- * smaller than both numbers — every case except one of them dividing the other
- * — one of the two coefficients is necessarily negative, since any non-zero
- * whole multiple of either number is already at least the smaller of them. So
- * `positive` on `x` or `y` would make the concept's central identity
- * undeclarable in the very concept that explains it, which is the trap
- * `SET_SIZES_AND_OVERLAP` records about declaring an overlap positive and losing
- * the disjoint case, and `DIVIDEND_DIVISOR_QUOTIENT` records about the negative
- * dividend.
- */
-const PAIR_AND_BEZOUT_COEFFICIENTS: VariableDeclaration[] = [
-  { name: 'a', assumptions: { integer: true } },
-  { name: 'x', assumptions: { integer: true } },
-  { name: 'b', assumptions: { integer: true } },
-  { name: 'y', assumptions: { integer: true } },
-]
-
 /**
  * Six primes a list is assumed to exhaust.
  *
@@ -2869,67 +2833,18 @@ export const TASKS: PracticeTask[] = [
     at: { a: '2', b: '3', c: '4', d: '5' },
     reference: '5/6',
   },
-
-  /*
-   * ── prime-factorisation ─────────────────────────────────────────────────
-   *
-   * `evaluate` like the rest of this subject, and for a reason stronger than
-   * consistency: there is no form that can ask for a product of primes.
-   * `checkFactored` is symbol-relative, a numeral has degree 0, and degree 0
-   * is reported as already irreducible — so `transform_to_form` with
-   * `factored` would be satisfied by handing the number back unchanged. The
-   * concept's own header in ontology-arithmetic.ts has the full argument.
-   *
-   * What that costs is stated rather than hidden: none of these three asks the
-   * learner to FIND a factorisation. Each asks a question that can only be
-   * answered once you have one, so each prompt hands over the factorisation
-   * and names the step it is standing in for. Finding it is what the worked
-   * examples are for.
-   *
-   * Three different numbers from the ones in the worked examples, so the task
-   * is not a recall of the example. Each reference is reproducible from its
-   * given by exact rational arithmetic, which the subject's test group checks
-   * for every task it owns.
-   */
   {
     id: 'prime-factorisation-check-1',
     knowledgePointId: 'one-factorisation-each',
     kind: 'evaluate',
-    prompt:
-      'A prime factorisation is a claim, and multiplying it back out is the only check there '
-      + 'is on one. Evaluate p^a · q^b · r^c at p = 2, a = 1, q = 5, b = 2, r = 7, c = 2 — this '
-      + 'is that check on "2450 = 2 · 5² · 7²".',
+    wordProblem: true,
+    prompt: 'A number is 2 × 5² × 7². What is the number?',
     given: 'p^a * q^b * r^c',
-    variables: [
-      { name: 'p', assumptions: { integer: true, positive: true } },
-      { name: 'a', assumptions: { integer: true } },
-      { name: 'q', assumptions: { integer: true, positive: true } },
-      { name: 'b', assumptions: { integer: true } },
-      { name: 'r', assumptions: { integer: true, positive: true } },
-      { name: 'c', assumptions: { integer: true } },
-    ],
     at: { p: '2', a: '1', q: '5', b: '2', r: '7', c: '2' },
+    variables: letters('paqbrc'),
     reference: '2450',
+    debrief: '5² is 25 and 7² is 49. Then 2 × 25 × 49 = 50 × 49 = 2450. 5² means 5 × 5, not 5 × 2.',
   },
-  /*
-   * The ask this concept actually teaches, now that a form can express it.
-   *
-   * Its three sibling tasks are all `evaluate`, and the concept's header says
-   * why: no form could demand a product of primes, so each one hands the
-   * factorisation over in the prompt and asks the learner to multiply it back.
-   * That is the proxy-task compromise this file warns about — it drills the
-   * check and never asks for the work.
-   *
-   * `prime_factored` is that form, and `ruleTransform`'s exact-arithmetic path
-   * is what keeps this task inside the subject's no-worker contract: 2310 and
-   * 2 · 3 · 5 · 7 · 11 are both integers, so the equivalence half is bigint
-   * arithmetic and never reaches the CAS.
-   *
-   * 2310 is the product of the first five primes, chosen so that every prime is
-   * distinct and no exponent is above 1 — the exponent-collecting case is what
-   * the worked example covers, and a first task should not need both moves at
-   * once. It shares no number with the three worked examples.
-   */
   {
     id: 'prime-factorisation-factorise-1',
     knowledgePointId: 'one-factorisation-each',
@@ -2939,40 +2854,91 @@ export const TASKS: PracticeTask[] = [
     form: 'prime_factored',
     variables: [],
     reference: '2 * 3 * 5 * 7 * 11',
+    debrief: 'Divide by 2, 3, 5, 7 and you are left with 11, which is a prime. Each one appears once.',
+  },
+  {
+    id: 'prime-factorisation-check-2',
+    knowledgePointId: 'one-factorisation-each',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'What is the largest prime that divides 84?',
+    given: 'n / (p^2 * q)',
+    at: { n: '84', p: '2', q: '3' },
+    variables: letters('npq'),
+    reference: '7',
+    debrief: '84 = 2 × 2 × 3 × 7. 21 and 42 are bigger divisors, but they are not primes.',
   },
   {
     id: 'prime-factorisation-divisor-count-1',
     knowledgePointId: 'the-exponents-count-the-divisors',
     kind: 'evaluate',
-    prompt:
-      '1350 = 2 · 3³ · 5², so its exponents are 1, 3 and 2. A divisor is an independent choice '
-      + 'of how many of each prime to take, which makes the number of them (a+1)(b+1)(c+1). '
-      + 'Evaluate that at a = 1, b = 3, c = 2.',
+    wordProblem: true,
+    prompt: '1350 = 2 × 3³ × 5². How many divisors does it have?',
     given: '(a + 1) * (b + 1) * (c + 1)',
-    variables: [
-      { name: 'a', assumptions: { integer: true } },
-      { name: 'b', assumptions: { integer: true } },
-      { name: 'c', assumptions: { integer: true } },
-    ],
     at: { a: '1', b: '3', c: '2' },
+    variables: letters('abc'),
     reference: '24',
+    debrief: 'The powers are 1, 3 and 2. Add 1 to each: 2 × 4 × 3 = 24. A prime with no small number has power 1.',
+  },
+  {
+    id: 'prime-factorisation-divisor-count-2',
+    knowledgePointId: 'the-exponents-count-the-divisors',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'How many divisors does 100 have?',
+    given: '(a + 1) * (b + 1)',
+    at: { a: '2', b: '2' },
+    variables: letters('ab'),
+    reference: '9',
+    debrief: '100 = 2² × 5², so there are 3 × 3 = 9: 1, 2, 4, 5, 10, 20, 25, 50 and 100.',
+  },
+  {
+    id: 'prime-factorisation-divisor-count-3',
+    knowledgePointId: 'the-exponents-count-the-divisors',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'You have 48 chairs. You want equal rows with no chairs left over. How many different numbers of rows could you have?',
+    given: '(a + 1) * (b + 1)',
+    at: { a: '4', b: '1' },
+    variables: letters('ab'),
+    reference: '10',
+    debrief: 'The number of rows has to divide 48 = 2⁴ × 3, so there are 5 × 2 = 10 choices. One row and 48 rows both count.',
   },
   {
     id: 'prime-factorisation-square-part-1',
     knowledgePointId: 'a-square-has-even-exponents',
     kind: 'evaluate',
-    prompt:
-      '1960 = 2³ · 5 · 7². The primes with an odd exponent are 2 and 5, and taking one copy of '
-      + 'each out leaves every exponent even — which is to say, leaves the largest square that '
-      + 'divides 1960. Evaluate n/(p · q) at n = 1960, p = 2, q = 5.',
+    wordProblem: true,
+    prompt: 'What is the largest square number that divides 1960? It is 2³ × 5 × 7².',
     given: 'n / (p * q)',
-    variables: [
-      { name: 'n', assumptions: { integer: true } },
-      { name: 'p', assumptions: { integer: true, nonzero: true } },
-      { name: 'q', assumptions: { integer: true, nonzero: true } },
-    ],
     at: { n: '1960', p: '2', q: '5' },
+    variables: letters('npq'),
     reference: '196',
+    debrief: 'One 2 and the 5 have no partner. Leave them out: 1960 / 10 = 196, which is 14 × 14.',
+  },
+  {
+    id: 'prime-factorisation-square-part-2',
+    knowledgePointId: 'a-square-has-even-exponents',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'What is the smallest whole number you can multiply 60 by to get a square?',
+    given: 'q * r',
+    at: { q: '3', r: '5' },
+    variables: letters('qr'),
+    reference: '15',
+    debrief: '60 = 2 × 2 × 3 × 5. The 3 and the 5 need partners, so multiply by 15: 900 is 30 × 30.',
+  },
+  {
+    id: 'prime-factorisation-square-part-3',
+    knowledgePointId: 'a-square-has-even-exponents',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'You have 150 square tiles. You lay them out as equal solid squares and use them all. What is the largest number of tiles that each solid square can have?',
+    given: 'p^2',
+    at: { p: '5' },
+    variables: letters('p'),
+    reference: '25',
+    debrief: '150 = 2 × 3 × 5 × 5. Only the 5s have a partner, so the largest square that divides it is 25.',
   },
   {
     id: 'gcd-from-the-exponents-1',
@@ -3082,135 +3048,112 @@ export const TASKS: PracticeTask[] = [
     reference: '1/24',
     debrief: 'The LCM of 12 and 8 is 24: 10/24 − 9/24 = 1/24.',
   },
-
-  /*
-   * ── roots-and-irrationals ─────────────────────────────────────────────────
-   *
-   * Four tasks, and the shape of all four is decided by one fact: the natural
-   * task for this concept is "simplify √720" and no form in forms.ts can
-   * demand it. `radical_free` asks for the radical to GO, and 12√5 still has
-   * one; what is wanted is "no square factor remains underneath", which is a
-   * claim about a subterm's factorisation rather than about the top-level
-   * shape of the answer. That is the third time this subject has met the same
-   * missing-form wall — see the concept's header in ontology-arithmetic.ts.
-   *
-   * So these compute WITH the split rather than asking for it, the way
-   * `prime-factorisation` and `gcd-and-lcm` do above. The first asks for a
-   * root that comes out whole, which is the one case needing no split at all;
-   * the second hands over the extracted root and asks for the square-free part
-   * by division; the third asks the one root of a non-integer that is exactly
-   * rational; the fourth squares the best small approximation to √2 and lets
-   * the learner see it miss. Each prompt names the step it stands in for.
-   *
-   * Every one is settled by `exactValue` with no worker configured, which was
-   * checked rather than assumed for a concept about irrational numbers: a
-   * `sqrt` node and a rational exponent are both handled, returning a value
-   * when it is rational and null when it is not. So all four re-derive
-   * locally and none needs adding to `WORKER_ONLY` in the test suite.
-   *
-   * Different numbers from the worked examples throughout — the examples use
-   * 1728, 720, 2 and 45 — so none of these is a recall of its own exposition.
-   */
   {
     id: 'fourth-root-from-exponents-1',
     knowledgePointId: 'a-root-undoes-a-power',
     kind: 'evaluate',
-    prompt:
-      '4096 = 2¹², and the index you are rooting by is 4. The exponent 12 is divisible by 4, so '
-      + 'this root comes out a whole number and the root is built by dividing the exponent rather '
-      + 'than by searching: 2^(12/4) = 2³. Evaluate x^(1/n) at x = 4096, n = 4.',
+    wordProblem: true,
+    prompt: 'What is the fourth root of 4096? That is the number whose fourth power is 4096.',
     given: 'x^(1/n)',
-    variables: [
-      { name: 'x', assumptions: { integer: true, positive: true } },
-      { name: 'n', assumptions: { integer: true, positive: true } },
-    ],
     at: { x: '4096', n: '4' },
+    variables: letters('xn'),
     reference: '8',
+    debrief: '4096 is twelve 2s multiplied together. Share them among four numbers and each gets three: 2 × 2 × 2 = 8.',
+  },
+  {
+    id: 'fourth-root-from-exponents-2',
+    knowledgePointId: 'a-root-undoes-a-power',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'A square garden has an area of 324 square metres. How long is one side, in metres?',
+    given: 'sqrt(a)',
+    at: { a: '324' },
+    variables: letters('a'),
+    reference: '18',
+    debrief: '324 = 2 × 2 × 3 × 3 × 3 × 3. Take one from each pair: 2 × 3 × 3 = 18.',
+  },
+  {
+    id: 'fourth-root-from-exponents-3',
+    knowledgePointId: 'a-root-undoes-a-power',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'What is √(49/16)? Give a fraction.',
+    given: 'sqrt(a/b)',
+    at: { a: '49', b: '16' },
+    variables: letters('ab'),
+    reference: '7/4',
+    debrief: 'Take the root of the top and of the bottom: 7/4 × 7/4 = 49/16.',
   },
   {
     id: 'square-free-part-1',
     knowledgePointId: 'pull-the-square-out',
     kind: 'evaluate',
-    prompt:
-      '2700 = 2² · 3³ · 5². Only the 3 has an odd exponent, so one copy of it has to stay under '
-      + 'the radical and everything else comes out: the largest square factor is 2² · 3² · 5² = '
-      + '900, whose root is 30. What stays behind is 2700 divided by that square — evaluate '
-      + 'x / c^2 at x = 2700, c = 30. Your answer is the number left under the radical when '
-      + '√2700 is written as 30 times a smaller root.',
+    wordProblem: true,
+    prompt: '√2700 = 30 × √n, with n as small as possible. What is n?',
     given: 'x / c^2',
-    variables: [
-      { name: 'x', assumptions: { integer: true, positive: true } },
-      { name: 'c', assumptions: { integer: true, nonzero: true } },
-    ],
     at: { x: '2700', c: '30' },
+    variables: letters('xc'),
     reference: '3',
+    debrief: '30 × 30 = 900, and 2700 / 900 = 3. So √2700 = 30√3.',
   },
-  /*
-   * The ask this concept is named for, finally expressible.
-   *
-   * `roots-and-irrationals`' header records the gap at length: the natural task
-   * for this knowledge point is "simplify √720", and it could not be asked.
-   * `radical_free` demands the radical GO and 12√5 still has one, so the two
-   * tasks beside this one hand the extracted root over in the prompt and ask
-   * for a division instead — the move the concept most wants to teach, replaced
-   * by its own last step.
-   *
-   * Two things had to land for this to work, and the second was not the one the
-   * header predicted. `surd_reduced` is the form. But `transform_to_form` was
-   * also routed unconditionally to the CAS, and this subject's contract is that
-   * every task in it grades with no worker — so `asSurd` in numerals.ts put
-   * both sides in normal form, which is a decision rather than a heuristic
-   * because √r for distinct square-free r are linearly independent over Q.
-   *
-   * 1008 = 2⁴ · 3² · 7, so the square part is 144 and the answer is 12√7.
-   * Different numbers from the worked example's 720 = 12√5, and from 2700 in
-   * the task above, so it is not a recall of either.
-   */
   {
     id: 'simplify-a-surd-1',
     knowledgePointId: 'pull-the-square-out',
     kind: 'transform_to_form',
-    prompt:
-      'Simplify √1008, leaving nothing under the radical that need not be there. Write it as a '
-      + 'whole number times a smaller root.',
+    prompt: 'Simplify √1008 as far as you can. Write it as a whole number times a smaller root, such as 3*sqrt(2).',
     given: 'sqrt(1008)',
     form: 'surd_reduced',
     variables: [],
     reference: '12*sqrt(7)',
+    debrief: '1008 = 144 × 7, so √1008 = 12√7. If you stopped at 2√252 or 4√63, there was still a square inside.',
   },
   {
     id: 'root-of-a-fraction-1',
     knowledgePointId: 'pull-the-square-out',
     kind: 'evaluate',
-    prompt:
-      'A root splits over a quotient as well as over a product: √(a/b) = √a / √b. Both 49 and 16 '
-      + 'are perfect squares, so this is the case where a root of something that is not a whole '
-      + 'number is still exactly rational. Evaluate sqrt(a/b) at a = 49, b = 16.',
-    given: 'sqrt(a/b)',
-    variables: [
-      { name: 'a', assumptions: { integer: true, positive: true } },
-      { name: 'b', assumptions: { integer: true, positive: true } },
-    ],
-    at: { a: '49', b: '16' },
-    reference: '7/4',
+    wordProblem: true,
+    prompt: 'What is √8 × √18?',
+    given: 'sqrt(a*b)',
+    at: { a: '8', b: '18' },
+    variables: letters('ab'),
+    reference: '12',
+    debrief: 'Put them under one root: √144 = 12. Or use 2√2 × 3√2 = 6 × 2 = 12. Two roots that are not whole can multiply to a whole number.',
   },
   {
     id: 'no-ratio-squares-to-two-1',
     knowledgePointId: 'root-of-a-non-square-is-irrational',
     kind: 'evaluate',
-    prompt:
-      '99/70 is a classical approximation to √2 and a close one — it is within one ten-thousandth. '
-      + 'If the proof in this point is right then squaring it cannot give exactly 2, however close '
-      + 'it looks, so it is worth seeing what it gives instead. Evaluate (a/b)^2 at a = 99, '
-      + 'b = 70, and compare your answer with 2 written over the same denominator, which is '
-      + '9800/4900.',
+    wordProblem: true,
+    prompt: 'What is (99/70)²? Give a fraction.',
     given: '(a/b)^2',
-    variables: [
-      { name: 'a', assumptions: { integer: true, positive: true } },
-      { name: 'b', assumptions: { integer: true, positive: true } },
-    ],
     at: { a: '99', b: '70' },
+    variables: letters('ab'),
     reference: '9801/4900',
+    debrief: 'Square the top and the bottom. 2 is 9800/4900, so this is just a little too big.',
+  },
+  {
+    id: 'no-ratio-squares-to-two-2',
+    knowledgePointId: 'root-of-a-non-square-is-irrational',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'One of √121, √125 and √169 is irrational. What number is under its root sign?',
+    given: 'p^3',
+    at: { p: '5' },
+    variables: letters('p'),
+    reference: '125',
+    debrief: '121 = 11² and 169 = 13². 125 = 5 × 5 × 5, and one 5 has no partner.',
+  },
+  {
+    id: 'no-ratio-squares-to-two-3',
+    knowledgePointId: 'root-of-a-non-square-is-irrational',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'How many of the numbers √1, √2, √3 … √20 are whole numbers?',
+    given: 'sqrt(a)',
+    at: { a: '16' },
+    variables: letters('a'),
+    reference: '4',
+    debrief: 'Only the squares have whole roots: 1, 4, 9 and 16. The other 16 are all irrational.',
   },
   {
     id: 'complete-the-denominator-1',
@@ -5858,1086 +5801,760 @@ export const TASKS: PracticeTask[] = [
     reference: '1/2',
     debrief: '2x + 6 = 7, so 2x = 1 and x = 1/2.',
   },
-
-  // ── expressions-and-equations: gaussian-elimination ────────────────────
-  //
-  // SEVEN MORE, AND THE SHAPE IS THE PREVIOUS CONCEPT'S SHAPE WITH ONE MORE
-  // LETTER IN PLAY — WHICH IS ALSO WHY THE CREDIT EDGE BETWEEN THEM IS REAL.
-  //
-  // `transform_to_form` is the kind row reduction asks for in every other
-  // telling: "put this in row echelon form". It is unavailable twice over —
-  // there is no `NamedForm` for echelon shape, and `expr.ts` cannot hold a grid
-  // to check the shape OF. So the demand is not half-expressed with a form that
-  // nearly fits, which is the trap types.ts names for `maxDenominatorDegree`;
-  // it is left out, and what is asked for instead is the numbers the pass
-  // produces. These seven are all of them.
-  //
-  // A TRIPLE COSTS THREE TASKS, which is the two-equation concept's "a point
-  // costs two" one letter up, and the three are deliberately not all on one
-  // knowledge point. `gaussian-forward-pass-for-z-1` is the z, because the
-  // forward pass is what produces it; `gaussian-back-substitute-for-y-1` and
-  // `-for-x-1` are the other two, because the upward pass is what produces
-  // those. The method splits the answer and the material splits with it, rather
-  // than stacking three coordinates on the first point and leaving the second
-  // with a drill.
-  //
-  // THE FORWARD-PASS `given` IS THE SAME EXPRESSION THE TWO-EQUATION
-  // ELIMINATION USES, and that is the whole argument for
-  // `gaussian-elimination=>systems-of-linear-equations` being a claim about
-  // these tasks rather than a plausible sentence. `(a*f - c*d)/(a*e - b*d)` is
-  // `solve-system-eliminate-for-y-1`'s expression verbatim, evaluated at the
-  // REDUCED coefficients instead of the original ones — because the last step
-  // of a 3×3 forward pass is a 2×2 elimination on rows the earlier steps made.
-  // A learner who reached that number performed the earlier concept on the way.
-  //
-  // WHAT THE `given`S ARE NOT is a 3×3 Cramer expression. Carrying the whole
-  // forward pass on the letters would be a ratio of two 3×3 determinants in
-  // twelve of them, past the widest declaration in this file and past the point
-  // where it is still the learner's own move written down once — which is the
-  // property that makes expressing a solve as an `evaluate` honest. So each
-  // `given` is ONE STEP of the method in general, at the inputs that step
-  // actually receives: a reduced coefficient, the final elimination, a
-  // back-substitution, the leftover. The prompts carry the equations and the
-  // comments carry the derivation of every input.
-  //
-  // `gaussian-reduced-coefficient-1` IS THE ONE THAT IS NOT A SOLVE and it
-  // earns its place the way the discriminant tasks do: the single arithmetic
-  // step most often got wrong in the whole method is subtracting a positive y
-  // term from a negative one, and a wrong coefficient there is undetectable
-  // from the final answer alone — it just produces a different number.
-  //
-  // THE LAST THREE ARE THE EMPTIED ROW, and the first two of them share
-  // `c - a - b` and differ in one input, exactly as `inconsistent-system-
-  // leftover-1` and `dependent-system-leftover-1` share `a*b - c` and differ in
-  // one. 11 − 6 − 2 = 3 means 0 = 3 and no triple satisfies all three
-  // equations; 8 − 6 − 2 = 0 means 0 = 0 and the third equation was the sum of
-  // the first two. Neither asks HOW MANY solutions there are, because that is a
-  // classification and no verifiable kind returns one.
-  // `gaussian-free-variable-pick-a-z-1` is the third, and the only one that
-  // evidences "a whole line of them" rather than "not none": it fixes z and
-  // asks for the x beside it, and the answer is 17/2 — not an integer, for the
-  // reason `dependent-system-pick-a-y-1` answers 1/2 and
-  // `solve-linear-non-integer-1` answers 7/4. A whole number can be reached by
-  // trying values, and a line is not a list of lattice points.
-  //
-  // All seven are exact rational arithmetic on whole numbers, so this subject
-  // still rules with no worker configured. That contract matters more here than
-  // anywhere: this is the top of the subject sitting directly above the
-  // arithmetic on the entry route, and it is the concept most likely to look as
-  // though it needs a service.
   {
     id: 'gaussian-reduced-coefficient-1',
     knowledgePointId: 'clear-downwards-so-each-row-holds-one-letter-fewer',
     kind: 'evaluate',
-    prompt:
-      'x + y + z = 6, x + 2y − z = 2 and 2x − y + z = 3. Before anything can be solved the third '
-      + 'equation has to lose its x, and its x term is 2x — so subtract TWICE the first equation '
-      + 'from it. Submit the coefficient of y in the row that comes out. It is the step in the '
-      + 'whole method most often got wrong, because the y term being subtracted is positive and '
-      + 'the one it is subtracted from is negative.',
+    wordProblem: true,
+    prompt: 'x + y + z = 6 and 2x − y + z = 3. Take twice the first from the second. What number is now in front of y?',
     given: 'a - b*c',
-    variables: REAL_ABC,
-    // a is the third equation's y coefficient, b the multiplier the first
-    // equation is taken through, c the first equation's y coefficient:
-    // −1 − 2·1 = −3, so the reduced row is −3y − z = −9. The z coefficient
-    // comes out the same way, 1 − 2·1 = −1, and the right side as 3 − 2·6 = −9.
-    reference: '-3',
     at: { a: '-1', b: '2', c: '1' },
+    variables: letters('abc'),
+    reference: '-3',
+    debrief: 'It was −1, and you take away 2 × 1, so it is −3. Taking away makes it more negative.',
   },
   {
     id: 'gaussian-forward-pass-for-z-1',
     knowledgePointId: 'clear-downwards-so-each-row-holds-one-letter-fewer',
     kind: 'evaluate',
-    prompt:
-      'Finish the forward pass on the same system and submit the value of z. Subtracting the '
-      + 'first equation from the second and twice the first from the third leaves two equations '
-      + 'in y and z alone; take y out of one of those using the other, and the row left holds z '
-      + 'by itself. The other two coordinates are asked for separately, because a solution here '
-      + 'is a triple and each coordinate is its own answer.',
+    wordProblem: true,
+    prompt: 'y − 2z = −4 and −3y − z = −9. What is z?',
     given: '(a*f - c*d)/(a*e - b*d)',
-    variables: REAL_ABCDEF,
-    // The reduced pair is ay + bz = c with dy + ez = f, so eliminating y leaves
-    // (ae − bd)z = af − cd — `solve-system-eliminate-for-y-1`'s expression,
-    // because this step IS that concept's elimination on rows the pass made.
-    // The pair is y − 2z = −4 and −3y − z = −9, so a=1, b=−2, c=−4, d=−3,
-    // e=−1, f=−9: af − cd = −9 − 12 = −21 and ae − bd = −1 − 6 = −7, so z = 3.
-    // Against the originals at (1, 2, 3): 1 + 2 + 3 = 6, 1 + 4 − 3 = 2 and
-    // 2 − 2 + 3 = 3.
-    reference: '3',
     at: { a: '1', b: '-2', c: '-4', d: '-3', e: '-1', f: '-9' },
+    variables: letters('abcdef'),
+    reference: '3',
+    debrief: 'Add 3 times the first to the second: −7z = −21, so z = 3.',
+  },
+  {
+    id: 'gaussian-reduced-coefficient-2',
+    knowledgePointId: 'clear-downwards-so-each-row-holds-one-letter-fewer',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'x + y + z = 10, x + y − z = 4. Take the second from the first. What is z?',
+    given: '(a - b)/2',
+    at: { a: '10', b: '4' },
+    variables: letters('ab'),
+    reference: '3',
+    debrief: 'Both x and y disappear together: 2z = 6, so z = 3. Sometimes one step does two jobs.',
   },
   {
     id: 'gaussian-back-substitute-for-y-1',
     knowledgePointId: 'back-substitution-runs-back-up-the-staircase',
     kind: 'evaluate',
-    prompt:
-      'The forward pass on x + y + z = 6, x + 2y − z = 2, 2x − y + z = 3 leaves the staircase '
-      + 'x + y + z = 6, y − 2z = −4, −7z = −21. With z = 3 off the bottom row, move up one row '
-      + 'and submit the value of y. That row was built to hold exactly one letter you do not '
-      + 'already know by the time you arrive at it.',
+    wordProblem: true,
+    prompt: 'y − 2z = −4, and z = 3. What is y?',
     given: '(c - b*d)/a',
-    variables: REAL_ABCD,
-    // The row is ay + bz = c and d is the z already known, so y = (c − bz)/a.
-    // At a=1, b=−2, c=−4, d=3: (−4 + 6)/1 = 2. Same expression as
-    // `dependent-system-pick-a-y-1` and the same move — one linear equation in
-    // one unknown once the other letter is a number — which is the point rather
-    // than a coincidence: back-substitution is the first concept of this
-    // subject's solve, repeated up the staircase.
-    reference: '2',
     at: { a: '1', b: '-2', c: '-4', d: '3' },
+    variables: letters('abcd'),
+    reference: '2',
+    debrief: 'y − 6 = −4, so y = −4 + 6 = 2.',
   },
   {
     id: 'gaussian-back-substitute-for-x-1',
     knowledgePointId: 'back-substitution-runs-back-up-the-staircase',
     kind: 'evaluate',
-    prompt:
-      'The top row of the same staircase, x + y + z = 6, with y = 2 and z = 3 both known now. '
-      + 'Submit the value of x. Then check the triple in 2x − y + z = 3 rather than in the top '
-      + 'row: the top row is the equation x came out of, so it cannot fail, while the third '
-      + 'original equation is one the pass only consumed on the way down and can.',
+    wordProblem: true,
+    prompt: 'x + y + z = 6, y = 2 and z = 3. What is x?',
     given: '(d - b*e - c*f)/a',
-    variables: REAL_ABCDEF,
-    // The row is ax + by + cz = d with e and f the two letters already known,
-    // so x = (d − be − cf)/a. At a=1, b=1, c=1, d=6, e=2, f=3: 6 − 2 − 3 = 1.
-    // The check the prompt asks for: 2(1) − 2 + 3 = 3, which is the third
-    // equation's right side, so the whole forward pass is confirmed in one line.
-    reference: '1',
     at: { a: '1', b: '1', c: '1', d: '6', e: '2', f: '3' },
+    variables: letters('abcdef'),
+    reference: '1',
+    debrief: 'x + 5 = 6, so x = 1.',
+  },
+  {
+    id: 'gaussian-back-substitute-for-y-2',
+    knowledgePointId: 'back-substitution-runs-back-up-the-staircase',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'x + 2y + z = 9, y − z = 1 and 2z = 4. What is x?',
+    given: '(a - z) - 2*(b + z)',
+    at: { a: '9', b: '1', z: '2' },
+    variables: letters('abz'),
+    reference: '1',
+    debrief: 'From the bottom: z = 2, then y = 3, then x + 6 + 2 = 9, so x = 1.',
   },
   {
     id: 'gaussian-emptied-row-contradiction-1',
     knowledgePointId: 'a-row-that-empties-reports-instead-of-stalling',
     kind: 'evaluate',
-    prompt:
-      'x + y + z = 6, x + 2y − z = 2 and 2x + 3y = 11. Clear downwards: the second row less the '
-      + 'first and the third row less twice the first come out with the SAME left side, y − 2z, '
-      + 'so taking y out of one using the other takes the z with it and the bottom row has no '
-      + 'letter left in it at all. Submit the number it leaves on the right. Anything other than '
-      + '0 means no triple satisfies all three equations, because 0 cannot equal it.',
+    wordProblem: true,
+    prompt: 'x + y + z = 6 and x + 2y − z = 2, and the third equation is 2x + 3y = 11. When every letter has gone from the third row, the left side is 0. What is on the right?',
     given: 'c - a - b',
-    variables: REAL_ABC,
-    // a, b and c are the three right-hand sides. The second reduced row's right
-    // side is b − a = −4 and the third's is c − 2a = −1, so the leftover is
-    // (c − 2a) − (b − a) = c − a − b: 11 − 6 − 2 = 3, and the pass ends at
-    // 0 = 3. Read forwards, a + b is what the first two equations force
-    // 2x + 3y to be — 8 — and the third asks for 11.
-    reference: '3',
     at: { a: '6', b: '2', c: '11' },
+    variables: letters('abc'),
+    reference: '3',
+    debrief: '11 − 6 − 2 = 3. So the row says 0 = 3, and there is no answer.',
   },
   {
     id: 'gaussian-emptied-row-dependent-1',
     knowledgePointId: 'a-row-that-empties-reports-instead-of-stalling',
     kind: 'evaluate',
-    prompt:
-      'The same clear on x + y + z = 6, x + 2y − z = 2 and 2x + 3y = 8 — one number changed. '
-      + 'Submit what the emptied row leaves on the right. A leftover of 0 says the third '
-      + 'equation was the sum of the first two and added no condition at all.',
-    given: 'c - a - b',
-    variables: REAL_ABC,
-    // Same expression and same first two inputs as the task above, one input
-    // different: 8 − 6 − 2 = 0, so the pass ends at 0 = 0, true for every
-    // triple. The pair is the two degenerate outcomes side by side, and it is
-    // as close as `evaluate` gets to a solution set.
-    reference: '0',
-    at: { a: '6', b: '2', c: '8' },
+    wordProblem: true,
+    prompt: 'x + y + z = 6, x + 2y − z = 2 and 2x + 3y = c have endless answers for one value of c. Which one?',
+    given: 'a + b',
+    at: { a: '6', b: '2' },
+    variables: letters('ab'),
+    reference: '8',
+    debrief: 'Adding the first two gives 2x + 3y = 8. Any other c would disagree with them.',
   },
   {
     id: 'gaussian-free-variable-pick-a-z-1',
     knowledgePointId: 'a-row-that-empties-reports-instead-of-stalling',
     kind: 'evaluate',
-    prompt:
-      'A leftover of 0 leaves two rows holding a letter and three letters in play, so one of the '
-      + 'three may be chosen and the other two follow. Take z = 1/2 in x + y + z = 6 with '
-      + 'x + 2y − z = 2, and submit the x beside it. It is not a whole number, which is the '
-      + 'point: the solutions are every triple on a line, not a list of the tidy ones.',
+    wordProblem: true,
+    prompt: 'x + y + z = 6 and x + 2y − z = 2. If you choose z = 1/2, what is x?',
     given: '2*a - b - 3*c',
-    variables: REAL_ABC,
-    // a and b are the first two equations' right sides and c the chosen z. The
-    // reduced second row is y − 2z = b − a, so y = (b − a) + 2z, and the first
-    // row gives x = a − y − z = 2a − b − 3z. At a=6, b=2, c=1/2:
-    // 12 − 2 − 3/2 = 17/2, with y = −4 + 1 = −3. Checking (17/2, −3, 1/2) in
-    // all three: 17/2 − 3 + 1/2 = 6, 17/2 − 6 − 1/2 = 2, and 17 − 9 = 8.
-    reference: '17/2',
     at: { a: '6', b: '2', c: '1/2' },
+    variables: letters('abc'),
+    reference: '17/2',
+    debrief: 'Take the first from the second: y = 2z − 4 = −3. Then x = 6 + 3 − 1/2 = 17/2.',
   },
-
-  // ── expressions-and-equations: nonlinear-systems ───────────────────────
-  //
-  // EIGHT MORE `evaluate` TASKS, AND THE THREE SHAPES ARE THE THREE THE
-  // PREVIOUS TWO CONCEPTS ESTABLISHED, WITH ONE OF THEM DOING A NEW JOB.
-  //
-  // Every `given` is still the method carried out ON THE LETTERS, and here it
-  // is the quadratic formula at the coefficients a substitution produces.
-  // Putting y = mx + k into x² + y² = r² gives (1 + m²)x² + 2mkx + (k² − r²)
-  // = 0, so the roots are (−mk ± √(m²k² − (1 + m²)(k² − r²)))/(1 + m²), and
-  // that is the learner's own substitution and solve written down once in
-  // general. The prompts carry the systems in numbers and nothing in the task
-  // data carries the formula to them.
-  //
-  // A POINT COSTS TWO TASKS, which is the shape `solve-system-eliminate-for-*`
-  // established and the reason the first two here are a pair rather than
-  // repetition. `nonlinear-line-meets-circle-x-1` and
-  // `nonlinear-line-meets-circle-y-1` are the 3 and the 4 of ONE intersection,
-  // and the y task's expression is the x task's fed through the line — which is
-  // the knowledge point's fourth subgoal as a ruling, because a learner who
-  // pairs x = 3 with the other root's y has produced two numbers that satisfy
-  // neither equation. `nonlinear-line-meets-circle-second-x-1` is the third in
-  // that group and is the minus branch of the same expression: two tasks say
-  // what a point is and the third says there are two of them, which a pair
-  // alone cannot.
-  //
-  // THE SECOND SHAPE IS A PAIR DIFFERING IN ONE INPUT, lifted straight from
-  // `inconsistent-system-leftover-1` against `dependent-system-leftover-1`.
-  // `nonlinear-discriminant-touches-1` and `nonlinear-discriminant-misses-1`
-  // share the expression `m^2 + 4*k` and the input m = 2, and differ in k:
-  // 4 + 4(−1) = 0 against 4 + 4(−2) = −4. Both are the discriminant of
-  // x² − mx − k = 0, which is what substituting y = mx + k into y = x² leaves.
-  // Neither task asks HOW MANY points there are — that is a classification and
-  // no verifiable kind returns one. Each asks for the number that decides it.
-  // `nonlinear-tangent-x-1` is the third and is what a discriminant of 0 is
-  // WORTH: the repeated root is the single point of contact, and reaching it
-  // means having computed the 0 first rather than reporting it.
-  //
-  // THE THIRD SHAPE IS THE PAIR AGAIN AND THE NEW JOB IS IN THE SECOND HALF.
-  // `nonlinear-two-circles-x-1` and `nonlinear-two-circles-y-1` are the x and
-  // the y of (3, 4), so they are a point costing two tasks for the second time
-  // in this concept — but the y task is a back-substitution INTO A SQUARE
-  // rather than into a line, so its expression carries a `sqrt` and its answer
-  // has a twin. The prompt says which of the two to submit and says the other
-  // is equally a solution, because an answer key that silently preferred the
-  // positive root would be teaching that a square root has one value.
-  //
-  // ALL EIGHT ARE EXACT INTEGERS, which took choosing rather than luck and is
-  // argued in ontology-algebra.ts's header: the quadratic a substitution leaves
-  // has irrational roots for almost every line anybody writes down, and
-  // `quadratic-formula` already owns the surd. The circle is given radius 5 and
-  // the chord is put at x = 3, so both `sqrt` calls land on whole numbers off
-  // the same 3–4–5 triangle. So this subject still rules with no worker
-  // configured, which is the contract the four concepts above hold and which
-  // matters most at the bottom of the entry route.
   {
     id: 'nonlinear-line-meets-circle-x-1',
     knowledgePointId: 'substitution-is-the-only-move-left',
     kind: 'evaluate',
-    prompt:
-      'Solve y = x + 1 and x² + y² = 25, and submit the LARGER of the two x-coordinates. '
-      + 'Combining the equations cancels nothing — no multiple of y will kill a y² — so put '
-      + 'x + 1 in for y, brackets included, and solve the quadratic that is left. The y is '
-      + 'asked for separately, because a solution here is a point and each coordinate is its '
-      + 'own answer.',
+    wordProblem: true,
+    prompt: 'The line y = x + 1 crosses the circle x² + y² = 25 twice. What is the larger x?',
     given: '(-m*k + sqrt(m^2*k^2 - (1 + m^2)*(k^2 - r^2)))/(1 + m^2)',
-    variables: REAL_KMR,
-    // The line is y = mx + k and the circle x² + y² = r², so substituting
-    // leaves (1 + m²)x² + 2mkx + (k² − r²) = 0 and the roots are as written.
-    // At m=1, k=1, r=5: m²k² = 1 and (1 + m²)(k² − r²) = 2(1 − 25) = −48, so
-    // the root is (−1 + √49)/2 = 6/2 = 3. Against the equations themselves:
-    // y = 3 + 1 = 4, and 3² + 4² = 9 + 16 = 25.
-    reference: '3',
     at: { m: '1', k: '1', r: '5' },
+    variables: letters('mkr'),
+    reference: '3',
+    debrief: 'x² + x − 12 = 0 gives 3 and −4. Check: 3² + 4² = 25.',
   },
   {
     id: 'nonlinear-line-meets-circle-y-1',
     knowledgePointId: 'substitution-is-the-only-move-left',
     kind: 'evaluate',
-    prompt:
-      'The other coordinate of that same intersection point of y = x + 1 and x² + y² = 25. '
-      + 'Submit the y that goes with the larger x. It comes from the line rather than from the '
-      + 'circle, which is also why the finished pair has to be checked in the circle: the line '
-      + 'is where the y was computed and cannot catch a slip.',
+    wordProblem: true,
+    prompt: 'The line y = x + 1 crosses the circle x² + y² = 25 where x is 3. What is y there?',
     given: 'm*((-m*k + sqrt(m^2*k^2 - (1 + m^2)*(k^2 - r^2)))/(1 + m^2)) + k',
-    variables: REAL_KMR,
-    // The x task's expression fed through the line y = mx + k, which is what
-    // the back-substitution is. At the same inputs, 1·3 + 1 = 4. Paired with
-    // the task above: the two together are the point (3, 4), and pairing this
-    // 4 with the OTHER root −4 gives (−4, 4), which satisfies neither equation.
-    reference: '4',
     at: { m: '1', k: '1', r: '5' },
+    variables: letters('mkr'),
+    reference: '4',
+    debrief: 'Use the line: y = 3 + 1 = 4. The circle alone would also allow −4, and that point is not on the line.',
   },
   {
     id: 'nonlinear-line-meets-circle-second-x-1',
     knowledgePointId: 'substitution-is-the-only-move-left',
     kind: 'evaluate',
-    prompt:
-      'The same system, y = x + 1 with x² + y² = 25, has a second intersection point. Submit '
-      + 'the SMALLER x-coordinate. The quadratic has two roots and both are real here, so the '
-      + 'line crosses the circle rather than touching it — one root would have been the whole '
-      + 'answer only if the two had collapsed together.',
-    given: '(-m*k - sqrt(m^2*k^2 - (1 + m^2)*(k^2 - r^2)))/(1 + m^2)',
-    variables: REAL_KMR,
-    // The minus branch of the first task's expression, at the same inputs:
-    // (−1 − 7)/2 = −4, whose partner on the line is −3. Checking (−4, −3) in
-    // the circle: 16 + 9 = 25. Two tasks say what a point is; this one says
-    // there are two of them, which the pair above cannot.
-    reference: '-4',
-    at: { m: '1', k: '1', r: '5' },
+    wordProblem: true,
+    prompt: 'The line y = x + 2 meets the curve y = x² at two points. What is the smaller x?',
+    given: '(m - sqrt(m^2 + 4*k))/2',
+    at: { m: '1', k: '2' },
+    variables: letters('mk'),
+    reference: '-1',
+    debrief: 'x² = x + 2, so x² − x − 2 = 0, which is (x − 2)(x + 1) = 0. x is 2 or −1.',
   },
   {
     id: 'nonlinear-discriminant-touches-1',
     knowledgePointId: 'the-discriminant-counts-the-intersections',
     kind: 'evaluate',
-    prompt:
-      'The parabola y = x² meets the line y = 2x − 1. Substitute to get one equation in x, and '
-      + 'submit the DISCRIMINANT of it — the part of the quadratic formula under the root sign. '
-      + 'Do not find the roots: the discriminant is what says how many there are, and it is '
-      + 'reachable without them.',
+    wordProblem: true,
+    prompt: 'y = 2x − 1 and y = x² give x² − 2x + 1 = 0. What is b² − 4ac?',
     given: 'm^2 + 4*k',
-    variables: REAL_KM,
-    // Substituting y = mx + k into y = x² leaves x² − mx − k = 0, whose
-    // discriminant is (−m)² − 4(1)(−k) = m² + 4k. At m=2, k=−1 that is
-    // 4 − 4 = 0, so the two roots have collapsed: x² − 2x + 1 = (x − 1)² and
-    // the line touches the parabola at (1, 1), which is the next task.
-    reference: '0',
     at: { m: '2', k: '-1' },
+    variables: letters('mk'),
+    reference: '0',
+    debrief: '(−2)² − 4 × 1 × 1 = 0. So the line touches the curve at one point.',
   },
   {
     id: 'nonlinear-discriminant-misses-1',
     knowledgePointId: 'the-discriminant-counts-the-intersections',
     kind: 'evaluate',
-    prompt:
-      'The same parabola y = x² against y = 2x − 2 — one number changed. Submit the '
-      + 'discriminant again. A negative value means the quadratic has no real root at all, so '
-      + 'the line and the parabola never meet; nothing about the two equations contradicts, '
-      + 'which is what makes this different from a pair of parallel lines.',
+    wordProblem: true,
+    prompt: 'y = 2x − 2 and y = x² give x² − 2x + 2 = 0. What is b² − 4ac?',
     given: 'm^2 + 4*k',
-    variables: REAL_KM,
-    // Same expression and same m as the task above, one input different:
-    // 4 + 4(−2) = −4. x² − 2x + 2 = 0 has no real root, and the line passes
-    // above the parabola everywhere. The pair of tasks is two of the three
-    // outcomes side by side, which is as close as `evaluate` gets to a count.
-    reference: '-4',
     at: { m: '2', k: '-2' },
+    variables: letters('mk'),
+    reference: '-4',
+    debrief: '4 − 8 = −4. It is negative, so the line and the curve never meet.',
   },
   {
     id: 'nonlinear-tangent-x-1',
     knowledgePointId: 'the-discriminant-counts-the-intersections',
     kind: 'evaluate',
-    prompt:
-      'A discriminant of 0 says y = x² and y = 2x − 1 meet at exactly one point. Submit the '
-      + 'x-coordinate of it. The formula still applies — the two roots have come together, so '
-      + 'reaching this number means having the discriminant first rather than being told it is '
-      + 'zero.',
-    given: '(m + sqrt(m^2 + 4*k))/2',
-    variables: REAL_KM,
-    // The quadratic formula on x² − mx − k = 0, whose roots are
-    // (m ± √(m² + 4k))/2. At m=2, k=−1 the root under the sign is 0, so both
-    // branches give (2 + 0)/2 = 1, and y = 1² = 1 — the line y = 2x − 1 passes
-    // through (1, 1) and touches there. Evidences "one point" where the pair
-    // above only evidences "not two".
-    reference: '1',
-    at: { m: '2', k: '-1' },
+    wordProblem: true,
+    prompt: 'The line y = 6x + k touches the curve y = x² at exactly one point. What is k?',
+    given: '0 - m^2/4',
+    at: { m: '6' },
+    variables: letters('m'),
+    reference: '-9',
+    debrief: 'x² − 6x − k = 0 needs 36 + 4k = 0, so k = −9. They touch where x = 3.',
   },
   {
     id: 'nonlinear-two-circles-x-1',
     knowledgePointId: 'two-conics-lose-both-squares-at-once',
     kind: 'evaluate',
-    prompt:
-      'Solve x² + y² = 25 and (x − 6)² + y² = 25. Neither equation names a letter, so there is '
-      + 'nothing to substitute — expand the second, subtract the first, and both squared terms '
-      + 'go at once. Solve the linear equation that is left and submit the x. Both intersection '
-      + 'points share it, which is why one linear equation is enough.',
+    wordProblem: true,
+    prompt: 'Two circles of radius 5 have centres at (0, 0) and (6, 0). What is x where they cross?',
     given: '(d^2 + r^2 - s^2)/(2*d)',
-    variables: REAL_DRS,
-    // The circles are x² + y² = r² and (x − d)² + y² = s². Expanding the
-    // second gives x² − 2dx + d² + y² = s², and subtracting the first leaves
-    // −2dx + d² = s² − r², so x = (d² + r² − s²)/(2d). At d=6, r=5, s=5 that
-    // is (36 + 25 − 25)/12 = 3. The line x = 3 is also the perpendicular
-    // bisector of the two centres here, the radii being equal.
-    reference: '3',
     at: { d: '6', r: '5', s: '5' },
+    variables: letters('drs'),
+    reference: '3',
+    debrief: 'Taking one equation from the other leaves −12x + 36 = 0, so x = 3.',
   },
   {
     id: 'nonlinear-two-circles-y-1',
     knowledgePointId: 'two-conics-lose-both-squares-at-once',
     kind: 'evaluate',
-    prompt:
-      'Put that x back into x² + y² = 25 and submit the POSITIVE y. There are two values and '
-      + 'both are intersection points — the thing being undone is a square, not a line, so one '
-      + 'x carries two partners here where the line-and-circle system gave each root exactly '
-      + 'one.',
+    wordProblem: true,
+    prompt: 'Two circles of radius 5 have centres at (0, 0) and (6, 0). What is y at the upper crossing point?',
     given: 'sqrt(r^2 - ((d^2 + r^2 - s^2)/(2*d))^2)',
-    variables: REAL_DRS,
-    // The x the task above produces, substituted into the first circle: at
-    // d=6, r=5, s=5 that is √(25 − 9) = 4, and −4 is equally a solution. The
-    // two points are (3, 4) and (3, −4); checking the first in the circle the
-    // coordinate did NOT come from, (3 − 6)² + 4² = 9 + 16 = 25.
-    reference: '4',
     at: { d: '6', r: '5', s: '5' },
+    variables: letters('drs'),
+    reference: '4',
+    debrief: 'x is 3, so 9 + y² = 25 and y² = 16. The upper point has y = 4.',
   },
-
-  // ── plane-geometry ──────────────────────────────────────────────────────
-  //
-  // Six `evaluate` tasks across three knowledge points, all settled by exact
-  // rational arithmetic, so this subject needs no worker — which matters here
-  // because the concept is a ROOT of the whole map and a worker outage would
-  // wall off a way in rather than a branch.
-  //
-  // EVERY ONE OF THEM IS A PROXY AND THE SET SAYS SO ONCE, HERE. The real ask
-  // in this concept is "find the missing angle and name the fact you used",
-  // and no verifiable kind can take the second half: a reason is not a value
-  // and not a form. So each task asks the arithmetic its fact licenses, and
-  // each prompt names the decision it is standing in for — the same move the
-  // rational-expressions tasks make for "state the excluded points".
-  //
-  // The cost is specific and worth writing down rather than discovering: a
-  // learner who subtracts from 180 where the figure called for 360 gets the
-  // arithmetic question right. Choosing between the two sums is the skill and
-  // it is unscorable here, which is why `straight-line-remainder-1` and
-  // `full-turn-remainder-1` are a PAIR — same shape, different total, so the
-  // two sit next to each other in practice and the choice is at least visible
-  // even though no ruling turns on it.
-  //
-  // They declare `real` rather than `integer`, unlike the arithmetic tasks
-  // they otherwise resemble. The whole-degree values are a convenience of the
-  // figures chosen; nothing in these facts is about whole numbers, and
-  // 180 − (180 − a) = a is a claim about every angle. Narrowing the
-  // declaration would narrow the claim.
+  {
+    id: 'nonlinear-two-circles-x-2',
+    knowledgePointId: 'two-conics-lose-both-squares-at-once',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'One circle has its centre at (0, 0) and radius 5. Another has its centre at (4, 0) and radius 3. What is x where they cross?',
+    given: '(d^2 + r^2 - s^2)/(2*d)',
+    at: { d: '4', r: '5', s: '3' },
+    variables: letters('drs'),
+    reference: '4',
+    debrief: 'x² + y² = 25 and x² − 8x + 16 + y² = 9. Take one from the other: 8x − 16 = 16, so x = 4. Different sizes do not cross halfway.',
+  },
   {
     id: 'straight-line-remainder-1',
     knowledgePointId: 'two-sums-every-angle-chase-uses',
     kind: 'evaluate',
-    prompt:
-      'Four rays leave a point on a straight line, all on the same side of it, cutting angles of '
-      + '42°, 55°, x° and 38° in a row. Evaluate 180 − a − b − c at a = 42, b = 55, c = 38 to get '
-      + 'x. The 180 is in the expression because the figure put it there — that the four angles '
-      + 'span a straight line and not a full turn is the decision this task cannot ask you for.',
+    wordProblem: true,
+    prompt: 'Three angles on a straight line are 42°, 55° and 38°, and there is one more. How many degrees is it?',
     given: '180 - a - b - c',
-    variables: REAL_ABC,
-    // 180 − 42 − 55 − 38 = 45, the x of the worked example.
-    reference: '45',
     at: { a: '42', b: '55', c: '38' },
+    variables: letters('abc'),
+    reference: '45',
+    debrief: '42 + 55 + 38 = 135, and 180 − 135 = 45.',
   },
   {
     id: 'full-turn-remainder-1',
     knowledgePointId: 'two-sums-every-angle-chase-uses',
     kind: 'evaluate',
-    prompt:
-      'Now the other total. Four rays leave a point and fill the whole turn around it; three of '
-      + 'the four angles are 90°, 73° and 115°. Evaluate 360 − a − b − c at a = 90, b = 73, '
-      + 'c = 115 to get the fourth. Read this one against the task before it: the arithmetic is '
-      + 'the same arithmetic, and the only thing that changed is which total the figure makes.',
+    wordProblem: true,
+    prompt: 'Four angles go all the way round a point. Three of them are 90°, 73° and 115°. How many degrees is the fourth?',
     given: '360 - a - b - c',
-    variables: REAL_ABC,
-    // 360 − 90 − 73 − 115 = 82. Taking 180 as the total instead gives −98,
-    // which is impossible rather than merely wrong — the sign is the signal
-    // that the wrong sum was chosen.
-    reference: '82',
     at: { a: '90', b: '73', c: '115' },
+    variables: letters('abc'),
+    reference: '82',
+    debrief: 'A full turn is 360°. 90 + 73 + 115 = 278, and 360 − 278 = 82.',
+  },
+  {
+    id: 'straight-line-remainder-2',
+    knowledgePointId: 'two-sums-every-angle-chase-uses',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'A pizza is cut from the middle into 8 equal slices. How many degrees is the angle of one slice?',
+    given: '360 / n',
+    at: { n: '8' },
+    variables: letters('n'),
+    reference: '45',
+    debrief: 'The slices fill a full turn, so 360 / 8 = 45.',
   },
   {
     id: 'adjacent-angle-on-a-line-1',
     knowledgePointId: 'vertical-angles-equal-by-subtracting-twice',
     kind: 'evaluate',
-    prompt:
-      'Two straight lines cross, and one of the four angles is 35°. Evaluate 180 − x at x = 35 to '
-      + 'get the angle beside it. This single subtraction is the only geometric fact the vertical '
-      + 'argument uses; the next task is what happens when you do it twice.',
+    wordProblem: true,
+    prompt: 'Two straight lines cross. One angle is 35°. How many degrees is the angle next to it?',
     given: '180 - x',
-    variables: REAL_X,
-    // 180 − 35 = 145, the b and d of the worked example.
-    reference: '145',
     at: { x: '35' },
+    variables: letters('x'),
+    reference: '145',
+    debrief: 'They make a straight line together, so 180 − 35 = 145.',
   },
   {
     id: 'vertical-pair-difference-1',
     knowledgePointId: 'vertical-angles-equal-by-subtracting-twice',
     kind: 'evaluate',
-    prompt:
-      'The angle facing the first one is 180 − (180 − x): beside it along one line, then beside '
-      + 'THAT along the other. Evaluate (180 − (180 − x)) − x at x = 118. A difference of 0 says '
-      + 'the facing angle came back to where it started — and note what one value does and does '
-      + 'not show: 118 is not the 35 of the worked example, which is the point, but two cases are '
-      + 'still two cases. What settles it is that the two subtractions undo each other for every x.',
-    given: '(180 - (180 - x)) - x',
-    variables: REAL_X,
-    // 180 − (180 − 118) = 180 − 62 = 118, and 118 − 118 = 0. Zero for every x,
-    // which is the theorem; this evaluates one instance of it.
-    reference: '0',
+    wordProblem: true,
+    prompt: 'Two straight roads cross. One angle is 118°. How many degrees is the angle opposite it?',
+    given: '180 - (180 - x)',
     at: { x: '118' },
+    variables: letters('x'),
+    reference: '118',
+    debrief: 'The angle beside it is 62°, and the one opposite is 180 − 62 = 118 again.',
+  },
+  {
+    id: 'adjacent-angle-on-a-line-2',
+    knowledgePointId: 'vertical-angles-equal-by-subtracting-twice',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'Two straight lines cross. Two opposite angles add up to 100°. How many degrees is each of the other two?',
+    given: '180 - a/2',
+    at: { a: '100' },
+    variables: letters('a'),
+    reference: '130',
+    debrief: 'Opposite angles are equal, so those two are 50° each. The ones beside them are 180 − 50 = 130.',
   },
   {
     id: 'co-interior-remainder-1',
     knowledgePointId: 'a-transversal-across-parallels-has-two-values',
     kind: 'evaluate',
-    prompt:
-      'A line crosses two parallel lines at P and Q. The angle at P opening into the strip '
-      + 'between them, on the right of the crossing line, is 118°. Evaluate 180 − x at x = 118 to '
-      + 'get the angle at Q opening into that same strip on that same side. The subtraction is '
-      + 'the part that can be checked; why it is a subtraction and not the 118° over again is the '
-      + 'slide argument, and that is the half no task here can score.',
+    wordProblem: true,
+    prompt: 'A straight line crosses two parallel lines. Between them, on one side, one angle is 118°. How many degrees is the other angle between them on the same side?',
     given: '180 - x',
-    variables: REAL_X,
-    // 180 − 118 = 62. Answering 118 is the error the worked example is built
-    // around: the slide lands that angle outside the strip, not inside it.
-    reference: '62',
     at: { x: '118' },
+    variables: letters('x'),
+    reference: '62',
+    debrief: 'The two add up to 180°, so 180 − 118 = 62.',
   },
   {
     id: 'eight-angles-two-values-1',
     knowledgePointId: 'a-transversal-across-parallels-has-two-values',
     kind: 'evaluate',
-    prompt:
-      'All eight angles in that figure are 118° or 62°, four of each, and they fill the four '
-      + 'straight angles the two crossings make — two at each crossing. Evaluate 4x + 4(180 − x) '
-      + 'at x = 118. That the x cancels is the content: the total is 4 × 180 whatever the crossing '
-      + 'line\'s slant, which is another way of saying the figure holds two numbers and no third.',
+    wordProblem: true,
+    prompt: 'A straight path crosses two parallel roads. It makes eight angles altogether. What do all eight add up to, in degrees?',
     given: '4*x + 4*(180 - x)',
-    variables: REAL_X,
-    // 4·118 + 4·62 = 472 + 248 = 720, which is 4 × 180 — the two crossings'
-    // four straight angles. Identically 720 for every x.
-    reference: '720',
     at: { x: '118' },
+    variables: letters('x'),
+    reference: '720',
+    debrief: 'There is a full turn of 360° at each crossing, and there are two crossings.',
   },
-
-  // ── plane-geometry: the triangle ─────────────────────────────────────────
-  //
-  // Six more `evaluate` tasks, across the three points of `triangle-basics`.
-  // Everything the block above says applies unchanged — all settled by exact
-  // rational arithmetic with no worker, all proxies for an ask whose second
-  // half is a reason, and all naming the decision they stand in for.
-  //
-  // ONE THING IS NEW AND IT IS THE INEQUALITY. "Do these three lengths make a
-  // triangle?" has a perfectly good task kind waiting for it: `counterexample`
-  // asks for an object that breaks a claim, and three lengths that fail to
-  // close is exactly such an object. It is rulable only when the claim is an
-  // identity, and this claim is an inequality, so the kind would be served and
-  // never scored — which the assembler is designed to refuse.
-  //
-  // So the test is asked as the subtraction whose SIGN decides it, and the
-  // prompt says so. That is better than it sounds and worse than it looks:
-  // the ruling is genuinely in the learner's answer rather than nowhere, since
-  // a + b − c carries the verdict in one number — but a learner who computes
-  // −1 and concludes "yes, a triangle" still scores the mark. Reading the sign
-  // is the skill and no task here can score it, the same shape of loss as
-  // choosing between 180 and 360 one block up.
+  {
+    id: 'co-interior-remainder-2',
+    knowledgePointId: 'a-transversal-across-parallels-has-two-values',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'A line crosses two parallel lines. One angle is 3 times as big as the one next to it. How many degrees is the smaller one?',
+    given: '180 / (n + 1)',
+    at: { n: '3' },
+    variables: letters('n'),
+    reference: '45',
+    debrief: 'Together they are 180°, which is 4 equal parts: 180 / 4 = 45. The bigger one is 135.',
+  },
   {
     id: 'third-angle-of-a-triangle-1',
     knowledgePointId: 'the-angle-sum-is-the-transversal-fact-again',
     kind: 'evaluate',
-    prompt:
-      'Two angles of a triangle are 47° and 68°. Evaluate 180 − a − b at a = 47, b = 68 to get '
-      + 'the third. The 180 is there because a line through one vertex parallel to the opposite '
-      + 'side puts all three angles along a straight line — that derivation is the content of '
-      + 'this point and this task takes it as given.',
+    wordProblem: true,
+    prompt: 'Two angles of a triangle are 47° and 68°. How many degrees is the third?',
     given: '180 - a - b',
-    variables: REAL_AB,
-    // 180 − 47 − 68 = 65, the third angle of the worked example.
-    reference: '65',
     at: { a: '47', b: '68' },
+    variables: letters('ab'),
+    reference: '65',
+    debrief: '47 + 68 = 115, and 180 − 115 = 65.',
   },
   {
     id: 'exterior-angle-is-the-other-two-1',
     knowledgePointId: 'the-angle-sum-is-the-transversal-fact-again',
     kind: 'evaluate',
-    prompt:
-      'The exterior angle at that third vertex is 180 minus the third angle — beside it along a '
-      + 'straight line. So it is 180 − (180 − a − b), and the claim is that this is just a + b. '
-      + 'Evaluate (180 − (180 − a − b)) − (a + b) at a = 47, b = 68. A difference of 0 says the '
-      + 'two subtractions cancelled; that they cancel for EVERY a and b is what makes the '
-      + 'exterior-angle fact a theorem rather than an arithmetic coincidence, and one pair of '
-      + 'values cannot show that.',
-    given: '(180 - (180 - a - b)) - (a + b)',
-    variables: REAL_AB,
-    // 180 − 47 − 68 = 65; 180 − 65 = 115; 115 − (47 + 68) = 115 − 115 = 0.
-    // Identically 0, which is the theorem; this evaluates one instance.
-    reference: '0',
-    at: { a: '47', b: '68' },
+    wordProblem: true,
+    prompt: 'Two angles of a triangle are 50° and 75°. One side is made longer at the third corner. How many degrees is the angle outside?',
+    given: 'a + b',
+    at: { a: '50', b: '75' },
+    variables: letters('ab'),
+    reference: '125',
+    debrief: 'It equals the two far angles: 50 + 75 = 125. Or the long way: the third angle is 55, and 180 − 55 = 125.',
+  },
+  {
+    id: 'third-angle-of-a-triangle-2',
+    knowledgePointId: 'the-angle-sum-is-the-transversal-fact-again',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'The angles of a triangle are in the ratio 2 : 3 : 4. How many degrees is the largest?',
+    given: '180 * c / (a + b + c)',
+    at: { a: '2', b: '3', c: '4' },
+    variables: letters('abc'),
+    reference: '80',
+    debrief: 'There are 9 equal parts in 180°, so each is 20°. The largest is 4 × 20 = 80.',
   },
   {
     id: 'longest-against-the-other-two-1',
     knowledgePointId: 'the-inequality-compares-two-routes',
     kind: 'evaluate',
-    prompt:
-      'Three lengths are 7, 10 and 18. Evaluate a + b − c at a = 7, b = 10, c = 18, where c is '
-      + 'the longest. This compares the way round through the third vertex against the way '
-      + 'straight along the longest side, so a positive answer is a triangle and a negative one '
-      + 'is a route shorter than the straight line, which no route can be. Picking out which of '
-      + 'the three is c, and reading what the sign then means, are the two halves this task '
-      + 'cannot ask you for.',
-    given: 'a + b - c',
-    variables: REAL_ABC,
-    // 7 + 10 − 18 = −1. Negative, so no triangle: the detour is a unit shorter
-    // than the direct route. The sign is the ruling and the magnitude is how
-    // far short the two shorter sides fall.
-    reference: '-1',
+    wordProblem: true,
+    prompt: 'You have sticks of 7 cm and 10 cm, end to end, and one of 18 cm. By how many centimetres do the two fail to reach across the 18 cm one?',
+    given: 'c - a - b',
     at: { a: '7', b: '10', c: '18' },
+    variables: letters('abc'),
+    reference: '1',
+    debrief: '7 + 10 = 17, and 18 − 17 = 1. So no triangle is possible.',
   },
   {
     id: 'the-window-for-a-third-length-1',
     knowledgePointId: 'the-inequality-compares-two-routes',
     kind: 'evaluate',
-    prompt:
-      'Keep two sides of 7 and 10 and let the third be x. The two conditions give x > 10 − 7 and '
-      + 'x < 10 + 7, so the third length lies strictly between b − a and b + a. Evaluate '
-      + '(b + a) − (b − a) at a = 7, b = 10 to get how wide that window is. That the b cancels is '
-      + 'the content: the window is twice the SHORTER side whatever the longer one is.',
-    given: '(b + a) - (b - a)',
-    variables: REAL_AB,
-    // (10 + 7) − (10 − 7) = 17 − 3 = 14, which is 2 × 7. Identically 2a, so
-    // the width depends on the shorter side alone.
-    reference: '14',
+    wordProblem: true,
+    prompt: 'Two sides of a triangle are 7 cm and 10 cm. The third is a whole number of centimetres. What is the longest it can be?',
+    given: 'a + b - 1',
     at: { a: '7', b: '10' },
+    variables: letters('ab'),
+    reference: '16',
+    debrief: 'It must be less than 17. At exactly 17 the triangle would be flat.',
+  },
+  {
+    id: 'longest-against-the-other-two-2',
+    knowledgePointId: 'the-inequality-compares-two-routes',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'Two sides of a triangle are 7 cm and 10 cm. The third is a whole number of centimetres. How many different lengths are possible?',
+    given: '(a + b - 1) - (b - a)',
+    at: { a: '7', b: '10' },
+    variables: letters('ab'),
+    reference: '13',
+    debrief: 'From 4 up to 16. That is 16 − 3 = 13 lengths.',
   },
   {
     id: 'share-what-the-given-angle-leaves-1',
     knowledgePointId: 'at-most-one-angle-is-not-acute',
     kind: 'evaluate',
-    prompt:
-      'A triangle has one angle of 110° and the other two are equal. Evaluate (180 − x)/2 at '
-      + 'x = 110 to get each of them. The division by 2 is in the expression because the two '
-      + 'angles were said to be equal; deciding that the 110 has to come out of the total BEFORE '
-      + 'anything is shared is the step this task cannot ask you for.',
+    wordProblem: true,
+    prompt: 'A triangle has an angle of 110°, and the other two are equal. How many degrees is each of them?',
     given: '(180 - x)/2',
-    variables: REAL_X,
-    // (180 − 110)/2 = 70/2 = 35, and 110 + 35 + 35 = 180.
-    reference: '35',
     at: { x: '110' },
+    variables: letters('x'),
+    reference: '35',
+    debrief: '180 − 110 = 70, shared by two: 35.',
   },
   {
     id: 'two-obtuse-angles-overrun-the-total-1',
     knowledgePointId: 'at-most-one-angle-is-not-acute',
     kind: 'evaluate',
-    prompt:
-      'Now suppose a triangle had TWO angles of 110°. Evaluate 180 − a − b at a = 110, b = 110 '
-      + 'to see what the third angle would have to be. Read the answer against '
-      + 'third-angle-of-a-triangle-1: the arithmetic is identical and only the inputs moved, '
-      + 'which is what makes the impossibility arithmetic rather than a matter of drawing it and '
-      + 'seeing that it will not fit.',
-    given: '180 - a - b',
-    variables: REAL_AB,
-    // 180 − 110 − 110 = −40. A negative third angle is impossible rather than
-    // merely wrong, and 90 + 90 = 180 gives exactly 0 — also impossible, which
-    // is why the rule is "at most one of 90° OR MORE" and not "at most one
-    // strictly over 90°".
-    reference: '-40',
-    at: { a: '110', b: '110' },
+    wordProblem: true,
+    prompt: 'A right-angled triangle has an angle of 28°. How many degrees is the third angle?',
+    given: '90 - a',
+    at: { a: '28' },
+    variables: letters('a'),
+    reference: '62',
+    debrief: 'The right angle uses 90°, so the other two share 90°: 90 − 28 = 62.',
   },
-
-  // ── plane-geometry: congruence ───────────────────────────────────────────
-  //
-  // Six more `evaluate` tasks, across the three points of `congruence`.
-  // Everything the two blocks above say applies unchanged — exact rational
-  // arithmetic, no worker, every one a proxy that names the decision it stands
-  // in for.
-  //
-  // THE PROXY IS WIDER HERE THAN ANYWHERE ELSE IN THE SUBJECT, and that is
-  // the honest thing to write down rather than discover. In the angle concepts
-  // the unscorable half was a REASON. Here it is a CORRESPONDENCE: the object
-  // the first point is really about is a pairing of vertices, which is not a
-  // value and not a `NamedForm`, so no verifiable kind can carry it. So these
-  // tasks ask the arithmetic a correspondence licenses ONCE IT HAS BEEN READ,
-  // and the reading is unscored — a learner who pairs the vertices wrongly and
-  // then subtracts correctly still takes the mark. Naming the criterion is
-  // unscorable for the same reason: SSS, SAS and ASA are not values either.
-  //
-  // What that leaves scorable is worth stating, because it is not nothing: the
-  // angle-sum arithmetic is exactly the mechanical step the concept adds, and
-  // `aas-completes-to-asa-1` puts it to real work — it checks that an angle
-  // computed in ONE triangle equals an angle given in the OTHER, which is the
-  // whole of why AAS is not a fourth criterion.
-  //
-  // Two of these six deliberately echo expressions from the blocks above.
-  // `isosceles-base-angles-1` is `(180 − x)/2`, the same expression as
-  // `share-what-the-given-angle-leaves-1`, and the repetition IS the content:
-  // there the halving was licensed by being TOLD the other two angles were
-  // equal, and here it is licensed by the base-angle theorem, derived from a
-  // triangle matched with itself. Same arithmetic, one of them earned. The
-  // prompts say so and cross-reference each other, because a learner meeting
-  // the second one has every right to ask what is new.
+  {
+    id: 'share-what-the-given-angle-leaves-2',
+    knowledgePointId: 'at-most-one-angle-is-not-acute',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'An obtuse triangle has whole-number angles. What is the largest its widest angle can be, in degrees?',
+    given: '180 - a - b',
+    at: { a: '1', b: '1' },
+    variables: letters('ab'),
+    reference: '178',
+    debrief: 'The other two must each be at least 1°, so 180 − 2 = 178.',
+  },
   {
     id: 'third-angle-then-carried-across-1',
     knowledgePointId: 'a-congruence-names-a-correspondence',
     kind: 'evaluate',
-    prompt:
-      'Triangle ABC is congruent to triangle DEF. In ABC the angle at A is 24° and the angle at '
-      + 'B is 115°. Evaluate 180 − a − b at a = 24, b = 115 to get the angle at C, which the '
-      + 'correspondence then makes equal to the angle at F. Note which half of that this task '
-      + 'scores: the subtraction, not the pairing. That F is the letter matching C — rather than '
-      + 'D or E — is read off the letter order, and no answer you type here can show you read it '
-      + 'correctly.',
+    wordProblem: true,
+    prompt: 'Triangle ABC is congruent to triangle DEF. A is 24° and B is 115°. How many degrees is the angle at F?',
     given: '180 - a - b',
-    variables: REAL_AB,
-    // 180 − 24 − 115 = 41, the angle at C and so the angle at F.
-    reference: '41',
     at: { a: '24', b: '115' },
+    variables: letters('ab'),
+    reference: '41',
+    debrief: 'F goes with C, and C = 180 − 24 − 115 = 41.',
   },
   {
     id: 'the-reordered-claim-is-false-1',
     knowledgePointId: 'a-congruence-names-a-correspondence',
     kind: 'evaluate',
-    prompt:
-      'Same two triangles, where the angle at A is 24° and the angle at E is 115°. Writing "ABC '
-      + 'is congruent to EDF" instead pairs A with E, so it demands those two angles be equal. '
-      + 'Evaluate a − b at a = 115, b = 24 to test that demand. A difference of 0 would mean the '
-      + 'reordering changed nothing; anything else means it made a different claim, and a false '
-      + 'one, about the very same pair of triangles.',
-    given: 'a - b',
-    variables: REAL_AB,
-    // 115 − 24 = 91. Non-zero, so the reordered statement is false — about two
-    // triangles that genuinely are congruent under the original order.
-    reference: '91',
-    at: { a: '115', b: '24' },
+    wordProblem: true,
+    prompt: 'Triangle ABC is congruent to triangle PQR. AB = 7, BC = 9 and CA = 12. How long is RP?',
+    given: 'a',
+    at: { a: '12' },
+    variables: letters('a'),
+    reference: '12',
+    debrief: 'R goes with C and P goes with A, so RP goes with CA, which is 12.',
+  },
+  {
+    id: 'third-angle-then-carried-across-2',
+    knowledgePointId: 'a-congruence-names-a-correspondence',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'Triangle ABC is congruent to triangle DEF. AB = 5, EF = 6, and the distance round ABC is 18. How long is FD?',
+    given: 'p - a - b',
+    at: { p: '18', a: '5', b: '6' },
+    variables: letters('pab'),
+    reference: '7',
+    debrief: 'EF goes with BC, so BC = 6. Then CA = 18 − 5 − 6 = 7, and FD goes with CA.',
   },
   {
     id: 'aas-completes-to-asa-1',
     knowledgePointId: 'three-of-the-six-and-aas-is-asa-again',
     kind: 'evaluate',
-    prompt:
-      'In triangle PQR the angles at P and Q are 73° and 44°. In triangle XYZ the angles at X '
-      + 'and Z are 73° and 63°, so the angle at Y is 180 − 73 − 63. The claim is that this '
-      + 'recovers the 44° that PQR was given, which is what turns a side and two angles into ASA. '
-      + 'Evaluate (180 − a − c) − b at a = 73, c = 63, b = 44. A difference of 0 says the '
-      + 'computed angle and the given one are the same angle, so the two triangles hold the same '
-      + 'ASA data and AAS was never a fourth criterion.',
-    given: '(180 - a - c) - b',
-    variables: REAL_ABC,
-    // 180 − 73 − 63 = 44, and 44 − 44 = 0. The AAS data for XYZ completes to
-    // exactly the ASA data PQR was handed.
-    reference: '0',
-    at: { a: '73', c: '63', b: '44' },
+    wordProblem: true,
+    prompt: 'A triangle has angles of 73° and 63°. How many degrees is the third?',
+    given: '180 - a - c',
+    at: { a: '73', c: '63' },
+    variables: letters('ac'),
+    reference: '44',
+    debrief: '180 − 73 − 63 = 44. So two angles really tell you all three.',
   },
   {
     id: 'the-third-angle-was-never-free-1',
     knowledgePointId: 'three-of-the-six-and-aas-is-asa-again',
     kind: 'evaluate',
-    prompt:
-      'Both triangles turn out to have the angles 73°, 44° and 63°. Evaluate (a + b + c) − 180 '
-      + 'at a = 73, b = 44, c = 63. A difference of 0 is the angle sum, and here it is making a '
-      + 'point about criteria rather than about this triangle: the third angle is forced by the '
-      + 'other two, so three angles are really only two independent numbers — and neither of '
-      + 'them is a length. That is why AAA cannot be a criterion however much angle data it '
-      + 'carries.',
-    given: '(a + b + c) - 180',
-    variables: REAL_ABC,
-    // 73 + 44 + 63 = 180, so 0. Identically 0 for any triangle's angles, which
-    // is the dependence that makes AAA offer two numbers rather than three.
-    reference: '0',
-    at: { a: '73', b: '44', c: '63' },
+    wordProblem: true,
+    prompt: 'Two triangles both have angles of 73°, 44° and 63°. In the first, the side opposite the 73° is 10 cm. In the second it is 25 cm. How many times bigger is the second triangle?',
+    given: 'b / a',
+    at: { a: '10', b: '25' },
+    variables: letters('ab'),
+    reference: '5/2',
+    debrief: '25 / 10 = 5/2. The same angles do not make the same size.',
+  },
+  {
+    id: 'aas-completes-to-asa-2',
+    knowledgePointId: 'three-of-the-six-and-aas-is-asa-again',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'A triangle is fixed by three well-chosen facts out of its six: three sides and three angles. If you know only the angles, how many lengths do you still need before the triangle is fixed?',
+    given: 'a',
+    at: { a: '1' },
+    variables: letters('a'),
+    reference: '1',
+    debrief: 'One length sets the size, and the angles set the shape.',
   },
   {
     id: 'isosceles-base-angles-1',
     knowledgePointId: 'base-angles-by-matching-a-triangle-with-itself',
     kind: 'evaluate',
-    prompt:
-      'In triangle ABC, AB = AC and the angle at A is 28°. Evaluate (180 − x)/2 at x = 28 to get '
-      + 'each of the base angles. Read this against share-what-the-given-angle-leaves-1, which is '
-      + 'the identical expression: there you were TOLD the other two angles were equal, and here '
-      + 'you were told only that two SIDES are equal. What licenses the division by 2 is the '
-      + 'base-angle theorem — matching ABC with ACB and applying SAS — and that derivation is '
-      + 'the half this task cannot score.',
+    wordProblem: true,
+    prompt: 'A triangle has two equal sides, and the angle between them is 28°. How many degrees is each of the other two?',
     given: '(180 - x)/2',
-    variables: REAL_X,
-    // (180 − 28)/2 = 152/2 = 76, and 28 + 76 + 76 = 180. The equality of the
-    // two base angles is derived here rather than given, which is the whole
-    // difference from the triangle task of the same shape.
-    reference: '76',
     at: { x: '28' },
+    variables: letters('x'),
+    reference: '76',
+    debrief: '180 − 28 = 152, shared equally: 76.',
   },
   {
     id: 'the-equilateral-fixed-point-1',
     knowledgePointId: 'base-angles-by-matching-a-triangle-with-itself',
     kind: 'evaluate',
-    prompt:
-      'Apply the base-angle theorem to a SECOND pair of equal sides and all three angles come '
-      + 'out equal, so an equilateral triangle has a definite angle rather than merely three '
-      + 'matching ones. Evaluate (180 − x)/2 at x = 60. Getting 60 back is the content: 60° is '
-      + 'the one apex angle that equals its own base angles, so it is the only value all three '
-      + 'can take at once.',
-    given: '(180 - x)/2',
-    variables: REAL_X,
-    // (180 − 60)/2 = 120/2 = 60. The fixed point of x ↦ (180 − x)/2, which is
-    // the equilateral case: 3x = 180 and x = 60 are the same statement.
+    wordProblem: true,
+    prompt: 'All three sides of a triangle are equal. How many degrees is each angle?',
+    given: '180 / n',
+    at: { n: '3' },
+    variables: letters('n'),
     reference: '60',
-    at: { x: '60' },
+    debrief: 'Each pair of sides gives a pair of equal angles, so all three are equal: 180 / 3 = 60.',
   },
-
-  // The similarity tasks pay the same unscorable-half price a fourth time, and
-  // the shape of the debt is worth separating from the three above because it
-  // is not the same one. In the angle concepts the unscorable half was a
-  // REASON; in congruence it was a CORRESPONDENCE. Here it is both at once, and
-  // one more besides: what the first point teaches is which three of the six
-  // claims a similarity weakens, and "the angles stayed equal and the sides
-  // became proportional" is a statement about a claim rather than a value, so
-  // no verifiable kind carries it. A learner who believes EF = 9 and then
-  // multiplies correctly takes the mark on the task below. That is named in the
-  // prompt, as it is in every other block that makes this trade.
-  //
-  // What IS scorable here is better than it was for congruence, and the second
-  // task is why. A reversed letter order produces a FALSE PROPORTION, and a
-  // false proportion is two numbers that fail to be equal — which is a value,
-  // and is rulable. So `the-reversed-order-is-false-1` scores the very thing
-  // the congruence concept could only assert: it is the arithmetic refutation
-  // of a misread correspondence, not a proxy for one.
-  //
-  // Two of these six deliberately echo tasks from the block above, and in both
-  // cases the repetition is the content. `aa-completes-both-triples-1` is the
-  // same expression as `aas-completes-to-asa-1` and `the-third-angle-was-never-
-  // free-1` is cited by `two-angles-are-all-there-ever-were-1`: the angle sum
-  // forcing the third angle is one fact that lands in opposite places, killing
-  // AAA as a congruence criterion and collapsing AAA into AA for similarity.
-  // Asking it twice is how the two verdicts get attached to one piece of
-  // arithmetic. The prompts say so and cross-reference by id.
+  {
+    id: 'isosceles-base-angles-2',
+    knowledgePointId: 'base-angles-by-matching-a-triangle-with-itself',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'A triangle has two equal sides. One of the two equal angles is 40°. How many degrees is the angle between the equal sides?',
+    given: '180 - 2*b',
+    at: { b: '40' },
+    variables: letters('b'),
+    reference: '100',
+    debrief: 'Both equal angles are 40°, so 180 − 80 = 100.',
+  },
   {
     id: 'the-scale-factor-carried-across-1',
     knowledgePointId: 'a-similarity-loosens-three-of-the-six',
     kind: 'evaluate',
-    prompt:
-      'Triangle ABC is similar to triangle DEF. In ABC, AB = 6 and BC = 9; in DEF, DE = 10. The '
-      + 'matched pair AB and DE fixes the scale factor, and every other matched pair shares it. '
-      + 'Evaluate c * a / b at a = 10, b = 6, c = 9 to get EF. Note which half of this task '
-      + 'scores: the multiplication, not the reading. That EF is the side matching BC — rather '
-      + 'than DE or FD — comes off the letter order, and so does the fact that EF is 5/3 of BC '
-      + 'rather than equal to it. Neither is anything your answer here can show you got right.',
+    wordProblem: true,
+    prompt: 'Triangles ABC and DEF are similar. AB = 6, BC = 9 and DE = 10. How long is EF?',
     given: 'c * a / b',
-    variables: REAL_ABC,
-    // 9 × 10/6 = 9 × 5/3 = 15, the side EF. The congruence habit answers 9,
-    // which is the error the knowledge point is built to refuse.
-    reference: '15',
     at: { a: '10', b: '6', c: '9' },
+    variables: letters('abc'),
+    reference: '15',
+    debrief: 'The scale factor is 10/6 = 5/3, and 9 × 5/3 = 15.',
   },
   {
     id: 'the-reversed-order-is-false-1',
     knowledgePointId: 'a-similarity-loosens-three-of-the-six',
     kind: 'evaluate',
-    prompt:
-      'Same two triangles, now with all four lengths known: AB = 6 and BC = 9, DE = 10 and '
-      + 'EF = 15. FED names the same triangle as DEF, so not one length changes — but "ABC is '
-      + 'similar to FED" matches AB with FE and BC with ED instead, and so demands that 6/15 and '
-      + '9/10 be the same number. Evaluate a/b - c/x at a = 6, b = 15, c = 9, x = 10 to test that '
-      + 'demand. A difference of 0 would mean the reversal changed nothing; anything else means '
-      + 'it made a different claim, and a false one, about an unchanged pair of triangles.',
-    given: 'a/b - c/x',
-    variables: REAL_ABC_X,
-    // 6/15 − 9/10 = 2/5 − 9/10 = 4/10 − 9/10 = −1/2. Non-zero, so the reversed
-    // statement is false about two triangles that genuinely are similar.
-    reference: '-1/2',
-    at: { a: '6', b: '15', c: '9', x: '10' },
+    wordProblem: true,
+    prompt: 'A map is drawn to scale. 3 cm on the map is 12 km. How many kilometres is 7 cm?',
+    given: 'c * b / a',
+    at: { a: '3', b: '12', c: '7' },
+    variables: letters('abc'),
+    reference: '28',
+    debrief: 'Each centimetre is 4 km, so 7 cm is 28 km.',
+  },
+  {
+    id: 'the-scale-factor-carried-across-2',
+    knowledgePointId: 'a-similarity-loosens-three-of-the-six',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'A triangle has sides 4, 5 and 7. A similar one has a shortest side of 6. What is the distance round the bigger one?',
+    given: '(a + b + c) * d / a',
+    at: { a: '4', b: '5', c: '7', d: '6' },
+    variables: letters('abcd'),
+    reference: '24',
+    debrief: 'The scale factor is 6/4 = 3/2. The distance round is 16, and 16 × 3/2 = 24. The whole outline scales in the same way.',
   },
   {
     id: 'aa-completes-both-triples-1',
     knowledgePointId: 'two-angles-settle-it-and-no-length-is-needed',
     kind: 'evaluate',
-    prompt:
-      'In triangle ABC the angles at A and B are 52° and 85°. In triangle DEF the angles at D and '
-      + 'F are 52° and 43°, so the angle at E is 180 − 52 − 43. The claim is that this recovers '
-      + 'the 85° that ABC was given, which is what makes the two triangles similar by AA. '
-      + 'Evaluate (180 - a - c) - b at a = 52, c = 43, b = 85. A difference of 0 says the computed '
-      + 'angle and the given one are the same angle, so the two triangles have the same three '
-      + 'angles and the correspondence is forced. This is the identical expression to '
-      + 'aas-completes-to-asa-1 in the congruence concept — the same completion of an angle '
-      + 'triple, reused here to settle a similarity rather than a congruence.',
-    given: '(180 - a - c) - b',
-    variables: REAL_ABC,
-    // 180 − 52 − 43 = 85, and 85 − 85 = 0. DEF's third angle is exactly the one
-    // ABC was handed, so both triangles carry 52°, 85° and 43°.
-    reference: '0',
-    at: { a: '52', c: '43', b: '85' },
+    wordProblem: true,
+    prompt: 'A triangle has angles of 52° and 43°. How many degrees is the third?',
+    given: '180 - a - c',
+    at: { a: '52', c: '43' },
+    variables: letters('ac'),
+    reference: '85',
+    debrief: '180 − 52 − 43 = 85. So it has the same angles as a triangle with 52° and 85°.',
   },
   {
     id: 'two-angles-are-all-there-ever-were-1',
     knowledgePointId: 'two-angles-settle-it-and-no-length-is-needed',
     kind: 'evaluate',
-    prompt:
-      'Evaluate 180 - a - b at a = 52, b = 85 to get the third angle of ABC. The value is not the '
-      + 'point — that it was computable at all is. Naming a third angle adds no information to '
-      + 'two, which is why AA and AAA are one criterion and nobody writes AAA for similarity. '
-      + 'Read this against the-third-angle-was-never-free-1, which asserts the same dependence as '
-      + 'a difference of zero: there it is the reason AAA cannot be a CONGRUENCE criterion, since '
-      + 'three angles are two independent numbers and neither is a length. One fact, two opposite '
-      + 'verdicts, and the difference is only whether size was being asked for.',
-    given: '180 - a - b',
-    variables: REAL_AB,
-    // 180 − 52 − 85 = 43, the angle at C. Also the expression of
-    // third-angle-then-carried-across-1 at different inputs: that task carries a
-    // computed angle across a congruence, this one shows it was never free.
-    reference: '43',
-    at: { a: '52', b: '85' },
+    wordProblem: true,
+    prompt: 'Two right-angled triangles are similar. One has an angle of 35°. How many degrees is the largest of the other angles that are not the right angle?',
+    given: '90 - a',
+    at: { a: '35' },
+    variables: letters('a'),
+    reference: '55',
+    debrief: 'The two angles that are not the right angle add up to 90°, so the other one is 55°.',
+  },
+  {
+    id: 'aa-completes-both-triples-2',
+    knowledgePointId: 'two-angles-settle-it-and-no-length-is-needed',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'A line is drawn across a triangle, parallel to its base. It cuts off a small triangle at the top, half as tall as the whole. The base is 14 cm. How many centimetres long is the line?',
+    given: 'b / 2',
+    at: { b: '14' },
+    variables: letters('b'),
+    reference: '7',
+    debrief: 'Parallel lines make equal angles, so the small triangle is similar to the whole one, at half the size.',
   },
   {
     id: 'the-down-ratio-is-one-number-1',
     knowledgePointId: 'the-same-proportion-read-across-or-down',
     kind: 'evaluate',
-    prompt:
-      'Triangle ABC is similar to triangle DEF, with AB = 8, BC = 14, DE = 20 and so EF = 35. '
-      + 'Rearranging AB/DE = BC/EF gives AB/BC = DE/EF, a ratio taken inside each triangle rather '
-      + 'than between them. Evaluate a/b - c/x at a = 8, b = 14, c = 20, x = 35 to compare the '
-      + 'two. A difference of 0 says both triangles give the same number — and note that number '
-      + 'is 4/7, not the scale factor 5/2: these are two different ratios measuring two different '
-      + 'things, which is the confusion this point exists to separate.',
-    given: 'a/b - c/x',
-    variables: REAL_ABC_X,
-    // 8/14 − 20/35 = 4/7 − 4/7 = 0. Guaranteed by the rearrangement before
-    // either side is computed, which is why the equality is the content and the
-    // arithmetic is only the instance.
-    reference: '0',
-    at: { a: '8', b: '14', c: '20', x: '35' },
+    wordProblem: true,
+    prompt: 'Triangles ABC and DEF are similar. AB = 8, BC = 14 and DE = 20. How long is EF?',
+    given: 'b * c / a',
+    at: { a: '8', b: '14', c: '20' },
+    variables: letters('abc'),
+    reference: '35',
+    debrief: 'BC is 14/8 = 7/4 of AB, so EF is 7/4 of 20, which is 35.',
   },
   {
     id: 'the-down-ratio-survives-scaling-1',
     knowledgePointId: 'the-same-proportion-read-across-or-down',
     kind: 'evaluate',
-    prompt:
-      'Scale DEF again, by a factor of 3: its sides DE = 20 and EF = 35 become 60 and 105. '
-      + 'Evaluate (a*x)/(b*x) at a = 20, b = 35, x = 3. Getting 4/7 back — the same value the '
-      + 'unscaled triangle gave — is the content: the factor cancels top and bottom, so a ratio '
-      + 'of two sides of one figure cannot see how big the figure is. The scale factor has no such '
-      + 'protection; it would have gone from 5/2 to 15/2. That is why a ratio of two sides is a '
-      + 'function of the angles alone, and so why it can be tabulated against an angle at all.',
+    wordProblem: true,
+    prompt: 'In a triangle, one side is 20 and another is 35. You make the triangle 3 times as big. What is the first side divided by the second now? Give a fraction.',
     given: '(a*x)/(b*x)',
-    variables: REAL_ABX,
-    // (20 × 3)/(35 × 3) = 60/105 = 4/7, which is 20/35 unchanged. The x cancels
-    // for every non-zero x, so this is the invariance rather than one instance
-    // of it.
-    reference: '4/7',
     at: { a: '20', b: '35', x: '3' },
+    variables: letters('abx'),
+    reference: '4/7',
+    debrief: '60/105 = 4/7, the same as 20/35. Scaling changes the lengths, and not how they compare.',
   },
-
-  // ── pythagoras ──────────────────────────────────────────────────────────
-  //
-  // Six tasks, and the first in this subject that is not an `evaluate`.
-  //
-  // THE PROXY PROBLEM IS MILDER HERE THAN ANYWHERE ELSE IN THE SUBJECT, which
-  // is worth saying after four blocks of apologia above. The four concepts
-  // before this one are about correspondences and criteria, and neither is a
-  // value, so their tasks all score arithmetic standing in for a reading. This
-  // concept's content is a relation between three numbers, so most of it IS a
-  // value and most of these tasks score the thing itself.
-  //
-  // What is still unscored is the slot assignment, and it is unscored in the
-  // same way and for the same reason: which of three lengths is the hypotenuse
-  // is a decision, not a value, and a learner who assigns it wrongly and then
-  // computes correctly takes the mark. The first pair is built to make that
-  // decision as visible as a task can — same two inputs, two different
-  // expressions, two answers — but the choosing is still the learner's and the
-  // ruling cannot see it. Named in both prompts, as everywhere else here.
-  //
-  // THE SURD TASK IS THE ONE REAL GAIN, and it was checked before the material
-  // was written rather than hoped for. `transform_to_form` with `surd_reduced`
-  // rules locally — `asSurd` in numerals.ts normalises both sides, so no CAS is
-  // consulted — which keeps this subject's no-worker contract intact while
-  // asking the second point's actual question. An `evaluate` could not have
-  // asked it at all: `exactValue` returns null on √180, correctly, since there
-  // is no exact rational to return.
+  {
+    id: 'the-down-ratio-is-one-number-2',
+    knowledgePointId: 'the-same-proportion-read-across-or-down',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'A 1.5 m child has a shadow of 2 m. A building has a shadow of 30 m at the same time. How many metres tall is the building?',
+    given: 'h * s / t',
+    at: { h: '3/2', s: '30', t: '2' },
+    variables: letters('hst'),
+    reference: '22.5',
+    debrief: 'The child is 3/4 of the shadow, and 30 × 3/4 = 22.5.',
+  },
   {
     id: 'the-leg-is-a-subtraction-1',
     knowledgePointId: 'the-hypotenuse-is-not-one-of-three-equals',
     kind: 'evaluate',
-    prompt:
-      'A right triangle has a hypotenuse of 25 and one leg of 7. Because the hypotenuse is the '
-      + 'side that is KNOWN here, the relation is used in its subtracting direction: the missing '
-      + 'leg is √(25² − 7²). Evaluate sqrt(b^2 - a^2) at a = 7, b = 25. Note which half of this '
-      + 'task scores — the arithmetic, not the decision. That 25 goes in the b slot rather than '
-      + 'the a slot is the whole content of the knowledge point, and it was handed to you in this '
-      + 'prompt rather than left for you to get right. Compare your answer with '
-      + 'the-same-two-numbers-the-other-way-1, which gives these two numbers the other roles.',
+    wordProblem: true,
+    prompt: 'A right-angled triangle has a longest side of 25 and another side of 7. How long is the third side?',
     given: 'sqrt(b^2 - a^2)',
-    variables: REAL_AB,
-    // 25² − 7² = 625 − 49 = 576, and √576 = 24 exactly, so 7, 24, 25. A perfect
-    // square on purpose: this task is about the direction of the rearrangement,
-    // and an irrational answer would have moved the difficulty to the root.
-    reference: '24',
     at: { a: '7', b: '25' },
+    variables: letters('ab'),
+    reference: '24',
+    debrief: '625 − 49 = 576, and √576 = 24. You subtract, because 25 is the longest side.',
   },
   {
     id: 'the-same-two-numbers-the-other-way-1',
     knowledgePointId: 'the-hypotenuse-is-not-one-of-three-equals',
     kind: 'evaluate',
-    prompt:
-      'Same two numbers, 7 and 25, but now both of them are LEGS of a right triangle and the '
-      + 'hypotenuse is what is missing. So the relation is used in its adding direction instead. '
-      + 'Evaluate a^2 + b^2 at a = 7, b = 25 to get the square of that hypotenuse. Read the answer '
-      + 'against the 576 that the-leg-is-a-subtraction-1 produced from the same two inputs: the '
-      + 'gap between them is what one decision about which length is the hypotenuse is worth, and '
-      + 'it is larger than the smaller of the two sides. This task stops at the square — taking '
-      + 'the root is the next point, and this root is irrational.',
+    wordProblem: true,
+    prompt: 'The two shorter sides of a right-angled triangle are 7 and 25. What is the square of the longest side?',
     given: 'a^2 + b^2',
-    variables: REAL_AB,
-    // 49 + 625 = 674, against 576 from the task above. 674 − 576 = 98 = 2 × 7².
-    // The root is √674 = √(2 × 337) with 337 prime, so it does not reduce —
-    // which is why this task asks for the square and the next point takes roots.
-    reference: '674',
     at: { a: '7', b: '25' },
+    variables: letters('ab'),
+    reference: '674',
+    debrief: '49 + 625 = 674. The same two numbers as before, but now 25 is not the longest side, so you add.',
+  },
+  {
+    id: 'the-leg-is-a-subtraction-2',
+    knowledgePointId: 'the-hypotenuse-is-not-one-of-three-equals',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'You walk 6 km east and then 8 km north. How many kilometres are you from where you started, in a straight line?',
+    given: 'sqrt(a^2 + b^2)',
+    at: { a: '6', b: '8' },
+    variables: letters('ab'),
+    reference: '10',
+    debrief: '36 + 64 = 100, and √100 = 10. The walk was 14 km, and the straight line is shorter.',
   },
   {
     id: 'reduce-the-hypotenuse-surd-1',
     knowledgePointId: 'a-length-is-the-positive-root-and-usually-a-surd',
     kind: 'transform_to_form',
-    prompt:
-      'A right triangle has legs 6 and 12, so the square of its hypotenuse is 36 + 144 = 180 and '
-      + 'the hypotenuse itself is √180. Give that length exactly, with nothing left under the '
-      + 'radical that need not be there — a whole number times a smaller root. A decimal is a '
-      + 'rounding of this length rather than the length.',
+    prompt: 'A right-angled triangle has shorter sides of 6 and 12, so the square of the longest side is 180. Give the longest side exactly, as a whole number times a smaller root, such as 3*sqrt(2).',
     given: 'sqrt(180)',
     form: 'surd_reduced',
     variables: [],
-    // 180 = 36 × 5 with 36 = 6², so 6√5, and 5 is square-free so nothing further
-    // comes out. Ruled by `asSurd`'s normal form with no worker: correct for
-    // 6*sqrt(5), incorrect for an unreduced sqrt(180), naming the square 36.
-    //
-    // Different numbers from `simplify-a-surd-1` in roots-and-irrationals
-    // (1008 = 12√7) and from that concept's worked example (720 = 12√5), so
-    // this is not a recall of either — and here the radicand was PRODUCED by
-    // Pythagoras rather than handed over.
     reference: '6*sqrt(5)',
+    debrief: '180 = 36 × 5, so √180 = 6√5. A decimal such as 13.4 is close, but it is not exact.',
   },
   {
     id: 'the-rational-hypotenuse-is-the-exception-1',
     knowledgePointId: 'a-length-is-the-positive-root-and-usually-a-surd',
     kind: 'evaluate',
-    prompt:
-      'Change one leg: a right triangle with legs 9 and 12. Evaluate sqrt(a^2 + b^2) at a = 9, '
-      + 'b = 12. The answer is a whole number, and that is the rare case rather than the normal '
-      + 'one — it happens only when the two squares add to a square, which is what makes these '
-      + 'three lengths a Pythagorean triple. Read it against reduce-the-hypotenuse-surd-1, where '
-      + 'legs 6 and 12 gave 6√5: the same operation on a comparable pair of legs, and only one of '
-      + 'the two answers can be written without a radical.',
+    wordProblem: true,
+    prompt: 'The two shorter sides of a right-angled triangle are 9 and 12. How long is the longest side?',
     given: 'sqrt(a^2 + b^2)',
-    variables: REAL_AB,
-    // 81 + 144 = 225 = 15², so exactly 15 and the triangle is 9, 12, 15 — the
-    // 3-4-5 triple scaled by three. Rational on purpose, as the counterpart to
-    // the surd task above; `exactValue` settles it with no worker.
-    reference: '15',
     at: { a: '9', b: '12' },
+    variables: letters('ab'),
+    reference: '15',
+    debrief: '81 + 144 = 225, and √225 = 15. It is 3, 4, 5 made three times as big.',
+  },
+  {
+    id: 'reduce-the-hypotenuse-surd-2',
+    knowledgePointId: 'a-length-is-the-positive-root-and-usually-a-surd',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'A square has sides of 5 cm. Its diagonal is √n cm. What is n?',
+    given: '2*a^2',
+    at: { a: '5' },
+    variables: letters('a'),
+    reference: '50',
+    debrief: '25 + 25 = 50. So the diagonal is √50 = 5√2, a little over 7 cm.',
   },
   {
     id: 'the-converse-as-a-difference-1',
     knowledgePointId: 'the-converse-tests-a-triple-and-the-sign-grades-it',
     kind: 'evaluate',
-    prompt:
-      'Three lengths, 9, 40 and 41, and no figure. The largest is 41, so that is the only side a '
-      + 'right angle could be opposite. Evaluate a^2 + b^2 - c^2 at a = 9, b = 40, c = 41. A '
-      + 'difference of 0 says the two smaller squares add to exactly the largest, so there is a '
-      + 'right angle opposite 41; anything else says there is not. Written as a difference rather '
-      + 'than as an equation to check, because the next task needs its sign.',
+    wordProblem: true,
+    prompt: 'A triangle has sides 9, 40 and 41. What is 9² + 40² − 41²?',
     given: 'a^2 + b^2 - c^2',
-    variables: REAL_ABC,
-    // 81 + 1600 − 1681 = 0. A right triangle, and a Pythagorean triple.
-    // Mis-slotted as 9² + 41² − 40² it gives 1762 − 1600 = 162 — correct
-    // arithmetic, wrong verdict, which is the error the first point is about and
-    // which no ruling here can distinguish from a genuine answer.
-    reference: '0',
     at: { a: '9', b: '40', c: '41' },
+    variables: letters('abc'),
+    reference: '0',
+    debrief: '81 + 1600 − 1681 = 0, so there is a right angle opposite the 41.',
   },
   {
     id: 'the-sign-says-obtuse-1',
     knowledgePointId: 'the-converse-tests-a-triple-and-the-sign-grades-it',
     kind: 'evaluate',
-    prompt:
-      'Now shorten the smallest length by one and leave the other two: 8, 40 and 41. Evaluate '
-      + 'a^2 + b^2 - c^2 at a = 8, b = 40, c = 41. The same expression as '
-      + 'the-converse-as-a-difference-1 and the SIGN of the answer is the ruling, not its size: '
-      + 'zero would be a right angle, positive means the angle opposite 41 is acute, negative '
-      + 'means it is obtuse. These three lengths still make a triangle — 8 + 40 exceeds 41 — so '
-      + 'the triangle inequality admits them and this test is what tells you what kind of triangle '
-      + 'they admit.',
+    wordProblem: true,
+    prompt: 'A triangle has sides 8, 40 and 41. What is 8² + 40² − 41²?',
     given: 'a^2 + b^2 - c^2',
-    variables: REAL_ABC,
-    // 64 + 1600 − 1681 = −17. Negative, so the smaller squares fall short and the
-    // angle opposite 41 is obtuse. The same expression at a = 10 gives
-    // 1700 − 1681 = +19 and an acute angle, which the worked example states but
-    // no task asks — two of the three signs are enough to show it is the sign
-    // that rules.
-    reference: '-17',
     at: { a: '8', b: '40', c: '41' },
+    variables: letters('abc'),
+    reference: '-17',
+    debrief: '64 + 1600 − 1681 = −17. It is below 0, so the widest angle is more than 90°.',
+  },
+  {
+    id: 'the-converse-as-a-difference-2',
+    knowledgePointId: 'the-converse-tests-a-triple-and-the-sign-grades-it',
+    kind: 'evaluate',
+    wordProblem: true,
+    prompt: 'A triangle has sides 5, 12 and x, with a right angle opposite x. What is x?',
+    given: 'sqrt(a^2 + b^2)',
+    at: { a: '5', b: '12' },
+    variables: letters('ab'),
+    reference: '13',
+    debrief: '25 + 144 = 169, and √169 = 13.',
   },
 
   // ── quadrilaterals-and-polygons ─────────────────────────────────────────
@@ -13482,292 +13099,113 @@ export const TASKS: PracticeTask[] = [
     reference: '6',
     debrief: 'There are 12 remainders, 0 to 11, and you have done 6. The odd ones, 1, 3, 5, 7, 9 and 11, are left.',
   },
-  // ── arithmetic-foundations, fortieth promotion: euclidean-algorithm
-  //
-  // Nine tasks, three on each point, all `evaluate` and all settled by exact
-  // integer arithmetic with no worker — the same shape `division-algorithm`
-  // shipped one promotion ago, which is the concept directly below this one.
-  //
-  // FIVE OF THE NINE ARE THE PREREQUISITE'S OWN EXPRESSION, AND THAT IS THE
-  // CONTENT RATHER THAN A REUSE. The Euclidean algorithm is the division
-  // algorithm iterated, so `n - p*k` — r = a - bq — is what one step of it IS.
-  // Five substitutions, in two separate runs of the algorithm:
-  //
-  //     ( 360, 84,  4) -> 24   step one of gcd(360, 84)
-  //     (  84, 24,  3) -> 12   step two: the gcd, though nothing says so yet
-  //     (  24, 12,  2) ->  0   step three: the signal to stop, not the answer
-  //     (   7,  3,  2) ->  1   step two of gcd(2026, 7), picked up mid-run
-  //     (  30, 12,  2) ->  6   not a step at all: the solvability test
-  //
-  // That takes `DIVIDEND_DIVISOR_QUOTIENT` to thirteen tasks across four
-  // knowledge points of two subjects. Its own comment already argues that it
-  // should be read as the theorem's formula rather than as a convenience, and
-  // this concept is the strongest case for that reading available: a learner who
-  // answers the first three has run an algorithm by evaluating one expression
-  // three times, which is what an algorithm is.
-  //
-  // THE `integer`-NOT-`positive` DECISION IS LOAD-BEARING A SECOND TIME. That
-  // list's comment records it being needed for `division-algorithm`'s negative
-  // dividend. Here nothing is negative in `n - p*k` — but the THIRD task's
-  // answer is 0, and the four `a*x + b*y` tasks need two negative coefficients
-  // and one negative answer term, so a `positive` declaration anywhere in this
-  // block would be undeclarable rather than merely tight.
-  //
-  // THE RESERVED SUBSTITUTION IS OBSERVED, AND THIS IS THE CONCEPT IT WAS
-  // RESERVED AGAINST. `DIVIDEND_DIVISOR_QUOTIENT`'s comment names (2027, 3, 675)
-  // as a `proof-techniques` task that may not be re-asked. A second one has to be
-  // named now for the same reason and in the other direction: (2026, 7, 289) -> 3
-  // is `the-remainder-is-what-the-whole-bs-leave-1`, in the `division-algorithm`
-  // block above, and it is step ONE of gcd(2026, 7). This concept's third point
-  // uses that run and must not re-ask its first step, so it picks the algorithm
-  // up at step two with (7, 3, 2) -> 1. The worked example quotes the first step
-  // by name and does not re-derive it, which is the point of continuing somebody
-  // else's division rather than starting a new one.
-  //
-  // THE OTHER FOUR EVALUATE `a*x + b*y`, WHICH IS A PAIR ANSWERED AS A VALUE.
-  // No `NamedForm` can demand a Bézout identity — the answer is two coefficients
-  // and forms.ts speaks about the shape of one expression — so the coefficients
-  // are produced in the worked example and the tasks evaluate what they build:
-  //
-  //     (360,  -3, 84,  13) ->   12   the identity, correct
-  //     (360,   3, 84,  13) -> 2172   one sign dropped: true arithmetic, not 12
-  //     (360,   4, 84, -17) ->   12   a different pair, the same gcd
-  //     (360, -15, 84,  65) ->   60   the same pair scaled by 5
-  //
-  // TWO OF THOSE FOUR REACH 12 AND THAT IS THE LESSON, not a duplication. The
-  // `division-algorithm` block makes the same defence for its two routes to 4,
-  // and the shape here is stronger: the point being taught is that the
-  // coefficients are NOT unique, so two tasks agreeing on the value while
-  // disagreeing on every input is the only way to ask it. A third, between them,
-  // has one sign wrong and lands on 2172 — the refutation arriving as a number,
-  // which is how this subject gets a `counterexample`-shaped ask out of a kind it
-  // ships no checker for.
-  //
-  // NO `domainConditions` ON ANY OF THE NINE. Every expression is a sum, a
-  // difference or a product of integers. Nothing divides by a symbol, so no
-  // declared value makes anything undefined; the divisor appears only as a
-  // multiplicand.
   {
     id: 'one-step-of-the-algorithm-is-one-division-1',
     knowledgePointId: 'swapping-in-the-remainder-keeps-every-common-divisor',
     kind: 'evaluate',
-    prompt:
-      'To find gcd(360, 84), start by dividing: 84·4 = 336 and a fifth 84 would be 420, which is '
-      + 'past 360, so the quotient is 4. The remainder is a − bq. Evaluate n - p*k at n = 360, '
-      + 'p = 84, k = 4. Your answer is the second number of the next pair the algorithm asks '
-      + 'about — it goes on to ask for the gcd of 84 and your answer, and the 360 is never '
-      + 'mentioned again.',
+    wordProblem: true,
+    prompt: 'What is the greatest common divisor of 360 and 84?',
     given: 'n - p*k',
-    variables: DIVIDEND_DIVISOR_QUOTIENT,
-    // 360 − 336 = 24, and 0 ≤ 24 < 84.
-    //
-    // THE PAIR IS THE ONE `gcd-and-lcm` FACTORISES, which is the discipline the
-    // two blocks above follow with 2026: a learner meets one object across a
-    // concept rather than a fresh pair per question. Here it is also a
-    // cross-concept check — that concept's worked example gets 12 from
-    // 2³·3²·5 and 2²·3·7, and the three tasks below reach the same 12 by
-    // division. Choosing a pair with an easy factorisation is deliberate: the
-    // claim being taught is that the two routes agree, and a pair chosen to make
-    // factoring look hard would be teaching the advantage instead, which a
-    // worked example at this size cannot honestly show.
-    reference: '24',
-    at: { n: '360', p: '84', k: '4' },
+    at: { n: '84', p: '24', k: '3' },
+    variables: letters('npk'),
+    reference: '12',
+    debrief: '360 leaves 24 when you divide by 84. 84 leaves 12 when you divide by 24. 24 leaves 0 when you divide by 12. So it is 12.',
   },
   {
     id: 'the-second-step-reaches-the-gcd-without-saying-so-1',
     knowledgePointId: 'swapping-in-the-remainder-keeps-every-common-divisor',
     kind: 'evaluate',
-    prompt:
-      'The pair is now 84 and 24. Divide again: 24·3 = 72, and a fourth 24 would be 96, which is '
-      + 'past 84. Evaluate n - p*k at n = 84, p = 24, k = 3. Your answer is gcd(360, 84) — but '
-      + 'nothing you have done so far entitles you to say that yet, because the rule is "the '
-      + 'last NON-ZERO remainder" and you cannot know this one is the last until the next '
-      + 'division comes out exact. That is the task below.',
-    given: 'n - p*k',
-    variables: DIVIDEND_DIVISOR_QUOTIENT,
-    // 84 − 72 = 12, and 0 ≤ 12 < 24. This is the gcd.
-    //
-    // THE PROMPT WITHHOLDS THE ENTITLEMENT RATHER THAN THE ANSWER, which is the
-    // opposite of the usual ordering and is deliberate. Telling the learner the
-    // answer is 12 and that they may not yet conclude it costs nothing — the
-    // arithmetic is the same — and it is the only way to ask about a stopping
-    // rule with one task. The alternative, asking for the gcd here, would mark a
-    // learner correct for stopping one step early, which is the error the point
-    // exists to prevent.
-    reference: '12',
-    at: { n: '84', p: '24', k: '3' },
+    wordProblem: true,
+    prompt: 'You find the greatest common divisor of 84 and 24 this way. How many divisions do you do, counting the one that leaves 0?',
+    given: 'a',
+    at: { a: '2' },
+    variables: letters('a'),
+    reference: '2',
+    debrief: '84 = 3 × 24 + 12, and then 24 = 2 × 12 + 0. That is two divisions.',
   },
   {
     id: 'the-zero-remainder-is-the-signal-not-the-answer-1',
     knowledgePointId: 'swapping-in-the-remainder-keeps-every-common-divisor',
     kind: 'evaluate',
-    prompt:
-      'The pair is now 24 and 12, and 12 goes into 24 exactly twice. Evaluate n - p*k at '
-      + 'n = 24, p = 12, k = 2. Your answer is what ENDS the algorithm and is not what the '
-      + 'algorithm returns: the gcd is 12, the last non-zero remainder, and your answer is the '
-      + 'remainder the process actually finished on. Reporting it as the gcd is the single '
-      + 'commonest way to get this wrong, and it is worth knowing why 12 is right — your answer '
-      + 'means the pair (24, 12) has the same common divisors as the pair (12, 0), and every '
-      + 'number divides 0, so those are just the divisors of 12.',
+    wordProblem: true,
+    prompt: 'Two ribbons are 221 cm and 143 cm long. You cut both into pieces of one length, with nothing wasted. What is the longest the pieces can be, in cm?',
     given: 'n - p*k',
-    variables: DIVIDEND_DIVISOR_QUOTIENT,
-    // 24 − 24 = 0.
-    //
-    // THE ONE TASK IN THIS BUILD WHOSE REFERENCE IS 0 BY DESIGN RATHER THAN BY
-    // ARITHMETIC. `percent`'s third task has a reference that is 0 at some
-    // inputs and that is its content; this one is 0 at the only inputs it has,
-    // and the content is that the 0 is a SIGNAL. The pairing with the task above
-    // is what makes it evidence: that one produces the answer without the
-    // entitlement to call it one, this one supplies the entitlement and produces
-    // a number that must not be reported. Either alone would be weak; a learner
-    // answering both has distinguished the two remainders that the stopping rule
-    // is about.
-    reference: '0',
-    at: { n: '24', p: '12', k: '2' },
+    at: { n: '78', p: '65', k: '1' },
+    variables: letters('npk'),
+    reference: '13',
+    debrief: '221 leaves 78, 143 leaves 65, 78 leaves 13, and 65 is 5 × 13. These numbers are hard to split into primes, and the divisions are easy.',
   },
   {
     id: 'the-unwound-combination-reaches-the-gcd-1',
     knowledgePointId: 'the-same-divisions-read-backwards-give-the-gcd-as-a-combination',
     kind: 'evaluate',
-    prompt:
-      'Reading the two useful divisions backwards gives 12 = 84 − 24·3 and 24 = 360 − 84·4, and '
-      + 'substituting the second into the first and collecting gives the coefficients −3 for the '
-      + '360 and 13 for the 84. Check them: evaluate a*x + b*y at a = 360, x = -3, b = 84, '
-      + 'y = 13. You should get the gcd the three divisions above produced. Multiplying out is '
-      + 'the only check available on a back-substitution, and it is worth running every time — '
-      + 'nothing about a wrong coefficient looks wrong on the page.',
-    given: 'a*x + b*y',
-    variables: PAIR_AND_BEZOUT_COEFFICIENTS,
-    // 360·(−3) + 84·13 = −1080 + 1092 = 12, which is gcd(360, 84).
-    reference: '12',
-    at: { a: '360', x: '-3', b: '84', y: '13' },
+    wordProblem: true,
+    prompt: '360 × (−3) + 84 × y = 12. What is y?',
+    given: '(g - a*x) / b',
+    at: { g: '12', a: '360', x: '-3', b: '84' },
+    variables: letters('gaxb'),
+    reference: '13',
+    debrief: '360 × (−3) is −1080. You need 1092 more to get to 12, and 1092 / 84 = 13.',
   },
   {
     id: 'one-dropped-sign-is-not-a-near-miss-1',
     knowledgePointId: 'the-same-divisions-read-backwards-give-the-gcd-as-a-combination',
     kind: 'evaluate',
-    prompt:
-      'Now make the commonest mistake on purpose: keep the 13 and lose the minus on the 3. '
-      + 'Evaluate a*x + b*y at a = 360, x = 3, b = 84, y = 13. Your answer is CORRECT as an '
-      + 'answer to this task and is not the gcd of anything — it is larger than both 360 and 84, '
-      + 'where the gcd has to be no bigger than either. That is the general reason a sign has to '
-      + 'be negative here: 12 is smaller than both numbers, and any whole multiple of 360 or of '
-      + '84 that is not zero is already at least 84, so two coefficients that are both zero or '
-      + 'more can never add to 12.',
-    given: 'a*x + b*y',
-    variables: PAIR_AND_BEZOUT_COEFFICIENTS,
-    // 360·3 + 84·13 = 1080 + 1092 = 2172.
-    //
-    // THE DELIBERATELY-WRONG ANSWER, which is the trick `division-algorithm`
-    // records getting for free from its window being an inequality. The same
-    // trick is available here for a different reason: a Bézout identity is
-    // checkable by multiplying out, so a broken one produces a number that is
-    // gradable and visibly absurd. 2172 rather than a near miss is the whole
-    // choice — a sign error on a coefficient moves the answer by twice that
-    // term, so there is no version of this that lands close to 12 and could be
-    // read as rounding.
-    reference: '2172',
-    at: { a: '360', x: '3', b: '84', y: '13' },
+    wordProblem: true,
+    prompt: 'You have a 9-litre jug and a 7-litre jug. You fill the 9-litre jug 4 times, pouring it all into a tank. Then you take out 7 litres, 5 times. How many litres are in the tank?',
+    given: 'a*x - b*y',
+    at: { a: '9', x: '4', b: '7', y: '5' },
+    variables: letters('axby'),
+    reference: '1',
+    debrief: '36 − 35 = 1. The greatest common divisor of 9 and 7 is 1, so you can measure 1 litre, and so any whole number of litres.',
   },
   {
     id: 'a-second-pair-of-coefficients-reaches-the-same-gcd-1',
     knowledgePointId: 'the-same-divisions-read-backwards-give-the-gcd-as-a-combination',
     kind: 'evaluate',
-    prompt:
-      'The coefficients −3 and 13 are not the only pair. Add 84/12 = 7 to the first and subtract '
-      + '360/12 = 30 from the second: evaluate a*x + b*y at a = 360, x = 4, b = 84, y = -17.',
-    debrief:
-      'The same gcd comes back, because 7·360 and 30·84 are both 2520, so the two changes cancel '
-      + 'exactly. Agreeing with the earlier task is the content here rather than a repetition — '
-      + 'it is what shows the pair of coefficients was never "the" answer, and why a task can '
-      + 'ask for the VALUE of a combination but not for the combination.',
-    given: 'a*x + b*y',
-    variables: PAIR_AND_BEZOUT_COEFFICIENTS,
-    // 360·4 + 84·(−17) = 1440 − 1428 = 12, the same gcd by a different pair.
-    reference: '12',
-    at: { a: '360', x: '4', b: '84', y: '-17' },
+    wordProblem: true,
+    prompt: '12 = 4 × 360 − k × 84. What is k?',
+    given: '(a*x - g) / b',
+    at: { a: '360', x: '4', g: '12', b: '84' },
+    variables: letters('axgb'),
+    reference: '17',
+    debrief: '4 × 360 = 1440. Take off 12 to get 1428, and 1428 / 84 = 17. So there is more than one way to make 12.',
   },
   {
     id: 'picking-the-algorithm-up-at-its-second-step-1',
     knowledgePointId: 'the-combination-decides-which-equations-have-whole-number-solutions',
     kind: 'evaluate',
-    prompt:
-      'Dividing 2026 by 7 gives 2026 = 7·289 + 3. That division is step one of this algorithm, '
-      + 'so the pair is already 7 and 3. Take the next step: 3·2 = 6, '
-      + 'and a third 3 would be 9, which is past 7. Evaluate n - p*k at n = 7, p = 3, k = 2. '
-      + 'One more division finishes it — 3 = 1·3 + 0 — so your answer is the last non-zero '
-      + 'remainder and therefore gcd(2026, 7). Two numbers whose gcd is that are called coprime.',
-    given: 'n - p*k',
-    variables: DIVIDEND_DIVISOR_QUOTIENT,
-    // 7 − 6 = 1, so gcd(2026, 7) = 1.
-    //
-    // STEP TWO AND NOT STEP ONE, WHICH IS A RESERVATION BEING HONOURED.
-    // (2026, 7, 289) -> 3 is already a task of the concept below — see the block
-    // comment at the top of this one — and two tasks with one expression, one
-    // substitution and one answer are one task written twice. Starting at step
-    // two is also the better ask: what this point needs is for the learner to
-    // CONTINUE somebody else's division, since the whole claim of the concept is
-    // that one step of the algorithm is a division with remainder and nothing
-    // else.
-    //
-    // 2026 = 2 · 1013 WITH 1013 PRIME, which the prompt does not say and the
-    // worked example does. It is the reason this pair is worth coprimality: the
-    // factorisation route needs that fact about a four-digit number first, and
-    // the two divisions here need nothing.
-    reference: '1',
-    at: { n: '7', p: '3', k: '2' },
+    wordProblem: true,
+    prompt: 'You have only 360-gram and 84-gram weights, and a balance with two sides. What is the smallest weight, in grams, that you can measure?',
+    given: 'a*x + b*y',
+    at: { a: '360', x: '-3', b: '84', y: '13' },
+    variables: letters('axby'),
+    reference: '12',
+    debrief: 'Anything you can measure is a multiple of the greatest common divisor, which is 12. And 13 × 84 − 3 × 360 = 12 makes it.',
   },
   {
     id: 'the-solvability-test-is-one-division-1',
     knowledgePointId: 'the-combination-decides-which-equations-have-whole-number-solutions',
     kind: 'evaluate',
-    prompt:
-      'Can 360x + 84y = 30 be met with whole numbers x and y? Every value the left-hand side '
-      + 'can take is a multiple of 12, because 12 divides both 360 and 84 and so divides any '
-      + 'whole-number combination of them. So the question is whether 30 is a multiple of 12, '
-      + 'and 12·2 = 24. Evaluate n - p*k at n = 30, p = 12, k = 2. A non-zero answer means 30 is '
-      + 'NOT a multiple of 12 and no pair of whole numbers can work — which is settled by this '
-      + 'one division rather than by a search that keeps failing.',
+    wordProblem: true,
+    prompt: '360x + 84y = 30 has no whole-number answer. What is the remainder when 30 is divided by the greatest common divisor of 360 and 84?',
     given: 'n - p*k',
-    variables: DIVIDEND_DIVISOR_QUOTIENT,
-    // 30 − 24 = 6, which is not 0, so 12 does not divide 30.
-    //
-    // AN IMPOSSIBILITY ASKED AS A NUMBER, which is the only honest `evaluate`
-    // encoding of it. "Show there is no solution" needs a kind that tests a
-    // produced object against a claim, and this build ships no checker for one.
-    // What it has instead is that the TEST is arithmetic: the remainder decides,
-    // so the learner computes the thing the conclusion rests on and the prompt
-    // says which conclusion. That is the same move `division-algorithm` makes
-    // with its two inadmissible leftovers, run the other way round — there a
-    // correct answer was an inadmissible remainder, here a non-zero answer is a
-    // proof that nothing is admissible.
-    reference: '6',
     at: { n: '30', p: '12', k: '2' },
+    variables: letters('npk'),
+    reference: '6',
+    debrief: 'The greatest common divisor is 12, and 30 = 2 × 12 + 6. The remainder is not 0, so 30 cannot be made.',
   },
   {
     id: 'scaling-the-combination-solves-the-solvable-one-1',
     knowledgePointId: 'the-combination-decides-which-equations-have-whole-number-solutions',
     kind: 'evaluate',
-    prompt:
-      'Change the 30 to 60 and the answer changes, because 60 = 12·5 IS a multiple of 12. No new '
-      + 'algorithm is needed: multiply the identity 12 = (−3)·360 + 13·84 through by 5, which '
-      + 'takes the coefficients to −15 and 65. Evaluate a*x + b*y at a = 360, x = -15, b = 84, '
-      + 'y = 65.',
-    debrief:
-      'Scaling a combination you already have is the practical '
-      + 'payoff of having unwound the divisions at all — the alternative is solving the equation '
-      + 'from scratch for every right-hand side.',
-    given: 'a*x + b*y',
-    variables: PAIR_AND_BEZOUT_COEFFICIENTS,
-    // 360·(−15) + 84·65 = −5400 + 5460 = 60.
-    //
-    // THE PAIR OF TASKS IS THE POINT, which is why the two sit together and why
-    // the solvable case is the second of the two. The test above says "no" by
-    // producing 6; this says "yes" by producing the right-hand side itself. A
-    // learner who answers only the first has met a rule that rejects, and the
-    // rule is an equivalence.
-    reference: '60',
-    at: { a: '360', x: '-15', b: '84', y: '65' },
+    wordProblem: true,
+    prompt: '360 × (−3) + 84 × 13 = 12. Scale this up to solve 360x + 84y = 60. What is y?',
+    given: 'y * c / g',
+    at: { y: '13', c: '60', g: '12' },
+    variables: letters('ycg'),
+    reference: '65',
+    debrief: '60 is 5 times 12, so multiply both by 5: x = −15 and y = 65. Check: −5400 + 5460 = 60.',
   },
   {
     id: 'multiply-the-option-counts-when-they-hold-still-1',
@@ -16375,7 +15813,7 @@ export const TASKS: PracticeTask[] = [
     knowledgePointId: 'solving-it-is-divide-through-by-the-gcd-then-multiply-by-the-inverse',
     kind: 'evaluate',
     prompt:
-      '`euclidean-algorithm`\'s first worked example ends on 12 = (−3)·360 + 13·84. Divide every '
+      'An exercise of `euclidean-algorithm` gives 12 = (−3)·360 + 13·84. Divide every '
       + 'term of it by 12 — each survives as a whole number — and you get 1 = (−3)·30 + 13·7, a '
       + 'Bézout identity for the reduced pair. So 13 should be the reverse of 7 modulo 30. Check '
       + 'it: evaluate a*v - m*k at a = 7, v = 13, m = 30, k = 3.',

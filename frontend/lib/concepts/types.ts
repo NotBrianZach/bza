@@ -200,6 +200,20 @@ export type LessonPicture = {
   /** Lines y = m x + c. Each axis is [from, to, step]. */
   | { kind: 'graph'; x: [number, number, number]; y: [number, number, number]; lines: { m: number; c: number; label: string }[]; points?: { x: number; y: number; label: string; left?: boolean }[] }
   | { kind: 'tree'; branches: ChanceBranch[] }
+  /**
+   * Triangles, angles, circles and curves, drawn to scale from their points.
+   * A point is named on the picture unless its name starts with "_". An angle of
+   * 90° with no label gets the square corner mark. `curve` is y = a x² + b x + c.
+   */
+  | {
+    kind: 'figure'
+    points: Record<string, [number, number]>
+    lines: { from: string; to: string; label?: string; tone?: Tone; dash?: boolean }[]
+    angles?: { from: string; corner: string; to: string; label?: string; tone?: Tone }[]
+    circles?: { x: number; y: number; r: number; tone?: Tone }[]
+    curve?: { a: number; b: number; c: number; from: number; to: number }
+    dots?: string[]
+  }
 )
 
 export interface WorkedExample {
